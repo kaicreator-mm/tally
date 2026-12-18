@@ -5,6 +5,8 @@ function download(name,object) {
 }
 function guide() {
   modal('工程演示指南',
+    row('Settings','调整工程配置','在工程设置中检查并应用更改，核对待审批次差异后同步。')+
+    row('Blocks','升级组件','搜索有效期检查，比较版本，试用反向日期后锁定。版本变更记录支持撤销。')+
     row('MessageSquareText','新建一个领域','从业务描述开始，补金额边界、制度和首版范围。')+
     row('Workflow','从蓝图生成任务','采购试点已提交。答复 S3 意见，复核后确认口径。补充回归输入，生成并审核任务图。')+row('UserRound','查看 Agent 工作','采购执行演练包含并行任务和一次暂停。选择具体尝试，查看日志、分支和提交。')+
     row('FlaskConical','修复一个真实可复现的样例错误','采购协同的 I02 等额判断不一致。创建修复，执行受影响任务，完整复验后锁定。')+
@@ -37,21 +39,23 @@ function projectAction(act,arg) {
         delete selectedTask().response;return refresh(id+' 已启动。可暂停，或执行并收取本地产物。');
       }
       if(last(selectedTask().runs)?.decision?.pass===false)return notify('请先说明如何处理驳回意见');
-      return notify('检查直接前置与写入范围');
+      return notify('检查并发上限、直接前置和写入范围');
     case 'pause':demo.pause(j,id);return refresh('仅暂停 '+id);
     case 'complete':
       if(!state.online)return;
       demo.complete(j,id,state.broken);
+      if(['mismatch','verified'].includes(j.stage))return finish('release','已按批次配置运行 CI 样例');
       return refresh(selectedTask().status==='failed'?'执行失败，已保留尝试':selectedTask().status==='review'?'请复核提交':'已登记产物 · '+id);
     case 'wave':case 'auto':
       if(!state.online)return;
       demo.runReady(j,state.broken,act==='auto');
+      if(['mismatch','verified'].includes(j.stage))return finish('release','已按批次配置运行 CI 样例');
       return finish('build',j.stage==='built'?'已生成候选，等待交付测试':jobStats(j)+' 已完成');
     case 'stale':j.stale=!j.stale;return refresh(j.stale?'审批端将使用相反的比较方式':'已恢复契约绑定');
     case 'filter':x.filter=arg;return render();
-    case 'suite':case 'subset':
+    case 'suite':case 'subset':case 'ci-fail':
       if(!state.online)return;
-      demo.verify(j,act==='suite'?'全部':j.filter);
+      demo.verify(j,act==='subset'?j.filter:'全部',act==='ci-fail');
       if(act==='suite')j.filter='全部';
       return finish('release',demo.gate(j)?'全部必检已通过':'仍有失败或未执行项，不能交付');
     case 'manifest':return download(demo.latest(x).key+'.json',{batch:x.key,blueprint:x.input,manifest:demo.latest(x),
@@ -167,7 +171,7 @@ function handle(act,arg) {
       if (job) return finish('build','已接收蓝图 '+version(job));
       return refresh('没有新增批次');
     }
-    case 'dequeue': d.queue=null; return refresh('已取消排队。版本仍保留。');
+    case 'dequeue': d.queue=null;delete d.sendSnapshot; return refresh('已取消排队。版本仍保留。');
     case 'sync':
     case 'toggle-online':
       if (act==='toggle-online') state.online=!state.online;
@@ -198,13 +202,11 @@ function handle(act,arg) {
       }
       return refresh(o.unknown?'响应中断，请先查询结果':'已批准，记录 1 次审批事件');
     case 'read': o.unknown=false; return refresh('回读已批准 · 1 次审批事件，未重复写入');
-    case 'apply-model':
-      if (value('model')==='本机服务' && value('port')!=='11434') return notify('模拟连接失败，保留原配置。请试用 11434。');
-      d.model=value('model'); state.modelDraft=null; return refresh('已保存。仅后续批次生效。');
+
     case 'gap': return modal('签章能力缺口',line('目标','对审批结果签章')+line('输入','已批准的订单引用')+line('输出','签章结果引用')+line('原节点','W4')+note('此处仅预览提交内容，未发起真实任务。')+actions(btn('close','返回')));
-    case 'evaluate': state.attempt=true; return refresh();
+
     case 'reset': return confirmStep('重置本地演示','将清除此原型中的所有演示领域、草稿和订单，恢复采购样例。','reset-now','确认重置');
-    default: return projectAction(act,arg);
+    default: if(workspaceAction(act,arg))return;return projectAction(act,arg);
     case 'reset-now': state=blank();selected=0;return go('home');
   }
 }
@@ -214,6 +216,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const k=e.target.dataset.field, val=e.target.value;
+  if(workspaceInput(k,val,e.target))return;
   if(dialog.open)return;
   if(k==='message') {state.chat.text=val; saveState();return;}
   if (!k) return;
@@ -234,9 +237,7 @@ document.addEventListener('input',e=>{
       $('[data-act="save"]').disabled=!canSave();
     }
   } else if (k==='revision') selected=+val;
-  else if (k==='model') state.modelDraft=val;
-  else if (k==='port') state.port=val;
-  else if (k==='device') {state.device=val; state.attempt=false;}
+
   else if (['note','amount','qty','priceState'].includes(k)) d[k]=val;
   saveState();
   if (['root','manager','revision','device'].includes(k)) render();

@@ -66,7 +66,7 @@ function versions() {
   const other=d.revisions.map(x=>[x.n+'',version(x)+(x.n===live?.n?' · 运行中':'')]).reverse();
   let send;
   if (d.feedback&&d.feedback.n>=v.n)send=note('这份蓝图已退回。请修订，重新试算并保存新版本。','warning')+mainBtn('go:rules','处理退回');
-  else if (d.queue) send=note(version({n:d.queue})+' 已排队，恢复连接后发送。')+actions(btn('toggle-online','恢复连接并同步','RefreshCw'),btn('dequeue','取消排队'));
+  else if (d.queue) send=note(version({n:d.queue})+' 已排队，恢复连接后按入队时的工程配置与组件清单发送。')+actions(btn('toggle-online','恢复连接并同步','RefreshCw'),btn('dequeue','取消排队'));
   else if (j) send=note('Tally 已接收 '+version(j)+'。请先处理该批次，重复提交不会增加任务。')+mainBtn('go:build','查看已有批次');
   else if(type==='same'&&d.feedback)send=note('修订后已与运行版本一致。确认后关闭原反馈，保留退回记录。')+mainBtn('resolve-feedback','确认无需构建');
   else if (type==='same') send=note('该快照与运行内容一致，无需重建。','success')+actions(mainBtn('go:orders','查看业务管理'));
@@ -78,6 +78,7 @@ function versions() {
     row('Workflow',recordType()+'审批','W1 · W4 · R17 · S3 · C8',pill('就绪','ok'),'green')+
     (demo.pricing(v.r)?row('ShoppingCart','普通报价','Q2 · S5 · 商品价目表',pill('就绪','ok'),'green')+
     row('Clock3','批量优惠','缺少费率，保留在草稿',pill('已排除'),'neutral'):'')+
+    (type==='components'?note('组件发生变化。即使蓝图版本相同，也需要重新构建、复验和部署。')+line('线上组件',compList(live.components))+line('本次选择',compList(R.pins(d,v.r))):'')+
     (!demo.same(d.draft,v.r)?note('当前草稿与所选版本不同。只交接此处选定的快照。','warning'):'')+send,
     pill(v.synced?'模拟已同步':'仅本机',v.synced?'ok':'warn'))+
     panel('快照与历史',line('本地修订',d.id+'-R'+v.n)+line('源目录示意','blueprint/')+
@@ -91,7 +92,7 @@ function versions() {
 }
 function tools() {
   return head('能力与模型','查看已安装的演示能力，业务侧与工程模型分别配置。')+
-    panel('本领域能力',row('Workflow','申请根流程','提交、补证、审批与结果回读',btn('tab:flow','参与矩阵'))+
+    installedComponents()+panel('本领域能力',row('Workflow','申请根流程','提交、补证、审批与结果回读',btn('tab:flow','参与矩阵'))+
       row('FlaskConical','确定性规则试算','本地使用，无需模型',btn('go:lab','试用'))+
       row('Cpu','领域模型','当前审批场景仅使用确定性规则',pill('关闭'))+
       row('FileText','电子签章','记录输入、输出与缺口，等待 Tally 处理',btn('gap','准备说明')));
@@ -109,7 +110,7 @@ function impact() {
   return panel('用历史'+recordType()+'回放草稿',
     '<p>按提交时的规则重新判断。若改用草稿，'+rows.length+' 笔中有 '+changed+' 笔的审批路径会变化。保留原审批记录。</p>'+
     list(['记录与原版本','金额','提交时判断','当前草稿','影响'],rows.slice().reverse())+
-    note(({same:'当前规则与运行版本一致。',policy:'仅策略资产变化。交接后可直接更新，不产生构建任务。',logic:'判断条件变化。保存后需重制审批包，复验申请端和审批端。'})[route]));
+    note(({components:'组件清单有变动。请核对差异并重新交接，原订单和已部署版本不变。',same:'当前规则与运行版本一致。',policy:'仅策略资产变化。交接后可直接更新，不产生构建任务。',logic:'判断条件变化。保存后需重制审批包，复验申请端和审批端。'})[route]));
 }
 function lab() {
   const r=d.draft;

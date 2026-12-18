@@ -11,10 +11,10 @@ FileText BookOpen Network GitBranch Box Monitor Cog ClipboardList ChartNoAxesCom
 FlaskConical Users Plus Download Save Send Copy History Menu RefreshCw Server ShieldCheck Wrench
 ListChecks ShoppingCart Package Search GitCompareArrows BookOpenCheck Workflow FileBox Inbox
 CircleDot Dot Cpu Archive Clock3 Library LockKeyhole ExternalLink Globe Database Zap Play Braces
-ListFilter UserRound BadgeCheck Link2 Trash2 CornerDownRight CircleAlert ScanLine Cable Sparkles MessageSquareText CirclePause CirclePlay Redo2 ChevronUp FileCode2 GitFork Terminal ArrowDownToLine PackageOpen Beaker Timer List TreePine ClipboardCheck GitPullRequest ScrollText Gauge ScanEye`.split(/\s+/);
+ListFilter UserRound BadgeCheck Link2 Trash2 CornerDownRight CircleAlert ScanLine Cable Sparkles MessageSquareText CirclePause CirclePlay Redo2 ChevronUp FileCode2 GitFork Terminal ArrowDownToLine PackageOpen Beaker Timer List TreePine ClipboardCheck BrainCircuit Bot FileCheck2 CalendarCheck PanelsTopLeft CircleDotDashed CodeXml Component SlidersVertical GitCommitHorizontal FolderGit2 Cpu HardDrive Network History ArrowUpRight CircleX PanelRight X Search Filter ArrowUpDown Braces GitPullRequest ScrollText Gauge ScanEye`.split(/\s+/);
 const icons = Object.fromEntries(selected.map(name=>[name,lucide[name].map(([tag,a])=>
   '<'+tag+' '+Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')]));
-const scripts = ['archive.js','blueprint.js','governance.js','workflow.js','model.js','intake.js','ui.js','engineering.js','review-ui.js','delivery.js','admin.js','actions.js'].map(read).join('\n');
+const scripts = ['resources.js','archive.js','blueprint.js','governance.js','workflow.js','model.js','intake.js','ui.js','engineering.js','review-ui.js','delivery.js','admin.js','workbench.js','settings.js','catalog.js','actions.js'].map(read).join('\n');
 const page = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -24,7 +24,8 @@ const page = `<!doctype html>
 ${license}
 -->
 <style>${read('style.css')}
-${read('workspace.css')}</style></head>
+${read('workspace.css')}
+${read('studio.css')}</style></head>
 <body><div id="app"></div><dialog id="dialog" aria-labelledby="dialog-title"></dialog>
 <div role="status" id="toast"></div>
 <script>
@@ -34,4 +35,4 @@ const blueprintSpec=${JSON.stringify(read('BLUEPRINT.md')).replaceAll('<','\\u00
 
 ${scripts}
 </script></body></html>\n`;
-fs.writeFileSync(process.argv[2]||'Tally-v2.2.0-Blueprint.html',page);
+fs.writeFileSync(process.argv[2]||'Tally-v2.2.0-Studio.html',page);

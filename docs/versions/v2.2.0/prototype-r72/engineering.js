@@ -29,33 +29,9 @@ function cue() {
   if(!v||(!selected&&!demo.same(d.draft,v.r)))return ['草稿','核对首版规则与边界','完成试算后保存版本，再交接给 Tally。','go:rules','继续领域建设'];
   const kind=demo.kind(d,v);
   if(kind==='same')return ['运行中','应用运行正常','查看运行记录或在管理后台继续调整下一版。','go:orders','打开业务管理'];
+  if(kind==='components')return ['组件有变更','核对版本后重新交接','审批规则、历史订单与当前线上组件仍保留。新选择需要经过独立复验和部署。','go:versions','核对组件清单'];
   if(kind==='policy')return ['仅更新资产','参数变更，无需重制包','保留当前代码、历史订单和端版本。','go:versions','核对资产'];
   return ['待交接','将已试算的蓝图交给 Tally','先选定版本，从业务判据生成工程计划。','go:versions','查看并交接蓝图'];
-}
-function home() {
-  const [label,title,sub,act,cta]=cue(),x=candidateJob(),test=demo.lastRun(x),fail=j?.stage==='mismatch';
-  const action=btn('new',state.chat.goal?'继续新建':'新建领域','Plus','primary');
-  const current=test&&demo.latest(x)?.key===test.manifest.key&&x.stage!=='tasks';
-  const cards=[
-    ['go:build','Workflow','构建任务',x?jobStats(x):'待生成',x?x.key:'从蓝图拆分'],
-    ['go:release','FlaskConical','交付测试',current?count(test.rows,'PASS')+' / '+test.rows.length:'未执行',current?test.manifest.key:'等待候选'],
-    ['go:ops','Activity','运行版本',live?version(live):'未上线',live?live.rc:'仅管理后台'],
-  ];
-  const trouble=d.incident||fail||j?.tasks.some(t=>t.status==='failed');
-  return head('工程工作台','从业务规则生成蓝图，组织三个工厂构建应用，通过测试后交付到原管理后台。',action)+
-    `<section class="card focusbox ${trouble?'attention':''}"><div class="focusbody"><div class="eyebrow">${ic(trouble?'CircleAlert':'Layers',17)} ${label}<span class="sep"></span>${esc(d.name)} · ${version(j||v)}</div>
-      <h2>${title}</h2><p>${sub}</p>${actions(mainBtn(act,cta),fail?btn('task:T03','定位 T03','GitBranch'):btn('go:rules','管理后台','ArrowUpRight'))}</div>
-      ${fail?`<div class="comparison"><div class="caps">I02　/　等额边界　·　${j.r.limit}</div>
-        <div class="diff minus"><span>审批端</span><b>金额 ${j.r.op==='gte'?'&gt;':'≥'} ${j.r.limit}</b>${demo.lastRun(j).rows.find(x=>x.id==='I02').actual}</div>
-        <div class="diff plus"><span>R17 要求</span><b>金额 ${j.r.op==='gte'?'≥':'&gt;'} ${j.r.limit}</b>${demo.outcome(j.r,j.r.limit)}</div></div>`:''}</section>
-    <div class="metrics">${cards.map(([a,i,t,n,k],idx)=>`<button data-act="${a}">${tile(i,['','purple','green'][idx])}<span><small>${t}</small><strong>${n}</strong><small>${k}</small></span>${ic('ChevronRight',16)}</button>`).join('')}</div>`+
-    workQueue()+split(panel(j?'本次变更':'最近构建',x?`<p>${x.previous?op(x.previous.r)+' → '+op(x.r)+' · ':''}${rule(x.r)}</p>`+
-      row('BookOpen','S3 · '+esc(x.r.policy),'R17 约束审批节点 W4',btn('inspect-plan','查看蓝图','','link'))+
-      row('GitFork',x.tasks.length?'任务依赖':'工程设计',x.tasks.length?'审批判断、两端绑定与反例构造':'先审核领域语义，再确认接口与验收要求',btn('open-dag',x.tasks.length?'Task DAG':'查看交接','','link'))+
-      row('PackageCheck','候选与验证',current?'第 '+test.id+' 次测试 · '+count(test.rows,'FAIL')+' 项失败':'等待本次测试',btn('go:release','交付记录','','link')):esc(d.goal),x?flag(x.stage):''),
-    panel('从头体验',row('MessageSquareText','用对话新建领域','选定业务边界，生成初始后台。',btn('new','开始','','link'))+
-      row('Network','采购试点','从蓝图文件审核开始。',btn('trial','打开','','link'))+
-      row('Building2','原管理后台','维护知识和规则，查阅业务记录。',btn('go:overview','进入','','link'))));
 }
 function domains() {
   return head('领域管理','每个领域保留自己的蓝图、任务、制品与运行历史。',btn('new',state.chat.goal?'继续新建':'新建领域','Plus','primary'))+
@@ -103,7 +79,7 @@ function taskReport(x,t) {
   return `<div id="taskreport">${approvalControls(x,t)}${split(panel(t.id+' · '+t.title,
     `<p>${t.tip}</p>`+(t.id==='T03'&&x.repair?note('修复 I02。改为消费本次契约 '+(x.r.op==='gte'?'≥':'＞')+'，按依赖重做 '+x.invalidated.join('、')+'，再复跑全部测试。'):'')+
     line('责任方',t.owner+' · '+t.agent)+line('直接前置',deps||'蓝图 '+version(x))+line('下游',next||'交付测试')+line('蓝图文件',t.refs.map(fileBtn).join('　'))+
-    line('写入范围',t.file)+line('验收依据',t.accept)+line('复核方式',t.human?esc(t.reviewRequest?.role||'人工核对提交'):t.validator+' 自动检查')+(t.reviewRequest?line('指定问题',esc(t.reviewRequest.question)):'')+line('越界处理',t.stop)+line('工程方法',t.method)+respond+controls,x.stage==='planning'?pill('计划草案'):displayTask(t)),
+    line('引用组件',t.components.map(componentBtn).join('　')||'无直接引用')+line('写入范围',t.file)+line('验收依据',t.accept)+line('复核方式',t.human?esc(t.reviewRequest?.role||'人工核对提交'):t.validator+' 自动检查')+(t.reviewRequest?line('指定问题',esc(t.reviewRequest.question)):'')+line('越界处理',t.stop)+line('工程方法',t.method)+respond+controls,x.stage==='planning'?pill('计划草案'):displayTask(t)),
     panel('尝试与产物',line('执行配置',esc(x.model)+' · 本地推演')+(logs||'<p>还没有执行记录。点击启动任务，然后执行并收取产物。</p>')+
       actions(btn('task-export','导出任务说明','Download')),pill(t.runs.length+' 次')))}</div>`;
 }
@@ -136,7 +112,7 @@ function build() {
     }).join('')+'</div>'+
     note(next[1]+'　·　'+next[2]+(j?btn('resume:'+state.index,'定位下一步','','link'):btn('go:ops','查看运维','','link')))+
     tabs([['analysis','蓝图与审核'],['design','工程设计'],...(x.tasks.length?[['dag','Task DAG']]:[]),...(x.lockedPlan?[['runs','Agent 执行']]:[]),['audit','审核轨迹']],tab,'buildtab')+
-    (tab==='analysis'?sourceReview(x):tab==='design'?designScreen(x):tab==='runs'?journal(x):tab==='audit'?historyView(x):x.stage==='planning'?planScreen(x):dag(x))+
+    batchResources(x)+(tab==='analysis'?sourceReview(x):tab==='design'?designScreen(x):tab==='runs'?journal(x):tab==='audit'?historyView(x):x.stage==='planning'?planScreen(x):dag(x))+
     (j?actions(btn('cancel-job','取消本批','X','ghost'),btn('go:release','查看交付','ArrowRight','link')):'')+historyPanel();
 }
 function compare(r,base) {
@@ -147,24 +123,4 @@ function compare(r,base) {
     ['订单 1500',base?demo.outcome(base,1500):'—',demo.outcome(r,1500)],
     ...(demo.pricing(r)?[['普通报价 × 3',base?demo.quote(base,3):'—',demo.quote(r,3)]]:[])
   ]);
-}
-function library() {
-  const r=state.device;
-  return head('组件库','用第二个领域的输入验证共享组件的适用范围。')+
-    split(panel('有效期检查',row('Blocks','validity.check · v1.0.0','采购制度 → 诊断手册',pill('复用练习','blue'))+
-      line('输入','生效日、截止日、检查日')+line('输出','有效 / 已过期 / 待补证')+line('副作用','无')+line('不携带','订单、审批规则、训练资料')+
-      note('该组件只判断有效期。设备型号是否匹配，仍由设备诊断领域决定。')),
-    panel('设备诊断 · 试用',select('手册样例','device',[['valid','有效 · 适配 M2'],['expired','手册已过期'],['wrong','有效 · 仅适配 M1'],['missing','缺截止日']],r)+
-      actions(mainBtn('evaluate','在 M2 样例上试用'))+
-      (state.attempt?line('有效期检查',r==='expired'?'已过期':r==='missing'?'待补证':'有效')+line('诊断领域结论',r==='valid'?'可作参考':r==='wrong'?'拒绝 · 机型不符':'要求补证'):'')+
-      '<small>合成样例，未连接设备或训练模型。</small>'));
-}
-function settings() {
-  return head('设置','工程模型按领域独立设置，切换不会重新启动旧任务。')+
-    split(panel('工程模型',select('当前领域配置','model',[['关闭','关闭 · 仅确定性判断'],['本地 Codex','本地 Codex CLI'],['本机服务','本机兼容服务']],state.modelDraft??d.model)+
-    field('服务端口 · 仅本机服务使用','port',state.port,true)+line('当前生效',d.model)+
-      actions(mainBtn('apply-model','模拟检查并保存'))+note('使用预设响应。仅端口 11434 模拟可达。不会发起网络请求或保存凭据。')),
-    panel('连接与演示',line('DomainHarness','0.11.11 · 目标基线')+line('Tally 连接',state.online?'模拟在线':'模拟离线')+line('Forge',state.broken?'模拟失联':'模拟可用')+
-      line('UX / Simulator','模拟可用')+actions(btn('toggle-online',state.online?'模拟离线':'恢复连接'),btn('fault',state.broken?'恢复 Forge':'模拟 Forge 失联'))+
-      actions(btn('reset','重置演示','RotateCcw','ghost'))));
 }

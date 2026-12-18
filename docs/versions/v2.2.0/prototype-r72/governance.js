@@ -64,7 +64,7 @@ function makeGovernance({archive:A,kb,copy,same,outcome,integer}) {
   }
   function design(j){
     const r=j.r;
-    return {source:j.source,semantic:copy(j.review.semantic),clarifications:copy(j.review.issues),manual:copy(j.review.manual),extra:copy(j.review.extra),policy:j.review.policy,mode:j.review.mode,
+    return {resources:copy(j.resources),source:j.source,semantic:copy(j.review.semantic),clarifications:copy(j.review.issues),manual:copy(j.review.manual),extra:copy(j.review.extra),policy:j.review.policy,mode:j.review.mode,
       target:'apps/admin',environment:'本地样例 · staging',contracts:[
         {sap:'SAP1',entry:'approval.decide',io:'金额、策略 → 免审 / 主管审批 / 待补证 / 拒绝',effect:'只读 · '+(r.op==='gt'?'>':'≥')+' P1',tests:['U01','U02','U03','U04','I01','R01'],task:'T02'},
         {sap:'SAP0',entry:'review/inbox',io:'申请编号、决定 → 待办和回读结果',effect:'两端同一决定',tests:['I02','I03'],task:'T03'},
@@ -92,10 +92,11 @@ function makeGovernance({archive:A,kb,copy,same,outcome,integer}) {
     for(const [i,t] of tasks.entries()){
       if(j.review.mode==='serial'&&i&&!t.deps.includes(tasks[i-1].id))t.deps.push(tasks[i-1].id);
       t.reviewRequest=j.review.manual.find(m=>m.id===t.id)||null;
-      t.agent=agents[t.id];t.human=!!t.reviewRequest||j.review.policy==='all'||j.review.policy==='key'&&['T01','TV1'].includes(t.id);
+      t.components=j.resources.rules.filter(row=>row.task===t.id).map(row=>row.id+'@'+row.v);
+      t.executor=j.resources.config.agent.runner;t.agent=agents[t.id];t.human=!!t.reviewRequest||j.review.policy==='all'||j.review.policy==='key'&&['T01','TV1'].includes(t.id);
       t.validator=t.id==='TV1'?'Consumer-QA':'Check-'+t.id;
       t.allowed=[t.file];t.forbidden='不能改蓝图、其他工作包或测试预期';
-      t.target='sample/'+j.key+'/integration';t.stop='契约不符、前置未通过、写入越界或回执缺失时停止';
+      t.target=j.resources.repository+'@'+j.resources.config.github.branch;t.stop='契约不符、前置未通过、写入越界或回执缺失时停止';
       t.gates=['前置与输入绑定','写集核对','产物检查',t.human?'人工审核提交':'自动样例复核'];
       t.reason=t.deps.map(dep=>[dep,dep==='T01'?'共享契约':dep==='TV1'?'验包结论':dep==='T06'?'集成结果':t.id==='T06'?'组装输入':t.id==='TV1'?'消费复验':'串行资源限制']);
     }

@@ -18,7 +18,7 @@ function runSummary(x) {
   const scope=['全部',...new Set(rows.map(t=>t.group))];
   const chosen=rows.filter(t=>which==='全部'||t.group===which);
   const runnable=x.stage!=='active'&&x.stage!=='delivered';
-  const banner=failed.length?`<div class="defect"><span class="caption">${ic('CircleAlert',16)} I02　集成失败</span>
+  const banner=failed.some(t=>t.id==='I02')?`<div class="defect"><span class="caption">${ic('CircleAlert',16)} I02　集成失败</span>
     <h2>审批端使用了错误的比较方式</h2>
     <p>等额输入 ${x.r.limit}　·　契约预期 <b>${failed[0].expected}</b>　·　端侧实测 <b>${failed[0].actual}</b></p>
     <div class="patch"><code>−　reviewer.amount ${c.assembly.ux.reviewerOp==='gt'?'&gt;':'≥'} policy.limit</code>
@@ -32,11 +32,11 @@ function runSummary(x) {
     tabs(scope.map(g=>[g,g]),which,'filter')+
     list(['用例','检查内容','输入','预期','实测','结果','追溯'],chosen.slice().sort((a,b)=>(b.status==='FAIL')-(a.status==='FAIL')).map(r=>[
       r.id,esc(r.title),esc(r.input),esc(r.expected),esc(r.actual),resultBadge(r.status),btn('task:'+r.task,r.source+' → '+r.task,'','link')]))+
-    (runnable?actions(btn('suite','运行全部必检','Play','primary',!state.online),
-      which!=='全部'?btn('subset','仅运行所选组','FlaskConical','',!state.online):''):'')+
+    (runnable&&which!=='全部'?actions(btn('subset','仅运行所选组','FlaskConical','',!state.online)):'')+
     '<small>筛选不改变必检总数。每次运行生成独立记录，只跑单组会使其他组标为未执行。所有结果由浏览器样例计算。</small>',
     pill(demo.gate(x)?'具备交付条件':failed.length?'禁止交付':'等待完整测试',demo.gate(x)?'ok':failed.length?'danger':'warn'))+
     ((x.runs||[]).length?panel('历次测试 · 保留原始结果',x.runs.slice().reverse().map(t=>`<details><summary>${t.manifest.key}　#${t.id}　${timeLabel(t.time)}　${count(t.rows,'PASS')} / ${t.rows.length} 通过 · ${count(t.rows,'FAIL')} 失败</summary>
+      ${line('CI 回执',esc(t.ci.run)+' · '+esc(t.ci.state))+line('流水线',esc(t.ci.provider+' / '+t.ci.pipeline))+line('提交与快照',shaBtn(t.ci.commit)+' / '+short(t.ci.profile))}
       ${list(['用例','预期','实测','结果'],t.rows.map(y=>[y.id,esc(y.expected),esc(y.actual),resultBadge(y.status)]))}</details>`).join('')):'');
 }
 function release() {
@@ -50,7 +50,7 @@ function release() {
     btn('release','锁定交付','LockKeyhole','primary',!state.online||!valid||d.incident);
   return title+`<section class="card releasebar"><div><span class="caption">候选制品　/　STAGING</span><h2>${c.key}　<code>${demo.stamp(c)}</code></h2></div>
     ${actions(btn('manifest','导出清单','Download'),control)}</section>`+
-    runSummary(x)+split(panel('交付清单',ident(demo.candidate(x))+line('目标','staging · 预发布')+line('测试回执',x.lock?'#'+x.lock.test+' · 已锁定':'待锁定')+
+    ciPanel(x)+runSummary(x)+split(panel('交付清单',ident(demo.candidate(x))+line('目标','staging · 预发布')+line('测试回执',x.lock?'#'+x.lock.test+' · 已锁定':'待锁定')+
       `<details><summary>查看完整制品清单</summary>${codebox(c)}</details>`),
       panel('变更与恢复',line('本批次',kinds[x.type])+line('审批逻辑',rule(x.r))+line('恢复点',x.previous?x.previous.rc:'首次部署 · 保留后台骨架')+
         note('锁定后需先做预发布冒烟测试。只有核对端绑定和写入回读后才切换。')))+historyPanel();

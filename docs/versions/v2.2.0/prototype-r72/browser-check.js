@@ -6,8 +6,9 @@
   const assert=(value,msg)=>{if (!value) throw new Error(msg+' at '+state.page); count++;};
   const find=id=>(dialog.open?dialog:document).querySelector('[data-act="'+id+'"]');
   const click=id=>{
-    if(find(id)?.closest('aside')&&!find(id).getClientRects().length)find('menu').click();
-    const el=find(id);
+    if(find(id)?.closest('aside')&&!find(id).getClientRects().length&&
+       ![...document.querySelectorAll('[data-act="'+id+'"]')].some(x=>x.getClientRects().length))find('menu').click();
+    const el=[...(dialog.open?dialog:document).querySelectorAll('[data-act="'+id+'"]')].find(x=>x.getClientRects().length);
     assert(el&&!el.disabled&&el.getClientRects().length,'Missing or disabled '+id);
     el.click();
   };
@@ -31,7 +32,16 @@
   }
   const saved=localStorage.getItem(key);
   try {
-    click('resume:1');contains('23 个源文件');contains('等额时是否需要');
+    const apply=()=>{click('probe-cfg');click('apply-cfg');click('confirm-cfg');};
+    click('quick:agent');input('cfg-parallel','9');click('probe-cfg');assert(find('apply-cfg').disabled,'Capacity');
+    input('cfg-parallel','3');apply();click('config:github');input('cfg-rights','只读');click('probe-cfg');contains('只读连接');
+    input('cfg-rights','读取与提交草案');input('cfg-repo','pilot-{id}');apply();
+    click('config:ci');input('cfg-provider','GitHub Actions');apply();
+    assert(j.resources.config.ci.provider==='Woodpecker','Auto-applied draft');
+    click('go:library');click('pick:approval');click('lib-tab:trial');click('lib-run');click('lib-pin');click('lib-confirm');
+    click('adopt');contains('pilot-{id}');click('sync-batch');
+    assert(j.resources.repository==='tally-lab/pilot-lab'&&j.resources.components.approval==='1.1.0','Adoption lost');
+    click('go:home');click('resume:1');contains('23 个源文件');contains('等额时是否需要');
     assert(find('accept-source').disabled,'Open blocker ignored');
     click('view:links');click('file:R17');contains('rules/R17.yaml');
     input('commentText','作为等额边界回归依据');click('add-note');
@@ -47,8 +57,9 @@
     input('reviewWhy','已核对修改');click('accept-task');click('launch');contains('Agent 执行台');
     click('collect');click('task:T03');contains('本人提交时是否禁止自批');input('reviewWhy','绑定不允许自批');click('accept-task');click('auto');assert(j.selected==='TV1','Missing validator');
     input('reviewWhy','验包结果完整');click('accept-task');click('auto');click('buildtab:audit');contains('批准计划');
-    click('go:release');click('suite');contains('15 / 15');click('release');click('deploy');click('activate');
-    click('return');click('go:home');click('resume:2');contains('Forge-A 正在执行 T02');click('task:T04');click('start');click('complete');
+    click('go:release');contains('GitHub Actions');click('quick:ci');contains('返回应用交付');click('go:release');click('ci-fail');contains('节点失联');assert(find('release').disabled,'Stale CI');click('suite');contains('16 / 16');contains('组件版本与任务产物一致');click('release');click('deploy');click('activate');
+    click('return');click('go:home');click('resume:2');contains('Forge-A 正在执行 T02');click('task:T04');click('component:boundary@1.0.0');contains('返回应用构建');click('go:build');
+    assert(j.selected==='T04'&&j.tab==='dag','Lost source task');click('start');click('complete');
     click('buildtab:runs');click('collect');click('buildtab:dag');click('auto');click('task:TV1');
     input('reviewWhy','样例复验');click('accept-task');click('auto');
     click('go:home');click('switch');click('switch:0');contains('审批端与规则');
@@ -100,10 +111,25 @@
     click('assets');click('apply-assets');click('order');click('quote');contains('3570');
     assert(d.jobs.length===1&&d.orders[0].state==='待主管审批'&&d.orders[1].state==='免主管审批','Asset drift');
     click('go:rules');input('op','gte');click('go:lab');contains('需重制审批包');
-    click('return');click('go:settings');input('model','本机服务');input('port','9');click('apply-model');
-    assert(d.model==='关闭','Failed check applied');input('port','11434');click('apply-model');
-    assert(d.model==='本机服务'&&d.jobs[0].model==='关闭','Attempt snapshot lost');
-    click('go:library');input('device','wrong');click('evaluate');contains('机型不符');
+    click('return');click('go:settings');click('config:llm');
+    const oldModel=d.model;
+    input('cfg-port','9');click('probe-cfg');contains('检查失败');
+    assert(find('apply-cfg').disabled&&d.model===oldModel,'Failed check applied');
+    input('cfg-port','11434');input('cfg-model','tally-code-7b');click('probe-cfg');click('apply-cfg');click('confirm-cfg');
+    assert(d.model.includes('7b')&&d.jobs[0].model===oldModel,'Attempt snapshot lost');
+    click('config:history');click('restorecfg:0');click('probe-cfg');click('apply-cfg');click('confirm-cfg');
+    assert(!d.env.overrides.llm&&d.model===oldModel,'Restore failed');
+    click('scope:base');click('config:agent');input('cfg-tester','仅确定性工具');apply();assert(R.current(state.domains[1],'agent').parallel==='3','Domain override lost');click('scope:domain');
+    click('config:sdk');input('cfg-forge','服务不可用');click('probe-cfg');assert(find('apply-cfg').disabled,'Missing service');click('discard-cfg');
+    click('go:library');input('lib-query','not-a-component');contains('没有符合条件');click('lib-reset');
+    input('lib-type','Element');click('lib-filter:up');click('pick:validity');click('lib-tab:versions');contains('无效日期区间');
+    click('lib-view:1.2.0-rc.1');contains('要求 SDK');click('lib-tab:trial');assert(find('lib-run').disabled,'Unsupported SDK');
+    input('lib-version','1.1.0');input('lib-scenario','2');click('lib-run');contains('机型不符');
+    input('lib-scenario','4');assert(find('lib-pin').disabled,'Proof not invalidated');click('lib-run');click('lib-pin');click('lib-confirm');
+    assert(R.pins(d).validity==='1.1.0'&&live.components.validity==='1.0.0','Pin leaked into runtime');
+    click('lib-history');click('lib-undo');click('lib-restore');assert(R.pins(d).validity==='1.0.0','Undo');
+    click('derive');input('fork-name','试点手册检查');click('make-copy');contains('私有副本');click('lib-filter:custom');contains('试点手册检查');
+    click('lib-filter:all');
     click('go:domains');click('switch');click('switch:0');
     assert(d.id==='PO'&&d.orders.length===3,'Lost domain');
     const layout=[];

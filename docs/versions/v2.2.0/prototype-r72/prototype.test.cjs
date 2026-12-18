@@ -312,3 +312,114 @@ for (const mode of ['parallel','serial'])test('Real Git round-trip of '+mode+' t
   assert.equal(j.repo[0].root,j.source);gitEvidence(t,j);
 });
 
+
+const R=m.resources;
+function configure(d,k,props,scope='domain',all=[d]){
+  Object.assign(R.draft(d,scope,k).value,props);
+  assert.equal(R.probe(d,scope,k),true);
+  assert.equal(R.apply(all,d,scope,k),true);
+}
+test('Configuration • each form rejects invalid input, changed fields invalidate the proof',()=>{
+  const d=m.seed(),before=R.effective(d);
+  for(const [key,fields] of Object.entries({
+    llm:{port:'2',timeout:'9000',model:'未安装的档位'},
+    github:{rights:'只读',repo:'../sample',branch:'..'},
+    agent:{parallel:'0',runner:'远程执行器（失联）',validator:'由构建者自验'},
+    ci:{provider:'GitHub Actions',runner:'节点离线',minutes:'0'},
+    sdk:{version:'0.12.0-preview',sim:'服务不可用'}
+  })){
+    const f=R.draft(d,'domain',key);Object.assign(f.value,fields);
+    assert.equal(R.probe(d,'domain',key),false);
+    assert.equal(R.apply([d],d,'domain',key),false);
+    assert.ok(f.proof.rows.some(row=>!row.ok&&row.detail));
+  }
+  assert.deepEqual(before,R.effective(d));
+  const f=R.draft(d,'base','agent');assert.ok(R.probe(d,'base','agent'));
+  f.value.parallel='3';assert.equal(R.apply([d],d,'base','agent'),false);assert.equal(d.env.log.length,0);
+});
+test('Configuration • workspace defaults respect domain overrides, return to inheritance and audit',()=>{
+  const d=m.seed(),other=m.seed('另一领域','ALT'),all=[d,other];
+  configure(d,'llm',{provider:'关闭'});
+  configure(other,'llm',{provider:'本地 Codex CLI',model:'codex-local',auth:'ref.codex.local'},'base',all);
+  assert.equal(d.model,'关闭');assert.match(other.model,/codex-local/);
+  R.draft(d,'domain','llm').inherit=true;
+  configure(d,'llm',{});
+  assert.equal(d.model,other.model);assert.equal(d.env.overrides.llm,undefined);
+  assert.equal(d.env.log[0].before.provider,'关闭');assert.equal(d.env.log[0].inherit,true);
+  assert.equal(other.env.log.length,1);
+});
+test('A batch can adopt before planning, then binds agent capacity, role, host, target, branch and model',()=>{
+  const d=m.seed(),j=m.submit(d,d.revisions[0],true);
+  const snapshot=m.copy(j.resources);
+  configure(d,'agent',{parallel:'1',host:'Windows',tester:'仅确定性工具'});
+  configure(d,'github',{repo:'test-{id}',owner:'sample',mode:'按运行分支',branch:'next'});
+  configure(d,'llm',{model:'tally-code-7b'});
+  assert.deepEqual(j.resources,snapshot);assert.equal(R.match(d,j),false);
+  assert.ok(R.adopt(d,j));assert.ok(R.match(d,j));assert.ok(m.fixturePlan(j));
+  const approved=m.copy(j.resources);
+  configure(d,'agent',{parallel:'4'});assert.equal(R.adopt(d,j),false);
+  m.runReady(j);assert.ok(m.start(j,'T02'));assert.equal(m.start(j,'T03'),false);
+  const r=m.find(j,'T02').runs[0];
+  assert.match(r.branch,/run-/);assert.match(r.model,/7b/);assert.equal(r.host,'Windows');
+  assert.equal(r.target,'sample/test-po@next');assert.ok(r.components.includes('approval@1.0.0'));
+  assert.ok(m.pause(j,'T02'));assert.ok(m.start(j,'T03'));assert.equal(m.start(j,'T02'),false);
+  m.complete(j,'T03');assert.ok(m.start(j,'T02'));m.complete(j,'T02');
+  m.runReady(j,false,true);assert.equal(j.stage,'built');assert.deepEqual(j.resources,approved);
+  assert.equal(m.find(j,'T04').runs[0].model,'仅确定性工具');
+  assert.ok(m.verify(j));
+});
+test('CI receipts bind candidate, check suite, job commit and snapshot, including a lost node and retry',()=>{
+  const d=m.seed();
+  configure(d,'ci',{provider:'GitHub Actions',pipeline:'.github/workflows/verify.yml',trigger:'候选生成时自动运行'});
+  const j=m.submit(d,d.revisions[0],true);
+  assert.ok(m.fixturePlan(j));m.runReady(j,false,true);
+  assert.equal(j.stage,'verified');assert.equal(j.runs.length,1);
+  const ci=m.lastRun(j).ci;assert.equal(ci.provider,'GitHub Actions');assert.equal(ci.state,'PASSED');
+  assert.equal(ci.commit,m.accepted(m.find(j,'T07')).sha);assert.equal(ci.profile,j.resources.key);
+  ci.commit='wrong';assert.equal(m.gate(j),false);assert.equal(m.release(d),false);
+  assert.equal(m.verify(j,'全部',true),false);assert.equal(m.lastRun(j).ci.state,'NO_RUNNER');
+  assert.ok(m.lastRun(j).rows.every(row=>row.status==='NOT_RUN'));
+  assert.equal(m.verify(j,'集成'),false);assert.equal(m.lastRun(j).ci.state,'PARTIAL');
+  assert.ok(m.verify(j));assert.equal(j.runs.length,4);assert.ok(m.release(d));
+});
+test('Version choices • SDK, source, trial identity, inputs and private copy isolation',()=>{
+  const d=m.seed(),other=m.seed('第二领域','ALT'),c=R.find(d,'validity');
+  assert.equal(R.list(d).length,10);
+  for(const [id,v] of [['validity','1.2.0-rc.1'],['validity','0.9.0'],['stamp','1.1.0']]){
+    const p=R.trial(d,id,v,0);assert.ok(p.block);assert.equal(R.pin(d,id,v,p),false);
+  }
+  const p=R.trial(d,c.id,'1.1.0',4);assert.match(p.result,/待补证/);
+  assert.equal(R.trial(d,c.id,'1.0.0',4).result,'已过期');
+  assert.equal(R.pin(d,'approval','1.1.0',p),false);
+  d.draft.limit='1500';assert.equal(R.pin(d,c.id,'1.1.0',p),false);
+  d.draft.limit='1000';assert.ok(R.pin(d,c.id,'1.1.0',p));
+  assert.ok(R.undo(d));assert.equal(R.pins(d).validity,'1.0.0');
+  const fork=R.derive(d,c,'1.1.0','私有检查');assert.equal(fork.from,c.id);
+  assert.equal(fork.versions.length,1);assert.equal(R.find(other,fork.id),undefined);
+  assert.equal(R.derive(d,c,'1.1.0','私有检查'),false);assert.equal(R.trial(d,c.id,'1.1.0',333),null);
+});
+test('Version-only rebuild • test the actual reference, preserve old orders through activation and rollback',()=>{
+  const d=m.seed();install(d);m.order(d,2000);
+  const old=m.copy(d.live),v=d.revisions[0];
+  assert.equal(m.kind(d,v),'same');
+  const p=R.trial(d,'approval','1.1.0',0);assert.ok(R.pin(d,p.id,p.v,p));
+  assert.equal(m.kind(d,v),'components');assert.equal(m.applyAssets(d,v),false);
+  const j=m.submit(d,v,true);assert.ok(m.fixturePlan(j));m.runReady(j,false,true);
+  assert.ok(m.find(j,'T02').out.dependencies.includes('approval@1.1.0'));
+  assert.ok(m.verify(j));assert.ok(m.lastRun(j).rows.some(row=>row.input==='approval@1.1.0'&&row.status==='PASS'));
+  assert.deepEqual(d.live,old);assert.ok(m.release(d)&&m.deploy(d)&&m.activate(d));
+  assert.equal(d.live.components.approval,'1.1.0');assert.deepEqual(d.orders[0].at,old);
+  assert.ok(m.rollback(d));assert.deepEqual(d.live,old);
+});
+test('Queued handoff retains the reviewed defaults until an explicit pre-plan adoption',()=>{
+  const d=m.seed(),v=d.revisions[0];
+  assert.equal(m.submit(d,v,false),'queued');
+  configure(d,'agent',{parallel:'2'});
+  assert.ok(R.pin(d,'validity','1.1.0',R.trial(d,'validity','1.1.0',4)));
+  const j=m.sync(d);
+  assert.equal(j.resources.config.agent.parallel,'4');
+  assert.equal(j.resources.components.validity,'1.0.0');
+  assert.ok(R.adopt(d,j));
+  assert.equal(j.resources.config.agent.parallel,'2');
+  assert.equal(j.resources.components.validity,'1.1.0');
+});

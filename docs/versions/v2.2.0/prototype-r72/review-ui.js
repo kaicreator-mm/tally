@@ -144,7 +144,7 @@ function planScreen(x){
 function agentTable(x){
   const running=x.tasks.filter(t=>t.status==='running'),review=x.tasks.filter(t=>t.status==='review');
   return panel('Agent 执行台　'+running.length+' 执行中　·　'+review.length+' 待复核',
-    (running.length?note(running.map(t=>t.agent+' 正在执行 '+t.id+' '+t.title).join('　·　')):'')+
+    executionSummary(x)+(running.length?note(running.map(t=>t.agent+' 正在执行 '+t.id+' '+t.title).join('　·　')):'')+
     (review.length?note('复核后才交给下游　'+review.map(t=>taskBtn(t.id)).join('　'),'warning'):'')+
     list(['Agent / 任务','状态','当前动作或受阻原因','尝试','提交'],x.tasks.map(t=>{
       const a=last(t.runs);
@@ -160,7 +160,7 @@ function attempts(x,t){
   return t.runs.slice().reverse().map(a=>{
     const verdict=a.cancelled?'已取消':a.decision?(a.ok?'已接收':'已驳回'):a.ok===false?'执行失败':taskStates[t.status];
     return `<details ${a===last(t.runs)?'open':''}><summary>第 ${a.n} 次 · ${a.agent} · ${verdict}</summary>
-      ${line('领取记录',a.claim)+line('开始',dt(a.started))+line('执行结束',dt(a.ended))+line('分支',a.branch)+line('隔离目录',a.worktree)}
+      ${line('领取记录',a.claim)+line('开始',dt(a.started))+line('执行结束',dt(a.ended))+line('分支',a.branch)+line('隔离目录',a.worktree)+line('执行器',esc(a.runner+' / '+a.host))+line('模型策略',esc(a.model))+line('配置版本',short(a.toolchain))+line('目标',esc(a.target))}
       ${line('提交',shaBtn(a.sha))}${a.decision?note(esc(a.decision.who+' · '+a.decision.reason),a.ok?'success':'warning'):''}
       ${codebox(a.log.join('\n'))}${a.output?'<details><summary>产物详情</summary>'+codebox(a.output)+'</details>':''}
     </details>`;
@@ -260,13 +260,15 @@ function reviewAction(act,arg){
     case 'accept-task':case 'reject-task':{
       const pass=act==='accept-task';
       if(!demo.decide(x,x.selected,pass,x.reviewWhy||''))return notify('请填写复核结论并核对提交');
-      x.reviewWhy='';return finish('build',pass?'已接收该提交，更新下游依赖':'已驳回，重试会产生新的尝试');
+      x.reviewWhy='';if(['mismatch','verified'].includes(x.stage))return finish('release','已按批次配置运行 CI 样例');
+      return finish('build',pass?'已接收该提交，更新下游依赖':'已驳回，重试会产生新的尝试');
     }
     case 'launch':case 'collect':
       if(!state.online||x.stage!=='tasks')return;
       for(const t of x.tasks.filter(q=>q.status===(act==='launch'?'ready':'running'))){
         if(act==='launch')demo.start(x,t.id);else demo.complete(x,t.id,state.broken);
       }
+      if(['mismatch','verified'].includes(x.stage))return finish('release','已按批次配置运行 CI 样例');
       x.tab=x.stage==='built'?'dag':'runs';return finish('build','执行状态已更新');
     case 'commit':return commitView(x,arg);
     case 'zip-bp':return saveBundle(state.page==='versions'?K.bundle(d,v):G.bundleOf(x));

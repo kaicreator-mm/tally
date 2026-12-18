@@ -128,6 +128,7 @@ function onChat(act,arg) {
   } else if(act==='brief-download') download('domain-brief.json',propose(c));
   else if(act==='create'&&completeBrief(c)&&!state.domains.some(x=>x.name===c.name.trim())) {
     const x=demo.seed(c.name.trim(),'D'+(state.domains.length+1),true);
+    x.env.base=demo.copy(d.env.base);x.model=demo.resources.model(x.env.base.llm);
     x.goal=c.goal;x.brief=demo.copy(propose(c));x.draft=demo.copy(x.brief.r);
     x.note='';state.domains.push(x);state.index=state.domains.length-1;
     state.tab='rule';selected=0;state.modelDraft=null;state.chat=freshConversation();state.back='domains';

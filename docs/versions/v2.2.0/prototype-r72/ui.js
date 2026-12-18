@@ -19,7 +19,7 @@ const split = (l,r)=>`<div class="split"><div>${l}</div><div>${r}</div></div>`;
 const op = r=>r.op==='gt'?'超过':'达到或超过';
 const rule = r=>`金额${op(r)} ${esc(r.limit)||'—'} 时须主管审批`;
 const version = v=>v?demo.fmt(v.n):'尚未保存';
-const kinds = {initial:'首次构建',policy:'仅更新资产',logic:'重制审批包',same:'与运行版本一致'};
+const kinds = {components:'组件版本变更',initial:'首次构建',policy:'仅更新资产',logic:'重制审批包',same:'与运行版本一致'};
 const stages = {plan:'交接复核',planning:'计划待审',tasks:'执行任务',built:'待测试',verified:'待交付',mismatch:'测试失败',delivered:'待部署',active:'已启用',cancelled:'已取消'};
 const sections = {
   home:['工作台','LayoutDashboard'], domains:['领域管理','FolderKanban'], build:['应用构建','Hammer'],
@@ -35,7 +35,7 @@ probe.append(document.createElement('div'),document.createElement('div'));
 document.body.append(probe);
 if (probe.scrollHeight!==1) document.documentElement.classList.add('no-gap');
 probe.remove();
-const key='tally.review.blueprint.3';
+const key='tally.review.workspace.1';
 function blank() {
   const po=demo.seed('采购协同','PO'), fresh=demo.seed('采购试点','LAB');
   const first=demo.submit(po,po.revisions[0],true);
@@ -54,7 +54,7 @@ function blank() {
   demo.start(sample,'T02');demo.start(sample,'T03');demo.start(sample,'T04');demo.pause(sample,'T04');
   sample.selected='T02';sample.tab='runs';
   return {domains:[po,fresh,liveDemo],index:1,page:'home',tab:'rule',online:true,broken:false,
-    attempt:false,port:'11434',device:'valid',modelDraft:null,chat:freshConversation()};
+    settingsKey:'llm',scope:'domain',chat:freshConversation()};
 }
 let state=blank(), stored=true, menu=false, selected=0, timer, d, v, j, live, admin;
 try { state=JSON.parse(localStorage.getItem(key))||state; } catch { stored=false; }
@@ -88,7 +88,7 @@ function render(top=false) {
   const oldKey=focus?.act, oldField=focus?.field;
   const screens={chat,home,domains,build,release,ops,library,settings,overview,rules,versions,tools,lab,orders,reports};
   document.title=(current==='chat'?'新建领域':nav[current][0])+' · '+(admin?d.name+'管理后台':'Tally');
-  document.body.className=(admin?'admin ':'')+(menu?'menu':'');
+  document.body.className=(admin?'admin ':'')+(menu?'menu ':'')+'view-'+current;
   saveState();
   $('#app').innerHTML=`
     <aside>
@@ -117,7 +117,7 @@ function render(top=false) {
       </div>
       <main>${!stored?note('浏览器限制了本地保存。关闭页面将丢失本次修改。','warning'):''}
       ${!state.online?note('模拟离线中。仍可编辑、试算和保存，待发送版本已保留。'+btn('toggle-online','恢复连接','','link')):''}
-      ${screens[current]()}</main>
+      ${['settings','library'].includes(current)?returnToSource():''}${screens[current]()}</main>
     </div>`;
   if(current==='chat') {const box=$('.thread');box.scrollTop=box.scrollHeight;}
   if (top) {
@@ -132,6 +132,15 @@ function go(page) {
   if ($('#dialog').open) $('#dialog').close();
   menu=false;
   if (sections[state.page] && spaces[page]) state.back=state.page;
+  const inResource=p=>['settings','library'].includes(p);
+  if(inResource(page)&&!inResource(state.page)){
+    delete state.resourceOrigin;
+    if(['build','release','ops','tools','versions'].includes(state.page)){
+      const x=candidateJob();
+      state.resourceOrigin={domain:d.id,page:state.page,task:x?.tab==='dag'?x.selected:null};
+    }
+  }
+  if(!inResource(page))delete state.resourceOrigin;
   state.page=page;
   render(true);
 }

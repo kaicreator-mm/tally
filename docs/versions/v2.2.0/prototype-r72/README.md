@@ -1,10 +1,17 @@
-# Tally v2.2.0 · 从多文件蓝图到可核查的任务提交
+# Tally v2.2.0 · 工程配置、组件版本与蓝图交付
 
 2026-12-19 · **PROPOSED，供交互评审** · [蓝图约定 BP/0.2](BLUEPRINT.md) · [产品 R7.2](../PRODUCT_L1_R7.md) · [版本 #670](https://github.com/kaicreator-mm/tally/issues/670) · [产品 #679](https://github.com/kaicreator-mm/tally/pull/679) · [原型 #680](https://github.com/kaicreator-mm/tally/pull/680)
 
 业务人员在同一个应用管理后台维护来源、规则与验收例。Tally 接收指定版本的蓝图，审查业务边界、设计包和使用端、调度工厂及 Agent、独立检查样例、组装并交付。启用后新增业务继续在原后台处理。
 
-本版在 `295976de12911c9d847689801bf24767cc5f8ccd` 的交付原型上继续，产品参照 #679 的 `fa1ee3b0a143ab072706b3fd8071efbc53ad55c5`。用户已确认本次术语使用 DKE → SAP → DIS/ECP。参考资料、映射和假设见 [蓝图约定](BLUEPRINT.md)。本版演示必要的业务和工程人工判断，不扩展真实身份或权限治理。
+本版在 `3be201a0b1b160eef328cbf14eb6f54e37b98920` 的蓝图原型上继续，产品参照 #679 的 `fa1ee3b0a143ab072706b3fd8071efbc53ad55c5`。用户已确认本次术语使用 DKE → SAP → DIS/ECP。参考资料、映射和假设见 [蓝图约定](BLUEPRINT.md)。本版演示必要的业务和工程人工判断，不扩展真实身份或权限治理。
+
+## 先试两条新路径
+
+- 工作台 → Agent 配置。将并发改成 1，检查并应用。打开「比较并同步」核对待审批次。在批准计划后启动就绪层，查看执行器、模型策略、分支和输入。可在设置切换工作区默认值与当前领域覆盖。LLM、CI、GitHub、SDK 和三工厂各自提供检查及失败示例。
+- 组件库 → 有效期检查 → 版本比较。查看反向日期的结果差异，切换到试用，选「截止日早于生效日」，运行后锁定 1.1.0。核对使用方和批次差异。同步后完成蓝图与计划审核，在 T02 和交付回归里检查版本。线上组件在部署前保持原值。
+
+[交互说明、状态边界和设计依据](DESIGN.md) 包含五类配置、变更记录、组件复用、人工介入与恢复路径。本次仅更新原型目录和交接索引，产品正文与生产服务保持不变。
 
 ## 从三个入口评审
 
@@ -41,14 +48,14 @@ npm run build
 npm run example
 ```
 
-打开 `Tally-v2.2.0-Blueprint.html`，无需服务端。页面附带规范、脚本、样式、图标和许可。仅使用合成数据，浏览器允许时使用独立 localStorage 键保存进度，问号菜单可重置本版。运行 `npm run example` 可生成 `Tally-v2.2.0-Blueprint-Example.zip`，浏览器也支持导出当前交接的蓝图或工程证据。
+打开 `Tally-v2.2.0-Studio.html`，无需服务端。页面附带规范、脚本、样式、图标和许可。仅使用合成数据，浏览器允许时使用独立 localStorage 键保存进度，问号菜单可重置本版。运行 `npm run example` 可生成 `Tally-v2.2.0-Blueprint-Example.zip`，浏览器也支持导出当前交接的蓝图或工程证据。
 
 样例包含额外回归输入和指定复核，刻意保留一次比较符漏检。与默认采购协同的 13 项必检相比，样例增加 X01，共 14 项。沿 `blueprint/` → `exchange/` → `evidence/plan.json` → `evidence/tasks/` → `evidence/logs/` → `evidence/test-runs.json` → `evidence/deployment.json` 查看。`history.fi` 在空白样例仓库中导入，`git-index.json` 提供对照。未集成的重试分支保留历史，不能只按最新时间推断已接受的版本。
 
-- Node 24.24.0 [行为测试](prototype.test.cjs) 16/16 通过。覆盖蓝图范围、引用、变更传播、双阶段复核、过期计划、写集重叠、串并行依赖、失败恢复、驳回重试和 Git 回读。
-- Qt WebEngine 5.15.2 执行 [交互脚本](browser-check.js)，1440、1280、768、390 和 375 每种宽度 333 项断言通过。安装 Playwright Chromium 后可用 `npm run check:browser` 复跑，该入口本次未执行。
+- Node 24.24.0 [行为测试](prototype.test.cjs) 23/23 通过。覆盖配置继承和恢复、待审同步、离线快照、组件升级与回退、CI 失联与完整重跑、蓝图范围、引用、变更传播、双阶段复核、过期计划、写集重叠、串并行依赖、失败恢复、驳回重试和 Git 回读。
+- Qt WebEngine 5.15.2 执行 [交互脚本](browser-check.js)，1440、1280、768、390 和 375 每种宽度 432 项断言通过，未发现页面横向溢出。安装 Playwright Chromium 后可用 `npm run check:browser` 复跑，该入口本次未执行。
 - [示例导出](example.cjs) 产生 54 个文件，校验了 23 个源文件、11 份执行日志和 13 个 Git 提交。导入空白 Git 仓库后逐项比对提交、父提交、文件和任务输出。RC1 仅 I02 失败，RC2 全部通过。
-- 离线页面 SHA-256 为 `4422c55269192fd3ddc9347aa056a16451de770ba4755e4d5e77722c160c7801`。
+- 离线页面 SHA-256 为 `80e1b751e37f4d7f7e48be3c426034ad3c2646607bc341157bd7106a7f1c7f9d`。
 
 ## 评审边界
 

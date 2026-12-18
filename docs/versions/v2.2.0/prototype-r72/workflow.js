@@ -70,6 +70,7 @@ function makeEngineering(api) {
     if(j?.stage!=='tasks'||!gov.current(j))return false;
     ready(j);
     const t=find(j,id);
+    if(j.tasks.filter(other=>other.status==='running').length>=+j.resources.config.agent.parallel)return false;
     if(!t||!['ready','failed','paused'].includes(t.status)||
       !t.deps.every(dep=>intact(j,find(j,dep)))||
       j.tasks.some(x=>x!==t&&['running','paused','review'].includes(x.status)&&(x.file===t.file||x.agent===t.agent)))return false;
@@ -78,8 +79,12 @@ function makeEngineering(api) {
     if(t.status==='paused')log(recent(t),'恢复当前尝试 · 重新检查输入和写入范围');
     else{
       const n=t.runs.length+1,claim=j.key+'-'+id+'-A'+n;
-      const a={n,claim,agent:t.agent,started:at(),branch:'sample/'+j.key+'/'+id+'-a'+n,
-        worktree:'worktrees/'+claim,plan:j.planId,model:j.model,log:[],
+      const cfg=j.resources.config, branchKey=cfg.github.mode==='按任务分支'?id:'run-'+claim;
+      const role=({T01:'planner',T04:'tester',T08:'tester',TV1:'validator',T06:'tools',T07:'tools'})[id]||'builder';
+      const policy=role==='tools'?'仅确定性工具':cfg.agent[role];
+      const a={n,claim,agent:t.agent,started:at(),branch:'sample/'+j.key+'/'+branchKey+'-a'+n,
+        worktree:'worktrees/'+claim,plan:j.planId,model:policy==='继承工程模型'?j.model:policy,log:[],
+        runner:cfg.agent.runner,host:cfg.agent.host,toolchain:j.resources.key,components:copy(t.components),target:t.target,
         inputs:t.deps.map(x=>({id:x,sha:accepted(find(j,x)).sha,file:find(j,x).file}))};
       if(rejected){
         a.response={previous:rejected.sha,objection:rejected.decision.reason,action:answer.trim()};
@@ -88,6 +93,9 @@ function makeEngineering(api) {
       }
       t.runs.push(a);
       log(a,'领取 '+claim+' · '+a.agent+' / '+t.owner);
+      log(a,a.runner+' / '+a.host+' · '+a.model+' · 时限 '+cfg.agent.limit+' 分钟');
+      log(a,'目标 '+a.target+' · 配置 '+a.toolchain);
+      if(t.components.length)log(a,'引用 '+t.components.join(', '));
       log(a,'核对输入树 '+j.source+' · 计划 '+j.planId);
       for(const p of a.inputs)log(a,'读取 '+p.id+' '+p.file+' @ '+p.sha);
       log(a,'工作区 '+a.worktree+' · 写入授权 '+t.file);
@@ -113,7 +121,7 @@ function makeEngineering(api) {
     gov.event(j,actor,(pass?'接受 ':'驳回 ')+id,reason,a.sha);
     if(!pass){t.status='failed';t.out=null;return true;}
     t.out=copy(a.output);t.status='done';
-    if(id==='T07'){j.candidates.push(copy(t.out));j.stage='built';}
+    if(id==='T07'){j.candidates.push(copy(t.out));j.stage='built';if(j.resources.config.ci.trigger==='候选生成时自动运行')verify(j);}
     ready(j);return true;
   }
   function complete(j,id,broken=false){
@@ -126,6 +134,7 @@ function makeEngineering(api) {
       a.ok=false;t.status='failed';gov.event(j,a.agent,id+' 失联','无提交，下游等待');return false;
     }
     a.output=copy(produce(j,t));
+    if(t.components.length)a.output.dependencies=copy(t.components);
     if(a.response)a.output.reviewResponse=copy(a.response);
     log(a,'生成 '+t.file+' · '+A.blob(A.json(a.output)));
     a.check=id==='TV1'?a.output.ok:id==='T02'?a.output.op===j.r.op:id==='T06'?a.output.validation.ok:
@@ -181,13 +190,13 @@ function makeEngineering(api) {
       case 'T06': return {admin:j.domain+'-ADMIN',pkg:get('T02'),ux:get('T03'),scenarios:get('T04'),validation:get('TV1'),additional:get('T08')?.cases||[],
         pricing:get('T05')||(pricing(r)?j.previous?.quoteArtifact:null),blueprint:j.input};
       case 'T07': return {key:j.key+'-RC'+(j.candidates.length+1),assembly:get('T06'),
-        source:j.source,plan:j.planId,commits:j.tasks.filter(q=>q.id!=='T07').map(q=>[q.id,accepted(q).sha]),version:fmt(j.n),target:'staging',inputs:j.tasks.filter(x=>x.id!=='T07').map(x=>[x.id,stamp(x.out)])};
+        source:j.source,plan:j.planId,toolchain:j.resources.key,components:copy(j.resources.components),commits:j.tasks.filter(q=>q.id!=='T07').map(q=>[q.id,accepted(q).sha]),version:fmt(j.n),target:'staging',inputs:j.tasks.filter(x=>x.id!=='T07').map(x=>[x.id,stamp(x.out)])};
     }
   }
   const latest=j=>j?.candidates?.[j.candidates.length-1];
   function candidate(j) {
     const c=latest(j),a=c.assembly;
-    return {n:j.n,r:copy(j.r),pkg:a.pkg.package,app:j.previous&&!j.repair?j.previous.app:'1.'+(j.id-1)+'.'+j.repair,
+    return {components:copy(c.components),toolchain:c.toolchain,n:j.n,r:copy(j.r),pkg:a.pkg.package,app:j.previous&&!j.repair&&j.type!=='components'?j.previous.app:'1.'+(j.id-1)+'.'+j.repair,
       quote:a.pricing?.package||null,quoteArtifact:a.pricing||null,job:j.id,rc:c.key,artifact:stamp(c),ux:a.ux};
   }
   function suites(j) {
@@ -224,23 +233,36 @@ function makeEngineering(api) {
       check('R03','回归','负数量拒绝','Q2',find(j,'T05')?'T05':'T06','−1 件','拒绝',quote(r,-1));
       check('R04','回归','优惠未就绪','S5',find(j,'T05')?'T05':'T06','批量','优惠未就绪',quote(r,3,'bulk'));
     }
+    for(const [i,ref] of j.resources.rules.entries()){
+      if((j.previous?.components||api.resources.initial().pins)[ref.id]===ref.v)continue;
+      const key=ref.id+'@'+ref.v,consumed=find(j,ref.task).out.dependencies||[];
+      check('C'+String(i+1).padStart(2,'0'),'回归','组件版本与任务产物一致',ref.id,ref.task,key,key,
+        consumed.find(x=>x===key&&rc.components[ref.id]===ref.v)||'未绑定');
+    }
     for(const extra of a.additional)check(extra.id,'回归','补充 · '+extra.why,'SAP1','T08',extra.amount,extra.expected,outcome(b,extra.amount));
     return cases;
   }
   const lastRun=j=>j?.runs?.[j.runs.length-1];
+  function ciReceipt(j,c,n,rows,offline){
+    const k=j.resources.config.ci;
+    return {provider:k.provider,pipeline:k.pipeline,runner:k.runner,run:j.key+'-CI-'+n,subject:A.oid(c),
+      commit:accepted(find(j,'T07'))?.sha,profile:j.resources.key,
+      state:offline?'NO_RUNNER':rows.some(r=>r.status==='FAIL')?'FAILED':rows.some(r=>r.status!=='PASS')?'PARTIAL':'PASSED'};
+  }
   function gate(j) {
     const run=lastRun(j),c=latest(j);
     if (!run||!c||!same(c,run.manifest)||run.target!==c.target||c.target!=='staging'||
       !gov.current(j)||!c.assembly.validation.ok||!j.tasks.every(t=>intact(j,t))||j.input!==stamp(j.blueprint)||c.assembly.blueprint!==j.input||
       c.version!==fmt(j.n)||!same(c,find(j,'T07').out)) return false;
     const expected=suites(j);
-    return expected.length>0 && same(run.rows,expected) && expected.every(r=>r.status==='PASS');
+    return same(run.ci,ciReceipt(j,c,run.id,expected,false)) && expected.length>0 && same(run.rows,expected) && expected.every(r=>r.status==='PASS');
   }
-  function verify(j,group='全部') {
+  function verify(j,group='全部',offline=false) {
     if (!j||!['built','mismatch','verified'].includes(j.stage)) return false;
     const c=latest(j);
-    const rows=suites(j).map(x=>group==='全部'||x.group===group?x:{...x,actual:'—',status:'NOT_RUN'});
+    const rows=suites(j).map(x=>!offline&&(group==='全部'||x.group===group)?x:{...x,actual:'—',status:'NOT_RUN'});
     const run={id:j.runs.length+1,manifest:copy(c),target:c.target,time:at(),rows};
+    run.ci=ciReceipt(j,c,run.id,rows,offline);
     j.runs.push(run);gov.event(j,'测试负责人','运行测试 · '+group,rows.filter(r=>r.status==='PASS').length+'/'+rows.length+' 通过',c.key);
     const pass=gate(j);
     j.stage=pass?'verified':rows.some(x=>x.status==='FAIL')?'mismatch':'built';

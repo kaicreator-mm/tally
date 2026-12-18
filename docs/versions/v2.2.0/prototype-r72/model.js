@@ -32,12 +32,13 @@ const demo = (() => {
   function seed(name='采购协同',id='PO',empty=false) {
     const r={policy:empty?'':'采购管理制度 · 第 3 条',catalog:empty?'':'标准商品价目表 · 12 月',
       limit:empty?'':'1000',op:'gt',price:empty?'':'1250',root:!empty,manager:!empty};
-    return {id,name,draft:r, tested:empty?null:copy(r),
+    return {id,name,draft:r,env:resources.initial(), tested:empty?null:copy(r),
       revisions:empty?[]:[{n:1,r:copy(r),synced:true}], jobs:[], live:null, history:[],
-      orders:[], quotes:[], note:'', incident:false, model:'关闭', queue:null, tech:[],
+      orders:[], quotes:[], note:'', incident:false, model:resources.model(resources.defaults().llm), queue:null, tech:[],
       goal:'员工提交采购申请，超额交主管审批。普通商品按价表报价。'};
   }
   const archive=(typeof makeArchive==='function'?makeArchive:require('./archive.js'))();
+  const resources=(typeof makeResources==='function'?makeResources:require('./resources.js'))({archive,copy,same});
   const kb=(typeof makeKnowledge==='function'?makeKnowledge:require('./blueprint.js'))({archive,outcome,fmt});
   const gov=(typeof makeGovernance==='function'?makeGovernance:require('./governance.js'))({archive,kb,copy,same,outcome,integer});
   const graph=kb.graph;
@@ -51,6 +52,7 @@ const demo = (() => {
   }
   function kind(d,v) {
     if (!d.live) return 'initial';
+    if(!same(d.live.components,resources.pins(d,v.r)))return 'components';
     if (same(d.live.r,v.r)) return 'same';
     return d.live.r.op===v.r.op && engine.pricing(d.live.r)===engine.pricing(v.r)?'policy':'logic';
   }
@@ -73,10 +75,13 @@ const demo = (() => {
   function submit(d,v,online) {
     if (!v || pending(d) || d.queue || !d.revisions.includes(v) || ['same','policy'].includes(kind(d,v)) || gaps(v.r).length) return false;
     if(d.feedback&&d.feedback.n>=v.n)return false;
-    if (!online || !v.synced) { d.queue=v.n; return 'queued'; }
-    const type=kind(d,v);
-    const j={n:v.n,id:d.jobs.length+1,type,stage:'plan',
-      previous:copy(d.live),r:copy(v.r),model:d.model};
+    const type=kind(d,v),pinned=resources.snapshot(d,v.r);
+    if (!online || !v.synced) { d.queue=v.n;d.sendSnapshot={type,pinned};return 'queued'; }
+    return receive(d,v,type,pinned);
+  }
+  function receive(d,v,type,pinned){
+    const j={resources:pinned,n:v.n,id:d.jobs.length+1,type,stage:'plan',
+      previous:copy(d.live),r:copy(v.r),model:pinned.label};
     if(d.feedback){j.resubmission=d.feedback;delete d.feedback;}
     d.jobs.push(j);
     return engine.pin(d,v,j);
@@ -84,8 +89,9 @@ const demo = (() => {
   function sync(d) {
     d.revisions.forEach(v=>v.synced=true);
     const v=d.revisions.find(v=>v.n===d.queue);
-    d.queue=null;
-    if (v) return submit(d,v,true);
+    const queued=d.sendSnapshot;
+    d.queue=null;delete d.sendSnapshot;
+    if (v) return queued?receive(d,v,queued.type,queued.pinned):submit(d,v,true);
   }
   function order(d,amount) {
     if (!d.live || d.incident || !validAmount(amount)) return false;
@@ -102,8 +108,8 @@ const demo = (() => {
     return true;
   }
   const factory=typeof makeEngineering==='function'?makeEngineering:require('./workflow.js');
-  const engine=factory({archive,kb,gov,copy,same,pending,graph,outcome,quote,order,approve,fmt});
-  return {archive,kb,gov,copy,same,integer,fmt,outcome,quote,gaps,seed,graph,save,kind,pending,submit,sync,
+  const engine=factory({resources,archive,kb,gov,copy,same,pending,graph,outcome,quote,order,approve,fmt});
+  return {resources,archive,kb,gov,copy,same,integer,fmt,outcome,quote,gaps,seed,graph,save,kind,pending,submit,sync,
     applyAssets,order,approve,...engine};
 })();
 if (typeof module!=='undefined' && module.exports) module.exports=demo;
