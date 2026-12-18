@@ -1,3 +1,10 @@
+import {
+  Models,
+  Binding,
+  initial,
+  defaults,
+  active,
+} from "./ModelSettings.jsx";
 import React, { useState as state, useEffect, useRef } from "react";
 import {
   Tally5,
@@ -317,7 +324,20 @@ function Empty({ title = "当前范围没有待办", desc, action }) {
   );
 }
 export function App() {
-  const [page, P] = state(0),
+  const [cfg, saveConfig] = state(initial),
+    [policy, bind] = state(defaults),
+    [runs, capture] = state({});
+  const resolved = active(cfg, policy, 1);
+  const begin = (n) => {
+    if (!resolved) {
+      M("disabled");
+      return false;
+    }
+    capture((old) => ({ ...old, [n]: resolved }));
+    return true;
+  };
+
+  const [page, P] = state(window.location.hash === "#models" ? 8 : 0),
     [proj, S] = state(0),
     [ver, V] = state(0),
     [item, I] = state(0),
@@ -443,6 +463,7 @@ export function App() {
     M("new");
   };
   const runFix = () => {
+    if (!begin(1)) return;
     A(1);
     jumpTask(1, 1);
     notify("已在隔离工作区领取修复任务");
@@ -466,6 +487,10 @@ export function App() {
       notify("已保存需求草稿");
       return;
     }
+    if (kind === 1 && !fix && !resolved) {
+      M("disabled");
+      return;
+    }
     S(1);
     V(0);
     if (kind === 1) {
@@ -487,6 +512,7 @@ export function App() {
       M("release");
       return;
     }
+    if (i === 0 && !begin(0)) return;
     D({ ...decisions, [i]: choice });
     M("");
     if (i === 0) {
@@ -510,6 +536,9 @@ export function App() {
     notify("已移至稍后处理");
   };
   const reset = () => {
+    saveConfig(initial);
+    bind(defaults);
+    capture({});
     S(0);
     V(0);
     I(0);
@@ -1249,6 +1278,13 @@ export function App() {
   const count = decisions[0] === 1 ? "1,284" : "1,248";
   const history = (
     <div className="records">
+      {tab === 3 && runs[which] && (
+        <p className="runconfig">
+          启动配置 · {runs[which].name} · {runs[which].model} ·{" "}
+          {runs[which].rev} · {runs[which].limit} tokens · {runs[which].timeout}
+          s · {runs[which].channel}
+        </p>
+      )}
       {orig ? (
         <>
           {step === 3 && (
@@ -1357,6 +1393,13 @@ export function App() {
                 : "构建与验证完成"}
           </b>
           <small>Local Agent · {sha} · 隔离工作区</small>
+          {runs[which] && (
+            <small className="runconfig">
+              启动配置 · {runs[which].name} · {runs[which].model} ·{" "}
+              {runs[which].rev} · {runs[which].limit} tokens ·{" "}
+              {runs[which].timeout}s · {runs[which].channel}
+            </small>
+          )}
         </div>
         {runControls}
       </div>
@@ -1757,29 +1800,42 @@ export function App() {
     </section>
   );
   const settings = (
-    <section>
-      <BoxTitle>显示与演示</BoxTitle>
-      <Row
-        ico={dark ? Moon : Sun}
-        name="外观"
-        sub={dark ? "深色模式" : "浅色模式"}
-      >
-        <Btn onClick={() => B(!dark)}>切换外观</Btn>
-      </Row>
-      <Row ico={PanelLeft} name="侧栏" sub="桌面端折叠菜单">
-        <Btn onClick={() => setCompact(!compact)}>
-          {compact ? "展开" : "折叠"}
-        </Btn>
-      </Row>
-      <Row ico={Monitor} name="本机执行器" sub="模拟运行，无真实仓库连接">
-        <Tag>演示</Tag>
-      </Row>
-      <Row ico={RotateCcw} name="重新体验" sub="清空浏览器内的本次演示记录">
-        <Btn onClick={() => M("reset")}>重置演示</Btn>
-      </Row>
-    </section>
+    <>
+      <Models
+        key={cfg.revision}
+        config={cfg}
+        policies={policy}
+        save={(c) => {
+          saveConfig(c);
+          notify("已保存，仅对后续新任务生效");
+        }}
+        project={(p) => M("config" + p)}
+      />
+      <section>
+        <BoxTitle>显示与演示</BoxTitle>
+        <Row
+          ico={dark ? Moon : Sun}
+          name="外观"
+          sub={dark ? "深色模式" : "浅色模式"}
+        >
+          <Btn onClick={() => B(!dark)}>切换外观</Btn>
+        </Row>
+        <Row ico={PanelLeft} name="侧栏" sub="桌面端折叠菜单">
+          <Btn onClick={() => setCompact(!compact)}>
+            {compact ? "展开" : "折叠"}
+          </Btn>
+        </Row>
+        <Row ico={Monitor} name="本机执行器" sub="模拟运行，无真实仓库连接">
+          <Tag>演示</Tag>
+        </Row>
+        <Row ico={RotateCcw} name="重新体验" sub="清空浏览器内的本次演示记录">
+          <Btn onClick={() => M("reset")}>重置演示</Btn>
+        </Row>
+      </section>
+    </>
   );
   const searchResults = [
+    ["LLM 配置 · 模型与连接", () => go(8)],
     ...pages.map((s, i) => [s, () => go(i)]),
     ...tasks
       .map((t, i) => [
@@ -1803,6 +1859,7 @@ export function App() {
     release: "确认模拟授权",
     account: "个人选项",
     reset: "重置演示",
+    disabled: "未启用生成模型",
     config1: "Atlas · 项目配置",
     config2: "Relay · 项目配置",
     search: "搜索页面与工作项",
@@ -1949,6 +2006,20 @@ export function App() {
         <Row name="切换外观" act={() => B(!dark)} ico={Sun} />
         <Row name="设置" ico={Settings} act={() => go(8)} />
       </>
+    ) : modal === "disabled" ? (
+      <>
+        <p>
+          Atlas
+          当前关闭生成。你仍能检查已有行为、证据和设计。恢复配置后请重新确认，系统不会自行重试。
+        </p>
+        <div className="actions">
+          <Btn onClick={close}>返回</Btn>
+          <Btn onClick={() => M("config1")}>检查项目策略</Btn>
+          <Btn primary onClick={() => openFrom(8)}>
+            前往模型设置
+          </Btn>
+        </div>
+      </>
     ) : modal.startsWith("config") ? (
       <>
         <Row
@@ -1967,6 +2038,17 @@ export function App() {
           name="执行环境"
           sub="Local Agent · 隔离工作区（模拟）"
           ico={Server}
+        />
+        <Binding
+          p={modal === "config1" ? 1 : 2}
+          config={cfg}
+          policies={policy}
+          apply={(v) => {
+            bind({ ...policy, [modal === "config1" ? 1 : 2]: v });
+            close();
+            notify("项目策略已更新，新任务生效");
+          }}
+          settings={() => (page === 8 ? close() : openFrom(8))}
         />
       </>
     ) : null;

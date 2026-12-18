@@ -1,0 +1,763 @@
+{
+  "version": "v2.2.0",
+  "versionIssue": 670,
+  "status": "PROPOSED_NOT_ACTIVE",
+  "target": "version/v2.2.0",
+  "baseAtPlanning": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+  "ads": "4.18.0",
+  "sdk": "0.11.11",
+  "prerequisites": [
+    "U1",
+    "U2L",
+    "U2W",
+    "U3",
+    "U4"
+  ],
+  "nodes": [
+    {
+      "id": "A01",
+      "title": "构建与 SDK 基线",
+      "depends": [],
+      "requirements": [
+        "AC01",
+        "AC10"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "package.json",
+        "package-lock.json",
+        "tsconfig.base.json",
+        "scripts/v220/",
+        ".woodpecker/v220.yml",
+        "tests/v220/nodes/A01/"
+      ],
+      "design": "无根包时核对 workspace 与已有各包锁，建立 Node 24 校验入口，固定 SDK 来源与旧依赖隔离扫描",
+      "positive": "空目录可从锁安装，公共导入版本为 0.11.11，Web 无 Node SDK",
+      "negative": "错误 tarball 摘要、深层导入、旧 Kernel 或 Go 混入时构建失败",
+      "evidence": "全新安装清单、构建日志与依赖扫描",
+      "verify": "node scripts/v220/verify.mjs --task A01",
+      "wave": 1
+    },
+    {
+      "id": "A02",
+      "title": "共享运行时契约",
+      "depends": [
+        "A01"
+      ],
+      "requirements": [
+        "AC01",
+        "AC02",
+        "AC06",
+        "AC07"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "packages/tally-contracts/",
+        "tests/v220/nodes/A02/"
+      ],
+      "design": "以 L3 §2–3 建立 parseScope、parseCommand、parseProfile、Receipt、EvidenceKey、Problem 与各端点类型，导出最小测试夹具",
+      "positive": "覆盖无项目首次建项、全局模型、可见集合查询及未排期需求，已存在对象往返保持身份",
+      "negative": "拒绝 GLOBAL 越权写项目、集合写入、短 SHA 和伪造通过",
+      "evidence": "契约快照与正反例",
+      "verify": "node scripts/v220/verify.mjs --task A02",
+      "wave": 2
+    },
+    {
+      "id": "H01",
+      "title": "宿主会话与项目接入",
+      "depends": [
+        "A02"
+      ],
+      "requirements": [
+        "AC01",
+        "AC07"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/package.json",
+        "apps/tally-host/package-lock.json",
+        "apps/tally-host/tsconfig.json",
+        "apps/tally-host/src/session/",
+        "apps/tally-host/src/projects/",
+        "apps/tally-host/src/entry.ts",
+        "tests/v220/nodes/H01/"
+      ],
+      "design": "建立同源会话、来源和防伪校验、导入及版本目录。启动时按显式依赖注册路由，无配置可进设置",
+      "positive": "两仓库同名版本同号任务按稳定 ID 隔离，断连只影响单一来源",
+      "negative": "不可访问项不泄露计数，旧目标或撤权拒绝写",
+      "evidence": "两项目请求与脱敏日志",
+      "verify": "node scripts/v220/verify.mjs --task H01",
+      "wave": 3
+    },
+    {
+      "id": "H02",
+      "title": "本地存储和迁移",
+      "depends": [
+        "H01"
+      ],
+      "requirements": [
+        "AC01",
+        "AC06",
+        "AC10"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/src/storage/",
+        "tests/v220/nodes/H02/"
+      ],
+      "design": "按 U1 及 L2 §3.1 建立业务表迁移、SDK 存储开关和外部连续性凭证。进程重开只允许 open-known",
+      "positive": "首建、正常重开及数据修订一致。业务事务不包围网络调用",
+      "negative": "旧副本、丢库、错误身份、并发旧修订均不得重建或续权",
+      "evidence": "存储身份与恢复日志",
+      "verify": "node scripts/v220/verify.mjs --task H02",
+      "wave": 4
+    },
+    {
+      "id": "H03",
+      "title": "模型档位和项目策略",
+      "depends": [
+        "H01",
+        "H02"
+      ],
+      "requirements": [
+        "AC01",
+        "AC07",
+        "AC08"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/src/models/",
+        "tests/v220/nodes/H03/"
+      ],
+      "design": "实现 resolveProfile、checkProfile、saveProfile 和 bindPolicy。校验档位、凭据引用、超时和模型能力，生成不可变执行摘要",
+      "positive": "首启 OFF，授权 PIN、INHERIT、OFF 各自生效，r2 运行可追溯旧端口",
+      "negative": "失效探针、重定向、未批准档位和旧修订无效，日志无密钥",
+      "evidence": "脱敏检查回执与策略快照",
+      "verify": "node scripts/v220/verify.mjs --task H03",
+      "wave": 5
+    },
+    {
+      "id": "H04",
+      "title": "任务领取与原生依赖",
+      "depends": [
+        "H01",
+        "H02"
+      ],
+      "requirements": [
+        "AC02",
+        "AC06"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/src/claims/",
+        "apps/tally-host/src/adapters/github/",
+        "tests/v220/nodes/H04/"
+      ],
+      "design": "实现读取完整依赖、任务资格、写集排他和资源主键。已有任务先查，允许时无 Issue 目标建立本地领取",
+      "positive": "同一资源两个进程仅一个成功。只读无需写 Claim，原生项目按实时依赖执行",
+      "negative": "同分支换用户或版本、漏页、循环、路径别名及另一进程存活均不可绕行",
+      "evidence": "双进程竞争和原生依赖两端读回",
+      "verify": "node scripts/v220/verify.mjs --task H04",
+      "wave": 5
+    },
+    {
+      "id": "H05",
+      "title": "持久动作与故障恢复",
+      "depends": [
+        "H02",
+        "H04"
+      ],
+      "requirements": [
+        "AC06",
+        "AC10"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/src/operations/",
+        "tests/v220/nodes/H05/"
+      ],
+      "design": "封装 start、resume、observeOperation、readResult 和 acknowledgeResult。按动作绑定独立 Slot、目标和可信读回",
+      "positive": "响应丢失后只生效一次，精确确认后能继续下一行动",
+      "negative": "错误修订、旧存储、效果未知、重复命令异参均不重放",
+      "evidence": "故障窗口、外部计数及后续操作",
+      "verify": "node scripts/v220/verify.mjs --task H05",
+      "wave": 6
+    },
+    {
+      "id": "K01",
+      "title": "知识来源导入",
+      "depends": [
+        "A02"
+      ],
+      "requirements": [
+        "AC03"
+      ],
+      "risk": "M",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "packages/tally-engineering-business/package.json",
+        "packages/tally-engineering-business/package-lock.json",
+        "packages/tally-engineering-business/tsconfig.json",
+        "packages/tally-engineering-business/src/knowledge/import/",
+        "tests/v220/nodes/K01/"
+      ],
+      "design": "按知识转换 §1 读固定图与五表、八份章节，保存原始索引、键、谓词、条件和资格。建立反向使用索引",
+      "positive": "807 个独立处置，271 三元组、106 待审、67 键、86 导航与源对上",
+      "negative": "消失端点、同名错并、待审主张升级或来源漂移必须报缺口",
+      "evidence": "逐项差异、资格统计和源指纹",
+      "verify": "node scripts/v220/verify.mjs --task K01",
+      "wave": 3
+    },
+    {
+      "id": "K02",
+      "title": "有界检索与反例",
+      "depends": [
+        "K01"
+      ],
+      "requirements": [
+        "AC03",
+        "AC04"
+      ],
+      "risk": "M",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "packages/tally-engineering-business/src/knowledge/query/",
+        "tests/v220/nodes/K02/"
+      ],
+      "design": "实现 searchEvidence，使用 BoundedQueryElement、GraphQueryElement 与原文定位。返回限定范围、完整性及反证",
+      "positive": "11 域均有回源样例，正确方向的一跳符合条件并保留依据",
+      "negative": "359 项访问上限不许声称看完 360 项，删减反证不得提高可信度",
+      "evidence": "11 组回源与截断测试",
+      "verify": "node scripts/v220/verify.mjs --task K02",
+      "wave": 4
+    },
+    {
+      "id": "B01",
+      "title": "目标与行为判据",
+      "depends": [
+        "K02"
+      ],
+      "requirements": [
+        "AC02",
+        "AC04"
+      ],
+      "risk": "M",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "packages/tally-engineering-business/src/requirements/",
+        "tests/v220/nodes/B01/"
+      ],
+      "design": "从意图、失败或维护来源生成行为、非目标、独立判据及待决分歧。W01–03，项目规则先行",
+      "positive": "订单导出仅询问原快照或最新范围，文案修正不启动持久性分析",
+      "negative": "无合同不能凭生成结果设定预期，旧版本决定失效",
+      "evidence": "行为对照与需求修订链",
+      "verify": "node scripts/v220/verify.mjs --task B01",
+      "wave": 5
+    },
+    {
+      "id": "B02",
+      "title": "方案与最小抽象",
+      "depends": [
+        "B01"
+      ],
+      "requirements": [
+        "AC04"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "packages/tally-engineering-business/src/decision/",
+        "tests/v220/nodes/B02/"
+      ],
+      "design": "W04–07 依据四域事实比较保留、局部、公开方案。读写授权不可合并，列维护与兼容两类成本及反证",
+      "positive": "真实源码候选能追踪到 K01/K02/K03/K05 和可执行反例",
+      "negative": "删 ERROR_SET 不提升，两个无差异成本的选项不能冒充权衡",
+      "evidence": "候选差异、证据链和 #565 回放",
+      "verify": "node scripts/v220/verify.mjs --task B02",
+      "wave": 6
+    },
+    {
+      "id": "B03",
+      "title": "证据裁决与故障定位",
+      "depends": [
+        "K02"
+      ],
+      "requirements": [
+        "AC05"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "packages/tally-engineering-business/src/quality/",
+        "tests/v220/nodes/B03/"
+      ],
+      "design": "W08–09、W14–16 实现 classifyEvidence 和 planRecheck，使用独立义务全集、作用域交集与原始观察",
+      "positive": "冲突和独立失败并列，STALE 与 UNKNOWN 分开，正例可达 PASS",
+      "negative": "不同运行误合并、零测试、请求漏项或自报通过均不能误验收",
+      "evidence": "PRE_FREEZE 全部向量和覆盖矩阵",
+      "verify": "node scripts/v220/verify.mjs --task B03",
+      "wave": 5
+    },
+    {
+      "id": "B04",
+      "title": "任务编排与交接",
+      "depends": [
+        "B01",
+        "B02",
+        "B03",
+        "H04"
+      ],
+      "requirements": [
+        "AC02",
+        "AC06"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "packages/tally-engineering-business/src/tasks/",
+        "packages/tally-engineering-business/src/workflows/",
+        "tests/v220/nodes/B04/"
+      ],
+      "design": "以 StandardWorkflowSession 按需组合 W01–W20 的领域决策，W10–13 管依赖、交接与返工。外部动作仅产出请求",
+      "positive": "简修单任务，复杂变更按真实产物拆分。依赖缺口可解释，保留被推翻假设",
+      "negative": "知识边不能生成硬依赖。无新增事实停止空转，审查者不能自审",
+      "evidence": "四种目标分支轨迹和失败返回",
+      "verify": "node scripts/v220/verify.mjs --task B04",
+      "wave": 7
+    },
+    {
+      "id": "H06",
+      "title": "版本规划与任务发布",
+      "depends": [
+        "H05",
+        "B04"
+      ],
+      "requirements": [
+        "AC02",
+        "AC06",
+        "AC07"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/src/planning/",
+        "apps/tally-host/src/adapters/task-publication/",
+        "tests/v220/nodes/H06/"
+      ],
+      "design": "实现版本创建、草案修订、独审和精确批准、冻结图、原生发布及差异查询，逐节点和逐条边使用独立操作。只由授权的发布者调用",
+      "positive": "真实隔离目标建立版本和任务，A02 blocked-by A01 两端读回，区分冻结与实时差异",
+      "negative": "反向边、成环、无授权、旧批准、只读回一端及部分成功均不能放行，响应丢失不重复发",
+      "evidence": "实际任务映射、审批和原生边回执",
+      "verify": "node scripts/v220/verify.mjs --task H06",
+      "wave": 8
+    },
+    {
+      "id": "E01",
+      "title": "本地执行隔离",
+      "depends": [
+        "H03",
+        "H05",
+        "B04"
+      ],
+      "requirements": [
+        "AC06",
+        "AC07"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/src/executor/",
+        "tests/v220/nodes/E01/"
+      ],
+      "design": "按 U2 实现独立 OS 身份、工作区、最小凭据、模型能力校验及启动快照。跟踪后代进程，按资源暂停恢复",
+      "positive": "Windows 和 Linux 实际执行各自工作区可写，暂停 A 不停 B，恢复重核条件",
+      "negative": "宿主退出子进程仍活跃不得重启，Builder 不能读取私有材料或写受保护路径",
+      "evidence": "两 OS 身份、进程树、拒绝和恢复回执",
+      "verify": "node scripts/v220/verify.mjs --task E01",
+      "wave": 8
+    },
+    {
+      "id": "E02",
+      "title": "独立验证及候选发布",
+      "depends": [
+        "E01",
+        "B03"
+      ],
+      "requirements": [
+        "AC04",
+        "AC05",
+        "AC06"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/src/verifier/",
+        "apps/tally-host/src/adapters/candidate/",
+        "tests/v220/nodes/E02/"
+      ],
+      "design": "独立身份固定候选与树，布置验证材料。分开推送、草稿 PR、审核和已审发布，逐次读回",
+      "positive": "真实授权样例经过失败、整改和复验，首次报告保留，单候选与联合候选皆可审",
+      "negative": "旧 SHA 授权、自审、混合不兼容候选、未知推送效果均禁止继续",
+      "evidence": "精确 PR、树、独审与独立回执",
+      "verify": "node scripts/v220/verify.mjs --task E02",
+      "wave": 9
+    },
+    {
+      "id": "B05",
+      "title": "经验与 DM1 边界",
+      "depends": [
+        "B03",
+        "B04"
+      ],
+      "requirements": [
+        "AC08"
+      ],
+      "risk": "M",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "packages/tally-engineering-business/src/experience/",
+        "tests/v220/nodes/B05/"
+      ],
+      "design": "记录每次尝试及负结果，独立采用。DM0 固定可选顺序和必检，DM1 默认关闭，仅接受获准同集排列",
+      "positive": "补充检查排序独立评价或提交可核实样本不足裁决，退回后必检相同",
+      "negative": "删必检、重复项、拒答、泄漏、错版本和无提升都不采用",
+      "evidence": "配对评价或样本盘点及回退轨迹",
+      "verify": "node scripts/v220/verify.mjs --task B05",
+      "wave": 8
+    },
+    {
+      "id": "B06",
+      "title": "制品、交付与维护",
+      "depends": [
+        "E02",
+        "B05"
+      ],
+      "requirements": [
+        "AC09",
+        "AC10"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "packages/tally-engineering-business/src/delivery/",
+        "apps/tally-host/src/adapters/delivery/",
+        "tests/v220/nodes/B06/"
+      ],
+      "design": "W17–20 核对安装、资格、许可、实际效果与恢复。维护草案保留原缺陷及版本，单独批准建单",
+      "positive": "同一制品质量通过但未授权仍为未发布。允许维护反馈进入下一版本",
+      "negative": "目标漂移、旧加载包、授权失效或发布回执丢失不得误报",
+      "evidence": "制品摘要、维护链与授权拒绝",
+      "verify": "node scripts/v220/verify.mjs --task B06",
+      "wave": 10
+    },
+    {
+      "id": "W01",
+      "title": "C2 应用外壳",
+      "depends": [
+        "A02"
+      ],
+      "requirements": [
+        "AC01",
+        "AC07"
+      ],
+      "risk": "M",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-web/src/shell/",
+        "apps/tally-web/src/client/",
+        "apps/tally-web/package.json",
+        "apps/tally-web/package-lock.json",
+        "apps/tally-web/src/i18n/v220/",
+        "apps/tally-web/src/app/main.tsx",
+        "apps/tally-web/index.html",
+        "tests/v220/nodes/W01/",
+        "apps/tally-web/src/i18n/v220/W01/"
+      ],
+      "design": "复用原 React 应用，九入口和统一范围，脱敏客户端、取消旧响应、焦点恢复、双语和错误边界",
+      "positive": "同号任务切项目不串用，保留无项目、离线与权限受限视图",
+      "negative": "旧页面响应、未提交确认和跨项目授权均不能复用",
+      "evidence": "两项目、两版本、桌面窄屏及键盘检查",
+      "verify": "node scripts/v220/verify.mjs --task W01",
+      "wave": 3
+    },
+    {
+      "id": "W02",
+      "title": "项目和模型设置",
+      "depends": [
+        "W01",
+        "H03",
+        "H06"
+      ],
+      "requirements": [
+        "AC01",
+        "AC07"
+      ],
+      "risk": "M",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-web/src/features/v220/settings/",
+        "apps/tally-web/src/features/v220/projects/",
+        "tests/v220/nodes/W02/",
+        "apps/tally-web/src/i18n/v220/W02/"
+      ],
+      "design": "支持创建版本、接入真实模型和配置检查，项目绑定只引用批准档位，首启可入，禁用恢复后返回原对象。在本卡测试目录临时挂载真实宿主模块，不改生产注册表",
+      "positive": "配置变更必须重新检查，端口和凭据类别可溯，返回保留用户选择并重确认",
+      "negative": "禁用不自动执行，跨项目失败不改选中对象，浏览器无凭据值",
+      "evidence": "离线原型对照与宿主集成测试",
+      "verify": "node scripts/v220/verify.mjs --task W02",
+      "wave": 9
+    },
+    {
+      "id": "W03",
+      "title": "工作台、需求与设计",
+      "depends": [
+        "W01",
+        "B02",
+        "H06"
+      ],
+      "requirements": [
+        "AC02",
+        "AC04",
+        "AC07"
+      ],
+      "risk": "M",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-web/src/features/v220/inbox/",
+        "apps/tally-web/src/features/v220/intent/",
+        "apps/tally-web/src/features/v220/design/",
+        "tests/v220/nodes/W03/",
+        "apps/tally-web/src/i18n/v220/W03/"
+      ],
+      "design": "聚合本人待办，保留自由输入和未排期需求，方案对照、反证、独审、终审和冻结分开。在本卡测试目录临时挂载真实服务，生产路由留给 I01",
+      "positive": "快照与最新数据两条路径分别形成行为判据。审批返回原目标",
+      "negative": "同根因不同授权不可合并，切版本后旧审批失效",
+      "evidence": "交互回归与真实对象读回",
+      "verify": "node scripts/v220/verify.mjs --task W03",
+      "wave": 9
+    },
+    {
+      "id": "W04",
+      "title": "任务图与运行队列",
+      "depends": [
+        "W01",
+        "E01",
+        "H06"
+      ],
+      "requirements": [
+        "AC02",
+        "AC06",
+        "AC07"
+      ],
+      "risk": "M",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-web/src/features/v220/tasks/",
+        "tests/v220/nodes/W04/",
+        "apps/tally-web/src/i18n/v220/W04/"
+      ],
+      "design": "任务拆分与发布、冻结与原生边的差异、任务列表、DAG 与等价列表、全部项目监控、调度和尝试详情。展示实际状态及已解析启动配置",
+      "positive": "从全部项目进入单项目图后可回原监控和所选项，尝试不重复计数",
+      "negative": "部分建边失败必须展示缺口，依赖未清不能越过，暂停请求不可冒充进程已停",
+      "evidence": "并行视图与重连测试",
+      "verify": "node scripts/v220/verify.mjs --task W04",
+      "wave": 9
+    },
+    {
+      "id": "W05",
+      "title": "质量、交付与治理",
+      "depends": [
+        "W01",
+        "B05",
+        "B06"
+      ],
+      "requirements": [
+        "AC03",
+        "AC05",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "risk": "M",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-web/src/features/v220/quality/",
+        "apps/tally-web/src/features/v220/delivery/",
+        "apps/tally-web/src/features/v220/governance/",
+        "tests/v220/nodes/W05/",
+        "apps/tally-web/src/i18n/v220/W05/"
+      ],
+      "design": "测试计划、用例、缺陷、维护、验收、证据矩阵、差异和历史，治理查引用和采用。交付回到指定检查及执行",
+      "positive": "首次失败与二次通过均可查，尚未生成候选只显示基线",
+      "negative": "质量手改、自报、旧许可、证据冲突均不能触发发布",
+      "evidence": "失败到复验及未授权交付的交互证据",
+      "verify": "node scripts/v220/verify.mjs --task W05",
+      "wave": 11
+    },
+    {
+      "id": "I01",
+      "title": "真实端到端接线",
+      "depends": [
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ],
+      "requirements": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/src/routes/",
+        "apps/tally-host/src/entry.ts",
+        "apps/tally-host/package.json",
+        "apps/tally-host/package-lock.json",
+        "packages/tally-engineering-business/src/index.ts",
+        "apps/tally-web/src/shell/registry.ts",
+        "tests/v220/journeys/",
+        "tests/v220/nodes/I01/"
+      ],
+      "design": "从生产入口启动，不使用 W 系列测试挂载。按 L3 §2 逐路由接真实服务与视图，完成应用注册和静态资源交付。移除样例状态、计时成功和假回执",
+      "positive": "用实际隔离仓库各走功能、修复、重构、维护路径。无 ADS 本地领取与原生任务项目均验证，核对任务发布、边读回与有意制造的差异",
+      "negative": "未授权跨项目、无模型首启、预检代替执行和冻结前写入均有防护",
+      "evidence": "实际独立验证、日志与候选链接",
+      "verify": "node scripts/v220/verify.mjs --task I01",
+      "wave": 12
+    },
+    {
+      "id": "M01",
+      "title": "旧链退出和可逆切换",
+      "depends": [
+        "I01"
+      ],
+      "requirements": [
+        "AC01",
+        "AC10"
+      ],
+      "risk": "H",
+      "executor": "builder",
+      "review": "required",
+      "writes": [
+        "apps/tally-host/src/cutover/",
+        "scripts/v220/package/",
+        "tests/v220/cutover/",
+        "packages/tally-engineering-business/package.json",
+        "packages/tally-engineering-business/package-lock.json",
+        "apps/tally-web/package.json",
+        "apps/tally-web/package-lock.json",
+        "tests/v220/nodes/M01/"
+      ],
+      "design": "依据 L2 §5 逐项替换 17 个入口。打新制品，排空旧写者、切换、故障注入与回退",
+      "positive": "安装后启动、读写、恢复和发布路径无旧运行依赖，回退状态可核验",
+      "negative": "遗留未结、双写、旧权限、遗漏入口或无法回退时保持只读",
+      "evidence": "17 行对照、制品扫描、切换与回退结果",
+      "verify": "node scripts/v220/verify.mjs --task M01",
+      "wave": 13
+    },
+    {
+      "id": "V01",
+      "title": "安装验收与效果对照",
+      "depends": [
+        "M01"
+      ],
+      "requirements": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10"
+      ],
+      "risk": "H",
+      "executor": "independent-validator",
+      "review": "required",
+      "writes": [
+        "tests/v220/acceptance/",
+        "docs/versions/v2.2.0/evidence/V01/",
+        "tests/v220/nodes/V01/"
+      ],
+      "design": "独立验证安装版、正式旅程、平台、模型回退与同任务效果对照。保持 R4 人工路径并按 R5 增设同一模型路径。试验前锁定任务全集、允许差异、指标与分母，每组记录具体工程证据如何改变决定，保留无收益案例。有效配对不足仅报告观察",
+      "positive": "按预选全集报告首次与最终通过、回归、实际时间、用户时间及返工，列共同通过配对和全部投入",
+      "negative": "零用例、漏失败、删必检、跨臂泄漏或样本不足不得推断提效",
+      "evidence": "预注册对照清单、工程证据对选择的影响、独立验收矩阵、Woodpecker 精确提交、全部负结果",
+      "verify": "node scripts/v220/verify.mjs --task V01",
+      "wave": 14
+    },
+    {
+      "id": "Z01",
+      "title": "版本交接复核",
+      "depends": [
+        "V01"
+      ],
+      "requirements": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10"
+      ],
+      "risk": "H",
+      "executor": "independent-validator",
+      "review": "required",
+      "writes": [
+        "docs/versions/v2.2.0/evidence/Z01/",
+        "tests/v220/nodes/Z01/"
+      ],
+      "design": "独立核对原生任务与依赖、合并基线、制品、验证和遗留。生成版本关闭与发布资格两份报告",
+      "positive": "所有门槛可定位实际回执，未给发布许可保持未发布",
+      "negative": "未合并、CI 错提交、未知或未结项不得判定发布资格",
+      "evidence": "完整索引、风险与回退说明，不执行发布",
+      "verify": "node scripts/v220/verify.mjs --task Z01",
+      "wave": 15
+    }
+  ]
+}
