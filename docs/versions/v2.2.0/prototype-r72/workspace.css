@@ -169,3 +169,44 @@ td .btn.link{font-size:12px}
 .expression small{display:block;margin-top:4px;font-weight:400;line-height:1.6}
 .confirmed{padding:10px 14px;background:#eef8f4;color:#046a58;border-radius:8px;margin:6px 0 10px}
 .chatgrid>.card:last-child{scroll-margin-top:82px}
+.process{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.process span{background:#e9eef6;padding:10px 12px;flex:1;min-width:114px;font-size:13px;color:#5e6b87;font-weight:500}
+.process .here{background:var(--primary);color:white}
+.process .past{background:#ddf3ed;color:#096758}
+.explorer{display:grid;grid-template-columns:27% minmax(0,1fr);border:1px solid var(--line);border-radius:9px}
+.explorer .filelist{max-height:610px;overflow:auto;padding:12px;background:#f6f8fc}
+.filelist .path{display:block;text-align:left;overflow-wrap:anywhere;line-height:1.45;padding:8px 11px;width:100%;border-radius:7px}
+.filelist .path[hidden]{display:none}
+.path b{font:12px ui-monospace,monospace}
+.path small{display:block;white-space:normal}
+.filelist input{margin:0 0 10px;font-size:13px}
+.filelist button:hover,.filelist .selected{background:#e3ebff;color:#2149bc}
+.filedetail{padding:19px;min-width:0}
+.filedetail h2{margin:12px 0}
+.threaditem{padding:13px 0;border-bottom:1px solid var(--line)}
+#blueprint,#taskreport{scroll-margin-top:82px}
+.level{display:flex;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.level>label{min-width:66px}
+.level>div{display:flex;flex:1;gap:10px;flex-wrap:wrap}
+.level .node{flex:1;min-width:170px;height:auto;min-height:112px;max-width:340px;background:#f6f9ff}
+.level .node.current{border:2px solid var(--primary);background:#edf2ff}
+.level .node small{display:block}
+.level .node.review{border-color:#d59924}
+.no-gap .level .node{margin:5px 7px 5px 0}
+.line b,.line span,small,.row b,.filedetail .caption,dialog h2,.note>div{min-width:0;overflow-wrap:anywhere}
+.line b{max-width:76%}
+.card header,.level,.note,.row{min-width:0}
+.card header{flex-wrap:wrap}
+.card>details{margin-bottom:10px}
+dialog{max-width:min(780px,95vw)}
+@media(max-width:900px){
+ .explorer{display:block}
+ .explorer .filelist{max-height:210px}
+ .filedetail{padding:12px}
+ .level>.node{margin:4px auto}
+ .level>label{min-width:49px}
+ .level>div{min-width:0}
+ .level .node{display:block}
+ .process span{font-size:12px}
+}
+

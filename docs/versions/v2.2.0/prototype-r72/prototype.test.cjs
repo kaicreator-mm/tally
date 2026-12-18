@@ -15,7 +15,7 @@ function revise(d,attrs,online=true) {
 }
 function install(d,v=d.revisions[0]) {
   const j=m.submit(d,v,true);
-  assert.ok(m.plan(j));m.runReady(j,false,true);assert.ok(m.verify(j));
+  assert.ok(m.fixturePlan(j));m.runReady(j,false,true);assert.ok(m.verify(j));
   assert.ok(m.release(d));assert.ok(m.deploy(d));
   assert.ok(m.activate(d));
   return d.live;
@@ -46,7 +46,7 @@ test('J04 • queue pins the selected version and resists duplicate delivery',()
 });
 function batch(d=m.seed(),v=d.revisions[0]) {
   const j=m.submit(d,v,true);
-  assert.ok(m.plan(j));
+  assert.ok(m.fixturePlan(j));
   return {d,j};
 }
 test('Blueprint scope and missing references control work and tests',()=>{
@@ -58,8 +58,8 @@ test('Blueprint scope and missing references control work and tests',()=>{
     const draft=m.seed('费用报销','D3',true);
     const v=revise(draft,{...m.seed().draft,limit,pricing:false,price:'',catalog:''});
     const {j}=batch(draft,v);
-    assert.equal(j.blueprint['@graph'].length,5);
-    assert.equal(j.tasks.length,6);
+    assert.equal(j.blueprint['@graph'].length,18);
+    assert.equal(j.tasks.length,7);
     assert.ok(!m.find(j,'T05'));
     assert.equal(m.verify(j),false);
     m.runReady(j,false,true);assert.ok(m.verify(j));
@@ -198,7 +198,7 @@ test('J04 • real temporary Git history, selected graph digest and reference ch
     assert.equal(ids.size,nodes.length,'duplicate ID');
     for (const node of nodes) {
       assert.ok(node['@id'].startsWith(prefix),'wrong domain');
-      for(const ref of [node.checks,node.source,node.rule,...(node.includes||[])].filter(Boolean))
+      for(const ref of [...node.refs].filter(Boolean))
         assert.ok(ids.has(ref['@id']),'dangling relation');
     }
     return {'@context':first['@context'],'@graph':nodes};
@@ -226,3 +226,89 @@ test('J04 • real temporary Git history, selected graph digest and reference ch
   assert.equal(git('show',restored+':engineering.json'),git('show',c+':engineering.json'));
   t.diagnostic('SHA-256 compact JSON '+sha(first)+' -> '+sha(second)+' -> '+sha(read(restored)));
 });
+
+const G=m.gov,K=m.kb,A=m.archive;
+function acceptedSource(){
+  const d=m.seed(),j=m.submit(d,d.revisions[0],true);
+  assert.ok(G.approveSource(j,'gt','依据合成条款 S3，等额免审'));
+  return {d,j};
+}
+test('BP/0.2 • dependency closure, claims, Element SAP and precise file impact',()=>{
+  const d=m.seed(),b=K.bundle(d,d.revisions[0]),after=K.bundle(d,revise(d,{limit:'1400'}));
+  assert.equal(b.items.length,23);assert.deepEqual(b.errors,[]);
+  assert.equal(b.manifest.selected.length,b.items.length);
+  const diff=K.changes(after,b).filter(x=>x.kind!=='保持');
+  assert.deepEqual(diff.map(x=>x.id),['P1']);
+  for(const id of ['R17','C8','W4','E1','SAP1','D0'])assert.ok(diff[0].impact.includes(id));
+  assert.ok(!diff[0].impact.includes('S5'));
+  assert.ok(K.validate(b.items.filter(x=>x.id!=='SAP1')).some(e=>e.includes('缺少 SAP')));
+  assert.ok(K.validate(b.items.concat(b.items[0])).some(e=>e.includes('重复')));
+  assert.ok(K.validate(b.items.filter(x=>x.id!=='S3')).some(e=>e.includes('悬空')));
+  for(const [file,body] of Object.entries(b.files)){
+    assert.ok(JSON.parse(body).id);
+    const expected=createHash('sha1').update('blob '+Buffer.byteLength(body)+'\0').update(body).digest('hex');
+    assert.equal(expected,b.manifest.files[file]);
+  }
+});
+test('File findings need an answer and an independent decision before a new plan',()=>{
+  const d=m.seed(),j=m.submit(d,d.revisions[0],true);
+  assert.equal(m.plan(j),false);
+  assert.equal(G.approveSource(j,'gte','我认为等额也审批'),false);
+  assert.equal(G.openNotes(j)[0].file,'R17');
+  assert.ok(G.resolve(j,1,'对照 S3 原文和 C8'));
+  assert.equal(G.approveSource(j,'gt','需要单独关闭'),false);
+  assert.ok(G.resolve(j,1));assert.ok(G.approveSource(j,'gt','同意原文'));
+  assert.ok(G.supplement(j,'1850','补充样例'));assert.equal(m.plan(j),false);
+  assert.ok(G.confirmDesign(j,'key','parallel','先冻结共享接口'));assert.ok(m.plan(j));
+  assert.equal(m.start(j,'T01'),false);
+  const broken=m.copy(j);broken.tasks[0].deps=['T07'];
+  assert.equal(m.freezePlan(broken,'不应放行'),false);
+  const conflict=m.copy(j);conflict.tasks[2].file=conflict.tasks[1].file;
+  assert.ok(G.problems(conflict).includes('写集重叠'));
+  assert.ok(G.revisePlan(j,'增加低额'));assert.ok(G.supplement(j,'9','补充样例'));
+  assert.ok(G.confirmDesign(j,'key','parallel','确定用例'));assert.ok(m.plan(j));
+  assert.ok(m.freezePlan(j,'检查通过'));assert.equal(j.review.history.length,1);
+  const stale=m.copy(j);stale.liveEdges.pop();assert.equal(m.start(stale,'T01'),false);
+  const drift=m.copy(j);drift.r.limit='1800';assert.equal(m.start(drift,'T01'),false);
+  m.runReady(j,false,true);assert.equal(m.find(j,'T01').status,'review');assert.equal(m.start(j,'T03'),false);
+  assert.ok(m.decide(j,'T01',false,'请明确单位'));assert.equal(m.start(j,'T01'),false);
+  assert.ok(m.start(j,'T01','金额按本项目最小单位取整数'));assert.ok(m.complete(j,'T01'));
+  const runs=m.find(j,'T01').runs;
+  assert.notEqual(runs[0].sha,runs[1].sha);assert.equal(runs[1].response.previous,runs[0].sha);
+  assert.ok(m.decide(j,'T01',true,'单位已核对'));m.runReady(j,false,true);
+  assert.equal(m.find(j,'TV1').status,'review');assert.equal(m.start(j,'T06'),false);
+  assert.ok(m.decide(j,'TV1',true,'独立数据复验'));m.runReady(j,false,true);assert.ok(m.verify(j));
+  assert.deepEqual(m.lastRun(j).rows.slice(-2).map(x=>x.input),[1850,9]);
+  m.find(j,'TV1').runs[0].decision.sha=runs[0].sha;assert.equal(m.release(d),false);
+});
+test('Returning to domain requires a new revision and preserves former feedback',()=>{
+  const {d,j}=acceptedSource();assert.ok(G.returnSource(d,j,'补充条款'));
+  assert.equal(m.submit(d,d.revisions[0],false),false);assert.equal(m.pending(d),undefined);
+  const next=m.submit(d,revise(d,{policy:'补充后制度'}),true);
+  assert.equal(next.resubmission.batch,j.key);assert.notEqual(next.source,j.source);
+  assert.equal(next.review.phase,'source');assert.equal(j.stage,'cancelled');
+});
+function gitEvidence(t,j) {
+  const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'tally-evidence-'));
+  t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8'}).trim();
+  git('init','--quiet','--object-format=sha1');
+  execFileSync('git',['fast-import','--quiet'],{cwd,input:A.stream(j.repo)});
+  assert.equal(+git('rev-list','--count','--all'),j.repo.length);
+  for(const c of j.repo) {
+    assert.equal(git('rev-parse','refs/heads/'+c.branch),c.sha);
+    assert.equal(git('show','-s','--format=%T',c.sha),c.root);
+    assert.equal(git('show','-s','--format=%P',c.sha),c.parents.join(' '));
+    for(const [p,data] of Object.entries(c.changes))assert.equal(git('show',c.sha+':'+p),data.trim());
+  }
+}
+for (const mode of ['parallel','serial'])test('Real Git round-trip of '+mode+' topology, I02 repair and unchanged evidence',t=>{
+  const {j}=acceptedSource();
+  assert.ok(G.supplement(j,'1290','补充回放'));
+  assert.ok(G.confirmDesign(j,'auto',mode,'工程复核'));assert.ok(m.plan(j));assert.ok(m.freezePlan(j,'计划复核'));
+  j.stale=true;m.runReady(j,false,true);assert.equal(m.verify(j),false);assert.ok(m.repair(j));
+  assert.equal(j.invalidated.includes('T04'),mode==='serial');
+  m.runReady(j,false,true);assert.ok(m.verify(j));assert.equal(j.candidates.length,2);
+  assert.equal(j.repo[0].root,j.source);gitEvidence(t,j);
+});
+

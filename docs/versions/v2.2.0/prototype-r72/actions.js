@@ -6,7 +6,7 @@ function download(name,object) {
 function guide() {
   modal('工程演示指南',
     row('MessageSquareText','新建一个领域','从业务描述开始，补金额边界、制度和首版范围。')+
-    row('Workflow','从蓝图生成任务','打开采购试点，交接蓝图，生成 Task DAG。可逐项启动、暂停、继续，或按依赖执行。')+
+    row('Workflow','从蓝图生成任务','采购试点已提交。答复 S3 意见，复核后确认口径。补充回归输入，生成并审核任务图。')+row('UserRound','查看 Agent 工作','采购执行演练包含并行任务和一次暂停。选择具体尝试，查看日志、分支和提交。')+
     row('FlaskConical','修复一个真实可复现的样例错误','采购协同的 I02 等额判断不一致。创建修复，执行受影响任务，完整复验后锁定。')+
     row('Activity','部署与恢复','先演练绑定缺失，再部署并切换。模拟写入超时后诊断、修复和回归。')+
     note('浏览器本机推演。请只使用合成数据。不会调用真实模型、执行器、工厂、Git 或业务服务。')+
@@ -16,17 +16,15 @@ function projectAction(act,arg) {
   const x=candidateJob(),id=x?.selected;
   const selectedTask=()=>demo.find(x,id);
   switch(act) {
-    case 'trial': switchTo(1); return go('versions');
+    case 'trial': switchTo(1); return go(j?'build':'versions');
     case 'new': case 'review-brief': case 'speak': case 'say': case 'chat-edit': case 'edit-save': case 'create': case 'brief-download':
       return onChat(act,arg);
     case 'inspect-plan': x.tab='analysis'; return go('build');
     case 'open-dag': x.tab=x.tasks.length?'dag':'analysis';return go('build');
-    case 'plan':
-      if(demo.plan(j))return finish('build','已按蓝图生成 '+j.tasks.length+' 项任务。');
-      return notify('节点依赖不完整，请核对来源');
     case 'buildtab': x.tab=arg;return go('build');
     case 'list':x.list=!x.list;return render();
     case 'task':
+      if(x.selected!==arg)x.reviewWhy='';
       x.selected=arg; x.tab='dag';
       if(state.page!=='build')go('build');else render();
       $('#taskreport').scrollIntoView({block:'start'});return;
@@ -35,13 +33,16 @@ function projectAction(act,arg) {
     case 'export-history':return download('batch-'+arg+'.json',d.jobs.find(y=>y.id===+arg));
     case 'export-job':return download(x.key+'.json',x);
     case 'start':
-      if(state.online&&demo.start(j,id))return refresh(id+' 已启动。可暂停，或执行并收取本地产物。');
+      if(state.online&&demo.start(j,id,selectedTask().response||'')){
+        delete selectedTask().response;return refresh(id+' 已启动。可暂停，或执行并收取本地产物。');
+      }
+      if(last(selectedTask().runs)?.decision?.pass===false)return notify('请先说明如何处理驳回意见');
       return notify('检查直接前置与写入范围');
     case 'pause':demo.pause(j,id);return refresh('仅暂停 '+id);
     case 'complete':
       if(!state.online)return;
       demo.complete(j,id,state.broken);
-      return refresh(selectedTask().status==='failed'?'Forge 无回执，记录已保留。':'已登记产物 · '+id);
+      return refresh(selectedTask().status==='failed'?'执行失败，已保留尝试':selectedTask().status==='review'?'请复核提交':'已登记产物 · '+id);
     case 'wave':case 'auto':
       if(!state.online)return;
       demo.runReady(j,state.broken,act==='auto');
@@ -56,7 +57,7 @@ function projectAction(act,arg) {
     case 'manifest':return download(demo.latest(x).key+'.json',{batch:x.key,blueprint:x.input,manifest:demo.latest(x),
       verification:demo.lastRun(x)||null,release:x.lock||null,rollback:x.previous,simulation:true});
     case 'repair':
-      if(demo.repair(j))return finish('build','保留失败记录，仅重做 T03、T06 和 T07。');break;
+      if(demo.repair(j))return finish('build','保留失败记录，重做 '+j.invalidated.join('、'));break;
     case 'release':if(state.online&&demo.release(d))return finish('ops','已锁定本次交付，尚未启用');break;
     case 'deploy':case 'deploy-fail':
       if(state.online)return refresh(demo.deploy(d,act==='deploy-fail')?'预发布冒烟通过，等待切换':'冒烟失败，保留原运行版本');
@@ -73,7 +74,7 @@ function projectAction(act,arg) {
       return refresh('已更新健康检查');
     case 'rollback': return confirmStep('回退前复验','将对上一组合执行端绑定、业务判断和读写检查。通过后仅切换新业务，保留原订单。','rollback-now','执行复验并回退');
     case 'rollback-now': if(state.online&&demo.rollback(d))return refresh('已回退并核对原组合');break;
-    default:return;
+    default:return reviewAction(act,arg);
   }
   notify('请检查本次候选、执行条件和连接状态。');
 }
@@ -142,6 +143,11 @@ function handle(act,arg) {
       if (demo.save(d,state.online)) { selected=0; return finish('versions','已保存本机演示版本'); }
       return notify('请检查变更并重新试算');
     case 'export': return exportGraph();
+    case 'resolve-feedback':
+      if(d.feedback&&v.n>d.feedback.n&&demo.kind(d,v)==='same'){
+        d.tech.push(d.feedback.batch+' · 修订内容与运行版本相同，已确认关闭');delete d.feedback;
+        return refresh('已关闭反馈，未改变运行组合');
+      }return;
     case 'restore': return confirmStep('恢复所选知识到草稿','将用 '+version(v)+' 替换当前规则与来源。保留备注、历史版本和订单。请重新试算并另存版本。','restore-now','替换草稿');
     case 'restore-now':
       d.draft=demo.copy(v.r); d.tested=null; state.tab='rule'; selected=0; return go('rules');
@@ -173,7 +179,8 @@ function handle(act,arg) {
 
     case 'cancel-job': return confirmStep('取消本批','取消后仍保留历史尝试与当前运行版本。','confirm-cancel','取消本批');
     case 'confirm-cancel':
-      for(const t of j.tasks) if(['running','paused'].includes(t.status)) {
+      demo.gov.event(j,'工程负责人','取消批次','保留历史与尝试');
+      for(const t of j.tasks) if(['running','paused','review'].includes(t.status)) {
         const a=last(t.runs);
         a.ended=new Date().toISOString();a.cancelled=true;a.log.push('批次取消，停止执行');t.status='cancelled';
       }
@@ -210,6 +217,15 @@ document.addEventListener('input',e=>{
   if(dialog.open)return;
   if(k==='message') {state.chat.text=val; saveState();return;}
   if (!k) return;
+  if(k==='lookup'){
+    for(const b of document.querySelectorAll('.path'))b.hidden=!b.textContent.toLowerCase().includes(val.trim().toLowerCase());
+    return;
+  }
+  if(j&&k==='commentText'){j.comments[j.file]=val;saveState();return;}
+  if(j&&k==='response'){demo.find(j,j.selected).response=val;saveState();return;}
+  if(j&&(['checkRole','checkQuestion','checkId','judgement','verdict','extraAmount','extraWhy','designWhy','policyMode','topology','dagWhy','reviewWhy'].includes(k)||/^reply\d+$/.test(k))){
+    j[k]=val;saveState();return;
+  }
   if (Object.prototype.hasOwnProperty.call(d.draft,k)) {
     d.draft[k]=['root','manager'].includes(k)?val==='true':val;
     if ($('#checks')) {

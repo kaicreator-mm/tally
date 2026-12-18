@@ -5,7 +5,7 @@ function historyPanel() {
     `<details><summary>${job.key}　${version(job)}　${kinds[job.type]}　${job.stage==='active'?'曾启用':stages[job.stage]}</summary>
       ${line('启动时工程模型',esc(job.model))}${line('蓝图指纹',job.input)}
       ${(job.runs||[]).map(run=>line(run.manifest.key+' · #'+run.id,count(run.rows,'PASS')+'/'+run.rows.length+' 通过 · '+count(run.rows,'FAIL')+' 失败 · '+count(run.rows,'NOT_RUN')+' 未执行')).join('')}
-      ${actions(btn('export-history:'+job.id,'导出详情','Download'))}</details>`).join(''));
+      ${actions(btn('audit:'+job.id,'查看审核和日志'),btn('archive:'+job.id,'Git 与证据','Download'))}</details>`).join(''));
 }
 function summaryRows(rows) {
   return list(['检查项','预期','实测','结果'],rows.map(r=>[r.label,esc(r.expected),esc(r.actual),resultBadge(r.ok?'PASS':'FAIL')]));
@@ -23,7 +23,7 @@ function runSummary(x) {
     <p>等额输入 ${x.r.limit}　·　契约预期 <b>${failed[0].expected}</b>　·　端侧实测 <b>${failed[0].actual}</b></p>
     <div class="patch"><code>−　reviewer.amount ${c.assembly.ux.reviewerOp==='gt'?'&gt;':'≥'} policy.limit</code>
       <code>＋　reviewer.amount ${x.r.op==='gt'?'&gt;':'≥'} policy.limit</code></div>
-    <p>U02 单元判定正确。修复 T03 的绑定，重新组装 T06、封装 T07。原测试记录和运行版本保留。</p>
+    <p>先核对 U02 单元判定。修复 T03 的绑定，按已批准的依赖图重做受影响任务。原测试记录和运行版本保留。</p>
     ${actions(btn('repair','创建修复并返回任务图','Wrench','primary'),btn('task:T03','检查原任务','ArrowUpRight'))}</div>`:'';
   const report=`<div class="quality"><div><b>${passed} / ${rows.length}</b> 必检通过</div>
     <div class="bar"><i style="width:${passed/rows.length*100}%"></i><i style="width:${failed.length/rows.length*100}%"></i></div>
@@ -31,7 +31,7 @@ function runSummary(x) {
   return banner+panel('测试与回归',report+
     tabs(scope.map(g=>[g,g]),which,'filter')+
     list(['用例','检查内容','输入','预期','实测','结果','追溯'],chosen.slice().sort((a,b)=>(b.status==='FAIL')-(a.status==='FAIL')).map(r=>[
-      r.id,r.title,esc(r.input),esc(r.expected),esc(r.actual),resultBadge(r.status),btn('task:'+r.task,r.source+' → '+r.task,'','link')]))+
+      r.id,esc(r.title),esc(r.input),esc(r.expected),esc(r.actual),resultBadge(r.status),btn('task:'+r.task,r.source+' → '+r.task,'','link')]))+
     (runnable?actions(btn('suite','运行全部必检','Play','primary',!state.online),
       which!=='全部'?btn('subset','仅运行所选组','FlaskConical','',!state.online):''):'')+
     '<small>筛选不改变必检总数。每次运行生成独立记录，只跑单组会使其他组标为未执行。所有结果由浏览器样例计算。</small>',
@@ -42,7 +42,7 @@ function runSummary(x) {
 function release() {
   const x=candidateJob();
   const title=head('应用交付','以同一候选、制品指纹和预发布环境核对测试与发布条件。',x?flag(x.stage):'');
-  if(!x||['tasks','plan'].includes(x.stage))return title+panel('本次尚无可交付候选',
+  if(!x||['tasks','plan','planning'].includes(x.stage))return title+panel('本次尚无可交付候选',
     `<p>${x?'本批次 '+jobStats(x)+'。组装前不能复用旧候选的测试结论。':'先交接蓝图，执行任务并生成候选。'}</p>`+
     mainBtn('go:build','查看应用构建'))+historyPanel();
   const c=demo.latest(x),valid=demo.gate(x);
@@ -88,7 +88,7 @@ function ops() {
   const previous=d.history[d.history.length-2];
   const run=d.inspection;
   const status=panel('运行环境 · 本地演示',
-    ident(live)+(live?actions(btn('inspect','运行健康检查','Activity','',!state.online),btn('incident','演练写入超时','TriangleAlert','',d.incident||!state.online),
+    ident(live)+(live&&d.assetReview?.n===live.n?'<details><summary>策略更新前复验 · '+version(live)+'</summary>'+line('蓝图源树',d.assetReview.source)+summaryRows(d.assetReview.coverage)+'</details>':'')+(live?actions(btn('inspect','运行健康检查','Activity','',!state.online),btn('incident','演练写入超时','TriangleAlert','',d.incident||!state.online),
       btn('go:orders','原后台','ArrowUpRight','link')):'')+
     (run&&live&&run.n===live.n&&run.incident===d.incident&&run.rc===live.rc?`<p>上次巡检 · ${timeLabel(run.when)}</p>${summaryRows(run.rows)}`:''),
     pill(!live?'后台骨架':d.incident?'写入已暂停':'已启用',d.incident?'danger':'ok'));

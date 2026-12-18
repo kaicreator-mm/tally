@@ -2,7 +2,7 @@
 
 // Local, deterministic fixtures for design review. Every task produces data used downstream.
 function makeEngineering(api) {
-  const {copy, same, pending, graph, outcome, quote, order, approve, fmt}=api;
+  const {archive:A,kb,gov,copy, same, pending, graph, outcome, quote, order, approve, fmt}=api;
   const at=()=>new Date().toISOString();
   const pricing=r=>r.pricing!==false;
   const symbol=r=>r.op==='gte'?'≥':'>';
@@ -18,60 +18,150 @@ function makeEngineering(api) {
   const find=(j,id)=>j.tasks.find(t=>t.id===id);
   function plan(j) {
     if (!j||j.stage!=='plan') return false;
-    if (!same(j.blueprint,graph({id:j.domain},j)) || j.input!==stamp(j.blueprint)) return false;
+    if(j.review.phase!=='design'||!gov.validSource(j)||!same(j.review.design,gov.design(j))||gov.openNotes(j).length)return false;
     const price=pricing(j.r),makePrice=price&&!j.previous?.quoteArtifact;
     const quoteRefs=price?['Q2','S5']:[];
     const ids=j.blueprint['@graph'].map(n=>n['@id'].split(':').pop());
     const tasks=[
-      task('T01','定义行为契约','Tally', ['W1','W4','S3','R17','C8',...quoteRefs],[],
+      task('T01','定义行为契约','Tally', ['D0','E0','E1','G1','SAP0','SAP1','SAPG','P1','W1','W4','S3','R17','C8',...quoteRefs],[],
         'engineering/approval.contract.json','从来源提取输入、判断条件和异常出口，区分审批决策与写入权限。','缺证不能默认免审，禁止申请人自批。','W02 · W03 · K01'),
-      task('T02','生成审批包','Domain Forge',['R17','S3'],['T01'],
+      task('T02','生成审批包','Domain Forge',['E1','K1','P1','R17','S3'],['T01'],
         'packages/approval/decide.json','将比较方式固化，运行时传入策略阈值。只返回决策，不写入订单。','金额、阈值有效。契约与 C8 等额输入一致。','W05 · W12 · K03'),
-      task('T03','绑定申请与审批端','Domain UX',['W1','W4','R17'],['T01'],
+      task('T03','绑定申请与审批端','Domain UX',['W1','W4','G1','R17','SAP0'],['T01'],
         'apps/reviewer/bindings.json','申请端显示申请结果，审批端按同一决策筛选待办。结果不明先查询。','等额订单在两端可见性一致，禁用自批。','W07 · W12 · K03'),
-      task('T04','生成边界场景','Domain Simulator',['C8','R17'],['T01'],
+      task('T04','生成边界场景','Domain Simulator',['C8','C9','C10','R17','SAP1','SAPG'],['T01'],
         'tests/scenarios/approval.json','固定小于、等于、大于阈值与缺证输入，不修改实现。','阈值为 1 时下界 0 应拒绝。保留缺证出口。','W14 · K05'),
-      ...(makePrice?[task('T05','生成报价包','Domain Forge',['Q2','S5'],['T01'],
+      ...(makePrice?[task('T05','生成报价包','Domain Forge',['E2','Q2','S5','SAP2','C12'],['T01'],
         'packages/quote/calculate.json','按最小货币单位计算普通报价。无价或价目冲突时不返回金额。','三件合计正确，负数拒绝，不能默认使用普通价计算优惠。','W12 · K03')]:[]),
-      task('T06','组装应用','本地 Agent',['W1','W4',...quoteRefs],['T02','T03','T04',...(makePrice?['T05']:[])],
+      ...(j.review.extra.length?[task('T08','补充回归样本','Domain Simulator',['R17','SAP1'],['T01'],
+        'tests/scenarios/supplement.json','按本批补充要求固定输入及公开预期。','每项补充对应一个独立的 X 用例。','W14 · 补充验证')]:[]),
+      task('TV1','独立消费验包','验证 Agent',['E1','SAP1','C8','G1',...(price?['SAP2']:[])],
+        ['T02','T04',...(makePrice?['T05']:[]),...(j.review.extra.length?['T08']:[])],
+        'tests/consumer/receipt.json','用公开入口和场景样本核对包。这里仅运行隔离数据样例，不调用生产 SDK。','入口、等额、缺证及报价适用项全部通过。','W13 · 消费端验包'),
+      task('T06','组装应用','本地 Agent',['W1','W4',...quoteRefs],['T02','T03','T04','TV1',...(makePrice?['T05']:[]),...(j.review.extra.length?['T08']:[])],
         'apps/admin/assembly.json','从前置产物读取契约、端绑定和公开场景，保留原后台与历史订单。','装配清单中包、蓝图及使用端均可追溯。','W17 · K08'),
       task('T07','封装候选','Tally',['W1','C8'],['T06'],
         'dist/release-manifest.json','锁定本次组合，交给测试工作区。每次修复都新建候选。','写入应用、包、快照、场景及目标环境。单独运行交付测试。','W13 · W19 · K07')
     ];
     if (tasks.some(t=>t.refs.some(k=>!ids.includes(k)))) return false;
-    j.tasks=tasks; j.stage='tasks'; j.selected='T01'; j.runs=[]; j.candidates=[];
+    j.tasks=gov.decorate(j,tasks);j.review.draft=copy(gov.proposal(j));j.review.phase='plan'; j.stage='planning'; j.selected='T01'; j.runs=[]; j.candidates=[];
     j.tab='dag'; j.repair=0; j.stale=false;
-    ready(j);
-    return true;
+    gov.event(j,'Planner','生成待审计划',j.tasks.length+' 个任务',A.oid(j.review.draft));return true;
   }
   function ready(j) {
+    if(j.stage!=='tasks')return;
     for(const t of j.tasks) if(['waiting','ready'].includes(t.status))
       t.status=t.deps.every(id=>find(j,id).status==='done')?'ready':'waiting';
   }
-  function start(j,id) {
-    if (!j||j.stage!=='tasks') return false;
+  const recent=t=>t.runs[t.runs.length-1];
+  const accepted=t=>t.status==='done'&&recent(t)?.decision?.pass?recent(t):null;
+  function intact(j,t){
+    const a=accepted(t);
+    return !!a&&a.decision.sha===a.sha&&a.plan===j.planId&&same(t.out,a.output)&&
+      j.repo.some(c=>c.sha===a.sha&&c.changes[t.file]===A.json(t.out))&&
+      t.deps.every((id,i)=>a.inputs[i].sha===accepted(find(j,id))?.sha);
+  }
+  const log=(r,text)=>r.log.push(at()+'  '+text);
+  function freezePlan(j,why){
+    if(!gov.freeze(j,why))return false;
+    ready(j);return true;
+  }
+  function start(j,id,answer='') {
+    if(j?.stage!=='tasks'||!gov.current(j))return false;
     ready(j);
     const t=find(j,id);
     if(!t||!['ready','failed','paused'].includes(t.status)||
-        !t.deps.every(dep=>find(j,dep).status==='done')||
-        j.tasks.some(x=>x.status==='running'&&x.file===t.file)) return false;
-    if (t.status!=='paused') t.runs.push({n:t.runs.length+1,started:at(),model:j.model,
-      log:['读取 '+j.key+' · '+j.input,'写入范围 '+t.file,
-        ...t.deps.map(k=>'读取 '+k+' / '+stamp(find(j,k).out))]});
-    else t.runs[t.runs.length-1].log.push('继续当前尝试');
-    t.status='running';
-    return true;
+      !t.deps.every(dep=>intact(j,find(j,dep)))||
+      j.tasks.some(x=>x!==t&&['running','paused','review'].includes(x.status)&&(x.file===t.file||x.agent===t.agent)))return false;
+    const rejected=t.status==='failed'&&recent(t)?.decision?.pass===false?recent(t):null;
+    if(rejected&&!answer.trim())return false;
+    if(t.status==='paused')log(recent(t),'恢复当前尝试 · 重新检查输入和写入范围');
+    else{
+      const n=t.runs.length+1,claim=j.key+'-'+id+'-A'+n;
+      const a={n,claim,agent:t.agent,started:at(),branch:'sample/'+j.key+'/'+id+'-a'+n,
+        worktree:'worktrees/'+claim,plan:j.planId,model:j.model,log:[],
+        inputs:t.deps.map(x=>({id:x,sha:accepted(find(j,x)).sha,file:find(j,x).file}))};
+      if(rejected){
+        a.response={previous:rejected.sha,objection:rejected.decision.reason,action:answer.trim()};
+        log(a,'重试依据 '+rejected.sha+' · '+a.response.objection+' → '+a.response.action);
+        if(id==='T03')j.stale=false;
+      }
+      t.runs.push(a);
+      log(a,'领取 '+claim+' · '+a.agent+' / '+t.owner);
+      log(a,'核对输入树 '+j.source+' · 计划 '+j.planId);
+      for(const p of a.inputs)log(a,'读取 '+p.id+' '+p.file+' @ '+p.sha);
+      log(a,'工作区 '+a.worktree+' · 写入授权 '+t.file);
+      log(a,'执行中 · '+t.title+' · '+t.tip);
+      gov.event(j,t.agent,'领取 '+id,claim,j.planId);
+    }
+    t.status='running';return true;
   }
   function pause(j,id) {
     const t=find(j,id);
-    if (j.stage!=='tasks'||!t||t.status!=='running') return false;
-    t.runs[t.runs.length-1].log.push('保留输入并暂停'); t.status='paused'; return true;
+    if(j.stage!=='tasks'||t?.status!=='running')return false;
+    log(recent(t),'暂停 · 保留工作区与输入');t.status='paused';return true;
   }
+  function decide(j,id,pass,reason,automatic=false){
+    if(j?.stage!=='tasks'||!gov.current(j)||!reason.trim())return false;
+    const t=find(j,id),a=t&&recent(t);
+    if(!a||t.status!=='review'||(automatic&&t.human)||!a.sha||!a.check||
+        !j.repo.some(c=>c.sha===a.sha&&c.changes[t.file]===A.json(a.output))||
+        !t.deps.every(dep=>intact(j,find(j,dep))))return false;
+    const actor=automatic?t.validator:(t.reviewRequest?.role||'人工复核人');
+    a.decision={who:actor,pass,reason,sha:a.sha,time:at()};a.ok=pass;
+    log(a,actor+' · '+(pass?'通过':'驳回')+' · '+reason);
+    gov.event(j,actor,(pass?'接受 ':'驳回 ')+id,reason,a.sha);
+    if(!pass){t.status='failed';t.out=null;return true;}
+    t.out=copy(a.output);t.status='done';
+    if(id==='T07'){j.candidates.push(copy(t.out));j.stage='built';}
+    ready(j);return true;
+  }
+  function complete(j,id,broken=false){
+    if(j?.stage!=='tasks'||!gov.current(j))return false;
+    const t=find(j,id);
+    if(t?.status!=='running'||!t.deps.every(dep=>intact(j,find(j,dep))))return false;
+    const a=recent(t);a.ended=at();
+    if(broken&&t.owner==='Domain Forge'){
+      log(a,'Forge 无回执 · 核对本地提交目录，无产物。重连后单独重试。');
+      a.ok=false;t.status='failed';gov.event(j,a.agent,id+' 失联','无提交，下游等待');return false;
+    }
+    a.output=copy(produce(j,t));
+    if(a.response)a.output.reviewResponse=copy(a.response);
+    log(a,'生成 '+t.file+' · '+A.blob(A.json(a.output)));
+    a.check=id==='TV1'?a.output.ok:id==='T02'?a.output.op===j.r.op:id==='T06'?a.output.validation.ok:
+      id==='T03'?a.output.requester==='approval.decide'&&!a.output.self:!!a.output;
+    log(a,t.validator+' · '+(a.check?'PASS':'FAIL')+' · '+(id==='T03'?'公开入口与身份约束，等额实测留给 I02':t.accept));
+    if(!a.check){a.ok=false;t.status='failed';gov.event(j,t.validator,'检查失败 '+id,'未发布产物');return false;}
+    const prior=t.runs.slice().reverse().find(x=>x.sha);
+    const parents=[...new Set([...(prior?[prior.sha]:[]),...(a.inputs.length?a.inputs.map(x=>x.sha):[j.planCommit])])];
+    a.sha=A.commit(j.repo,a.branch,t.agent,j.key+' '+id+' · '+t.title+' · A'+a.n,a.ended,parents,{[t.file]:A.json(a.output)});
+    log(a,'记录提交 '+a.sha+' · '+a.branch);
+    t.status='review';
+    if(t.human){log(a,'等待人工查看差异并批准该提交');gov.event(j,t.agent,id+' 提请复核',t.accept,a.sha);return true;}
+    return decide(j,id,true,'样例检查通过，按已确认的自动策略接收',true);
+  }
+  function runReady(j,broken=false,all=false){
+    if(j?.stage!=='tasks')return;
+    for(let i=0;i<j.tasks.length;i++){
+      const batch=j.tasks.filter(t=>t.status==='ready'&&start(j,t.id));
+      if(!batch.length)break;
+      for(const t of batch)complete(j,t.id,broken);
+      if(!all)break;
+    }
+    const next=j.tasks.find(t=>['failed','review','running','paused'].includes(t.status))||j.tasks.find(t=>t.status==='ready');
+    j.selected=next?.id||'T07';
+  }
+  // Only for loading the explicitly labelled synthetic examples.
+  function fixturePlan(j,policy='auto'){
+    return gov.approveSource(j,j.r.op,'预置样例 · 核对合成条款')&&
+      gov.confirmDesign(j,policy,'parallel','预置样例 · 确认复用与接口')&&plan(j)&&freezePlan(j,'预置样例 · 已检查任务写集与依赖');
+  }
+
   function produce(j,t) {
     const r=j.r, get=id=>find(j,id)?.out;
     const rule=get('T01'), threshold=+r.limit;
     switch(t.id) {
-      case 'T01': return {source:r.policy,amount:'positive integer',op:r.op,missing:'待补证',
+      case 'T01': return {design:A.oid(j.review.design),source:r.policy,amount:'positive integer',op:r.op,missing:'待补证',
         equal:r.op==='gte'?'待主管审批':'免主管审批',allowSelf:false,pricing:pricing(r)};
       case 'T02': return {entry:'approval.decide',op:rule.op,parameter:'policy.limit',sideEffects:[],
         package:'1.'+(j.id-1)+'.0'};
@@ -79,43 +169,20 @@ function makeEngineering(api) {
         route:'review/inbox',self:rule.allowSelf,revision:j.repair+1};
       case 'T04': return {cases:[threshold-1,threshold,threshold+1,null],equal:rule.equal,missing:rule.missing};
       case 'T05': return {entry:'quote.calculate',package:'1.0.0',mode:'integer',bulk:false};
-      case 'T06': return {admin:j.domain+'-ADMIN',pkg:get('T02'),ux:get('T03'),scenarios:get('T04'),
+      case 'T08':return {cases:copy(j.review.extra)};
+      case 'TV1':{
+        const pkg=get('T02'),sample=get('T04'),b={...r,op:pkg.op};
+        const checks=[['公开入口',pkg.entry==='approval.decide'],['等额',outcome(b,sample.cases[1])===sample.equal],
+          ['缺证',outcome(b,threshold,false)===sample.missing]];
+        if(pricing(r))checks.push(['报价',(get('T05')||j.previous?.quoteArtifact)?.entry==='quote.calculate'&&quote(r,3)===3*Number(r.price)]);
+        for(const c of get('T08')?.cases||[])checks.push([c.id,outcome(b,c.amount)===c.expected]);
+        return {checks,ok:checks.every(x=>x[1]),consumer:'本地独立数据样例 · SDK NOT_RUN'};
+      }
+      case 'T06': return {admin:j.domain+'-ADMIN',pkg:get('T02'),ux:get('T03'),scenarios:get('T04'),validation:get('TV1'),additional:get('T08')?.cases||[],
         pricing:get('T05')||(pricing(r)?j.previous?.quoteArtifact:null),blueprint:j.input};
       case 'T07': return {key:j.key+'-RC'+(j.candidates.length+1),assembly:get('T06'),
-        version:fmt(j.n),target:'staging',inputs:j.tasks.filter(x=>x.id!=='T07').map(x=>[x.id,stamp(x.out)])};
+        source:j.source,plan:j.planId,commits:j.tasks.filter(q=>q.id!=='T07').map(q=>[q.id,accepted(q).sha]),version:fmt(j.n),target:'staging',inputs:j.tasks.filter(x=>x.id!=='T07').map(x=>[x.id,stamp(x.out)])};
     }
-  }
-  function complete(j,id,broken=false) {
-    if(!j||j.stage!=='tasks') return false;
-    const t=find(j,id);
-    if(t?.status!=='running') return false;
-    const run=t.runs[t.runs.length-1];
-    run.ended=at();
-    const error=broken&&t.owner==='Domain Forge';
-    if (error) {
-      run.log.push('Forge 无回执 · 无产物，下游等待'); t.status='failed';
-    } else {
-      t.out=produce(j,t);
-      run.output=copy(t.out); run.log.push('生成 '+t.file+' · '+stamp(t.out)); t.status='done';
-    }
-    run.ok=!error;
-    if(id==='T07'&&!error) {
-      j.candidates.push(copy(t.out)); j.stage='built';
-    }
-    ready(j);
-    return !error;
-  }
-  function runReady(j,broken=false,all=false) {
-    if(j?.stage!=='tasks') return;
-    for (let i=0;i<j.tasks.length;i++) {
-      const batch=j.tasks.filter(t=>t.status==='ready');
-      if(!batch.length) break;
-      batch.forEach(t=>start(j,t.id));
-      batch.forEach(t=>complete(j,t.id,broken));
-      if(!all) break;
-    }
-    const next=j.tasks.find(t=>['failed','running','paused'].includes(t.status))||j.tasks.find(t=>t.status==='ready');
-    j.selected=next?.id||'T07';
   }
   const latest=j=>j?.candidates?.[j.candidates.length-1];
   function candidate(j) {
@@ -157,13 +224,14 @@ function makeEngineering(api) {
       check('R03','回归','负数量拒绝','Q2',find(j,'T05')?'T05':'T06','−1 件','拒绝',quote(r,-1));
       check('R04','回归','优惠未就绪','S5',find(j,'T05')?'T05':'T06','批量','优惠未就绪',quote(r,3,'bulk'));
     }
+    for(const extra of a.additional)check(extra.id,'回归','补充 · '+extra.why,'SAP1','T08',extra.amount,extra.expected,outcome(b,extra.amount));
     return cases;
   }
   const lastRun=j=>j?.runs?.[j.runs.length-1];
   function gate(j) {
     const run=lastRun(j),c=latest(j);
     if (!run||!c||!same(c,run.manifest)||run.target!==c.target||c.target!=='staging'||
-      !same(j.blueprint,graph({id:j.domain},j))||j.input!==stamp(j.blueprint)||c.assembly.blueprint!==j.input||
+      !gov.current(j)||!c.assembly.validation.ok||!j.tasks.every(t=>intact(j,t))||j.input!==stamp(j.blueprint)||c.assembly.blueprint!==j.input||
       c.version!==fmt(j.n)||!same(c,find(j,'T07').out)) return false;
     const expected=suites(j);
     return expected.length>0 && same(run.rows,expected) && expected.every(r=>r.status==='PASS');
@@ -173,15 +241,19 @@ function makeEngineering(api) {
     const c=latest(j);
     const rows=suites(j).map(x=>group==='全部'||x.group===group?x:{...x,actual:'—',status:'NOT_RUN'});
     const run={id:j.runs.length+1,manifest:copy(c),target:c.target,time:at(),rows};
-    j.runs.push(run);
+    j.runs.push(run);gov.event(j,'测试负责人','运行测试 · '+group,rows.filter(r=>r.status==='PASS').length+'/'+rows.length+' 通过',c.key);
     const pass=gate(j);
     j.stage=pass?'verified':rows.some(x=>x.status==='FAIL')?'mismatch':'built';
     return pass;
   }
   function repair(j) {
     if(j?.stage!=='mismatch'||!lastRun(j).rows.some(x=>x.id==='I02'&&x.status==='FAIL')) return false;
+    gov.event(j,'测试负责人','从 I02 创建修复','保留原候选，重建失效范围',latest(j).key);
     j.stale=false; j.repair++; j.stage='tasks'; j.selected='T03'; j.tab='dag';
-    for (const t of j.tasks) if(['T03','T06','T07'].includes(t.id)) {
+    const invalid=new Set(['T03']);
+    for(const t of j.tasks)if(t.deps.some(dep=>invalid.has(dep)))invalid.add(t.id);
+    j.invalidated=[...invalid];
+    for (const t of j.tasks) if(invalid.has(t.id)) {
       t.out=null; t.status='waiting';
     }
     ready(j);
@@ -190,7 +262,7 @@ function makeEngineering(api) {
   function release(d) {
     const j=pending(d);
     if (!j||j.stage!=='verified'||!gate(j)||!same(d.live,j.previous)||d.incident) return false;
-    j.stage='delivered';
+    gov.event(j,'发布负责人','锁定交付','测试 #'+lastRun(j).id,latest(j).key);j.stage='delivered';
     j.lock={candidate:copy(latest(j)),test:lastRun(j).id,when:at()};
     j.deployment={phase:'waiting',checks:[]};
     return true;
@@ -211,7 +283,7 @@ function makeEngineering(api) {
     if (!j||j.stage!=='delivered'||j.lock.test!==lastRun(j)?.id||!same(j.lock.candidate,latest(j))||!gate(j)||d.incident||!same(d.live,j.previous)) return false;
     const rows=checks(candidate(j),bad);
     j.deployment.checks.push({time:at(),rows});
-    j.deployment.phase=healthy(rows)?'canary':'failed';
+    gov.event(j,'运维负责人','部署并冒烟',healthy(rows)?'通过':'保留原版本',latest(j).key);j.deployment.phase=healthy(rows)?'canary':'failed';
     d.tech.push(latest(j).key+' · 预发布冒烟'+(healthy(rows)?'通过':'失败'));
     return healthy(rows);
   }
@@ -220,7 +292,7 @@ function makeEngineering(api) {
     if (d.incident||j?.stage!=='delivered'||j.deployment.phase!=='canary'||!gate(j)||
         !same(j.deployment.checks.slice(-1)[0]?.rows,checks(candidate(j),false))||
         j.lock.test!==lastRun(j)?.id||!same(j.lock.candidate,latest(j))||!same(d.live,j.previous)) return false;
-    d.live=candidate(j);d.history.push(copy(d.live));j.stage='active';
+    gov.event(j,'运维负责人','确认切换','启用并回读',latest(j).key);d.live=candidate(j);d.history.push(copy(d.live));j.stage='active';
     d.tech.push(d.live.rc+' · 已切换并回读');return true;
   }
   function incident(d) {
@@ -255,9 +327,9 @@ function makeEngineering(api) {
   function pin(d,v,j) {
     j.blueprint=graph(d,v);j.input=stamp(j.blueprint);j.domain=d.id;
     j.key=d.id+'-B'+String(j.id).padStart(2,'0');j.tab='analysis';j.tasks=[];
-    return j;
+    return gov.begin(d,v,j);
   }
-  return {pricing,stamp,plan,find,start,complete,pause,runReady,latest,candidate,suites,lastRun,
+  return {pricing,stamp,plan,freezePlan,decide,fixturePlan,accepted,intact,find,start,complete,pause,runReady,latest,candidate,suites,lastRun,
     gate,verify,repair,release,deploy,activate,checks,healthy,incident,diagnose,rollback,pin};
 }
 if(typeof module!=='undefined' && module.exports) module.exports=makeEngineering;

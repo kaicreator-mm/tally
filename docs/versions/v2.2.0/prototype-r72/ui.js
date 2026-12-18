@@ -20,7 +20,7 @@ const op = r=>r.op==='gt'?'超过':'达到或超过';
 const rule = r=>`金额${op(r)} ${esc(r.limit)||'—'} 时须主管审批`;
 const version = v=>v?demo.fmt(v.n):'尚未保存';
 const kinds = {initial:'首次构建',policy:'仅更新资产',logic:'重制审批包',same:'与运行版本一致'};
-const stages = {plan:'待生成任务',tasks:'执行任务',built:'待测试',verified:'待交付',mismatch:'测试失败',delivered:'待部署',active:'已启用',cancelled:'已取消'};
+const stages = {plan:'交接复核',planning:'计划待审',tasks:'执行任务',built:'待测试',verified:'待交付',mismatch:'测试失败',delivered:'待部署',active:'已启用',cancelled:'已取消'};
 const sections = {
   home:['工作台','LayoutDashboard'], domains:['领域管理','FolderKanban'], build:['应用构建','Hammer'],
   release:['应用交付','PackageCheck'], ops:['应用运维','Activity'], library:['组件库','Blocks'],settings:['设置','Settings']
@@ -35,18 +35,25 @@ probe.append(document.createElement('div'),document.createElement('div'));
 document.body.append(probe);
 if (probe.scrollHeight!==1) document.documentElement.classList.add('no-gap');
 probe.remove();
-const key='tally.review.engineering.2';
+const key='tally.review.blueprint.3';
 function blank() {
   const po=demo.seed('采购协同','PO'), fresh=demo.seed('采购试点','LAB');
   const first=demo.submit(po,po.revisions[0],true);
-  demo.plan(first);demo.runReady(first,false,true);demo.verify(first);
+  demo.fixturePlan(first);demo.runReady(first,false,true);demo.verify(first);
   demo.release(po);demo.deploy(po);demo.activate(po);
   demo.order(po,1000);demo.order(po,1500);
   po.draft.op='gte';po.tested=demo.copy(po.draft);
   const j=demo.submit(po,demo.save(po,true),true);
-  demo.plan(j);j.stale=true;demo.runReady(j,false,true);demo.verify(j);
+  demo.fixturePlan(j);j.stale=true;demo.runReady(j,false,true);demo.verify(j);
   j.selected='T03';
-  return {domains:[po,fresh],index:0,page:'home',tab:'rule',online:true,broken:false,
+  const liveDemo=demo.seed('采购执行演练','RUN');
+  const pending=demo.submit(fresh,fresh.revisions[0],true);
+  demo.gov.comment(pending,'S3','请说明等额时是否需要主管处理，并指出对应验收例。');
+  const sample=demo.submit(liveDemo,liveDemo.revisions[0],true);
+  demo.fixturePlan(sample,'key');demo.runReady(sample);demo.decide(sample,'T01',true,'演示复核 · 已核对入口');
+  demo.start(sample,'T02');demo.start(sample,'T03');demo.start(sample,'T04');demo.pause(sample,'T04');
+  sample.selected='T02';sample.tab='runs';
+  return {domains:[po,fresh,liveDemo],index:1,page:'home',tab:'rule',online:true,broken:false,
     attempt:false,port:'11434',device:'valid',modelDraft:null,chat:freshConversation()};
 }
 let state=blank(), stored=true, menu=false, selected=0, timer, d, v, j, live, admin;

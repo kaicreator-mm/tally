@@ -15,7 +15,8 @@ function sources(r) {
 function rules() {
   const r=d.draft;
   const controls=tabs([['rule','规则与来源'],['flow','领域流程'],['map','知识关系']],state.tab,'tab');
-  const title=head('领域建设','在后台维护同一份业务定义。只有保存的版本才能交接。',btn('go:versions','蓝图与版本','GitBranch'))+controls;
+  const title=(d.feedback?panel('工程退回 · '+d.feedback.batch,note(esc(d.feedback.reason),'warning')+
+    d.feedback.issues.map(q=>line(q.file,esc(q.text))).join('')+'<p>保留原草稿。修订来源或规则，试算并保存新版本后再交接。</p>'):'')+head('领域建设','在后台维护同一份业务定义。只有保存的版本才能交接。',btn('go:versions','蓝图与版本','GitBranch'))+controls;
   if (state.tab==='flow') return title+panel('申请根流程 · W1',
     `<div class="chain"><b>提交申请</b>${ic('ArrowRight')}<b>检查资料</b>${ic('ArrowRight')}<b>审批判断</b>${ic('ArrowRight')}<b>回读结果</b></div>`+
     note('缺证退回申请端补充，取消申请可退出。超时检查由后端执行。')+
@@ -64,13 +65,15 @@ function versions() {
   const previous=live?.r||d.revisions[v.n-2]?.r;
   const other=d.revisions.map(x=>[x.n+'',version(x)+(x.n===live?.n?' · 运行中':'')]).reverse();
   let send;
-  if (d.queue) send=note(version({n:d.queue})+' 已排队，恢复连接后发送。')+actions(btn('toggle-online','恢复连接并同步','RefreshCw'),btn('dequeue','取消排队'));
+  if (d.feedback&&d.feedback.n>=v.n)send=note('这份蓝图已退回。请修订，重新试算并保存新版本。','warning')+mainBtn('go:rules','处理退回');
+  else if (d.queue) send=note(version({n:d.queue})+' 已排队，恢复连接后发送。')+actions(btn('toggle-online','恢复连接并同步','RefreshCw'),btn('dequeue','取消排队'));
   else if (j) send=note('Tally 已接收 '+version(j)+'。请先处理该批次，重复提交不会增加任务。')+mainBtn('go:build','查看已有批次');
+  else if(type==='same'&&d.feedback)send=note('修订后已与运行版本一致。确认后关闭原反馈，保留退回记录。')+mainBtn('resolve-feedback','确认无需构建');
   else if (type==='same') send=note('该快照与运行内容一致，无需重建。','success')+actions(mainBtn('go:orders','查看业务管理'));
   else if (type==='policy') send=note('比较方式未变，所有包和应用均复用。新增工程任务 0。','success')+
     (d.incident?note('服务故障，请先恢复。','warning'):actions(mainBtn('assets','核对并启用资产',!state.online||!v.synced)));
   else send=actions(mainBtn('send',state.online?'交给 Tally':'加入待发送队列'));
-  return title+split(panel('本次交付范围',
+  return title+explorer()+split(panel('本次交付范围',
     select('蓝图版本','revision',other,String(v.n))+
     row('Workflow',recordType()+'审批','W1 · W4 · R17 · S3 · C8',pill('就绪','ok'),'green')+
     (demo.pricing(v.r)?row('ShoppingCart','普通报价','Q2 · S5 · 商品价目表',pill('就绪','ok'),'green')+

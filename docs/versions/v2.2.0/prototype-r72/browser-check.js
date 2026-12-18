@@ -1,6 +1,6 @@
 // Run in a fresh, isolated offline profile only.
 (() => {
-  if(state.domains.length!==2||d.id!=='PO'||d.jobs.length!==2||j?.stage!=='mismatch'||state.chat.goal)
+  if(state.domains.length!==3||d.id!=='LAB'||d.jobs.length!==1||j?.stage!=='plan'||state.chat.goal)
     throw new Error('Use a fresh browser profile for the synthetic run.');
   let count=0;
   const assert=(value,msg)=>{if (!value) throw new Error(msg+' at '+state.page); count++;};
@@ -18,9 +18,40 @@
     el.dispatchEvent(new Event('input',{bubbles:true}));
   };
   const contains=s=>assert(document.body.innerText.includes(s),'Missing text '+s);
+  function approveSource(op){
+    input('judgement',op);input('verdict','来源有效，已核对等额和全局约束');click('accept-source');
+    contains('从 SAP 到执行检查');
+  }
+  function propose(policy='auto'){
+    input('policyMode',policy);input('designWhy','固定入口，独立验包');click('plan');contains('计划复核');
+    assert(j.stage==='planning'&&!find('start')&&!find('auto'),'Executed unapproved draft');
+  }
+  function approvePlan(){
+    input('dagWhy','前置和写入范围已核对');click('freeze');assert(j.stage==='tasks','No active plan');
+  }
   const saved=localStorage.getItem(key);
   try {
-    contains('审批端与规则');
+    click('resume:1');contains('23 个源文件');contains('等额时是否需要');
+    assert(find('accept-source').disabled,'Open blocker ignored');
+    click('view:links');click('file:R17');contains('rules/R17.yaml');
+    input('commentText','作为等额边界回归依据');click('add-note');
+    input('reply1','S3 要求超过，C8 等额免审');click('answer:1');
+    assert(find('accept-source').disabled,'Answer accepted without review');click('resolve:1');
+    approveSource('gt');input('checkRole','内控复核人');input('checkQuestion','本人提交时是否禁止自批');click('add-review');input('extraAmount','1480');input('extraWhy','采购样单');click('extra');
+    propose('key');click('task:T08');contains('补充回归');
+    input('dagWhy','请补充第二个低值案例');click('replan');input('extraAmount','400');input('extraWhy','低额采购');click('extra');
+    propose('key');approvePlan();
+    click('auto');assert(demo.find(j,'T01').status==='review','Manual gate skipped');
+    click('commit:'+demo.find(j,'T01').runs[0].sha);contains('Git 提交');click('close');
+    input('reviewWhy','补齐输入解释');click('reject-task');input('response','补充金额类型及缺证处理说明');click('start');click('complete');
+    input('reviewWhy','已核对修改');click('accept-task');click('launch');contains('Agent 执行台');
+    click('collect');click('task:T03');contains('本人提交时是否禁止自批');input('reviewWhy','绑定不允许自批');click('accept-task');click('auto');assert(j.selected==='TV1','Missing validator');
+    input('reviewWhy','验包结果完整');click('accept-task');click('auto');click('buildtab:audit');contains('批准计划');
+    click('go:release');click('suite');contains('15 / 15');click('release');click('deploy');click('activate');
+    click('return');click('go:home');click('resume:2');contains('Forge-A 正在执行 T02');click('task:T04');click('start');click('complete');
+    click('buildtab:runs');click('collect');click('buildtab:dag');click('auto');click('task:TV1');
+    input('reviewWhy','样例复验');click('accept-task');click('auto');
+    click('go:home');click('switch');click('switch:0');contains('审批端与规则');
     click('go:release'); contains('I02');assert(find('release').disabled,'Unlocked failure');
     click('repair');assert(j.tasks.filter(t=>!t.out).length===3,'Repair scope');
     click('auto');click('go:release');assert(find('release').disabled,'Stale proof');
@@ -50,16 +81,19 @@
     assert(!d.draft.pricing&&!live&&!d.revisions.length,'Copied state');
     click('tab:flow');input('manager','false');click('tab:rule');contains('W4 缺少唯一审批端');
     click('tab:flow');input('manager','true');click('tab:rule');
-    click('test');click('save');click('send');contains('5 个节点');
-    click('plan');click('wave');click('task:T02');click('start');click('pause');click('auto');
+    click('test');click('save');click('send');contains('18 个源文件');
+    input('verdict','制度来源需要补齐条款');click('send-back');contains('工程退回');input('policy','差旅费报销办法第 3 条');
+    click('test');click('save');click('view:diff');contains('修改');click('send');contains('重新提交自');
+    approveSource('gte');propose();approvePlan();click('wave');click('task:T02');click('start');click('pause');click('auto');
     assert(demo.find(j,'T06').status==='waiting','Ignored pauses');
-    click('start');click('complete');click('auto');click('buildtab:runs');contains('Domain UX');
+    click('start');click('complete');click('auto');click('buildtab:runs');contains('UX-A');
     click('go:release');click('suite');contains('10 / 10');click('release');click('deploy');click('activate');
     contains('提交报销单');input('amount','500');click('order');assert(d.orders[0].state==='待主管审批','Lost inclusive threshold');
-    click('return');click('go:home');click('trial');click('connection');click('toggle-online');click('send');contains('已排队');
+    click('return');click('go:home');click('new');click('say:0');click('say:1');click('say:0');click('say:0');click('create');
+    input('limit','1000');click('test');click('save');click('connection');click('toggle-online');click('send');contains('已排队');
     click('go:rules');input('limit','2500');click('go:versions');click('toggle-online');
     assert(j.r.limit==='1000'&&d.draft.limit==='2500','Queued version drifted');
-    click('plan');click('wave');click('task:T02');click('fault');click('auto');contains('Forge 无回执');
+    approveSource('gt');propose();approvePlan();click('wave');click('task:T02');click('fault');click('auto');contains('Forge 无回执');
     click('fault');click('task:T02');click('start');click('complete');click('task:T05');click('start');click('complete');click('auto');
     click('go:release');click('suite');click('release');click('deploy');click('activate');click('order');
     click('go:rules');input('price','1190');input('limit','2000');input('note','保留此草稿');click('go:lab');contains('有 1 笔的审批路径会变化');contains('仅策略资产变化');click('test');click('save');

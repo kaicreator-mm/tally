@@ -37,20 +37,10 @@ const demo = (() => {
       orders:[], quotes:[], note:'', incident:false, model:'关闭', queue:null, tech:[],
       goal:'员工提交采购申请，超额交主管审批。普通商品按价表报价。'};
   }
-  function graph(d,v) {
-    const ref=id=>({'@id':'urn:tally:'+d.id+':'+id});
-    const node=(id,type,attrs)=>({...ref(id),'@type':type,...attrs});
-    const r=v.r;
-    return {'@context':{'@vocab':'urn:tally:review:'},
-      '@graph':[
-        node('C8','Case',{amount:+r.limit,expected:outcome(r,r.limit),checks:ref('R17')}),
-        node('Q2','Quote',{source:ref('S5'),unitPrice:+r.price}),
-        node('R17','Rule',{source:ref('S3'),op:r.op,threshold:+r.limit}),
-        node('S3','Source',{title:r.policy}),node('S5','Source',{title:r.catalog}),
-        node('W1','Root',{includes:r.pricing===false?[ref('W4')]:[ref('Q2'),ref('W4')]}),
-        node('W4','Approval',{rule:ref('R17'),handler:'主管端',forbidSelf:true})
-      ].filter(x=>r.pricing!==false||x['@type']!=='Quote'&&!x['@id'].endsWith(':S5'))};
-  }
+  const archive=(typeof makeArchive==='function'?makeArchive:require('./archive.js'))();
+  const kb=(typeof makeKnowledge==='function'?makeKnowledge:require('./blueprint.js'))({archive,outcome,fmt});
+  const gov=(typeof makeGovernance==='function'?makeGovernance:require('./governance.js'))({archive,kb,copy,same,outcome,integer});
+  const graph=kb.graph;
   function save(d,online) {
     if (gaps(d.draft).length || !same(d.draft,d.tested)) return false;
     const latest=d.revisions[d.revisions.length-1];
@@ -68,7 +58,13 @@ const demo = (() => {
   function applyAssets(d,v) {
     if (!v || !v.synced || !d.revisions.includes(v) || d.queue || pending(d) || d.incident ||
         kind(d,v)!=='policy' || gaps(v.r).length) return false;
-    d.live={...d.live,n:v.n,r:copy(v.r)};
+    if(d.feedback&&d.feedback.n>=v.n)return false;
+    const projected={...d.live,n:v.n,r:copy(v.r)};
+    const check=engine.checks(projected,false);
+    if(!engine.healthy(check))return false;
+    d.assetReview={source:kb.bundle(d,v).manifest.sourceTree,n:v.n,job:d.live.job,coverage:check,when:new Date().toISOString()};
+    if(d.feedback)delete d.feedback;
+    d.live=projected;
     d.history.push(copy(d.live));
     d.tech.push(fmt(v.n)+' · 仅启用资产，新增工程任务 0');
     return true;
@@ -76,10 +72,12 @@ const demo = (() => {
   function pending(d) { return d.jobs.find(j=>!['active','cancelled'].includes(j.stage)); }
   function submit(d,v,online) {
     if (!v || pending(d) || d.queue || !d.revisions.includes(v) || ['same','policy'].includes(kind(d,v)) || gaps(v.r).length) return false;
+    if(d.feedback&&d.feedback.n>=v.n)return false;
     if (!online || !v.synced) { d.queue=v.n; return 'queued'; }
     const type=kind(d,v);
     const j={n:v.n,id:d.jobs.length+1,type,stage:'plan',
       previous:copy(d.live),r:copy(v.r),model:d.model};
+    if(d.feedback){j.resubmission=d.feedback;delete d.feedback;}
     d.jobs.push(j);
     return engine.pin(d,v,j);
   }
@@ -104,8 +102,8 @@ const demo = (() => {
     return true;
   }
   const factory=typeof makeEngineering==='function'?makeEngineering:require('./workflow.js');
-  const engine=factory({copy,same,pending,graph,outcome,quote,order,approve,fmt});
-  return {copy,same,integer,fmt,outcome,quote,gaps,seed,graph,save,kind,pending,submit,sync,
+  const engine=factory({archive,kb,gov,copy,same,pending,graph,outcome,quote,order,approve,fmt});
+  return {archive,kb,gov,copy,same,integer,fmt,outcome,quote,gaps,seed,graph,save,kind,pending,submit,sync,
     applyAssets,order,approve,...engine};
 })();
 if (typeof module!=='undefined' && module.exports) module.exports=demo;

@@ -14,7 +14,7 @@ CircleDot Dot Cpu Archive Clock3 Library LockKeyhole ExternalLink Globe Database
 ListFilter UserRound BadgeCheck Link2 Trash2 CornerDownRight CircleAlert ScanLine Cable Sparkles MessageSquareText CirclePause CirclePlay Redo2 ChevronUp FileCode2 GitFork Terminal ArrowDownToLine PackageOpen Beaker Timer List TreePine ClipboardCheck GitPullRequest ScrollText Gauge ScanEye`.split(/\s+/);
 const icons = Object.fromEntries(selected.map(name=>[name,lucide[name].map(([tag,a])=>
   '<'+tag+' '+Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')]));
-const scripts = ['workflow.js','model.js','intake.js','ui.js','engineering.js','delivery.js','admin.js','actions.js'].map(read).join('\n');
+const scripts = ['archive.js','blueprint.js','governance.js','workflow.js','model.js','intake.js','ui.js','engineering.js','review-ui.js','delivery.js','admin.js','actions.js'].map(read).join('\n');
 const page = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -30,7 +30,8 @@ ${read('workspace.css')}</style></head>
 <script>
 'use strict';
 const paths=${JSON.stringify(icons)};
+const blueprintSpec=${JSON.stringify(read('BLUEPRINT.md')).replaceAll('<','\\u003c')};
 
 ${scripts}
 </script></body></html>\n`;
-fs.writeFileSync(process.argv[2]||'Tally-v2.2.0-Engineering.html',page);
+fs.writeFileSync(process.argv[2]||'Tally-v2.2.0-Blueprint.html',page);
