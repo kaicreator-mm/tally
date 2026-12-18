@@ -45,6 +45,13 @@ export function active(config, policies, p) {
     timeout: c.timeout,
     rev: policy === "inherit" ? "全局 r" + c.revision : "项目预设",
     source: c.source,
+    channel:
+      c.source === "local"
+        ? "127.0.0.1:" +
+          c.port +
+          " · " +
+          (c.auth === "none" ? "无需凭据" : "宿主密钥库引用")
+        : "CLI 托管会话",
   };
 }
 export function Binding({ p, config, policies, apply, settings }) {
