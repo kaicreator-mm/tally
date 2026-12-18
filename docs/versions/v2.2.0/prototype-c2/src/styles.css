@@ -1520,3 +1520,175 @@ textarea,
     margin-top: 12px;
   }
 }
+.modelgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 28%);
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+.modelside {
+  display: grid;
+  gap: 16px;
+}
+.modelside section {
+  min-height: 0;
+}
+.modelside h3 svg,
+.modelmain h3 svg {
+  color: var(--blue);
+}
+.sources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0;
+}
+.sources button {
+  display: flex;
+  align-items: start;
+  justify-content: start;
+  text-align: left;
+  flex-direction: column;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  gap: 7px;
+}
+.sources svg {
+  width: 20px;
+  height: 20px;
+  color: var(--sub);
+  margin-bottom: 5px;
+}
+.sources button.selected {
+  border-color: var(--accent);
+  color: var(--blue);
+  background: var(--tint);
+}
+.sources button.selected svg {
+  color: var(--blue);
+}
+.sources small,
+.modelgrid p {
+  font-size: 13px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 22px;
+}
+.fields label,
+.readonly,
+.binding label {
+  font-size: 13px;
+  font-weight: 550;
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.fields input,
+.fields select,
+.binding select,
+.readonly > div {
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  min-width: 0;
+  width: 100%;
+  min-height: 41px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  font-family: inherit;
+  overflow-wrap: anywhere;
+}
+.readonly > div {
+  background: var(--soft);
+  color: var(--sub);
+}
+.fields select:focus-visible,
+.binding select:focus-visible {
+  outline: 2px solid var(--br);
+}
+.llmnote,
+.testline,
+.testline label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--sub);
+}
+.llmnote {
+  padding: 13px 15px;
+  background: var(--soft);
+  border-radius: 9px;
+  margin: 20px 0;
+  align-items: start;
+  line-height: 1.7;
+}
+.llmnote svg {
+  color: var(--green);
+  margin-top: 3px;
+}
+.testline {
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.testline label {
+  gap: 5px;
+}
+.modelmain > .actions {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.binding {
+  padding-top: 15px;
+}
+.binding .actions {
+  justify-content: space-between;
+}
+.binding p {
+  font-size: 13px;
+}
+.runconfig {
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--sub);
+}
+@media (max-width: 1100px) {
+  .modelgrid {
+    grid-template-columns: 1fr;
+  }
+  .modelside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .sources,
+  .fields,
+  .modelside {
+    grid-template-columns: 1fr;
+  }
+  .sources button {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 12px;
+  }
+  .sources small {
+    grid-column: 2;
+  }
+  .sources svg {
+    grid-row: span 2;
+  }
+  .testline {
+    gap: 10px;
+  }
+  .modelmain .btn {
+    padding: 8px 10px;
+  }
+}
