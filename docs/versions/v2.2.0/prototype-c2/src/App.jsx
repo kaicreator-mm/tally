@@ -487,6 +487,10 @@ export function App() {
       notify("已保存需求草稿");
       return;
     }
+    if (kind === 1 && !fix && !resolved) {
+      M("disabled");
+      return;
+    }
     S(1);
     V(0);
     if (kind === 1) {
@@ -1278,7 +1282,7 @@ export function App() {
         <p className="runconfig">
           启动配置 · {runs[which].name} · {runs[which].model} ·{" "}
           {runs[which].rev} · {runs[which].limit} tokens · {runs[which].timeout}
-          s
+          s · {runs[which].channel}
         </p>
       )}
       {orig ? (
@@ -1393,7 +1397,7 @@ export function App() {
             <small className="runconfig">
               启动配置 · {runs[which].name} · {runs[which].model} ·{" "}
               {runs[which].rev} · {runs[which].limit} tokens ·{" "}
-              {runs[which].timeout}s
+              {runs[which].timeout}s · {runs[which].channel}
             </small>
           )}
         </div>
@@ -2011,7 +2015,7 @@ export function App() {
         <div className="actions">
           <Btn onClick={close}>返回</Btn>
           <Btn onClick={() => M("config1")}>检查项目策略</Btn>
-          <Btn primary onClick={() => go(8)}>
+          <Btn primary onClick={() => openFrom(8)}>
             前往模型设置
           </Btn>
         </div>
@@ -2044,7 +2048,7 @@ export function App() {
             close();
             notify("项目策略已更新，新任务生效");
           }}
-          settings={() => go(8)}
+          settings={() => (page === 8 ? close() : openFrom(8))}
         />
       </>
     ) : null;
