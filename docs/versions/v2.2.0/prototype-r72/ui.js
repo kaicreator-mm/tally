@@ -11,7 +11,7 @@ const panel = (t,body,action='',cls='')=>`<section class="card ${cls}"><header><
 const head = (t,sub='',action='')=>`<div class="heading"><div><h1 tabindex="-1">${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${action}</div>`;
 const row = (i,t,sub,tail='',cls='')=>`<div class="row">${tile(i,cls)}<div class="grow"><b>${t}</b><small>${sub}</small></div>${tail}</div>`;
 const actions = (...a)=>`<div class="actions">${a.join('')}</div>`;
-const field = (t,key,value,num=false,max=80)=>`<label>${t}<input data-field="${key}" value="${esc(value)}" maxlength="${num?8:max}" ${num?'inputmode="numeric"':''}></label>`;
+const field = (t,key,value,num=false,max=80)=>`<label>${t}<input data-field="${key}" value="${esc(value)}" maxlength="${num?key==='amount'?9:8:max}" ${num?'inputmode="numeric"':''}></label>`;
 const select = (t,key,values,selected)=>`<label>${t}<select data-field="${key}">${values.map(([k,v])=>`<option value="${k}" ${selected===k?'selected':''}>${v}</option>`).join('')}</select></label>`;
 const tabs = (opts,key,action)=>`<div class="tabs">${opts.map(([k,v])=>`<button data-act="${action}:${k}" aria-pressed="${k===key}">${v}</button>`).join('')}</div>`;
 const list = (cols,rows)=>`<div class="table" tabindex="0"><table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -20,7 +20,7 @@ const op = r=>r.op==='gt'?'超过':'达到或超过';
 const rule = r=>`金额${op(r)} ${esc(r.limit)||'—'} 时须主管审批`;
 const version = v=>v?demo.fmt(v.n):'尚未保存';
 const kinds = {initial:'首次构建',policy:'仅更新资产',logic:'重制审批包',same:'与运行版本一致'};
-const stages = {plan:'待确认方案',built:'待复验',verified:'待交付',failed:'构建受阻',mismatch:'复验未通过',delivered:'待启用',active:'已启用',cancelled:'已取消'};
+const stages = {plan:'待生成任务',tasks:'执行任务',built:'待测试',verified:'待交付',mismatch:'测试失败',delivered:'待部署',active:'已启用',cancelled:'已取消'};
 const sections = {
   home:['工作台','LayoutDashboard'], domains:['领域管理','FolderKanban'], build:['应用构建','Hammer'],
   release:['应用交付','PackageCheck'], ops:['应用运维','Activity'], library:['组件库','Blocks'],settings:['设置','Settings']
@@ -35,9 +35,20 @@ probe.append(document.createElement('div'),document.createElement('div'));
 document.body.append(probe);
 if (probe.scrollHeight!==1) document.documentElement.classList.add('no-gap');
 probe.remove();
-const key='tally.review.r72.2';
-const blank=()=>({domains:[demo.seed()],index:0,page:'home',tab:'rule',online:true,broken:false,
-  mismatch:false,attempt:false,port:'11434',device:'valid',modelDraft:null});
+const key='tally.review.engineering.2';
+function blank() {
+  const po=demo.seed('采购协同','PO'), fresh=demo.seed('采购试点','LAB');
+  const first=demo.submit(po,po.revisions[0],true);
+  demo.plan(first);demo.runReady(first,false,true);demo.verify(first);
+  demo.release(po);demo.deploy(po);demo.activate(po);
+  demo.order(po,1000);demo.order(po,1500);
+  po.draft.op='gte';po.tested=demo.copy(po.draft);
+  const j=demo.submit(po,demo.save(po,true),true);
+  demo.plan(j);j.stale=true;demo.runReady(j,false,true);demo.verify(j);
+  j.selected='T03';
+  return {domains:[po,fresh],index:0,page:'home',tab:'rule',online:true,broken:false,
+    attempt:false,port:'11434',device:'valid',modelDraft:null,chat:freshConversation()};
+}
 let state=blank(), stored=true, menu=false, selected=0, timer, d, v, j, live, admin;
 try { state=JSON.parse(localStorage.getItem(key))||state; } catch { stored=false; }
 selected=state.selected||0;
@@ -68,8 +79,8 @@ function render(top=false) {
   const nav=admin?spaces:sections;
   const focus=document.activeElement?.dataset;
   const oldKey=focus?.act, oldField=focus?.field;
-  const screens={home,domains,build,release,ops,library,settings,overview,rules,versions,tools,lab,orders,reports};
-  document.title=nav[current][0]+' · '+(admin?d.name+'管理后台':'Tally');
+  const screens={chat,home,domains,build,release,ops,library,settings,overview,rules,versions,tools,lab,orders,reports};
+  document.title=(current==='chat'?'新建领域':nav[current][0])+' · '+(admin?d.name+'管理后台':'Tally');
   document.body.className=(admin?'admin ':'')+(menu?'menu':'');
   saveState();
   $('#app').innerHTML=`
@@ -79,7 +90,7 @@ function render(top=false) {
       <nav aria-label="${admin?'管理后台':'Tally'}">${Object.entries(nav).map(([id,[label,icon]],i)=>{
         if (admin && !live && i>=5) return '';
         const tag=admin?({0:'管理后台',1:'知识与能力',5:'业务运营'}[i]):({0:'工作空间',2:'应用工程',5:'资源与配置'}[i]);
-        return (tag?`<div class="group">${tag}</div>`:'')+`<button data-act="go:${id}" ${current===id?'aria-current="page"':''}>${ic(icon,19)}${label}${id==='build'&&j?'<span class="badge">1</span>':''}</button>`;
+        return (tag?`<div class="group">${tag}</div>`:'')+`<button data-act="go:${id}" ${(current===id||current==='chat'&&id==='domains')?'aria-current="page"':''}>${ic(icon,19)}${label}${id==='build'&&j?'<span class="badge">1</span>':''}</button>`;
       }).join('')}</nav>
       <footer>
         ${admin?btn('return','返回 Tally','ArrowLeft'):btn('guide','演示指南','CircleHelp','ghost')}
@@ -92,7 +103,7 @@ function render(top=false) {
         <button data-act="menu" class="square mobile" aria-label="导航菜单">${ic('Menu')}</button>
         ${admin?`<button class="crumb" data-act="return">${ic('ArrowLeft',16)} Tally</button><span class="slash">/</span><span class="cut">${esc(d.name)}管理后台</span>`:
         `<button class="crumb" data-act="switch">${ic('Layers',18)}<span class="cut">${esc(d.name)}</span>${ic('ChevronDown',15)}</button><span class="slash">/</span><button class="crumb" data-act="revision">${version(v)}${ic('ChevronDown',15)}</button>`}
-        <div class="spacer"></div>
+        <div class="spacer"></div><span class="localdemo">本地演示</span>
         <button class="signal ${state.online?'':'down'}" data-act="connection" aria-label="模拟连接状态">${ic(state.online?'CheckCheck':'CloudOff',16)}<span>${state.online?(stored?'已存于本机':'仅本次会话'):'模拟离线'}</span></button>
         <span class="divider"></span><button class="square" aria-label="演示指南" data-act="guide">${ic('CircleHelp',19)}</button>
         <span class="avatar">${admin?'专':'工'}</span>
@@ -101,6 +112,7 @@ function render(top=false) {
       ${!state.online?note('模拟离线中。仍可编辑、试算和保存，待发送版本已保留。'+btn('toggle-online','恢复连接','','link')):''}
       ${screens[current]()}</main>
     </div>`;
+  if(current==='chat') {const box=$('.thread');box.scrollTop=box.scrollHeight;}
   if (top) {
     window.scrollTo(0,0);
     $('h1')?.focus({preventScroll:true});

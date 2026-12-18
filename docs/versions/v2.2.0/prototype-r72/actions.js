@@ -1,19 +1,81 @@
-function guide() {
-  modal('原型演示指南',
-    '<p>仅使用合成数据。请勿输入真实业务资料。可在同一浏览器中继续，重置仅清除本演示的数据。</p>'+
-    row('GitBranch','1　交接蓝图','进入蓝图与版本，把已试算的审批与报价交给 Tally。')+
-    row('Hammer','2　构建与启用','模拟构建、复验、锁定交付，再到应用运维启用。可以先模拟一次失联或错版。')+
-    row('ShoppingCart','3　比较两笔 1500 的订单','在业务管理提交订单。将阈值改为 2000，试算、保存并直接启用资产，再提交一笔。')+
-    row('GitCompareArrows','4　改变比较方式','选择「达到或超过」，核对等额结果、审批包和报价包。')+
-    note('R7.2 评审用 · 本机演示，不连接真实 Git、工厂、SDK 或业务服务。')+
-    actions(mainBtn('go:'+next()[4],'继续演示'),btn('new','从空白开始','Plus'),btn('reset','重置演示','RotateCcw','ghost')));
+function download(name,object) {
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(object,null,2)+'\n'],{type:'application/json'}));
+  link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
 }
-function newDomain() {
-  modal('新建采购领域','<p>限定采购模板，演练资料不足和有条件可行两种情形。</p>'+
-    field('领域名称','name','采购试验 '+(state.domains.length+1),false,20)+
-    field('首个目标','goal','员工提交采购申请，超额交主管审批')+
-    select('资料准备','prep',[['ready','可取得制度与价表'],['unknown','尚不确定资料来源']],'ready')+
-    '<div id="analysis"></div>'+actions(btn('analyze','分析可行性','Search','primary'),btn('close','取消')));
+function guide() {
+  modal('工程演示指南',
+    row('MessageSquareText','新建一个领域','从业务描述开始，补金额边界、制度和首版范围。')+
+    row('Workflow','从蓝图生成任务','打开采购试点，交接蓝图，生成 Task DAG。可逐项启动、暂停、继续，或按依赖执行。')+
+    row('FlaskConical','修复一个真实可复现的样例错误','采购协同的 I02 等额判断不一致。创建修复，执行受影响任务，完整复验后锁定。')+
+    row('Activity','部署与恢复','先演练绑定缺失，再部署并切换。模拟写入超时后诊断、修复和回归。')+
+    note('浏览器本机推演。请只使用合成数据。不会调用真实模型、执行器、工厂、Git 或业务服务。')+
+    actions(btn('new','新建领域','Plus','primary'),btn('trial','采购试点'),btn('switch:0','采购协同'),btn('reset','重置演示','RotateCcw','ghost')));
+}
+function projectAction(act,arg) {
+  const x=candidateJob(),id=x?.selected;
+  const selectedTask=()=>demo.find(x,id);
+  switch(act) {
+    case 'trial': switchTo(1); return go('versions');
+    case 'new': case 'review-brief': case 'speak': case 'say': case 'chat-edit': case 'edit-save': case 'create': case 'brief-download':
+      return onChat(act,arg);
+    case 'inspect-plan': x.tab='analysis'; return go('build');
+    case 'open-dag': x.tab=x.tasks.length?'dag':'analysis';return go('build');
+    case 'plan':
+      if(demo.plan(j))return finish('build','已按蓝图生成 '+j.tasks.length+' 项任务。');
+      return notify('节点依赖不完整，请核对来源');
+    case 'buildtab': x.tab=arg;return go('build');
+    case 'list':x.list=!x.list;return render();
+    case 'task':
+      x.selected=arg; x.tab='dag';
+      if(state.page!=='build')go('build');else render();
+      $('#taskreport').scrollIntoView({block:'start'});return;
+    case 'task-export':return download(x.key+'-'+id+'.json',{batch:x.key,blueprint:x.input,task:selectedTask(),
+      inputs:selectedTask().deps.map(k=>demo.find(x,k).out),model:x.model,contract:x.r,stop:'越出任务写集或契约变化时停止'});
+    case 'export-history':return download('batch-'+arg+'.json',d.jobs.find(y=>y.id===+arg));
+    case 'export-job':return download(x.key+'.json',x);
+    case 'start':
+      if(state.online&&demo.start(j,id))return refresh(id+' 已启动。可暂停，或执行并收取本地产物。');
+      return notify('检查直接前置与写入范围');
+    case 'pause':demo.pause(j,id);return refresh('仅暂停 '+id);
+    case 'complete':
+      if(!state.online)return;
+      demo.complete(j,id,state.broken);
+      return refresh(selectedTask().status==='failed'?'Forge 无回执，记录已保留。':'已登记产物 · '+id);
+    case 'wave':case 'auto':
+      if(!state.online)return;
+      demo.runReady(j,state.broken,act==='auto');
+      return finish('build',j.stage==='built'?'已生成候选，等待交付测试':jobStats(j)+' 已完成');
+    case 'stale':j.stale=!j.stale;return refresh(j.stale?'审批端将使用相反的比较方式':'已恢复契约绑定');
+    case 'filter':x.filter=arg;return render();
+    case 'suite':case 'subset':
+      if(!state.online)return;
+      demo.verify(j,act==='suite'?'全部':j.filter);
+      if(act==='suite')j.filter='全部';
+      return finish('release',demo.gate(j)?'全部必检已通过':'仍有失败或未执行项，不能交付');
+    case 'manifest':return download(demo.latest(x).key+'.json',{batch:x.key,blueprint:x.input,manifest:demo.latest(x),
+      verification:demo.lastRun(x)||null,release:x.lock||null,rollback:x.previous,simulation:true});
+    case 'repair':
+      if(demo.repair(j))return finish('build','保留失败记录，仅重做 T03、T06 和 T07。');break;
+    case 'release':if(state.online&&demo.release(d))return finish('ops','已锁定本次交付，尚未启用');break;
+    case 'deploy':case 'deploy-fail':
+      if(state.online)return refresh(demo.deploy(d,act==='deploy-fail')?'预发布冒烟通过，等待切换':'冒烟失败，保留原运行版本');
+      break;
+    case 'activate':
+      if(state.online&&demo.activate(d)) {selected=0;return finish('orders','已启用 '+d.live.rc+'，原订单版本保持不变。');}break;
+    case 'incident':
+      if(state.online&&demo.incident(d))return finish('ops','写入超时，请先运行诊断测试。');break;
+    case 'probe':case 'fix':
+      if(state.online&&demo.diagnose(d,act))return refresh(d.incident?'仍未恢复写入，请查看下一步。':'恢复回归通过');break;
+    case 'inspect':
+      d.inspection={n:live.n,rc:live.rc,incident:d.incident,when:new Date().toISOString(),
+        rows:demo.checks(live,false,d.incident)};
+      return refresh('已更新健康检查');
+    case 'rollback': return confirmStep('回退前复验','将对上一组合执行端绑定、业务判断和读写检查。通过后仅切换新业务，保留原订单。','rollback-now','执行复验并回退');
+    case 'rollback-now': if(state.online&&demo.rollback(d))return refresh('已回退并核对原组合');break;
+    default:return;
+  }
+  notify('请检查本次候选、执行条件和连接状态。');
 }
 const value=k=>document.querySelector('[data-field="'+k+'"]')?.value.trim();
 function switchTo(i) {
@@ -41,11 +103,11 @@ function exportGraph() {
   a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 function orderDialog(o,view) {
-  modal('演示订单 #'+o.id,line('金额',o.amount)+line('提交时规则',rule(o.at.r))+line('蓝图版本',version(o.at))+
+  modal('演示'+recordType()+' #'+o.id,line('金额',o.amount)+line('提交时规则',rule(o.at.r))+line('蓝图版本',version(o.at))+
     line('业务状态',o.state)+line('审批事件',o.events)+
     (view?btn('close','返回'):select('当前角色','role',[['manager','主管 B'],['self','申请人 A · 兼任主管'],['missing','未核实角色']],'manager')+
       '<div id="roleError" role="status"></div>'+
-      actions(btn('approve:'+o.id,'批准订单','Check','primary'),btn('lost:'+o.id,'模拟写后断连'))));
+      actions(btn('approve:'+o.id,'批准'+recordType(),'Check','primary'),btn('lost:'+o.id,'模拟写后断连'))));
 }
 function connection() {
   modal('连接与保存','<p>本地演示通过浏览器保存草稿和业务记录。模拟断开 Tally 后，后台仍可编辑、试算和保存版本。</p>'+
@@ -61,7 +123,7 @@ function handle(act,arg) {
     case 'menu': menu=!menu; render(); if(menu) $('nav button').focus(); else $('.mobile').focus(); return;
     case 'guide': return guide();
     case 'connection': return connection();
-    case 'new': return newDomain();
+
     case 'switch':
       if (arg!==undefined) return switchTo(+arg);
       return modal('切换领域',state.domains.map((x,i)=>row('Layers',esc(x.name),x.id,btn('switch:'+i,i===state.index?'当前':'打开'))).join('')+actions(btn('new','新建领域','Plus')));
@@ -70,20 +132,6 @@ function handle(act,arg) {
         d.revisions.slice().reverse().map(x=>row('GitBranch',version(x),rule(x.r),btn('choose:'+x.n,'查看'))).join('')+
         actions(btn('go:rules','编辑草稿','Network')));
     case 'choose': selected=+arg; return go('versions');
-    case 'analyze': {
-      const issue=!value('name')||!value('goal')?'请填写名称和目标。':
-        state.domains.some(x=>x.name===value('name'))?'名称已使用，请换一个名称。':
-        value('prep')==='unknown'?'资料不足。请先确认能否取得采购制度和价表。':'';
-      $('#analysis').innerHTML=issue?note(issue,'warning'):note('有条件可行。可先生成后台骨架，业务端需等规则和来源就绪。','success')+actions(mainBtn('create','生成管理后台'));
-      return;
-    }
-    case 'create': {
-      const x=demo.seed(value('name'),'PO'+(state.domains.length+1),true);
-      x.goal=value('goal');
-      state.domains.push(x); state.index=state.domains.length-1;
-      state.tab='rule'; selected=0; state.modelDraft=null;
-      return finish('rules','已生成本地演示后台。先录入来源、阈值和单价，再补齐领域流程。');
-    }
     case 'tab': state.tab=arg; return go('rules');
     case 'test':
       state.tab='rule'; d.tested=demo.gaps(d.draft).length?null:demo.copy(d.draft);
@@ -99,7 +147,7 @@ function handle(act,arg) {
       d.draft=demo.copy(v.r); d.tested=null; state.tab='rule'; selected=0; return go('rules');
     case 'assets':
       return modal('仅更新资产',compare(v.r,live.r)+
-        note('只改变新订单。保留全部原有订单，审批包 v'+live.pkg+'、报价包 v'+live.quote+' 和应用 v'+live.app+' 不变。')+
+        note('只改变新订单。保留全部原有订单，审批包 v'+live.pkg+(live.quote?'、报价包 v'+live.quote:'')+' 和应用 v'+live.app+' 不变。')+
         actions(btn('apply-assets','模拟启用资产','Check','primary'),btn('close','取消')));
     case 'apply-assets':
       if (state.online && demo.applyAssets(d,v)) {
@@ -122,25 +170,16 @@ function handle(act,arg) {
         if (sent[state.index]) return finish('build','已恢复模拟连接，待发送蓝图已接收。');
       }
       return refresh(state.online?'已模拟同步全部本地版本':'已进入模拟离线状态');
-    case 'trace': return modal('从来源到工程',trace(j.r)+line('批次','DEMO-'+j.id)+line('消费端','采购端、主管端')+actions(btn('close','返回构建')));
+
     case 'cancel-job': return confirmStep('取消本批','取消后仍保留历史尝试与当前运行版本。','confirm-cancel','取消本批');
-    case 'confirm-cancel': j.stage='cancelled'; return finish('versions','已保留本批记录');
+    case 'confirm-cancel':
+      for(const t of j.tasks) if(['running','paused'].includes(t.status)) {
+        const a=last(t.runs);
+        a.ended=new Date().toISOString();a.cancelled=true;a.log.push('批次取消，停止执行');t.status='cancelled';
+      }
+      j.stage='cancelled'; return finish('versions','已保留本批记录');
     case 'fault': state.broken=!state.broken; return refresh(state.broken?'已模拟 Forge 失联':'Forge 模拟连接已恢复');
-    case 'wrong': state.mismatch=!state.mismatch; return refresh(state.mismatch?'下次复验将读到旧绑定':'已纠正绑定，请重新复验');
-    case 'build': demo.build(j,state.broken); return refresh(state.broken?'未收到候选，原组合保持不变':'已生成模拟候选，待复验');
-    case 'verify': demo.verify(j,state.mismatch); return refresh(state.mismatch?'复验发现错版，已阻止交付':'本次模拟复验通过');
-    case 'release': if (demo.release(d)) return finish('ops','已锁定交付，尚未启用'); break;
-    case 'activate':
-      if (demo.activate(d)) {
-        d.tech.push(version(d.live)+' · 已模拟启用并回读');
-        selected=0; return finish('orders','已在原后台启用 '+version(d.live)+'。历史订单保持不变。');
-      } break;
-    case 'incident':
-      d.incident=!d.incident; d.tech.push(version(live)+(d.incident?' · 服务故障':' · 已模拟恢复并回读')); return refresh();
-    case 'rollback': return confirmStep('模拟回退','新订单将改用上一组合，原有记录及草稿保持不变。','rollback-now','回退并回读');
-    case 'rollback-now':
-      if (demo.rollback(d)) { d.tech.push(version(d.live)+' · 已模拟回退并回读'); return refresh('已回退，原订单仍保留'); } break;
-    case 'order': return demo.order(d,value('amount'))?refresh('已提交，版本已锁定'):notify('请输入 1 至 8 位正整数');
+    case 'order': return demo.order(d,value('amount'))?refresh('已提交，版本已锁定'):notify('请输入 1 至 9 位正整数');
     case 'quote': {
       const qty=value('qty'),result=demo.quote(live.r,qty,value('priceState'));
       d.quotes.push({qty,at:demo.copy(live),result}); return refresh('报价结果 · '+result);
@@ -158,6 +197,7 @@ function handle(act,arg) {
     case 'gap': return modal('签章能力缺口',line('目标','对审批结果签章')+line('输入','已批准的订单引用')+line('输出','签章结果引用')+line('原节点','W4')+note('此处仅预览提交内容，未发起真实任务。')+actions(btn('close','返回')));
     case 'evaluate': state.attempt=true; return refresh();
     case 'reset': return confirmStep('重置本地演示','将清除此原型中的所有演示领域、草稿和订单，恢复采购样例。','reset-now','确认重置');
+    default: return projectAction(act,arg);
     case 'reset-now': state=blank();selected=0;return go('home');
   }
 }
@@ -167,7 +207,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const k=e.target.dataset.field, val=e.target.value;
-  if (dialog.open) { if ($('#analysis')) $('#analysis').innerHTML=''; return; }
+  if(dialog.open)return;
+  if(k==='message') {state.chat.text=val; saveState();return;}
   if (!k) return;
   if (Object.prototype.hasOwnProperty.call(d.draft,k)) {
     d.draft[k]=['root','manager'].includes(k)?val==='true':val;
@@ -184,5 +225,10 @@ document.addEventListener('input',e=>{
   saveState();
   if (['root','manager','revision','device'].includes(k)) render();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu) handle('menu');});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&menu)handle('menu');
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.dataset.field==='message'){
+    e.preventDefault();handle('speak');
+  }
+});
 render();

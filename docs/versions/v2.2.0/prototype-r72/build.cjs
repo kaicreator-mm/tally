@@ -11,10 +11,10 @@ FileText BookOpen Network GitBranch Box Monitor Cog ClipboardList ChartNoAxesCom
 FlaskConical Users Plus Download Save Send Copy History Menu RefreshCw Server ShieldCheck Wrench
 ListChecks ShoppingCart Package Search GitCompareArrows BookOpenCheck Workflow FileBox Inbox
 CircleDot Dot Cpu Archive Clock3 Library LockKeyhole ExternalLink Globe Database Zap Play Braces
-ListFilter UserRound BadgeCheck Link2 Trash2 CornerDownRight CircleAlert ScanLine Cable`.split(/\s+/);
+ListFilter UserRound BadgeCheck Link2 Trash2 CornerDownRight CircleAlert ScanLine Cable Sparkles MessageSquareText CirclePause CirclePlay Redo2 ChevronUp FileCode2 GitFork Terminal ArrowDownToLine PackageOpen Beaker Timer List TreePine ClipboardCheck GitPullRequest ScrollText Gauge ScanEye`.split(/\s+/);
 const icons = Object.fromEntries(selected.map(name=>[name,lucide[name].map(([tag,a])=>
   '<'+tag+' '+Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')]));
-const scripts = ['model.js','ui.js','engineering.js','admin.js','actions.js'].map(read).join('\n');
+const scripts = ['workflow.js','model.js','intake.js','ui.js','engineering.js','delivery.js','admin.js','actions.js'].map(read).join('\n');
 const page = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -23,13 +23,14 @@ const page = `<!doctype html>
 <!-- Lucide 1.8.0
 ${license}
 -->
-<style>${read('style.css')}</style></head>
+<style>${read('style.css')}
+${read('workspace.css')}</style></head>
 <body><div id="app"></div><dialog id="dialog" aria-labelledby="dialog-title"></dialog>
 <div role="status" id="toast"></div>
 <script>
 'use strict';
 const paths=${JSON.stringify(icons)};
-const diagram=\`${read('layers.svg')}\`;
+
 ${scripts}
 </script></body></html>\n`;
-fs.writeFileSync(process.argv[2]||'Tally-v2.2.0-R7.2.html',page);
+fs.writeFileSync(process.argv[2]||'Tally-v2.2.0-Engineering.html',page);

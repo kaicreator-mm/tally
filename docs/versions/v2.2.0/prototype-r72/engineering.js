@@ -1,111 +1,154 @@
-function next() {
-  if (d.incident) return ['故障待恢复','业务写入已暂停','演示环境响应异常。核对运行版本，恢复服务后再处理订单。','查看故障','ops',4];
-  if (d.queue) return ['等待同步','蓝图已在本机保存','恢复连接后将发送已选版本，后续草稿不会覆盖待发送内容。','查看待发送版本','versions',1];
-  if (j) {
-    if (j.stage==='delivered') return ['待启用','交付组合已锁定','检查候选与当前版本，模拟启用后，原后台将读取新组合。','查看运行环境','ops',4];
-    if (j.stage==='verified') return ['待交付','候选已完成模拟复验','核对包、应用和策略版本。交付后仍需在应用运维中启用。','核对交付组合','release',3];
-    return [stages[j.stage],kinds[j.type]+' · '+version(j),'已锁定本次蓝图。查看受影响的组件、两端绑定和复验结果。','继续应用构建','build',2];
+const last=xs=>xs?.[xs.length-1];
+const timeLabel=iso=>new Date(iso).toLocaleTimeString('zh-CN',{hour12:false});
+const codebox=obj=>`<pre>${esc(typeof obj==='string'?obj:JSON.stringify(obj,null,2))}</pre>`;
+const candidateJob=()=>j||d.jobs.find(x=>x.id===live?.job);
+const flag=(status)=>pill(stages[status]||status,status==='mismatch'?'danger':status==='active'||status==='verified'?'ok':'blue');
+const count=(a,key)=>a.filter(x=>x.status===key).length;
+const taskStates={cancelled:'已取消',waiting:'待依赖',ready:'可执行',running:'运行中',paused:'已暂停',failed:'失败',done:'已完成'};
+const displayTask=t=>pill(taskStates[t.status],({done:'ok',failed:'danger',running:'blue',ready:'blue',paused:'warn'})[t.status]);
+const jobStats=x=>x.tasks.length?count(x.tasks,'done')+' / '+x.tasks.length:'待拆分';
+function cue() {
+  if(d.incident)return ['运行故障','订单写入超时，业务已保护','先检查存储读写和版本绑定，再恢复配置并复验。','go:ops','诊断故障'];
+  if(j) {
+    if(j.stage==='mismatch')return ['交付受阻','审批端与规则的等额判断不一致',
+      '输入 '+j.r.limit+' 时，审批包返回「'+demo.outcome(j.r,j.r.limit)+'」，审批端显示「'+demo.lastRun(j).rows.find(x=>x.id==='I02').actual+'」。','go:release','查看失败用例'];
+    if(j.stage==='verified')return ['待交付','所有必检项已通过','核对候选清单、测试环境与回退点后锁定本次交付。','go:release','查看交付清单'];
+    if(j.stage==='delivered')return ['待部署','交付已锁定，运行环境尚未切换','部署到预发布环境，检查业务回放后再启用。','go:ops','部署与验证'];
+    if(j.stage==='built')return ['待测试','候选已组装，等待独立检查','运行完整测试集。局部通过不能替代完整复验。','go:release','运行交付测试'];
+    if(j.stage==='plan')return ['待拆分','从蓝图确定工程边界','核对规则、接口、受影响的端和验收例，生成可执行的依赖图。','go:build','分析蓝图'];
+    const f=j.tasks.find(t=>t.status==='failed');
+    return f?['构建受阻',f.id+' 未收到产物','修复连接后重试。已完成的并行任务仍然有效。','task:'+f.id,'定位失败任务']:
+      ['构建中',j.repair?'重新绑定审批端并组装候选':'交付任务已生成',jobStats(j)+' 已完成。按依赖顺序执行，或打开单个任务查看输入与产物。','open-dag','继续执行'];
   }
-  if (!v || (!selected && !demo.same(d.draft,v.r))) return ['草稿','完善第一条业务规则','在原后台补充来源与规则，试算结果后再保存蓝图。','继续领域建设','rules',0];
-  if (demo.kind(d,v)==='policy') return ['待启用','只更新业务资产','比较规则没有变化。可以直接在原后台启用新策略，保留应用和包版本。','核对资产版本','versions',1];
-  if (demo.kind(d,v)==='same') return ['运行中','采购应用已启用','回到原管理后台，提交一笔 1500 的订单。修改规则后可对比新旧订单。','查看业务管理','orders',5];
-  return ['待交接',live?'采购规则变更':'采购审批与报价',live?'对照运行版本，查看变更范围和需要复验的场景。':'订单审批和普通报价已完成试算。批量优惠仍缺费率，可单独留在草稿中。','查看并交接蓝图','versions',1];
+  if(d.queue)return ['待发送','蓝图已在本机保存','恢复连接后发送已锁定的版本。','go:versions','查看队列'];
+  if(!v||(!selected&&!demo.same(d.draft,v.r)))return ['草稿','核对首版规则与边界','完成试算后保存版本，再交接给 Tally。','go:rules','继续领域建设'];
+  const kind=demo.kind(d,v);
+  if(kind==='same')return ['运行中','应用运行正常','查看运行记录或在管理后台继续调整下一版。','go:orders','打开业务管理'];
+  if(kind==='policy')return ['仅更新资产','参数变更，无需重制包','保留当前代码、历史订单和端版本。','go:versions','核对资产'];
+  return ['待交接','将已试算的蓝图交给 Tally','先选定版本，从业务判据生成工程计划。','go:versions','查看并交接蓝图'];
+}
+function home() {
+  const [label,title,sub,act,cta]=cue(),x=candidateJob(),test=demo.lastRun(x),fail=j?.stage==='mismatch';
+  const action=btn('new',state.chat.goal?'继续新建':'新建领域','Plus','primary');
+  const current=test&&demo.latest(x)?.key===test.manifest.key&&x.stage!=='tasks';
+  const cards=[
+    ['go:build','Workflow','构建任务',x?jobStats(x):'待生成',x?x.key:'从蓝图拆分'],
+    ['go:release','FlaskConical','交付测试',current?count(test.rows,'PASS')+' / '+test.rows.length:'未执行',current?test.manifest.key:'等待候选'],
+    ['go:ops','Activity','运行版本',live?version(live):'未上线',live?live.rc:'仅管理后台'],
+  ];
+  const trouble=d.incident||fail||j?.tasks.some(t=>t.status==='failed');
+  return head('工程工作台','从业务规则生成蓝图，组织三个工厂构建应用，通过测试后交付到原管理后台。',action)+
+    `<section class="card focusbox ${trouble?'attention':''}"><div class="focusbody"><div class="eyebrow">${ic(trouble?'CircleAlert':'Layers',17)} ${label}<span class="sep"></span>${esc(d.name)} · ${version(j||v)}</div>
+      <h2>${title}</h2><p>${sub}</p>${actions(mainBtn(act,cta),fail?btn('task:T03','定位 T03','GitBranch'):btn('go:rules','管理后台','ArrowUpRight'))}</div>
+      ${fail?`<div class="comparison"><div class="caps">I02　/　等额边界　·　${j.r.limit}</div>
+        <div class="diff minus"><span>审批端</span><b>金额 ${j.r.op==='gte'?'&gt;':'≥'} ${j.r.limit}</b>${demo.lastRun(j).rows.find(x=>x.id==='I02').actual}</div>
+        <div class="diff plus"><span>R17 要求</span><b>金额 ${j.r.op==='gte'?'≥':'&gt;'} ${j.r.limit}</b>${demo.outcome(j.r,j.r.limit)}</div></div>`:''}</section>
+    <div class="metrics">${cards.map(([a,i,t,n,k],idx)=>`<button data-act="${a}">${tile(i,['','purple','green'][idx])}<span><small>${t}</small><strong>${n}</strong><small>${k}</small></span>${ic('ChevronRight',16)}</button>`).join('')}</div>`+
+    split(panel(j?'本次变更':'最近构建',x?`<p>${x.previous?op(x.previous.r)+' → '+op(x.r)+' · ':''}${rule(x.r)}</p>`+
+      row('BookOpen','S3 · '+esc(x.r.policy),'R17 约束审批节点 W4',btn('inspect-plan','查看蓝图','','link'))+
+      row('GitFork','任务依赖','审批判断、两端绑定与反例构造',btn('open-dag','Task DAG','','link'))+
+      row('PackageCheck','候选与验证',current?'第 '+test.id+' 次测试 · '+count(test.rows,'FAIL')+' 项失败':'等待本次测试',btn('go:release','交付记录','','link')):esc(d.goal),x?flag(x.stage):''),
+    panel('从头体验',row('MessageSquareText','用对话新建领域','选定业务边界，生成初始后台。',btn('new','开始','','link'))+
+      row('Network','采购试点','从一份已试算的蓝图开始。',btn('trial','打开','','link'))+
+      row('Building2','原管理后台','维护知识和规则，查阅业务记录。',btn('go:overview','进入','','link'))));
+}
+function domains() {
+  return head('领域管理','每个领域保留自己的蓝图、任务、制品与运行历史。',btn('new',state.chat.goal?'继续新建':'新建领域','Plus','primary'))+
+    split(panel('持续维护的领域',state.domains.map((x,i)=>row('Layers',esc(x.name),x.id+' · '+version(last(x.revisions))+' · '+(demo.pending(x)?stages[demo.pending(x).stage]:x.live?'运行中':'建设中'),
+      i===state.index?pill('当前','blue'):btn('switch:'+i,'打开'))).join('')),
+    panel('当前目标',`<p>${esc(d.goal)}</p>`+line('后台',d.id+'-ADMIN')+line('首版范围',demo.pricing(d.draft)?'审批与报价':'金额审批')+
+      line('下一步',cue()[0])+actions(mainBtn(cue()[3],cue()[4]),btn('go:rules','原管理后台'))+
+      (d.brief?`<details><summary>立项对话与补充</summary>${d.brief.conversation.map(m=>`<p>${m.person?'你':'Tally'} · ${esc(m.text)}</p>`).join('')}</details>`:'')));
 }
 function ident(x) {
   return line('蓝图与资产',version(x))+line('审批包',x?'v'+x.pkg:'尚未构建')+
-    line('报价包',x?'v'+x.quote:'尚未构建')+line('采购端 / 主管端',x?'v'+x.app:'尚未交付');
+    (x?.quote?line('报价包','v'+x.quote):'')+line('申请端 / 审批端',x?'v'+x.app:'尚未交付')+
+    line('制品指纹',x?.artifact||'—');
 }
-function home() {
-  const [status,title,text,label,to,step]=next();
-  const policyOnly=!!(v && !j && !d.incident && demo.kind(d,v)==='policy');
-  const steps=[
-    ['领域建设','维护资料、流程和规则','rules'],
-    [policyOnly?'启用业务资产':'蓝图交接',v?version(j||v)+' · 订单审批、普通报价':'保存可用范围','versions'],
-    ['应用构建',j?kinds[j.type]:'分析影响，生成候选并复验','build'],
-    ['应用交付','核对制品和版本组合','release'],
-    ['应用运维','启用、监控与回退','ops']];
-  if (policyOnly) steps.splice(2);
-  const trail=steps.map(([t,sub,k],i)=>`<button class="step ${i===step?'now':i<step?'done':''}" data-act="go:${k}">
-    <span class="num">${i<step?ic('Check',15):i+1}</span><span class="grow"><b>${t}</b><small>${sub}</small></span>
-    ${i===step?pill(status,'blue'):i<step?'<span class="ok-text">已完成</span>':'<span class="dim">未开始</span>'}${ic('ChevronRight',16)}</button>`).join('');
-  return head('工作台','',btn('go:rules','打开管理后台'+ic('ArrowUpRight',16),'Building2'))+
-    `<section class="hero"><div><div class="eyebrow"><span class="dot"></span>${status}<span class="sep"></span>${esc(d.name)} · ${version(j||v)}</div>
-    <h2>${title}</h2><p>${text}</p>${mainBtn('go:'+to,label)}</div>${diagram}</section>`+
-    split(panel('交付路径',`<div class="trail">${trail}</div>`,`<span class="muted">${step} / ${steps.length} 已完成</span>`),
-      panel('运行版本',
-        row('GitBranch','蓝图与资产',live?version(live):'暂无生效版本',btn('go:versions','查看','','link'))+
-        row('Box','领域包',live?'审批 v'+live.pkg+' · 报价 v'+live.quote:'尚未启用','','purple')+
-        row('Monitor','应用',live?'采购端 / 主管端 v'+live.app:'仅管理后台骨架','','green'),
-        pill(live?d.incident?'故障':'已启用':'建设中',d.incident?'warn':live?'ok':''))+
-      panel('管理后台',`<p>${esc(d.name)} · ${esc(d.id)}-ADMIN</p>${btn('go:overview','查看后台概览'+ic('ArrowUpRight',15),'','link')}`,ic('Building2',19)));
+function analyse(x) {
+  const price=demo.pricing(x.r),v=x.r;
+  const mapping=[
+    ['S3 → R17','金额 '+(v.op==='gt'?'＞':'≥')+' '+v.limit,'approval.decide','T02','U02'],
+    ['W1 → W4','待办与回读','review/inbox','T03','I02'],
+    ['C8','等额边界','场景样本','T04','U02'],
+    ...(price?[['S5 → Q2','单价 '+v.price,x.previous?.quote?'复用报价包':'quote.calculate',x.previous?.quote?'T06':'T05','R02']]:[])
+  ];
+  return panel('从蓝图到工程任务',
+    `<p>${x.blueprint['@graph'].length} 个节点 · ${esc(x.r.policy)} · 输入指纹 ${x.input}</p>`+
+    list(['来源','业务判断','实现位置','任务','验收'],mapping.map(([id,meaning,dst,key,check])=>[id,meaning,dst,
+      x.tasks.length?btn('task:'+key,key,'','link'):key,check]))+
+    actions(x.stage==='plan'?mainBtn('plan','生成 Task DAG'):mainBtn('open-dag','打开 Task DAG'),btn('export-job','导出工程计划','Download'),btn('go:versions','回到来源','ArrowUpRight')))+
+    split(panel('工程取舍',row('Box','审批包 · '+(x.previous?'重制':'新建'),'比较符固化在包中。阈值由版本化资产提供。')+
+      row('Monitor','申请与审批端','统一消费决策和状态，复验相同订单的等额行为。','','purple')+
+      (price?row('ShoppingCart',x.previous?.quote?'沿用原报价包':'新建报价包','不把缺费率的批量优惠纳入普通报价。','','green'):'')+
+      `<details><summary>查看选定子图 · JSON-LD</summary>${codebox(x.blueprint)}</details>`),
+    panel('契约与反例',line('输入','正整数金额、有效策略')+line('禁止','申请人自批、重复写入')+line('缺少依据','等待补证')+
+      compare(x.r,x.previous?.r)+note('工程判断参考 W03 行为判据、W05 复用分析、W10 依赖规划。')));
 }
-function domains() {
-  return head('领域管理','每个领域对应一个长期工程。',btn('new','新建领域','Plus','primary'))+
-    split(panel('我的领域',state.domains.map((x,i)=>row('Layers',esc(x.name),esc(x.id)+' · '+version(x.revisions[x.revisions.length-1]),i===state.index?pill('当前','blue'):btn('switch:'+i,'切换'))).join('')),
-      panel('当前领域',`<p>${esc(d.goal)}</p>`+line('管理后台',d.id+'-ADMIN')+line('工程目录','apps/admin/')+line('下个里程碑',next()[0])+actions(mainBtn('go:rules','打开管理后台'))));
+function graphView(x) {
+  const forks=x.tasks.filter(t=>t.deps.includes('T01'));
+  const lanes=[[x.tasks[0]],forks,[demo.find(x,'T06')],[demo.find(x,'T07')]];
+  const active=demo.find(x,x.selected);
+  const box=t=>`<button class="node ${t.status} ${active===t?'current':''}" data-act="task:${t.id}" aria-pressed="${active===t}">
+    <span>${t.id} ${displayTask(t)}</span><b>${t.title}</b><small>${t.owner}</small><small class="small-deps">依赖　${t.deps.join(' / ')||'无'}</small></button>`;
+  const links=forks.map((t,i)=>{
+    const y=(i+.5)*100/forks.length;
+    return `<path d="M 21.25 50 H 23.75 V ${y} H 26.25 M 47.5 ${y} H 50 V 50 H 52.5"/>`;
+  }).join('');
+  return `<div class="taskgraph"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${links}<path d="M73.75 50 H78.75"/></svg>${lanes.map(col=>`<div class="lane">${col.map(box).join('')}</div>`).join('')}</div>`;
 }
-function factories(job) {
-  const first=job.type==='initial';
-  return row('Box','Domain Forge',first?'构建审批与报价两个候选包':'仅重制审批包，复用报价包',pill('构建','blue'))+
-    row('Monitor','Domain UX',first?'交付两端绑定与原后台订单模块':'复核采购端和主管端的既有绑定',pill(first?'绑定':'复用'),'purple')+
-    row('FlaskConical','Domain Simulator','比较等额、超额和缺证结果',pill('模拟'),'green');
+function taskReport(x,t) {
+  const deps=t.deps.map(k=>btn('task:'+k,k,'','link')).join('　');
+  const next=x.tasks.filter(q=>q.deps.includes(t.id)).map(q=>btn('task:'+q.id,q.id,'','link')).join('　');
+  const mutable=x.stage==='tasks',run=last(t.runs);
+  const controls=!mutable?'':t.status==='running'?actions(mainBtn('complete','执行并收取产物',!state.online),btn('pause','暂停','CirclePause')):
+    t.status==='done'?'':actions(btn('start',t.status==='paused'?'继续任务':t.status==='failed'?'重试任务':'启动任务','Play','primary',!state.online||t.status==='waiting'),
+      t.owner==='Domain Forge'?btn('fault',state.broken?'恢复 Forge':'演练失联'):'');
+  const logs=t.runs.slice().reverse().map(a=>`<details ${a===run?'open':''}><summary>第 ${a.n} 次 · ${timeLabel(a.started)} · ${a.ended?a.ok?'产物已登记':'执行失败':taskStates[t.status]}</summary>${codebox(a.log.join('\n'))}
+     ${a.output?`<details><summary>产物内容 · ${demo.stamp(a.output)}</summary>${codebox(a.output)}</details>`:''}</details>`).join('');
+  return `<div id="taskreport">${split(panel(t.id+' · '+t.title,
+    `<p>${t.tip}</p>`+(t.id==='T03'&&x.repair?note('修复 I02。改为消费本次契约 '+(x.r.op==='gte'?'≥':'＞')+'，重组 T06、T07 后复跑全部测试。'):'')+
+    line('责任方',t.owner)+line('直接前置',deps||'蓝图 '+version(x))+line('下游',next||'交付测试')+line('节点',t.refs.join(' · '))+
+    line('写入范围',t.file)+line('验收依据',t.accept)+line('工程方法',t.method)+controls,displayTask(t)),
+    panel('尝试与产物',line('执行配置',esc(x.model)+' · 本地推演')+(logs||'<p>还没有执行记录。点击启动任务，然后执行并收取产物。</p>')+
+      actions(btn('task-export','导出任务说明','Download')),pill(t.runs.length+' 次')))}</div>`;
+}
+function dag(x) {
+  const mutable=x.stage==='tasks',canRun=mutable&&state.online&&x.tasks.some(t=>t.status==='ready');
+  const buttons=mutable?actions(btn('wave','执行就绪层','Play','',!canRun),mainBtn('auto','执行全部就绪任务',!canRun)):
+    x.stage==='mismatch'?actions(mainBtn('go:release','查看失败与修复')):actions(mainBtn('go:release','进入交付测试'));
+  return panel('Task DAG　'+jobStats(x),
+    (mutable?`<p>点击节点查看任务说明和执行记录。下游只读取已完成的产物。${x.tasks.some(t=>['paused','running'].includes(t.status))?'手动启动的任务需在下方单独收取。':''}</p>`+
+      (x.tasks.find(t=>t.id==='T03'&&['waiting','ready'].includes(t.status))&&!x.repair?btn('stale',x.stale?'已模拟错绑 · 点击恢复':'演练审批端错绑','GitCompareArrows','link'):'')+
+      (x.tasks.some(t=>t.status==='failed')?note('Forge 无回执。恢复连接后，点击失败的任务逐项重试。'+btn('fault',state.broken?'恢复 Forge':'模拟失联','','link'),'warning'):''):'')+
+      (x.list?list(['任务','职责','直接前置','状态'],x.tasks.map(t=>[btn('task:'+t.id,t.id,'','link'),t.title,t.deps.join(' · ')||'—',displayTask(t)])):graphView(x))+
+      `<div class="graph-foot">${btn('list',x.list?'依赖图':'任务列表',x.list?'GitFork':'ListChecks','link')}<small>${x.tasks.length} 个任务 · ${x.tasks.reduce((n,t)=>n+t.deps.length,0)} 条依赖</small></div>`,buttons,'dagcard')+
+    taskReport(x,demo.find(x,x.selected));
+}
+function journal(x) {
+  const rows=x.tasks.flatMap(t=>t.runs.map(a=>({t,a}))).sort((a,b)=>b.a.started.localeCompare(a.a.started));
+  return panel('执行记录',list(['时间','任务','执行方','尝试','结果','产物指纹'],rows.map(({t,a})=>[timeLabel(a.started),
+    btn('task:'+t.id,t.id,'','link'),t.owner,a.n,a.ended?a.ok?'完成':'失败':taskStates[t.status],a.output?demo.stamp(a.output):'—']))+
+    (!rows.length?'<p>暂无尝试。请先在任务图中启动任务。</p>':'')+actions(btn('export-job','导出批次记录','Download')));
+}
+function build() {
+  const x=candidateJob();
+  if(!x)return head('应用构建')+panel('等待蓝图',`<p>${esc(d.goal)}</p>`+
+    (v?trace(v.r):note('请先在原后台维护规则、试算并保存。'))+actions(mainBtn(v?'go:versions':'go:rules',v?'检查并交接蓝图':'继续建设')));
+  const tab=x.tab||'analysis';
+  return head('应用构建',x.key+'　/　蓝图 '+version(x)+'　/　'+kinds[x.type],flag(x.stage))+
+    tabs([['analysis','蓝图与方案'],...(x.tasks.length?[['dag','Task DAG'],['runs','执行记录']]:[])],tab,'buildtab')+
+    (tab==='analysis'?analyse(x):tab==='runs'?journal(x):dag(x))+
+    (j?actions(btn('cancel-job','取消本批','X','ghost'),btn('go:release','查看交付','ArrowRight','link')):'')+historyPanel();
 }
 function compare(r,base) {
   return list(['对象','原值','本次'],[
     ['R17 判断',base?op(base):'—',op(r)],['审批阈值',base?esc(base.limit):'—',esc(r.limit)],
-    ['Q2 单价',base?esc(base.price):'—',esc(r.price)],
+    ...(demo.pricing(r)?[['Q2 单价',base?esc(base.price):'—',esc(r.price)]]:[]),
     ['等额 '+esc(r.limit),base?demo.outcome(base,r.limit):'—',demo.outcome(r,r.limit)],
     ['订单 1500',base?demo.outcome(base,1500):'—',demo.outcome(r,1500)],
-    ['普通报价 × 3',base?demo.quote(base,3):'—',demo.quote(r,3)]
+    ...(demo.pricing(r)?[['普通报价 × 3',base?demo.quote(base,3):'—',demo.quote(r,3)]]:[])
   ]);
-}
-function attempts(job) {
-  return job.attempts.map((a,i)=>line((i+1)+' · '+(a.step==='build'?'工厂候选':'独立消费与两端复验'),a.ok?pill('模拟通过','ok'):pill(a.step==='build'?'Forge 失联':'绑定错版','warn'))).join('');
-}
-function build() {
-  const title=head('应用构建','从已交接的蓝图追溯工程任务。工厂调用和验证结果均为模拟。');
-  if (!j) return title+panel('等待蓝图',`<p>${d.queue?'待发送版本尚未同步。':'请先从管理后台选择本次构建范围。'}</p>`+mainBtn('go:versions','查看蓝图与版本'))+historyPanel();
-  const fail=j.stage==='failed',bad=j.stage==='mismatch';
-  let ctrl='';
-  if (j.stage==='verified') ctrl=mainBtn('go:release','核对交付组合');
-  else if (j.stage==='delivered') ctrl=mainBtn('go:ops','查看启用计划');
-  else if (j.stage==='plan'||fail)
-    ctrl=(fail?note('Forge 未返回候选。请恢复连接并重试，原运行版本保持不变。','warning'):'')+
-      actions(mainBtn('build',fail?'重试构建':'模拟构建',!state.online),btn('fault',state.broken?'恢复 Forge':'模拟 Forge 失联','','ghost'));
-  else ctrl=(bad?note('主管端绑定了旧版本。纠正后重新核对所有必检项。','warning'):'')+
-    actions(mainBtn('verify',bad?'重新复验':'模拟复验',!state.online),btn('wrong',state.mismatch?'纠正绑定':'模拟绑定错版','','ghost'));
-  return title+split(panel(kinds[j.type],factories(j)+ctrl,pill(stages[j.stage],fail||bad?'warn':'blue'))+
-      panel('行为对照',compare(j.r,j.previous?.r))+panel('复验记录',attempts(j)||'<p>尚未运行。工厂返回候选后，仍需独立复验。</p>'),
-    panel('本次输入',line('蓝图',version(j))+line('批次','DEMO-'+j.id)+line('工程模型快照',esc(j.model))+
-      line('执行范围','审批 · 普通报价')+line('排除','批量优惠')+
-      actions(btn('trace','追溯需求','Network'),btn('cancel-job','取消本批','','ghost')))+
-      panel('复验清单',`<p>独立消费审批包，检查等额、缺证、自批与报价边界，再复验采购端和主管端的版本绑定。</p>`+note('未接入真实工厂、SDK 和宿主。此处仅演示失败处置与结果回读。')))+historyPanel();
-}
-function historyPanel() {
-  return d.jobs.length?panel('批次记录',d.jobs.slice().reverse().map(x=>
-    `<details><summary>DEMO-${x.id} · ${version(x)} · ${kinds[x.type]} · ${stages[x.stage]}</summary>${attempts(x)}${line('启动时工程模型',esc(x.model))}</details>`).join('')):'';
-}
-function release() {
-  const ready=j?.stage==='verified',done=j?.stage==='delivered';
-  const info=head('应用交付','锁定本次选定的组合。启用前，当前运行版本保持不变。');
-  const body=!j?'<p>没有待交付候选。</p>'+mainBtn('go:versions','查看蓝图'):
-    !ready&&!done?note('复验尚未通过，不能交付。','warning')+mainBtn('go:build','返回应用构建'):
-    ident(demo.candidate(j))+note('模拟复验通过 · 仅作用于本地演示环境。','success')+
-    (done?mainBtn('go:ops','前往启用'):mainBtn('release','锁定模拟交付',d.incident||!state.online));
-  return info+split(panel('交付候选',body,j?pill(stages[j.stage],'blue'):''),panel('正在运行',ident(live)+actions(btn('go:ops','查看环境','Activity'))))+historyPanel();
-}
-function ops() {
-  const ready=j?.stage==='delivered';
-  return head('应用运维','本地演示环境 · 故障、启用和回退都不会调用真实服务。')+
-    split(panel('运行环境',ident(live)+
-      (d.incident?note('写入已暂停。恢复后重新查询订单，避免重复提交。','warning'):'')+
-      actions(live?btn('incident',d.incident?'模拟恢复并回读':'模拟服务故障','Activity'):'',live?btn('go:orders','查看业务管理','ArrowUpRight'):''),
-      pill(d.incident?'写入暂停':'服务正常',d.incident?'warn':'ok'))+
-      panel('运维记录',d.tech.slice().reverse().map((x,i)=>line('#'+(d.tech.length-i),esc(x))).join('')||'<p>等待首次启用。</p>'),
-    panel('待启用组合',ready?ident(demo.candidate(j))+actions(mainBtn('activate','模拟启用',d.incident||!state.online)):
-      '<p>目前没有等待启用的组合。</p>'+btn('go:release','查看应用交付','','link'))+
-    panel('回退',d.history.length>1?`<p>回到 ${version(d.history[d.history.length-2])}，历史订单仍按提交时版本展示。</p>`+
-       (j||d.queue?note('请先完成或取消正在处理的批次。'):btn('rollback','回退上一组合','RotateCcw')):'<p>首次更新后将保留上一组合。</p>'));
 }
 function library() {
   const r=state.device;
