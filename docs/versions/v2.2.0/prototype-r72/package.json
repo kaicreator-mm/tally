@@ -1,0 +1,14 @@
+{
+  "name": "tally-product-review-r72",
+  "private": true,
+  "description": "Offline procurement interaction study for Tally v2.2.0, issue 670",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test prototype.test.cjs",
+    "check:browser": "node check-browser.cjs"
+  },
+  "devDependencies": {
+    "lucide": "1.8.0",
+    "playwright": "1.62.1"
+  }
+}
