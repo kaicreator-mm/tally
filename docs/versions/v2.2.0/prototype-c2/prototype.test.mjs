@@ -1,7 +1,7 @@
 import { JSDOM, VirtualConsole } from "jsdom";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const html = readFileSync("Tally-v2.2.0-C2.html", "utf8");
+const html = readFileSync("Tally-v2.2.0-C2-LLM.html", "utf8");
 const vc = new VirtualConsole(),
   errors = [];
 vc.on("jsdomError", (e) => {
@@ -188,6 +188,74 @@ ok("当前基线 · c6119be");
 await hit(/发布准备/);
 ok("候选提交");
 ok("a7c139e");
+await hit("重置演示");
+await hit("确认重置");
+await hit("设置");
+ok("LLM 配置");
+await hit(/^本机兼容服务/);
+ok("127.0.0.1:11434/v1");
+const saveModel = () =>
+  [...doc.querySelectorAll("button")].find(
+    (e) => e.textContent === "保存模型配置",
+  );
+assert(saveModel().disabled);
+await hit("模拟连接失败");
+await hit("模拟检查");
+ok("连接不可用");
+assert(saveModel().disabled);
+await hit("模拟连接失败");
+await hit("模拟检查");
+ok("模拟检查通过");
+assert(!saveModel().disabled);
+const change = (e, val) => {
+  Object.getOwnPropertyDescriptor(
+    dom.window.HTMLInputElement.prototype,
+    "value",
+  ).set.call(e, val);
+  e.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+};
+change(find(".fields input"), "65536");
+await flush();
+ok("请检查端口");
+assert(saveModel().disabled);
+change(find(".fields input"), "9999");
+await flush();
+assert(saveModel().disabled);
+await hit("模拟检查");
+await hit("保存模型配置");
+ok("全局 r2");
+await hit(/^工作台/);
+await hit("确认并继续");
+ok("启动配置 · 本机兼容服务 · local-code-small · 全局 r2");
+await hit("暂停");
+await hit("设置");
+await hit(/^关闭生成使用/);
+await hit("保存模型配置");
+ok("全局 r3");
+await hit("任务");
+await hit("运行监控");
+ok("启动配置 · 本机兼容服务 · local-code-small · 全局 r2");
+await hit(/CSV 表头修复/);
+await hit("开始修复");
+await hit(".dialogBody .btn.primary");
+ok("未启用生成模型");
+await hit("检查项目策略");
+const pol = find(".binding select");
+pol.value = "cli";
+pol.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+await flush();
+await hit("保存项目策略");
+await hit("开始修复");
+await hit(".dialogBody .btn.primary");
+ok("启动配置 · 本地 Codex CLI · 经济型 · 项目预设");
+await hit("设置");
+ok("固定本地 Codex");
+await hit("重置演示");
+await hit("确认重置");
+await hit("设置");
+ok("全局 r1");
+assert.equal(doc.querySelectorAll("input[type=password]").length, 0);
+
 assert.equal(errors.length, 0);
 assert(!doc.querySelector("script[src],link[href],iframe,img[src]"));
 console.log(
