@@ -29,4 +29,4 @@ const html =
   "\n<!--\n" +
   license.replaceAll("--", "—") +
   "\n-->\n";
-writeFileSync("Tally-v2.2.0-C2.html", html);
+writeFileSync("Tally-v2.2.0-C2-LLM.html", html);
