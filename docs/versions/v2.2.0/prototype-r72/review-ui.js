@@ -17,7 +17,7 @@ function nextStep(x){
     return ['runs','执行负责人','查看并发任务、日志与提交'];
   }
   if(x.stage==='active'||x.stage==='delivered')return ['ops','运维负责人',x.stage==='active'?'巡检、诊断与恢复':'冒烟通过后确认切换'];
-  return ['release','测试与发布负责人',x.stage==='verified'?'核对清单后锁定交付':x.stage==='mismatch'?'定位失败用例并决定修复':'执行同一候选的完整测试'];
+  return ['release','测试与发布负责人',x.stage==='verified'?'完成独立验收、冻结与发布资格核查':x.stage==='mismatch'?'定位失败用例并决定修复':'执行同一候选的完整测试'];
 }
 function workQueue(){
   const lines=state.domains.map((item,i)=>{

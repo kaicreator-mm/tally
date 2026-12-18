@@ -281,11 +281,11 @@ function makeEngineering(api) {
     ready(j);
     return true;
   }
-  function release(d) {
+  function release(d,reason='样例发布负责人确认') {
     const j=pending(d);
-    if (!j||j.stage!=='verified'||!gate(j)||!same(d.live,j.previous)||d.incident) return false;
-    gov.event(j,'发布负责人','锁定交付','测试 #'+lastRun(j).id,latest(j).key);j.stage='delivered';
-    j.lock={candidate:copy(latest(j)),test:lastRun(j).id,when:at()};
+    if (!j||!reason.trim()||j.stage!=='verified'||!gate(j)||!qualification.qualified(j)||!same(d.live,j.previous)||d.incident) return false;
+    gov.event(j,'发布负责人','锁定交付','测试 #'+lastRun(j).id+' · '+reason.trim(),latest(j).key);j.stage='delivered';
+    j.lock={candidate:copy(latest(j)),test:lastRun(j).id,packet:qualification.packageIndex(j),reason:reason.trim(),role:'发布负责人（角色演练）',when:at()};
     j.deployment={phase:'waiting',checks:[]};
     return true;
   }
@@ -302,7 +302,7 @@ function makeEngineering(api) {
   const healthy=rows=>rows.length>0&&rows.every(x=>x.ok);
   function deploy(d,bad=false) {
     const j=pending(d);
-    if (!j||j.stage!=='delivered'||j.lock.test!==lastRun(j)?.id||!same(j.lock.candidate,latest(j))||!gate(j)||d.incident||!same(d.live,j.previous)) return false;
+    if (!j||j.stage!=='delivered'||j.lock.test!==lastRun(j)?.id||!same(j.lock.candidate,latest(j))||!gate(j)||!lockCurrent(j)||d.incident||!same(d.live,j.previous)) return false;
     const rows=checks(candidate(j),bad);
     j.deployment.checks.push({time:at(),rows});
     gov.event(j,'运维负责人','部署并冒烟',healthy(rows)?'通过':'保留原版本',latest(j).key);j.deployment.phase=healthy(rows)?'canary':'failed';
@@ -311,7 +311,7 @@ function makeEngineering(api) {
   }
   function activate(d) {
     const j=pending(d);
-    if (d.incident||j?.stage!=='delivered'||j.deployment.phase!=='canary'||!gate(j)||
+    if (d.incident||j?.stage!=='delivered'||j.deployment.phase!=='canary'||!gate(j)||!lockCurrent(j)||
         !same(j.deployment.checks.slice(-1)[0]?.rows,checks(candidate(j),false))||
         j.lock.test!==lastRun(j)?.id||!same(j.lock.candidate,latest(j))||!same(d.live,j.previous)) return false;
     gov.event(j,'运维负责人','确认切换','启用并回读',latest(j).key);d.live=candidate(j);d.history.push(copy(d.live));j.stage='active';
@@ -351,7 +351,10 @@ function makeEngineering(api) {
     j.key=d.id+'-B'+String(j.id).padStart(2,'0');j.tab='analysis';j.tasks=[];
     return gov.begin(d,v,j);
   }
-  return {pricing,stamp,plan,freezePlan,decide,fixturePlan,accepted,intact,find,start,complete,pause,runReady,latest,candidate,suites,lastRun,
+  const factory=typeof makeQualification==='function'?makeQualification:require('./qualification.js');
+  const qualification=factory(api,{latest,lastRun,gate,candidate,accepted,find,checks,healthy});
+  const lockCurrent=j=>qualification.qualified(j)&&same(j.lock?.packet,qualification.packageIndex(j));
+  return {qualification,pricing,stamp,plan,freezePlan,decide,fixturePlan,accepted,intact,find,start,complete,pause,runReady,latest,candidate,suites,lastRun,
     gate,verify,repair,release,deploy,activate,checks,healthy,incident,diagnose,rollback,pin};
 }
 if(typeof module!=='undefined' && module.exports) module.exports=makeEngineering;

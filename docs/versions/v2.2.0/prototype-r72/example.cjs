@@ -6,7 +6,7 @@ const d=m.seed('采购协同','PO');
 const base=m.submit(d,d.revisions[0],true);
 assert.ok(m.fixturePlan(base));
 m.runReady(base,false,true);
-assert.ok(m.verify(base)&&m.release(d)&&m.deploy(d)&&m.activate(d));
+assert.ok(m.verify(base)&&m.qualification.fixtureQualify(d)&&m.release(d)&&m.deploy(d)&&m.activate(d));
 m.order(d,1000);
 d.draft.op='gte';d.tested=m.copy(d.draft);
 const j=m.submit(d,m.save(d,true),true);
@@ -30,7 +30,7 @@ function execute(){
 j.stale=true;execute();assert.equal(m.verify(j),false);
 assert.deepEqual(m.lastRun(j).rows.filter(r=>r.status==='FAIL').map(r=>r.id),['I02']);
 assert.ok(m.repair(j));execute();assert.ok(m.verify(j));
-assert.ok(m.release(d));assert.equal(m.deploy(d,true),false);assert.ok(m.deploy(d));assert.ok(m.activate(d));
+assert.ok(m.qualification.fixtureQualify(d));assert.ok(m.release(d));assert.equal(m.deploy(d,true),false);assert.ok(m.deploy(d));assert.ok(m.activate(d));
 assert.equal(m.order(d,1000).state,'待主管审批');
 assert.ok(m.incident(d)&&m.diagnose(d,'probe')&&m.diagnose(d,'fix')&&m.diagnose(d,'probe'));
 const files=A.evidence(G.bundleOf(j),j,fs.readFileSync(path.join(__dirname,'BLUEPRINT.md'),'utf8'));

@@ -31,35 +31,22 @@ function runSummary(x) {
   return banner+panel('测试与回归',report+
     tabs(scope.map(g=>[g,g]),which,'filter')+
     list(['用例','检查内容','输入','预期','实测','结果','追溯'],chosen.slice().sort((a,b)=>(b.status==='FAIL')-(a.status==='FAIL')).map(r=>[
-      r.id,esc(r.title),esc(r.input),esc(r.expected),esc(r.actual),resultBadge(r.status),btn('task:'+r.task,r.source+' → '+r.task,'','link')]))+
+      btn('delivery-case:'+r.id,r.id,'','link'),esc(r.title),esc(r.input),esc(r.expected),esc(r.actual),resultBadge(r.status),btn('task:'+r.task,r.source+' → '+r.task,'','link')]))+
     (runnable&&which!=='全部'?actions(btn('subset','仅运行所选组','FlaskConical','',!state.online)):'')+
     '<small>筛选不改变必检总数。每次运行生成独立记录，只跑单组会使其他组标为未执行。所有结果由浏览器样例计算。</small>',
-    pill(demo.gate(x)?'具备交付条件':failed.length?'禁止交付':'等待完整测试',demo.gate(x)?'ok':failed.length?'danger':'warn'))+
+    pill(demo.gate(x)?'可见必检通过':failed.length?'禁止交付':'等待完整测试',demo.gate(x)?'ok':failed.length?'danger':'warn'))+
     ((x.runs||[]).length?panel('历次测试 · 保留原始结果',x.runs.slice().reverse().map(t=>`<details><summary>${t.manifest.key}　#${t.id}　${timeLabel(t.time)}　${count(t.rows,'PASS')} / ${t.rows.length} 通过 · ${count(t.rows,'FAIL')} 失败</summary>
       ${line('CI 回执',esc(t.ci.run)+' · '+esc(t.ci.state))+line('流水线',esc(t.ci.provider+' / '+t.ci.pipeline))+line('提交与快照',shaBtn(t.ci.commit)+' / '+short(t.ci.profile))}
       ${list(['用例','预期','实测','结果'],t.rows.map(y=>[y.id,esc(y.expected),esc(y.actual),resultBadge(y.status)]))}</details>`).join('')):'');
-}
-function release() {
-  const x=candidateJob();
-  const title=head('应用交付','以同一候选、制品指纹和预发布环境核对测试与发布条件。',x?flag(x.stage):'');
-  if(!x||['tasks','plan','planning'].includes(x.stage))return title+panel('本次尚无可交付候选',
-    `<p>${x?'本批次 '+jobStats(x)+'。组装前不能复用旧候选的测试结论。':'先交接蓝图，执行任务并生成候选。'}</p>`+
-    mainBtn('go:build','查看应用构建'))+historyPanel();
-  const c=demo.latest(x),valid=demo.gate(x);
-  const control=x.stage==='active'||x.stage==='delivered'?mainBtn('go:ops','前往应用运维'):
-    btn('release','锁定交付','LockKeyhole','primary',!state.online||!valid||d.incident);
-  return title+`<section class="card releasebar"><div><span class="caption">候选制品　/　STAGING</span><h2>${c.key}　<code>${demo.stamp(c)}</code></h2></div>
-    ${actions(btn('manifest','导出清单','Download'),control)}</section>`+
-    ciPanel(x)+runSummary(x)+split(panel('交付清单',ident(demo.candidate(x))+line('目标','staging · 预发布')+line('测试回执',x.lock?'#'+x.lock.test+' · 已锁定':'待锁定')+
-      `<details><summary>查看完整制品清单</summary>${codebox(c)}</details>`),
-      panel('变更与恢复',line('本批次',kinds[x.type])+line('审批逻辑',rule(x.r))+line('恢复点',x.previous?x.previous.rc:'首次部署 · 保留后台骨架')+
-        note('锁定后需先做预发布冒烟测试。只有核对端绑定和写入回读后才切换。')))+historyPanel();
 }
 function deployCard() {
   if(j?.stage!=='delivered')return panel('预发布环境',`<p>${j?'当前批次尚未锁定交付。':'没有等待部署的候选。'}</p>`+btn('go:release','查看应用交付','PackageCheck'));
   const dep=j.deployment,pass=dep.phase==='canary';
   return panel('预发布验证 · '+demo.latest(j).key,
     line('制品',demo.stamp(demo.latest(j)))+line('生效版本',live?live.rc:'尚未启用')+
+    line('已锁定交接',j.lock.packet.identity.candidate+' · '+short(j.lock.packet.identity.digest))+
+    line('发布目标','staging · 样例')+line('恢复点',esc(j.lock.packet.rollback))+
+    line('交付证据',btn('delivery-tab:publish','查看已锁定清单','PackageCheck','link'))+
     (dep.phase==='failed'?note('端绑定异常。当前环境保持原组合，重新部署后再执行冒烟测试。','warning'):'')+
     (pass?note('预发布回放通过。启用只影响新提交的业务。','success'):'')+
     actions(pass?mainBtn('activate','切换并回读',!state.online||d.incident):btn('deploy','部署并运行冒烟测试','Play','primary',!state.online||d.incident),

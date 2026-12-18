@@ -57,12 +57,18 @@ function projectAction(act,arg) {
       if(!state.online)return;
       demo.verify(j,act==='subset'?j.filter:'全部',act==='ci-fail');
       if(act==='suite')j.filter='全部';
-      return finish('release',demo.gate(j)?'全部必检已通过':'仍有失败或未执行项，不能交付');
+      return finish('release',demo.gate(j)?'可见必检已通过，仍需独立验收':'仍有失败或未执行项，不能交付');
     case 'manifest':return download(demo.latest(x).key+'.json',{batch:x.key,blueprint:x.input,manifest:demo.latest(x),
-      verification:demo.lastRun(x)||null,release:x.lock||null,rollback:x.previous,simulation:true});
+      verification:demo.lastRun(x)||null,qualification:x.qualification||null,release:x.lock||null,rollback:x.previous,simulation:true});
     case 'repair':
       if(demo.repair(j))return finish('build','保留失败记录，重做 '+j.invalidated.join('、'));break;
-    case 'release':if(state.online&&demo.release(d))return finish('ops','已锁定本次交付，尚未启用');break;
+    case 'release':
+      if(state.online&&j?.stage==='verified'&&demo.qualification.qualified(j))
+        return modal('确认交付锁定',line('候选',esc(demo.latest(j).key))+line('验证回执',esc(demo.lastRun(j).ci.run))+
+          line('恢复点',esc(demo.qualification.packageIndex(j).rollback))+note('此操作只锁定本地样例交接。实际启用仍需运维部署、冒烟及回读。')+field('锁定结论与依据','delivery-reason','',false,240)+
+          actions(btn('confirm-release','确认锁定','LockKeyhole','primary'),btn('close','取消')));
+      break;
+    case 'confirm-release':if(state.online&&demo.release(d,value('delivery-reason')||''))return finish('ops','已锁定本次交付，尚未启用');break;
     case 'deploy':case 'deploy-fail':
       if(state.online)return refresh(demo.deploy(d,act==='deploy-fail')?'预发布冒烟通过，等待切换':'冒烟失败，保留原运行版本');
       break;
@@ -206,7 +212,7 @@ function handle(act,arg) {
     case 'gap': return modal('签章能力缺口',line('目标','对审批结果签章')+line('输入','已批准的订单引用')+line('输出','签章结果引用')+line('原节点','W4')+note('此处仅预览提交内容，未发起真实任务。')+actions(btn('close','返回')));
 
     case 'reset': return confirmStep('重置本地演示','将清除此原型中的所有演示领域、草稿和订单，恢复采购样例。','reset-now','确认重置');
-    default: if(workspaceAction(act,arg))return;return projectAction(act,arg);
+    default: if(deliveryAction(act,arg)||workspaceAction(act,arg))return;return projectAction(act,arg);
     case 'reset-now': state=blank();selected=0;return go('home');
   }
 }

@@ -35,12 +35,12 @@ probe.append(document.createElement('div'),document.createElement('div'));
 document.body.append(probe);
 if (probe.scrollHeight!==1) document.documentElement.classList.add('no-gap');
 probe.remove();
-const key='tally.review.workspace.1';
+const key='tally.review.delivery.1';
 function blank() {
   const po=demo.seed('采购协同','PO'), fresh=demo.seed('采购试点','LAB');
   const first=demo.submit(po,po.revisions[0],true);
   demo.fixturePlan(first);demo.runReady(first,false,true);demo.verify(first);
-  demo.release(po);demo.deploy(po);demo.activate(po);
+  demo.qualification.fixtureQualify(po);demo.release(po);demo.deploy(po);demo.activate(po);
   demo.order(po,1000);demo.order(po,1500);
   po.draft.op='gte';po.tested=demo.copy(po.draft);
   const j=demo.submit(po,demo.save(po,true),true);

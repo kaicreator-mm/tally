@@ -93,6 +93,24 @@ function makeArchive(){
     const dir=join(...toc);
     return join(...entries,dir,u32(0x06054b50),u32(0),u16(toc.length),u16(toc.length),u32(dir.length),u32(offset),u16(0));
   }
+  function deliveryFiles(x){
+    const files={},c=x.candidates?.slice(-1)[0];
+    if(!c)return files;
+    files['evidence/qualification.json']=json(x.qualification||{});
+    files['dist/release-manifest.json']=json(c);
+    files['release/rollback.json']=json({previous:x.previous,target:c.target,mode:'保留原订单，回退新业务入口'});
+    files['release/notes.json']=json({sample:true,version:c.version,candidate:c.key,source:c.source,plan:c.plan,
+      target:c.target,sdk:x.resources.config.sdk.version,changes:{before:x.previous?.r||null,after:x.r},components:c.components,
+      exclusions:x.manifest.excluded,qualificationBoundary:'仅为本地合成样例；实际安装、真实迁移、保留验证及真实发布 NOT_RUN'});
+    // Export the exact accepted sample artifact files, even when a newer repair is in progress.
+    const manifestCommit=x.repo.find(r=>r.changes['dist/release-manifest.json']===json(c));
+    const refs=[...c.commits,...(manifestCommit?[['T07',manifestCommit.sha]]:[])];
+    for(const [id,sha] of refs){
+      const t=x.tasks.find(v=>v.id===id),commit=x.repo.find(r=>r.sha===sha);
+      if(t&&commit&&Object.prototype.hasOwnProperty.call(commit.changes,t.file))files['candidate-files/'+t.file]=commit.changes[t.file];
+    }
+    return files;
+  }
   function evidence(b,x,spec){
     const files={...b.files,...b.exchange,'BLUEPRINT.md':spec};
     if(!x)return files;
@@ -100,6 +118,8 @@ function makeArchive(){
     files[key+'review.json']=json(x.audit);files[key+'batch.json']=json(x);
     files[key+'test-runs.json']=json(x.runs||[]);
     files[key+'deployment.json']=json({lock:x.lock||null,deployment:x.deployment||null});
+    Object.assign(files,deliveryFiles(x));
+    if(x.lock?.packet)files['release/packet-index.json']=json(x.lock.packet);
     if(x.review.draft)files[key+'plan.json']=json(x.lockedPlan||x.review.draft);
     for(const t of x.tasks){
       files[key+'tasks/'+t.id+'.json']=json(t);
@@ -120,6 +140,6 @@ function makeArchive(){
     ].join('\n')+'\n';
     return files;
   }
-  return {evidence,gitId,oid,blob,tree,index,json,commit,stream,zip};
+  return {evidence,deliveryFiles,gitId,oid,blob,tree,index,json,commit,stream,zip};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=makeArchive;

@@ -30,6 +30,33 @@
   function approvePlan(){
     input('dagWhy','前置和写入范围已核对');click('freeze');assert(j.stage==='tasks','No active plan');
   }
+  function qualify(exercise=false){
+    assert(find('release').disabled,'CI alone unlocked release');
+    click('delivery-tab:acceptance');
+    assert(find('delivery-freeze').disabled,'Frozen before preview');
+    if(exercise){
+      click('delivery-preview-fail');contains('扩展丢失');assert(find('delivery-review:technical').disabled,'Approved failed preview');
+    }
+    click('delivery-preview');contains('独立消费验包回执');
+    if(exercise){
+      const original=JSON.stringify(d.orders);
+      input('delivery-amount','1500');click('delivery-try-order');click('delivery-try-self');contains('拒绝操作');
+      click('delivery-try-lost');contains('结果未知');click('delivery-try-read');contains('未新增审批事件');
+      assert(JSON.stringify(d.orders)===original,'Preview modified runtime data');
+    }
+    click('delivery-review:technical');input('delivery-reason','已复核准确候选与消费回执');click('delivery-review-pass:technical');
+    if(exercise){
+      click('delivery-review:business');input('delivery-reason','业务需要再核对等额');click('delivery-review-reject:business');
+      assert(find('delivery-freeze').disabled,'Ignored business rejection');contains('退回蓝图修订');
+    }
+    click('delivery-review:business');input('delivery-reason','已核对等额业务场景与旧订单保留');click('delivery-review-pass:business');
+    click('delivery-freeze');input('delivery-reason','当前可见证据全部匹配');click('delivery-freeze-confirm');
+    assert(find('release').disabled,'Freeze alone unlocked release');
+    if(exercise){click('delivery-independent-missing');assert(find('release').disabled,'Missing independent receipt');}
+    click('delivery-independent');contains('候选边界复验');
+    click('delivery-tab:publish');contains('交付证据包索引');
+    click('release');input('delivery-reason','发布负责人确认变更、证据及回退点');click('confirm-release');
+  }
   const saved=localStorage.getItem(key);
   try {
     const apply=()=>{click('probe-cfg');click('apply-cfg');click('confirm-cfg');};
@@ -57,18 +84,18 @@
     input('reviewWhy','已核对修改');click('accept-task');click('launch');contains('Agent 执行台');
     click('collect');click('task:T03');contains('本人提交时是否禁止自批');input('reviewWhy','绑定不允许自批');click('accept-task');click('auto');assert(j.selected==='TV1','Missing validator');
     input('reviewWhy','验包结果完整');click('accept-task');click('auto');click('buildtab:audit');contains('批准计划');
-    click('go:release');contains('GitHub Actions');click('quick:ci');contains('返回应用交付');click('go:release');click('ci-fail');contains('节点失联');assert(find('release').disabled,'Stale CI');click('suite');contains('16 / 16');contains('组件版本与任务产物一致');click('release');click('deploy');click('activate');
+    click('go:release');contains('GitHub Actions');click('quick:ci');contains('返回应用交付');click('go:release');click('ci-fail');contains('节点失联');assert(find('release').disabled,'Stale CI');click('suite');contains('16 / 16');contains('组件版本与任务产物一致');qualify();click('deploy');click('activate');
     click('return');click('go:home');click('resume:2');contains('Forge-A 正在执行 T02');click('task:T04');click('component:boundary@1.0.0');contains('返回应用构建');click('go:build');
     assert(j.selected==='T04'&&j.tab==='dag','Lost source task');click('start');click('complete');
     click('buildtab:runs');click('collect');click('buildtab:dag');click('auto');click('task:TV1');
     input('reviewWhy','样例复验');click('accept-task');click('auto');
     click('go:home');click('switch');click('switch:0');contains('审批端与规则');
-    click('go:release'); contains('I02');assert(find('release').disabled,'Unlocked failure');
+    click('go:release'); contains('I02');click('delivery-case:I02');contains('阻断交付');click('close');click('delivery-tab:artifacts');contains('封装提交');click('delivery-tab:tests');assert(find('release').disabled,'Unlocked failure');
     click('repair');assert(j.tasks.filter(t=>!t.out).length===3,'Repair scope');
     click('auto');click('go:release');assert(find('release').disabled,'Stale proof');
     click('filter:单元');click('subset');contains('9 未执行');
     assert(find('release').disabled,'Partial release');
-    click('suite');contains('13 / 13');click('release');
+    click('suite');contains('13 / 13');click('delivery-tab:history');click('delivery-history:2-1');contains('历史只读');click('close');click('delivery-tab:tests');qualify(true);
     assert(live.n===1,'Premature activation');
     click('deploy-fail');assert(!find('activate'),'Activated bad build');click('deploy');click('activate');
     input('amount','1000');click('order');click('quote');contains('3750');
@@ -98,7 +125,7 @@
     approveSource('gte');propose();approvePlan();click('wave');click('task:T02');click('start');click('pause');click('auto');
     assert(demo.find(j,'T06').status==='waiting','Ignored pauses');
     click('start');click('complete');click('auto');click('buildtab:runs');contains('UX-A');
-    click('go:release');click('suite');contains('10 / 10');click('release');click('deploy');click('activate');
+    click('go:release');click('suite');contains('10 / 10');qualify();click('deploy');click('activate');
     contains('提交报销单');input('amount','500');click('order');assert(d.orders[0].state==='待主管审批','Lost inclusive threshold');
     click('return');click('go:home');click('new');click('say:0');click('say:1');click('say:0');click('say:0');click('create');
     input('limit','1000');click('test');click('save');click('connection');click('toggle-online');click('send');contains('已排队');
@@ -106,7 +133,7 @@
     assert(j.r.limit==='1000'&&d.draft.limit==='2500','Queued version drifted');
     approveSource('gt');propose();approvePlan();click('wave');click('task:T02');click('fault');click('auto');contains('Forge 无回执');
     click('fault');click('task:T02');click('start');click('complete');click('task:T05');click('start');click('complete');click('auto');
-    click('go:release');click('suite');click('release');click('deploy');click('activate');click('order');
+    click('go:release');click('suite');qualify();click('deploy');click('activate');click('order');
     click('go:rules');input('price','1190');input('limit','2000');input('note','保留此草稿');click('go:lab');contains('有 1 笔的审批路径会变化');contains('仅策略资产变化');click('test');click('save');
     click('assets');click('apply-assets');click('order');click('quote');contains('3570');
     assert(d.jobs.length===1&&d.orders[0].state==='待主管审批'&&d.orders[1].state==='免主管审批','Asset drift');

@@ -16,7 +16,7 @@ function revise(d,attrs,online=true) {
 function install(d,v=d.revisions[0]) {
   const j=m.submit(d,v,true);
   assert.ok(m.fixturePlan(j));m.runReady(j,false,true);assert.ok(m.verify(j));
-  assert.ok(m.release(d));assert.ok(m.deploy(d));
+  assert.ok(m.qualification.fixtureQualify(d));assert.ok(m.release(d));assert.ok(m.deploy(d));
   assert.ok(m.activate(d));
   return d.live;
 }
@@ -102,7 +102,7 @@ test('I02 captures a real comparison difference, repair invalidates only its des
   assert.equal(m.lastRun(j).rows.filter(r=>r.status==='NOT_RUN').length,9);
   assert.equal(m.release(d),false);
   assert.ok(m.verify(j));assert.deepEqual(j.runs[0],failure);
-  assert.ok(m.release(d));assert.deepEqual(d.live,before);
+  assert.ok(m.qualification.fixtureQualify(d));assert.ok(m.release(d));assert.deepEqual(d.live,before);
   assert.equal(m.activate(d),false);
   assert.equal(m.deploy(d,true),false);assert.equal(m.activate(d),false);
   assert.deepEqual(d.live,before);
@@ -111,6 +111,7 @@ test('I02 captures a real comparison difference, repair invalidates only its des
 });
 test('Full tests are bound to the candidate, target, selected blueprint, test rows and smoke evidence',()=>{
   const {d,j}=batch();m.runReady(j,false,true);assert.ok(m.verify(j));
+  assert.ok(m.qualification.fixtureQualify(d));
   for (const mutate of [
     job=>{m.latest(job).assembly.ux.reviewerOp='gte';}, job=>{m.lastRun(job).target='other';},
     job=>{job.r.policy='unrelated';}, job=>m.lastRun(job).rows.pop(),
@@ -118,7 +119,7 @@ test('Full tests are bound to the candidate, target, selected blueprint, test ro
   ]) {
     const copy=m.copy(d); mutate(copy.jobs[0]);assert.equal(m.release(copy),false);
   }
-  assert.ok(m.release(d));assert.ok(m.deploy(d));
+  assert.ok(m.qualification.fixtureQualify(d));assert.ok(m.release(d));assert.ok(m.deploy(d));
   j.deployment.checks.length=0;assert.equal(m.activate(d),false);
 });
 test('Incident blocks writes, asset changes and rollback through recovery tests',()=>{
@@ -380,7 +381,7 @@ test('CI receipts bind candidate, check suite, job commit and snapshot, includin
   assert.equal(m.verify(j,'全部',true),false);assert.equal(m.lastRun(j).ci.state,'NO_RUNNER');
   assert.ok(m.lastRun(j).rows.every(row=>row.status==='NOT_RUN'));
   assert.equal(m.verify(j,'集成'),false);assert.equal(m.lastRun(j).ci.state,'PARTIAL');
-  assert.ok(m.verify(j));assert.equal(j.runs.length,4);assert.ok(m.release(d));
+  assert.ok(m.verify(j));assert.equal(j.runs.length,4);assert.ok(m.qualification.fixtureQualify(d));assert.ok(m.release(d));
 });
 test('Version choices • SDK, source, trial identity, inputs and private copy isolation',()=>{
   const d=m.seed(),other=m.seed('第二领域','ALT'),c=R.find(d,'validity');
@@ -407,7 +408,7 @@ test('Version-only rebuild • test the actual reference, preserve old orders th
   const j=m.submit(d,v,true);assert.ok(m.fixturePlan(j));m.runReady(j,false,true);
   assert.ok(m.find(j,'T02').out.dependencies.includes('approval@1.1.0'));
   assert.ok(m.verify(j));assert.ok(m.lastRun(j).rows.some(row=>row.input==='approval@1.1.0'&&row.status==='PASS'));
-  assert.deepEqual(d.live,old);assert.ok(m.release(d)&&m.deploy(d)&&m.activate(d));
+  assert.deepEqual(d.live,old);assert.ok(m.qualification.fixtureQualify(d));assert.ok(m.release(d)&&m.deploy(d)&&m.activate(d));
   assert.equal(d.live.components.approval,'1.1.0');assert.deepEqual(d.orders[0].at,old);
   assert.ok(m.rollback(d));assert.deepEqual(d.live,old);
 });
@@ -422,4 +423,39 @@ test('Queued handoff retains the reviewed defaults until an explicit pre-plan ad
   assert.ok(R.adopt(d,j));
   assert.equal(j.resources.config.agent.parallel,'2');
   assert.equal(j.resources.components.validity,'1.1.0');
+});
+
+test('Release qualification keeps CI, independent review, business acceptance, freeze and independent cases distinct',()=>{
+  const {d,j}=batch(),q=m.qualification; m.runReady(j,false,true);assert.ok(m.verify(j));
+  assert.equal(m.release(d),false);
+  assert.equal(q.freeze(d,'too early'),false);assert.equal(q.independent(d),false);
+  assert.equal(q.prepare(d,true),false);assert.equal(q.review(d,'technical',true,'failed preview'),false);
+  assert.ok(q.prepare(d));assert.ok(q.review(d,'technical',true,'checked package'));
+  assert.ok(q.review(d,'business',false,'needs clarification'));assert.equal(q.freeze(d,'denied'),false);
+  assert.ok(q.review(d,'business',true,'checked journey and prior records'));
+  assert.equal(q.freeze(d,''),false);assert.ok(q.freeze(d,'bound current candidate'));
+  assert.equal(q.independent(d,'missing'),false);assert.equal(m.release(d),false);
+  assert.ok(q.independent(d));assert.ok(q.qualified(j));
+  const records=m.copy(j.qualification);
+  assert.ok(m.verify(j));assert.equal(q.qualified(j),false);assert.equal(m.release(d),false);
+  assert.deepEqual(j.qualification,records);
+  assert.ok(q.fixtureQualify(d));assert.ok(m.release(d));
+  const packet=m.copy(j.lock.packet);j.lock.packet.identity.commit='stale';
+  assert.equal(m.deploy(d),false);j.lock.packet=packet;
+  assert.ok(m.deploy(d));assert.ok(m.activate(d));
+});
+test('Release package index refers to the actual exported bytes and is frozen through deployment',()=>{
+  const {d,j}=batch(),q=m.qualification;m.runReady(j,false,true);assert.ok(m.verify(j)&&q.fixtureQualify(d)&&m.release(d));
+  const packet=m.copy(j.lock.packet);assert.ok(m.deploy(d)&&m.activate(d));
+  assert.deepEqual(j.lock.packet,packet);
+  const files=m.archive.evidence(m.gov.bundleOf(j),j,fs.readFileSync(path.join(__dirname,'BLUEPRINT.md'),'utf8'));
+  for(const item of packet.files){assert.ok(files[item.path],item.path);assert.equal(m.archive.blob(files[item.path]),item.digest,item.path);}
+});
+test('Rejected business acceptance can return to the same domain, preserving old app and failed candidate',()=>{
+  const d=m.seed();install(d);const old=m.copy(d.live);
+  const {j}=batch(d,revise(d,{op:'gte'}));m.runReady(j,false,true);assert.ok(m.verify(j));
+  const q=m.qualification;assert.ok(q.prepare(d)&&q.review(d,'business',false,'等额业务口径需要补充'));
+  assert.ok(q.returnBusiness(d,'等额业务口径需要补充'));assert.equal(j.stage,'cancelled');
+  assert.equal(d.feedback.file,'C8');assert.deepEqual(d.live,old);assert.equal(m.pending(d),undefined);
+  assert.equal(m.submit(d,d.revisions[1],true),false);assert.ok(m.submit(d,revise(d,{policy:'补充依据'}),true));
 });

@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 async function run() {
   const browser = await chromium.launch();
   try {
-    const url = pathToFileURL(path.join(__dirname,'Tally-v2.2.0-Studio.html')).href;
+    const url = pathToFileURL(path.join(__dirname,'Tally-v2.2.0-Delivery.html')).href;
     const check = fs.readFileSync(path.join(__dirname,'browser-check.js'),'utf8');
     for (const width of [1440,1280,768,390,375]) {
       const context = await browser.newContext({viewport:{width,height:844},offline:true});

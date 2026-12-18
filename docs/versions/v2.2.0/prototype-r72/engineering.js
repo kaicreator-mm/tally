@@ -12,7 +12,7 @@ function cue() {
   if(j) {
     if(j.stage==='mismatch')return ['交付受阻','审批端与规则的等额判断不一致',
       '输入 '+j.r.limit+' 时，审批包返回「'+demo.outcome(j.r,j.r.limit)+'」，审批端显示「'+demo.lastRun(j).rows.find(x=>x.id==='I02').actual+'」。','go:release','查看失败用例'];
-    if(j.stage==='verified')return ['待交付','所有必检项已通过','核对候选清单、测试环境与回退点后锁定本次交付。','go:release','查看交付清单'];
+    if(j.stage==='verified')return ['待交付','可见测试已通过','完成隔离验收、技术审查、业务确认、候选冻结及独立验证。','go:release','查看交付清单'];
     if(j.stage==='delivered')return ['待部署','交付已锁定，运行环境尚未切换','部署到预发布环境，检查业务回放后再启用。','go:ops','部署与验证'];
     if(j.stage==='built')return ['待测试','候选已组装，等待独立检查','运行完整测试集。局部通过不能替代完整复验。','go:release','运行交付测试'];
     if(['plan','planning'].includes(j.stage)){
