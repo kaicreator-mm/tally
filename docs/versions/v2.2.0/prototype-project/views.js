@@ -26,11 +26,11 @@ const status=x=>x.phase==='run'?(pendingReview(x)?'待复核':x.tasks.some(t=>t.
 const human=x=>['req','design','plan','accept','freeze','release','switch','incident'].includes(x.phase)||!!pendingReview(x);
 const nextLabel=x=>({req:'确认需求，查看设计',design:'评审方案',plan:'审阅任务图',run:pendingReview(x)?'复核提交':'查看执行',qa:'运行完整测试',fail:'定位并修复',accept:'验收候选',freeze:'审核冻结',independent:'独立核验',release:'审阅发布',stage:'预发布验证',switch:'确认切换',incident:'处置故障',live:'查看运行',rollback:'查看回退'})[x.phase];
 function shell(){
- const side=nav.map(([v,t,i],idx)=>(idx===2?'<h6>项目工程</h6>':idx===8?'<h6>资源与配置</h6>':'')+'<button data-a="go:'+v+'" class="nav '+(page===v?'active':'')+'">'+ico(i,18)+t+(idx===0?'<em>'+all().filter(human).length+'</em>':'')+'</button>').join('');
+ const side=nav.map(([v,t,i],idx)=>(idx===2?'<h6>项目工程</h6>':idx===10?'<h6>资源与配置</h6>':'')+'<button data-a="go:'+v+'" class="nav '+(page===v?'active':'')+'">'+ico(i,18)+t+(idx===0?'<em>'+all().filter(human).length+'</em>':'')+'</button>').join('');
  const globals=['home','projects','new'].includes(page);
- const top=globals?row('<b>工作空间</b>',ico('ChevronRight',14),page==='home'?'全部项目':page==='new'?'新建工作项':'项目列表'):
+ const top=page==='chat'?row(dot(p.key),esc(p.name),ico('ChevronRight',14),'需求对话'):globals?row('<b>工作空间</b>',ico('ChevronRight',14),page==='home'?'全部项目':page==='new'?'新建工作项':'项目列表'):
  row(dot(p.key),select('project',state.projects.map(o=>[o.key,o.name]),p.key),ico('ChevronRight',14),select('work',p.items.map(x=>[x.id,x.version+' · '+x.title]),w.id));
- return '<aside><div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span>Tally</div>'+side+'<div class="foot">'+b('guide','原型导览','nav','CircleHelp')+b('reset','重置演示','nav','RotateCcw')+small('Tally v2.2.0 · 项目版')+'</div></aside><div id="veil" data-a="menu"></div><main><header>'+row(b('menu','菜单','hamb','Menu'),top)+row('<span class="demo">离线演练</span>',b('audit','记录','quiet','History'),'<span class="avatar">我</span>')+'</header><article>'
+ return '<aside><div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span>Tally</div>'+side+'<div class="foot">'+b('guide','原型导览','nav','CircleHelp')+b('reset','重置演示','nav','RotateCcw')+small('Tally v2.2.0 · 对话版')+'</div></aside><div id="veil" data-a="menu"></div><main><header>'+row(b('menu','菜单','hamb','Menu'),top)+row('<span class="demo">离线演练</span>',page==='chat'?link('guide','走查场景','CircleHelp'):b('audit','记录','quiet','History'),'<span class="avatar">我</span>')+'</header><article>'
 }
 function ribbon(){
  let n=routes.indexOf(stagePage[w.phase]);
@@ -44,7 +44,7 @@ function decisionBox(home=false){
  let c=meta(w);
  return '<div class="cap">'+ico('UserRound',15)+' 需要你决定</div><h2>'+esc(c[3])+'</h2><p>'+esc(c[5])+'</p>'+choices('choice',c[4],w.choice)+
  (w.kind===2?link('blueprint','查看蓝图及受影响节点','Network'):'')+
- row(main('confirm','确认并查看设计','Check'),home?link('go:req','查看需求'):link('extra','补充说明'))}
+ row(main('chatItem','继续对话','Bot'),link('confirm','直接确认并查看设计'),home?link('go:req','查看需求'):link('extra','补充说明'))}
 function context(x){
  if(x.phase==='req')return decisionBox(true);
  let t=pendingReview(x)||running(x)[0],fail=x.phase==='fail';
@@ -57,7 +57,7 @@ function home(){
  let list=all(),filters=[['all','全部',()=>true],['my','待我处理',human],['agent','执行中',x=>x.phase==='run'&&!pendingReview(x)],['bad','异常',x=>['fail','incident'].includes(x.phase)]];
  let shown=list.filter(filters.find(x=>x[0]===filter)[2]);
  if(shown.length&&!shown.includes(w)){use(shown[0])}
- return title('我的工作台',row(b('guide','走查场景','','Workflow'),main('new','新建工作项','Plus')))+
+ return title('我的工作台',row(b('guide','走查场景','','Workflow'),b('new','快速新建','','Plus'),main('chatNew','对话新建','Bot')))+
  '<div class="workspace"><section class="panel inbox">'+tabs('filter',filters.map(([v,t,f])=>[v,t+' '+list.filter(f).length]),filter)+
  (shown.map(x=>'<button class="entry '+(w===x?'picked':'')+'" data-a="pick:'+x.id+'">'+dot(x.owner)+'<div class="grow"><div class="meta">'+esc(findProject(x).name)+' <span>·</span> '+esc(x.id)+'</div><strong>'+esc(x.title)+'</strong><small>'+esc(x.phase==='req'?meta(x)[3]:x.phase==='fail'?x.tests.at(-1).defect:x.phase==='plan'?x.tasks.length+' 项任务 · '+layers(x).length+' 层依赖':x.history[0].action)+'</small></div>'+tag(status(x))+'</button>').join('')||'<p class="pad">该队列已清空。</p>')+'</section>'+
  (shown.length?box(w.id+'   /   '+w.title,context(w),link('audit','记录','History'),'focus'):box('队列','当前筛选下无工作项。',link('filter:all','显示全部')))+'</div>'+
@@ -84,7 +84,8 @@ function trace(){
 }
 function requirements(){
  let c=meta(w),editable=w.phase==='req';
- return pair(box('需求说明 · r'+w.revision,'<p class="statement">'+esc(w.goal)+'</p>'+w.extra.map(s=>note(s)).join('')+
+ return (activeAgreement(w)?box('已确认的需求表单 · r'+w.revision,agreementForm(w.agreement)+row(...w.agreements.map((a,i)=>link('chatRecord:'+i,'r'+a.rev+' 对话记录','History')),['design','plan'].includes(w.phase)?b('chatItem','对话修订','','Pencil'):b('chatNew','创建后续需求','','Plus')),link('go:pool','返回需求池')):'')+
+ pair(box('需求说明 · r'+w.revision,'<p class="statement">'+esc(w.goal)+'</p>'+w.extra.map(s=>note(s)).join('')+
  (editable?decisionBox():kv('已确认',scope(w))+row(main('go:design','查看设计'),w.kind===2?link('blueprint','蓝图文件'):''))+
  (w.kind===1&&editable?row(b('quick','按授权直接修复','','Play')):''),editable?link('extra','补充需求','Pencil'):'')+
  box('验收判据',table(['编号','输入','期望'],c[7].map((s,i)=>['AC'+(i+1),esc(c[8][i]),esc(s)])),'','flush'),
@@ -93,7 +94,7 @@ function requirements(){
 function design(){
  if(w.phase==='req')return empty('需求范围尚未确定');
  let c=meta(w),can=w.phase==='design';
- return pair(box('L2 · 方案取舍',kv('已确认范围',scope(w))+(can?choices('solution',c[6],w.solution):'<h2>'+esc(c[6][w.solution*2])+'</h2><p>'+esc(c[6][w.solution*2+1])+'</p>')+
+ return pair(box('L2 · 方案取舍',kv('已确认范围',scope(w))+(activeAgreement(w)?kv('对话约束',w.agreement.criteria.map(c=>c.join(' → ')).join(' / ')):'')+(can?choices('solution',c[6],w.solution):'<h2>'+esc(c[6][w.solution*2])+'</h2><p>'+esc(c[6][w.solution*2+1])+'</p>')+
  kv('输入与边界',[w.choice?'重建时清理旧分片，仍按当前权限过滤。':'恢复原快照时重验当前权限。权限收回必须拒绝。','解析器只处理输入表头。正文不变。','包返回判断，宿主执行授权与回读。UI 仅读状态。','保持公开调用与旧数据兼容。'][w.kind])+
  kv('复用资产',components[w.kind][0]+' · '+(w.pin||p.locks[w.kind]))+
  kv('验证策略',c[7].join(' / '))+
@@ -144,14 +145,14 @@ function qa(){
  box('用例与结果',table(['用例','输入','预期','实际','状态'],(q?.rows||meta(w)[7].map((s,i)=>({id:'AC'+(i+1),input:meta(w)[8][i],expected:s,actual:'—',status:'未执行'}))).map(x=>[x.id,esc(x.input),esc(x.expected),esc(x.actual),tag(x.status)]))+
  (q?'<div class="pad">'+kv('测试对象',q.rc+' / '+q.ci+(active?' · 当前候选':' · 历史只读'))+kv('接受的提交',q.commits.join(' · '))+'</div>':''),
  w.tests.length?select('runselect',[...(!w.rc?[[0,'当前测试计划']]:[]),...w.tests.map(t=>[t.num,'#'+t.num+' · '+t.rc])],q?.num||0):small('测试计划'),'flush')+
- box('缺陷历史',w.tests.some(x=>x.defect)?w.tests.filter(x=>x.defect).map(x=>kv('BUG-'+x.num,x.defect+' · '+x.rc+(w.tests.some(t=>t.num>x.num&&t.rows.every(r=>r.status==='通过'))?' · 后继候选已复验':' · 待复验'))).join(''):'尚无已确认缺陷')
+ (activeAgreement(w)?box('人工验收 · 交付时复核',table(['场景','期望'],w.agreement.criteria.map(a=>a.map(esc))),tag(w.release?.accept?'已确认':'待验收'),'flush'):'')+box('缺陷历史',w.tests.some(x=>x.defect)?w.tests.filter(x=>x.defect).map(x=>kv('BUG-'+x.num,x.defect+' · '+x.rc+(w.tests.some(t=>t.num>x.num&&t.rows.every(r=>r.status==='通过'))?' · 后继候选已复验':' · 待复验'))).join(''):'尚无已确认缺陷')
 }
 const shipSteps=[['accept','业务验收','业务负责人','核对与需求一致的实际结果','确认验收'],['freeze','候选冻结','发布负责人','锁定验收对象、提交与测试记录','冻结此候选'],['independent','独立验证','独立验证者','在隔离样例核对边界、权限与回退可用性','运行独立样例'],['release','发布授权','发布负责人','核对风险、发布范围和恢复点','授权预发布'],['stage','预发布冒烟','运维 Agent','检查安装、入口、读写与旧数据','执行冒烟'],['switch','生产切换','运维负责人','确认生效并读取实际版本','确认切换']];
 function ship(){
  let r=w.release||{},k=shipSteps.find(x=>x[0]===w.phase),check=w.tests.at(-1);
  let control=!k?row(main('next',nextLabel(w))):'<div class="cap">'+esc(k[2])+'</div><h2>'+k[1]+'</h2><p>'+k[3]+'</p>'+
  (w.lastError?note(w.lastError,'bad'):'')+
- (k[0]==='accept'?note('验收口径 · '+scope(w)+'。'+check.rows.map(x=>x.actual).join(' / '))+link('go:qa','回看测试依据')+trialPanel():'')+
+ (k[0]==='accept'?note('验收口径 · '+scope(w)+'。'+check.rows.map(x=>x.actual).join(' / '))+link('go:qa','回看测试依据')+trialPanel()+(activeAgreement(w)?table(['场景','期望'],w.agreement.criteria.map(a=>a.map(esc)))+'<label class="check"><input type="checkbox" id="manualChecks"> 已逐项人工核对以上条件</label>':''):'')+
  (['independent','stage'].includes(k[0])?row(main('gate:'+k[0],k[4]),b('badgate',k[0]==='stage'?'演练冒烟失败':'演练无回执')):
  field('reason','填写决定依据','',true)+row(main('gate:'+k[0],k[4],'Check'),k[0]==='accept'?b('revise','拒绝并退回需求'):'' ));
  return pair(box('交付流程',table(['检查','责任方','当前状态'],[['完整 CI','独立验证者',tag(w.rc&&check?.rc===w.rc&&check.rows.every(x=>x.status==='通过')?'通过':w.phase==='fail'?'失败':'待完成')],...shipSteps.map(([act,s,who])=>[s,who,tag(r[act]?'通过':w.phase===act?w.lastError?'异常':'待处理':'未执行')])]),'','flush')+

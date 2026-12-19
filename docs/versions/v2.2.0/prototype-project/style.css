@@ -25,3 +25,51 @@ dialog{color:var(--ink);position:fixed;z-index:12;top:0;bottom:0;right:0;left:au
  .level>span{margin-right:15px}.progress progress{margin-right:6px}.hamb svg{margin-right:0}
 }
 @media(max-width:640px){.inbox .entry .projectdot{display:none}.track button+button{margin-left:8px}.workspace .entry .grow{margin:0 5px}}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,31%);gap:20px;align-items:start}
+.threadbox{height:calc(100vh - 176px);min-height:565px;display:flex;flex-direction:column}
+.conversationBar,.sendline,.utter,.step,.fieldrow,.caseedit{display:flex;align-items:center}
+.conversationBar{padding:15px 20px;border-bottom:1px solid var(--line);background:#fbfcff}
+.conversationBar>*+*,.sendline>*+*,.fieldrow>*+*,.caseedit>*+*{margin-left:11px}
+.stretch{flex:1}
+#thread{min-height:0;overflow:auto;flex:1;overscroll-behavior:contain}
+.feed{position:relative;padding:8px 24px 18px;max-width:880px;margin:auto}
+.utter{margin:18px 0;align-items:flex-start;font-size:14px;line-height:1.8}
+.who{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;color:#285bc7;background:#e9f0ff;flex:none;margin-right:12px}
+.utter>div{min-width:0}
+.speaker{font-size:12px;font-weight:600;color:#677994;margin-bottom:4px}
+.user{flex-direction:row-reverse}
+.user>div{max-width:85%}
+.user .who{margin:0 0 0 10px;color:#49607a;background:#edf1f6;font-size:12px}
+.user .speaker{display:none}
+.says{white-space:pre-wrap}
+.user .says{background:#edf3ff;color:#233c68;border-radius:10px 0 10px 10px;padding:10px 15px}
+.user .link{display:flex;margin-left:auto;font-size:12px}
+#inThread{margin:4px 0 0 44px;border:1px solid #d6e0ef;padding:18px;border-radius:9px;box-shadow:0 2px 5px #1b294106}
+#inThread h3{margin-bottom:14px;font-size:16px}
+#inThread>.row,#inThread>.main{margin-top:10px}
+#inThread small{margin-top:5px}
+#inThread>.row+small{margin-top:16px}
+#inThread .option{padding:11px 14px;margin:0 0 8px}
+#inThread input,#inThread select,.sideform input,.sideform select{color:var(--ink);font-size:14px}
+.composer{padding:9px 22px 12px;border-top:1px solid #e1e6ee;background:white}
+.composer .row{margin-bottom:7px}
+.composer .link{font-size:12px;padding:3px 9px;background:#f4f7fc;border:1px solid #e1e7f2;border-radius:16px}
+.sendline{border:1px solid #cbd6e6;border-radius:9px;padding:10px;align-items:flex-end}
+.sendline:focus-within{border-color:#285bc7}
+.sendline textarea{border:none;padding:2px 4px;resize:none;outline:0;font-size:14px}
+.sendline .main{flex:none}
+.composer>small{font-size:11px;margin-top:6px}
+.sideform{max-height:calc(100vh - 176px);overflow:auto;min-height:300px}
+.sideform .pad{padding:12px 19px}
+.sideform .kv{grid-template-columns:88px 1fr}
+.fieldrow>label,.caseedit>label{flex:1;min-width:0}
+.caseedit{align-items:center}
+.sideform .step{padding:8px 0;font-size:13px;color:#76849a}
+.step svg{margin-right:10px}
+.step.here{color:#214ea9;font-weight:bold}
+.step .link{margin-left:auto;font-size:12px}
+.sideform p{margin:7px 0;font-size:13px}
+.recordForm{margin-bottom:12px}
+@media(max-width:1120px){.duo{gap:12px;grid-template-columns:minmax(0,1fr) 275px}.feed{padding:8px 15px 16px}#inThread{margin-left:0}.composer{padding:8px 14px}}
+@media(max-width:820px){.duo{display:block}.sideform{max-height:none}.threadbox{min-height:540px;height:calc(100vh - 144px)}.chatpage .heading h1{font-size:19px}.chatpage .heading button{font-size:12px;padding:5px 8px}}
+@media(max-width:600px){.feed{padding:6px 10px 12px}.conversationBar{padding:11px}.conversationBar small{font-size:11px}.conversationBar>*+*{margin-left:6px}.conversationBar b{font-size:12px}.utter{font-size:13px}.who{margin-right:7px;width:26px;height:26px}.composer .row{gap:3px}.composer .link{padding:3px 5px;font-size:11px}.composer{padding:8px}.sendline .main{padding:6px 9px}.caseedit{display:block}#inThread{padding:12px}#inThread td,#inThread th{min-width:65px;padding:8px}.caseedit>*+*{margin-left:0}.chatpage .heading{margin-bottom:10px}}

@@ -1,6 +1,6 @@
-const storage='tally.project.r8.v1';
+const storage='tally.project.chat.v1';
 let state;try{state=JSON.parse(localStorage.getItem(storage))}catch(e){}
-if(!state)state=fresh();
+let firstOpen=!state;if(!state)state=fresh();
 let page='home',filter='all',w,p,draft,component=0,taskView='dag',traceRun=0,timer;
 function use(x){w=x;p=findProject(w);state.selected=w.id;component=w.kind;traceRun=0}
 use(all().find(x=>x.id===state.selected)||all()[0]);
@@ -13,7 +13,7 @@ function modal(t,body){
  dlg.setAttribute('open','');document.body.classList.add('overlay');dlg.scrollTop=0;dlg.querySelector('button').focus()
 }
 function render(){
- const renderers={home,projects,new:intake,req:requirements,design,tasks,qa,ship,ops,lib:library,settings};
+ const renderers={chat:conversation,pool,home,projects,new:intake,req:requirements,design,tasks,qa,ship,ops,lib:library,settings};
  const html=renderers[page]();
  $('#app').innerHTML=shell()+(routes.includes(page)?ribbon():'')+html+'</article></main>';
  document.title='Tally · '+(nav.find(x=>x[0]===page)?.[1]||'新建工作项');
@@ -55,6 +55,12 @@ function tour(){
 }
 function handle(a,v){
  const t=getTask(w,v),approval=read('why');
+ if(a.startsWith('chat'))return chatControls(a,v);
+ if(a==='go'&&v==='chat'){
+ if(convo())return chatControls('chatResume',state.activeChat);
+ if(['req','design','plan'].includes(w.phase))return chatStart(w);
+ return chatStart()
+ }
  if(a==='menu'){document.body.classList.toggle('drawer');return}
  if(a==='close')return closeDialog();
  if(a==='guide')return tour();
@@ -132,6 +138,8 @@ function handle(a,v){
  const text=read('reason');refresh();$('#reason').value=text;return
  }
  if(a==='gate'){
+ if(v==='accept'&&activeAgreement(w)&&!$('#manualChecks')?.checked)return msg('请逐项核对对话中确认的人工验收条件');
+ 
  let s=['independent','stage'].includes(v)?(v==='stage'?'预发布入口与数据回读通过':'隔离样例与版本摘要相符'):read('reason');
  if(!s)return msg('请先填写决定依据');
  w.lastError='';handoff(w,v,s);return go(stagePage[w.phase])
@@ -159,7 +167,17 @@ document.addEventListener('change',e=>{
  if(id==='draftProject')$('#ver').value=state.projects.find(x=>x.key===value).ver
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&e.target.id==='message'){e.preventDefault();handle('chatSend');return}
  if(e.key==='Escape'){closeDialog();document.body.classList.remove('drawer')}
  if(dlg.open&&e.key==='Tab'){let els=dlg.querySelectorAll('button:not(:disabled),input,textarea,select,summary');if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els[els.length-1].focus()}else if(!e.shiftKey&&document.activeElement===els[els.length-1]){e.preventDefault();els[0].focus()}}
 });
+
+document.addEventListener('input',e=>{
+ if(page!=='chat'||dlg.hasAttribute('open'))return;
+ readConversation();
+ if(convo().stage===3&&['draftTitle','draftVersion','draftPriority'].includes(e.target.id))$('#inThread').innerHTML=conversationForm(convo())
+});
+if(firstOpen){beginChat(w);page='chat'}
+else if(convo()){const d=convo();use(workOf(d)||projectOf(d).items[0]);page='chat'}
 render();
+if(page==='chat')jumpChat();
