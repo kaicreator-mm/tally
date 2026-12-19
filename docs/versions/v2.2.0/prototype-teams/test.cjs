@@ -1,9 +1,9 @@
 const fs=require('node:fs'),test=require('node:test'),assert=require('node:assert/strict');
 const api=new Function(['catalog.js','model.js','chat.js','special.js'].map(x=>fs.readFileSync(__dirname+'/'+x,'utf8')).join('\n')+`
-return {demo,graph,checkGraph,advance,approve,replace,planEdit,taskEdit,rework,impacted,done,held,get,display,live,clone,available,executionContext}`)();
-const {demo,graph,checkGraph,advance,approve,replace,planEdit,taskEdit,rework,impacted,done,held,get,display,live,clone,available}=api;
+return {demo,graph,checkGraph,advance,approve,replace,planEdit,taskEdit,rework,impacted,done,held,get,display,live,clone,available,executionContext,rebind,stageReady,runOne,ensureSession,createVersion}`)();
+const {demo,graph,checkGraph,advance,approve,replace,planEdit,taskEdit,rework,impacted,done,held,get,display,live,clone,available,rebind,stageReady,runOne,ensureSession,createVersion}=api;
 function setup(n=0){
- const s=demo(),p=s.projects[n],w=p.items[0],c=s.config,g=w.graphs[2];
+ const s=demo(),p=s.projects[n],w=p.versions[0],c=s.config,g=w.graphs[2];
  function plan(i,mode=0){
  const x=graph(w,p,i,{goal:w.goal,check:w.check,mode,agent:'codex',notes:'external suite'});
  assert.equal(checkGraph(x),'');replace(w,i,x,'plan');return x
@@ -51,7 +51,7 @@ test('split, add, remove and preserve source graph',()=>{
 test('edit one source invalidates downstream and archives test evidence',()=>{
  const {w,g,run,accept,plan}=setup();run(g);const old=g.output;accept(plan(3));
  const x=taskEdit(g,{target:'D3',reason:'fix',code:'new logic',action:'manual'});
- replace(w,2,x,'edit');assert(!w.graphs[3]);assert(w.archives.some(a=>a.graph.i===3&&a.graph.output));
+ replace(w,2,x,'edit');assert(w.graphs[3].needsReview);assert(w.graphs[3].nodes.some(t=>t.runs.length));assert(w.archives.some(a=>a.graph.i===3&&a.graph.output));
  assert.deepEqual(impacted(x,'D3'),['D3','D5','IT']);assert.equal(get(x,'D2').sha,get(g,'D2').sha);
  run(x);assert.notEqual(x.output,old);assert.equal(get(x,'D3').runs.length,2)
 });
@@ -81,7 +81,7 @@ test('default walkthrough has five actual graphs and bound review evidence',()=>
  assert(get(q,'QA').approval);assert(get(ops,'O1').sha);assert.equal(get(ops,'O5').runs.length,0)
 });
 test('review and failure walkthroughs preserve real graphs and block deployment',()=>{
- const s=demo(),p=s.projects[0],failed=p.items.find(w=>w.id==='ATL-103'),review=p.items.find(w=>w.id==='ATL-104');
+ const s=demo(),p=s.projects[0],failed=p.versions.find(w=>w.id==='ATL-103'),review=p.versions.find(w=>w.id==='ATL-104');
  for(const w of [failed,review]){
  assert(!available(w,4));assert.equal(w.graphs[4].nodes.length,5);advance(w,p,w.graphs[4],s.config,true);assert(w.graphs[4].nodes.every(t=>t.runs.length===0))
  }
@@ -95,4 +95,27 @@ test('review and failure walkthroughs preserve real graphs and block deployment'
 test('post-release failed health check isolates writes and stops the run',()=>{
  const {w,p,c}=setup(),g=w.graphs[4];approve(w,p,g,held(g),'reviewed');advance(w,p,g,c);advance(w,p,g,c,false,'O5');
  assert(p.fault);assert.equal(held(g).id,'O5');assert(!g.output);assert(p.events[0][1].includes('隔离'));assert.equal(p.active,w.shipped)
+});
+
+test('one project version and one enduring session per task',()=>{
+ const s=demo(),p=s.projects[0],w=p.versions[0];assert.equal(new Set(p.versions.map(v=>v.version)).size,p.versions.length);
+ assert.throws(()=>createVersion(p,'duplicate','goal','check','ATL',w.version),/已存在/);
+ const c=ensureSession(w,2,'D2','task');assert.equal(ensureSession(w,2,'D2','code').id,c.id);
+ assert.equal(w.dialogs.filter(d=>d.key==='task:2:D2').length,1);assert.equal(ensureSession(w,2,'','plan').id,ensureSession(w,2,'','dag').id)
+});
+test('upstream edit retains graphs; explicit review and new candidate are required',()=>{
+ const {p,w,c,g}=setup(),q=w.graphs[3],ops=w.graphs[4],qids=q.nodes.map(t=>t.id),opids=ops.nodes.map(t=>t.id),old=q.candidate;
+ const x=taskEdit(g,{target:'D2',action:'优化',reason:'权限复核',agent:'codex',name:get(g,'D2').name,check:get(g,'D2').check});replace(w,2,x,'change',p);
+ const q2=w.graphs[3],o2=w.graphs[4];assert.deepEqual(q2.nodes.map(t=>t.id),qids);assert.deepEqual(o2.nodes.map(t=>t.id),opids);assert(q2.needsReview&&o2.needsReview);assert(!stageReady(w,3));assert.throws(()=>rebind(w,p,q2));
+ assert.equal(runOne(w,p,x,c,'D2'),'完成');assert.equal(get(x,'D5').status,'待执行');advance(w,p,x,c,true);
+ advance(w,p,q2,c,true);assert.equal(get(q2,'Q3').status,'待执行');rebind(w,p,q2);assert.notEqual(q2.candidate,old);advance(w,p,q2,c,true);approve(w,p,q2,held(q2),'new candidate');assert(o2.needsReview);assert(!stageReady(w,4));rebind(w,p,o2);assert.equal(o2.acceptance,q2.output);advance(w,p,o2,c,true);assert.equal(held(o2).id,'OP')
+});
+test('published revision remains immutable while task can execute again',()=>{
+ const {p,w,c}=setup(),ops=w.graphs[4];approve(w,p,ops,held(ops),'release');advance(w,p,ops,c,true);
+ const active=p.active,release=JSON.stringify(w.releases),q=w.graphs[3],old=get(q,'Q3').runs.length;
+ const x=taskEdit(q,{target:'Q3',name:get(q,'Q3').name,check:get(q,'Q3').check,agent:'Woodpecker',action:'优化',reason:'repeat'});replace(w,3,x,'new revision',p);
+ assert.equal(runOne(w,p,x,c,'Q3'),'完成');assert.equal(get(x,'Q3').runs.length,old+1);assert.equal(JSON.stringify(w.releases),release);assert.equal(p.active,active);assert(w.graphs[4].needsReview)
+});
+test('each executed attempt has multiple separately typed records',()=>{
+ const {w}=setup(),r=get(w.graphs[2],'D2').runs.at(-1);assert(r.startedAt&&r.endedAt);assert.equal(r.commits.length,2);assert.equal(r.artifacts.length,2);assert(r.context.some(a=>a.kind==='文件')&&r.context.some(a=>a.kind==='链接'))
 });

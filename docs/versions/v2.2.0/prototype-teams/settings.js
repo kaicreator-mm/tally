@@ -28,9 +28,9 @@ function login(){
  return `<div class="login">${box('<div class="brand"><i></i>Tally</div><h1>登录工作空间</h1>'+sm('v2.2.0 · 离线交互演练')+field('login','用户名',s.config.system[1])+field('pass','演练密码','','password')+row(main('login','登录'),btn('demo','体验演示项目'))+note('初始密码 demo。请勿输入真实凭据。'),'form')}</div>`
 }
 function account(){
- return head(tr('我的','My account'))+box(kv('用户',s.config.system[0])+kv('账号',s.config.system[1])+row(btn('tab:5','个人设置','Settings'),btn('history','当前工作项会话','History'),btn('logout','退出登录','LogOut'))+'<h3>待我处理</h3>'+
- (s.projects.flatMap(a=>a.items).map(o=>{const g=o.graphs[current(o)],t=g&&!g.skip&&held(g);return t?row(link('pick:'+o.id,o.id+' · '+t.name),tag(t.status)):''}).join('')||sm('当前没有待确认或受阻任务。'))+
- '<h3>最近会话</h3>'+s.projects.flatMap(a=>a.items).flatMap(o=>o.dialogs.map(d=>row(link('openchat:'+o.id+':'+d.id,o.id+' · '+d.title),sm(d.at)))).slice(0,12).join('')+'<hr>'+link('reset','重置全部演示数据','RotateCcw'))
+ return head(tr('我的','My account'))+box(kv('用户',s.config.system[0])+kv('账号',s.config.system[1])+row(btn('tab:5','个人设置','Settings'),btn('history','全部会话','History'),btn('logout','退出登录','LogOut'))+'<h3>待我处理</h3>'+
+ (s.projects.flatMap(a=>a.versions).map(o=>{const g=o.graphs[current(o)],t=g&&!g.skip&&held(g);return t?row(link('openTask:'+o.id+':'+g.i+':'+t.id,o.version+' · '+t.name),tag(t.status)):''}).join('')||sm('当前没有待确认或受阻任务。'))+
+ '<h3>最近会话</h3>'+s.projects.flatMap(a=>a.versions).flatMap(o=>o.dialogs.map(d=>row(link('openchat:'+o.id+':'+d.id,o.version+' · '+d.title),sm(d.at)))).slice(0,12).join('')+'<hr>'+link('reset','重置全部演示数据','RotateCcw'))
 }
 function passwordPage(){return head('更改演练密码')+box(note('密码仅在本次页面会话有效，刷新后恢复 demo。')+field('old','原演练密码','','password')+field('pass','新演练密码','','password')+field('again','确认新演练密码','','password')+main('changePass','确认修改','Check'),'form')}
 function authorization(){

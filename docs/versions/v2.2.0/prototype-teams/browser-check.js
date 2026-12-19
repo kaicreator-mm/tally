@@ -1,59 +1,44 @@
 (()=>{
  let checks=0,errors=[];
  function ok(expr,text){if(!expr)throw Error(text+' · '+page+' / '+i+' · '+$('#toast').textContent);checks++}
- function click(a){
- const el=$('[data-a="'+a+'"]');ok(el&&!el.disabled,'找不到 '+a);el.click();
- if(document.documentElement.scrollWidth>innerWidth+1)errors.push(page+' '+a)
- }
- function val(k,v){
- let el=$('#'+k);ok(el,k);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));
- if(el.tagName==='SELECT')el.dispatchEvent(new Event('change',{bubbles:true}))
- }
- function accept(){click('preview');click('commit');ok(page!=='chat','已确认')}
- function plan(){click('chat:plan');accept();click('auto')}
- function resetDefault(){click('me');click('reset');click('resetYes')}
- function reset(){resetDefault();click('home');click('pick:ATL-102')}
+ function click(a){const el=$('[data-a="'+a+'"]');ok(el&&!el.disabled,'找不到 '+a);el.click();if(document.documentElement.scrollWidth>innerWidth+1)errors.push(page+' '+a)}
+ function val(k,v){let el=$('#'+k);ok(el,k);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));if(el.tagName==='SELECT')el.dispatchEvent(new Event('change',{bubbles:true}))}
+ function reset(){click('me');click('reset');click('resetYes')}
+ const body=()=>$('#app').innerText;
+ function choose(id){click('projects');click('project:ATL');click('pick:'+id)}
+ function send(x){val('f-text',x);click('send')}
+ function complete(){click('commit');ok(page==='chat','完成不结束会话')}
+ function reviewStage(j,why){click('team:'+j);ok(w.graphs[j].needsReview,'保留待复核 DAG');ok(!$('[data-a=auto]'),'执行被阻断');click('chat:dag');val('f-action','复核上游输入');val('f-reason',why);complete();ok(!w.graphs[j].needsReview,'重新绑定');click('team:'+j)}
  if(page==='login'){val('pass','wrong');click('login');ok(page==='login','密码校验');click('demo')}
- resetDefault();ok(w.id==='ATL-101'&&i===4,'默认工作项已到运维');click('team:3');
- ok($('.graph')&&document.querySelectorAll('.node').length===4&&!$('table'),'测试入口为真实任务图');
- click('task:Q1');ok($('#app').innerText.includes('测试与数据方案')&&$('#app').innerText.includes('TS-06'),'测试方案');
- click('task:Q2');ok($('#app').innerText.includes('业务验收方案'),'验收方案');
- click('team:3');click('task:Q3');ok($('#app').innerText.includes('6 / 6 通过')&&$('#app').innerText.includes('第 601 行')&&$('#app').innerText.includes('git commit'),'系统回执与日志');
- click('team:3');click('task:QA');ok($('#app').innerText.includes('人工验收意见'),'验收记录');click('artifact');click('team:4');
- ok($('.graph')&&document.querySelectorAll('.node').length===5&&!$('table'),'运维入口为真实任务图');
- click('task:O1');ok($('#app').innerText.includes('ops/deploy.sh')&&$('#app').innerText.includes('CANDIDATE'),'部署脚本');
- click('team:4');click('task:O2');ok($('#app').innerText.includes('ops/rollback.sh')&&$('#app').innerText.includes('PREVIOUS'),'回退脚本');
- click('team:4');click('task:O3');ok($('#app').innerText.includes('6 / 6 通过')&&$('#app').innerText.includes('队列 18 → 7 → 0'),'预发布回执');
- click('team:4');click('task:OP');ok($('#app').innerText.includes('发布门禁')&&p.active===w.graphs[4].base,'发布前基线');click('approve');ok(!w.shipped,'空依据不可发布');val('why','已核对验收和隔离演练');click('approve');ok(w.shipped===p.active,'按当前候选切换');
- click('step');click('task:O5');click('fail');ok(p.fault&&get(w.graphs[4],'O5').status==='失败','切换后探针失败隔离');click('runtime');click('probe');click('recover');ok(done(w.graphs[4])&&!p.fault,'恢复后自动重新验证');
- click('task:O5');ok($('#app').innerText.includes('3 / 3 通过')&&$('#app').innerText.includes('168ms'),'健康回执');click('team:4');click('runtime');click('outage');click('probe');val('reason','故障回退');click('rollback');ok(p.active===w.previous,'生产回退');
- resetDefault();click('team:3');click('retest');ok(!done(w.graphs[3])&&w.graphs[4].nodes.length===5,'重验保留待解锁计划');
- click('team:4');ok(document.querySelectorAll('.node').length===5&&!$('[data-a=auto]'),'阻断仅可查看');click('task:O1');ok(! $('[data-a="chat:task"]'),'阻断任务只读');
- click('team:3');click('auto');click('task:QA');val('why','重验确认');click('approve');ok(w.graphs[4].acceptance===w.graphs[3].output,'运维绑定新的报告');click('team:4');click('auto');
- click('chat:dag');val('f-action','拆分子任务');val('f-target','O2');val('f-name','核对恢复点');val('f-reason','明确回退输入');accept();ok(get(w.graphs[4],'N1').parent==='O2','运维图维护');
- click('task:O2');click('chat:task');val('f-reason','恢复点复核');accept();ok(get(w.graphs[4],'O2').status==='待执行','运维任务维护');
- click('team:3');click('chat:dag');val('f-action','拆分子任务');val('f-target','Q2');val('f-name','补充边界验收');val('f-reason','检查旧客户端');accept();ok(get(w.graphs[3],'N1').parent==='Q2','测试图维护');
- click('task:Q2');click('chat:task');val('f-reason','补充验收判据');accept();ok(get(w.graphs[3],'Q2').status==='待执行','测试任务维护');
- resetDefault();click('home');click('pick:ATL-103');ok(i===3&&held(w.graphs[3]).id==='Q3','失败案例');
- click('team:4');ok(document.querySelectorAll('.node').length===5&&!$('[data-a=auto]'),'失败阻断发布');
- click('team:3');click('task:Q3');ok($('#app').innerText.includes('SEC-204')&&$('#app').innerText.includes('3 / 6 通过'),'缺陷归因');click('retry');click('auto');ok(held(w.graphs[3]).id==='Q3','同候选重试不绕过缺陷');
- click('task:Q3');click('return');ok($('#cause').value==='D2'&&$('#why').value.includes('SEC-204'),'退回信息自动携带');click('doReturn');ok(tid==='D2'&&!w.graphs[3]&&w.archives.some(a=>a.graph.i===3),'缺陷修复与证据归档');click('team:2');click('auto');click('team:3');plan();ok(held(w.graphs[3]).id==='QA','新候选系统测试通过');click('task:QA');val('why','撤权后禁止续写');click('approve');click('team:4');plan();ok(held(w.graphs[4]).id==='OP','修复候选可以发布');
- resetDefault();click('home');click('pick:ATL-104');ok(i===3&&held(w.graphs[3]).id==='QA','待业务验收案例');click('task:QA');val('why','拒绝演示');click('reject');ok(held(w.graphs[3]).status==='失败','验收拒绝');click('retry');click('auto');click('task:QA');val('why','核对报告');click('approve');click('team:4');click('auto');ok(held(w.graphs[4]).id==='OP','验收解锁真实运维图');
- reset();ok($('.graph')&&!$('table'),'入口为图');click('task:D2');click('fail');ok(get(w.graphs[2],'D2').status==='失败','失败阻断');click('retry');click('auto');
- ok(done(w.graphs[2]),'集成');click('task:D2');ok($('#app').innerText.includes('单元测试'),'单测');click('editor');val('source',$('#source').value+'\n// 兼容边界');val('why','保留游标');click('saveCode');ok(!w.graphs[2].output,'手改触发重验');
- click('editor');click('chat:code');click('hint:0');accept();ok(get(w.graphs[2],'D2').source.includes('missing input'),'代码修改');
- click('chat:task');val('f-action','重构');val('f-reason','抽取模块');accept();click('team:2');click('auto');click('result:2');click('launch');click('try');ok($('#out').innerText.includes('600'),'运行');
- click('team:2');click('chat:dag');val('f-action','拆分子任务');val('f-target','D3');val('f-name','补充并发复现');val('f-reason','重复请求');accept();ok(get(w.graphs[2],'N1').parent==='D3','子任务');
- click('chat:dag');val('f-action','删除任务');val('f-target','N1');val('f-reason','合并测试');accept();ok(!get(w.graphs[2],'N1'),'删除');
- click('chat:dag');val('f-action','调整前置');$('#deps input[value=IT]').checked=true;val('f-reason','检查环路');click('preview');ok(!activeDialog().preview,'成环');click('drop');
- click('resume:1');ok(!$('#f-text'),'只读');click('snapshot');click('team:2');click('auto');click('team:3');plan();
- ok(held(w.graphs[3]).id==='QA','人工验收');click('task:QA');click('return');val('cause','D2');val('why','接续时失败');click('doReturn');ok(!w.graphs[3],'下游归档');click('team:2');click('auto');click('team:3');plan();
- click('task:QA');click('approve');ok(!done(w.graphs[3]),'空依据');val('why','逐项确认');click('approve');click('team:4');plan();click('task:OP');val('why','回退演练通过');click('approve');click('auto');ok(p.active===w.shipped&&done(w.graphs[4]),'切换');click('runtime');click('outage');click('probe');click('recover');click('outage');click('rollback');ok(p.active===w.shipped,'缺少回退依据');val('reason','故障复发');click('rollback');ok(p.active===w.previous,'回退');
- click('projects');click('project:PO');click('pick:PO-101');ok(document.querySelectorAll('.node').length===19,'领域任务');click('team:0');click('task:PB');click('artifact');click('team:1');click('result:1');
- click('home');click('pick:RLY-101');ok(!$('.graph')&&$('table'),'仅列表');click('chat:dag');val('f-action','添加前置');val('f-target','IT');val('f-name','回归样例');val('f-reason','旧文件');click('history');click('resume:1');accept();ok(w.graphs[2].nodes.length===3,'恢复草稿');
- click('settings');click('config:new');val('alias','test');val('model','test-lite');click('saveConfig');click('tab:1');click('config:new');val('alias','worker');val('bin','local');val('model','test');click('saveConfig');ok(agentList(s.config).includes('worker'),'多执行器');click('tab:2');click('testCI');click('saveSettings');click('tab:3');click('auth');click('device');click('allow');click('verifyAuth');ok(p.git[4]==='已认证','回读');click('cli');val('command','gh repo view');click('execute');ok($('#console').innerText.includes(p.git[0]),'gh');
- click('settings');click('tab:4');click('project:SDK');click('lib');click('library:3');click('pin:0.11.10');click('me');click('tab:5');val('bg','暖白');val('lang','English');click('saveSettings');click('password');val('old','demo');val('pass','test');val('again','test');click('changePass');click('logout');val('pass','test');click('login');ok(page==='stage','登录');
- click('projects');click('create');val('projectName','新项目');val('title','测试交接');val('goal','覆盖空输入');click('make');val('f-text','验收：空输入被拒绝');click('send');click('hint:1');accept();click('auto');click('team:1');click('skip');val('why','沿用公开接口');click('doSkip');click('team:2');plan();ok(done(w.graphs[2]),'自定义');click('info:'+w.id);
- reset();click('team:0');click('chat:plan');val('f-rule','按当前数据重建');ok($('#f-check').value.includes('1,284'),'动态口径');accept();ok(!w.graphs[2],'上游变更');click('auto');click('team:1');plan();click('team:2');plan();click('team:3');click('chat:plan');click('hint:2');click('preview');ok(!activeDialog().preview,'需已有报告');val('f-notes','系统回归报告 A');accept();ok(!$('article .graph')&&w.graphs[3].nodes.length===1,'单验收任务');click('auto');click('task:QA');val('why','核对依据');click('approve');
+ reset();ok(page==='home'&&$('h1').textContent==='工作台','默认工作台');
+ const headers=Array.from(document.querySelectorAll('th')).map(x=>x.textContent).join('|');
+ ok(headers==='项目|版本|流程|任务|进度|开始时间|完成时间','七列，无操作');
+ const total=document.querySelectorAll('tbody tr').length;ok(total>40,'跨项目全部任务');
+ val('filter-project','ATL');ok($('#filter-version').options.length===5,'关联版本选项');val('filter-version','ATL-101');val('filter-flow','3');click('filterApply');
+ ok(document.querySelectorAll('tbody tr').length===4,'精确版本流程筛选');val('filter-status','完成');click('filterApply');ok(document.querySelectorAll('tbody tr').length===4,'状态筛选');
+ val('filter-from','2099-01-01');click('filterApply');ok(document.querySelectorAll('tbody tr').length===0,'日期筛选');click('filterClear');ok(document.querySelectorAll('tbody tr').length===total,'重置');
+ click('openTask:ATL-101:3:Q3');ok(i===3&&tid==='Q3','任务名称深链');ok(get(w.graphs[3],'Q3').runs.length>=2&&body().includes('6 / 6 通过')&&body().includes('任务上下文')&&body().includes('执行日志')&&body().includes('Git 提交记录')&&body().includes('产物'),'测试证据及分区');
+ click('resource:context:0');ok(page==='resource','上下文文件可查看');click('task:Q3');click('resource:log:'+(get(w.graphs[3],'Q3').runs.length-1)+':1');ok(body().includes('TS-04'),'独立 CI 日志');click('task:Q3');click('resource:artifact:'+(get(w.graphs[3],'Q3').runs.length-1)+':1');ok(body().includes('checks'),'独立 JSON 产物');click('task:Q3');
+ const oldRuns=get(w.graphs[3],'Q3').runs.length,oldQA=get(w.graphs[3],'QA').runs.length;
+ click('chat:task');const session=cid,rounds=activeDialog().rounds.length;
+ ok(document.querySelectorAll('article>.bar .primary').length===1&&$('[data-a=commit]').innerText.includes('完成'),'右上只有完成');send('补充独立验证 600 行');complete();
+ ok(cid===session&&activeDialog().rounds.length===rounds+1,'保持相同会话');ok(get(w.graphs[3],'Q3').runs.length===oldRuns+1&&get(w.graphs[3],'QA').runs.length===oldQA&&get(w.graphs[3],'QA').status==='待执行','手工仅重跑目标任务');
+ send('再次核查去重回执');complete();ok(activeDialog().rounds.length===rounds+2&&activeDialog().rounds.at(-1).summary.includes('再次核查')&&!activeDialog().rounds.at(-1).summary.includes('补充独立验证'),'两轮增量摘要');
+ click('history');val('filter-project','ATL');val('filter-version','ATL-101');val('filter-task','Q3');click('filterApply');ok(document.querySelectorAll('tbody tr').length===1,'全局会话定位唯一任务');
+ click('openchat:ATL-101:'+session);ok(cid===session&&activeDialog().rounds.length===rounds+2,'历史继续');
+ click('team:3');ok(!$('[data-a=result]')&&!body().includes('查看成果')&&!body().includes('重新分析'),'无成果/重新分析入口');click('auto');click('task:QA');val('why','人工业务验收通过');click('approve');
+ reviewStage(4,'核对新验收报告，保持原发布图');click('auto');click('task:OP');val('why','验证候选与预发布结果');click('approve');click('auto');ok(done(w.graphs[4])&&p.active===w.shipped,'生产切换及健康检查完成');
+ const published=p.active,release=JSON.stringify(w.releases);click('history');click('openchat:ATL-101:'+session);send('已发布后复查旧客户端');complete();ok(p.active===published&&JSON.stringify(w.releases)===release&&w.graphs[4].needsReview,'项目结束后同一会话接受修订，生产不变');
+ click('team:3');click('task:Q3');ok(get(w.graphs[3],'Q3').runs.length===oldRuns+3&&document.querySelectorAll('details').length>=8,'多次执行独立记录');
+ reset();choose('ATL-101');click('team:2');click('task:D2');click('chat:task');const taskSession=cid;click('chatmode:code');ok(cid===taskSession,'代码和任务共用会话');click('hint:0');complete();ok(cid===taskSession&&get(w.graphs[2],'D2').source.includes('missing input'),'代码建议与重新执行');
+ click('team:2');click('chat:dag');const dagSession=cid;val('f-action','拆分子任务');val('f-target','D3');val('f-name','补充并发复现');val('f-reason','并发边界');complete();ok(get(w.graphs[2],'N1').parent==='D3','新增子任务');
+ click('team:2');click('chat:dag');ok(cid===dagSession,'DAG 调整继续同一会话');val('f-action','删除任务');val('f-target','N1');val('f-reason','合并检查');complete();ok(!get(w.graphs[2],'N1'),'删除任务');
+ click('team:2');click('chat:dag');val('f-action','调整前置');val('f-target','D1');$('#deps input[value=IT]').checked=true;val('f-reason','循环负例');const rev=w.rev;click('commit');ok(w.rev===rev&&$('#toast').textContent.includes('环'),'环路拒绝');
+ click('team:2');click('auto');reviewStage(3,'核对新集成制品');click('auto');click('task:QA');val('why','验收通过');click('approve');reviewStage(4,'核对验收报告');click('auto');ok(held(w.graphs[4]).id==='OP','下游逐阶段复核后解锁');
+ reset();choose('ATL-103');click('team:3');click('task:Q3');ok(body().includes('SEC-204'),'失败案例');click('return');ok($('#cause').value==='D2'&&$('#why').value.includes('SEC-204'),'缺陷退回携带证据');click('doReturn');ok(w.graphs[3].needsReview&&w.graphs[4].needsReview,'下游图保留');click('team:2');click('auto');reviewStage(3,'缺陷修复新候选');click('auto');ok(held(w.graphs[3]).id==='QA','修复、重验');
+ click('projects');click('project:RLY');click('pick:RLY-101');ok(!$('article .graph')&&$('article table'),'串行仅列表');
+ click('projects');click('project:PO');click('pick:PO-101');ok(document.querySelectorAll('.node').length===19,'领域实现 DAG 保留');
+ click('projects');click('project:ATL');ok(!body().includes('工作项')&&body().includes('版本数')===false,'项目内仅版本');click('new');val('version','v2.4.2');val('title','重复');val('goal','复核');click('make');ok(page==='new','重复版本被拒绝');val('version','v2.5.0');click('make');ok(page==='chat','新版本需求会话');send('验收：空输入被拒绝');const firstDAG=cid;complete();ok(w.graphs[0]&&activeDialog().kind==='dag','首次完成生成 DAG');click('team:0');ok($('[data-a="chat:dag"]').innerText.includes('调整'),'生成后调整');click('chat:dag');ok(cid===firstDAG,'开始和调整同一会话');
+ click('settings');click('tab:1');ok(page==='settings','Agent 设置');click('tab:2');ok(page==='settings','CI 设置');click('tab:3');ok(page==='settings','GitHub 设置');click('tab:4');ok(page==='settings','SDK 设置');
  reset();return {width:innerWidth,checks,errors:[...new Set(errors)]}
 })()
