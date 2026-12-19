@@ -91,8 +91,30 @@ function editor(){
  return head(t.file,row(btn('task:'+tid,'返回 Task'),!sealed(w)?btn('chat:code','Chat 修改','Bot'):'',!sealed(w)?main('saveCode','保存并重验','Check'):''),tid+' · '+t.name)+box(note('保存后重新执行当前任务和下游。离线检查仅模拟结果，输入 FAIL 可演练失败。')+`<textarea class="code" id="source" spellcheck="false" ${sealed(w)?'readonly':''}>${esc(w.edits[tid]??t.source)}</textarea>`+(!sealed(w)?field('why','变更说明'):''))
 }
 function runtime(){
+ if(w.special==='OPS-087')return operationsDashboard();
  const on=p.active===w.shipped;
  return head('生产环境',row(btn('project:'+p.key,'返回项目'),...p.items.filter(x=>x!==w&&x.shipped===p.active).map(x=>link('info:'+x.id,'当前运行项 '+x.id))),p.name)+box(kv('当前制品',p.active)+kv('运行状态',p.fault?'写入隔离':'入口正常')+kv('当前工作项',w.shipped||'未切换')+(w.graphs[4]?.rule?kv(...w.graphs[4].rule):'')+
  (on&&done(w.graphs[4])?(p.fault?field('reason','回退原因（选择回退时填写）')+row(btn('probe','查询写入回执'),p.diagnosed?main('recover','恢复并回归'):'',btn('rollback','回退至 '+w.previous)):btn('outage','演练写入超时')):'')+
  (w.shipped?row(link('feedback','从运行记录创建跟进需求','Plus')):'')+table(['时间','动作','制品','说明'],p.events.map(a=>a.map(esc))))
 }
+function testDashboard(){
+ const z=testFixtures[0],w=s.projects.flatMap(p=>p.items).find(x=>x.special==='T-314'),g=w.graphs[3];
+ return head('系统测试',row(link('team:3','测试方案','ArrowLeft'),btn('case:T-314','T-314 · 恢复与重放'),'加测样例'),'验证 Agent · '+z.candidate)+box(
+ kv('项目 / 版本',z.suite+' · '+z.version)+kv('待测候选',z.candidate)+kv('基线快照',z.baseline)+kv('测试目标',z.goal)+
+ bar(strong('测试用例'),row(btn('testRun','运行选中用例','Play'),btn('testExport','导出测试报告','Download')))+
+ table(['ID','场景 / 输入','预期结果','实测','状态'],z.cases.map((r,j)=>[
+ esc(r[0]),esc(r[1]),esc(r[2]),esc(j===3?z.reported:j<3?'符合独立验证结果':'待执行'),tag(r[3])
+ ]))+
+ box('<h3>失败分析 · '+z.defect+'</h3>'+kv('复现',z.cases[3][1])+kv('预期',z.cases[3][2])+kv('实际',z.reported)+
+ row(link('info:ATL-101','来源工作项 '+w.id),link('team:2','分派给实现团队')),'flat')+
+ box('<h3>执行日志</h3>'+z.log.map(x=>'<p>'+esc(x)+'</p>').join('')+kv('测试 Agent',z.owner),'flat')
+ )}
+function operationsDashboard(){
+ const z=testFixtures[1],w=s.projects.flatMap(p=>p.items).find(x=>x.special==='OPS-087'),p0=s.projects.find(x=>x.key==='ATL');
+ return head('运行环境',row(btn('case:OPS-087','OPS-087 · 预发布观察'),btn('testRun','重跑预发布检查','RefreshCw')),'运维 Agent · '+p0.name)+box(
+ kv('稳定版本',z.baseline)+kv('待发布候选',z.candidate)+kv('当前环境','隔离预发布 · us-west-2-staging')+kv('生产入口',p0.active)+
+ '<h3>发布门禁</h3>'+table(['检查','输入与操作','观测结果','状态'],z.cases.map(r=>[esc(r[0]),esc(r[1]),esc(r[0]==='OP-04'?'错误率 0.2% · 队列 18 → 7':r[0]==='OP-05'?'切换尚未授权，稳定版仍在线':r[2]),tag(r[3])]))+
+ box('<h3>当前观测</h3>'+kv('运行时间','6 / 10 分钟')+kv('写入错误率','0.2% · 门限 < 0.5%')+kv('队列深度','18 → 7 · 持续下降')+kv('密钥检查','挂载成功 · 未读取或展示秘密')+
+ (z.log.map(x=>'<p>'+esc(x)+'</p>').join(''))+row(btn('testRun','继续观察 4 分钟','Play'),field('reason','回退演练依据'),btn('rollback','演练回退','RotateCcw')),'flat')+
+ box('<h3>运维记录</h3>'+kv('候选来源',w.id+' · 实现与测试结果已绑定')+kv('回退目标',z.baseline)+kv('回退验证',z.cases[4][1]+' · '+z.cases[5][2]),'flat')
+ )}

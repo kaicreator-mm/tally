@@ -1,4 +1,4 @@
-const key='tally.teams.220.1';let s;
+const key='tally.teams.220.2';let s;
 try{s=JSON.parse(localStorage.getItem(key))}catch(e){}
 if(!s)s=demo();
 let p,w,tid='',i=2,page='login',tab=0,cid=0,index=0,feedback=false,timer,back='';
@@ -39,8 +39,9 @@ function simple(){
  return head('重置全部演示项目')+box(note('清除本版原型的本地工作项、会话与设置。')+row(btn('me','取消'),main('resetYes','重置演示','RotateCcw')))
 }
 function render(){
+ if(!s.projects.flatMap(o=>o.items).some(x=>x.special==='T-314'))seedSpecial();
  document.body.dataset.bg=s.config.system[2];
- const views={home,projects,project:projectPage,new:newPage,create:newPage,info,stage,detail,history:historyPage,editor,chat:discussion,result:outputs,archive:outputs,artifact:outputs,runtime,settings,config:configPage,auth:authorization,cli:clients,me:account,password:passwordPage,lib:library,component};
+ const views={test:testDashboard,home,projects,project:projectPage,new:newPage,create:newPage,info,stage,detail,history:historyPage,editor,chat:discussion,result:outputs,archive:outputs,artifact:outputs,runtime:page==='runtime'&&w.special==='OPS-087'?operationsDashboard:runtime,settings,config:configPage,auth:authorization,cli:clients,me:account,password:passwordPage,lib:library,component};
  $('#app').innerHTML=page==='login'?login():shell()+(views[page]||simple)()+'</article></main>';
  const canvas=$('.graph');if(canvas)canvas.scrollLeft=(canvas.scrollWidth-canvas.clientWidth)/2;
  persist()
@@ -54,7 +55,15 @@ function handle(a,v,z){
  if(a==='logout')return go('login');
  if(a==='resetYes'){s=demo();password='demo';use(s.selected);tab=0;return go('stage')}
  if(a==='menu'){document.body.classList.toggle('drawer');return}
- if(a==='team'){i=+v;tid='';return go('stage')}
+ if(a==='team'){i=+v;tid='';return go(v==='3'&&w.special==='T-314'?'test':v==='4'&&w.special==='OPS-087'?'runtime':'stage')}
+ if(a==='case'){const id=v==='T-314'?'T-314':'OPS-087';w=s.projects.flatMap(o=>o.items).find(x=>x.special===id);p=s.projects.find(o=>o.items.includes(w));i=id==='T-314'?3:4;return go(id==='T-314'?'test':'runtime')}
+ if(a==='testRun'){if(w.special==='T-314')return msg('TS-04 仍发现权限撤回后临时写入。SEC-204 阻断测试验收。');return msg('观察 10 分钟完成。错误率 0.2%，队列归零。回退尚需人工演练与批准。')}
+ if(a==='testExport'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(testFixtures[0],null,2)],{type:'application/json'}));a.download='T-314-report.json';a.click();return}
+ if(a==='rollback'&&w.special==='OPS-087'){if(!read('reason'))throw Error('填写回退演练的审批依据');p.events.unshift([now(),'预发布回退演练',p.active,read('reason')+' · 生产入口未切换']);return msg('回退演练通过。生产仍保持稳定版。')}
+ if(a==='case'){w=s.projects.flatMap(o=>o.items).find(x=>x.special===v);p=s.projects.find(o=>o.items.includes(w));i=v==='T-314'?3:4;return go(v==='T-314'?'test':'runtime')}
+ if(a==='testRun'){return msg(w.special==='T-314'?'按原测试快照重放 TS-01..03。TS-04 仍失败，阻止验收与发布。':'继续观察 4 分钟后错误率 0.2%，队列 4 → 0。仍需人工确认回退演练。')}
+ if(a==='testExport'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(testFixtures[0],null,2)],{type:'application/json'}));a.download='T-314-report.json';a.click();return}
+
  if(a==='pick'||a==='info'||a==='project'){
  use(a==='project'?s.projects.find(o=>o.key===v).items[0].id:v);
  return go(a==='pick'?'stage':a)
