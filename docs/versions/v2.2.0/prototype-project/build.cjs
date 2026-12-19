@@ -8,6 +8,6 @@ const out=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="v
 <title>Tally · 项目工作台</title><link rel="icon" href="data:,">
 <!-- Lucide ${license} --><style>${read('style.css')}</style><body><div id="app"></div><dialog></dialog><div id="toast" role="status"></div>
 <script>'use strict';const paths=${JSON.stringify(paths)};
-${['data.js','flow.js','views.js','conversation.js','app.js'].map(read).join('\n')}
+${['data.js','flow.js','lifecycle.js','views.js','conversation.js','workshop.js','app.js'].map(read).join('\n')}
 </script></body></html>`;
-fs.writeFileSync(process.argv[2]||'Tally-v2.2.0-Chat.html',out);
+fs.writeFileSync(process.argv[2]||'Tally-v2.2.0-Lifecycle.html',out);

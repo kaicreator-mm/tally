@@ -22,15 +22,15 @@ const title=(s,tools='')=>'<div class="heading"><h1>'+esc(s)+'</h1>'+tools+'</di
 const dot=(key)=>'<span class="projectdot c'+(state.projects.findIndex(o=>o.key===key)%4)+'">'+esc(key.slice(0,1))+'</span>';
 const all=()=>state.projects.flatMap(p=>p.items);
 const findProject=x=>state.projects.find(y=>y.key===x.owner);
-const status=x=>x.phase==='run'?(pendingReview(x)?'待复核':x.tasks.some(t=>t.state==='paused')?'已暂停':running(x).length?'执行中':'已就绪'):names[x.phase];
-const human=x=>['req','design','plan','accept','freeze','release','switch','incident'].includes(x.phase)||!!pendingReview(x);
+const status=x=>x.phase==='live'&&environment(findProject(x)).holder!==x.id?'已被替代':x.phase==='run'?(pendingReview(x)?'待复核':x.tasks.some(t=>t.state==='paused')?'已暂停':running(x).length?'执行中':'已就绪'):names[x.phase];
+const human=x=>['req','design','plan','accept','freeze','release','switch','incident','fail'].includes(x.phase)||!!pendingReview(x);
 const nextLabel=x=>({req:'确认需求，查看设计',design:'评审方案',plan:'审阅任务图',run:pendingReview(x)?'复核提交':'查看执行',qa:'运行完整测试',fail:'定位并修复',accept:'验收候选',freeze:'审核冻结',independent:'独立核验',release:'审阅发布',stage:'预发布验证',switch:'确认切换',incident:'处置故障',live:'查看运行',rollback:'查看回退'})[x.phase];
 function shell(){
- const side=nav.map(([v,t,i],idx)=>(idx===2?'<h6>项目工程</h6>':idx===10?'<h6>资源与配置</h6>':'')+'<button data-a="go:'+v+'" class="nav '+(page===v?'active':'')+'">'+ico(i,18)+t+(idx===0?'<em>'+all().filter(human).length+'</em>':'')+'</button>').join('');
+ const side=nav.map(([v,t,i],idx)=>(idx===2?'<h6>项目工程</h6>':idx===11?'<h6>资源与配置</h6>':'')+'<button data-a="go:'+v+'" class="nav '+(page===v?'active':'')+'">'+ico(i,18)+t+(idx===0?'<em>'+all().filter(human).length+'</em>':'')+'</button>').join('');
  const globals=['home','projects','new'].includes(page);
- const top=page==='chat'?row(dot(p.key),esc(p.name),ico('ChevronRight',14),'需求对话'):globals?row('<b>工作空间</b>',ico('ChevronRight',14),page==='home'?'全部项目':page==='new'?'新建工作项':'项目列表'):
+ const top=['chat','discuss'].includes(page)?row(dot(p.key),esc(p.name),ico('ChevronRight',14),page==='chat'?'需求对话':'工程对话'):globals?row('<b>工作空间</b>',ico('ChevronRight',14),page==='home'?'全部项目':page==='new'?'新建工作项':'项目列表'):
  row(dot(p.key),select('project',state.projects.map(o=>[o.key,o.name]),p.key),ico('ChevronRight',14),select('work',p.items.map(x=>[x.id,x.version+' · '+x.title]),w.id));
- return '<aside><div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span>Tally</div>'+side+'<div class="foot">'+b('guide','原型导览','nav','CircleHelp')+b('reset','重置演示','nav','RotateCcw')+small('Tally v2.2.0 · 对话版')+'</div></aside><div id="veil" data-a="menu"></div><main><header>'+row(b('menu','菜单','hamb','Menu'),top)+row('<span class="demo">离线演练</span>',page==='chat'?link('guide','走查场景','CircleHelp'):b('audit','记录','quiet','History'),'<span class="avatar">我</span>')+'</header><article>'
+ return '<aside><div class="brand"><span class="logo"><i></i><i></i><i></i><i></i></span>Tally</div>'+side+'<div class="foot">'+b('guide','原型导览','nav','CircleHelp')+b('reset','重置演示','nav','RotateCcw')+small('Tally v2.2.0 · 项目版')+'</div></aside><div id="veil" data-a="menu"></div><main><header>'+row(b('menu','菜单','hamb','Menu'),top)+row('<span class="demo">离线演练</span>',page==='chat'?link('guide','走查场景','CircleHelp'):b('audit','记录','quiet','History'),'<span class="avatar">我</span>')+'</header><article>'
 }
 function ribbon(){
  let n=routes.indexOf(stagePage[w.phase]);
@@ -51,16 +51,16 @@ function context(x){
  return tag(status(x))+'<h2>'+esc(x.title)+'</h2><p>'+esc(x.goal)+'</p>'+
  (fail?note(x.tests.at(-1).defect,'bad')+kv('定位',sourceTask(x)+' · '+getTask(x,sourceTask(x)).file):t?kv('当前任务',t.id+' '+t.name)+kv('执行者',t.attempts.at(-1).agent):kv('工作范围',scope(x)))+
  (x.tasks.length?kv('任务进度',x.tasks.filter(t=>t.state==='done').length+' / '+x.tasks.length+' 已核验'): '')+
- kv('最近动作',x.history[0].action)+row(main('next',nextLabel(x)),link('audit','查看活动'))
+ kv('最近动作',x.history[0].action)+row(main('next',nextLabel(x)),assistSpec(x)?b('engOpen','讨论下一步','','Bot'):link('audit','查看活动'))
 }
 function home(){
- let list=all(),filters=[['all','全部',()=>true],['my','待我处理',human],['agent','执行中',x=>x.phase==='run'&&!pendingReview(x)],['bad','异常',x=>['fail','incident'].includes(x.phase)]];
+ let list=all(),filters=[['all','全部',()=>true],['my','待我处理',human],['agent','执行中',x=>x.phase==='run'&&!pendingReview(x)],['bad','异常',x=>['fail','incident','fail'].includes(x.phase)]];
  let shown=list.filter(filters.find(x=>x[0]===filter)[2]);
  if(shown.length&&!shown.includes(w)){use(shown[0])}
  return title('我的工作台',row(b('guide','走查场景','','Workflow'),b('new','快速新建','','Plus'),main('chatNew','对话新建','Bot')))+
  '<div class="workspace"><section class="panel inbox">'+tabs('filter',filters.map(([v,t,f])=>[v,t+' '+list.filter(f).length]),filter)+
  (shown.map(x=>'<button class="entry '+(w===x?'picked':'')+'" data-a="pick:'+x.id+'">'+dot(x.owner)+'<div class="grow"><div class="meta">'+esc(findProject(x).name)+' <span>·</span> '+esc(x.id)+'</div><strong>'+esc(x.title)+'</strong><small>'+esc(x.phase==='req'?meta(x)[3]:x.phase==='fail'?x.tests.at(-1).defect:x.phase==='plan'?x.tasks.length+' 项任务 · '+layers(x).length+' 层依赖':x.history[0].action)+'</small></div>'+tag(status(x))+'</button>').join('')||'<p class="pad">该队列已清空。</p>')+'</section>'+
- (shown.length?box(w.id+'   /   '+w.title,context(w),link('audit','记录','History'),'focus'):box('队列','当前筛选下无工作项。',link('filter:all','显示全部')))+'</div>'+
+ (shown.length?box(w.id+'   /   '+w.title,context(w),link('go:journey','全流程追踪','Workflow'),'focus'):box('队列','当前筛选下无工作项。',link('filter:all','显示全部')))+'</div>'+
  box('项目进度',table(['项目 / 版本','工作项','当前环节','已核验任务','下一步'],list.map(x=>[link('open:'+x.id,findProject(x).name)+' '+small(x.version),esc(x.title),tag(status(x)),progress(x),link('open:'+x.id,nextLabel(x),'ArrowUpRight')])),link('go:projects','查看项目','FolderOpen'),'flush')
 }
 function progress(x){
@@ -80,11 +80,11 @@ function intake(){
  box('归属与范围',(isNew?field('projectName','项目名称',draft.name):'<label>项目'+select('draftProject',state.projects.map(x=>[x.key,x.name]),draft.project)+'</label>')+field('ver','目标版本',draft.ver)+field('summary','工作项标题',draft.title)+kv('任务路径',['完整工程规划','局部缺陷修复','蓝图约束 + 工程规划','通用工程模板'][draft.kind])+note('使用预置案例和本地规则演练。自定义文本会进入需求与任务上下文。')))
 }
 function trace(){
- return box('关联记录',routes.map((r,i)=>'<div class="trace">'+link('go:'+r,steps[i],'ChevronRight')+small([w.id+' · r'+w.revision,w.phase==='req'?'待设计':meta(w)[6][w.solution*2],w.tasks.length?w.tasks.length+' 项 / '+(w.plan||'草案'):'待规划',w.tests.length+' 次验证',w.rc||'待装配',w.phase==='live'?'运行中':'查看环境'][i])+'</div>').join(''),link('audit','完整轨迹'))
+ return box('关联记录',routes.map((r,i)=>'<div class="trace">'+link('go:'+r,steps[i],'ChevronRight')+small([w.id+' · r'+w.revision,['req','design'].includes(w.phase)?'待评审':meta(w)[6][w.solution*2],w.tasks.length?w.tasks.length+' 项 / '+(w.plan||'草案'):'待规划',w.tests.length+' 次验证',w.rc||'待装配',environment(p).holder===w.id?status(w):'查看环境'][i])+'</div>').join(''),link('audit','完整轨迹'))
 }
 function requirements(){
  let c=meta(w),editable=w.phase==='req';
- return (activeAgreement(w)?box('已确认的需求表单 · r'+w.revision,agreementForm(w.agreement)+row(...w.agreements.map((a,i)=>link('chatRecord:'+i,'r'+a.rev+' 对话记录','History')),['design','plan'].includes(w.phase)?b('chatItem','对话修订','','Pencil'):b('chatNew','创建后续需求','','Plus')),link('go:pool','返回需求池')):'')+
+ return (w.parent?box('来源 · '+w.category,kv('原候选',w.parent.rc+' · '+w.parent.ver)+kv('复盘依据',w.parent.reason)+link('open:'+w.parent.id,'查看 '+w.parent.id)):'')+(activeAgreement(w)?box('已确认的需求表单 · r'+w.revision,agreementForm(w.agreement)+row(...w.agreements.map((a,i)=>link('chatRecord:'+i,'r'+a.rev+' 对话记录','History')),['design','plan'].includes(w.phase)?b('chatItem','对话修订','','Pencil'):b('chatNew','创建后续需求','','Plus')),link('go:pool','返回需求池')):'')+
  pair(box('需求说明 · r'+w.revision,'<p class="statement">'+esc(w.goal)+'</p>'+w.extra.map(s=>note(s)).join('')+
  (editable?decisionBox():kv('已确认',scope(w))+row(main('go:design','查看设计'),w.kind===2?link('blueprint','蓝图文件'):''))+
  (w.kind===1&&editable?row(b('quick','按授权直接修复','','Play')):''),editable?link('extra','补充需求','Pencil'):'')+
@@ -96,10 +96,10 @@ function design(){
  let c=meta(w),can=w.phase==='design';
  return pair(box('L2 · 方案取舍',kv('已确认范围',scope(w))+(activeAgreement(w)?kv('对话约束',w.agreement.criteria.map(c=>c.join(' → ')).join(' / ')):'')+(can?choices('solution',c[6],w.solution):'<h2>'+esc(c[6][w.solution*2])+'</h2><p>'+esc(c[6][w.solution*2+1])+'</p>')+
  kv('输入与边界',[w.choice?'重建时清理旧分片，仍按当前权限过滤。':'恢复原快照时重验当前权限。权限收回必须拒绝。','解析器只处理输入表头。正文不变。','包返回判断，宿主执行授权与回读。UI 仅读状态。','保持公开调用与旧数据兼容。'][w.kind])+
- kv('复用资产',components[w.kind][0]+' · '+(w.pin||p.locks[w.kind]))+
+ (w.qualityRule?kv('边界测试',risks[w.kind][1]+' → '+risks[w.kind][2]):'')+kv('复用资产',components[w.kind][0]+' · '+(w.pin||p.locks[w.kind]))+
  kv('验证策略',c[7].join(' / '))+
  (can?row(main('generate','接受设计并生成 Task DAG','Network'),link('revise','退回需求')):row(main('go:tasks','查看任务分解'))),link('method','工程依据','BookOpen'))+
- box('方案记录',table(['决策','依据'],w.history.filter(a=>/确认需求|方案|接受 L2|退回|修复路径/.test(a.action)).map(a=>[esc(a.action),esc(a.info)])),'','flush'),
+ box('方案记录',table(['决策','依据'],w.history.filter(a=>/确认需求|方案|接受 L2|退回|修复路径|评审设计/.test(a.action)).map(a=>[esc(a.action),esc(a.info)])),'','flush'),
  box('依赖与风险',note(c[5])+kv('新增检查',w.solution||([1,3].includes(w.kind)&&w.choice)?'X1 兼容回归':'复用现有契约检查')+
  (w.kind===2?link('blueprint','查看 DKE → SAP → DIS/ECP'):link('go:lib','查看组件与版本')))+trace())
 }
@@ -128,7 +128,7 @@ function tasks(){
 function taskDetail(id){
  let t=getTask(w,id),a=w.phase==='plan',r=t.attempts.at(-1);
  return spread(tag(tStatus(t)),small(w.plan||'可编辑草案'))+'<h2>'+esc(t.name)+'</h2>'+
- kv('工作目标',w.goal)+kv('业务约束',scope(w)+' '+w.extra.join(' / '))+kv('写入范围',t.file)+kv('完成判据',t.check)+kv('执行角色',t.tool)+
+ manualBugs(w).filter(a=>a.id===id).map(a=>kv('交付缺陷',a.input+' · '+a.observed+' → '+a.expected)).join('')+kv('工作目标',w.goal)+kv('业务约束',scope(w)+' '+w.extra.join(' / '))+kv('写入范围',t.file)+kv('完成判据',t.check)+kv('执行角色',t.tool)+
  kv('可用配置',w.config.agent+' · '+w.config.llm+' · '+w.config.branch)+kv('直接前置',t.deps.map(d=>d+'@'+(getTask(w,d).sha||'等待')).join(' / ')||'已确认设计')+
  kv('受影响项',affected(w,id).slice(1).join(' → ')||'交付候选')+
  (a?'<label>执行方式'+select('mode',strategies,t.mode)+'</label><label>追加前置 · 必要依赖保留'+select('dep',[['','无'],...w.tasks.filter(o=>o!==t&&!t.required.includes(o.id)).map(o=>[o.id,o.id+' · '+o.name])],t.deps.find(d=>!t.required.includes(d))||'')+'</label><label class="check"><input type="checkbox" id="review" '+(t.review?'checked':'')+'>接受提交前人工复核</label>'+main('saveTask:'+id,'保存任务策略','Check'):
@@ -138,34 +138,35 @@ function taskDetail(id){
  t.state==='doing'?row(b('pause:'+id,'暂停任务','','Pause'),main('collect','收取本轮结果')):t.state==='paused'?main('resume:'+id,'恢复执行'):ready(w,t)?main('start:'+id,'单独领取','Play',running(w).length>=+w.config.limit):''):'')
 }
 function qa(){
- const last=w.tests.at(-1),q=traceRun?w.tests.find(x=>x.num===traceRun):w.rc?last:null,active=q&&q.rc===w.rc,fail=w.phase==='fail',can=['qa','fail'].includes(w.phase);
- return box('完整测试 · '+(w.rc||'等待候选'),can?row(main('test','运行完整测试','Play'),b('lost','演练 CI 无回执')):row(note(w.rc?'候选已通过当前回归。':'候选装配完成后开放测试。'),main('next',nextLabel(w))))+
+ const last=w.tests.at(-1),q=traceRun?w.tests.find(x=>x.num===traceRun):w.rc&&last?.rc===w.rc?last:null,active=q&&q.rc===w.rc&&q.num===last?.num,fail=w.phase==='fail',can=w.phase==='qa';
+ return box('完整测试 · '+(w.rc||'等待候选'),can?row(main('test','运行完整测试','Play'),b('lost','演练 CI 无回执')):fail?note('当前候选有未解决缺陷。请修复实现或在缺陷讨论中修订需求。','bad'):row(note(w.rc?'候选已通过当前回归。':'候选装配完成后开放测试。'),main('next',nextLabel(w))))+
  (fail?box('阻断缺陷 · BUG-'+w.tests.length,note(last.defect,'bad')+kv('来源',w.id+' / AC2 / '+last.rc)+kv('定位',[ '重试未复用请求键，入口重新创建作业。','解码器未清理首字符 BOM。','包和宿主结果正确。主管端读取了旧映射。','目标行为未符合约定。'][w.kind])+
  kv('需要重做',affected(w,sourceTask(w)).join(' → '))+kv('保留',w.tasks.filter(t=>!affected(w,sourceTask(w)).includes(t.id)).map(t=>t.id).join(' / ')||'已有证据')+row(link('task:'+sourceTask(w),'查看责任任务'),main('repair','建立修复并返回任务','RefreshCw'))):'')+
- box('用例与结果',table(['用例','输入','预期','实际','状态'],(q?.rows||meta(w)[7].map((s,i)=>({id:'AC'+(i+1),input:meta(w)[8][i],expected:s,actual:'—',status:'未执行'}))).map(x=>[x.id,esc(x.input),esc(x.expected),esc(x.actual),tag(x.status)]))+
+ box('用例与结果',table(['用例','输入','预期','实际','状态'],(q?.rows||[...meta(w)[7].map((s,i)=>['AC'+(i+1),meta(w)[8][i],s]),...(getTask(w,'X1')?[['AC5','历史样本','旧版兼容']]:[]),...extraChecks(w)].map(([id,input,expected])=>({id,input,expected,actual:'—',status:'未执行'}))).map(x=>[x.id,esc(x.input),esc(x.expected),esc(x.actual),tag(x.status)]))+
  (q?'<div class="pad">'+kv('测试对象',q.rc+' / '+q.ci+(active?' · 当前候选':' · 历史只读'))+kv('接受的提交',q.commits.join(' · '))+'</div>':''),
- w.tests.length?select('runselect',[...(!w.rc?[[0,'当前测试计划']]:[]),...w.tests.map(t=>[t.num,'#'+t.num+' · '+t.rc])],q?.num||0):small('测试计划'),'flush')+
- (activeAgreement(w)?box('人工验收 · 交付时复核',table(['场景','期望'],w.agreement.criteria.map(a=>a.map(esc))),tag(w.release?.accept?'已确认':'待验收'),'flush'):'')+box('缺陷历史',w.tests.some(x=>x.defect)?w.tests.filter(x=>x.defect).map(x=>kv('BUG-'+x.num,x.defect+' · '+x.rc+(w.tests.some(t=>t.num>x.num&&t.rows.every(r=>r.status==='通过'))?' · 后继候选已复验':' · 待复验'))).join(''):'尚无已确认缺陷')
+ w.tests.length?select('runselect',[...(!w.rc||last?.rc!==w.rc?[[0,'当前测试计划']]:[]),...w.tests.map(t=>[t.num,'#'+t.num+' · '+t.rc])],q?.num||0):small('测试计划'),'flush')+
+ (manualCases(w).length?box('当前需求 · 人工验收',table(['场景','期望'],manualCases(w).map(a=>a.map(esc))),tag(w.release?.accept?'已确认':'待验收'),'flush'):'')+defectPanel()+box('缺陷历史',w.tests.some(x=>x.defect)?w.tests.filter(x=>x.defect).map(x=>kv('BUG-'+x.num,x.defect+' · '+x.rc+(x.revision!==w.revision?' · 历史修订':w.tests.some(t=>t.revision===x.revision&&t.num>x.num&&t.rows.every(r=>r.status==='通过'))?' · 后继候选已复验':' · 待复验'))).join(''):'尚无已确认缺陷')
 }
 const shipSteps=[['accept','业务验收','业务负责人','核对与需求一致的实际结果','确认验收'],['freeze','候选冻结','发布负责人','锁定验收对象、提交与测试记录','冻结此候选'],['independent','独立验证','独立验证者','在隔离样例核对边界、权限与回退可用性','运行独立样例'],['release','发布授权','发布负责人','核对风险、发布范围和恢复点','授权预发布'],['stage','预发布冒烟','运维 Agent','检查安装、入口、读写与旧数据','执行冒烟'],['switch','生产切换','运维负责人','确认生效并读取实际版本','确认切换']];
 function ship(){
  let r=w.release||{},k=shipSteps.find(x=>x[0]===w.phase),check=w.tests.at(-1);
  let control=!k?row(main('next',nextLabel(w))):'<div class="cap">'+esc(k[2])+'</div><h2>'+k[1]+'</h2><p>'+k[3]+'</p>'+
  (w.lastError?note(w.lastError,'bad'):'')+
- (k[0]==='accept'?note('验收口径 · '+scope(w)+'。'+check.rows.map(x=>x.actual).join(' / '))+link('go:qa','回看测试依据')+trialPanel()+(activeAgreement(w)?table(['场景','期望'],w.agreement.criteria.map(a=>a.map(esc)))+'<label class="check"><input type="checkbox" id="manualChecks"> 已逐项人工核对以上条件</label>':''):'')+
+ (k[0]==='accept'?note('验收口径 · '+scope(w)+'。'+check.rows.map(x=>x.actual).join(' / '))+link('go:qa','回看测试依据')+trialPanel()+manualList():'')+
  (['independent','stage'].includes(k[0])?row(main('gate:'+k[0],k[4]),b('badgate',k[0]==='stage'?'演练冒烟失败':'演练无回执')):
  field('reason','填写决定依据','',true)+row(main('gate:'+k[0],k[4],'Check'),k[0]==='accept'?b('revise','拒绝并退回需求'):'' ));
- return pair(box('交付流程',table(['检查','责任方','当前状态'],[['完整 CI','独立验证者',tag(w.rc&&check?.rc===w.rc&&check.rows.every(x=>x.status==='通过')?'通过':w.phase==='fail'?'失败':'待完成')],...shipSteps.map(([act,s,who])=>[s,who,tag(r[act]?'通过':w.phase===act?w.lastError?'异常':'待处理':'未执行')])]),'','flush')+
- box('发布与恢复清单',kv('候选',w.rc||'尚未生成')+kv('目标',p.name+' / '+w.version)+kv('变更',w.title+' · '+scope(w))+kv('恢复点',p.key+'-stable · 仅切换新请求，保留历史记录')+kv('计划',w.plan||'未锁定')+kv('验证边界','隔离、独立复核及外部发布均为离线演练')+row(link('snapshot','查看版本组合'),b('download','导出证据 JSON','','Download'))),
- box('当前操作',control)+box('决定与回执',shipSteps.filter(([k])=>r[k]).map(([k,s])=>kv(s,r[k])).join('')||'暂无回执',link('audit','历史')))
+ return pair(box('交付流程',table(['检查','责任方','当前状态'],[['完整 CI','独立验证者',tag(testOK(w)?'通过':w.phase==='fail'?'失败':'待完成')],...shipSteps.map(([act,s,who])=>[s,who,tag(r[act]?'通过':w.phase===act?w.lastError?'异常':'待处理':'未执行')])]),'','flush')+
+ box('发布与恢复清单',kv('候选',w.rc||'尚未生成')+kv('目标',p.name+' / '+w.version)+kv('变更',w.title+' · '+scope(w))+kv('恢复点',(w.base||environment(p).active)+' · 仅切换新请求，保留历史记录')+kv('计划',w.plan||'未锁定')+(w.receipt?kv('验收对象','r'+w.receipt.revision+' / '+w.receipt.plan+' / '+w.receipt.rc+' / 测试 #'+w.receipt.run):'')+kv('验证边界','隔离、独立复核及外部发布均为离线演练')+row(link('engNotes','查看发布说明','FileText'),link('snapshot','查看版本组合'),b('download','导出证据 JSON','','Download'))),
+ box('当前操作',control+(k?row(b('engReport','发现实现缺陷，退回任务','','RefreshCw')):''))+defectPanel()+box('决定与回执',shipSteps.filter(([k])=>r[k]).map(([k,s])=>kv(s,r[k])).join('')||'暂无回执',link('audit','历史')))
 }
 function ops(){
- let on=['live','incident'].includes(w.phase),bad=w.phase==='incident';
- return pair(box('生产环境',kv('运行组合',on?w.rc:p.key+'-stable')+kv('服务',bad?'写入隔离，读取可用':'入口可用')+kv('新请求',bad?'暂停写入':on?'已切换到 '+w.version:'沿用稳定版')+kv('待发布',on||w.phase==='rollback'?'无':w.rc||'尚无候选')+
- (bad?note('写入响应超时。先核对最后回执，避免重复提交。','bad')+row(main('probe','查询与诊断','Search'),w.probed?b('restore','修复并执行回归'):'',b('backout','申请回退')):on?b('outage','演练写入超时','','Activity'):w.phase==='rollback'?note('已回退到稳定版，历史业务记录保留。'):main('next',nextLabel(w)))+
- (bad&&w.probed?note('查询确认上次请求已入库。写入连接池耗尽，恢复连接后需验证去重与读回。'):''),
- tag(bad?'异常':'运行中'))+box('运行记录',w.history.filter(x=>/运维|监控/.test(x.actor)).map(x=>kv(x.at,x.action+' '+x.info)).join('')||'暂无本次切换记录'),
- trace()+box('持续改进','<p>携带当前候选、运行状态与问题线索，创建后续工作项。</p>'+b('feedback','反馈到需求池','','Plus')))
+ const e=environment(p),on=e.holder===w.id,bad=e.blocked;
+ return pair(box('生产环境 · '+p.name,kv('运行组合',e.active+' / '+e.version)+kv('服务',bad?'写入隔离，读取可用':'入口可用')+
+ (e.holder&&!on?row(link('open:'+e.holder,'查看当前上线工作项')):'')+kv('本工作项',w.id+' · '+status(w))+
+ (bad&&on?note('写入响应超时。核对最后回执，避免重复提交。','bad')+row(main('probe','查询与诊断','Search'),w.probed?b('restore','修复并执行回归'):'',b('backout','申请回退')):on?b('outage','演练写入超时','','Activity'):w.phase==='rollback'?note('已回退到 '+w.previous.active+'，历史业务记录保留。'):w.phase==='live'?note('本候选已由后续发布取代。'):main('next',nextLabel(w)))+
+ (bad&&on&&w.probed?note('上次请求已入库。写入连接池耗尽，恢复后需验证去重与读回。'):''),
+ tag(bad?'异常':'运行中'))+box('项目运行记录',e.timeline.map(a=>kv(a.action,a.rc+' → '+a.active+' · '+a.reason)).join('')||'暂无切换记录'),
+ trace()+box('持续改进',(['live','rollback'].includes(w.phase)?'<p>把原候选、运行结论和回归条件带回需求池。</p>'+main('engOpen','复盘并创建跟进需求','Bot'):small('上线或回退后可以复盘。'))+(w.links||[]).map(id=>row(link('open:'+id,id+' · '+all().find(x=>x.id===id).title))).join('')))
 }
 function library(){
  let n=component,c=components[n],vers=p.locks[n];

@@ -9,7 +9,7 @@ function beginChat(x=null){
  if(!state.chats[key]){
  const k=x?.kind??-1,old=x?.agreement;
  const d={project:p.key,target:x?.id||'',revision:x?.revision,baseline:x?JSON.stringify([x.phase,x.revision,x.choice,x.extra,x.tasks]):'',
- kind:k,goal:x?.goal||'',title:x?.title||'',version:x?.version||p.ver,priority:old?.priority||'中',choice:x?.choice||0,
+ kind:k,goal:x?.goal||'',title:x?.title||'',version:x?.version||p.ver,priority:x?.priority||'中',choice:x?.choice||0,
  stage:x?0:-1,params:copy(old?.params||{}),cases:copy(old?.cases||[]),remarks:copy(old?.remarks||[]),messages:[],text:'',last:old?copy(old):null};
  state.chats[key]=d;
  if(x){entry(d,'user',x.goal);entry(d,'bot',meta(x)[5]+(old?' 将在已确认记录上起草修订。':''))}
@@ -139,7 +139,7 @@ function agreementForm(a){
  return '<div class="recordForm">'+a.facts.filter(([k])=>k!=='人工验收').map(([k,v])=>kv(k,v)).join('')+'</div>'+
  table(['人工验收场景','预期'],a.criteria.map(r=>r.map(esc)))
 }
-function activeAgreement(x){return x.agreement?.rev===x.revision&&x.phase!=='req'?x.agreement:null}
+const activeAgreement=agreementFor;
 function showAgreement(n){
  let a=w.agreements[n];modal('需求确认记录 · r'+a.rev,kv('确认人',a.by)+kv('时间',a.time)+agreementForm(a)+'<hr><h3>确认前的对话</h3>'+bubbles(a.messages))
 }
@@ -161,9 +161,14 @@ function writeConversation(d){
 function pool(){
  let drafts=Object.entries(state.chats||{}).filter(([,d])=>d.project===p.key);
  return title('需求池',main('chatNew','对话新建','Plus'))+
+ (p.items.some(x=>x.pendingDiscussion)?box('工程讨论草稿',p.items.filter(x=>x.pendingDiscussion).map(x=>spread(esc(x.id+' · '+names[x.pendingDiscussion.k]),link('open:'+x.id,'回到工程记录'))).join('')):'')+
  (drafts.length?box('未确认草稿',drafts.map(([key,d])=>spread(esc(d.title||'新需求'),link('chatResume:'+key,'继续对话','ArrowRight'))).join('')):'')+
+ box('版本范围',table(['目标版本','工作项','待人工处理','已切换过','当前生产'],[...new Set(p.items.map(x=>x.version))].map(ver=>{
+ const group=p.items.filter(x=>x.version===ver),env=environment(p);
+ return [esc(ver),group.length,group.filter(human).length,group.filter(x=>x.release?.switch).length,env.version===ver&&env.holder?link('open:'+env.holder,env.active):'—']
+ })),link('go:ops','查看运行版本'),'flush')+
  box(p.name,table(['需求','目标版本','优先级','修订','阶段','操作'],p.items.map(x=>[link('detail:'+x.id,x.id+' · '+x.title),esc(x.version),esc(x.priority||'—'),'r'+x.revision,tag(status(x)),link('detail:'+x.id,'查看详情')])),small(p.items.length+' 项'),'flush')+
- (activeAgreement(w)?box('已确认 · '+w.id,agreementForm(w.agreement)+row(main('go:req','查看需求详情'),link('chatRecord:'+(w.agreements.length-1),'追溯对话','History'))):'')
+ (activeAgreement(w)?box('已确认 · '+w.id,agreementForm(w.agreement)+row(main('next',nextLabel(w)),link('go:journey','全流程追踪'),link('chatRecord:'+(w.agreements.length-1),'追溯对话','History'))):'')
 }
 function chatControls(a,v){
  if(a==='chatRecord')return showAgreement(+v);

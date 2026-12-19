@@ -1,6 +1,6 @@
-const storage='tally.project.chat.v1';
+const storage='tally.project.lifecycle.v1';
 let state;try{state=JSON.parse(localStorage.getItem(storage))}catch(e){}
-let firstOpen=!state;if(!state)state=fresh();
+if(!state)state=fresh();
 let page='home',filter='all',w,p,draft,component=0,taskView='dag',traceRun=0,timer;
 function use(x){w=x;p=findProject(w);state.selected=w.id;component=w.kind;traceRun=0}
 use(all().find(x=>x.id===state.selected)||all()[0]);
@@ -13,10 +13,11 @@ function modal(t,body){
  dlg.setAttribute('open','');document.body.classList.add('overlay');dlg.scrollTop=0;dlg.querySelector('button').focus()
 }
 function render(){
- const renderers={chat:conversation,pool,home,projects,new:intake,req:requirements,design,tasks,qa,ship,ops,lib:library,settings};
+ const renderers={journey,discuss:discussion,chat:conversation,pool,home,projects,new:intake,req:requirements,design,tasks,qa,ship,ops,lib:library,settings};
+ if(page!=='discuss'&&w.pendingDiscussion&&w.phase!==w.pendingDiscussion.k)w.pendingDiscussion=null;
  const html=renderers[page]();
- $('#app').innerHTML=shell()+(routes.includes(page)?ribbon():'')+html+'</article></main>';
- document.title='Tally · '+(nav.find(x=>x[0]===page)?.[1]||'新建工作项');
+ $('#app').innerHTML=shell()+(routes.includes(page)?ribbon()+decisionStrip():'')+html+'</article></main>';
+ document.title='Tally · '+(nav.find(x=>x[0]===page)?.[1]||(page==='discuss'?'工程对话':'新建工作项'));
  try{localStorage.setItem(storage,JSON.stringify(state))}catch(e){$('.demo').textContent='仅本次会话'}
 }
 function go(v){closeDialog();document.body.classList.remove('drawer');page=v;traceRun=0;if(v==='home')filter='all';render();window.scrollTo(0,0)}
@@ -55,9 +56,18 @@ function tour(){
 }
 function handle(a,v){
  const t=getTask(w,v),approval=read('why');
+ if(a==='engNotes'){
+ const q=w.tests.at(-1),change=w.tasks.filter(t=>t.sha);
+ return modal('发布说明 · '+w.version,kv('项目',p.name+' / '+w.id+' · r'+w.revision)+kv('用户变化',w.title+' · '+w.goal)+kv('适用范围',scope(w))+
+ kv('候选',w.rc||'尚未装配')+kv('测试结果',q&&q.rc===w.rc?'#'+q.num+' · '+q.rows.filter(r=>r.status==='通过').length+' / '+q.rows.length+' 通过':'无当前回执')+
+ kv('人工验收',w.release?.accept||'尚未确认')+kv('运行中',environment(p).active)+kv('回退目标',w.base||'待确定')+
+ (w.release?.switch?kv('切换依据',w.release.switch):note('尚未切换，发布说明为草稿。'))+
+ (change.length?table(['任务','变更','提交'],change.map(t=>[esc(t.id),esc(t.name),esc(t.sha)])):'')+defectPanel())
+ }
+ if(a.startsWith('eng'))return engineControl(a,v);
  if(a.startsWith('chat'))return chatControls(a,v);
  if(a==='go'&&v==='chat'){
- if(convo())return chatControls('chatResume',state.activeChat);
+ if(convo()?.project===p.key&&(!convo().target||convo().target===w.id))return chatControls('chatResume',state.activeChat);
  if(['req','design','plan'].includes(w.phase))return chatStart(w);
  return chatStart()
  }
@@ -67,9 +77,9 @@ function handle(a,v){
  if(a==='audit')return audit();
  if(a==='method')return method();
  if(a==='blueprint'||a==='bp')return blueprint(+v||0);
- if(a==='snapshot')return modal('当前批次与计划快照','<pre>'+esc(JSON.stringify({project:p.name,work:w.id,version:w.version,scope:scope(w),plan:w.plan||'待批准',config:w.config,component:w.pin,rc:w.rc,commits:w.tasks.map(t=>[t.id,t.sha||'未接受']),release:w.release},null,2))+'</pre>');
+ if(a==='snapshot')return modal('当前批次与计划快照','<pre>'+esc(JSON.stringify({project:p.name,work:w.id,version:w.version,subject:w.rc?buildId(w):'尚未生成',baseline:w.base,scope:scope(w),plan:w.plan||'待批准',config:w.config,component:w.pin,rc:w.rc,commits:w.tasks.map(t=>[t.id,t.sha||'未接受']),release:w.release},null,2))+'</pre>');
  if(a==='download'){
- const data=JSON.stringify({simulation:true,project:p.name,item:w},null,2);
+ const data=JSON.stringify({simulation:true,project:p.name,runtime:environment(p),item:{...w,pendingDiscussion:undefined}},null,2);
  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));el.download=w.id+'-evidence.json';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),2000);return
  }
  if(a==='reset')return modal('重置全部项目？','<p>会清除本版原型的本地操作和新建项目，恢复四条预设路径。</p>'+row(main('resetYes','确认重置','RotateCcw'),b('close','取消')));
@@ -99,6 +109,7 @@ function handle(a,v){
  if(draft.create)state.projects.push(project);
  let x=item(project,draft.kind,draft.goal,draft.title);x.version=draft.ver;x.choice=draft.choice;if(draft.add)x.extra.push(draft.add);use(x);return go('req')
  }}
+ if(['choice','extra','confirm','quick'].includes(a)&&state.chats?.[w.id])return chatControls('chatResume',w.id);
  if(a==='choice'&&w.phase==='req'){w.choice=+v;return render()}
  if(a==='extra'||a==='revise')return modal(a==='extra'?'补充验收条件':'退回需求，重新规划',field('why',a==='extra'?'输入、期望或拒绝条件':'退回依据，保留旧计划和验证历史',read('reason'),true)+main(a==='extra'?'append':'return','保存并返回需求','Check'));
  if(a==='append'||a==='return'){
@@ -138,17 +149,17 @@ function handle(a,v){
  const text=read('reason');refresh();$('#reason').value=text;return
  }
  if(a==='gate'){
- if(v==='accept'&&activeAgreement(w)&&!$('#manualChecks')?.checked)return msg('请逐项核对对话中确认的人工验收条件');
+ if(v==='accept'&&manualCases(w).length!==checkedCases().filter(Boolean).length)return msg('请逐项核对对话中确认的人工验收条件');
  
  let s=['independent','stage'].includes(v)?(v==='stage'?'预发布入口与数据回读通过':'隔离样例与版本摘要相符'):read('reason');
  if(!s)return msg('请先填写决定依据');
- w.lastError='';handoff(w,v,s);return go(stagePage[w.phase])
+ if(!handoff(w,v,s,p,checkedCases()))return msg(deploymentCheck(w,p)||'当前对象与回执不一致，请重新核查');return go(stagePage[w.phase])
  }
- if(a==='outage'){w.probed=false;handoff(w,'incident','连接池已满');return refresh()}
+ if(a==='outage'){w.probed=false;handoff(w,'incident','连接池已满',p);return refresh()}
  if(a==='probe'){w.probed=true;record(w,'运维 Agent','核对回执','写入成功，响应超时');return refresh()}
- if(a==='restore'&&w.probed){handoff(w,'recover','已验证回读、幂等与写入恢复');return refresh()}
- if(a==='backout')return modal('回退到 '+p.key+'-stable',field('why','说明回退原因。仅切换新请求，保留在途业务。','',true)+main('rollback','确认回退','RotateCcw'));
- if(a==='rollback'){if(!approval)return msg('需要回退原因');handoff(w,'rollback',approval);return refresh()}
+ if(a==='restore'&&w.probed){handoff(w,'recover','已验证回读、幂等与写入恢复',p);return refresh()}
+ if(a==='backout')return modal('回退到 '+w.previous.active,field('why','说明回退原因。仅切换新请求，保留在途业务。','',true)+main('rollback','确认回退','RotateCcw'));
+ if(a==='rollback'){if(!approval)return msg('需要回退原因');handoff(w,'rollback',approval,p);return refresh()}
  if(a==='comp'){component=+v;return render()}
  if(a==='lock'){p.locks[component]=v;record(w,'工程负责人','更新项目组件默认版本',components[component][0]+' '+v);return refresh('新计划将采用所选版本')}
  if(a==='saveSettings'){
@@ -161,23 +172,24 @@ function handle(a,v){
 document.addEventListener('click',e=>{let target=e.target.closest('[data-a]');if(target&&!target.disabled)handle(...target.dataset.a.split(':'));else if(e.target.id==='veil')document.body.classList.remove('drawer')});
 document.addEventListener('change',e=>{
  const {id,value}=e.target;
+ if(page==='discuss'&&['risk','englimit','engmode'].includes(id)){readEngine();return chatUpdate()}
+ if(id==='causeTask'){$('#impact').innerHTML=kv('需重做',affected(w,value).join(' / '));return}
  if(id==='project'){use(state.projects.find(x=>x.key===value).items[0]);return go(page)}
  if(id==='work'){use(all().find(x=>x.id===value));return go(page)}
  if(id==='runselect'){traceRun=+value;render()}
  if(id==='draftProject')$('#ver').value=state.projects.find(x=>x.key===value).ver
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&e.target.id==='engineMsg'){e.preventDefault();handle('engSend');return}
  if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&e.target.id==='message'){e.preventDefault();handle('chatSend');return}
  if(e.key==='Escape'){closeDialog();document.body.classList.remove('drawer')}
  if(dlg.open&&e.key==='Tab'){let els=dlg.querySelectorAll('button:not(:disabled),input,textarea,select,summary');if(e.shiftKey&&document.activeElement===els[0]){e.preventDefault();els[els.length-1].focus()}else if(!e.shiftKey&&document.activeElement===els[els.length-1]){e.preventDefault();els[0].focus()}}
 });
 
 document.addEventListener('input',e=>{
+ if(page==='discuss'&&!dlg.hasAttribute('open'))return readEngine();
  if(page!=='chat'||dlg.hasAttribute('open'))return;
  readConversation();
  if(convo().stage===3&&['draftTitle','draftVersion','draftPriority'].includes(e.target.id))$('#inThread').innerHTML=conversationForm(convo())
 });
-if(firstOpen){beginChat(w);page='chat'}
-else if(convo()){const d=convo();use(workOf(d)||projectOf(d).items[0]);page='chat'}
 render();
-if(page==='chat')jumpChat();
