@@ -1,5 +1,5 @@
 const fs=require('node:fs'),test=require('node:test'),assert=require('node:assert/strict');
-const api=new Function(['catalog.js','model.js'].map(x=>fs.readFileSync(__dirname+'/'+x,'utf8')).join('\n')+`
+const api=new Function(['catalog.js','model.js','chat.js','special.js'].map(x=>fs.readFileSync(__dirname+'/'+x,'utf8')).join('\n')+`
 return {demo,graph,checkGraph,advance,approve,replace,planEdit,taskEdit,rework,impacted,done,held,get,display,live,clone,available,executionContext}`)();
 const {demo,graph,checkGraph,advance,approve,replace,planEdit,taskEdit,rework,impacted,done,held,get,display,live,clone,available}=api;
 function setup(n=0){
@@ -69,4 +69,30 @@ test('skipped stages transfer their basis',()=>{
 test('no completion on failed unit check',()=>{
  const {w,g,run}=setup(1);const x=taskEdit(g,{target:'D2',code:'FAIL',reason:'exercise',action:'manual'});replace(w,2,x,'edit');run(x);
  assert(!x.output);assert.equal(held(x).id,'D2');assert(!get(x,'IT').runs.length)
+});
+test('default walkthrough has five actual graphs and bound review evidence',()=>{
+ const {p,w}=setup();
+ assert(w.graphs.slice(0,4).every(done));assert.equal(held(w.graphs[4]).id,'OP');assert.equal(p.active,w.graphs[4].base);
+ for(const k of [3,4])assert.equal(display(w.graphs[k]),'DAG');
+ const q=w.graphs[3],ops=w.graphs[4];
+ assert.equal(q.candidate,w.graphs[2].output);assert.equal(ops.acceptance,q.output);
+ assert.equal(get(q,'Q3').runs.at(-1).verification.length,6);
+ assert.equal(get(ops,'O3').runs.at(-1).verification.length,6);
+ assert(get(q,'QA').approval);assert(get(ops,'O1').sha);assert.equal(get(ops,'O5').runs.length,0)
+});
+test('review and failure walkthroughs preserve real graphs and block deployment',()=>{
+ const s=demo(),p=s.projects[0],failed=p.items.find(w=>w.id==='ATL-103'),review=p.items.find(w=>w.id==='ATL-104');
+ for(const w of [failed,review]){
+ assert(!available(w,4));assert.equal(w.graphs[4].nodes.length,5);advance(w,p,w.graphs[4],s.config,true);assert(w.graphs[4].nodes.every(t=>t.runs.length===0))
+ }
+ const q=failed.graphs[3],r=get(q,'Q3').runs.at(-1);
+ assert.equal(r.defect.id,'SEC-204');assert.equal(r.defect.task,'D2');assert.equal(r.verification[3].status,'失败');assert.equal(r.verification[4].status,'待执行');
+ const y=taskEdit(failed.graphs[2],{target:'D2',action:'repair',code:'// repaired authorization',reason:r.defect.id});
+ replace(failed,2,y,'repair');advance(failed,p,y,s.config,true);assert.notEqual(y.output,q.candidate);
+ const q2=graph(failed,p,3,{goal:failed.goal,check:failed.check,mode:0,agent:'codex'});replace(failed,3,q2,'retest');advance(failed,p,q2,s.config,true);assert.equal(held(q2).id,'QA');
+ approve(review,p,review.graphs[3],held(review.graphs[3]),'reviewed');assert.equal(review.graphs[4].acceptance,review.graphs[3].output);advance(review,p,review.graphs[4],s.config,true);assert.equal(held(review.graphs[4]).id,'OP')
+});
+test('post-release failed health check isolates writes and stops the run',()=>{
+ const {w,p,c}=setup(),g=w.graphs[4];approve(w,p,g,held(g),'reviewed');advance(w,p,g,c);advance(w,p,g,c,false,'O5');
+ assert(p.fault);assert.equal(held(g).id,'O5');assert(!g.output);assert(p.events[0][1].includes('隔离'));assert.equal(p.active,w.shipped)
 });

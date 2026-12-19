@@ -49,6 +49,8 @@ function baseline(w,i){return w.graphs.slice(0,i).map((g,j)=>teams[j][0]+' · '+
 function graph(w,p,i,d){
  const g={i,goal:d.goal,check:d.check,mode:+d.mode,notes:d.notes||'',nodes:[],base:p.active,inputs:baseline(w,i),seq:0,edition:1,events:[]};
  g.rule=decisionOf(w,i,d);g.nodes=rowsFor(w,i,{...d,mode:g.mode});
+ if(i>=3)g.candidate=w.graphs[2]?.output||'';
+ if(i===4)g.acceptance=w.graphs[3]?.output||'';
  for(const t of g.nodes)if(isCode(t))t.initialSource=t.source=scaffold(w,t);
  return g
 }
@@ -136,36 +138,65 @@ function artifact(w,p,g,t){
  PB:['sources/S3.yaml  '+g.rule[1],'rules/R17.yaml  '+g.goal,'scenarios/C8.yaml  '+g.check,'assurance/SAP.yaml  业务判断与界面回读是否一致？','DIS / ECP  契约与反例约束后续任务，宿主持有写入权。'],
  AR:['入口 → 应用服务 → 数据存储','写入在服务端统一授权。客户端只读回执，重试沿用请求标识。','验收映射  '+g.check],
  IT:['集成检查  模块契约通过 · 入口可启动 · 数据回读通过','制品  dist/'+w.id+'.tgz','启动演练  npm run start'],
- Q1:['范围  已交付制品与公开接口','方法  正常输入、边界、故障重放、旧数据回归','退出条件  阻断项为零，验收负责人与候选一致。'],
- Q2:['样本  '+g.check,'核对实际结果，记录拒绝原因和待处理问题。'],
- Q3:testsFor(w,g).map(([name,input,expect])=>name+' · '+input+' → '+expect+' · 通过（演练）'),
- QA:['测试依据  '+(get(g,'Q3')?.sha||g.notes),'验收判据  '+g.check,'验收意见  '+(t.approval||'待人工确认'),'范围  '+g.goal],
- O3:['冒烟  安装、启动、入口、读写、回退目标可用。','恢复点  '+g.base],
- OP:['切换依据  '+t.approval,'目标  '+w.graphs[2]?.output,'原生产  '+g.base],
- O5:['健康检查  服务可达，写入与读回一致。','当前候选  '+p.active]
+ Q1:['候选  '+g.candidate,'范围  当前已集成制品、公开接口及隔离测试环境','退出条件  无失败、无未执行用例；验收人核对候选与报告。',...systemCases(w,g).map(v=>v.id+' '+v.name+' · '+v.input+' → '+v.expected)],
+ Q2:['验收对象  '+g.candidate,'业务判据  '+g.check,'业务验收人核对逐项系统测试，明确确认或退回实现。'],
+ Q3:receiptLines(t),
+ QA:['验收候选  '+g.candidate,'测试依据  '+(get(g,'Q3')?.sha||g.notes),'验收判据  '+g.check,'验收意见  '+(t.approval||'待人工确认'),...receiptLines(t)],
+ O3:['隔离预发布环境 staging','恢复点  '+g.base,...receiptLines(t)],
+ OP:['切换依据  '+t.approval,'目标  '+g.candidate,'验收报告  '+g.acceptance,'原生产  '+g.base],
+ O5:['生产运行记录  '+p.active,...receiptLines(t)]
  };
  return [...intro,...(specific[t.id]||[]),...input].join('\n')
+}
+function receiptLines(t){
+ const r=t.runs.at(-1);
+ return (r?.verification||[]).map(v=>v.id+' · '+v.name+' · '+v.status+' · 预期 '+v.expected+' · 实测 '+v.observed)
 }
 function hash(s){let v=5381;for(const c of s)v=(Math.imul(v,33)^c.charCodeAt(0))>>>0;return v.toString(16).padStart(8,'0')}
 function live(g){return g.nodes.filter(t=>t.status==='执行中')}
 function advance(w,p,g,c,auto=false,fail=false){
  if(!g||done(g)||held(g)||w.graphs[g.i]!==g||!available(w,g.i))return;
+ if(g.i===3&&g.candidate!==w.graphs[2].output)throw Error('测试计划需绑定当前集成候选。');
+ if(g.i===4){
+ if(!g.acceptance&&!g.nodes.some(t=>t.runs.length)){g.acceptance=w.graphs[3].output;g.inputs=baseline(w,4)}
+ if(g.candidate!==w.graphs[2].output||g.acceptance!==w.graphs[3].output)throw Error('运维计划需绑定当前候选与验收报告。');
+ }
+ if(g.i===4&&w.shipped&&w.shipped!==p.active)throw Error('候选已经回退；请新建跟进工作项。');
  if(g.i>=2&&w.graphs[2].base!==p.active&&!w.shipped)throw Error('生产基线已经改变，请从实现重新集成。');
  if(p.fault&&g.i===4)throw Error('项目写入已隔离，请先处置故障。');
  for(let round=0;round<200;round++){
  if(live(g).length){
  for(const t of live(g)){
  const r=t.runs.at(-1);
- if(fail===t.id||/\bFAIL\b/.test(t.source)){
- t.status='失败';t.evidence=(g.i===2&&t.id!=='IT'?'单元测试':'任务检查')+'失败';r.log.push('检查失败 · '+t.check+'。未接纳提交，下游暂停。');fail=false;continue
+ const knownDefect=g.i===3&&t.id==='Q3'&&w.demoDefect&&get(w.graphs[2],w.demoDefect.task)?.sha===w.demoDefect.source;
+ const failed=!!(fail===t.id||/\bFAIL\b/.test(t.source)||knownDefect);
+ if(t.id==='Q3'||['O3','O5'].includes(t.id)){
+ const cases=t.id==='Q3'?systemCases(w,g):opsCases(w,p,g,t),bad=knownDefect?3:Math.min(1,cases.length-1);
+ r.candidate=g.candidate;r.environment=t.id==='Q3'?'隔离测试 / Woodpecker':t.id==='O3'?'预发布 staging / Woodpecker':'生产 health / 模拟';
+ r.verification=cases.map((v,n)=>({...v,status:failed?(n<bad?'通过':n===bad?'失败':'待执行'):'通过',observed:failed&&n>=bad?(n===bad?(knownDefect?'写入第 601 行后权限缓存仍有效，临时流已隔离':'故障注入后实际回执不符合判据'):'—'):v.actual}));
+ r.log.push(...r.verification.map(v=>v.id+' '+v.status+' · '+v.observed));
+ const badCase=r.verification.find(v=>v.status==='失败');
+ if(badCase&&t.id==='Q3')r.defect={id:knownDefect?w.demoDefect.id:'BUG-'+hash(w.id+g.edition+r.at).slice(0,5),task:badCase.task,case:badCase.id,input:badCase.input,expected:badCase.expected,actual:badCase.observed,candidate:g.candidate};
+ if(badCase)t.body=artifact(w,p,g,t)
  }
- const check=t.id==='IT'?'集成与启动测试 3/3':g.i===2?'单元测试 3/3':t.id==='Q3'?'系统测试 4/4':'产物校验 1/1';
+ if(t.id==='QA'){
+ const sys=get(g,'Q3');
+ r.candidate=g.candidate;
+ if(sys){const proof=sys.runs.at(-1);if(proof?.candidate!==g.candidate||!proof.verification?.length||proof.verification.some(v=>v.status!=='通过'))throw Error('需要当前候选的完整通过回执');r.verification=clone(proof.verification);r.log.push('核对独立系统测试提交 '+sys.sha+' · '+r.verification.length+' 条通过')}
+ else r.log.push('已有测试报告需验收人核对 · '+g.notes)
+ }
+ if(failed){
+ if(t.id==='O5'){p.fault=true;p.diagnosed=false;p.events.unshift([now(),'健康检查失败 · 写入隔离',p.active,'切换后验证失败，等待诊断和恢复或回退'])}
+ t.status='失败';t.evidence=r.verification?r.verification.filter(v=>v.status==='失败').length+' 条验证失败，等待修复':(g.i===2&&t.id!=='IT'?'单元测试':'任务检查')+'失败';r.log.push('检查失败 · '+t.check+'。未接纳提交，下游暂停。');fail=false;continue
+ }
+ const check=r.verification?(t.id==='QA'?'系统测试证据已核对 ':t.id==='Q3'?'系统测试 ':'环境检查 ')+r.verification.length+'/'+r.verification.length:t.id==='IT'?'集成与启动测试 3/3':g.i===2?'单元测试 3/3':'产物校验 1/1';
  t.evidence=check+' 通过';
  if(g.i===2){
  r.tests=t.id==='IT'?['跨模块契约与装配','服务启动检查','数据写入和回读']:[t.check,'异常输入被拒绝','重试不产生重复副作用'];
  r.log.push(c.ci[0]+' · '+c.ci[2],...r.tests.map(x=>'PASS · '+x))
  }
  r.log.push('写入 '+t.file,t.evidence+' · '+t.check);
+ if(t.id==='OP'){r.candidate=g.candidate;r.acceptance=g.acceptance;r.log.push('发布对象 '+g.candidate,'验收报告 '+g.acceptance,'预发布回执 '+get(g,'O3').sha,'恢复点 '+g.base)}
  if(['QA','OP'].includes(t.id)){t.status='待确认';r.log.push('等待人工确认');continue}
  finish(w,p,g,t)
  }
@@ -191,6 +222,8 @@ function advance(w,p,g,c,auto=false,fail=false){
 function finish(w,p,g,t){
  const r=t.runs.at(-1);t.status='完成';t.body=isCode(t)?t.source:artifact(w,p,g,t);
  r.sha=t.sha=hash([w.id,g.i,g.edition,t.id,t.runs.length,t.body].join(':'));r.log.push('git commit '+t.sha+' · '+t.name);r.body=t.body;t.patch='';
+ if(t.id==='O3')p.events.unshift([now(),'预发布及回退演练通过',g.candidate,'6/6 项 · 观察 10 分钟 · 错误率 0.2% · 队列 18 → 7 → 0 · 生产 '+p.active+' 保持不变']);
+ if(t.id==='O5')p.events.unshift([now(),'切换后健康检查通过',p.active,'3/3 项 · 错误率 0.1% · P95 168ms · 队列 0']);
  if(done(g)){
  const ref=hash(g.nodes.map(t=>t.sha).join('/'));
  g.output=g.i===2?w.id+'-RC-'+ref:teams[g.i][2]+' @'+ref;
@@ -199,12 +232,14 @@ function finish(w,p,g,t){
  }
 }
 function approve(w,p,g,t,why){
- if(t.status!=='待确认'||!why.trim())throw Error('需要确认依据');
+ if(t.status!=='待确认'||!why.trim()||w.graphs[g.i]!==g||!available(w,g.i))throw Error('需要确认依据和当前上游交付物');
+ if(t.id==='QA'&&g.candidate!==w.graphs[2].output)throw Error('验收对象已经变化，请重新验证。');
  if(t.id==='OP'){
- if(g.base!==p.active||p.fault||!w.graphs[3]?.output||!w.graphs[2]?.output||w.graphs[2].base!==p.active)throw Error('请先重新集成并核对环境。');
+ if(g.base!==p.active||p.fault||!w.graphs[3]?.output||!w.graphs[2]?.output||g.candidate!==w.graphs[2].output||g.acceptance!==w.graphs[3].output||w.graphs[2].base!==p.active||!get(g,'O3')?.runs.at(-1)?.verification?.every(v=>v.status==='通过'))throw Error('请先重新集成并核对环境。');
  w.previous=p.active;p.active=w.shipped=w.graphs[2].output;p.events.unshift([now(),'切换',p.active,why])
  }
- t.approval=why;t.runs.at(-1).log.push('人工确认 · '+why);finish(w,p,g,t);w.rev++
+ t.approval=why;t.runs.at(-1).log.push('人工确认 · '+why);finish(w,p,g,t);
+ if(t.id==='QA'&&done(g)){const ops=w.graphs[4];if(ops&&!ops.skip&&!ops.acceptance&&!ops.nodes.some(n=>n.runs.length)){ops.acceptance=g.output;ops.inputs=baseline(w,4)}}w.rev++
 }
 function demo(){
  const s={projects:[],config:clone(defaults),selected:'ATL-101'};
