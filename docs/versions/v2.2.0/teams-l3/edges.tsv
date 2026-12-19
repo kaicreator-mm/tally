@@ -1,0 +1,121 @@
+prerequisite	dependent	contract
+A01	A02	verify.mjs --task ID → {discovered,passed,failed,skipped,checks,exitCode}
+A02	A03	parseScope / parseCommand / parseReceipt → Result<T,Problem>
+A02	K01	parseScope / parseCommand / parseReceipt → Result<T,Problem>
+A02	H01	parseScope / parseCommand / parseReceipt → Result<T,Problem>
+A03	H01	parseTaskKey / parsePatch / parseComplete / parseRef
+K01	K02	importKnowledge(sourceDigest) → Inventory,ReverseIndex
+A02	W01	parseScope / parseCommand / parseReceipt → Result<T,Problem>
+A03	W01	parseTaskKey / parsePatch / parseComplete / parseRef
+K02	B01	searchEvidence(question,budget) → {hits,counterexamples,complete}
+K02	B03	searchEvidence(question,budget) → {hits,counterexamples,complete}
+H01	H02	openSession / listProjects / bindProject → Session,ProjectRef
+B01	B02	deriveCriteria(intent,baseline,facts) → CriteriaDraft
+H01	H03	openSession / listProjects / bindProject → Session,ProjectRef
+H02	H03	openKnown / createNew / transact(expectedRevision) → Snapshot
+H01	H04	openSession / listProjects / bindProject → Session,ProjectRef
+H02	H04	openKnown / createNew / transact(expectedRevision) → Snapshot
+H02	H07	openKnown / createNew / transact(expectedRevision) → Snapshot
+A03	H07	parseTaskKey / parsePatch / parseComplete / parseRef
+H02	H08	openKnown / createNew / transact(expectedRevision) → Snapshot
+A03	H08	parseTaskKey / parsePatch / parseComplete / parseRef
+H02	H09	openKnown / createNew / transact(expectedRevision) → Snapshot
+A03	H09	parseTaskKey / parsePatch / parseComplete / parseRef
+B01	B04	deriveCriteria(intent,baseline,facts) → CriteriaDraft
+B02	B04	compareOptions(criteria,facts) → Decision,Counterexamples
+B03	B04	classifyEvidence(required,observations) / planRecheck
+H04	B04	readNativeEdges / assessReadiness / acquireLease → ClaimRef
+A03	B04	parseTaskKey / parsePatch / parseComplete / parseRef
+H03	E04	resolveProfile / checkProfile / saveProfile / bindPolicy
+H09	E04	getOrCreate(subject,target) / append(seq) / complete(from,to) → Checkpoint
+A03	E04	parseTaskKey / parsePatch / parseComplete / parseRef
+H02	H05	openKnown / createNew / transact(expectedRevision) → Snapshot
+H04	H05	readNativeEdges / assessReadiness / acquireLease → ClaimRef
+H03	H11	resolveProfile / checkProfile / saveProfile / bindPolicy
+H04	H11	readNativeEdges / assessReadiness / acquireLease → ClaimRef
+H02	H12	openKnown / createNew / transact(expectedRevision) → Snapshot
+H04	H12	readNativeEdges / assessReadiness / acquireLease → ClaimRef
+W01	W03	AppShell / ScopePicker / SessionGuard / RoutePort
+H07	W03	scanTasks(query,cursor) → Read<TaskRow[]>
+B03	B05	classifyEvidence(required,observations) / planRecheck
+B04	B05	composeWorkflow(policy,intent,criteria) → ActionProposal[]
+A03	B07	parseTaskKey / parsePatch / parseComplete / parseRef
+B04	B07	composeWorkflow(policy,intent,criteria) → ActionProposal[]
+H03	E01	resolveProfile / checkProfile / saveProfile / bindPolicy
+H05	E01	start / observeOperation / readResult / acknowledgeResult / resume
+B04	E01	composeWorkflow(policy,intent,criteria) → ActionProposal[]
+W01	W10	AppShell / ScopePicker / SessionGuard / RoutePort
+H12	W10	listComponents / previewPin / lockComponent → LockRevision
+B07	B08	applyPatch(graph,patch) / impact(before,after) / reviewInputs
+K02	B08	searchEvidence(question,budget) → {hits,counterexamples,complete}
+E01	E03	spawnScoped / observeTree / pause / reconcile → ProcessReceipt
+H11	E03	rotatePassword / savePreferences / probeBinding / beginDeviceAuth / readIdentity
+H08	E03	appendResource(attempt,kind,seq,digest) / openRef
+B08	B09	proposePhase(goal,policy,outputs) → PhasePlan
+E03	E02	resolveExecutor / runCli(snapshot,workspace) → AgentObservation
+B03	E02	classifyEvidence(required,observations) / planRecheck
+H08	E02	appendResource(attempt,kind,seq,digest) / openRef
+E02	B06	sealCandidate / verifyIndependent / publishReviewed → CandidateReceipt
+B05	B06	recordExperience / rankOptional(dm0,dm1) → RankedChecks
+H05	H06	start / observeOperation / readResult / acknowledgeResult / resume
+B04	H06	composeWorkflow(policy,intent,criteria) → ActionProposal[]
+B07	H06	applyPatch(graph,patch) / impact(before,after) / reviewInputs
+B09	H06	resolveBlueprint(manifest,selection) → BoundConstraint[]
+B03	D01	classifyEvidence(required,observations) / planRecheck
+H08	D01	appendResource(attempt,kind,seq,digest) / openRef
+H06	D01	draftGraph / freezeGraph / publishTask / addDependency / readDiff
+E02	D01	sealCandidate / verifyIndependent / publishReviewed → CandidateReceipt
+H06	H10	draftGraph / freezeGraph / publishTask / addDependency / readDiff
+H09	H10	getOrCreate(subject,target) / append(seq) / complete(from,to) → Checkpoint
+H08	H10	appendResource(attempt,kind,seq,digest) / openRef
+B08	H10	proposePhase(goal,policy,outputs) → PhasePlan
+E03	H10	resolveExecutor / runCli(snapshot,workspace) → AgentObservation
+H07	H10	scanTasks(query,cursor) → Read<TaskRow[]>
+H12	H10	listComponents / previewPin / lockComponent → LockRevision
+E04	H10	suggestForm / summarizeInterval → Draft,Summary
+W01	W02	AppShell / ScopePicker / SessionGuard / RoutePort
+H03	W02	resolveProfile / checkProfile / saveProfile / bindPolicy
+H06	W02	draftGraph / freezeGraph / publishTask / addDependency / readDiff
+H11	W02	rotatePassword / savePreferences / probeBinding / beginDeviceAuth / readIdentity
+D01	D02	registerCase / bindReport / returnDefect / decideAcceptance
+B06	D02	assessDelivery / draftMaintenance / publishMaintenance → Decision,OperationRef
+H11	D02	rotatePassword / savePreferences / probeBinding / beginDeviceAuth / readIdentity
+E03	E05	resolveExecutor / runCli(snapshot,workspace) → AgentObservation
+H10	E05	consumeCompletion / applyRevision / dispatchOne → RunRequest
+W01	W04	AppShell / ScopePicker / SessionGuard / RoutePort
+H06	W04	draftGraph / freezeGraph / publishTask / addDependency / readDiff
+H10	W04	consumeCompletion / applyRevision / dispatchOne → RunRequest
+W01	W06	AppShell / ScopePicker / SessionGuard / RoutePort
+H09	W06	getOrCreate(subject,target) / append(seq) / complete(from,to) → Checkpoint
+E04	W06	suggestForm / summarizeInterval → Draft,Summary
+H10	W06	consumeCompletion / applyRevision / dispatchOne → RunRequest
+W01	W07	AppShell / ScopePicker / SessionGuard / RoutePort
+H08	W07	appendResource(attempt,kind,seq,digest) / openRef
+H10	W07	consumeCompletion / applyRevision / dispatchOne → RunRequest
+E05	W07	readText(blob) / proposePatch(expectedBlob,diff) → InputRef
+W01	W05	AppShell / ScopePicker / SessionGuard / RoutePort
+B05	W05	recordExperience / rankOptional(dm0,dm1) → RankedChecks
+B06	W05	assessDelivery / draftMaintenance / publishMaintenance → Decision,OperationRef
+D01	W05	registerCase / bindReport / returnDefect / decideAcceptance
+D02	W05	verifyStaging / requestSwitch / observeHealth / recover / rollback
+W07	W05	TaskPage / AttemptGroup / ResourceViewer
+W07	W08	TaskPage / AttemptGroup / ResourceViewer
+W06	W08	ConversationPage / DynamicForm / HistorySearch
+E05	W08	readText(blob) / proposePatch(expectedBlob,diff) → InputRef
+W01	W09	AppShell / ScopePicker / SessionGuard / RoutePort
+B09	W09	resolveBlueprint(manifest,selection) → BoundConstraint[]
+H06	W09	draftGraph / freezeGraph / publishTask / addDependency / readDiff
+W07	W09	TaskPage / AttemptGroup / ResourceViewer
+W02	I01	ProjectList / VersionList / Settings / Account
+W03	I01	Workbench(query) / taskHref(TaskKey)
+W04	I01	StageView / DagCanvas / SerialList / GraphDiff
+W05	I01	TestEvidence / ReleaseGate / Runtime / Governance
+W06	I01	ConversationPage / DynamicForm / HistorySearch
+W07	I01	TaskPage / AttemptGroup / ResourceViewer
+W08	I01	Editor / DiffReview / ReturnToConversation
+W09	I01	SpecViewer / BlueprintTree / ReviewActions
+W10	I01	Catalog / ComponentDetail / VersionPicker
+I01	I02	registerRoutes / registerMigrations / bindWorkflow / serveWeb
+I02	M01	runJourney(J01…J08) → Trace[]
+M01	V01	drain / isolate / switchGeneration / revertGeneration
+V01	Z01	qualifyInstalled / compareArms → IndependentReport
