@@ -5,7 +5,7 @@
 // A missing database, an old copy, a wrong identity or unproven continuity leaves the store isolated:
 // nothing is rebuilt, replaced or written.
 import {randomBytes} from 'node:crypto'
-import {existsSync,mkdirSync,rmSync} from 'node:fs'
+import {closeSync,existsSync,mkdirSync,openSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {SQLiteDatabaseElement} from '@kaicreator/domain-harness'
 import type {SQLiteScalar,SQLiteTransaction} from '@kaicreator/domain-harness'
@@ -60,6 +60,12 @@ const thenable=(value:unknown):boolean=>value!==null&&(typeof value==='object'||
   &&typeof (value as {then?:unknown}).then==='function'
 
 class Conflict extends Error {}
+class Isolate extends Error {}
+const sameIdentity=(a:Identity,b:Identity):boolean=>a.storeId===b.storeId&&a.namespace===b.namespace&&a.generation===b.generation
+const sameStep=(a:Step,b:Step):boolean=>a.revision===b.revision&&a.nonce===b.nonce
+// Acquire the SQLite writer before reading or changing the sidecar, even on a deferred transaction.
+const reserve=(tx:SQLiteTransaction):void=>{tx.run('UPDATE store_state SET revision = revision WHERE 0',[])}
+
 class AsyncWork extends Error {}
 class Unreadable extends Error {}
 
@@ -101,20 +107,23 @@ function openStore(db:SQLiteDatabaseElement,path:string,evidencePath:string,init
     if(!live)return closed()
     return {...identity,revision:stateOf(readerOf(db)).revision,schema:appliedOf(db),status:'writable'}
   }
-  // Every change is made to what the evidence file holds now, never to a copy kept here: another
-  // connection may have confirmed a step in between. An edit that changes nothing writes nothing.
-  const change=(edit:(stored:Evidence)=>Evidence):void=>{
-    const stored=readEvidence(evidencePath)
-    if(stored===null)throw new EvidenceDamaged()
-    const next=edit(stored)
-    if(next!==stored)writeEvidence(evidencePath,next)
+  // An older writer must never clear a newer pending step. Reconciliation is serialized
+  // with the next writer, and can also be completed by openKnown after a crash.
+  const settle=(step:Step):void=>{
+    db.transaction(tx=>{
+      reserve(tx)
+      const evidence=readEvidence(evidencePath)
+      if(!evidence||!sameIdentity(evidence,identity)||!sameIdentity(identityOf(tx),identity))throw new Isolate()
+      if(!evidence.pending||!sameStep(evidence.pending,step))return
+      const now=stateOf(tx)
+      if(!sameStep(now,step)&&!sameStep(now,evidence.confirmed))throw new Isolate()
+      writeEvidence(evidencePath,{...evidence,confirmed:now,pending:null})
+    })
   }
-  // After a failed transaction, read where the database really is before touching the evidence.
-  const settle=(expected:number,step:Step):void=>{
-    let state:Step
-    try{state=stateOf(readerOf(db))}catch{live=false;return}
-    change(stored=>state.revision===expected&&stored.pending?.nonce===step.nonce?{...stored,pending:null}
-      :state.revision===step.revision&&state.nonce===step.nonce?{...stored,confirmed:step,pending:null}:stored)
+  const isolate=():Outcome<never>=>{
+    live=false
+    db.close()
+    return {kind:'refused',reason:'ISOLATED'}
   }
   return {
     path,evidencePath,
@@ -124,27 +133,21 @@ function openStore(db:SQLiteDatabaseElement,path:string,evidencePath:string,init
     transact:<T>(expectedRevision:number,work:(tx:SQLiteTransaction)=>T):Outcome<T>=>{
       if(!live)return {kind:'refused',reason:'CLOSED'}
       if(waits(work))return {kind:'refused',reason:'ASYNC_WORK'}
-      const here=stateOf(readerOf(db))
-      if(here.revision!==expectedRevision)return {kind:'conflict',snapshot:snapshotOf()}
-      // The evidence is compared before every step. A database behind it is an old copy, and one
-      // ahead of it without a step it announced cannot prove it is the current store.
-      const stored=readEvidence(evidencePath)
-      if(stored===null)throw new EvidenceDamaged()
-      const announced=stored.pending!==null&&stored.pending.revision===here.revision&&stored.pending.nonce===here.nonce
-      if(stored.confirmed.revision>here.revision||(stored.confirmed.revision<here.revision&&!announced)) {
-        live=false
-        db.close()
-        return {kind:'refused',reason:'ISOLATED'}
-      }
       const step:Step={revision:expectedRevision+1,nonce:nonce()}
-      // Announce the step first: a database that carries this nonce is the one that committed it.
-      change(stored=>({...stored,pending:step}))
+      let announced=false
       let value:T
       try{
-        // The SDK types its transaction by a conditional on the callback's own return type, which
-        // cannot be spelled for a generic T; the value is read back as unknown and checked here.
         const done:unknown=db.transaction<unknown>(tx=>{
-          if(stateOf(tx).revision!==expectedRevision)throw new Conflict()
+          reserve(tx)
+          const here=stateOf(tx)
+          const evidence=readEvidence(evidencePath)
+          if(!evidence||!sameIdentity(evidence,identity)||!sameIdentity(identityOf(tx),identity))throw new Isolate()
+          const priorLanded=evidence.pending!==null&&evidence.confirmed.revision+1===here.revision&&sameStep(evidence.pending,here)
+          if(!sameStep(evidence.confirmed,here)&&!priorLanded)throw new Isolate()
+          if(here.revision!==expectedRevision)throw new Conflict()
+          if(!Number.isSafeInteger(step.revision))throw new Isolate()
+          writeEvidence(evidencePath,{...evidence,confirmed:here,pending:step})
+          announced=true
           const result:unknown=work(tx)
           if(thenable(result))throw new AsyncWork()
           tx.run('UPDATE store_state SET revision = ?, nonce = ?',[step.revision,step.nonce])
@@ -152,12 +155,15 @@ function openStore(db:SQLiteDatabaseElement,path:string,evidencePath:string,init
         })
         value=done as T
       }catch(error){
-        settle(expectedRevision,step)
+        if(announced){
+          try{settle(step)}catch{return isolate()}
+        }
+        if(error instanceof Isolate||error instanceof EvidenceDamaged)return isolate()
         if(error instanceof Conflict)return {kind:'conflict',snapshot:snapshotOf()}
         if(error instanceof AsyncWork)return {kind:'refused',reason:'ASYNC_WORK'}
         throw error
       }
-      change(stored=>({...stored,confirmed:step,pending:null}))
+      try{settle(step)}catch{return isolate()}
       return {kind:'applied',value,snapshot:snapshotOf()}
     },
     close:()=>{if(live){live=false;db.close()}},
@@ -172,6 +178,9 @@ export function createNew(options:StoreOptions):Opened|Refused {
   mkdirSync(options.directory,{recursive:true})
   mkdirSync(options.evidenceDirectory??options.directory,{recursive:true})
   const storeId=nonce(),initial:Step={revision:0,nonce:nonce()}
+  // Only the process that reserved this new path may remove it after a failed migration.
+  try{closeSync(openSync(database,'wx'))}
+  catch(error){return {kind:'refused',reason:(error as NodeJS.ErrnoException).code==='EEXIST'?'STORE_EXISTS':'DATABASE_UNREADABLE'}}
   let db:SQLiteDatabaseElement
   try{db=new SQLiteDatabaseElement(database,{busyTimeoutMs:BUSY_MS})}catch{return {kind:'refused',reason:'DATABASE_UNREADABLE'}}
   try{
@@ -216,20 +225,32 @@ export function openKnown(options:StoreOptions):Opened|Isolated {
   // The database is where the evidence last confirmed it, or one announced step further.
   let current:Evidence|null=evidence
   if(state.revision===confirmed.revision&&state.nonce===confirmed.nonce)current=pending===null?evidence:{...evidence,pending:null}
-  else if(pending!==null&&state.revision===pending.revision&&state.nonce===pending.nonce)current={...evidence,confirmed:pending,pending:null}
+  else if(pending!==null&&pending.revision===confirmed.revision+1&&state.revision===pending.revision&&state.nonce===pending.nonce)current={...evidence,confirmed:pending,pending:null}
   else if(state.revision<confirmed.revision)return isolated('ROLLBACK_SUSPECTED')
   else return isolated('CONTINUITY_UNPROVEN')
   if(!isPrefix(appliedIds,options.migrations.map(item=>item.id)))return isolated('UNREGISTERED_MIGRATION')
   reader.close()
   let db:SQLiteDatabaseElement
   try{db=new SQLiteDatabaseElement(database,{busyTimeoutMs:BUSY_MS})}catch{return unreadable()}
-  if(current!==evidence)writeEvidence(file,current)
+  // The read-only probe may have raced with a writer. Do not install its stale snapshot.
+  try{
+    db.transaction(tx=>{
+      reserve(tx)
+      const latest=readEvidence(file)
+      if(!latest||!sameIdentity(identityOf(tx),identity)||!sameStep(stateOf(tx),state)
+        ||JSON.stringify(latest)!==JSON.stringify(evidence))throw new Isolate()
+      if(current!==evidence)writeEvidence(file,current)
+    })
+  }catch{
+    db.close()
+    return {kind:'isolated',reason:'CONTINUITY_UNPROVEN',snapshot:null}
+  }
   const store=openStore(db,database,file,current)
   // Migrations registered since the database was last opened are applied as one transaction.
   const missing=options.migrations.filter(item=>!appliedIds.includes(item.id))
   if(missing.length) {
     let outcome:Outcome<unknown>
-    try{outcome=store.transact(store.snapshot().revision,tx=>{for(const item of missing){item.apply(tx);record(tx,item)}})}
+    try{outcome=store.transact(state.revision,tx=>{for(const item of missing){item.apply(tx);record(tx,item)}})}
     catch(error){store.close();throw error}
     if(outcome.kind!=='applied') {
       store.close()

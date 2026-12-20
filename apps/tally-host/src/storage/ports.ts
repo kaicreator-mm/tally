@@ -57,6 +57,11 @@ export function sqlitePorts(store:Store):{accounts:Accounts,sessions:Sessions,pr
   }
 
   const projects:Projects={
+    operation:(actorId,operationId)=>{
+      const row=one("SELECT receipt FROM commands WHERE actor_id = ? AND json_extract(receipt, '$.operationId') = ?",
+        [actorId,operationId])
+      return row===undefined?null:JSON.parse(text(row.receipt))
+    },
     sources:()=>[SOURCE],
     listBySource:source=>{
       if(source!==SOURCE)throw new SourceUnavailable(source)
@@ -126,7 +131,10 @@ export function sqlitePorts(store:Store):{accounts:Accounts,sessions:Sessions,pr
             for(const apply of writes)apply(write)
           })
           if(result.kind==='applied')return outcome
-          if(result.kind==='conflict')continue
+          if(result.kind==='conflict'){
+            if(decision+1<DECISIONS)continue
+            throw new Refusal(409,'REVISION_CONFLICT')
+          }
           throw new Error(`the store refused the write: ${result.kind}`)
         }catch(error){
           if(error instanceof Decided) {

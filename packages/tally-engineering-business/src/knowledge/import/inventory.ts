@@ -146,7 +146,9 @@ export function importKnowledge(sourceDigest:string,sources?:readonly SourceInpu
     }
 
     // The reverse usage index: import source, reference key and document blob each name the items that depend on them.
-    const bySource:Record<string,string[]>={},byKey:Record<string,string[]>={},byBlob:Record<string,string[]>={}
+    const bySource:Record<string,string[]>=Object.create(null)
+    const byKey:Record<string,string[]>=Object.create(null)
+    const byBlob:Record<string,string[]>=Object.create(null)
     const add=(index:Record<string,string[]>,key:string,id:string):void=>{(index[key]??=[]).push(id)}
     for(const node of nodes)add(bySource,node.sourceId,node.id)
     for(const key of keys){add(bySource,key.sourceId,key.id);add(byKey,key.key,key.id);add(byBlob,key.source.blob,key.id)}
