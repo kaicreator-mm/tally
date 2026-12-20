@@ -1,7 +1,7 @@
 {
   "version": "v2.2.0",
   "versionIssue": 670,
-  "status": "PROPOSED_NOT_ACTIVE",
+  "status": "DESIGN_FROZEN",
   "target": "version/v2.2.0",
   "baseAtPlanning": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
   "ads": "4.18.0",
@@ -30,24 +30,28 @@
         "package-lock.json",
         "tsconfig.base.json",
         "scripts/v220/",
-        ".woodpecker/v220.yml",
+        ".woodpecker/ci.yaml",
+        ".gitignore",
+        ".dev-standard/PROJECT_OVERRIDES.md",
         "tests/v220/nodes/A01/"
       ],
-      "design": "无根包时核对 workspace 与已有各包锁，建立 Node 24 校验入口，固定 SDK 来源与旧依赖隔离扫描",
-      "positive": "空目录可从锁安装，公共导入版本为 0.11.11，Web 无 Node SDK",
-      "negative": "错误 tarball 摘要、深层导入、旧 Kernel 或 Go 混入时构建失败",
-      "evidence": "全新安装清单、构建日志与依赖扫描",
+      "design": "建立 Node 24 根锁与任务校验入口，扩展唯一 Woodpecker 工作流并验证私有 SDK 分发。先读 A01.md 和 FREEZE.md",
+      "positive": "根锁与隔离 SDK 消费锁各自可重装，0.11.11 公开入口可用，Web 无 Node SDK，精确 CI 可回读",
+      "negative": "拒绝空发现、错误归档或包摘要、越界任务名、深层导入、旧 Host/Kernel 或 Go 混入新运行时",
+      "evidence": "调度正反例、移位重装、依赖树、锁摘要、精确 Woodpecker 和独审回执",
       "verify": "node scripts/v220/verify.mjs --task A01",
       "wave": 1,
       "section": 1,
       "interface": "verify.mjs --task ID → {discovered,passed,failed,skipped,checks,exitCode}",
-      "steps": "先读 apps/tally-web/package.json 与业务包清单。参数和空发现写失败测试，再用子进程参数数组调度各包脚本，锁文件独立。A02 前不预设根 workspace。",
+      "steps": "先写调度失败夹具，再建根锁、忽略规则、版本政策、路径过滤和稀疏取源。分开核验私有 SDK 干净安装与生产依赖闭包",
       "transport": "LOCAL",
       "nativeIssue": null,
       "validationOwner": "independent-validator",
       "gates": [
         "concern",
-        "review"
+        "review",
+        "physical",
+        "woodpecker"
       ],
       "inputs": {},
       "scope": "concern",
@@ -2205,9 +2209,31 @@
       "forbidden": "修改受验产品、使用 Builder 身份、自签发布或合并"
     }
   ],
-  "revision": "Teams-L3-1",
+  "revision": "Teams-F1",
   "prototype": "ab728b5618e9e70cb0a7b5c688dcff61d47c3d38",
   "prototypeSha256": "5a8f8305945d73adfe5aa39fbd2a9d1ae562c39bad1566ef3b7ba53d4ea83121",
   "previousDesign": "9d879910a36e52552048ac242f3e757fd932f544",
-  "adsRef": "2c395c55569fe2edf3f4135f12d3d069e526d0b7"
+  "adsRef": "2c395c55569fe2edf3f4135f12d3d069e526d0b7",
+  "capabilityGates": {
+    "U1": [
+      "H05",
+      "H06",
+      "H10"
+    ],
+    "U2L": [
+      "E01",
+      "E03"
+    ],
+    "U2W": [
+      "E01",
+      "E03"
+    ],
+    "U3": [
+      "M01"
+    ],
+    "U4": [
+      "K02"
+    ]
+  },
+  "validationScope": "capability gates per L2.md, not global dispatch grants"
 }

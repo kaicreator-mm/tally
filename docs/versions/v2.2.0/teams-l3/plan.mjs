@@ -1,4 +1,5 @@
-import {readFileSync} from 'node:fs'
+import {resolve} from 'node:path'
+import {realpathSync,readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 
@@ -9,7 +10,7 @@ const section = (s,k) => s.split(/^## /m).slice(1).find(x=>x.startsWith(k+' ')||
 const codes = Array.from({length:10},(_,i)=>'AC'+String(i+1).padStart(2,'0'))
 const conflicts = (a,b) => a===b || (a.endsWith('/')&&b.startsWith(a)) || (b.endsWith('/')&&a.startsWith(b))
 function check(p,edges=read('edges.tsv')){
-  assert.equal(p.status,'PROPOSED_NOT_ACTIVE')
+  assert.equal(p.status,'DESIGN_FROZEN')
   const m = new Map(p.nodes.map(n=>[n.id,n])), seen=new Map(), active=new Set()
   assert.equal(m.size,p.nodes.length,'duplicate')
   const rows=['prerequisite\tdependent\tcontract']
@@ -86,7 +87,7 @@ function guide(n){
   const independent=n.executor!=='builder'
   const out=[
     '## 本轮工作边界',
-    '先检查对应 Issue、冻结 SHA 和实际路径。下面列的是候选写集。只在正式允许的交集内工作。目录缺失时先核实所属包。不得推断有权补齐其他包。',
+    '先检查对应 Issue、冻结 SHA 和实际路径。下面列的是冻结写集。只在正式允许的交集内工作。目录缺失时先核实所属包。不得推断有权补齐其他包。',
     ...n.depends.map(id=>{const p=plan.nodes.find(t=>t.id===id)
       return '- 只读 '+id+'　'+p.interface+'。从 '+p.writes.slice(0,3).map(w=>'`'+w+'`').join('、')+' 或已集成的公开导出定位。'}),
     '- 直接使用本项的后继　'+(children.join('、')||'无，交版本负责人')+'。只检查兼容性，不代做后继。',
@@ -107,9 +108,10 @@ function prompt(n){
   return [
     '# Tally v2.2.0 · '+n.id+' 单任务提示词',
     '你是 '+n.executor+'。执行环境 '+n.transport+'。风险 '+n.risk+'，权限 '+n.freedom+'，验证责任 '+n.validationOwner+'。',
-    '这是规划快照。先按 CODEX_START.md 核验有效规则、已批准的精确设计、原生 Issue 与依赖两端、集成 SHA、Claim、当前独立工作区和角色。未满足时只读分析并列出实际缺口。严禁据此直接写入规划分支或版本分支。',
+    'F1 设计已冻结。先读 FREEZE.md 与 L2.md。先按 CODEX_START.md 核验有效规则、已批准的精确设计、原生 Issue 与依赖两端、集成 SHA、Claim、当前独立工作区和角色。未满足时只读分析并列出实际缺口。严禁据此直接写入规划分支或版本分支。',
     '## '+section(cards,n.id),
     guide(n),
+    ...(n.id==='A01'?[read('A01.md')]:[]),
     '## 局部设计',
     '遵守 L3 §1 以及 CORE §'+core+'。以下 AC 为责任边界，只改当前任务所列部分。',
     ...baseline.split('\n').filter(line=>n.requirements.some(c=>line.startsWith('| '+c+' |'))),
@@ -130,21 +132,33 @@ function preview(n){
   return ['<!-- ads:github -->','```yaml','schema: ads/github/v3','kind: work_item','data:',
     '  profile: type:task','  contract:',...Object.entries(c).map(([k,v])=>'    '+k+': '+JSON.stringify(v)),
     '```','','# 仅供评审 · '+n.id+' '+n.title,
-    '基线仅为规划时的版本快照。登记前换成获批的精确基线与不可变设计引用，核验 Issue 类型和策略。禁止直接发布此预览。',
+    '基线仅为冻结时的版本快照。登记前换成获批的精确基线与不可变设计引用，核验 Issue 类型和策略。禁止直接发布此预览。',
     '按模板补入冻结输入、测量和证据。前置映射到真实原生 blocked-by 后双向读回。候选前置 '+(n.depends.join('、')||'无')+'。'].join('\n')
 }
-function preflight(dir){
+function preflight(dir,mirror){
   const git=(...args)=>{
     const p=spawnSync('git',['--no-optional-locks','-C',dir,...args],{encoding:'utf8',timeout:15000,env:{...process.env,GIT_TERMINAL_PROMPT:'0',GIT_NO_LAZY_FETCH:'1'}})
     return p.status===0?p.stdout.trimEnd():null
   }
   const ref='refs/remotes/origin/'+plan.target
   const remote=git('remote','get-url','origin')||''
-  const originOK=/^(https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)kaicreator-mm\/tally(?:\.git)?\/?$/i.test(remote)
+  const trusted=/^(https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)kaicreator-mm\/tally(?:\.git)?\/?$/i
+  let originOK=trusted.test(remote), mirrorVerified=false
+  if(mirror && !originOK){
+    try{
+      const path=realpathSync(mirror)
+      if(!remote.includes('://')&&realpathSync(resolve(dir,remote))===path){
+        const up=git('-C',path,'remote','get-url','origin')||''
+        const tip=git('-C',path,'rev-parse','--verify','refs/heads/'+plan.target+'^{commit}')
+        mirrorVerified=git('-C',path,'rev-parse','--is-bare-repository')==='true'&&trusted.test(up)&&!!tip&&tip===git('rev-parse','--verify',ref+'^{commit}')
+        originOK=mirrorVerified
+      }
+    }catch{}
+  }
   const head=git('rev-parse','--verify','HEAD^{commit}'),version=git('rev-parse','--verify',ref+'^{commit}')
   const dirty=git('status','--porcelain','--untracked-files=normal')
   const pin=git('show',ref+':.dev-standard/VERSION')?.replaceAll('\r','').split('\n')
-  const data={originOK,head,version,planningSnapshotMatch:version===plan.baseAtPlanning,
+  const data={originOK,mirrorVerified,head,version,planningSnapshotMatch:version===plan.baseAtPlanning,
     changedEntries:dirty==null?null:dirty?dirty.split('\n').length:0,node24:process.versions.node.split('.')[0]==='24',
     adsPin:!!pin&&['repository=kaicreator-mm/ai-development-standard','version='+plan.ads,'revision='+plan.adsRef].every(k=>pin.filter(x=>x.startsWith(k.split('=')[0]+'=')).join('')===k),
     agents:!!git('show',ref+':AGENTS.md'),nativeState:'NOT_CHECKED',authorization:'NOT_CHECKED',result:'HOLD'}
@@ -173,7 +187,7 @@ const [arg,id]=process.argv.slice(2)
 const stats=check(plan)
 if(arg==='--check')console.log('PASS · nodes / edges / layers',stats.join(' / '))
 else if(arg==='--self-test')selfTest()
-else if(arg==='--preflight'&&id)preflight(id)
+else if(arg==='--preflight'&&id)preflight(id,process.argv[4])
 else if(plan.prerequisites.includes(arg)){
   const doc=read('PRE_FREEZE.md')
   console.log('# '+arg+' 验证提示词\n先核对 CODEX_START.md。仅在已授权隔离环境补缺口，不改产品。先列原有证据，再给本项复现及反例，记录输入摘要、平台、退出码和裁决。无真实运行不得填 PASS。\n'+

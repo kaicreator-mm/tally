@@ -4,17 +4,17 @@
 
 ## A01 · 构建与 SDK 基线
 
-无根包时核对 workspace 与已有各包锁，建立 Node 24 校验入口，固定 SDK 来源与旧依赖隔离扫描
+建立 Node 24 根锁与任务校验入口，扩展唯一 Woodpecker 工作流并验证私有 SDK 分发。先读 A01.md 和 FREEZE.md
 
 - 输入　已核定的 SDK 包、版本树和 Effective Policy。参见 L3 §1，AC01 / AC10。
 - 输出　verify.mjs --task ID → {discovered,passed,failed,skipped,checks,exitCode}
-- 顺序　先读 apps/tally-web/package.json 与业务包清单。参数和空发现写失败测试，再用子进程参数数组调度各包脚本，锁文件独立。A02 前不预设根 workspace。
-- 写集　`package.json`、`package-lock.json`、`tsconfig.base.json`、`scripts/v220/`、`.woodpecker/v220.yml`、`tests/v220/nodes/A01/`
+- 顺序　先写调度失败夹具，再建根锁、忽略规则、版本政策、路径过滤和稀疏取源。分开核验私有 SDK 干净安装与生产依赖闭包
+- 写集　`package.json`、`package-lock.json`、`tsconfig.base.json`、`scripts/v220/`、`.woodpecker/ci.yaml`、`.gitignore`、`.dev-standard/PROJECT_OVERRIDES.md`、`tests/v220/nodes/A01/`
 - 禁止　写集外文件、密钥、对外发布、修改前置合同和验收分母、读取独立验证私有材料
-- 先写反例　错误 tarball 摘要、深层导入、旧 Kernel 或 Go 混入时构建失败
-- 正例　空目录可从锁安装，公共导入版本为 0.11.11，Web 无 Node SDK
-- 核验　`node scripts/v220/verify.mjs --task A01`。回交全新安装清单、构建日志与依赖扫描。
-- 身份与门槛　builder / LOCAL / F1_BOUNDED_IMPLEMENTATION / H。concern + review，independent-validator 独立复核。
+- 先写反例　拒绝空发现、错误归档或包摘要、越界任务名、深层导入、旧 Host/Kernel 或 Go 混入新运行时
+- 正例　根锁与隔离 SDK 消费锁各自可重装，0.11.11 公开入口可用，Web 无 Node SDK，精确 CI 可回读
+- 核验　`node scripts/v220/verify.mjs --task A01`。回交调度正反例、移位重装、依赖树、锁摘要、精确 Woodpecker 和独审回执。
+- 身份与门槛　builder / LOCAL / F1_BOUNDED_IMPLEMENTATION / H。concern + review + physical + woodpecker，independent-validator 独立复核。
 
 ## A02 · 共享运行时契约
 

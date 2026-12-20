@@ -2,6 +2,12 @@
 
 直接在本地 Tally 仓库运行。首次使用默认 TASK=AUTO。指派具体工作时可设 TASK=W03 等计划编号。用户指定的材料提交优先于本文件的默认值。下面各步骤是一次会话内的动作，完成前一步后主动继续，不逐步询问。
 
+## F1 优先执行规则
+
+先读 FREEZE.md、L2.md、A01.md。项目设计冻结已完成，禁止重复要求用户批准该设计。规划快照中的 nativeIssue=null 不代表原生任务不存在。通过本轮 GitHub 交接索引查实际编号和双向边。无原生证据或 Claim 不得实施。若任务为 A01，不把尚未启用的执行、接管、知识裁决能力列作构建前置。对已有交接只核差异，不再重复旧 SDK 的公开 npm 探测。
+
+镜像工作区使用 node "<PACK>/plan.mjs" --preflight "<ROOT>" "<mirror.git 绝对路径>"，核对镜像真实路径、bare 的 GitHub 上游与版本 tip，并另用已登录 GitHub API 比对远端精确 SHA。无上游证明时单列 UNKNOWN，不改 remote。
+
 ## 01　确定任务和边界
 
 - 仓库为 kaicreator-mm/tally，版本 Issue 为 #670，产品集成目标为 version/v2.2.0。规划分支为 planning/v2.2.0-prototype-r72，草案为 #680。
@@ -13,7 +19,7 @@
 
 1. 在当前工作树读取适用的 AGENTS.md。执行 git rev-parse --show-toplevel、git rev-parse HEAD、git branch --show-current、git status --porcelain=v1。记录原分支、原 HEAD 和已有修改。只在内部比对 origin 的仓库身份。不要 reset、clean、stash、切换或合并原工作树。
 2. 用 gh api repos/kaicreator-mm/tally/pulls/680 或已登录的 GitHub 连接器核对 head.repo.full_name、head.ref 和 head.sha。指定 PIN 时要求完整 40 位十六进制 SHA，并验证在规划分支历史中。禁止把材料 PIN 当成产品基线。
-3. 在仓库外建立临时目录，定义 BASE 为 docs/versions/v2.2.0。按同一 PIN 下 README.md 的 Git Bash 示例取回两目录。优先使用独立临时 bare 仓库，只取规划分支，git archive 到 tar 文件后再解包。Windows 可用 Git Bash 或 PowerShell 分别执行 git archive --output 和 tar -xf。不要通过文本管道传二进制。PACK 为导出的 BASE/teams-l3 绝对路径，原型在其同级 prototype-teams。
+3. 在仓库外建立临时目录，定义 BASE 为 docs/versions/v2.2.0。按同一 PIN 下 BASE/teams-l3/README.md 的 Git Bash 示例取回两目录。优先使用独立临时 bare 仓库，只取规划分支，git archive 到 tar 文件后再解包。Windows 可用 Git Bash 或 PowerShell 分别执行 git archive --output 和 tar -xf。不要通过文本管道传二进制。PACK 为导出的 BASE/teams-l3 绝对路径，原型在其同级 prototype-teams。
 4. 无 Git 传输时可用已登录的 GitHub API。读取单文件的形式为 gh api -H "Accept: application/vnd.github.raw+json" "repos/kaicreator-mm/tally/contents/<仓库相对路径>?ref=<PIN>"。先读 BASE/teams-l3/SHA256SUMS，再按清单恢复原始字节。仅允许这两个目录中的普通文件，拒绝绝对路径、穿越与链接。用程序写原始字节，不复制网页渲染结果。只将数据缓存到磁盘。
 5. 从导出 BASE 运行 sha256sum --quiet -c teams-l3/SHA256SUMS 或等效的本机逐文件 SHA-256 复核。再执行 node teams-l3/verify-pack.mjs。要求退出码 0、48 个节点、120 条边、20 层、53 份提示词及 48 张浏览卡均匹配。读错分支、缺页、摘要不符时先核实 PIN 和换行符，重新获取原始字节，禁止重算清单掩盖差异。无法核实则仅做仍可完成的只读工作。
 6. 后续命令中的 PACK、ROOT、ID 均使用实际值。ROOT 是本地产品仓库的绝对路径。临时 bare 仓库、材料目录、产品工作区三者分开。不要把材料目录提交到任务分支。
