@@ -4,6 +4,12 @@
 
 **入口**　让本地 Codex 直接从 GitHub 读取 [启动词](CODEX_START.md)。先做只读预检。实施图为 48 项、120 条直接依赖、20 层。46 个 Builder 任务，2 个独立验证任务。层数不代表工期。当前没有在本包中登记真实派发。
 
+## 低成本模型执行
+
+[详细启动词](CODEX_START.md) 按预检、选任务、定范围、实施和回报分步执行。材料提交只用于读取，产品基线和授权另查。直接打开[索引](PROMPTS.md)中的一个 ID 即可取得该项场景。比如 [H09](prompts/H09.md) 核验摘要边界，[H10](prompts/H10.md) 核验调度效果，[D01](prompts/D01.md) 核验缺陷与复验，[D02](prompts/D02.md) 核验切换与回退。
+
+[操作场景源数据](RECIPES.json) 按 ID 存放定位、操作、断言和采证四项。plan.mjs 将其与已存在的任务卡、直接前置路径及局部设计组合。此轮不改变任务拓扑、正式验收或授权。交接后每轮仅选一个就绪节点。
+
 ## GitHub 交接
 
 [53 份提示词索引](PROMPTS.md) · [交互式任务浏览器](START.html) · [Teams 原型](../prototype-teams/Tally-v2.2.0-Teams.html) · [完整性清单](SHA256SUMS)

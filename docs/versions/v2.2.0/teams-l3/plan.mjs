@@ -69,6 +69,39 @@ function check(p,edges=read('edges.tsv')){
   return stats
 }
 
+const playbook = JSON.parse(read('RECIPES.json'))
+function recipe(id){
+  const [locate,act,expect,record]=playbook[id]
+  return [
+    '## 本项操作与断言',
+    '以下是复现路径。以核准合同为准，示例值只进入测试。每个复合场景拆成独立断言。',
+    '1. **找依据**　'+locate+'。',
+    '2. **执行顺序**　'+act+'。',
+    '3. **逐项断言**　'+expect+'。',
+    '4. **保留证据**　'+record+'。'
+  ].join('\n')
+}
+function guide(n){
+  const children=plan.nodes.filter(t=>t.depends.includes(n.id)).map(t=>t.id+' '+t.title)
+  const independent=n.executor!=='builder'
+  const out=[
+    '## 本轮工作边界',
+    '先检查对应 Issue、冻结 SHA 和实际路径。下面列的是候选写集。只在正式允许的交集内工作。目录缺失时先核实所属包。不得推断有权补齐其他包。',
+    ...n.depends.map(id=>{const p=plan.nodes.find(t=>t.id===id)
+      return '- 只读 '+id+'　'+p.interface+'。从 '+p.writes.slice(0,3).map(w=>'`'+w+'`').join('、')+' 或已集成的公开导出定位。'}),
+    '- 直接使用本项的后继　'+(children.join('、')||'无，交版本负责人')+'。只检查兼容性，不代做后继。',
+    recipe(n.id),
+    '## 逐步核验',
+    independent?'1. 在获准独立环境固定候选、树、制品摘要、必检清单和执行身份。核准材料与 Builder 提供的结论分开。仅可在受权验证写集保留测试和报告。':'1. 在 `tests/v220/nodes/'+n.id+'/` 中采用仓库已核准的测试方式。写出最小输入、动作、观察点和禁止结果。先看它因预期业务原因失败。若功能已存在，记录原行为并查覆盖缺口，无需人为破坏代码。',
+    independent?'2. 各项独立复现，记录首次结果。失败交还责任任务复验。不可替受验方修复或删除失败样本。':'2. 先接输入校验，再实现单一行为，再接已有端口或 UI。每次只改一处责任边界并跑对应测试。不要在公共入口提前注册临时实现。',
+    '3. 在产品工作区执行 `'+n.verify+'`，再执行实际包定义的受影响回归。保留命令、退出码、发现数和失败信息，不用计划校验脚本替代产品测试。',
+    ...(n.gates.includes('browser')?['4. 使用浏览器操作实际页面或当前任务的独立挂载。先键盘进入，再操作并返回。核对选择、请求对象、错误恢复和焦点。至少用 1440 与 390 复现关键路径，其余尺寸按版本验收。隔离挂载不得当成整机联调。']:[]),
+    ...(n.gates.includes('physical')?['- 此项需要真实环境证据。单测可以用替身覆盖错误分支。另列实际授权目标、身份、版本、操作前后读数和回执。缺环境或授权时保留已完成结果及未跑清单。']:[]),
+    '- 核对写集、反例、正例和回归四项。任何一项缺证都要指明具体缺口，不得自行关闭 Issue。'
+  ]
+  return out.join('\n\n')
+}
+
 function prompt(n){
   const core={1:'1–2',2:'2',3:'2–3',4:'2、4',5:'2–3',6:'2–3',7:'4',8:'3–4',9:'1–4'}[n.section]
   return [
@@ -76,9 +109,7 @@ function prompt(n){
     '你是 '+n.executor+'。执行环境 '+n.transport+'。风险 '+n.risk+'，权限 '+n.freedom+'，验证责任 '+n.validationOwner+'。',
     '这是规划快照。先按 CODEX_START.md 核验有效规则、已批准的精确设计、原生 Issue 与依赖两端、集成 SHA、Claim、当前独立工作区和角色。未满足时只读分析并列出实际缺口。严禁据此直接写入规划分支或版本分支。',
     '## '+section(cards,n.id),
-    '## 直接前置合同',
-    ...Object.entries(n.inputs).map(([d,v])=>'- '+d+' → '+v),
-    n.depends.length?'逐一对照前置已集成的公共接口和实际回执。':'前置为版本授权、环境、政策与 SDK 来源核验。',
+    guide(n),
     '## 局部设计',
     '遵守 L3 §1 以及 CORE §'+core+'。以下 AC 为责任边界，只改当前任务所列部分。',
     ...baseline.split('\n').filter(line=>n.requirements.some(c=>line.startsWith('| '+c+' |'))),
@@ -121,6 +152,8 @@ function preflight(dir){
   if(!originOK||!head||!data.planningSnapshotMatch||dirty!==''||!data.node24||!data.adsPin||!data.agents)process.exitCode=2
 }
 function selfTest(){
+  assert.deepEqual(Object.keys(playbook).sort(),[...plan.prerequisites,...plan.nodes.map(n=>n.id)].sort())
+  for(const row of Object.values(playbook))assert(row.length===4 && row.every(t=>t.trim().length>8))
   const tests=[
     p=>p.nodes.push(p.nodes[0]),p=>p.nodes[1].depends.push('X99'),
     p=>p.nodes[0].depends.push('Z01'),p=>p.nodes[1].depends.push('A01'),
@@ -144,8 +177,9 @@ else if(arg==='--preflight'&&id)preflight(id)
 else if(plan.prerequisites.includes(arg)){
   const doc=read('PRE_FREEZE.md')
   console.log('# '+arg+' 验证提示词\n先核对 CODEX_START.md。仅在已授权隔离环境补缺口，不改产品。先列原有证据，再给本项复现及反例，记录输入摘要、平台、退出码和裁决。无真实运行不得填 PASS。\n'+
-    doc.split('\n').find(line=>line.startsWith('| '+(arg.startsWith('U2')?'U2L':arg)+' '))+
+    recipe(arg)+'\n\n## 必须覆盖的验证条件\n\n'+doc.split('\n').find(line=>line.startsWith('| '+(arg.startsWith('U2')?'U2L':arg)+' '))+
     (arg.startsWith('U2')?'\n本轮只验证 '+(arg==='U2L'?'Linux':'原生 Windows')+'。':'')+
+    '\n\n**报告**　先列目标、平台、既有证据和缺口，再逐项给出输入、干预时点、预期、实测、原始记录、结论及责任人。限本项，禁止推断已批准。\n\n'+
     (arg==='U4'?'\n'+section(doc,'必须区分的验证向量').toString():''))
 }else{
   const n=plan.nodes.find(n=>n.id===(arg==='--issue'?id:arg))
