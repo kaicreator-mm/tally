@@ -187,7 +187,6 @@ function decide(criteria:Criteria,evidence:Evidence):Decision{
   const counterexamples:Counterexample[]=[]
   const options:Weighed[]=[]
   const left:Option[]=[]
-  const unknowns=new Map<string,string[]>()
   const unsettled=new Map<string,string[]>()
   // A limit is carried once for an option.
   const carry=(option:string,text:string):void=>{
@@ -210,7 +209,6 @@ function decide(criteria:Criteria,evidence:Evidence):Decision{
       for(const limit of limitsOf(cost.citations,keys,held.search))carry(option.id,limit.text)
     }
     if(option.falsifiable.length===0)notes.push('没有可证伪条件')
-    unknowns.set(option.id,unknown)
     unsettled.set(option.id,notes.map(note=>`${option.id}：${note}`))
     const excluded=exclusionOf(option,keys)
     if(excluded===undefined)left.push(option)
@@ -219,17 +217,11 @@ function decide(criteria:Criteria,evidence:Evidence):Decision{
       :{id:option.id,kind:option.kind,standing:'EXCLUDED',excluded,unknown})
   }
   if(left.length===0)return conclude('NOTHING_LEFT',options,null,null,[],counterexamples)
-  const single=left.length===1?left[0]:undefined
-  if(single!==undefined){
-    // One is left: there is nothing to weigh it against. What is not known of it keeps the decision open;
-    // what it costs without evidence is carried as a counterexample.
-    const unknown=unknowns.get(single.id)??[]
-    return unknown.length>0
-      ?conclude('UNKNOWN',options,null,null,unsettled.get(single.id)??[],counterexamples)
-      :conclude('SINGLE',options,single.id,null,[],counterexamples)
-  }
+  // Exclusion of other candidates does not supply missing cost evidence or a testable
+  // counterexample for the last one. Both decisions use the same evidence threshold.
   const undecided=left.flatMap(option=>unsettled.get(option.id)??[])
   if(undecided.length>0)return conclude('UNKNOWN',options,null,null,undecided,counterexamples)
+  if(left.length===1)return conclude('SINGLE',options,left[0]!.id,null,[],counterexamples)
   const between=left.map(option=>option.id)
   const differs={
     maintenance:new Set(left.map(option=>option.costs.maintenance.estimate)).size>1,

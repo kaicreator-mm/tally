@@ -83,11 +83,12 @@ test('with one option left and one dimension unknown, the decision is still unkn
   assert.deepEqual([decision.status,decision.chosen],['UNKNOWN',null])
 })
 
-test('with one option left and a cost of it unverified, it is the single one and the cost is named',async()=>{
+test('review: an unverified cost on the only option stays unresolved and is named',async()=>{
   const criteria=await ready()
   const local=option({id:'local',kind:'local',costs:{compatibility:{estimate:'有',citations:[]}}})
   const decision=await compare(criteria,{options:[option({readOnlyTriggersWrite:true}),local]})
-  assert.deepEqual([decision.status,decision.chosen],['SINGLE','local'])
+  assert.deepEqual([decision.status,decision.chosen],['UNKNOWN',null])
+  assert.deepEqual(decision.undecided,['local：兼容成本没有依据'])
   assert.deepEqual(decision.counterexamples.map(item=>[item.kind,item.text]),[['UNVERIFIED_COST','兼容成本没有依据：有']])
 })
 
@@ -96,4 +97,11 @@ test('review: two lines of the same consumer do not justify a public abstraction
   const shared=option({id:'shared',kind:'abstraction',callers:[{...caller,lines:[2,5]},{...caller,lines:[6,9]}]})
   const decision=await compare(await ready(),{options:[KEEP,shared]})
   assert.deepEqual(standings(decision)[1],['shared','EXCLUDED','SINGLE_CONSUMER'])
+})
+
+test('review: the last candidate without a falsifiable condition stays undecided',async()=>{
+  const local=option({id:'local',kind:'local',falsifiable:[]})
+  const decision=await compare(await ready(),{options:[option({readOnlyTriggersWrite:true}),local]})
+  assert.deepEqual([decision.status,decision.chosen,decision.tradeoff],['UNKNOWN',null,null])
+  assert.deepEqual(decision.undecided,['local：没有可证伪条件'])
 })
