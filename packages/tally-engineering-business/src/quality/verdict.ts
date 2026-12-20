@@ -129,7 +129,7 @@ function judge(asked:Required,seen:Observations):Verdict{
 
   // First by the whole list: what is missing. Then inside one run, by the coverage atoms that intersect:
   // a failure and a not-run on the same atom conflict. Every other failure stays on its own.
-  const failRuns=new Map<string,Set<string>>(),conflictRuns=new Map<string,string>()
+  const failRuns=new Map<string,Set<string>>(),conflictRuns=new Map<string,Set<string>>()
   const groups=new Map<string,Observation[]>()
   for(const receipt of current){
     const groupKey=canonicalJson([receipt.binding,receipt.run])
@@ -142,17 +142,15 @@ function judge(asked:Required,seen:Observations):Verdict{
     const on=(receipt:Observation):string[]=>receipt.atoms.length===0?atomsOf(obligation):receipt.atoms
     const fails=group.filter(receipt=>stated(receipt)==='FAIL')
     const notRuns=group.filter(receipt=>stated(receipt)==='NOT_RUN')
-    for(const receipt of fails)
-      for(const atom of on(receipt)){
-        const runs=failRuns.get(keyOf(obligation.id,atom))??new Set<string>()
-        runs.add(receipt.run)
-        failRuns.set(keyOf(obligation.id,atom),runs)
-      }
-    if(fails.length===0||notRuns.length===0)continue
     const notRunAtoms=new Set(notRuns.flatMap(on))
-    for(const atom of new Set(fails.flatMap(on)))
-      if(atomsOf(obligation).includes(atom)&&notRunAtoms.has(atom))
-        conflictRuns.set(keyOf(obligation.id,atom),(group[0] as Observation).run)
+    for(const atom of new Set(fails.flatMap(on))){
+      if(!atomsOf(obligation).includes(atom))continue
+      const index=notRunAtoms.has(atom)?conflictRuns:failRuns
+      const key=keyOf(obligation.id,atom)
+      const runs=index.get(key)??new Set<string>()
+      runs.add(group[0]!.run)
+      index.set(key,runs)
+    }
   }
 
   const matrix:MatrixRow[]=[],failures:Where[]=[],conflicts:Where[]=[]
@@ -173,24 +171,23 @@ function judge(asked:Required,seen:Observations):Verdict{
         :past.length>0?'STALE'
         :unverifiable.length>0?'UNKNOWN':'MISSING'
       const row:MatrixRow={obligation:obligation.id,atom,state,
-        runs:state==='CONFLICT'?[conflictRuns.get(key) as string]
+        runs:state==='CONFLICT'?[...conflictRuns.get(key)!]
           :state==='FAIL'?[...(failRuns.get(key) as Set<string>)]
           :state==='MISSING'?[]
           :state==='STALE'?runs(past)
           :state==='UNKNOWN'?runs(unverifiable):runs(ofState(state))}
       matrix.push(row)
       if(state==='CONFLICT')conflicts.push({obligation:row.obligation,atom,runs:row.runs})
-      else if(state==='FAIL')failures.push({obligation:row.obligation,atom,runs:row.runs})
+      if(failRuns.has(key))failures.push({obligation:row.obligation,atom,runs:[...failRuns.get(key)!]})
     }
 
   const ids=asked.obligations.map(obligation=>obligation.id),selected=asked.requested??ids
   const states=[...new Set(matrix.filter(row=>row.state!=='PASS').map(row=>row.state))]
+  if(failures.length&&!states.includes('FAIL'))states.push('FAIL')
   const outcome:Outcome=gaps.length===0&&states.length===0?'PASS':'NOT_PASSED'
-  const core={outcome,candidate,matrix,blocking:{states,gaps}}
+  const core={outcome,candidate,matrix,blocking:{states,gaps},failures,conflicts}
   return {
     ...core,
-    failures,
-    conflicts,
     request:{selected,omitted:ids.filter(id=>!selected.includes(id)),claims:seen.claimed?.length??0},
     aside,
     counterexamples,

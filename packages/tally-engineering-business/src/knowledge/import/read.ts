@@ -11,7 +11,15 @@ export type SourceRecord={id:string,kind:PinnedSource['kind'],path:string,commit
 
 // The fifteen files shipped next to this module. A caller with its own copy passes it in instead.
 export function loadPinnedSources():SourceInput[]{
-  return PINNED_SOURCES.map(pin=>({id:pin.id,bytes:new Uint8Array(readFileSync(new URL(`./sources/${pin.id}`,import.meta.url)))}))
+  const inputs:SourceInput[]=[]
+  for(const pin of PINNED_SOURCES){
+    try{inputs.push({id:pin.id,bytes:new Uint8Array(readFileSync(new URL(`./sources/${pin.id}`,import.meta.url)))})}
+    catch(error){
+      // The inventory reports missing pins individually. Other IO failures must still surface.
+      if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error
+    }
+  }
+  return inputs
 }
 // The fingerprint of a source set: id, blob id and digest per line, in id order.
 export function sourceSetDigest(entries:readonly {id:string,blob:string,sha256:string}[]):string{

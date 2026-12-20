@@ -80,3 +80,13 @@ test('the teams subpath resolves by name and exposes exactly this surface',()=>{
     'parsePatch','parseRef','parseRunRequest','parseSummary','parseTarget','parseTaskKey','patchOf','refOf','sha256Hex','targetKey','targetOf'].sort())
   assert.equal(D.a.length,64)
 })
+
+test('review: canonical JSON preserves every own JSON key',()=>{
+  const value=JSON.parse('{"item":{"__proto__":{"x":1},"ordinary":1}}')
+  assert.deepEqual(JSON.parse(t.canonicalJson(value)),value)
+})
+test('review: a form cannot carry literal credential fields',()=>{
+  for(const field of ['password','apiKey','access_token','config.secret','Authorization'])
+    assert.equal(t.parseFormPatch({[field]:'fixture-value'}).ok,false,field)
+  assert.equal(t.parseFormPatch({credentialRef:'saved-profile'}).ok,true)
+})

@@ -331,3 +331,19 @@ test('every store of these tests is under the system temp directory, never a use
     store.close()
   }finally{space.remove()}
 })
+
+test('review: an open writer checks identity and nonce even at the same revision',async()=>{
+  for(const edit of [e=>({storeId:e.storeId+'-other'}),e=>({generation:e.generation+1}),
+    e=>({namespace:'other'}),e=>({confirmed:{...e.confirmed,nonce:'different'}})]){
+    const space=scratch()
+    try{
+      const store=await opened(space.directory)
+      evidenceOf(store,edit(readEvidence(store.evidencePath)))
+      const before=readEvidence(store.evidencePath)
+      let ran=false
+      assert.deepEqual(store.transact(0,()=>{ran=true}),{kind:'refused',reason:'ISOLATED'})
+      assert.equal(ran,false)
+      assert.deepEqual(readEvidence(store.evidencePath),before)
+    }finally{space.remove()}
+  }
+})

@@ -46,3 +46,22 @@ test('what a decision was made on is what the draft offers to record',async()=>{
   assert.deepEqual(keep.decision.decidedOn.readings,rebuild.decision.decidedOn.readings)
   assert.deepEqual(keep.decision.decidedOn.behaviour,rebuild.decision.decidedOn.behaviour)
 })
+
+test('review: a missing fact in a decision snapshot cannot carry an old answer forward',async()=>{
+  const {deriveCriteria}=await load()
+  const first=ok(deriveCriteria(failure(),baseline(),EMPTY))
+  const held=structuredClone(answered(baseline(),first,'export.file/snapshot'))
+  delete held.decisions[0].decidedOn.facts.snapshotRows
+  const next=ok(deriveCriteria(failure(),held,EMPTY))
+  assert.equal(next.status,'clarification')
+  assert.ok(next.gaps.some(gap=>gap.code==='DECISION_STALE'))
+})
+test('review: opposite answers to one question cannot be settled by input order',async()=>{
+  const {deriveCriteria}=await load()
+  const first=ok(deriveCriteria(failure(),baseline(),EMPTY))
+  const decisions=first.questions[0].options.map(o=>o.decision)
+  for(const row of [decisions,[...decisions].reverse()]){
+    const result=deriveCriteria(failure(),baseline({decisions:row}),EMPTY)
+    assert.equal(result.ok,false)
+  }
+})
