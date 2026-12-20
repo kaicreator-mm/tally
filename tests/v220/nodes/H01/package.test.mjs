@@ -15,6 +15,10 @@ const SDK_RANGE='file:dist/vendor/kaicreator-domain-harness-0.11.11.tgz'
 const root=resolve(pkg,'../..'),src=join(pkg,'src')
 const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(d,e.name)):[join(d,e.name)])
 const sources=()=>walk(src).filter(file=>file.endsWith('.ts'))
+// The modules of H01: the composition root and the three directories under it. Later host tasks add
+// directories of their own, with a package test of their own.
+const OWN=['ports','projects','session']
+const own=()=>[join(src,'entry.ts'),...OWN.flatMap(name=>walk(join(src,name)))]
 const git=(...args)=>spawnSync('git',args,{cwd:root,encoding:'utf8'})
 
 test('the entry surface is exactly this snapshot (types are erased at runtime)',async()=>{
@@ -56,17 +60,23 @@ test('installed from that tarball, the SDK the later host modules compose is pre
   assert.deepEqual([installed.name,installed.version],[SDK,CONSUMER.version])
   assert.deepEqual(Object.keys(installed.exports),['.'])
   // H01 itself imports no SDK element: sessions and projects are host logic over injected ports.
-  for(const file of sources())assert.equal(readFileSync(file,'utf8').includes('@kaicreator/domain-harness'),false,file)
+  // The store that composes it (H02) is a later module and not theirs.
+  assert.ok(own().length>=8)
+  for(const file of own())assert.equal(readFileSync(file,'utf8').includes('@kaicreator/domain-harness'),false,file)
 })
 
 test('the host source breaks no gate rule and imports the contracts only by their public roots',()=>{
   const files=sources()
   assert.ok(files.length>=8)
-  const specs=new Set()
   for(const file of files) {
     const text=readFileSync(file,'utf8')
     assert.deepEqual(scanSource(text,'root'),[],file)
-    assert.equal(/\b(?:enum|namespace)\b/.test(text),false,'erasable TypeScript only: '+file)
+    // A declaration, not the word: `enum X {` or `namespace X {`.
+    assert.equal(/\b(?:enum|namespace)\s+[A-Za-z_$][\w$]*\s*\{/.test(text),false,'erasable TypeScript only: '+file)
+  }
+  const specs=new Set()
+  for(const file of own()) {
+    const text=readFileSync(file,'utf8')
     for(const [,spec] of text.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
       specs.add(spec)
       if(/packages\/tally-contracts\/src\/(teams\/)?index\.ts$/.test(spec))continue
@@ -88,6 +98,7 @@ test('the ports are types, one path constant, strict readers and two error class
   const ports=await import(pathToFileURL(join(src,'ports/index.ts')).href)
   assert.deepEqual(Object.keys(ports).sort(),
     ['API_PATH','DuplicateVersion','Invalid','Refusal','SourceUnavailable','asId','fieldOf','need','opaqueId','read','shape'])
+  // Directories other than these belong to later host tasks and are listed by their own tests.
   const dirs=readdirSync(src,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort()
-  assert.deepEqual(dirs,['ports','projects','session'])
+  assert.deepEqual(dirs.filter(name=>OWN.includes(name)),OWN)
 })
