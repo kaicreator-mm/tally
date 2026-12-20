@@ -1,0 +1,183 @@
+diff --git a/packages/tally-contracts/package-lock.json b/packages/tally-contracts/package-lock.json
+new file mode 100644
+index 0000000..35a0e40
+--- /dev/null
++++ b/packages/tally-contracts/package-lock.json
+@@ -0,0 +1,15 @@
++{
++  "name": "@kaicreator/tally-contracts",
++  "version": "2.2.0",
++  "lockfileVersion": 3,
++  "requires": true,
++  "packages": {
++    "": {
++      "name": "@kaicreator/tally-contracts",
++      "version": "2.2.0",
++      "engines": {
++        "node": "24.x"
++      }
++    }
++  }
++}
+diff --git a/packages/tally-contracts/package.json b/packages/tally-contracts/package.json
+new file mode 100644
+index 0000000..403d5bf
+--- /dev/null
++++ b/packages/tally-contracts/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "@kaicreator/tally-contracts",
++  "private": true,
++  "version": "2.2.0",
++  "type": "module",
++  "engines": { "node": "24.x" },
++  "exports": { ".": "./src/index.ts", "./teams": "./src/teams/index.ts" },
++  "scripts": { "test": "node --test ../../tests/v220/nodes/A02/contracts.test.mjs" }
++}
+diff --git a/packages/tally-contracts/src/index.ts b/packages/tally-contracts/src/index.ts
+new file mode 100644
+index 0000000..fe3930d
+--- /dev/null
++++ b/packages/tally-contracts/src/index.ts
+@@ -0,0 +1,54 @@
++import {parse,exact,object,id,ids,revision,choose,requireValue} from './values.ts'
++import type {Id} from './values.ts'
++export type {Id,Problem,Result} from './values.ts'
++type GitIdentity={repoId:Id,ref:Id,commit:string,tree:string}
++export type Scope={kind:'GLOBAL'|'VISIBLE_SET'}|
++  {kind:'PROJECT',projectId:Id,versionId:Id|null}|
++  {kind:'OBJECT',projectId:Id,versionId:Id|null,objectKind:Id,id:Id,git?:GitIdentity}
++function scope(x:unknown):Scope{
++  const kind=choose(object(x,'scope').kind,['GLOBAL','VISIBLE_SET','PROJECT','OBJECT'],'scope.kind')
++  if(kind==='GLOBAL'||kind==='VISIBLE_SET'){exact(x,'kind','scope');return {kind}}
++  const o=object(x,'scope')
++  const projectId=id(o.projectId,'projectId')
++  const versionId=o.versionId===null?null:id(o.versionId,'versionId')
++  if(kind==='PROJECT'){
++    exact(o,'kind projectId versionId','scope')
++    return {kind,projectId,versionId}
++  }
++  const withGit=Object.hasOwn(o,'git')
++  exact(o,'kind projectId versionId objectKind id'+(withGit?' git':''),'scope')
++  const objectKind=id(o.objectKind,'objectKind')
++  if(['TASK','DAG'].includes(objectKind))requireValue(versionId,'versionId')
++  const base={kind,projectId,versionId,objectKind,id:id(o.id,'id')} as const
++  if(!withGit)return base
++  const g=exact(o.git,'repoId ref commit tree','git')
++  const commit=id(g.commit,'git.commit'),tree=id(g.tree,'git.tree')
++  for(const hash of [commit,tree])requireValue(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(hash),'git')
++  requireValue(commit.length===tree.length,'git')
++  return {...base,git:{repoId:id(g.repoId,'repoId'),ref:id(g.ref,'ref'),commit,tree}}
++}
++export const parseScope=(x:unknown)=>parse(()=>scope(x))
++// Narrow initial write vocabulary. Adding an action requires its own payload and route check.
++export const parseCommand=(x:unknown,routeProject:string|null)=>parse(()=>{
++  const o=exact(x,'schemaVersion commandId scope expectedRevision action payload')
++  requireValue(o.schemaVersion===1,'schemaVersion')
++  const target=scope(o.scope)
++  const action=choose(o.action,['createProject','createVersion'],'action')
++  const envelope={schemaVersion:1,commandId:id(o.commandId,'commandId'),
++    expectedRevision:revision(o.expectedRevision,'expectedRevision')} as const
++  if(action==='createProject'){
++    requireValue(target.kind==='GLOBAL'&&routeProject===null,'scope')
++    return {...envelope,scope:target,action,payload:{name:id(exact(o.payload,'name','payload').name,'name')}} as const
++  }
++  requireValue(target.kind==='PROJECT'&&target.projectId===routeProject&&target.versionId===null,'scope')
++  const value=id(exact(o.payload,'canonicalVersion','payload').canonicalVersion,'canonicalVersion').trim()
++  return {...envelope,scope:target,action,payload:{canonicalVersion:value}} as const
++})
++export const parseReceipt=(x:unknown)=>parse(()=>{
++  const o=exact(x,'schemaVersion operationId action scope state revision evidenceRefs nextAllowedActions')
++  requireValue(o.schemaVersion===1,'schemaVersion')
++  const state=choose(o.state,['ACCEPTED','RUNNING','WAITING','SUCCEEDED','FAILED','UNKNOWN','QUARANTINED'],'state')
++  return {schemaVersion:1,operationId:id(o.operationId,'operationId'),action:id(o.action,'action'),
++    scope:scope(o.scope),state,revision:revision(o.revision,'revision'),
++    evidenceRefs:ids(o.evidenceRefs,'evidenceRefs'),nextAllowedActions:ids(o.nextAllowedActions,'nextAllowedActions')} as const
++})
+diff --git a/packages/tally-contracts/src/values.ts b/packages/tally-contracts/src/values.ts
+new file mode 100644
+index 0000000..c616da0
+--- /dev/null
++++ b/packages/tally-contracts/src/values.ts
+@@ -0,0 +1,37 @@
++export type Problem = {code:'INVALID_INPUT',path:string,retryable:false}
++export type Result<T> = {ok:true,value:T}|{ok:false,error:Problem}
++export type Id = string & {readonly __brand:'Id'}
++export function parse<T>(fn:()=>T):Result<T>{
++  try{return {ok:true,value:fn()}}
++  catch(e){return {ok:false,error:{code:'INVALID_INPUT',path:e instanceof Invalid?e.message:'$',retryable:false}}}
++}
++class Invalid extends Error {}
++export function requireValue(check:unknown,path:string):asserts check{
++  if(!check)throw new Invalid(path)
++}
++export function object(x:unknown,path:string):Record<string,unknown>{
++  requireValue(x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype,path)
++  return x as Record<string,unknown>
++}
++export function exact(x:unknown,fields:string,path='$'){
++  const o=object(x,path)
++  const wanted=fields?fields.split(' '):[]
++  requireValue(Object.keys(o).length===wanted.length && wanted.every(k=>Object.hasOwn(o,k)),path)
++  return o
++}
++export function id(x:unknown,path:string):Id{
++  requireValue(typeof x==='string'&&x.trim()!==''&&!/[\x00-\x1f\x7f]/.test(x),path)
++  return x as Id
++}
++export function revision(x:unknown,path:string){
++  requireValue(typeof x==='number'&&Number.isSafeInteger(x)&&x>=0,path)
++  return x
++}
++export function choose<const T extends readonly string[]>(x:unknown,values:T,path:string):T[number]{
++  requireValue(typeof x==='string'&&values.includes(x),path)
++  return x
++}
++export function ids(x:unknown,path:string){
++  requireValue(Array.isArray(x),path)
++  return x.map(v=>id(v,path))
++}
+diff --git a/packages/tally-contracts/tsconfig.json b/packages/tally-contracts/tsconfig.json
+new file mode 100644
+index 0000000..3be161e
+--- /dev/null
++++ b/packages/tally-contracts/tsconfig.json
+@@ -0,0 +1 @@
++{"extends":"../../tsconfig.base.json","include":["src/**/*.ts"]}
+diff --git a/tests/v220/nodes/A02/contracts.test.mjs b/tests/v220/nodes/A02/contracts.test.mjs
+new file mode 100644
+index 0000000..5e242cc
+--- /dev/null
++++ b/tests/v220/nodes/A02/contracts.test.mjs
+@@ -0,0 +1,31 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {parseScope,parseCommand,parseReceipt} from '../../../../packages/tally-contracts/src/index.ts'
++const project={kind:'PROJECT',projectId:'P',versionId:null}
++const create={schemaVersion:1,commandId:'c1',scope:project,expectedRevision:0,action:'createVersion',payload:{canonicalVersion:' v1 '}}
++const task={...project,versionId:'v1',kind:'OBJECT',objectKind:'TASK',id:'D2'}
++test('parent scope binds the route',()=>{
++  assert.equal(parseCommand(create,'P').value.payload.canonicalVersion,'v1')
++  assert.equal(parseCommand({...create,action:'createProject',scope:{kind:'GLOBAL'},payload:{name:'Atlas'}},null).ok,true)
++  assert.equal(parseCommand(create,'Q').ok,false)
++  for(const scope of [{kind:'VISIBLE_SET'},{kind:'GLOBAL'},task]) {
++    assert.equal(parseScope(scope).ok,true)
++    assert.equal(parseCommand({...create,scope},'P').ok,false)
++  }
++})
++test('reject surplus attributes and invalid IDs',()=>{
++  for(const diff of [{passed:true},{payload:{...create.payload,proof:true}},{expectedRevision:-1},{schemaVersion:2},{commandId:' '}])
++    assert.equal(parseCommand({...create,...diff},'P').ok,false)
++  assert.equal(parseScope({...task,versionId:null}).ok,false)
++  assert.equal(parseScope({kind:'GLOBAL',projectId:'P'}).ok,false)
++})
++test('Git identity requires full object IDs',()=>{
++  const git={repoId:'repo',ref:'main',commit:'a'.repeat(40),tree:'b'.repeat(40)}
++  assert.equal(parseScope({...task,git}).ok,true)
++  assert.equal(parseScope({...task,git:{...git,commit:'abc'}}).ok,false)
++})
++test('accepted is pending and cannot carry a client verdict',()=>{
++  const r={schemaVersion:1,operationId:'op',action:'start',scope:task,state:'ACCEPTED',revision:4,evidenceRefs:[],nextAllowedActions:[]}
++  assert.equal(parseReceipt(r).value.state,'ACCEPTED')
++  assert.equal(parseReceipt({...r,passed:true}).ok,false)
++})

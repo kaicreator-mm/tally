@@ -4,7 +4,13 @@
 
 48 个真实 Issue 已在创建时核验正文、类型、风险、初态和独审要求。版本 Issue 未设 milestone。以 #670 作分组引用。此表仅指向冻结输入与 Issue 身份，实时拓扑仅取 GitHub 原生依赖，不能由本文声明。写入并回读前为 NATIVE_DAG_NOT_PROVEN，禁止派发。
 
-依据 [ADS DAG 治理 §7](https://github.com/kaicreator-mm/ai-development-standard/blob/2c395c55569fe2edf3f4135f12d3d069e526d0b7/standards/TASK_DAG_GOVERNANCE_STANDARD.md) 与 [GitHub REST](https://docs.github.com/en/rest/issues/issue-dependencies)。在控制端使用 Node 24、已认证的 gh 和实际 Issue 写权限。默认 --check 只读。明确 --apply 才写，每条只 POST 到依赖方的 dependencies/blocked_by，issue_id 使用前置的数据库 ID。先核对全部已存在关系，核验两端分页、合同摘要和标签。拒绝未知边、漂移、冲突或工作已启动。每写一条都读回，末尾全图比对。中断先核清实际状态再续作，从不删除。脚本不领取、改状态、开 PR 或派发。
+依据 [ADS DAG 治理 §7](https://github.com/kaicreator-mm/ai-development-standard/blob/2c395c55569fe2edf3f4135f12d3d069e526d0b7/standards/TASK_DAG_GOVERNANCE_STANDARD.md) 与 [GitHub REST](https://docs.github.com/en/rest/issues/issue-dependencies)。在控制端使用 Node 24、已认证的 gh 和实际 Issue 写权限。默认 --check 只读。明确 --resume 或 --apply 才写，每条只 POST 到依赖方的 dependencies/blocked_by，issue_id 使用前置的数据库 ID。先核对全部已存在关系，核验两端分页、合同摘要和标签。拒绝未知边、漂移、冲突或工作已启动。每写一条都读回，末尾全图比对。中断先核清实际状态再续作，从不删除。脚本不领取、改状态、开 PR 或派发。
+
+## 写后核对修订
+
+旧版错误假设 POST 一定返回前置 Issue，原离线替身也返回前置。实际观察 A01 → A02 时响应是路径上的 A02。修订版对每次写尝试只认 A02 的 blocked_by 与 A01 的 blocking 两端读回，响应体不作凭证。短时 GET 故障最多重试四次，POST 永不自动重试。响应丢失时按 1.5、3、6 秒等待只读核对，仍未知则 HOLD。写入确认数包含 recovered，不能据此推断排他创建数。旧日志中的 1/120 是历史观察，当前数量须重新读取。
+
+首选 --resume，前置步骤见 CODEX_START.md。--check 只读。--apply 仅保留为底层单次操作。--self-test 无网络，模拟依赖方回包、部分图续作、零重写、先写后超时、未写超时、读重试、方向、重复、身份漂移与互斥。夹具和设计快照均不证明 GitHub 实时状态。
 
 | 任务提示词 | 原生 Issue | 交付 | 冻结前置 |
 |---|---|---|---|

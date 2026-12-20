@@ -1,3 +1,5 @@
+[项目基础 · 三份候选补丁与离线复验](STARTER.md) · [新版控制端恢复](CODEX_START.md) · 旧版 456ec7b1 禁止循环写入。
+
 # F1 · [原生任务索引](NATIVE.md) · [控制端与实施启动词](CODEX_START.md)
 
 # Tally v2.2.0 · 从 Teams 原型到 L3

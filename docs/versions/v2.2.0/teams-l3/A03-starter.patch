@@ -1,0 +1,123 @@
+diff --git a/packages/tally-contracts/src/teams/index.ts b/packages/tally-contracts/src/teams/index.ts
+new file mode 100644
+index 0000000..7496b47
+--- /dev/null
++++ b/packages/tally-contracts/src/teams/index.ts
+@@ -0,0 +1,72 @@
++import {parse,exact,object,id,revision,choose,requireValue} from '../values.ts'
++import type {Id} from '../values.ts'
++
++export const phases=['requirements','architecture','implementation','testing','operations'] as const
++export type Phase=typeof phases[number]
++export type TaskKey={projectId:Id,versionId:Id,phase:Phase,taskId:Id}
++export type Target={kind:'DAG',projectId:Id,versionId:Id,phase:Phase}|{kind:'TASK',key:TaskKey}
++function context(o:Record<string,unknown>){
++  return {projectId:id(o.projectId,'projectId'),versionId:id(o.versionId,'versionId'),phase:choose(o.phase,phases,'phase')}
++}
++function key(x:unknown):TaskKey{
++  const o=exact(x,'projectId versionId phase taskId','key')
++  return {...context(o),taskId:id(o.taskId,'taskId')}
++}
++function target(x:unknown):Target{
++  const kind=choose(object(x,'target').kind,['TASK','DAG'],'kind')
++  if(kind==='TASK')return {kind,key:key(exact(x,'kind key').key)}
++  return {kind,...context(exact(x,'kind projectId versionId phase'))}
++}
++export const parseTaskKey=(x:unknown)=>parse(()=>key(x))
++export const parseTarget=(x:unknown)=>parse(()=>target(x))
++export function targetKey(t:Target){
++  const c=t.kind==='TASK'?t.key:t
++  return JSON.stringify([c.projectId,c.versionId,c.phase,t.kind,t.kind==='TASK'?t.key.taskId:null])
++}
++// Opaque reference handles only. Resolution and visibility checks belong to the Host.
++export const parseRef=(x:unknown)=>parse(()=>{
++  const o=exact(x,'kind refId label digest mediaType origin')
++  const kind=choose(o.kind,['text','file','link','report','source','diagram','package'],'kind')
++  const refId=id(o.refId,'refId'),origin=id(o.origin,'origin'),digest=id(o.digest,'digest')
++  const label=id(o.label,'label'),mediaType=id(o.mediaType,'mediaType')
++  for(const v of [refId,origin])requireValue(/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(v),'handle')
++  requireValue(/^[a-f0-9]{64}$/.test(digest),'digest')
++  requireValue(/^[\w.+-]+\/[\w.+-]+$/.test(mediaType),'mediaType')
++  for(const v of [refId,origin,label,mediaType])
++    requireValue(!/(?:bearer\s|gh[pousr]_|github_pat_|\bsk-[a-zA-Z0-9]{12,}|token=|password=|-----BEGIN .*PRIVATE KEY)/i.test(v),'sensitive')
++  return {kind,refId,label,digest,mediaType,origin}
++})
++// No arbitrary fields. This starter handles the empty form and the goal adjustment only.
++export const parseComplete=(x:unknown)=>parse(()=>{
++  const o=exact(x,'commandId expectedRevision expectedCheckpoint throughSeq formPatch targetRevision')
++  const expectedCheckpoint=revision(o.expectedCheckpoint,'expectedCheckpoint')
++  const throughSeq=revision(o.throughSeq,'throughSeq')
++  requireValue(throughSeq>expectedCheckpoint,'throughSeq')
++  const form=object(o.formPatch,'formPatch')
++  const formPatch=Object.keys(form).length?{goal:id(exact(form,'goal').goal,'goal')}:{}
++  return {commandId:id(o.commandId,'commandId'),expectedRevision:revision(o.expectedRevision,'expectedRevision'),
++    expectedCheckpoint,throughSeq,formPatch,targetRevision:revision(o.targetRevision,'targetRevision')}
++})
++export function checkWindow(fromExclusive:number,toInclusive:number,previous:number,last:number){
++  return parse(()=>{
++    for(const v of [fromExclusive,toInclusive,previous,last])revision(v,'sequence')
++    requireValue(previous===fromExclusive&&fromExclusive<toInclusive&&toInclusive<=last,'sequence')
++    return {fromExclusive,toInclusive}
++  })
++}
++// One phase per patch. Membership, cycles and downstream effects are evaluated by B07.
++export const parsePatch=(x:unknown)=>parse(()=>{
++  const op=choose(object(x,'patch').op,['remove','setDependencies','reviseGoal'],'op')
++  if(op==='remove')return {op,key:key(exact(x,'op key').key)} as const
++  if(op==='reviseGoal'){
++    const o=exact(x,'op key goal')
++    return {op,key:key(o.key),goal:id(o.goal,'goal')} as const
++  }
++  const o=exact(x,'op key dependsOn'),k=key(o.key)
++  requireValue(Array.isArray(o.dependsOn),'dependsOn')
++  const dependsOn=o.dependsOn.map(key)
++  for(const d of dependsOn)requireValue(d.projectId===k.projectId&&d.versionId===k.versionId&&
++    d.phase===k.phase&&d.taskId!==k.taskId,'dependsOn')
++  requireValue(new Set(dependsOn.map(d=>d.taskId)).size===dependsOn.length,'duplicate')
++  return {op,key:k,dependsOn} as const
++})
+diff --git a/tests/v220/nodes/A03/teams.test.mjs b/tests/v220/nodes/A03/teams.test.mjs
+new file mode 100644
+index 0000000..f8013b4
+--- /dev/null
++++ b/tests/v220/nodes/A03/teams.test.mjs
+@@ -0,0 +1,39 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {parseTaskKey,parseTarget,targetKey,parseRef,parseComplete,checkWindow,parsePatch} from '../../../../packages/tally-contracts/src/teams/index.ts'
++const key={projectId:'P',versionId:'v1',phase:'testing',taskId:'D2'}
++test('project, version, phase and kind separate conversations',()=>{
++  const keys=new Set()
++  for(const projectId of ['P','Q'])for(const phase of ['requirements','architecture','implementation','testing','operations']){
++    const context={projectId,versionId:'v1',phase}
++    for(const target of [{kind:'TASK',key:{...context,taskId:'D2'}},{kind:'DAG',...context}]){
++      const copy=parseTarget(JSON.parse(JSON.stringify(target))).value
++      assert.deepEqual(copy,target)
++      keys.add(targetKey(copy))
++    }
++  }
++  assert.equal(keys.size,20)
++  for(const delta of [{versionId:''},{phase:'ops'},{passed:true}])assert.equal(parseTaskKey({...key,...delta}).ok,false)
++})
++test('incremental completion consumes (3,5] and keeps late messages for next time',()=>{
++  const input={commandId:'c',expectedRevision:7,expectedCheckpoint:3,throughSeq:5,formPatch:{},targetRevision:3}
++  assert.equal(parseComplete(input).ok,true)
++  assert.equal(checkWindow(3,5,3,6).ok,true)
++  for(const [a,b] of [[2,5],[3,3],[3,7],[4,5]])assert.equal(checkWindow(a,b,3,6).ok,false)
++  for(const delta of [{throughSeq:3},{formPatch:{passed:true}},{authorized:true}])assert.equal(parseComplete({...input,...delta}).ok,false)
++})
++test('references carry handles, never local paths or tokens',()=>{
++  const ref={kind:'file',refId:'r1',label:'报告',digest:'a'.repeat(64),mediaType:'text/plain',origin:'attempt-2'}
++  for(const kind of ['text','file','link','report','diagram','source','package'])
++    assert.deepEqual(parseRef({...ref,kind}).value,{...ref,kind})
++  for(const diff of [{refId:'../x'},{origin:'https://user@host'},{path:'x'},{label:'Bearer sample'}])
++    assert.equal(parseRef({...ref,...diff}).ok,false)
++})
++test('reject self edges, duplicates, cross phase updates and full replacements',()=>{
++  const before={...key,taskId:'D1'}
++  const patch={op:'setDependencies',key,dependsOn:[before]}
++  assert.deepEqual(parsePatch(patch).value,patch)
++  for(const dependsOn of [[key],[before,before],[{...before,phase:'operations'}],[{...before,projectId:'Q'}]])
++    assert.equal(parsePatch({...patch,dependsOn}).ok,false)
++  assert.equal(parsePatch({op:'replace',key}).ok,false)
++})
