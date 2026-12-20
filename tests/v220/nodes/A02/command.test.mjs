@@ -57,3 +57,17 @@ test('a caller may add or tighten actions but never widen a built-in scope',()=>
   assert.equal(run({schemaVersion:1,commandId:'c4',scope:{kind:'GLOBAL'},expectedRevision:0,action:'ping',payload:{}},null,ping).ok,true)
   assert.equal(refused({schemaVersion:1,commandId:'c4',scope:project,expectedRevision:0,action:'ping',payload:{}},'P',ping),'scope')
 })
+
+test('review: the URL version and the version object must both match the scope',()=>{
+  const scope={kind:'OBJECT',objectKind:'TASK',projectId:'P',id:'T1',versionId:'v1'}
+  const task={...create,action:'start',scope,payload:{}}
+  const route={projectId:'P',objectKind:'TASK',id:'T1',versionId:'v1'}
+  assert.equal(run(task,route).ok,true)
+  assert.equal(run(task,{...route,versionId:'v2'}).ok,false)
+  assert.equal(run({...task,action:'freezeGraph',scope:{...scope,objectKind:'VERSION',id:'v2'}},
+    {projectId:'P',objectKind:'VERSION',id:'v2'}).ok,false)
+})
+test('review: overriding an action may not erase the built-in payload validation',()=>{
+  const added={...c.ACTIONS,createVersion:{scopes:['PROJECT'],version:'forbidden'}}
+  assert.equal(run({...create,payload:{canonicalVersion:'v1',extra:'x'}},'P',added).ok,false)
+})
