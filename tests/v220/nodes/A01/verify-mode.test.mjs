@@ -82,3 +82,7 @@ test('CI mode with no task or no runnable task never passes',t=>{
   const cli=spawnSync(process.execPath,[entry,'--ci','--task','A01'],{encoding:'utf8'})
   assert.deepEqual([cli.status,JSON.parse(cli.stdout).reason],[2,'BAD_ARGS'])
 })
+
+test('review: mixed-case and numbered GitHub token variables are stripped on all hosts',()=>{
+  assert.deepEqual(childEnv({GitHub_Token:'fixture',gh_enterprise_token:'fixture',GH_CI2_TOKEN:'fixture',Path:'bin'}),{Path:'bin'})
+})
