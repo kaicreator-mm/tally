@@ -124,7 +124,9 @@ steps:
             - 'experiments/v2/selected-business-build/**'
     commands:
       - set -euo pipefail
-      - 'test -d packages/tally-engineering-business/node_modules || npm --prefix packages/tally-engineering-business install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund --registry=https://registry.npmmirror.com ajv@8.17.1'
+      # The business manifest declares the private SDK as a file: tarball that a regular pipeline
+      # cannot have. The legacy tests need only ajv, so they install it without reading the manifest.
+      - 'test -d packages/tally-engineering-business/node_modules || { mkdir -p /tmp/tally-legacy-ajv && npm --prefix /tmp/tally-legacy-ajv install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund --registry=https://registry.npmmirror.com ajv@8.17.1 && mkdir -p packages/tally-engineering-business/node_modules && cp -r /tmp/tally-legacy-ajv/node_modules/. packages/tally-engineering-business/node_modules/; }'
       - 'test -d packages/tally-github-native-c/node_modules || npm --prefix packages/tally-github-native-c install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund --registry=https://registry.npmmirror.com'
       - 'files="$(find web/v2 -type f -name "*.test.mjs" -print)"'
       - test -n "$files"
@@ -215,7 +217,7 @@ steps:
             - 'packages/tally-engineering-business/src/index.mjs'
     commands:
       - set -euo pipefail
-      - 'test -d packages/tally-engineering-business/node_modules || npm --prefix packages/tally-engineering-business install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund --registry=https://registry.npmmirror.com ajv@8.17.1'
+      - 'test -d packages/tally-engineering-business/node_modules || { mkdir -p /tmp/tally-legacy-ajv && npm --prefix /tmp/tally-legacy-ajv install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund --registry=https://registry.npmmirror.com ajv@8.17.1 && mkdir -p packages/tally-engineering-business/node_modules && cp -r /tmp/tally-legacy-ajv/node_modules/. packages/tally-engineering-business/node_modules/; }'
       - node --test packages/tally-github-c/test/release-delivery.test.mjs experiments/v2/release/host-release.test.mjs
       - bash -n experiments/v2/selected-business-build/run-clean.sh
       - node --check experiments/v2/selected-business-build/bundle-local-codex.mjs
@@ -241,7 +243,7 @@ steps:
             - 'packages/tally-engineering-business/schemas/guided-journey-v1.schema.json'
     commands:
       - set -euo pipefail
-      - 'test -d packages/tally-engineering-business/node_modules || npm --prefix packages/tally-engineering-business install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund --registry=https://registry.npmmirror.com ajv@8.17.1'
+      - 'test -d packages/tally-engineering-business/node_modules || { mkdir -p /tmp/tally-legacy-ajv && npm --prefix /tmp/tally-legacy-ajv install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund --registry=https://registry.npmmirror.com ajv@8.17.1 && mkdir -p packages/tally-engineering-business/node_modules && cp -r /tmp/tally-legacy-ajv/node_modules/. packages/tally-engineering-business/node_modules/; }'
       - node --test packages/tally-engineering-business/test/guided-intake.test.mjs
       - echo V2_GUIDED_INTAKE_PASS_NO_EXTERNAL_REPO_CLONE
 
