@@ -27,6 +27,14 @@ when:
         - 'experiments/v2/github-only-observation/**'
         # native-c tests import experiments/v2/t06d-host-claim-publication/single-writer.mjs (#942)
         - 'experiments/v2/t06d-host-claim-publication/**'
+        # v2.2.0 (A01 #681): root build entry, verification scripts, task tests and new runtime packages.
+        - 'package.json'
+        - 'package-lock.json'
+        - 'tsconfig.base.json'
+        - 'scripts/v220/**'
+        - 'tests/v220/**'
+        - 'packages/tally-contracts/**'
+        - 'apps/tally-host/**'
       # Exclude documentation inside otherwise source-relevant package folders.
       exclude:
         - '**/*.md'
@@ -69,6 +77,12 @@ clone:
         - 'experiments/v2/github-only-observation'
         # Imported by packages/tally-github-native-c tests; absent => ERR_MODULE_NOT_FOUND (#942)
         - 'experiments/v2/t06d-host-claim-publication'
+        # v2.2.0 (A01 #681): scripts/v220 and tests/v220, plus the new contracts and host packages.
+        # Root files (package.json, package-lock.json, tsconfig.base.json) are always present in cone mode.
+        - 'scripts/v220'
+        - 'tests/v220'
+        - 'packages/tally-contracts'
+        - 'apps/tally-host'
 
 steps:
   - name: exact-source
@@ -145,8 +159,10 @@ steps:
       - 'npm --prefix apps/tally-web rebuild esbuild rollup --registry=https://registry.npmmirror.com'
       # Vite transpilation is not a TypeScript typecheck; reuse the same npm ci.
       - ./apps/tally-web/node_modules/.bin/tsc --noEmit -p apps/tally-web/tsconfig.json
-      - npm --prefix apps/tally-web run build
+      - npm --prefix apps/tally-web run build -- --manifest
       - test -f apps/tally-web/dist/index.html
+      # v2.2.0 (A01 #681): the emitted bundle must not contain the Node SDK.
+      - node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist
       - echo V2_REACT_UI_PASS
 
   - name: v2-agent-providers
@@ -262,3 +278,61 @@ steps:
       - set -euo pipefail
       - node --test packages/tally-github-c/test/report-projection.test.mjs packages/tally-github-c/test/correction-reconciliation.test.mjs experiments/v2/github-only-observation/observation.test.mjs
       - echo V2_OBSERVATION_OFFLINE_PASS_NO_LIVE_GITHUB_FETCH
+
+  # v2.2.0 (A01 #681): task verification entry. A regular pipeline reads no secrets, so the
+  # private SDK clean install is NOT_RUN here (recorded, never inferred) and is proven separately
+  # in an isolated environment. Host and business tasks are classified NOT_RUN by targets.json.
+  - name: v220-task-source-verify
+    image: bash
+    when:
+      - event: [push, pull_request]
+        path:
+          include:
+            - '.woodpecker/ci.yaml'
+            - 'package.json'
+            - 'package-lock.json'
+            - 'tsconfig.base.json'
+            - 'scripts/v220/**'
+            - 'tests/v220/**'
+      - event: [manual]
+    commands:
+      - set -euo pipefail
+      - 'test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"'
+      - 'echo "V220_SOURCE sha=$(git rev-parse HEAD) tree=$(git rev-parse HEAD^{tree})"'
+      - 'node -e "process.versions.node.split(String.fromCharCode(46))[0]===String(24)||process.exit(1)"'
+      - test -f package.json
+      - test -f package-lock.json
+      - test -f scripts/v220/verify.mjs
+      - test -d tests/v220/nodes
+      - 'test -d node_modules || npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmmirror.com'
+      - |
+        if ls -d tests/v220/nodes/W* >/dev/null 2>&1 && [ ! -d apps/tally-web/node_modules ]; then
+          npm --prefix apps/tally-web ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmmirror.com
+        fi
+      - node scripts/v220/verify.mjs --ci
+      - npm run verify:runtime
+      - |
+        set +e
+        npm run verify:sdk
+        code=$?
+        set -e
+        test "$code" -eq 2 || { echo "V220_SDK_CHECK_UNEXPECTED_EXIT $code"; exit 1; }
+        echo "V220_SDK_CLEAN_INSTALL_NOT_RUN_IN_CI (SDK_ENV_BLOCKED as expected)"
+      - echo V220_TASK_SOURCE_CHECKS_PASS
+
+  # v2.2.0 (A01 #681): the contracts package is pure, so CI installs and runs it fully.
+  - name: v220-contracts
+    image: bash
+    when:
+      - event: [push, pull_request]
+        path:
+          include: ['.woodpecker/ci.yaml', 'packages/tally-contracts/**']
+      - event: [manual]
+    commands:
+      - set -euo pipefail
+      - |
+        test -f packages/tally-contracts/package.json || { echo V220_CONTRACTS_ABSENT; exit 0; }
+      - npm --prefix packages/tally-contracts ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmmirror.com
+      - npm --prefix packages/tally-contracts run typecheck
+      - npm --prefix packages/tally-contracts test
+      - echo V220_CONTRACTS_PASS
