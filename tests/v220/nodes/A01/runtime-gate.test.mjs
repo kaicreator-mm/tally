@@ -88,6 +88,13 @@ test('only host and business may lock the exact SDK root from a vendored tarball
   assert.deepEqual(rules('apps/tally-host',{...host,dependencies:{'@kaicreator/domain-harness-microkernel':'0.10.3'}},sdkLock()),['PACKAGE_DEPENDENCY'])
   assert.deepEqual(rules('apps/tally-host',host,sdkLock('0.11.10')),['PACKAGE_LOCK_SDK'])
   assert.deepEqual(rules('apps/tally-host',host,sdkLock('0.11.11','sha512-fake')),['PACKAGE_LOCK_SDK'])
+  // A real consumer lock lists the SDK's bundled xstate and external dependencies under and beside it.
+  const consumer=sdkLock()
+  consumer.packages['node_modules/'+SDK].resolved=sdkRange
+  consumer.packages['node_modules/'+SDK+'/node_modules/xstate']={version:'5.33.2-dh.1',inBundle:true}
+  consumer.packages['node_modules/@photostructure/sqlite']={version:'2.5.0'}
+  consumer.packages['node_modules/yaml']={version:'2.9.1'}
+  assert.deepEqual(rules('apps/tally-host',{...host,dependencies:{[SDK]:'file:dist/vendor/kaicreator-domain-harness-0.11.11.tgz'}},consumer),[])
   const old=sdkLock()
   old.packages['node_modules/@kaicreator/domain-harness-host-node']={version:'0.10.3'}
   assert.deepEqual(rules('apps/tally-host',host,old),['PACKAGE_LOCK_SDK'])

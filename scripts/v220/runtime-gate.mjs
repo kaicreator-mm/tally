@@ -76,9 +76,10 @@ export function gate(root=here,{webDist=null}={}) {
     if(existsSync(join(root,lockFile))) {
       const pkgLock=read(lockFile)
       if(pkgLock.lockfileVersion!==3)findings.push({rule:'PACKAGE_LOCK_VERSION',file:lockFile})
+      // Only direct dependencies are judged. A package nested under the SDK is the SDK's own, such as its bundled xstate.
       for(const [key,entry] of Object.entries(pkgLock.packages??{}))
-        if(key.includes('node_modules/@kaicreator/')&&(key!=='node_modules/'+SDK||sdk!=='root'
-          ||entry.version!==SDK_ID.version||entry.integrity!==SDK_ID.integrity))
+        if(key.startsWith('node_modules/@kaicreator/')&&!key.slice('node_modules/'.length).includes('node_modules/')
+          &&(key!=='node_modules/'+SDK||sdk!=='root'||entry.version!==SDK_ID.version||entry.integrity!==SDK_ID.integrity))
           findings.push({rule:'PACKAGE_LOCK_SDK',file:lockFile,detail:key})
     } else if(usesSdk)findings.push({rule:'PACKAGE_LOCK_MISSING',file:lockFile})
   }
