@@ -62,3 +62,22 @@ test('the result shape is exactly this snapshot and carries no confidence or ver
   for(const hit of result.hits)
     for(const key of ['verifier','proof','authorized','passed','confidence','trust'])assert.equal(Object.hasOwn(hit,key),false)
 })
+
+test('review: one result limit for all surfaces including navigated hits',async()=>{
+  const {searchEvidence}=await load()
+  for(const question of [{},{keys:['DP-K02-R19-01'],direction:'OUT',surfaces:['keys']}]){
+    const result=ok(searchEvidence(question,{maxVisited:5000,maxReturned:1}))
+    assert.equal(result.hits.length,1)
+    assert.equal(result.complete,false)
+    assert.ok(result.truncations.some(t=>t.reason==='RESULT_LIMIT'))
+    assert.deepEqual(result.counterexamples.map(limit=>limit.forHit),[result.hits[0].id])
+  }
+})
+test('review: a result does not expose the cached source line arrays',async()=>{
+  const {searchEvidence}=await load()
+  const read=()=>ok(searchEvidence({surfaces:['keys']},PLENTY))
+  const before=read(),returned=read(),line=before.hits[0].source.lines[0]
+  returned.hits[0].source.lines[0]=0
+  returned.counterexamples[0].source.lines[0]=0
+  assert.equal(read().hits[0].source.lines[0],line)
+})

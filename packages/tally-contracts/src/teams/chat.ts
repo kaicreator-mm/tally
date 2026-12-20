@@ -15,6 +15,10 @@ function formPatch(x:unknown,allowEmpty:boolean):FormPatch{
     refuse(/^[A-Za-z][\w.-]{0,63}$/.test(key),'formPatch.'+key)
     refuse(value===null||typeof value==='boolean'||(typeof value==='number'&&Number.isFinite(value))
       ||(typeof value==='string'&&value.length<=4000),'formPatch.'+key)
+    // Auth flows use dedicated controls. Chat stores only references or a clear operation.
+    const field=key.split('.').at(-1)!.replace(/[-_]/g,'').toLowerCase()
+    refuse(value===null||!['password','passwd','apikey','token','accesstoken','refreshtoken',
+      'secret','clientsecret','privatekey','authorization'].includes(field),'formPatch.'+key)
     patch[key]=value as FormValue
   }
   refuseSecrets(o,'formPatch')

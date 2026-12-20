@@ -45,11 +45,14 @@ test('withdrawal, a replayed write and a lone read behave as in H01, on durable 
   try{
     const command={commandId:'alice-version-Q',action:'createVersion',scope:projectScope(s.Q.projectId),
       expectedRevision:3,payload:{canonicalVersion:'R2'}}
-    assert.equal((await s.alice.command(catalogOf(s.Q),command)).status,202)
+    const ack=await s.alice.command(catalogOf(s.Q),command)
+    assert.equal(ack.status,202)
+    assert.equal((await s.alice.send('GET',ack.headers.location)).status,200)
     s.store.transact(s.store.snapshot().revision,
       tx=>{tx.run('DELETE FROM grants WHERE project_id = ? AND account_id = ?',[s.Q.projectId,'id_alice'])})
     const list=await s.alice.send('GET',LIST)
     assert.deepEqual([list.body.data.map(p=>p.name),list.body.revision],[['P'],3])
+    assert.equal((await s.alice.send('GET',ack.headers.location)).status,404)
     const replay=await s.alice.command(catalogOf(s.Q),command)
     assert.deepEqual(withoutTrace(replay),{status:404,error:{code:'NOT_FOUND',retryable:false,actions:[]}})
     const own=await s.alice.send('GET',catalogOf(s.P))
@@ -65,7 +68,10 @@ test('one command submitted twice at the same moment: one write, and both read t
       expectedRevision:3,payload:{canonicalVersion:'R3'}}
     const [first,second]=await Promise.all([s.alice.command(catalogOf(s.P),command),s.alice.command(catalogOf(s.P),command)])
     assert.deepEqual([first.status,second.status].sort(),[200,202])
-    assert.deepEqual(second.body,first.body,'the replay reads the receipt of the write that was accepted')
+    const ack=first.status===202?first:second,done=ack===first?second:first
+    assert.equal(ack.body.state,'ACCEPTED')
+    assert.deepEqual(done.body,{...ack.body,state:'SUCCEEDED'})
+    assert.deepEqual((await s.alice.send('GET',ack.headers.location)).body,done.body)
     assert.equal(rows(s.store,'SELECT count(*) AS n FROM commands WHERE command_id = ?','alice-once')[0].n,1)
     assert.equal(revisionOf(s.store,s.P.projectId),4)
     assert.equal(rows(s.store,'SELECT count(*) AS n FROM versions WHERE canonical_version = ?','R3')[0].n,1)
@@ -145,4 +151,18 @@ test('the epoch of an account ends its sessions on the next request, and logout 
     assert.equal((await s.owner.send('DELETE','/api/v1/session')).status,200)
     assert.equal(sessionsOf(s.ownerAccountId),0)
   }finally{s.remove()}
+})
+
+test('review: revision conflicts stop after the bounded write budget',async()=>{
+  const {sqlitePorts}=await load()
+  let attempts=0
+  const projects=sqlitePorts({snapshot:()=>({revision:0}),transact(){
+    if(++attempts>5)throw Error('write exceeded its retry budget')
+    return {kind:'conflict'}
+  }}).projects
+  await assert.rejects(projects.submit({actorId:'alice',commandId:'bounded',run:async tx=>{
+    await tx.grant('p','alice','write')
+    return {replayed:false}
+  }}),e=>e.status===409&&e.code==='REVISION_CONFLICT')
+  assert.equal(attempts,5)
 })
