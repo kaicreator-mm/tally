@@ -2,7 +2,33 @@
 
 2026-12-20 · [版本 #670](https://github.com/kaicreator-mm/tally/issues/670) · [草案 #680](https://github.com/kaicreator-mm/tally/pull/680) · **PROPOSED / NOT_ACTIVE**
 
-**入口**　把 [CODEX_START.md](CODEX_START.md) 里的启动词交给本地 Codex。先做只读预检。实施图为 48 项、120 条直接依赖、20 层。46 个 Builder 任务，2 个独立验证任务。层数不代表工期。当前没有在本包中登记真实派发。
+**入口**　让本地 Codex 直接从 GitHub 读取 [启动词](CODEX_START.md)。先做只读预检。实施图为 48 项、120 条直接依赖、20 层。46 个 Builder 任务，2 个独立验证任务。层数不代表工期。当前没有在本包中登记真实派发。
+
+## GitHub 交接
+
+[53 份提示词索引](PROMPTS.md) · [交互式任务浏览器](START.html) · [Teams 原型](../prototype-teams/Tally-v2.2.0-Teams.html) · [完整性清单](SHA256SUMS)
+
+GitHub 网页可直接浏览 Markdown 索引。交互版需要用浏览器打开本地导出的 START.html。两个目录一起导出即可保留相对链接。原型和规划材料共用同一提交。启动词会让 Agent 自动准备文件，只给模型加载当前任务。
+
+以下示例适用于已确认 origin 指向该仓库的 Git Bash。使用独立目录，不改本地产品分支。指定 PIN 时请保留指定值。
+
+```bash
+set -eu
+repo=kaicreator-mm/tally
+branch=planning/v2.2.0-prototype-r72
+ref=$(gh api "repos/$repo/pulls/680" --jq '.head.sha')
+PIN=${PIN:-$ref}
+[[ "$PIN" =~ ^[0-9a-f]{40}$ ]]
+temp=$(mktemp -d)
+git init -q --bare "$temp/plan.git"
+git -C "$temp/plan.git" fetch --no-tags "$(git remote get-url origin)" "refs/heads/$branch:refs/heads/plan"
+git -C "$temp/plan.git" merge-base --is-ancestor "$PIN" refs/heads/plan
+dir=docs/versions/v2.2.0
+git -C "$temp/plan.git" archive --format=tar --output="$temp/pack.tar" "$PIN" "$dir/teams-l3" "$dir/prototype-teams"
+tar -xf "$temp/pack.tar" -C "$temp"
+(cd "$temp/$dir" && sha256sum -c teams-l3/SHA256SUMS --quiet && node teams-l3/verify-pack.mjs)
+printf 'PIN=%s\nPACK=%s\n' "$PIN" "$temp/$dir/teams-l3"
+```
 
 ## 产品目标和 L2 增量
 
