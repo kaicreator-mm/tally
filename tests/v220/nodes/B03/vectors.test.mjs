@@ -158,3 +158,16 @@ test('both must-checks matched by independent current passes with nothing pendin
   assert.deepEqual(Object.keys(verdict).sort(),
     ['aside','blocking','candidate','conflicts','counterexamples','digest','failures','matrix','outcome','request'])
 })
+
+test('review: two conflicting runs and an independent failure remain visible on one atom',async()=>{
+  const {classifyEvidence}=await load()
+  const held=[...passing().held]
+  for(const run of ['first','second']){
+    held.push(failed('failed-'+run,'export.snapshot',['rows'],{run}),notRun('absent-'+run,'export.snapshot',['rows'],{run}))
+  }
+  held.push(failed('independent','export.snapshot',['rows'],{run:'third'}))
+  const v=ok(classifyEvidence(required(),observations(held)))
+  assert.deepEqual(v.conflicts,[{obligation:'export.snapshot',atom:'rows',runs:['first','second']}])
+  assert.deepEqual(v.failures,[{obligation:'export.snapshot',atom:'rows',runs:['third']}])
+  assert.deepEqual(v.blocking.states,['CONFLICT','FAIL'])
+})

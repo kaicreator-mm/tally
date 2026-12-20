@@ -72,13 +72,13 @@ export function parseVerdict(x:unknown):Verdict{
         .map((state,at)=>choice(state,ATOM_STATES,`verdict.blocking.states[${at}]`)) as AtomState[],
       gaps:list(blocking.gaps,256,'verdict.blocking.gaps').map((item,at)=>gap(item,`verdict.blocking.gaps[${at}]`)),
     },
+    failures:list(o.failures,4096,'verdict.failures').map((item,at)=>where(item,`verdict.failures[${at}]`)),
+    conflicts:list(o.conflicts,4096,'verdict.conflicts').map((item,at)=>where(item,`verdict.conflicts[${at}]`)),
   }
   refuse(typeof o.digest==='string'&&HEX64.test(o.digest),'verdict.digest')
   refuse(o.digest===digest(core),'verdict.digest')
   return {
     ...core,
-    failures:list(o.failures,4096,'verdict.failures').map((item,at)=>where(item,`verdict.failures[${at}]`)),
-    conflicts:list(o.conflicts,4096,'verdict.conflicts').map((item,at)=>where(item,`verdict.conflicts[${at}]`)),
     request:{
       selected:handles(request.selected,'verdict.request.selected'),
       omitted:handles(request.omitted,'verdict.request.omitted'),

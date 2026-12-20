@@ -128,7 +128,7 @@ function exclusionOf(option:Option,keys:ReadonlyMap<string,Hit[]>):{because:Excl
   if(option.readOnlyTriggersWrite)return {because:'READ_TRIGGERS_WRITE',detail:'只读调用可以触发写操作'}
   const broken=option.probes?.find(probe=>!probe.holds)
   if(broken!==undefined)return {because:'BREAKS_CRITERION',detail:`${broken.criterion} 不成立：${broken.test.path}`}
-  if(option.kind==='abstraction'&&option.callers.length<2)return {because:'SINGLE_CONSUMER',detail:'只有一处消费者，不推抽象'}
+  if(option.kind==='abstraction'&&new Set(option.callers.map(c=>JSON.stringify([c.repoId,c.path]))).size<2)return {because:'SINGLE_CONSUMER',detail:'只有一处消费者，不推抽象'}
   const conflict=option.semantics.find(seen=>seen.compatible==='CONFLICT'&&evidenced(seen.citations,keys))
   if(conflict!==undefined)return {because:'SEMANTIC_CONFLICT',detail:`${conflict.dimension} 与依据冲突`}
   const incompatible=option.semantics.find(seen=>seen.compatible==='NO'&&evidenced(seen.citations,keys))

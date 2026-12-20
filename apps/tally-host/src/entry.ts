@@ -28,6 +28,8 @@ function steps(projects:ProjectService,sessions:SessionService):Step[] {
     {method:'GET',path:'/api/v1/session',pattern:/^\/api\/v1\/session$/,run:ctx=>sessions.read(ctx)},
     {method:'POST',path:'/api/v1/session',pattern:/^\/api\/v1\/session$/,run:ctx=>sessions.open(ctx)},
     {method:'DELETE',path:'/api/v1/session',pattern:/^\/api\/v1\/session$/,run:ctx=>sessions.close(ctx)},
+    {method:'GET',path:'/api/v1/operations/{operationId}',pattern:new RegExp(`^/api/v1/operations/${part}$`),
+      run:(ctx,id)=>projects.operation(ctx,id)},
     {method:'GET',path:'/api/v1/projects',pattern:/^\/api\/v1\/projects$/,run:ctx=>projects.listProjects(ctx)},
     {method:'POST',path:'/api/v1/projects',pattern:/^\/api\/v1\/projects$/,run:ctx=>projects.createProject(ctx)},
     {method:'GET',path:'/api/v1/projects/{projectId}/versions',pattern:new RegExp(`${project}/versions$`),

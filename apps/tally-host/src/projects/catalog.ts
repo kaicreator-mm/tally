@@ -14,6 +14,7 @@ import {accepted,digestOf,parseWrite,replayed,requireWrite} from './commands.ts'
 export type ProjectRef={projectId:Id,name:string,revision:number,access:Access,binding:Binding|null}
 export type VersionRef={versionId:Id,canonicalVersion:string,revision:number}
 export type ProjectService={
+  operation(ctx:Context,id:string):Promise<Reply>
   listProjects(ctx:Context):Promise<Reply>
   createProject(ctx:Context):Promise<Reply>
   bindProject(ctx:Context,projectId:string):Promise<Reply>
@@ -168,5 +169,19 @@ export function createProjects(ports:Ports):ProjectService {
       return {receipt:done,replayed:false}
     },()=>({projectId,canonicalVersion}))
   }
-  return {listProjects,createProject,bindProject,createVersion,listVersions}
+  // The command was committed before the acknowledgement. Only its actor may read the
+  // terminal receipt, and a grant revoked since then must be respected on every read.
+  async function operation(ctx:Context,value:string):Promise<Reply>{
+    const {account}=await sessions.live(ctx)
+    const found=await projects.operation(account.accountId,pathId(value))
+    if(!found||found.operationId!==value)throw new Refusal(404,'NOT_FOUND')
+    const projectId=found.scope.kind==='PROJECT'?found.scope.projectId:
+      found.scope.kind==='GLOBAL'&&found.action===CREATE?found.evidenceRefs[0]:undefined
+    if(!projectId)throw new Refusal(404,'NOT_FOUND')
+    const access=await projects.access(projectId,account.accountId)
+    if(!access)throw new Refusal(404,'NOT_FOUND')
+    const permitted=access==='write'&&(found.action!==CREATE||account.roles.includes(OWNER))
+    return {status:200,body:permitted?found:{...found,nextAllowedActions:[]}}
+  }
+  return {operation,listProjects,createProject,bindProject,createVersion,listVersions}
 }

@@ -144,6 +144,11 @@ export function parseBaseline(x:unknown):Baseline{
   const decisions=list(o.decisions,64,'baseline.decisions').map((item,at)=>decision(item,`baseline.decisions[${at}]`))
   unique(decisions.map(item=>item.reading),'baseline.decisions')
   decisions.forEach((item,at)=>refuse(readings.some(known=>known.id===item.reading),`baseline.decisions[${at}].reading`))
+  const questions=decisions.map(item=>{
+    const option=readings.find(known=>known.id===item.reading)!
+    return JSON.stringify([option.behaviour,option.when])
+  })
+  unique(questions,'baseline.decisions')
   const facts=list(o.facts,64,'baseline.facts').map((item,at)=>fact(item,`baseline.facts[${at}]`))
   unique(facts.map(item=>item.name),'baseline.facts')
   return {revision,behaviours,readings,rules,decisions,facts}

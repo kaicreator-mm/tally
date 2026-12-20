@@ -85,3 +85,11 @@ test('a fix may not name an obligation the verdict never judged',async()=>{
   refused(planRecheck(before,fix({affects:['nobody']})),'fix.affects[0]')
   refused(planRecheck(before,fix({affects:['export.snapshot','export.snapshot']})),'fix.affects')
 })
+
+test('review: a detached failure list cannot change the meaning of a recheck',async()=>{
+  const {classifyEvidence,planRecheck}=await load()
+  const before=ok(classifyEvidence(required(),observations([...passing().held,
+    failed('rec-independent','export.snapshot',['rows'],{run:'third'})])))
+  assert.equal(before.failures.length,1)
+  refused(planRecheck({...before,failures:[]},fix()),'verdict.digest')
+})

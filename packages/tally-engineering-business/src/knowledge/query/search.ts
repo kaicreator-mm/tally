@@ -95,8 +95,16 @@ function run(q:Question,b:Budget,loaded:Imported):SearchResult{
   }
   const {hits,truncations,visited}=state
   const seen=new Set<string>()
-  const add=(hit:Hit):Hit=>{
+  const add=(hit:Hit,surface:Surface|'edges'=hit.surface):Hit|undefined=>{
     if(seen.has(hit.id))return hits.find(item=>item.id===hit.id)!
+    // SDK limits apply per scan. The consumer supplies one budget for the whole query.
+    if(b.maxReturned!==undefined&&hits.length>=b.maxReturned){
+      if(!truncations.some(cut=>cut.surface===surface&&cut.reason==='RESULT_LIMIT')){
+        const of={keys:inventory.keys.length,edges:inventory.relations.length,titles:inventory.titles.length,nodes:inventory.historical.length}
+        truncations.push({surface,reason:'RESULT_LIMIT',visited:visited[surface],of:of[surface]})
+      }
+      return undefined
+    }
     seen.add(hit.id);hits.push(hit)
     return hit
   }
@@ -149,11 +157,12 @@ function run(q:Question,b:Budget,loaded:Imported):SearchResult{
         const end=path.nodes[1]
         if(end===undefined)continue
         for(const edge of edges.filter(item=>goes(item,start,end))){
-          add(edgeHit(edge,placeOf(edge.sourceId)))
+          if(!add(edgeHit(edge,placeOf(edge.sourceId))))continue
           const other=edge.from===start?edge.to:edge.from
           const reached=inventory.keys.find(key=>key.key===other&&key.standing==='advisory')
           if(reached){
-            const hit=add(keyHit(reached))
+            const hit=add(keyHit(reached),'edges')
+            if(!hit)continue
             hit.via=[...(hit.via??[]),{relationId:edge.id,direction,from:edge.from,predicate:edge.predicate,to:edge.to}]
           }
         }
@@ -192,7 +201,8 @@ function run(q:Question,b:Budget,loaded:Imported):SearchResult{
   }
   if(!state.inventory.complete)truncations.push({surface:'inventory',reason:'INVENTORY_INCOMPLETE',gaps:state.inventory.gaps})
   state.complete=state.inventory.complete&&truncations.length===0
-  return state
+  // The source spans belong to the pinned in-process inventory. Never lend them to a caller.
+  return structuredClone(state)
 }
 
 function keyHit(key:ReferenceRecord):Hit{

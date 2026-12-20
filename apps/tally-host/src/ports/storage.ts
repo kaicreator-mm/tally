@@ -59,6 +59,7 @@ export interface Projects {
   versions(projectId:Id):Maybe<VersionRecord[]>
   // The access an account holds right now; null when it holds none.
   access(projectId:Id,accountId:Id):Maybe<Access|null>
+  operation(actorId:Id,operationId:Id):Maybe<Receipt|null>
   // Runs one write under the actor and command identity. A throw rolls the whole write back.
   submit(unit:WriteUnit):Maybe<WriteOutcome>
 }

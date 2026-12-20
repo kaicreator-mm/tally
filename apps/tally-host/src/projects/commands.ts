@@ -17,7 +17,7 @@ export function parseWrite(body:unknown,route:Route,action:string):Command {
 // The digest binds action, target and payload. The same key with this digest reads the original
 // receipt; the same key with another is a conflict.
 export async function digestOf(command:Command):Promise<string> {
-  return sha256Hex(canonicalJson({action:command.action,scope:command.scope,payload:command.payload}))
+  return sha256Hex(canonicalJson({action:command.action,scope:command.scope,expectedRevision:command.expectedRevision,payload:command.payload}))
 }
 
 // Current permission, then target. No access is a 404, the same as for a missing project: the
@@ -38,5 +38,6 @@ export async function replayed(tx:WriteTx,actorId:Id,command:Command,digest:stri
 }
 
 // A first submission is accepted with the place to read it back; a replay reads the receipt.
-export const accepted=(outcome:WriteOutcome):Reply=>({status:outcome.replayed?200:202,body:outcome.receipt,
-  headers:{location:`${API_PATH}/operations/${outcome.receipt.operationId}`}})
+export const accepted=(outcome:WriteOutcome):Reply=>({status:outcome.replayed?200:202,body:outcome.replayed?outcome.receipt:
+    {...outcome.receipt,state:'ACCEPTED'},
+  headers:{location:`${API_PATH}/operations/${encodeURIComponent(outcome.receipt.operationId)}`}})

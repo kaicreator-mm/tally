@@ -90,3 +90,10 @@ test('with one option left and a cost of it unverified, it is the single one and
   assert.deepEqual([decision.status,decision.chosen],['SINGLE','local'])
   assert.deepEqual(decision.counterexamples.map(item=>[item.kind,item.text]),[['UNVERIFIED_COST','兼容成本没有依据：有']])
 })
+
+test('review: two lines of the same consumer do not justify a public abstraction',async()=>{
+  const caller={repoId:'kaicreator-mm/tally',path:'apps/tally-host/src/entry.ts'}
+  const shared=option({id:'shared',kind:'abstraction',callers:[{...caller,lines:[2,5]},{...caller,lines:[6,9]}]})
+  const decision=await compare(await ready(),{options:[KEEP,shared]})
+  assert.deepEqual(standings(decision)[1],['shared','EXCLUDED','SINGLE_CONSUMER'])
+})

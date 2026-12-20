@@ -93,6 +93,11 @@ export class Memory {
     remove:async token=>this.rows.sessions.delete(token),
   }
   projects={
+    operation:async(actor,op)=>{
+      for(const [key,item] of this.rows.commands)
+        if(key.startsWith(pair(actor,''))&&item.receipt.operationId===op)return item.receipt
+      return null
+    },
     sources:async()=>[...this.rows.sources.keys()],
     listBySource:async source=>{
       if(this.rows.down.has(source))throw new this.unavailable(source)

@@ -234,6 +234,9 @@ function changeSince(decision:Decision,held:Baseline,barred:ReadonlyMap<string,E
     if(decision.decidedOn.readings[reading.id]!==digest(readingWords(reading)))return `口径 ${reading.id} 的文字已修订`
   const behaviour=held.behaviours.find(item=>item.id===chosen.behaviour) as Behaviour
   if(decision.decidedOn.behaviour!==digest(behaviourWords(behaviour)))return '行为陈述已修订'
+  const requiredFacts=new Set(group.flatMap(option=>option.observed===undefined?[]:[option.observed]))
+  if(requiredFacts.size!==Object.keys(decision.decidedOn.facts).length||
+    [...requiredFacts].some(name=>!Object.hasOwn(decision.decidedOn.facts,name)))return '决定所依赖的事实清单已变化'
   for(const [name,value] of Object.entries(decision.decidedOn.facts)){
     const fact=held.facts.find(fact=>fact.name===name)
     if(fact===undefined||fact.value!==value)return `已知事实 ${name} 已变化`
