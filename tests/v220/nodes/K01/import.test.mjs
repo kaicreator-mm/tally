@@ -184,3 +184,9 @@ test('a changed source marks its users for re-check; an incomplete index never c
     assert.match(affected.reason,/SOURCE_MISSING/)
   }
 })
+
+test('review: unknown names in reverse lookup do not inherit JS object properties',async()=>{
+  const {reverseIndex}=await fresh()
+  for(const key of ['toString','constructor','__proto__'])
+    assert.deepEqual(reverseIndex.affectedBy({kind:'key',key}),{status:'known',items:[]})
+})

@@ -2,6 +2,6 @@
 export function childEnv(env=process.env) {
   const out={...env}
   for(const key of Object.keys(out))
-    if(key==='NODE_TEST_CONTEXT'||/^(GH_|GITHUB_)[A-Z_]*TOKEN$/.test(key))delete out[key]
+    if(/^NODE_TEST_CONTEXT$/i.test(key)||/^(?:GH|GITHUB)_[A-Z0-9_]*TOKEN$/i.test(key))delete out[key]
   return out
 }
