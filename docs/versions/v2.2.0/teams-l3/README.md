@@ -1,8 +1,10 @@
+# F1 · [原生任务索引](NATIVE.md) · [控制端与实施启动词](CODEX_START.md)
+
 # Tally v2.2.0 · 从 Teams 原型到 L3
 
 2026-12-20 · [版本 #670](https://github.com/kaicreator-mm/tally/issues/670) · [草案 #680](https://github.com/kaicreator-mm/tally/pull/680) · **F1 · DESIGN_FROZEN / NATIVE STATUS SEPARATE**
 
-**入口**　让本地 Codex 直接从 GitHub 读取 [启动词](CODEX_START.md)。先做只读预检。实施图为 48 项、120 条直接依赖、20 层。46 个 Builder 任务，2 个独立验证任务。层数不代表工期。当前没有在本包中登记真实派发。
+**入口**　让本地 Codex 直接从 GitHub 读取 [启动词](CODEX_START.md)。先做只读预检。实施图为 48 项、120 条直接依赖、20 层。46 个 Builder 任务，2 个独立验证任务。层数不代表工期。已登记 48 个 Issue。派发必须另查真实依赖、身份和 Claim。
 
 [联合审核与冻结](FREEZE.md) · [L2 变化](L2.md) · [A01 修订](A01.md)
 
