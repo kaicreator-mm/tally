@@ -21,6 +21,7 @@ function scope(x:unknown):Scope{
   const objectKind=id(o.objectKind,'objectKind')
   if(['TASK','DAG'].includes(objectKind))requireValue(versionId,'versionId')
   const base={kind,projectId,versionId,objectKind,id:id(o.id,'id')} as const
+  if(objectKind==='VERSION')requireValue(base.id===versionId,'versionId')
   if(!withGit)return base
   const g=exact(o.git,'repoId ref commit tree','git')
   const commit=id(g.commit,'git.commit'),tree=id(g.tree,'git.tree')
@@ -31,14 +32,17 @@ function scope(x:unknown):Scope{
 export const parseScope=(x:unknown)=>parse(()=>scope(x))
 
 // The request path a command was sent to. The scope must name exactly the same target.
-export type Route=string|null|{projectId?:string|null,objectKind?:string|null,id?:string|null}
-type RouteParts={projectId:string|null,objectKind:string|null,id:string|null}
+export type Route=string|null|{projectId?:string|null,versionId?:string|null,objectKind?:string|null,id?:string|null}
+type RouteParts={projectId:string|null,versionId:string|null|undefined,objectKind:string|null,id:string|null}
 function routeParts(x:Route):RouteParts{
-  const r=typeof x==='string'||x===null?{projectId:x}:object(x,'route')
-  const part=(v:unknown)=>typeof v==='string'?v:null
-  return {projectId:part(r.projectId),objectKind:part(r.objectKind),id:part(r.id)}
+  const r:Record<string,unknown>=typeof x==='string'||x===null?{projectId:x}:object(x,'route')
+  for(const key of Object.keys(r))requireValue(['projectId','versionId','objectKind','id'].includes(key),'route')
+  const part=(v:unknown)=>v===null||v===undefined?null:id(v,'route')
+  return {projectId:part(r.projectId),objectKind:part(r.objectKind),id:part(r.id),
+    versionId:r.versionId===undefined?undefined:part(r.versionId)}
 }
 function binds(target:Scope,r:RouteParts){
+  if(r.versionId!==undefined&&(!('versionId' in target)||target.versionId!==r.versionId))return false
   if(target.kind==='GLOBAL')return r.projectId===null&&r.objectKind===null&&r.id===null
   if(target.kind==='VISIBLE_SET')return false
   if(target.projectId!==r.projectId)return false
@@ -120,9 +124,13 @@ export function parseCommand(x:unknown,route:Route,actions:Actions=DEFAULT_ACTIO
     const payload=object(o.payload,'payload')
     refuseVerdicts(payload,'payload')
     const rule=actions[action]!
+    const required=Object.hasOwn(DEFAULT_ACTIONS,action)?DEFAULT_ACTIONS[action]?.payload:undefined
+    const normalized=required?required(payload):payload
+    const result=rule.payload&&rule.payload!==required?rule.payload(normalized):normalized
+    refuseVerdicts(result,'payload')
     return {schemaVersion:1,commandId:id(o.commandId,'commandId'),scope:target,
       expectedRevision:revision(o.expectedRevision,'expectedRevision'),action,
-      payload:(rule.payload??(p=>p as Record<string,unknown>))(payload)}
+      payload:required&&rule.payload!==required?required(result):result}
   })
 }
 
