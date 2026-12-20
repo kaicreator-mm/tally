@@ -91,5 +91,5 @@ test('with session, origin and token in place the write reaches the command rule
   const {client}=await login(host,'owner',PASSWORD,{firstRun:true})
   const reply=await client.send('POST','/api/v1/projects',write.body)
   assert.equal(reply.status,202,JSON.stringify(reply.body))
-  assert.equal(reply.body.state,'SUCCEEDED')
+  assert.equal(reply.body.state,'ACCEPTED')
 })

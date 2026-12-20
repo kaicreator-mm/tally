@@ -136,7 +136,7 @@ export function canonicalJson(value:unknown,sets:string[]=[]):string{
       return sets.includes(path)?items.map(item=>JSON.stringify(item) as string).sort().map(s=>JSON.parse(s)):items
     }
     if(v!==null&&typeof v==='object'){
-      const out:Record<string,unknown>={}
+      const out:Record<string,unknown>=Object.create(null)
       for(const key of Object.keys(v as object).sort())out[key]=sort((v as Record<string,unknown>)[key],path+'.'+key)
       return out
     }

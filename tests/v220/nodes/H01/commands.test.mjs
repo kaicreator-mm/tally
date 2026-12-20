@@ -12,11 +12,12 @@ test('the same command sent twice creates one project and returns the same ident
   const {client}=await login(host,'owner',PASSWORD,{firstRun:true})
   const first=await create(client,'c-create','P')
   assert.equal(first.status,202,JSON.stringify(first.body))
-  assert.equal(first.body.state,'SUCCEEDED')
+  assert.equal(first.body.state,'ACCEPTED')
   assert.equal(first.headers.location,`/api/v1/operations/${first.body.operationId}`)
   const again=await create(client,'c-create','P')
   assert.equal(again.status,200,'a replay reads the original receipt')
-  assert.deepEqual(again.body,first.body)
+  assert.deepEqual(again.body,{...first.body,state:'SUCCEEDED'})
+  assert.deepEqual((await client.send('GET',first.headers.location)).body,again.body)
   assert.deepEqual(storedNames(memory),['P'])
 })
 
@@ -148,4 +149,26 @@ test('a storage crash answers 500 without its message, and a refused write is ro
   memory.tx=tx
   assert.deepEqual(storedNames(memory),[])
   assert.equal(memory.rows.commands.size,0)
+})
+
+test('review: operation locations resolve for the same actor only, with fresh project access',async()=>{
+  const {owner,alice,memory,ownerAccountId}=await scenario()
+  const ack=await create(owner,'review-project','Review')
+  const path=ack.headers.location
+  const read=await owner.send('GET',path)
+  assert.equal(read.status,200)
+  assert.equal(read.body.operationId,ack.body.operationId)
+  assert.equal(read.body.state,'SUCCEEDED')
+  assert.equal((await alice.send('GET',path)).status,404)
+  assert.equal((await owner.send('GET','/api/v1/operations/missing')).status,404)
+  memory.revoke(read.body.evidenceRefs[0],ownerAccountId)
+  assert.equal((await owner.send('GET',path)).status,404)
+})
+test('review: replay identity includes the expected revision',async()=>{
+  const {owner,P}=await scenario()
+  const path=LIST+'/'+P.projectId+'/versions'
+  const command={commandId:'new-version',action:'createVersion',scope:{kind:'PROJECT',projectId:P.projectId,versionId:null},
+    expectedRevision:3,payload:{canonicalVersion:'v4'}}
+  assert.equal((await owner.command(path,command)).status,202)
+  assert.equal((await owner.command(path,{...command,expectedRevision:4})).status,409)
 })
