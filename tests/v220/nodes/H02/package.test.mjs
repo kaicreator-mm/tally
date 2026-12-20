@@ -13,6 +13,12 @@ const SDK=CONSUMER.sdk
 const dir=join(host,'src/storage'),src=join(host,'src')
 const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(join(d,entry.name)):[join(d,entry.name)])
 const sources=()=>walk(dir).filter(file=>file.endsWith('.ts'))
+// The one directory H02 owns under the host source. Later host tasks add directories of their own,
+// each judged by a package test of its own, so what is judged here is only what H02 owns.
+const OWN=['storage']
+// Whether a listing of the source directories holds exactly the directories H02 owns, whatever else
+// stands beside them.
+const holdsOwn=names=>{const mine=names.filter(name=>OWN.includes(name));return mine.length===OWN.length&&mine.every((name,at)=>name===OWN[at])}
 
 test('the storage surface is exactly this snapshot (types are erased at runtime)',async()=>{
   const surface=await load()
@@ -57,6 +63,13 @@ test('the host manifest gained no dependency for storage',()=>{
   const manifest=JSON.parse(readFileSync(join(host,'package.json'),'utf8'))
   assert.deepEqual(manifest.dependencies,{[SDK]:'file:dist/vendor/kaicreator-domain-harness-0.11.11.tgz'})
   assert.deepEqual(Object.keys(manifest.devDependencies).sort(),['@types/node','typescript'])
-  assert.deepEqual(readdirSync(src,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort(),
-    ['ports','projects','session','storage'])
+  // A directory other than storage belongs to another host task and is judged by that task's test.
+  const dirs=readdirSync(src,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name)
+  assert.equal(holdsOwn(dirs),true,'storage is the directory H02 owns: '+dirs.sort().join(', '))
+})
+
+test('the boundary of storage is judged on ownership: a later host module beside it is not a failure',()=>{
+  // The listing of a source tree that also carries a later host task (H03 adds models/ and model-policy/).
+  assert.equal(holdsOwn(['model-policy','models','ports','projects','session','storage']),true)
+  assert.equal(holdsOwn(['ports','projects','session']),false,'a tree without storage is not one H02 completed')
 })
