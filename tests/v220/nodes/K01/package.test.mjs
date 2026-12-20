@@ -2,13 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {readFileSync,readdirSync} from 'node:fs'
-import {join} from 'node:path'
+import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {pkg,load} from './fixtures.mjs'
+import {CONSUMER} from '../../../../scripts/v220/sdk-check.mjs'
 import {scanSource} from '../../../../scripts/v220/runtime-gate.mjs'
+import {pkg,load} from './fixtures.mjs'
 
-const dir=join(pkg,'src/knowledge/import')
+const SDK=CONSUMER.sdk
+// The private tarball is restored next to the package from the verified archive and is never committed.
+const SDK_RANGE='file:dist/vendor/kaicreator-domain-harness-0.11.11.tgz'
+const dir=join(pkg,'src/knowledge/import'),root=resolve(pkg,'../..')
 const walk=(d)=>readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(d,e.name)):[join(d,e.name)])
+const git=(...args)=>spawnSync('git',args,{cwd:root,encoding:'utf8'})
 
 test('the knowledge import surface is exactly this snapshot (types are erased at runtime)',async()=>{
   const surface=await import(pathToFileURL(join(dir,'index.ts')).href)
@@ -20,7 +25,8 @@ test('the subpath resolves by the package name, next to the untouched legacy ent
   const manifest=JSON.parse(readFileSync(join(pkg,'package.json'),'utf8'))
   assert.deepEqual(Object.keys(manifest.exports),['.','./knowledge/import'])
   assert.deepEqual([manifest.exports['.'],manifest.exports['./knowledge/import']],['./src/index.mjs','./src/knowledge/import/index.ts'])
-  assert.deepEqual([manifest.dependencies,manifest.peerDependencies,manifest.optionalDependencies],[{ajv:'8.17.1'},undefined,undefined])
+  assert.deepEqual([manifest.dependencies,manifest.peerDependencies,manifest.optionalDependencies],
+    [{[SDK]:SDK_RANGE,ajv:'8.17.1'},undefined,undefined])
   assert.deepEqual(manifest.devDependencies,{'@types/node':'24.19.5',typescript:'5.7.2'})
   assert.equal(manifest.engines.node,'24.x','the TypeScript subpath needs Node 24 type stripping')
   assert.equal(typeof manifest.scripts.typecheck,'string')
@@ -32,15 +38,33 @@ test('the subpath resolves by the package name, next to the untouched legacy ent
   assert.equal(Number(self.stdout),5)
 })
 
-test('the lock stays version 3 with the public dependencies only',()=>{
+test('the lock pins the exact SDK from the vendored tarball, and the tarball itself is never tracked',()=>{
   const lock=JSON.parse(readFileSync(join(pkg,'package-lock.json'),'utf8'))
   assert.equal(lock.lockfileVersion,3)
   assert.deepEqual(Object.keys(lock.packages).filter(k=>!k.startsWith('node_modules/')),[''])
-  const names=Object.keys(lock.packages).filter(k=>k).map(k=>k.replace(/^node_modules\//,'').split('/node_modules/').at(-1)).sort()
-  assert.deepEqual([...new Set(names)],['@types/node','ajv','fast-deep-equal','fast-uri','json-schema-traverse','require-from-string',
-    'typescript','undici-types'])
-  assert.deepEqual(Object.keys(lock.packages).filter(k=>k.includes('node_modules/@kaicreator/')),[],
-    'the knowledge import needs no SDK and no private package')
+  const direct=Object.keys(lock.packages).filter(key=>key.startsWith('node_modules/@kaicreator/')
+    &&!key.slice('node_modules/'.length).includes('node_modules/'))
+  assert.deepEqual(direct,['node_modules/'+SDK],'no other private package is locked')
+  const entry=lock.packages['node_modules/'+SDK]
+  assert.deepEqual([entry.version,entry.integrity,entry.resolved],[CONSUMER.version,CONSUMER.integrity,SDK_RANGE])
+  const names=Object.keys(lock.packages).filter(k=>k).map(k=>k.replace(/^node_modules\//,'').split('/node_modules/').at(-1))
+  assert.deepEqual([...new Set(names)].sort(),['@kaicreator/domain-harness','@photostructure/sqlite','@types/node','ajv','fast-deep-equal',
+    'fast-uri','json-schema-traverse','node-addon-api','node-gyp-build','require-from-string','typescript','undici-types','xstate','yaml'].sort())
+  assert.equal(git('check-ignore','-q',join(pkg,SDK_RANGE.slice('file:'.length))).status,0,'the private tarball must stay ignored')
+  assert.equal(git('ls-files','--',join(pkg,'dist')).stdout,'','nothing under dist/ is tracked')
+})
+
+test('installed from that tarball, the SDK root exposes the elements the business modules compose',async()=>{
+  const home=join(pkg,'node_modules',SDK)
+  const installed=JSON.parse(readFileSync(join(home,'package.json'),'utf8'))
+  assert.deepEqual([installed.name,installed.version],[SDK,CONSUMER.version])
+  // The SDK is import-only: its exports map has no require condition.
+  assert.equal(installed.exports['.'].import,'./dist/index.js')
+  assert.equal(installed.exports['.'].require,undefined)
+  const sdk=await import(pathToFileURL(join(home,installed.exports['.'].import)).href)
+  for(const name of ['BoundedQueryElement','GraphQueryElement','StandardWorkflowSession','ClientWorkflowStoreElement',
+    'SQLiteDatabaseElement','DurableWorkflowElement','ModelElement','InteractionElement'])
+    assert.equal(typeof sdk[name],'function',name)
 })
 
 test('the importer breaks none of the v2.2.0 runtime gate rules and reaches contracts only by their public root',()=>{
@@ -52,7 +76,7 @@ test('the importer breaks none of the v2.2.0 runtime gate rules and reaches cont
     assert.equal(/\b(?:enum|namespace)\b/.test(text),false,'erasable TypeScript only: '+file)
     const imports=[...text.matchAll(/from\s+['"]([^'"]+)['"]/g)].map(m=>m[1])
     for(const spec of imports) {
-      assert.equal(spec.startsWith('@kaicreator/'),false,file)
+      assert.equal(spec.startsWith('@kaicreator/'),false,'the knowledge import itself does not load the SDK: '+file)
       if(!spec.startsWith('node:')&&!spec.startsWith('.'))
         assert.fail('unexpected bare import '+spec+' in '+file)
       if(spec.endsWith('tally-contracts/src/index.ts'))assert.equal(file.replaceAll('\\','/').endsWith('/knowledge/import/model.ts'),true)

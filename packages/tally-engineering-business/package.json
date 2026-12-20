@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@kaicreator/domain-harness": "file:dist/vendor/kaicreator-domain-harness-0.11.11.tgz",
     "ajv": "8.17.1"
   },
   "devDependencies": {
