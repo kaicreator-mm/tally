@@ -1,0 +1,22 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {checked,saveConfig,projectTarget} from '../../../../apps/tally-web/src/features/v220/settings/index.ts'
+const a={projectId:'a',kind:'Agent',alias:'builder',address:'localhost',port:5001,credential:'device',policy:'PIN',revision:2}
+const receipt={...a,passed:true,checkId:'ref1',expires:90}
+test('any edit invalidates the probe, even when a different project has the same name',()=>{
+ for(const change of [{port:5002},{kind:'LLM'},{projectId:'b'},{alias:'b'},{revision:3},{credential:'host'},{address:'other'}])
+  assert.equal(checked({...a,...change},receipt,2),false)
+ assert.equal(checked(a,receipt,90),false);assert.equal(checked(a,receipt,1),true)
+})
+test('disabled configurations need no probe and cannot carry its identity',()=>{
+ assert.equal(saveConfig({...a,policy:'OFF'},receipt,10).checkId,null)
+ assert.throws(()=>saveConfig(a,null,1))
+ for(const bad of [{port:0},{address:'token@host'},{alias:'x',secret:'x'},{policy:'unknown'}])
+  assert.throws(()=>saveConfig({...a,...bad,policy:bad.policy??'OFF'},null,1))
+})
+test('version names are unique per project, selection requires the exact binding',()=>{
+ const p={projectId:'a',versions:[{name:'v1',versionId:'one'}]}
+ assert.throws(()=>projectTarget(p,'b','v2'))
+ assert.throws(()=>projectTarget(p,'a',' V1 '))
+ assert.equal(projectTarget(p,'a',' v2 '),'v2')
+})
