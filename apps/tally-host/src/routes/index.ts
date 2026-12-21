@@ -200,8 +200,9 @@ export function registerRoutes(store:Store,opts:Options){
      if(path==='dispatch'&&typeof input.requestId==='string'){
       const plan=planner?.read(),k=parseTaskKey(input.key)
       if(!plan?.frozen||!plan.review||!plan.approval||!k.ok||input.revision!==plan.graph.revision||
-       !plan.graph.nodes.some(n=>digest(n.key)===digest(k.value))||
-       preview(plan.graph,true)[k.value.taskId]?.requestId!==input.requestId)throw new Refusal(409,'CONFLICT')
+       !plan.graph.nodes.some(n=>digest(n.key)===digest(k.value)))throw new Refusal(409,'CONFLICT')
+      const item=preview(plan.graph,true)[k.value.taskId]
+      if(item?.requestId!==input.requestId||input.action!==(item.observe?'observe':'run'))throw new Refusal(409,'CONFLICT')
       return run(input.requestId)
      }
      if(planner){

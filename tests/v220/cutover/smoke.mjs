@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
 import {createInterface} from 'node:readline'
 import {join} from 'node:path'
-import {mkdtempSync,readFileSync,rmSync,writeFileSync,realpathSync} from 'node:fs'
+import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync,realpathSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
@@ -51,8 +51,11 @@ export async function installed(browser=false){
   assert.equal(page.status,200)
   assert.match(await page.text(),/\/app\/assets\//)
   if(browser){
+   // Use a disposable browser profile. Never forward the operator's AppData.
+   const profile=process.platform==='win32'?{APPDATA:join(root,'Roaming'),LOCALAPPDATA:join(root,'Local'),USERPROFILE:root}:{}
+   if(profile.APPDATA&&profile.LOCALAPPDATA){mkdirSync(profile.APPDATA);mkdirSync(profile.LOCALAPPDATA)}
    const proof=spawnSync(process.env.PYTHON??'python3',[join(repo,'tests/v220/journeys/browser.py')],{
-    ...isolated,env:{...env,CHROMIUM_PATH:process.env.CHROMIUM_PATH,TALLY_EMPTY_TEST_ORIGIN:first}})
+    ...isolated,env:{...env,...profile,CHROMIUM_PATH:process.env.CHROMIUM_PATH,TALLY_EMPTY_TEST_ORIGIN:first}})
    assert.equal(proof.status,0,(proof.stdout+proof.stderr).slice(-900))
    assert.match(proof.stdout,/FIRST_RUN_PROJECT_VERSION_CHAT_REOPEN_OK/)
   }else{

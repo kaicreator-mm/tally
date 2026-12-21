@@ -12,5 +12,5 @@ export function layout(nodes:NodeSpec[]){
  }
  return {rows,mode:!nodes.length?'empty':rows.some(r=>r.length>1)?'dag':'list'}
 }
-export type Status={state:string,ready:boolean,reviewed:boolean,gaps:string[]}
+export type Status={observe?:boolean,state:string,ready:boolean,reviewed:boolean,gaps:string[]}
 export const canRun=(s:Status)=>s.state==='READY'&&s.ready===true&&s.reviewed===true&&!s.gaps.length

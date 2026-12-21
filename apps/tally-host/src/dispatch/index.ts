@@ -50,7 +50,9 @@ export function dispatcher(db:Store,io:Ports){
  function source(id:string){
   const c=io.outbox(id)
   check(c&&c.request?.requestId===id&&parseRunRequest(c.request).ok&&c.summary.requestId===id,'OUTBOX')
-  return c
+  // pending() adds a pagination cursor. Only the immutable checkpoint identifies the work.
+  const {ordinal,...record}=c as Checkpoint&{ordinal?:number}
+  return record
  }
  function consumeCompletion(id:string){
   const revision=db.snapshot().revision,c=source(id),old=get(id)

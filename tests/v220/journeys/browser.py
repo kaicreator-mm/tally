@@ -31,13 +31,23 @@ with sync_playwright() as p:
   a.fill('textarea','Recover rows')
   click('^发送$|^Send$')
   click('^完成$|^Finish$')
-  a.locator('summary').filter(has_text='APPROVAL').first.wait_for()
+  def saved(interval):
+   a.locator('summary').filter(has_text=interval).filter(has_text=re.compile('摘要已保存 · 未执行|Notes saved · no execution')).wait_for()
+  saved('1–1')
   a.reload()
   click('流程会话|Stage chat')
   a.locator('li').filter(has_text='Recover rows').first.wait_for()
   a.fill('textarea','Next round')
   click('^发送$|^Send$')
   a.locator('li').filter(has_text='Next round').first.wait_for()
+  click('^完成$|^Finish$')
+  saved('2–2')
+  a.reload()
+  click('流程会话|Stage chat')
+  saved('1–1')
+  saved('2–2')
+  assert a.locator('summary').count()==2
+  assert a.get_by_role('button',name=re.compile('^完成$|^Finish$')).is_disabled()
   assert not errors,errors
   print("FIRST_RUN_PROJECT_VERSION_CHAT_REOPEN_OK")
  except Exception as e:

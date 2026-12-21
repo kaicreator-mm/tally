@@ -288,7 +288,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     if(model.graph.projectId!==p||model.graph.versionId!==v||model.graph.phase!==page)throw Error('SCOPE')
     const states=model.status as Record<string,{requestId?:string}>
     return h(StageView,{...model,lang,open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
-     action:(action,revision,key,pin)=>request(action==='patch'?'patches':action==='run'?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:action==='run'&&key?states[key.taskId]?.requestId:undefined}),
+     action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe')&&key?states[key.taskId]?.requestId:undefined}),
      reload:async()=>go('')})
    }))
  }

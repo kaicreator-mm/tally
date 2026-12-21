@@ -8,7 +8,7 @@ import {labels} from '../../../i18n/v220/W04/index.ts'
 type Props={graph:Graph,status:Record<string,Status>,gaps:string[],reviewed:boolean,
  diff?:{digest:string,changes:string[],approved:boolean},lang?:keyof typeof labels,
  open:(k:TaskKey)=>void,chat:()=>void,review:()=>void,
- action:(name:'patch'|'run'|'pause',revision:number,key?:TaskKey,pin?:string)=>Promise<void>,reload:()=>Promise<void>}
+ action:(name:'patch'|'run'|'pause'|'observe',revision:number,key?:TaskKey,pin?:string)=>Promise<void>,reload:()=>Promise<void>}
 type Nodes={rows:NodeSpec[][],item:(n:NodeSpec)=>React.ReactNode}
 export function SerialList({rows,item}:Nodes){return <ol>{rows.flat().map(n=><li key={n.key.taskId}>{item(n)}</li>)}</ol>}
 export function DagCanvas({rows,item}:Nodes){
@@ -33,7 +33,7 @@ export function StageView(p:Props){
  let view:ReturnType<typeof layout>
  try{view=layout(g.nodes)}catch{return <p role="alert">{t[9]}</p>}
  const {rows,mode}=view
- async function send(name:'patch'|'run'|'pause',key?:TaskKey){
+ async function send(name:'patch'|'run'|'pause'|'observe',key?:TaskKey){
   if(busy||error)return
   set(true)
   try{await p.action(name,g.revision,key,name==='patch'?p.diff?.digest:undefined);await p.reload()}catch{fail(true)}finally{set(false)}
@@ -43,7 +43,8 @@ export function StageView(p:Props){
   return <><button onClick={()=>p.open(n.key)}>{n.key.taskId} · {n.goal}</button>
    <div>{s?.state==='PAUSE_REQUESTED'?t[7]:s?.state??'—'}</div>
    <small>{n.dependsOn.map(k=>k.taskId).join(' + ')} {s?.gaps.join(', ')}</small>
-   {s?.state==='RUNNING'?<button disabled={busy||error} onClick={()=>send('pause',n.key)}>{t[6]}</button>:
+   {s?.observe?<button disabled={busy||error} onClick={()=>send('observe',n.key)}>{p.lang==='en'?'Check status':'核对状态'}</button>:
+    s?.state==='RUNNING'?<button disabled={busy||error} onClick={()=>send('pause',n.key)}>{t[6]}</button>:
     <button disabled={busy||error||!ready||!s||!canRun(s)} onClick={()=>send('run',n.key)}>{t[5]}</button>}</>
  }
  return <section><h2>{g.phase} · r{g.revision}</h2><button onClick={p.chat}>{t[mode==='empty'?0:1]}</button>

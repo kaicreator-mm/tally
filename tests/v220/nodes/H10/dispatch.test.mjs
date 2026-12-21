@@ -138,3 +138,50 @@ test('stage read binds only a completed, current, actor-owned request without re
  assert.equal(d.get(id),null)
  assert.equal(log.length,0)
 })
+test('the stage rejects graph, task and authority drift between preview and start',async t=>{
+ const {bindWorkflow}=await import('../../../../apps/tally-host/src/routes/workflow.ts')
+ for(const drift of ['graph','node','claim']){
+  const {store,id,io,facts,log,d}=await example(t)
+  const w=bindWorkflow(store,null,{actor:'alice',...context},{dispatch:io})
+  assert.equal(w.preview(graph,true).D2.requestId,id)
+  if(drift==='graph')facts.graphDigest='changed'
+  if(drift==='claim')facts.claim='new'
+  if(drift==='node'){
+   facts.proposal.node.goal='new goal'
+   facts.proposal.digest=digest(facts.proposal.packet)
+   facts.wire=renderInput(facts.proposal)
+   facts.confirmed=facts.proposal.digest
+  }
+  assert.equal((await w.run(id)).state,'WAITING')
+  assert.equal(d.get(id),null)
+  assert.equal(log.length,0)
+ }
+})
+test('the stage follows a revised task, then reconciles without starting a second time',async t=>{
+ const {bindWorkflow}=await import('../../../../apps/tally-host/src/routes/workflow.ts')
+ const {store,id,d,io,facts,log}=await example(t)
+ io.revision=()=>({graph,guard,patch})
+ const w=bindWorkflow(store,null,{actor:'alice',...context},{dispatch:io})
+ assert.equal(w.preview(graph,true).D2.requestId,id)
+ assert.equal((await w.run(id)).state,'WAITING')
+ const next=d.changes(id).next,node=next.nodes.find(n=>n.key.taskId==='D2')
+ const packet={...facts.proposal.packet,node},proposal={node,packet,digest:digest(packet)}
+ Object.assign(facts,{revision:next.revision,graphDigest:graphDigest(next),proposal,wire:renderInput(proposal),confirmed:proposal.digest})
+ assert.equal(w.preview(graph,true).D2.ready,false)
+ assert.equal(w.preview(next,true).D2.requestId,id)
+ await d.dispatchOne(id)
+ const status=w.preview(next,true).D2
+ assert.equal(status.observe,true)
+ assert.equal(status.ready,false)
+ io.observe=r=>({id:r.attempt,state:'CHANGED'})
+ assert.equal((await w.run(id)).state,'CHANGED')
+ assert.equal(log.length,1)
+})
+test('a pagination cursor is transport metadata but a changed summary invalidates the same request',async t=>{
+ const {d,id,io,c}=await example(t)
+ const row=d.consumeCompletion(id)
+ io.outbox=()=>({...c,ordinal:999})
+ assert.deepEqual(d.consumeCompletion(id),row)
+ io.outbox=()=>({...c,summary:{...c.summary,text:'changed'}})
+ assert.throws(()=>d.consumeCompletion(id),/REUSED_REQUEST/)
+})
