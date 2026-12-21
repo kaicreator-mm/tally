@@ -13,7 +13,7 @@ function boundary(){
     runs++
     if(k!==command.key||input.tree!==command.input.tree)throw Error('REQUEST_CONFLICT')
     return {id:s.runId,revision:s.revision,phase:'CREATED'}
-  },inspect:()=>({id:s.runId,revision:s.revision,phase:writes?'UNKNOWN':'CREATED'}),
+  },inspect:()=>({id:s.runId,revision:s.revision,phase:writes?'RUNNING':'CREATED'}),
     observeOperation:async id=>s.known?{kind:'committed',operationId:id,receiptRef:s.receipt}:{kind:'unknown',operationId:id},
     resume:async()=>{
       advances++
@@ -77,4 +77,37 @@ test('default closed without U1 evidence and current execution budget',async()=>
   s.enabled=false
   await assert.rejects(()=>open().start(command),/ISOLATED/)
   assert.equal(counts().runs,0)
+})
+
+test('the SDK can resume an interrupted RUNNING root only after original ID settlement',async()=>{
+  const calls=[]
+  const a={owner:true,authorized:true,qualified:true,continuous:true,remaining:2,runId:'r',operationId:'old',
+    expectedKey:'request',slot:'one',subject:'owner',delivered:null}
+  let phase='RUNNING',readback='unknown',onRead=()=>{}
+  const root={
+    inspect:id=>({id,revision:7,phase}),
+    observeOperation:async id=>{
+      calls.push(['read',id]);onRead()
+      return {kind:readback,operationId:id,receiptRef:'receipt'}
+    },
+    resume:async(id,rev)=>{calls.push(['resume',id,rev]);return {id,revision:rev+1,phase:'SUCCEEDED'}}
+  }
+  const op=createOperations(root,()=>a)
+  await assert.rejects(()=>op.resume('r',7),/UNKNOWN_EFFECT/)
+  readback='committed'
+  assert.equal((await op.resume('r',7)).phase,'SUCCEEDED')
+  assert.deepEqual(calls,[['read','old'],['read','old'],['resume','r',7]])
+  calls.length=0
+  for(phase of ['UNKNOWN','PAUSED','WAITING','SUCCEEDED','CREATED']){
+    await assert.rejects(()=>op.resume('r',7),/UNSAFE_RESUME/)
+  }
+  assert.deepEqual(calls,[])
+  phase='RECOVERING'
+  onRead=()=>{a.subject='other'}
+  await assert.rejects(()=>op.resume('r',7),/STALE/)
+  assert.deepEqual(calls,[['read','old']])
+  a.subject='owner'
+  onRead=()=>{a.operationId='new'}
+  await assert.rejects(()=>op.resume('r',7),/STALE/)
+  assert.deepEqual(calls,[['read','old'],['read','old']])
 })

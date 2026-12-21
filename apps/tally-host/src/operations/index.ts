@@ -20,7 +20,8 @@ export function createOperations<I,O>(root:BoundRoot<I,O>,readAuthority:()=>Auth
     requireNow(a.owner===true&&a.continuous===true&&a.qualified===true&&a.authorized===true&&
       a.expectedKey&&a.subject&&a.slot&&Number.isFinite(a.remaining)&&a.remaining>0,'ISOLATED')
     if(runId!==undefined)requireNow(runId&&a.runId===runId,'WRONG_RUN')
-    return a
+    // The authority provider may reuse a mutable lease object across async reads.
+    return {...a}
   }
   async function start(command:Command<I>){
     const a=gate()
@@ -45,15 +46,18 @@ export function createOperations<I,O>(root:BoundRoot<I,O>,readAuthority:()=>Auth
   }
   async function resume(id:string,expectedRevision:number){
     const {a,now}=current(id,expectedRevision)
-    if(now.phase==='UNKNOWN'||now.phase==='RECOVERING'||a.operationId!==null){
+    // A process killed after dispatch can leave the original SDK root RUNNING.
+    // UNKNOWN is not a resumable SDK phase. Do not even spend an observation on it.
+    if(now.phase==='RUNNING'||now.phase==='RECOVERING'){
       requireNow(a.operationId,'UNKNOWN_EFFECT')
       const o=await observeOperation(a.operationId)
       requireNow(o.kind==='committed'&&o.receiptRef,'UNKNOWN_EFFECT')
       const latest=current(id,expectedRevision)
       requireNow(latest.now.phase===now.phase&&latest.a.operationId===a.operationId&&
         latest.a.expectedKey===a.expectedKey&&latest.a.slot===a.slot&&latest.a.subject===a.subject,'STALE')
-      requireNow(['UNKNOWN','RECOVERING'].includes(now.phase),'UNSAFE_RESUME')
-    }else requireNow(now.phase==='CREATED','UNSAFE_RESUME')
+      // Only the SDK can validate the stopped owner, seal, registered slot and run binding.
+      // No new start or dispatch is attempted if the SDK refuses this exact revision.
+    }else requireNow(now.phase==='CREATED'&&a.operationId===null,'UNSAFE_RESUME')
     return root.resume(id,expectedRevision)
   }
   function readResult(id:string){
