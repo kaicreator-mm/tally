@@ -9,6 +9,9 @@ export const COMPONENTS=[migration('components/1',tx=>{
     'record TEXT NOT NULL,PRIMARY KEY(project,version,revision))',[])
   tx.run('CREATE TABLE component_digests(project TEXT NOT NULL,source TEXT NOT NULL,name TEXT NOT NULL,'+
     'release TEXT NOT NULL,digest TEXT NOT NULL,PRIMARY KEY(project,source,name,release))',[])
+}),migration('components/2',tx=>{
+  tx.run('CREATE TABLE component_impacts(project TEXT NOT NULL,version TEXT NOT NULL,revision INTEGER NOT NULL,'+
+    'record TEXT NOT NULL,digest TEXT NOT NULL,PRIMARY KEY(project,version,revision))',[])
 })]
 type Scope={projectId:string,versionId:string}
 type Version={name:string,version:string}
@@ -18,6 +21,7 @@ type Change=Scope&Version&{expectedRevision:number}
 export type Catalog=Scope&{runtime:string,access:'read'|'write',claim:string|null,revision:number,
   allowedSources:string[],releases:Release[],consumers:{key:TaskKey,components:string[]}[]}
 export type LockRevision=Scope&{revision:number,roots:Version[],pins:Pin[],previous:string|null,digest:string}
+type Impact=Scope&{revision:number,lockDigest:string,previous:string|null,previewDigest:string,affected:TaskKey[]}
 type Resolver=(subject:string,scope:Scope)=>Catalog|null
 const hash=(x:unknown)=>createHash('sha256').update(canonicalJson(x)).digest('hex')
 const check=(test:unknown,code:string)=>{if(!test)throw new Error(code)}
@@ -53,6 +57,22 @@ export function createComponents(store:Store,resolve:Resolver){
     const {digest,...rest}=lock
     check(same(s,lock)&&digest===hash(rest)&&(revision===undefined||lock.revision===revision),'CORRUPT_LOCK')
     return lock
+  }
+  // A downstream reader must consume the frozen impact, never recompute it from a later catalog.
+  function readImpact(subject:string,s:Scope,revision:number):Impact|null{
+    catalog(subject,s)
+    check(Number.isSafeInteger(revision)&&revision>0,'REVISION')
+    const lock=stored(s,revision)
+    if(!lock)return null
+    const row=store.select<{record:string,digest:string}>(
+      'SELECT record,digest FROM component_impacts WHERE project=? AND version=? AND revision=?',
+      [s.projectId,s.versionId,revision],1)[0]
+    if(!row)throw new Error('MISSING_IMPACT')
+    const impact=JSON.parse(row.record) as Impact
+    check(hash(impact)===row.digest&&same(s,impact)&&impact.revision===revision&&
+      impact.lockDigest===lock.digest&&impact.previous===lock.previous&&
+      Array.isArray(impact.affected)&&impact.affected.every(k=>parseTaskKey(k).ok&&same(k,s)),'CORRUPT_IMPACT')
+    return impact
   }
   function previewPin(subject:string,change:Change){
     return preview(subject,change,catalog(subject,change))
@@ -113,10 +133,14 @@ export function createComponents(store:Store,resolve:Resolver){
       }
       tx.run('INSERT INTO component_locks(project,version,revision,record) VALUES(?,?,?,?)',
         [lock.projectId,lock.versionId,lock.revision,JSON.stringify(lock)])
+      const event:Impact={projectId:lock.projectId,versionId:lock.versionId,revision:lock.revision,
+        previous:lock.previous,lockDigest:lock.digest,previewDigest:digest,affected}
+      tx.run('INSERT INTO component_impacts(project,version,revision,record,digest) VALUES(?,?,?,?,?)',
+        [event.projectId,event.versionId,event.revision,JSON.stringify(event),hash(event)])
       return lock
     })
     if(result.kind!=='applied')throw new Error('REVISION')
     return result.value
   }
-  return {listComponents,previewPin,lockComponent,readLock}
+  return {listComponents,previewPin,lockComponent,readLock,readImpact}
 }
