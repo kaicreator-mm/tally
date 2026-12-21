@@ -1,5 +1,5 @@
 // Trusted controller. Run only outside the candidate checkout, with private, separate state.
-// GitHub writes are available only with --one. No dynamic code imports or arbitrary CLI inputs.
+// Only --one creates and only --finish closes. No dynamic code imports or arbitrary CLI inputs.
 import {existsSync,readFileSync,writeFileSync,mkdirSync,statSync,realpathSync} from 'node:fs'
 import {join,isAbsolute,resolve,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -135,7 +135,15 @@ export function control(api,state,exchange,mode){
     }catch{/* Never retry. The response, even if successful, is deliberately discarded. */}
   }else assert.deepEqual(read(stamp),request)
   guard()
-  const after=inventory()
+  // A successful create can precede list visibility. Only the unchanged open
+  // prefix permits another GET. Never repeat a mutation or mask invalid data.
+  let after=inventory()
+  for(const ms of [250,500,1000]){
+    if(step===4||after.length!==step-1||!after.every(t=>t.state==='open'))break
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms)
+    guard()
+    after=inventory()
+  }
   assert.equal(after.length,Math.min(step,3),'unknown result: no new POST')
   assert(after.every(t=>t.state==='open'))
   if(step<=3&&!existsSync(journal('created-'+step)))save(journal('created-'+step),after[step-1])

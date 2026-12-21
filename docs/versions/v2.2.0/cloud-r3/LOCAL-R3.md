@@ -1,5 +1,7 @@
 # 本地协助单 · Tally v2.2.0 R3
 
+> **2026-12-22 已回交。** [核验及剩余范围](./RETURN-R3.md) · [取源日志](./FETCH-R3.md)。下文是本次执行的历史范围。H06 一次性写入已完成，禁止再次执行创建、关联和关闭。原始协助单和控制器见 [c26e6893](https://github.com/kaicreator-mm/tally/tree/c26e6893c39ad2617b25ec4245cdaedef5264072/docs/versions/v2.2.0/cloud-r3)。本目录新版控制器仅作离线回归，以下摘要及计数对应新版。
+
 只执行环境核验并回传脱敏结果。云端保留产品实现和任务 Claim。本地不领取新任务，不更新 Tally Issue、PR、产品分支或发布环境，不重跑原生 DAG 写入。不执行原生 DAG 的 `--apply` 或 `--resume`，不派发、合并、发布或部署。先核对 [#670 的有效决定](https://github.com/kaicreator-mm/tally/issues/670#issuecomment-7912575256)，按本交接的同一提交读取文件。分项缺环境时标记 NOT_RUN，继续能独立核实的其余项。不要索取或输出任何凭据。
 
 ## 1. 只读获取 Woodpecker 失败步骤
@@ -36,9 +38,9 @@ Windows 原生与 Linux 原生分别记录。WSL 不充当 Windows。若只具�
 
 - 用既有只读方式核对 #757 当前完整 SHA、#752、#670 最新指令与测试仓身份。若候选或授权已变化，本项停止在只读核查。
 - 取 #757 上表所列精确候选至单独的 Builder 工作树。使用 Node 24、npm 11.19.0 和已核验的私有 SDK。只在忽略的 `apps/tally-host/dist/vendor/` 及 `packages/tally-engineering-business/dist/vendor/` 放置已核验核心 tgz。包 SHA-256 为 `5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3`。在两个包目录分别按锁执行 `npm ci --ignore-scripts --no-audit --no-fund`，不变更锁。构建、测试与探针均在不能访问 GitHub 写凭据的环境运行。
-- 从这份交接的同一提交按 Git 原字节读取 [H06-CONTROL.mjs](./H06-CONTROL.mjs) 及 [H06-CONTROL.test.mjs](./H06-CONTROL.test.mjs)。控制脚本 SHA-256 为 `9d8f8f2cf8068cc51b370afa468922289241ce0587866d51c3759850cd644a40`，测试脚本为 `a81fa219cff02b12eb4d2124aae9b64097a8d7dcd145186285619c9170d12cc1`。只在可信控制端目录执行已核对的控制脚本，禁止在有凭据的环境载入候选源码或运行测试。
+- 从这份交接的同一提交按 Git 原字节读取 [H06-CONTROL.mjs](./H06-CONTROL.mjs) 及 [H06-CONTROL.test.mjs](./H06-CONTROL.test.mjs)。控制脚本 SHA-256 为 `26cfdf74184c1236651f49dbe7a99c68b6f5e0c6e0ff67491437b632cf1756c0`，测试脚本为 `e652ec940cb605dad186fa783ff46b85ef4cb2853ac3502ba7f13bed81fad3f2`。只在可信控制端目录执行已核对的控制脚本，禁止在有凭据的环境载入候选源码或运行测试。
 - 准备三个互不嵌套、在仓库外的规范绝对路径。DB 是 Builder 的数据库目录，首次必须不存在。EX 是两端唯一共享的空交换目录。STATE 是控制端私有、可长期复用的本轮日志目录。GH 是本机已批准的 gh 可执行文件绝对路径。存好这三个路径，续作不得丢弃。不要提交任何私有文件到仓库。
-- 在隔离 Builder 内运行 `node scripts/v220/verify.mjs --task H06`。要求内部退出 0、12/12、跳过 0、宿主测试退出 0。再将环境变量 H06_PROBE 设为 `tests/v220/nodes/H06/probe.mjs` 的绝对路径，运行 `node --test H06-CONTROL.test.mjs`（使用测试脚本实际位置），要求 3/3。任一失败不进行外写。
+- 在隔离 Builder 内运行 `node scripts/v220/verify.mjs --task H06`。要求内部退出 0、12/12、跳过 0、宿主测试退出 0。再将环境变量 H06_PROBE 设为 `tests/v220/nodes/H06/probe.mjs` 的绝对路径，运行 `node --test H06-CONTROL.test.mjs`（使用测试脚本实际位置），新版离线回归要求 6/6。任一失败不进行外写。
 
 ### 交替执行与回读
 

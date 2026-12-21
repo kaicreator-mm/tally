@@ -31,7 +31,11 @@ function setup(t){
       }
       throw Error('lost after effect')
     }
-    if(endpoint.includes('state=all'))return structuredClone(tickets)
+    if(endpoint.includes('state=all')){
+      s.lists=(s.lists??0)+1
+      if(tickets.length&&s.stale>0){s.stale--;return structuredClone(tickets.slice(0,-1))}
+      return structuredClone(tickets)
+    }
     const n=Number(endpoint.split('/issues/')[1].split('/')[0])
     if(endpoint.includes('/dependencies/')){
       if(s.edge&&n===72&&endpoint.includes('blocking')&&!s.half)return [tickets[2]]
@@ -78,5 +82,38 @@ test('unknown effect before submission stays read-only even on a second invocati
   await f.build()
   f.s.disconnect=true;assert.throws(()=>f.go())
   f.s.disconnect=false;assert.throws(()=>f.go())
+  assert.equal(f.sent.length,1)
+})
+
+test('a lost create response and two stale lists converge without another POST',async t=>{
+  const f=setup(t)
+  await f.build()
+  f.s.stale=2
+  assert.deepEqual(f.go().issues,[71])
+  assert.equal(f.s.lists,4)
+  assert.deepEqual(f.sent,[base+'/issues'])
+  assert.equal((await f.build()).next,2)
+})
+test('a stale list exhausts the limit, then the journal permits observation only',async t=>{
+  const f=setup(t)
+  await f.build()
+  f.s.stale=20
+  assert.throws(()=>f.go(),/unknown result/)
+  assert.equal(f.s.lists,5)
+  assert.equal((await f.build()).status,'AWAITING_READBACK')
+  f.s.stale=0
+  assert.deepEqual(f.go().issues,[71])
+  assert.equal(f.sent.length,1)
+})
+test('an identity mismatch after create aborts immediately without polling or replay',async t=>{
+  const f=setup(t)
+  await f.build()
+  f.s.stale=20
+  assert.throws(()=>f.go(),/unknown result/)
+  f.s.stale=0
+  f.tickets[0].user.id++
+  const before=f.s.lists
+  assert.throws(()=>f.go())
+  assert.equal(f.s.lists,before+1)
   assert.equal(f.sent.length,1)
 })
