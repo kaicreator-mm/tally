@@ -1,6 +1,6 @@
 import {formatLocation} from '../../../shell/route-port.ts'
-import {parseTaskKey} from '../../../../../../packages/tally-contracts/src/teams/index.ts'
-import type {TaskKey} from '../../../../../../packages/tally-contracts/src/teams/index.ts'
+import {parseTaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
+import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 
 export type Scope={projectId:string,versionId:string}
 type Spec={name:string,version:string}
