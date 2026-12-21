@@ -1,0 +1,247 @@
+/* The W01 shell. One column on narrow screens, navigation on the left from 1024 px. The keyboard is
+   never trapped: the main view takes focus on arrival, and whatever has focus is outlined. */
+.w01-skip {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: #111827;
+  color: #ffffff;
+  padding: 8px 12px;
+  z-index: 10;
+}
+.w01-skip:focus {
+  left: 8px;
+}
+.w01-shell {
+  display: flex;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #111827;
+  background: #f8fafc;
+}
+.w01-side {
+  width: 232px;
+  flex: 0 0 232px;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.w01-brand {
+  font-weight: 700;
+  font-size: 18px;
+  padding: 8px 12px 12px;
+}
+.w01-side-top {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+/* The control that closes the narrow menu; on a wide screen the menu is never closed. */
+.w01-close {
+  display: none;
+  margin-left: auto;
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.w01-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.w01-nav a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.w01-nav a:hover,
+.w01-nav a:focus-visible {
+  background: #1e293b;
+}
+.w01-nav a[aria-current="page"] {
+  background: #2563eb;
+  color: #ffffff;
+}
+.w01-nav-heading {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  padding: 12px 12px 4px;
+}
+.w01-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.w01-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+.w01-menu {
+  display: none;
+}
+.w01-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.w01-scope select {
+  max-width: 240px;
+  font: inherit;
+  padding: 4px 8px;
+}
+.w01-account {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.w01-crumbs ol {
+  list-style: none;
+  margin: 0;
+  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 13px;
+  color: #475569;
+}
+.w01-crumbs li + li::before {
+  content: "›";
+  margin-right: 4px;
+  color: #94a3b8;
+}
+.w01-main {
+  flex: 1 1 auto;
+  padding: 16px;
+  outline: none;
+}
+.w01-main:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: -2px;
+}
+/* A view that stands alone, with no session, fills the screen and centers what it has to say. */
+.w01-guard {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  /* Safe: a view taller than the screen starts at its top instead of being cut off above it. */
+  align-items: safe center;
+  justify-content: safe center;
+}
+.w01-login {
+  width: min(360px, 100%);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.w01-login input,
+.w01-login button,
+.w01-read button {
+  font: inherit;
+  padding: 8px 10px;
+}
+.w01-error {
+  color: #b91c1c;
+}
+.w01-note,
+.w01-hint,
+.w01-subtitle {
+  color: #475569;
+  font-size: 14px;
+}
+.w01-notice,
+.w01-reads,
+.w01-actions,
+.w01-unregistered {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 0 0 12px;
+}
+.w01-notice a,
+.w01-account a {
+  color: #1d4ed8;
+}
+.w01-actions button {
+  font: inherit;
+  padding: 6px 12px;
+  margin: 0 8px 0 0;
+}
+.w01-read {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.w01-main :focus-visible,
+.w01-top :focus-visible,
+.w01-side :focus-visible,
+.w01-guard :focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+@media (max-width: 1023px) {
+  .w01-shell {
+    flex-direction: column;
+  }
+  /* Closed, the navigation is out of the tab order and of the accessibility tree as well as off the
+     screen; the menu button opens it and Escape closes it. */
+  .w01-side {
+    position: absolute;
+    width: 232px;
+    flex: none;
+    min-height: 100vh;
+    transform: translateX(-100%);
+    visibility: hidden;
+    z-index: 5;
+  }
+  .w01-side.is-open {
+    transform: none;
+    visibility: visible;
+  }
+  .w01-close {
+    display: inline-block;
+  }
+  .w01-menu {
+    display: inline-block;
+    font: inherit;
+    padding: 6px 10px;
+  }
+  .w01-scope select {
+    max-width: 150px;
+  }
+}
+
+html[data-background="dark"] .w01-shell {background:#111827;color:#f1f5f9}
+html[data-background="dark"] :is(.w01-top,.w01-notice,.w01-reads,.w01-actions,.w01-unregistered,.w01-login) {background:#1e293b;border-color:#475569}
+html[data-background="dark"] :is(.w01-note,.w01-hint,.w01-subtitle) {color:#cbd5e1}
+html[data-background="dark"] :is(.w01-error,[role="alert"]) {color:#fda4af}
+@media (prefers-color-scheme:dark) {
+  html[data-background="system"] .w01-shell {background:#111827;color:#f1f5f9}
+  html[data-background="system"] :is(.w01-top,.w01-notice,.w01-reads,.w01-actions,.w01-unregistered,.w01-login) {background:#1e293b;border-color:#475569}
+  html[data-background="system"] :is(.w01-note,.w01-hint,.w01-subtitle) {color:#cbd5e1}
+  html[data-background="system"] :is(.w01-error,[role="alert"]) {color:#fda4af}
+}

@@ -1,0 +1,261 @@
+import {randomUUID} from 'node:crypto'
+import {dirname} from 'node:path'
+import {createHost} from '../entry.ts'
+import {migration,HOST_CORE,sqlitePorts} from '../storage/index.ts'
+import type {Store} from '../storage/index.ts'
+import {asId,Refusal} from '../ports/index.ts'
+import type {Id,Context,Method,Request} from '../ports/index.ts'
+import {scryptHasher} from '../session/index.ts'
+import {MODELS,createModels} from '../models/index.ts'
+import type {CredentialRefs,Gateway,Route} from '../models/index.ts'
+import {MODEL_POLICY,createModelPolicy} from '../model-policy/index.ts'
+import {CLAIMS} from '../claims/index.ts'
+import {ATTEMPTS,createAttempts,createFileObjects} from '../attempts/index.ts'
+import {CONVERSATIONS,createConversations} from '../conversations/index.ts'
+import {createTaskIndex} from '../task-index/index.ts'
+import {DESIGNS} from '../designs/index.ts'
+import {PLANNING} from '../planning/index.ts'
+import {EXECUTOR} from '../executor/index.ts'
+import {SETTINGS,profileSettings} from '../integrations/index.ts'
+import {COMPONENTS,createComponents} from '../components/index.ts'
+import {DISPATCH} from '../dispatch/index.ts'
+import {VERIFICATION} from '../verifier/index.ts'
+import {PATCHES,workspaceFiles} from '../workspace-files/index.ts'
+import {OPERATIONS_RUNTIME,operations} from '../operations-runtime/index.ts'
+import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {parseTaskKey,parseTarget,targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
+import type {Target,Attempt,RunRequest} from '../../../../packages/tally-contracts/src/teams/index.ts'
+import {bindWorkflow} from './workflow.ts'
+import type {Workflows} from './workflow.ts'
+export {bindWorkflow} from './workflow.ts'
+export {serveWeb} from './http.ts'
+
+export function registerMigrations(){
+ return [...HOST_CORE,...MODELS,...MODEL_POLICY,...CLAIMS,...ATTEMPTS,...CONVERSATIONS,...DESIGNS,...PLANNING,
+  ...SETTINGS,...COMPONENTS,...EXECUTOR,...DISPATCH,...VERIFICATION,...PATCHES,...OPERATIONS_RUNTIME,
+  migration('project-detail/1',tx=>{tx.run('CREATE TABLE project_detail (project TEXT,version TEXT,content TEXT NOT NULL,PRIMARY KEY(project,version))',[])})]
+}
+type Policy=NonNullable<ReturnType<Parameters<typeof createConversations>[1]['access']>>
+type Options={origin:string,
+ workspace?:(actor:Id,key:Parameters<ReturnType<typeof workspaceFiles>['proposePatch']>[0]['key'])=>
+  {path:string,authority:Parameters<typeof workspaceFiles>[1]}|null,
+ deployment?:(actor:Id,scope:{projectId:Id,versionId:Id})=>
+  {port:Parameters<typeof operations>[1],pin:string,snapshot:unknown}|null,
+ workflows?:Workflows,catalog?:Parameters<typeof createComponents>[1],credentials?:CredentialRefs,gateway?:Gateway,policy?:(actor:string,t:Target)=>Policy|null,
+ log?:(v:Record<string,unknown>)=>void,extend?:(context:{actor:string,path:string,write:boolean,input:unknown})=>Promise<unknown>}
+const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,string>}).query??{}
+export function registerRoutes(store:Store,opts:Options){
+ const ports={...sqlitePorts(store),clock:{now:()=>new Date().toISOString()},ids:{next:()=>asId(randomUUID())!},
+  log:{write:(row:Record<string,unknown>)=>opts.log?.(row)}}
+ const hasher=scryptHasher(),account=profileSettings(store,hasher)
+ const attempts=createAttempts({...ports,store,objects:createFileObjects(dirname(store.path))})
+ const entries=<T>(sql:string)=>store.select<{data:string}>(sql,[],10000).map(x=>JSON.parse(x.data) as T)
+ const index=createTaskIndex({...ports,store,runs:{
+  attempts:async()=>({items:entries<Attempt>('SELECT record AS data FROM attempts'),gap:null}),
+  requests:async()=>({items:entries<{request:RunRequest}>('SELECT body AS data FROM chat_outbox').map(x=>x.request),gap:null})
+ }})
+ function access(actor:string,t:Target){
+  const k=t.kind==='TASK'?t.key:t
+  const v=store.select<{record:string}>('SELECT v.record FROM versions v JOIN grants g ON v.project_id=g.project_id WHERE v.project_id=? AND v.version_id=? AND g.account_id=? AND g.access=?',
+    [k.projectId,k.versionId,actor,'write'],1)[0]
+  if(!v)return null
+  if(opts.policy)return opts.policy(actor,t)
+  return {revision:Number(JSON.parse(v.record).revision),allowedFields:['goal','format','reason','notes'],deleted:false,blocked:true,frozen:true,graphExists:false,notesOnly:true}
+ }
+ const chat=createConversations(store,{access,now:Date.now})
+ function view(who:string,id:string){
+  const x=chat.read(who,id),k=x.target.kind==='TASK'?x.target.key:x.target,policy=access(who,x.target)
+  if(!policy)throw new Refusal(403,'FORBIDDEN')
+  return {id,subject:who,projectId:k.projectId,versionId:k.versionId,phase:k.phase,
+   taskId:x.target.kind==='TASK'?x.target.key.taskId:'',updated:x.updated,revision:x.revision,targetRevision:policy.revision,
+   last:x.last,checkpoint:x.checkpoint,fields:policy.allowedFields.map(name=>({name,label:name})),
+   messages:chat.messages(who,id,Math.max(0,x.last-200),200).map(({seq,message:{event:e}})=>({seq,text:e.kind==='text'?e.text:JSON.stringify(e.formPatch)})),
+   rounds:chat.history(who,id,Math.max(0,x.round-200),200).map(c=>({...c.summary,reason:c.reason??c.state}))}
+ }
+ return createHost(ports,{origin:opts.origin,hasher,mount:sessions=>{
+  const credentials=opts.credentials??{has:()=>false}
+  const models=createModels({...ports,store,sessions,credentials,gateway:opts.gateway??{probe:async()=>{throw new Refusal(503,'SOURCE_UNAVAILABLE')}}})
+  const policy=createModelPolicy({...ports,store,sessions,credentials})
+  const routes:Route[]=[...models.routes,...policy.routes]
+  type Handler=(who:Id,id:string,body:Record<string,unknown>,ctx:Context)=>unknown
+  function route(method:Method,name:string,handler:Handler){
+   const path='/api/v1/'+name
+   routes.push({method,path,pattern:new RegExp('^'+path.replace('{id}','([^/]+)')+'$'),run:async(ctx,id)=>{
+    const {account:{accountId:who}}=await (method==='GET'?sessions.live(ctx):sessions.writer(ctx))
+    const input=ctx.request.body
+    try{
+     const value=await handler(who,id,(input??{}) as Record<string,unknown>,ctx)
+     return {status:200,body:Array.isArray(value)||value===null?{items:value}:value}
+    }catch(e){
+     if(e instanceof Refusal)throw e
+     if(e instanceof Error&&e.message==='DENIED')throw new Refusal(403,'FORBIDDEN')
+     if(e instanceof Error&&e.message==='CONFLICT')throw new Refusal(409,'CONFLICT')
+     throw new Refusal(422,'INVALID_INPUT')
+    }
+   }})
+  }
+  route('GET','tasks',(who,_id,_b,ctx)=>index.scanTasks(who,queryOf(ctx)))
+  route('GET','tasks/{id}',(who,id,_b,ctx)=>index.readTask(who,{...queryOf(ctx),taskId:id}))
+  route('GET','attempts',(who,_id,_b,ctx)=>{
+   const {cursor,...key}=queryOf(ctx)
+   if(!parseTaskKey(key).ok)throw new Refusal(422,'INVALID_INPUT')
+   return attempts.listAttempts(who,key,cursor?{cursor}:{})
+  })
+  for(const group of ['logs','commits','artifacts','context'])route('GET','runs/{id}/'+group,(who,id,_b,ctx)=>attempts.listResources(who,id,group,queryOf(ctx)))
+  route('GET','refs/{id}',async(who,id)=>{
+   const x=await attempts.openRef(who,id)
+   if(!("bytes" in x)||!x.inline||!['text/plain','application/json','text/markdown'].includes(x.mediaType)||x.bytes.length>1048576)throw new Refusal(403,'FORBIDDEN')
+   return {attemptId:x.attemptId,refId:id,digest:x.ref.digest,kind:'text',value:new TextDecoder('utf-8',{fatal:true}).decode(x.bytes),allowed:true,expires:Date.now()+30000}
+  })
+  route('GET','threads',(who,_id,_b,ctx)=>chat.list(who,queryOf(ctx)).items.map(x=>view(who,x.id)))
+  route('POST','threads',(who,_id,b)=>{
+   const t=parseTarget(b)
+   if(!t.ok)throw new Refusal(422,'INVALID_INPUT')
+   return view(who,chat.getOrCreate(who,t.value).id)
+  })
+  route('GET','threads/{id}',(who,id)=>view(who,id))
+  route('POST','threads/{id}/messages',(who,id,b)=>{
+   if(b.revision!==undefined&&b.revision!==chat.read(who,id).revision&&Number(b.after)===chat.read(who,id).last)throw Error('CONFLICT')
+   chat.append(who,id,Number(b.after),b.message)
+   return view(who,id)
+  })
+  route('POST','threads/{id}/complete',(who,id,b)=>{chat.complete(who,id,b);return view(who,id)})
+  route('GET','account/preferences',who=>store.select<{language:string,background:string}>(
+   'SELECT language,background FROM preferences WHERE account_id=?',[who],1)[0]??{language:null,background:'system'})
+  route('POST','account/preferences',(who,_id,b)=>{
+   if(typeof b.language!=='string'||typeof b.background!=='string'||!['zh-CN','en'].includes(String(b.language))||!['light','dark','system'].includes(String(b.background)))throw new Refusal(422,'INVALID_INPUT')
+   return account.savePreferences(who,store.snapshot().revision,b as Parameters<typeof account.savePreferences>[2])
+  })
+  route('POST','account/password',(who,_id,b)=>{
+   if(typeof b.old!=='string'||typeof b.next!=='string')throw new Refusal(422,'INVALID_INPUT')
+   account.rotatePassword(who,store.snapshot().revision,b.old,b.next);return {closed:true}
+  })
+  for(const [method,paths] of [['GET',['project-detail','stage','components','component-lock','settings','evidence','runtime','specifications','workspace']],
+   ['POST',['project-detail','plan','patches','review','publish','dispatch','pause','component-preview','component-lock','check','settings','switch','recover','rollback']]] as const){
+   for(const path of paths)route(method,path,async(actor,_id,b,ctx)=>{
+    const input=method==='GET'?queryOf(ctx):b
+    const project=input.projectId
+    const pid=asId(project)
+    if(!pid)throw new Refusal(422,'INVALID_INPUT')
+    const role=await ports.projects.access(pid,actor)
+    if(!role||method!=='GET'&&role!=='write')throw new Refusal(403,'FORBIDDEN')
+    if(input.versionId!==undefined&&!(await ports.projects.versions(pid)).some(v=>v.versionId===input.versionId))throw new Refusal(404,'NOT_FOUND')
+    if(path==='project-detail'){
+     if(method==='GET')return store.select<{version:string,content:string}>('SELECT version,content FROM project_detail WHERE project=?',[pid],10000)
+     const value=input.content
+     if(typeof value!=='string'||!value.trim()||value.length>4096||(!input.versionId&&!/^[a-z0-9_-][a-z0-9_.-]*\/[a-z0-9_-][a-z0-9_.-]*$/i.test(value)))throw new Refusal(422,'INVALID_INPUT')
+     const version=String(input.versionId??'')
+     const saved=store.transact(store.snapshot().revision,tx=>{
+      const current=tx.get<{content:string}>('SELECT content FROM project_detail WHERE project=? AND version=?',[pid,version])
+      if(current&&current.content!==value)throw Error('CONFLICT')
+      if(!current)tx.run('INSERT INTO project_detail VALUES(?,?,?)',[pid,version,value])
+     })
+     if(saved.kind!=='applied')throw Error('CONFLICT')
+     return {content:value}
+    }
+    const versionId=asId(input.versionId)
+    if(versionId&&opts.workspace&&(path==='workspace'||path==='patches'&&input.body)){
+     const found=parseTaskKey(path==='workspace'?input:input.key)
+     if(!found.ok||found.value.projectId!==pid||found.value.versionId!==versionId||found.value.phase!==input.phase)throw new Refusal(403,'FORBIDDEN')
+     const key=found.value,binding=opts.workspace(actor,key)
+     if(!binding)throw new Refusal(403,'FORBIDDEN')
+     const files=workspaceFiles(store,()=>{
+      const a=binding.authority()
+      if(digest(a.key)!==digest(key))throw new Refusal(403,'FORBIDDEN')
+      return a
+     })
+     if(path==='workspace'){
+      const {identity,...fields}=files.readText(binding.path)
+      return {...key,...fields,subject:actor,writable:true}
+     }
+     const edit=input.body as Parameters<typeof files.proposePatch>[0]
+     if(edit.path!==binding.path||digest(edit.key)!==digest(key))throw new Refusal(403,'FORBIDDEN')
+     const result=files.apply(files.proposePatch(edit))
+     if(result.state!=='APPLIED')throw Error('CONFLICT')
+     return {command:edit.command,requestId:result.diffRef,scope:JSON.stringify([actor,pid,versionId,key.phase,key.taskId,edit.path])}
+    }
+    if(opts.deployment&&versionId&&['switch','recover','rollback'].includes(path)){
+     const binding=opts.deployment(actor,{projectId:pid,versionId})
+     if(!binding||input.phase!=='operations')throw new Refusal(403,'FORBIDDEN')
+     const {port,pin,snapshot}=binding,engine=operations(store,port)
+     if(path==='switch'){
+      if(digest(input.snapshot)!==digest(snapshot))throw Error('CONFLICT')
+      return engine.requestSwitch(pin)
+     }
+     const reason=String(input.reason??'').trim()
+     if(!reason||input.digest!==pin)throw Error('CONFLICT')
+     return path==='recover'?engine.recover(pin,reason):engine.rollback(pin,reason)
+    }
+    if(versionId&&opts.catalog&&['components','component-preview','component-lock'].includes(path)){
+     const catalog=createComponents(store,opts.catalog),scope={projectId:pid,versionId}
+     if(path==='components')return {...scope,complete:true,entries:catalog.listComponents(actor,scope),lock:catalog.readLock(actor,scope)}
+     if(method==='GET')return catalog.readLock(actor,scope,Number(input.revision))
+     const change={...scope,name:String(input.name),version:String(input.version),expectedRevision:Number(input.expectedRevision)}
+     return path==='component-preview'?catalog.previewPin(actor,change):catalog.lockComponent(actor,change,String(input.digest))
+    }
+    if(opts.workflows&&versionId&&typeof input.phase==='string'&&['plan','stage','dispatch','review','publish'].includes(path)){
+     const context={actor,projectId:pid,versionId,phase:input.phase},ports=opts.workflows(context)
+     if(!ports)throw new Refusal(503,'SOURCE_UNAVAILABLE')
+     const {planner,propose,run,preview}=bindWorkflow(store,attempts,context,ports)
+     if(path==='dispatch'&&typeof input.requestId==='string'){
+      const plan=planner?.read(),k=parseTaskKey(input.key)
+      if(!plan?.frozen||!plan.review||!plan.approval||!k.ok||input.revision!==plan.graph.revision||
+       !plan.graph.nodes.some(n=>digest(n.key)===digest(k.value)))throw new Refusal(409,'CONFLICT')
+      const item=preview(plan.graph,true)[k.value.taskId]
+      if(item?.requestId!==input.requestId||input.action!==(item.observe?'observe':'run'))throw new Refusal(409,'CONFLICT')
+      return run(input.requestId)
+     }
+     if(planner){
+      const d=String(input.digest),reason=String(input.reason??'')
+      if(path==='stage'){
+       const p=planner.read()
+       if(!p)return null
+       const reviewed=!!p.review&&!!p.approval&&p.frozen
+       return {graph:p.graph,digest:p.digest,reviewed,status:preview(p.graph,reviewed),gaps:ports.dispatch?[]:['RUN_AUTHORITY']}
+      }
+      if(path==='plan'){
+       const draft=propose()
+       if(!draft.graph||!ports.rules)throw Error('INPUT')
+       return planner.draftGraph(draft.graph,ports.rules())
+      }
+      if(path==='review'){
+       if(input.action==='review')return planner.review(d,reason)
+       if(input.action==='approve')return planner.approve(d,reason)
+       if(input.action==='freeze')return planner.freezeGraph(d)
+      }
+      if(path==='publish'){
+       if(input.action==='task')return planner.publishTask(d,String(input.name))
+       if(input.action==='edge')return planner.addDependency(d,String(input.from),String(input.to))
+      }
+     }
+    }
+    // Installed without an external source. Report only scoped local facts, never an empty PASS.
+    if(!opts.extend&&method==='GET'&&['stage','specifications','settings','runtime','components','evidence'].includes(path)){
+     const project=await ports.projects.find(pid)
+     if(!project)throw new Refusal(404,'NOT_FOUND')
+     const local={kind:'local-only',page:path,projectId:pid,name:project.name,access:role,repository:project.binding?.repoId??null}
+     if(path==='settings')return {...local,reason:'NO_SETTINGS_PROVIDER'}
+     const version=(await ports.projects.versions(pid)).find(v=>v.versionId===versionId)
+     if(!version||!versionId)throw new Refusal(404,'NOT_FOUND')
+     const goal=store.select<{content:string}>('SELECT content FROM project_detail WHERE project=? AND version=?',[pid,versionId],1)[0]?.content??null
+     const scope={...local,versionId,version:version.canonicalVersion,goal}
+     if(path==='components'){
+      const lock=store.select<{revision:number}>('SELECT revision FROM component_locks WHERE project=? AND version=? ORDER BY revision DESC LIMIT 1',[pid,versionId],1)[0]
+      return {...scope,reason:'NO_CATALOG',lockRevision:lock?.revision??null}
+     }
+     const phase=input.phase
+     const target=parseTarget({kind:'DAG',projectId:pid,versionId,phase})
+     if(!target.ok||path==='runtime'&&phase!=='operations'||path==='evidence'&&phase!=='testing')throw new Refusal(422,'INVALID_INPUT')
+     const rows=store.select<{round:number,last:number,checkpoint:number}>(
+      'SELECT round,last,checkpoint FROM chat_thread WHERE actor=? AND target_key=?',[actor,targetKey(target.value)],1)
+     const thread=rows[0]
+     return {...scope,phase,rounds:thread?.round??0,messages:thread?.last??0,checkpoint:thread?.checkpoint??0,
+      reason:path==='stage'?'NO_PLANNER':path==='specifications'?'NO_DESIGN_SOURCE':path==='evidence'?'NO_EVIDENCE_SOURCE':'NO_RUNTIME_SOURCE'}
+    }
+    if(!opts.extend)throw new Refusal(503,'SOURCE_UNAVAILABLE')
+    return opts.extend({actor,path,write:method!=='GET',input})
+   })
+  }
+  return routes
+ }})
+}
