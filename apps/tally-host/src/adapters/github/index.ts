@@ -1,0 +1,6 @@
+export {createGithub} from './client.ts'
+export type {GithubOptions} from './client.ts'
+export {createFetchTransport} from './transport.ts'
+export type {FetchOptions} from './transport.ts'
+export type {Answer,NativeIssue,Page,Refusal,Sourced,Transport} from './ports.ts'
+export type {Github} from './ports.ts'
