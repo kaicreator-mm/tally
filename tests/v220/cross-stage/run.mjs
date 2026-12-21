@@ -9,15 +9,18 @@ import assert from 'node:assert/strict'
 import {isDeepStrictEqual} from 'node:util'
 import {createNew} from '../../../apps/tally-host/src/storage/index.ts'
 import {registerRoutes,registerMigrations,serveWeb} from '../../../apps/tally-host/src/routes/index.ts'
+import {inspectPackage} from '../../../apps/tally-host/src/adapters/delivery/index.ts'
+import {diagnose} from '../../../apps/tally-host/src/quality/index.ts'
+import {compare,option,ready,KEEP,searchFor} from '../nodes/B02/fixtures.mjs'
 import {childEnv} from '../../../scripts/v220/verify-env.mjs'
 const root=fileURLToPath(new URL('../../../',import.meta.url))
 export const journeys=Object.freeze({
  J01:['W01/late-response','W03/query','H07/project','H07/detail'],
- J02:['B01/criteria','B09/blueprint','W09/cases'],
+ J02:['K01/import','K02/sources','B02/knowledge','B02/exclude','B01/criteria','B09/blueprint','W09/cases'],
  J03:['H09/chat','H10/dispatch','W06/cases','W08/cases'],
  J04:['B07/impact','H10/dispatch','H06/planning','W04/cases'],
  J05:['E01/isolation','E01/native','E05/cases','H04/resources','H08/append','W07/cases'],
- J06:['D01/quality','E02/independent','W05/cases'],
+ J06:['B03/matching','B03/vectors','D01/quality','E02/independent','W05/cases'],
  J07:['D02/cases','B06/delivery','E04/provider'],
  J08:['I01/plans','H03/decision','H03/policy','B04/workflow','H04/decide']
 })
@@ -107,6 +110,14 @@ async function exercise(journey){
    observations.push('second-project-same-version-D2')
   }
   if(journey==='J02'){
+   const criteria=await ready()
+   const options=[KEEP,option({id:'local',kind:'local',costs:{maintenance:{estimate:'中',citations:[{kind:'key',key:'P36-EXPORT'}]}}})]
+   const decide=async search=>(await compare(criteria,{options,search})).status
+   const hit=await searchFor({terms:['export'],surfaces:['keys']})
+   const irrelevant=await searchFor({keys:['P36-NOWHERE'],surfaces:['keys']})
+   const choices=[await decide(undefined),await decide(irrelevant),await decide(hit)]
+   assert.deepEqual(choices,['UNKNOWN','UNKNOWN','TRADEOFF'])
+   observations.push({choices,search:hit.hits.filter(h=>h.key==='P36-EXPORT').map(h=>h.id)})
    // Test workload. The policy/criteria derivation is exercised separately below.
    const rows=Array.from({length:1248},(_,k)=>k+1)
    const original=rows.slice()
@@ -142,6 +153,35 @@ async function exercise(journey){
    }
   }
   assert.deepEqual((await call('tasks')).data.map(r=>r.key),[key])
+  if(journey==='J06'){
+   for(const mode of ['cached','late','corrected']){
+    const trace=[],rows=[],file=join(dir,mode+'.csv')
+    for(let i=1;i<=1248;i++){
+     if(i>600){
+      trace.push('revoke')
+      if(mode==='corrected'){trace.push('read-denied');break}
+      if(mode==='cached')trace.push('read-cached-allow')
+     }
+     rows.push(i)
+     if(i>600){trace.push('write');if(mode==='late')trace.push('read-denied');break}
+    }
+    writeFileSync(file,rows.join('\n'),{flag:'wx'})
+    const actual=readFileSync(file,'utf8').split('\n').length
+    assert.equal(actual,mode==='corrected'?600:601)
+    const {cause,next}=diagnose(trace)
+    assert.equal(cause,mode==='cached'?'STALE_AUTH':mode==='late'?'WRITE_BEFORE_CHECK':'UNKNOWN')
+    observations.push({mode,trace,actual,cause,next})
+   }
+  }
+  if(journey==='J07'){
+   const artifact=join(dir,'candidate.tar')
+   repo.git('archive','--format=tar','--output='+artifact,before)
+   const candidate=readFileSync(artifact),pin=inspectPackage(candidate)
+   assert.equal(inspectPackage(readFileSync(artifact)),pin)
+   const changed=Buffer.from(candidate);changed[changed.length-1]^=1
+   assert.notEqual(inspectPackage(changed),pin)
+   observations.push({kind:'git-archive',candidate:before,bytes:candidate.length,pin})
+  }
   const getFile=()=>call('workspace?'+new URLSearchParams(key))
   const original=await getFile()
   assert.equal(original.baseTree,baseTree)
