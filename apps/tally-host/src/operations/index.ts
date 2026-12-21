@@ -37,7 +37,7 @@ export function createOperations<I,O>(root:BoundRoot<I,O>,readAuthority:()=>Auth
   }
   async function observeOperation(id:string){
     const before=gate()
-    requireNow(id&&id===before.operationId,'WRONG_OPERATION')
+    requireNow(before.runId&&id&&id===before.operationId,'WRONG_OPERATION')
     const o=await root.observeOperation(id)
     const now=gate()
     requireNow(o.operationId===id&&now.operationId===id&&now.runId===before.runId&&now.subject===before.subject&&

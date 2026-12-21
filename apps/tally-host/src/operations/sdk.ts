@@ -34,7 +34,9 @@ function define<I,M extends object,D,O>(
   }
   const handler:Definition<I,M,O>['continuations']['perform']=async(ctx,state)=>{
     const a=check()
-    if(!a.authorized||!a.owner||!a.continuous||!a.qualified||a.runId!==ctx.run.id||!(a.remaining>0))
+    if(a.authorized!==true||a.owner!==true||a.continuous!==true||a.qualified!==true||a.runId!==ctx.run.id||
+      !Number.isFinite(a.remaining)||a.remaining<=0||!Number.isSafeInteger(a.minimumRevision)||
+      a.minimumRevision<0||ctx.run.revision<a.minimumRevision)
       return {kind:'unknown',next:'recover',state,reason:'ISOLATED'}
     const result=await executeDurableOperation(ctx.root,slot,state,adapter)
     if(result.status==='COMPLETE')return {kind:'complete',outcome:result}

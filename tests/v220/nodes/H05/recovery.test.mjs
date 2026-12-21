@@ -111,3 +111,20 @@ test('the SDK can resume an interrupted RUNNING root only after original ID sett
   await assert.rejects(()=>op.resume('r',7),/STALE/)
   assert.deepEqual(calls,[['read','old'],['read','old']])
 })
+
+test('stale or unbound original IDs cannot spend readback budget',async()=>{
+  let calls=0
+  const auth={owner:true,authorized:true,qualified:true,continuous:true,minimumRevision:1,remaining:2,runId:null,
+    operationId:'old',expectedKey:'k',slot:'one',subject:'user',delivered:null}
+  const op=createOperations({
+    inspect:id=>({id,revision:3,phase:'RUNNING'}),
+    observeOperation:async id=>{calls++;return {kind:'committed',operationId:id,receiptRef:'ok'}}
+  },()=>auth)
+  await assert.rejects(()=>op.observeOperation('old'),/WRONG_OPERATION/)
+  auth.runId='r'
+  auth.minimumRevision=4
+  await assert.rejects(()=>op.observeOperation('old'),/ROLLBACK/)
+  auth.minimumRevision=NaN
+  await assert.rejects(()=>op.observeOperation('old'),/CONTINUITY_UNPROVEN/)
+  assert.equal(calls,0)
+})
