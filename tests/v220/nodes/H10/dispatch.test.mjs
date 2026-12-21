@@ -1,0 +1,94 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {openStore,scratchHere} from '../H04/fixtures.mjs'
+import {createConversations,CONVERSATIONS} from '../../../../apps/tally-host/src/conversations/index.ts'
+import {DISPATCH,dispatcher} from '../../../../apps/tally-host/src/dispatch/index.ts'
+import {applyRevision} from '../../../../apps/tally-host/src/revision-service/index.ts'
+import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {renderInput} from '../../../../packages/tally-engineering-business/src/workflows/index.ts'
+import {graphDigest} from '../../../../packages/tally-engineering-business/src/impact/index.ts'
+const context={projectId:'Atlas',versionId:'2.2',phase:'implementation'}
+const k=taskId=>({...context,taskId})
+const n=(id,...parents)=>({key:k(id),goal:id,rev:1,dependsOn:parents.map(k),inputs:[],criteria:['snapshot'],expected:['artifact-'+id],
+ executor:{mode:'agent',adapterId:'codex',profileRevision:1,capabilities:['edit'],writeSet:['src/'+id]}})
+const graph={...context,revision:4,policyRevision:3,upstreamDigests:['a'.repeat(64)],nodes:[
+ n('D2'),n('D3'),n('D4'),n('D5','D2'),n('IT','D5','D3','D4')]}
+const guard={expectedRevision:4,baseDigest:graphDigest(graph),exit:'IT',unresolvedEffects:[],later:['testing','operations']}
+const patch={op:'reviseGoal',key:k('D2'),goal:'restore'}
+async function example(t){
+ const dir=scratchHere();t.after(dir.remove)
+ const {store,other}=await openStore(dir.directory,[...CONVERSATIONS,...DISPATCH])
+ const chat=createConversations(store,{now:()=>1000,access:()=>({allowedFields:[],revision:4,graphExists:true})})
+ const target={kind:'TASK',key:k('D2')},x=chat.getOrCreate('alice',target)
+ chat.append('alice',x.id,0,{schemaVersion:1,clientMessageId:'line',event:{kind:'text',text:'restore'}})
+ const c=chat.complete('alice',x.id,{commandId:'done',expectedRevision:1,expectedCheckpoint:0,throughSeq:1,formPatch:{},targetRevision:4})
+ const id=c.request.requestId
+ const node=n('D2'),packet={node,required:['check'],excluded:['legacy'],factsDigest:'fresh',diagnostic:null}
+ const proposal={node,packet,digest:digest(packet)}
+ const facts={revision:4,reviewed:true,claim:'held',dependencies:true,live:true,confirmed:proposal.digest,lock:'pin',
+  active:false,unknown:false,proposal,wire:renderInput(proposal),candidate:'c1',previous:null,graphDigest:guard.baseDigest}
+ const log=[],io={outbox:()=>chat.pending('alice')[0],facts:()=>structuredClone(facts),start:r=>{log.push(r);return {id:r.attempt,state:'RUNNING'}},
+  observe:()=>null,index:()=>{}}
+ const make=db=>dispatcher(db,io)
+ return {c,id,facts,log,io,d:make(store),again:make(other)}
+}
+test('one H09 completion admits only D2, with durable idempotency after restart',async t=>{
+ const {id,log,d,again}=await example(t)
+ const saved=d.consumeCompletion(id)
+ assert.deepEqual(again.consumeCompletion(id),saved)
+ const r=await again.dispatchOne(id)
+ assert.equal(r.state,'RUNNING');assert.equal(log.length,1)
+ await d.dispatchOne(id)
+ assert.equal(log.length,1);assert.deepEqual(log[0].target.key,k('D2'))
+ assert.equal(log[0].operation,saved.operation)
+})
+test('last-moment revocation, drift, lost restrictions, busy and stale confirmation launch nothing',async t=>{
+ for(const change of [{reviewed:false},{live:false},{claim:''},{unknown:true},{active:true},{dependencies:false},{lock:'other'},
+ {revision:5},{confirmed:'stale'},{wire:'{}'},{candidate:'c0'},{graphDigest:'different'}]){
+  const {id,d,facts,log}=await example(t)
+  d.consumeCompletion(id);Object.assign(facts,change)
+  assert.equal((await d.dispatchOne(id)).state,'WAITING');assert.equal(log.length,0)
+ }
+})
+test('crash after reserved operation triggers observations only',async t=>{
+ const {id,d,again,io,log}=await example(t)
+ const r=d.consumeCompletion(id)
+ io.start=x=>{log.push(x);throw Error('lost')}
+ assert.equal((await d.dispatchOne(id)).state,'UNKNOWN')
+ await again.dispatchOne(id);assert.equal(log.length,1)
+ io.observe=()=>({id:r.attempt,state:'CHANGED'})
+ assert.equal((await again.dispatchOne(id)).state,'CHANGED')
+ assert.equal(log.length,1)
+})
+test('no retry without a new fact and a same-target diagnosis',async t=>{
+ for(const key of [k('D3'),k('D2')]){
+  const {id,d,facts,log}=await example(t)
+  facts.previous={key,verdict:'bad',factsDigest:'fresh'}
+  d.consumeCompletion(id);await d.dispatchOne(id);assert.equal(log.length,0)
+ }
+})
+test('revision CAS retains siblings, production pointer and original downstream evidence',async t=>{
+ const {c}=await example(t)
+ const r=applyRevision(c,graph,patch,guard)
+ assert.deepEqual(r.rerun,['D2','D5','IT']);assert.deepEqual(r.retained,['D3','D4'])
+ assert.ok(r.review.every(x=>!x.dispatch));assert.equal(graph.revision,4)
+ assert.throws(()=>applyRevision(c,graph,{...patch,key:k('D3')},guard))
+})
+test('graph effects and operation are created once and queried by the original request',async t=>{
+ const {id,d,io,again,log}=await example(t)
+ io.revision=()=>({graph,guard,patch})
+ const record=d.consumeCompletion(id)
+ assert.equal(record.id,id)
+ assert.deepEqual(again.changes(id).retained,['D3','D4'])
+ assert.equal(again.changes(id).review.length,2)
+ assert.deepEqual(again.consumeCompletion(id),record)
+ assert.equal(log.length,0)
+})
+test('revocation after reservation is checked at the final boundary',async t=>{
+ const {id,d,io,facts,log}=await example(t)
+ d.consumeCompletion(id)
+ let reads=0
+ io.facts=()=>({...facts,live:++reads<2})
+ assert.equal((await d.dispatchOne(id)).state,'WAITING')
+ assert.equal(log.length,0)
+})
