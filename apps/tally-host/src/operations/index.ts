@@ -66,17 +66,20 @@ export function createOperations<I,O>(root:BoundRoot<I,O>,readAuthority:()=>Auth
     }else requireNow(now.phase==='CREATED'&&a.operationId===null,'UNSAFE_RESUME')
     return root.resume(id,expectedRevision)
   }
-  function readResult(id:string){
-    gate(id)
+  function retrieve(id:string){
+    const before=gate(id)
     const result=root.readResult(id)
     requireNow(result.run.id===id&&result.run.phase==='SUCCEEDED'&&result.outcome?.status==='COMPLETE'&&
       typeof result.resultRevision==='number'&&Number.isSafeInteger(result.resultRevision),'NO_RESULT')
-    return result
+    const current=gate(id)
+    requireNow(current.subject===before.subject&&current.slot===before.slot&&
+      current.expectedKey===before.expectedKey&&current.operationId===before.operationId,'STALE')
+    return {result,delivered:current.delivered}
   }
+  function readResult(id:string){return retrieve(id).result}
   function acknowledgeResult(id:string,revision:number){
-    const verified=readResult(id)
+    const {result:verified,delivered}=retrieve(id)
     requireNow(verified.resultRevision===revision,'STALE')
-    const {delivered}=gate(id)
     requireNow(delivered&&delivered.runId===id&&delivered.revision===revision,'HANDOFF_REQUIRED')
     return root.acknowledgeResult(id,revision)
   }

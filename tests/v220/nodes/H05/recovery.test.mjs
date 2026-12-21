@@ -128,3 +128,24 @@ test('stale or unbound original IDs cannot spend readback budget',async()=>{
   await assert.rejects(()=>op.observeOperation('old'),/CONTINUITY_UNPROVEN/)
   assert.equal(calls,0)
 })
+
+test('handoff must remain scoped to the same lease across result retrieval',()=>{
+  const a={owner:true,authorized:true,qualified:true,continuous:true,minimumRevision:2,remaining:2,runId:'r',
+    operationId:'o',expectedKey:'k',slot:'push',subject:'builder',delivered:{runId:'r',revision:4}}
+  const initial=structuredClone(a)
+  const root={
+    inspect:id=>({id,revision:4,phase:'SUCCEEDED'}),
+    readResult:id=>{
+      Object.assign(a,change)
+      return {run:root.inspect(id),outcome:{status:'COMPLETE',value:9},resultRevision:4}
+    },
+    acknowledgeResult:()=>{acks++}
+  }
+  const op=createOperations(root,()=>a)
+  let acks=0,change
+  for(change of [{subject:'other'},{slot:'edit'},{expectedKey:'new'},{operationId:'other'}]){
+    Object.assign(a,initial)
+    assert.throws(()=>op.acknowledgeResult('r',4),/STALE/)
+  }
+  assert.equal(acks,0)
+})
