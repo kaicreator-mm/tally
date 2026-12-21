@@ -1,0 +1,13 @@
+{
+  "name": "@kaicreator/tally-contracts",
+  "private": true,
+  "version": "2.2.0",
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "exports": { ".": "./src/index.ts", "./teams": "./src/teams/index.ts" },
+  "scripts": {
+    "test": "node --test \"../../tests/v220/nodes/A02/*.test.mjs\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": { "typescript": "5.7.2" }
+}
