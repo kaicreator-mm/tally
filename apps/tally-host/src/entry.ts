@@ -11,7 +11,7 @@ import type {Hasher,SessionService} from './session/index.ts'
 
 export type Ports={clock:Clock,ids:Ids,log:Log,accounts:Accounts,sessions:Sessions,projects:Projects,
   repositories:Repositories,approvedRoots:ApprovedRoots}
-export type HostOptions={origin:string,sessionTtlSeconds?:number,hasher?:Hasher}
+export type HostOptions={origin:string,sessionTtlSeconds?:number,hasher?:Hasher,mount?:(sessions:SessionService)=>readonly Step[]}
 export type Host={
   // What I01 registers: one entry per method and path.
   routes:readonly {method:Method,path:string}[]
@@ -47,7 +47,8 @@ export function createHost(ports:Ports,options:HostOptions):Host {
     hasher:options.hasher??scryptHasher()})
   const projects=createProjects({clock:ports.clock,ids:ports.ids,log:ports.log,projects:ports.projects,
     repositories:ports.repositories,approvedRoots:ports.approvedRoots,sessions})
-  const table=steps(projects,sessions)
+  const table=[...steps(projects,sessions),...options.mount?.(sessions)??[]]
+  if(new Set(table.map(x=>x.method+' '+x.path)).size!==table.length)throw Error('DUPLICATE_ROUTE')
 
   // The identifier a path carried, judged as the contract judges an id. A segment that decodes to
   // a slash is a route, not an identifier.
