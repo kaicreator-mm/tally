@@ -4,15 +4,22 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=22.16.0"
+    "node": "24.x"
   },
   "exports": {
-    ".": "./src/index.mjs"
+    ".": "./src/index.mjs",
+    "./knowledge/import": "./src/knowledge/import/index.ts"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@kaicreator/domain-harness": "file:dist/vendor/kaicreator-domain-harness-0.11.11.tgz",
     "ajv": "8.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.7.2"
   }
 }

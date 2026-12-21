@@ -1,0 +1,13 @@
+.task-board{color:inherit;min-width:0}
+.task-board .task-filters,.task-board nav{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.task-board nav{align-items:center;margin-top:16px}
+.task-board .task-filters label{display:grid;gap:5px;font-size:14px}
+.task-board :is(input,select,button){font:inherit;padding:7px 10px;border:1px solid #bdc8d9;border-radius:6px;background:transparent;color:inherit}
+.task-board button:enabled{cursor:pointer}
+.task-board button:disabled{opacity:.5}
+.task-board p{font-size:14px}
+.task-board .task-grid{overflow:auto}
+.task-board table{border-collapse:collapse;width:100%;text-align:left}
+.task-board :is(td,th){border-bottom:1px solid #cdd6e3;padding:13px 10px;white-space:nowrap}
+.task-board a{color:#2056b9;text-underline-offset:3px}
+.task-board :focus-visible{outline:2px solid #3170ce;outline-offset:2px}
