@@ -1,0 +1,69 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {once} from 'node:events'
+import {registerMigrations,registerRoutes,serveWeb} from '../../../../apps/tally-host/src/routes/index.ts'
+import {createNew,openKnown} from '../../../../apps/tally-host/src/storage/index.ts'
+import {browser,ORIGIN,PASSWORD} from '../H01/fixtures.mjs'
+function setup(t){
+ const directory=mkdtempSync(join(tmpdir(),'tally-integration-'))
+ const options={directory,namespace:'tally',migrations:registerMigrations()}
+ const result=createNew(options);assert.equal(result.kind,'opened')
+ let store=result.store
+ t.after(()=>{store.close();rmSync(directory,{recursive:true,force:true})})
+ const mount=()=>registerRoutes(store,{origin:ORIGIN})
+ return {host:mount(),reopen:()=>{store.close();store=openKnown(options).store;return mount()}}
+}
+test('real HTTP first login and no-model host, unauthenticated requests stay denied',async t=>{
+ const {host}=setup(t),server=serveWeb(host)
+ server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>server.close())
+ const base='http://127.0.0.1:'+server.address().port+'/api/v1'
+ const res=await fetch(base+'/session',{method:'POST',headers:{origin:ORIGIN,'content-type':'application/json'},
+  body:JSON.stringify({name:'owner',password:PASSWORD,firstRun:true})})
+ assert.equal(res.status,200)
+ assert.equal((await fetch(base+'/tasks')).status,401)
+ const cookie=res.headers.get('set-cookie').split(';')[0]
+ const tasks=await fetch(base+'/tasks',{headers:{cookie}})
+ assert.equal(tasks.status,200)
+ assert.deepEqual((await tasks.json()).data,[])
+ assert.equal((await fetch(base+'/threads',{method:'POST',headers:{cookie,origin:ORIGIN,'content-type':'application/json'},body:'{}'})).status,403)
+})
+test('projects, tasks and two-phase chat use a real store and survive a cold reopen',async t=>{
+ const {host,reopen}=setup(t)
+ const client=browser(host)
+ const login=await client.send('POST','/api/v1/session',{name:'alice',password:PASSWORD,firstRun:true})
+ assert.equal(login.status,200)
+ const list='/api/v1/projects'
+ const create=await client.command(list,{commandId:'one',scope:{kind:'GLOBAL'},action:'createProject',payload:{name:'Orders'}})
+ assert.equal(create.status,202)
+ const p=(await client.send('GET',list)).body.data[0]
+ const versions=list+'/'+p.projectId+'/versions'
+ await client.command(versions,{commandId:'two',scope:{kind:'PROJECT',projectId:p.projectId,versionId:null},expectedRevision:0,action:'createVersion',payload:{canonicalVersion:'2.2'}})
+ const v=(await client.send('GET',versions)).body.data[0]
+ const key={projectId:p.projectId,versionId:v.versionId,phase:'implementation',taskId:'D2'}
+ const call=(name,body)=>client.send('POST','/api/v1/'+name,body)
+ const metadata={projectId:p.projectId,versionId:v.versionId,content:'Export 1248 orders'}
+ assert.equal((await call('project-detail',metadata)).status,200)
+ assert.equal((await call('project-detail',{...metadata,content:'other'})).status,409)
+ assert.equal((await call('publish',{...key,action:'task'})).status,503)
+ assert.equal((await call('dispatch',{...key,projectId:'other'})).status,403)
+ const open=await call('threads',{kind:'TASK',key})
+ assert.equal(open.status,200)
+ const id=open.body.id
+ const msg={schemaVersion:1,clientMessageId:'a',event:{kind:'text',text:'restore export'}}
+ assert.equal((await call('threads/'+id+'/messages',{after:0,message:msg})).status,200)
+ const cmd={commandId:'finish',expectedRevision:1,expectedCheckpoint:0,throughSeq:1,formPatch:{},targetRevision:open.body.targetRevision}
+ const end=await call('threads/'+id+'/complete',cmd)
+ assert.equal(end.status,200);assert.equal(end.body.rounds[0].reason,'APPROVAL')
+ assert.equal((await call('threads/'+id+'/complete',cmd)).body.rounds.length,1)
+ assert.equal((await call('threads',{kind:'TASK',key:{...key,projectId:'elsewhere'}})).status,403)
+ const rows=await client.send('GET','/api/v1/tasks')
+ assert.deepEqual(rows.body.data.map(x=>x.key),[key])
+ const reopened=reopen()
+ const restored=await reopened.handle({path:'/api/v1/threads',method:'GET',cookie:client.cookie})
+ assert.equal(restored.body.items[0].rounds.length,1)
+ assert.equal(restored.body.items[0].messages[0].text,'restore export')
+ assert.equal((await reopened.handle({path:'/api/v1/threads',method:'GET'})).status,401)
+})

@@ -1,0 +1,3 @@
+# The files under sources/ are byte-exact copies of pinned Git objects. A trailing empty cell in a
+# projection row is part of the blob, so whitespace checking is off for them and only for them.
+sources/*.tsv -whitespace
