@@ -1,0 +1,20 @@
+{
+  "name": "@kaicreator/tally-host",
+  "version": "0.0.0-v2-development",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "test": "node --test \"../../tests/v220/nodes/H*/*.test.mjs\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@kaicreator/domain-harness": "file:dist/vendor/kaicreator-domain-harness-0.11.11.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.7.2"
+  }
+}
