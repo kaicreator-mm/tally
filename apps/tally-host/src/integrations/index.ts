@@ -58,7 +58,7 @@ type Ports={now():number,lookup(subject:string,project:string,provider:Provider)
   integrations:Record<Provider,(t:Target)=>Promise<Identity>>}
 const same=(a:Target,b:Target)=>a.subject===b.subject&&a.project===b.project&&a.account===b.account&&
   a.repoId===b.repoId&&a.revision===b.revision&&a.connection===b.connection&&a.expires===b.expires
-const keyOf=(t:Target,p:Provider)=>JSON.stringify([t.subject,t.project,p])
+const keyOf=(t:Pick<Target,'subject'|'project'>,p:Provider)=>JSON.stringify([t.subject,t.project,p])
 const safeTime=(v:number,now:number)=>Number.isSafeInteger(v)&&v>now
 async function controlled<T>(call:()=>Promise<T>){
   try{return await call()}catch{throw Error('PROVIDER_UNAVAILABLE')}
@@ -71,10 +71,18 @@ export function createBindings(ports:Ports){
   const generation=new Map<string,number>()
   function target(who:string,project:string,provider:Provider){
     if(!['github','woodpecker'].includes(provider))throw Error('PROVIDER')
-    const t=ports.lookup(who,project,provider)
+    let t:Target|null
+    try{t=ports.lookup(who,project,provider)}
+    catch{bindings.delete(keyOf({subject:who,project},provider));throw Error('PROVIDER_UNAVAILABLE')}
     if(!t||t.subject!==who||t.project!==project||!t.account||!t.repoId||!t.connection||
-      !Number.isSafeInteger(t.revision)||!safeTime(t.expires,ports.now()))throw Error('STALE')
+      !Number.isSafeInteger(t.revision)||!safeTime(t.expires,ports.now())){
+      bindings.delete(keyOf({subject:who,project},provider))
+      throw Error('STALE')
+    }
     return structuredClone(t)
+  }
+  function retire(ref:string){
+    try{ports.device.revoke(ref)}catch{throw Error('PROVIDER_UNAVAILABLE')}
   }
   function invalidate(k:string){
     bindings.delete(k)
@@ -82,13 +90,17 @@ export function createBindings(ports:Ports){
     generation.set(k,next)
     for(const [id,s] of sessions)if(keyOf(s.target,'github')===k){
       sessions.delete(id)
-      ports.device.revoke(s.handle)
+      retire(s.handle)
     }
     return next
   }
   function readIdentity(who:string,project:string,provider:Provider,revision:number){
     const t=target(who,project,provider),current=bindings.get(keyOf(t,provider))
-    if(!current||!same(t,current.target)||revision!==t.revision||!safeTime(current.identity.expires,ports.now()))throw Error('STALE')
+    if(!current||!same(t,current.target)||!safeTime(current.identity.expires,ports.now())){
+      bindings.delete(keyOf(t,provider))
+      throw Error('STALE')
+    }
+    if(revision!==t.revision)throw Error('STALE')
     return {provider,revision,account:t.account,repoId:t.repoId,expires:Math.min(t.expires,current.identity.expires)}
   }
   function accept(t:Target,p:Provider,v:Identity,gen:number){
@@ -114,13 +126,13 @@ export function createBindings(ports:Ports){
       sessions.set(id,{target:t,handle:challenge.handle,expires,polling:false,generation:gen})
       // Ephemeral user-facing challenge only. Never persist the code or expose the device handle.
       return {id,expires,verificationUri:challenge.verificationUri,userCode:challenge.userCode}
-    }catch(e){ports.device.revoke(challenge.handle);throw e}
+    }catch(e){retire(challenge.handle);throw e}
   }
   function cancel(who:string,id:string){
     const s=sessions.get(id)
     if(!s||s.target.subject!==who)throw Error('EXPIRED')
     sessions.delete(id)
-    ports.device.revoke(s.handle)
+    retire(s.handle)
   }
   async function poll(who:string,id:string){
     const s=sessions.get(id)
@@ -130,14 +142,15 @@ export function createBindings(ports:Ports){
     try{
       if(!safeTime(s.expires,ports.now())||!same(s.target,target(who,s.target.project,'github')))throw Error('EXPIRED')
       v=await controlled(()=>ports.device.poll(s.handle))
-      if(sessions.get(id)!==s||!safeTime(s.expires,ports.now()))throw Error('EXPIRED')
+      if(sessions.get(id)!==s||!safeTime(s.expires,ports.now())||
+        !same(s.target,target(who,s.target.project,'github')))throw Error('EXPIRED')
       if(!v)return {status:'pending' as const}
       const publicView=accept(s.target,'github',v,s.generation)
       sessions.delete(id)
       return {status:'bound' as const,...publicView}
     }catch(e){
-      if(sessions.has(id))cancel(who,id)
-      if(v)ports.device.revoke(v.credentialRef)
+      try{if(sessions.has(id))cancel(who,id)}
+      finally{if(v)retire(v.credentialRef)}
       throw e
     }finally{s.polling=false}
   }

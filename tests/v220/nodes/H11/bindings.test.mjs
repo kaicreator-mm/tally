@@ -82,3 +82,31 @@ test('password and preferences persist through the host tables, rotation invalid
   assert.equal(row.session_epoch,4)
   assert.equal(hash.verify(next,row.password_hash),true)
 })
+test('a stale device or revoked connection cannot be rebound by a pending or late provider response',async()=>{
+  const {service,respond,target,retired}=fixture()
+  const challenge=await service.beginDeviceAuth('me','p')
+  let resolve
+  respond(new Promise(r=>{resolve=r}))
+  const pending=service.poll('me',challenge.id)
+  target.revision++
+  resolve(null)
+  await assert.rejects(pending,/EXPIRED/)
+  assert.deepEqual(retired,['handle1'])
+  target.revision--
+  await assert.rejects(()=>service.poll('me',challenge.id),/EXPIRED/)
+  await service.probeBinding('me','p','github')
+  target.revision++
+  assert.throws(()=>service.readIdentity('me','p','github',1),/STALE/)
+  target.revision--
+  assert.throws(()=>service.readIdentity('me','p','github',1),/STALE/)
+})
+test('provider cancellation errors never echo opaque credentials',async()=>{
+  const service=createBindings({
+    now:()=>1,lookup:()=>({subject:'me',project:'p',repoId:'123',account:'atlas',revision:1,expires:900,connection:'connection'}),
+    device:{begin:async()=>({handle:'do-not-echo',verificationUri:'https://github.com/login/device',userCode:'CODE',expires:500}),
+      revoke:ref=>{throw Error(ref)}}
+  })
+  const {id}=await service.beginDeviceAuth('me','p')
+  assert.throws(()=>service.cancel('me',id),/^Error: PROVIDER_UNAVAILABLE$/)
+  await assert.rejects(()=>service.poll('me',id),/EXPIRED/)
+})
