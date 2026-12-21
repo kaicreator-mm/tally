@@ -23,7 +23,7 @@ import {VERIFICATION} from '../verifier/index.ts'
 import {PATCHES,workspaceFiles} from '../workspace-files/index.ts'
 import {OPERATIONS_RUNTIME,operations} from '../operations-runtime/index.ts'
 import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
-import {parseTaskKey,parseTarget} from '../../../../packages/tally-contracts/src/teams/index.ts'
+import {parseTaskKey,parseTarget,targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Target,Attempt,RunRequest} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {bindWorkflow} from './workflow.ts'
 import type {Workflows} from './workflow.ts'
@@ -60,7 +60,7 @@ export function registerRoutes(store:Store,opts:Options){
     [k.projectId,k.versionId,actor,'write'],1)[0]
   if(!v)return null
   if(opts.policy)return opts.policy(actor,t)
-  return {revision:Number(JSON.parse(v.record).revision),allowedFields:['goal','format','reason','notes'],deleted:false,blocked:true,frozen:true,graphExists:false}
+  return {revision:Number(JSON.parse(v.record).revision),allowedFields:['goal','format','reason','notes'],deleted:false,blocked:true,frozen:true,graphExists:false,notesOnly:true}
  }
  const chat=createConversations(store,{access,now:Date.now})
  function view(who:string,id:string){
@@ -120,8 +120,10 @@ export function registerRoutes(store:Store,opts:Options){
    return view(who,id)
   })
   route('POST','threads/{id}/complete',(who,id,b)=>{chat.complete(who,id,b);return view(who,id)})
+  route('GET','account/preferences',who=>store.select<{language:string,background:string}>(
+   'SELECT language,background FROM preferences WHERE account_id=?',[who],1)[0]??{language:null,background:'system'})
   route('POST','account/preferences',(who,_id,b)=>{
-   if(!['zh-CN','en'].includes(String(b.language))||!['light','dark','system'].includes(String(b.background)))throw new Refusal(422,'INVALID_INPUT')
+   if(typeof b.language!=='string'||typeof b.background!=='string'||!['zh-CN','en'].includes(String(b.language))||!['light','dark','system'].includes(String(b.background)))throw new Refusal(422,'INVALID_INPUT')
    return account.savePreferences(who,store.snapshot().revision,b as Parameters<typeof account.savePreferences>[2])
   })
   route('POST','account/password',(who,_id,b)=>{
@@ -194,14 +196,21 @@ export function registerRoutes(store:Store,opts:Options){
     if(opts.workflows&&versionId&&typeof input.phase==='string'&&['plan','stage','dispatch','review','publish'].includes(path)){
      const context={actor,projectId:pid,versionId,phase:input.phase},ports=opts.workflows(context)
      if(!ports)throw new Refusal(503,'SOURCE_UNAVAILABLE')
-     const {planner,propose,run}=bindWorkflow(store,attempts,context,ports)
-     if(path==='dispatch'&&typeof input.requestId==='string')return run(input.requestId)
+     const {planner,propose,run,preview}=bindWorkflow(store,attempts,context,ports)
+     if(path==='dispatch'&&typeof input.requestId==='string'){
+      const plan=planner?.read(),k=parseTaskKey(input.key)
+      if(!plan?.frozen||!plan.review||!plan.approval||!k.ok||input.revision!==plan.graph.revision||
+       !plan.graph.nodes.some(n=>digest(n.key)===digest(k.value))||
+       preview(plan.graph,true)[k.value.taskId]?.requestId!==input.requestId)throw new Refusal(409,'CONFLICT')
+      return run(input.requestId)
+     }
      if(planner){
       const d=String(input.digest),reason=String(input.reason??'')
       if(path==='stage'){
        const p=planner.read()
        if(!p)return null
-       return {graph:p.graph,digest:p.digest,reviewed:!!p.review&&!!p.approval&&p.frozen,status:{},gaps:['RUN_AUTHORITY']}
+       const reviewed=!!p.review&&!!p.approval&&p.frozen
+       return {graph:p.graph,digest:p.digest,reviewed,status:preview(p.graph,reviewed),gaps:ports.dispatch?[]:['RUN_AUTHORITY']}
       }
       if(path==='plan'){
        const draft=propose()
@@ -218,6 +227,29 @@ export function registerRoutes(store:Store,opts:Options){
        if(input.action==='edge')return planner.addDependency(d,String(input.from),String(input.to))
       }
      }
+    }
+    // Installed without an external source. Report only scoped local facts, never an empty PASS.
+    if(!opts.extend&&method==='GET'&&['stage','specifications','settings','runtime','components','evidence'].includes(path)){
+     const project=await ports.projects.find(pid)
+     if(!project)throw new Refusal(404,'NOT_FOUND')
+     const local={kind:'local-only',page:path,projectId:pid,name:project.name,access:role,repository:project.binding?.repoId??null}
+     if(path==='settings')return {...local,reason:'NO_SETTINGS_PROVIDER'}
+     const version=(await ports.projects.versions(pid)).find(v=>v.versionId===versionId)
+     if(!version||!versionId)throw new Refusal(404,'NOT_FOUND')
+     const goal=store.select<{content:string}>('SELECT content FROM project_detail WHERE project=? AND version=?',[pid,versionId],1)[0]?.content??null
+     const scope={...local,versionId,version:version.canonicalVersion,goal}
+     if(path==='components'){
+      const lock=store.select<{revision:number}>('SELECT revision FROM component_locks WHERE project=? AND version=? ORDER BY revision DESC LIMIT 1',[pid,versionId],1)[0]
+      return {...scope,reason:'NO_CATALOG',lockRevision:lock?.revision??null}
+     }
+     const phase=input.phase
+     const target=parseTarget({kind:'DAG',projectId:pid,versionId,phase})
+     if(!target.ok||path==='runtime'&&phase!=='operations'||path==='evidence'&&phase!=='testing')throw new Refusal(422,'INVALID_INPUT')
+     const rows=store.select<{round:number,last:number,checkpoint:number}>(
+      'SELECT round,last,checkpoint FROM chat_thread WHERE actor=? AND target_key=?',[actor,targetKey(target.value)],1)
+     const thread=rows[0]
+     return {...scope,phase,rounds:thread?.round??0,messages:thread?.last??0,checkpoint:thread?.checkpoint??0,
+      reason:path==='stage'?'NO_PLANNER':path==='specifications'?'NO_DESIGN_SOURCE':path==='evidence'?'NO_EVIDENCE_SOURCE':'NO_RUNTIME_SOURCE'}
     }
     if(!opts.extend)throw new Refusal(503,'SOURCE_UNAVAILABLE')
     return opts.extend({actor,path,write:method!=='GET',input})

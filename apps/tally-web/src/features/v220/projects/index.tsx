@@ -4,10 +4,10 @@ import {labels} from '../../../i18n/v220/W02/index.ts'
 import type {Lang} from '../../../i18n/v220/W02/index.ts'
 export type Version={versionId:string,name:string,goal:string,phase:string,done:number,total:number,released:boolean}
 export type Project={projectId:string,name:string,repository:string,live:string|null,versions:Version[]}
-type Actions={create:(name:string,repository:string)=>Promise<Project>,addVersion:(id:string,name:string,goal:string)=>Promise<Project>,
+type Actions={completeGoal?:(projectId:string,versionId:string,goal:string)=>Promise<Project>,create:(name:string,repository:string)=>Promise<Project>,addVersion:(id:string,name:string,goal:string)=>Promise<Project>,
  bind:(id:string,repository:string)=>Promise<Project>,settings:(id:string)=>void,
  select:(project:string,version:string)=>Promise<{projectId:string,versionId:string}>,confirmed:(p:string,v:string)=>void}
-const repo=(s:string)=>/^[a-z\d_-][a-z\d._-]*\/[a-z\d_-][a-z\d._-]*$/i.test(s)
+const repo=(s:string)=>s.length<=4096&&/^[a-z\d_-][a-z\d._-]*\/[a-z\d_-][a-z\d._-]*$/i.test(s)
 export function ProjectList({initial,lang,ports}:{initial:Project[],lang:Lang,ports:Actions}){
  const t=labels[lang],[rows,replace]=useState(initial),[id,open]=useState(''),[busy,lock]=useState(false),[error,set]=useState('')
  const p=rows.find(x=>x.projectId===id)
@@ -43,15 +43,26 @@ export function VersionList({p,lang,ports,replace}:{p:Project,lang:Lang,ports:Ac
     ports.confirmed(id,version);return
    }
    const repository=String(data.get('repository')??'').trim()
-   if(data.has('repository')){
+   if(data.has('missingGoal')){
+    const vid=String(data.get('missingGoal')),goal=String(data.get('goal')).trim()
+    if(!ports.completeGoal||!p.versions.some(x=>x.versionId===vid&&!x.goal)||!goal||goal.length>4096)throw Error()
+    const r=await ports.completeGoal(id,vid,goal)
+    if(r.projectId!==id||!r.versions.some(x=>x.versionId===vid&&x.goal===goal))throw Error()
+    replace(r)
+   }else if(data.has('repository')){
     if(!repo(repository))throw Error()
     const r=await ports.bind(id,repository)
     if(r.projectId!==id||r.repository!==repository)throw Error()
     replace(r)
    }else{
     const v=projectTarget(p,id,String(data.get('version'))),goal=String(data.get('goal')).trim()
-    if(!goal)throw Error()
+    if(!goal||goal.length>4096){set(lang==='en'?'Enter a goal of 1–4096 characters.':'目标长度须为 1–4096 个字符。');return}
     const r=await ports.addVersion(id,v,goal)
+    if(r.projectId===id&&r.versions.some(x=>x.name===v&&!x.goal)){
+     replace(r)
+     set(lang==='en'?'Version created. Complete the missing goal in its row.':'版本已创建，请在版本行补填目标。')
+     return
+    }
     if(r.projectId!==id||r.versions.filter(x=>x.name===v&&x.goal===goal).length!==1)throw Error()
     replace(r)
    }
@@ -63,7 +74,9 @@ export function VersionList({p,lang,ports,replace}:{p:Project,lang:Lang,ports:Ac
  <button onClick={()=>ports.settings(id)}>{t[21]}</button>
  <form onSubmit={form}><input aria-label={t[26]} required name="repository" defaultValue={p.repository}/><button>{t[11]}</button></form>
  <table><tbody>{p.versions.map(v=><tr key={v.versionId}><td><label><input type="radio" name="selected" checked={version===v.versionId}
- onChange={()=>pick(v.versionId)}/>{v.name}</label></td><td>{v.goal}</td><td>{v.phase}</td><td>{v.done} / {v.total}</td><td>{v.released?t[27]:t[23]}</td></tr>)}</tbody></table>
+ onChange={()=>pick(v.versionId)}/>{v.name}</label></td><td>{v.goal||(!ports.completeGoal?null:<form onSubmit={form}>
+ <input type="hidden" name="missingGoal" value={v.versionId}/><input name="goal" required aria-label={t[3]}/>
+ <button>{lang==='en'?'Complete goal':'补填目标'}</button></form>)}</td><td>{v.phase}</td><td>{v.done} / {v.total}</td><td>{v.released?t[27]:t[23]}</td></tr>)}</tbody></table>
  <button disabled={!version} onClick={()=>action()}>{t[25]}</button>
  <form onSubmit={form}><label>{t[20]}<input name="version" required/></label><label>{t[3]}<input name="goal" required/></label>
  <button>{t[2]}</button></form><p role="status">{error}</p></fieldset>

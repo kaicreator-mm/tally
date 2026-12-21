@@ -7,6 +7,10 @@ import type {Checkpoint} from '../conversations/index.ts'
 import {proposePhase} from '../../../../packages/tally-engineering-business/src/phase-plans/index.ts'
 import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
 import {Refusal} from '../ports/index.ts'
+import {targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
+import type {Graph,TaskKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
+import {graphDigest} from '../../../../packages/tally-engineering-business/src/impact/index.ts'
+import {checkInput} from '../../../../packages/tally-engineering-business/src/workflows/index.ts'
 type Flow=Parameters<typeof dispatcher>[1]
 type Cli=Parameters<typeof runCli>
 type Source=Parameters<typeof createPlanner>
@@ -43,9 +47,38 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services){
   check(t.kind==='TASK'?t.key:t)
   return cp
  }
+ function latest(key:TaskKey){
+  check(key)
+  return db.select<{id:string}>('SELECT o.request AS id FROM chat_thread t JOIN chat_outbox o ON o.thread=t.id AND o.round=t.round WHERE t.actor=? AND t.target_key=? AND t.last=t.checkpoint',
+   [c.actor,targetKey({kind:'TASK',key})],1)[0]?.id
+ }
+ // Preview has no reservation or write side effects. Dispatch repeats all authorization checks.
+ function preview(graph:Graph,reviewed:boolean){
+  check(graph)
+  const pin=graphDigest(graph)
+  return Object.fromEntries(graph.nodes.map(node=>{
+   const id=latest(node.key),d=s.dispatch
+   const blocked=(reason:string,state='BLOCKED')=>[node.key.taskId,{state,ready:false,reviewed,gaps:[reason]}] as const
+   if(!id||!d||!reviewed)return blocked(!reviewed?'REVIEW':!d?'RUN_AUTHORITY':'NO_REQUEST')
+   try{
+    const cp=source(id),f=d.facts(id)
+    if(!cp||cp.state!=='REQUESTED'||cp.targetRevision!==graph.revision||f.revision!==graph.revision||
+      f.graphDigest!==pin||digest(f.proposal.node)!==digest(node)||!checkInput(f.proposal,f.wire))return blocked('STALE')
+    const row=db.select<{body:string}>('SELECT body FROM dispatch_requests WHERE id=?',[id],1)[0]
+    if(row){
+     const {state}=JSON.parse(row.body)
+     if(!['WAITING','PENDING'].includes(state))return blocked('ALREADY_DISPATCHED',state)
+    }
+    if(!f.reviewed||!f.live||!f.claim||!f.lock||!f.candidate||f.active||f.unknown||!f.dependencies||
+      f.confirmed!==f.proposal.digest)return blocked('RUN_AUTHORITY')
+    return [node.key.taskId,{state:'READY',ready:true,reviewed,gaps:[],requestId:id}]
+   }catch{return blocked('UNAVAILABLE')}
+  }))
+ }
  async function run(id:string){
   const d=s.dispatch
-  if(!d||!source(id))throw deny()
+  const cp=source(id),target=cp?.request?.target
+  if(!d||!cp||cp.state!=='REQUESTED'||target?.kind!=='TASK'||latest(target.key)!==id)throw deny()
   const engine=dispatcher(db,{...d,outbox:source,start:async(r,f)=>{
    const [approval,io]=d.cli(r.attempt)
    const read=(attempt:string)=>{
@@ -59,5 +92,5 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services){
   }})
   return engine.dispatchOne(id)
  }
- return {propose,planner,run}
+ return {propose,planner,run,preview}
 }

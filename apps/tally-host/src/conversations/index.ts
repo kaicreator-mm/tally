@@ -15,7 +15,7 @@ export const CONVERSATIONS=[migration('chat/1',tx=>{
     'CREATE TABLE chat_outbox(request TEXT PRIMARY KEY,thread TEXT NOT NULL,round INTEGER NOT NULL,body TEXT NOT NULL,UNIQUE(thread,round))'
   ])tx.run(sql,[])
 })]
-type Policy={revision:number,allowedFields:readonly string[],deleted:boolean,blocked:boolean,frozen:boolean,graphExists:boolean}
+type Policy={revision:number,allowedFields:readonly string[],deleted:boolean,blocked:boolean,frozen:boolean,graphExists:boolean,notesOnly?:boolean}
 type Ports={access:(actor:string,target:Target)=>Policy|null,now:()=>number}
 type Row={id:string,target:string,revision:number,last:number,checkpoint:number,round:number,updated:number}
 type Thread=Omit<Row,'target'>&{target:Target}
@@ -23,7 +23,7 @@ type Proposal={text?:string,intervalDigest?:string,patch?:unknown}
 type Entry={seq:number,message:Message}
 type List={projectId?:string,versionId?:string,taskId?:string,phase?:string,since?:number,until?:number,limit?:number,after?:{updated:number,id:string}}
 export type Checkpoint={summary:Summary,form:FormPatch,intervalDigest:string,targetRevision:number,
-  state:'NOT_EXECUTED'|'WAITING'|'REQUESTED',reason:'DELETED'|'APPROVAL'|'DEPENDENCY'|null,request:RunRequest|null}
+  state:'NOT_EXECUTED'|'WAITING'|'REQUESTED',reason:'DELETED'|'NOTES_ONLY'|'APPROVAL'|'DEPENDENCY'|null,request:RunRequest|null}
 function get<T>(r:{ok:true,value:T}|{ok:false},code='INVALID'):T{if(!r.ok)throw Error(code);return r.value}
 const hash=(v:unknown)=>createHash('sha256').update(canonicalJson(v)).digest('hex')
 const hydrate=(r:Row):Thread=>({...r,target:get(parseTarget(JSON.parse(r.target)))})
@@ -125,15 +125,17 @@ export function createConversations(db:Store,ports:Ports){
     const target=x.target,kind=target.kind==='TASK'?'runTask':x.round||p.graphExists?'applyPatch':'generateGraph'
     const request={schemaVersion:1,requestId,conversationId:id,round,target,kind}
     if(kind!=='applyPatch'&&proposal.patch!==undefined)throw Error('PATCH')
-    if(kind==='applyPatch'&&target.kind==='DAG'){
+    const notes=target.kind==='DAG'&&p.notesOnly===true&&!p.graphExists
+    if(notes&&proposal.patch!==undefined)throw Error('PATCH')
+    if(!notes&&kind==='applyPatch'&&target.kind==='DAG'){
       const patch=get(parsePatch(proposal.patch),'PATCH')
       if(patch.key.projectId!==target.projectId||patch.key.versionId!==target.versionId||patch.key.phase!==target.phase)throw Error('PATCH')
       Object.assign(request,{patch})
     }
     const record:Checkpoint={summary,form:w.form,intervalDigest:w.intervalDigest,targetRevision:cmd.targetRevision,
-      state:p.deleted?'NOT_EXECUTED':p.frozen||p.blocked?'WAITING':'REQUESTED',
-      reason:p.deleted?'DELETED':p.frozen?'APPROVAL':p.blocked?'DEPENDENCY':null,
-      request:p.deleted?null:get(parseRunRequest(request))}
+      state:p.deleted||notes?'NOT_EXECUTED':p.frozen||p.blocked?'WAITING':'REQUESTED',
+      reason:p.deleted?'DELETED':notes?'NOTES_ONLY':p.frozen?'APPROVAL':p.blocked?'DEPENDENCY':null,
+      request:p.deleted||notes?null:get(parseRunRequest(request))}
     return write<Checkpoint>(rev,tx=>{
       const receipt=tx.get<Prior>(lookup,args)
       if(receipt)return replay(receipt)

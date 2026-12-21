@@ -234,3 +234,14 @@
     max-width: 150px;
   }
 }
+
+html[data-background="dark"] .w01-shell {background:#111827;color:#f1f5f9}
+html[data-background="dark"] :is(.w01-top,.w01-notice,.w01-reads,.w01-actions,.w01-unregistered,.w01-login) {background:#1e293b;border-color:#475569}
+html[data-background="dark"] :is(.w01-note,.w01-hint,.w01-subtitle) {color:#cbd5e1}
+html[data-background="dark"] :is(.w01-error,[role="alert"]) {color:#fda4af}
+@media (prefers-color-scheme:dark) {
+  html[data-background="system"] .w01-shell {background:#111827;color:#f1f5f9}
+  html[data-background="system"] :is(.w01-top,.w01-notice,.w01-reads,.w01-actions,.w01-unregistered,.w01-login) {background:#1e293b;border-color:#475569}
+  html[data-background="system"] :is(.w01-note,.w01-hint,.w01-subtitle) {color:#cbd5e1}
+  html[data-background="system"] :is(.w01-error,[role="alert"]) {color:#fda4af}
+}

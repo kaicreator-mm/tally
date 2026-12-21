@@ -44,7 +44,7 @@ function Chat({initial,ports,lang='zh'}:Props){
  return <section><header style={{display:'flex',justifyContent:'space-between'}}><h2>{v.projectId} / {v.versionId} / {v.taskId}</h2>
   <button disabled={busy||!!text||v.last<=v.checkpoint} onClick={()=>send(null)}>{t[0]}</button></header>
  <ol>{v.messages.map(m=><li key={m.seq}>{m.text}</li>)}</ol>
- {v.rounds.map(r=><details key={r.requestId}><summary>{t[12]} {r.fromExclusive+1}–{r.toInclusive} · {r.reason??r.requestId}</summary>{r.text}</details>)}
+ {v.rounds.map(r=><details key={r.requestId}><summary>{t[12]} {r.fromExclusive+1}–{r.toInclusive} · {r.reason==='NOTES_ONLY'?(lang==='en'?'Notes saved · no execution':'摘要已保存 · 未执行'):r.reason??r.requestId}</summary>{r.text}</details>)}
  <DynamicForm key={v.last} fields={v.fields} busy={busy} lang={lang} submit={formPatch=>send({kind:'form',formPatch})}/>
  <textarea aria-label={t[10]} value={text} disabled={busy} maxLength={8000} onChange={e=>edit(e.target.value)}/>
  <button disabled={busy||!text.trim()} onClick={()=>send({kind:'text',text})}>{t[1]}</button>

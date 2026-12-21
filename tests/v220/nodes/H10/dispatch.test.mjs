@@ -30,7 +30,7 @@ async function example(t){
  const log=[],io={outbox:()=>chat.pending('alice')[0],facts:()=>structuredClone(facts),start:r=>{log.push(r);return {id:r.attempt,state:'RUNNING'}},
   observe:()=>null,index:()=>{}}
  const make=db=>dispatcher(db,io)
- return {c,id,facts,log,io,d:make(store),again:make(other)}
+ return {store,chat,c,id,facts,log,io,d:make(store),again:make(other)}
 }
 test('one H09 completion admits only D2, with durable idempotency after restart',async t=>{
  const {id,log,d,again}=await example(t)
@@ -116,4 +116,25 @@ test('authorization drift during start or observation never certifies an old eff
   await d.dispatchOne(id)
   assert.equal(log.length,1)
  }
+})
+test('stage read binds only a completed, current, actor-owned request without reserving',async t=>{
+ const {bindWorkflow}=await import('../../../../apps/tally-host/src/routes/workflow.ts')
+ const {store,chat,c,id,facts,io,d,log}=await example(t)
+ const bind=actor=>bindWorkflow(store,null,{actor,...context},{dispatch:io})
+ const w=bind('alice'),read=()=>w.preview(graph,true).D2
+ assert.equal(read().requestId,id)
+ assert.equal(read().ready,true)
+ assert.equal(d.get(id),null)
+ assert.equal(bind('bob').preview(graph,true).D2.ready,false)
+ assert.equal(w.preview(graph,false).D2.ready,false)
+ assert.equal(w.preview(graph,true).D3.ready,false)
+ facts.live=false
+ assert.equal(read().ready,false)
+ facts.live=true
+ assert.equal(w.preview({...graph,revision:5},true).D2.ready,false)
+ chat.append('alice',c.request.conversationId,1,{schemaVersion:1,clientMessageId:'later',event:{kind:'text',text:'wait'}})
+ assert.equal(read().ready,false)
+ await assert.rejects(w.run(id))
+ assert.equal(d.get(id),null)
+ assert.equal(log.length,0)
 })

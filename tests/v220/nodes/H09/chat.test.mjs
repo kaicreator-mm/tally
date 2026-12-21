@@ -106,3 +106,16 @@ test('only current allowed form keys, visible targets, valid interval and author
   assert.equal(s.list('alice',{}).items.length,0)
   assert.throws(()=>s.messages('alice',id),/DENIED/)
 })
+test('notes-only rounds cover disjoint intervals without leaving an unexecutable operation',t=>{
+ const {service,policy}=fixture(t),s=service(),{id}=s.getOrCreate('alice',dag)
+ Object.assign(policy,{notesOnly:true,frozen:true,blocked:true})
+ for(const [start,end] of [[0,3],[3,5]]){
+  for(let i=start;i<end;i++)s.append('alice',id,i,text(i+1,'line '+i))
+  const cmd=finish(s.read('alice',id),'notes'+end)
+  const row=s.complete('alice',id,cmd)
+  assert.deepEqual([row.summary.fromExclusive,row.summary.toInclusive,row.reason,row.request],[start,end,'NOTES_ONLY',null])
+  assert.deepEqual(s.complete('alice',id,cmd),row)
+ }
+ assert.equal(s.history('alice',id,0,10).length,2)
+ assert.equal(s.pending('alice').length,0)
+})

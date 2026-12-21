@@ -93,7 +93,7 @@ export function AppShell({registry}:{registry:Registry}){
           <h1>{t('nav.'+page)}</h1>
           {need==='project'?<Notice title={t('scope.needProject')} hint={t('scope.needProject.hint')} link="projects"/>
             :need==='version'?<Notice title={t('scope.needVersion')} hint={t('scope.needVersion.hint')}/>:null}
-          {context!=='none'&&<Actions context={context}/>}
+          {!View&&context!=='none'&&<Actions context={context}/>}
           <Reads/>
           {View?<View shell={shell}/>:<section className="w01-unregistered">
             <p>{t('page.unregistered')}</p>

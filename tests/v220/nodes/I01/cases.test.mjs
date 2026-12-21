@@ -67,3 +67,38 @@ test('projects, tasks and two-phase chat use a real store and survive a cold reo
  assert.equal(restored.body.items[0].messages[0].text,'restore export')
  assert.equal((await reopened.handle({path:'/api/v1/threads',method:'GET'})).status,401)
 })
+test('installed reads distinguish unavailable services from empty evidence and keep actor preferences',async t=>{
+ const {host,reopen}=setup(t),client=browser(host)
+ await client.send('POST','/api/v1/session',{name:'owner',password:PASSWORD,firstRun:true})
+ const list='/api/v1/projects'
+ const projectId=(await client.command(list,{commandId:'p',scope:{kind:'GLOBAL'},action:'createProject',payload:{name:'Orders'}})).body.evidenceRefs[0]
+ const versionId=(await client.command(list+'/'+projectId+'/versions',{commandId:'v',scope:{kind:'PROJECT',projectId,versionId:null},action:'createVersion',payload:{canonicalVersion:'2.2'}})).body.evidenceRefs[0]
+ const scope={projectId,versionId},goal='restore rows'
+ const post=(path,body)=>client.send('POST','/api/v1/'+path,body)
+ const get=(path,query)=>host.handle({method:'GET',path:'/api/v1/'+path,cookie:client.cookie,query})
+ assert.equal((await post('project-detail',{...scope,content:'x'.repeat(4097)})).status,422)
+ assert.equal((await post('project-detail',{...scope,content:goal})).status,200)
+ const target={kind:'DAG',...scope,phase:'requirements'},thread=(await post('threads',target)).body
+ const path='threads/'+thread.id
+ await post(path+'/messages',{after:0,message:{schemaVersion:1,clientMessageId:'a',event:{kind:'text',text:goal}}})
+ const done=await post(path+'/complete',{commandId:'done',expectedRevision:1,expectedCheckpoint:0,throughSeq:1,formPatch:{},targetRevision:thread.targetRevision})
+ assert.equal(done.body.rounds[0].reason,'NOTES_ONLY')
+ for(const page of ['stage','specifications','runtime','components','evidence','settings']){
+  const phase=page==='runtime'?'operations':page==='evidence'?'testing':'requirements'
+  const x=await get(page,{...scope,phase})
+  assert.equal(x.status,200)
+  assert.equal(x.body.kind,'local-only')
+  if(page!=='settings')assert.equal(x.body.goal,goal)
+  if(page==='stage')assert.equal(x.body.rounds,1)
+  assert.equal((await get(page,{...scope,projectId:'elsewhere',phase})).status,403)
+ }
+ assert.equal((await get('stage',{...scope,phase:'unknown'})).status,422)
+ assert.equal((await get('stage',{...scope,versionId:'other',phase:'operations'})).status,404)
+ assert.equal((await post('dispatch',scope)).status,503)
+ const prefs={language:'en',background:'dark'}
+ assert.equal((await post('account/preferences',prefs)).status,200)
+ assert.equal((await post('account/preferences',{...prefs,language:['en']})).status,422)
+ const next=reopen()
+ assert.deepEqual({... (await next.handle({method:'GET',path:'/api/v1/account/preferences',cookie:client.cookie})).body},prefs)
+ assert.equal((await next.handle({method:'GET',path:'/api/v1/account/preferences'})).status,401)
+})

@@ -8,13 +8,13 @@ export type Ports={
  preferences:(language:Lang,background:string)=>Promise<void>,rotate:(old:string,next:string)=>Promise<void>,
  expired:()=>void,back:()=>void
 }
-export function Account({ports,lang}:{ports:Ports,lang:Lang}){
+export function Account({ports,lang,background='system'}:{ports:Ports,lang:Lang,background?:string}){
  const t=labels[lang],[status,set]=useState(''),[busy,lock]=useState(false)
  return <section><h2>{t[4]}</h2><form onSubmit={async e=>{
   e.preventDefault();const data=new FormData(e.currentTarget);lock(true)
   try{await ports.preferences(data.get('language') as Lang,String(data.get('background')));set(t[14])}catch{set(t[15])}finally{lock(false)}
  }}><label>{t[18]}<select name="language" defaultValue={lang}><option>zh-CN</option><option>en</option></select></label>
- <label>{t[19]}<select name="background"><option>system</option><option>dark</option><option>light</option></select></label>
+ <label>{t[19]}<select name="background" defaultValue={background}><option>system</option><option>dark</option><option>light</option></select></label>
  <button disabled={busy}>{t[11]}</button></form>
  <form onSubmit={async e=>{
    e.preventDefault();const data=new FormData(e.currentTarget);e.currentTarget.reset();lock(true)
