@@ -3,7 +3,8 @@ export type Command<I>={key:string,slot:string,subject:string,input:I}
 export type Authority={
   expectedKey:string,slot:string,subject:string,runId:string|null,operationId:string|null,
   owner:boolean,authorized:boolean,qualified:boolean,continuous:boolean,remaining:number,
-  delivered:{revision:number,runId:string}|null
+  // Last trusted revision outside this store, scoped to runId. Never infer it from a restored file.
+  minimumRevision:number,delivered:{revision:number,runId:string}|null
 }
 type Run={id:string,revision:number,phase:string,delivery?:string}
 type Observation={kind:string,operationId:string,receiptRef?:string}
@@ -19,6 +20,11 @@ export function createOperations<I,O>(root:BoundRoot<I,O>,readAuthority:()=>Auth
     const a=readAuthority()
     requireNow(a.owner===true&&a.continuous===true&&a.qualified===true&&a.authorized===true&&
       a.expectedKey&&a.subject&&a.slot&&Number.isFinite(a.remaining)&&a.remaining>0,'ISOLATED')
+    requireNow(Number.isSafeInteger(a.minimumRevision)&&a.minimumRevision>=0,'CONTINUITY_UNPROVEN')
+    if(a.runId!==null){
+      const observed=root.inspect(a.runId)
+      requireNow(observed.id===a.runId&&observed.revision>=a.minimumRevision,'ROLLBACK')
+    }
     if(runId!==undefined)requireNow(runId&&a.runId===runId,'WRONG_RUN')
     // The authority provider may reuse a mutable lease object across async reads.
     return {...a}

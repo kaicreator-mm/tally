@@ -24,7 +24,7 @@ function boundary(){
     readResult:()=>({run:{id:s.runId,phase:'SUCCEEDED',revision:s.revision},resultRevision:3,
       outcome:{status:'COMPLETE',value:{effect:'write'}}}),
     acknowledgeResult:()=>{s.acknowledged=true;return {id:s.runId,phase:'SUCCEEDED',revision:s.revision,delivery:'acknowledged'}}}
-  const auth=()=>({owner:s.claim,authorized:s.claim,qualified:s.qualified,continuous:s.generation===3,remaining:s.enabled?1:0,
+  const auth=()=>({owner:s.claim,authorized:s.claim,qualified:s.qualified,continuous:s.generation===3,minimumRevision:0,remaining:s.enabled?1:0,
       expectedKey:'request',slot:'push',subject:'owner',runId:s.runId,operationId:writes?s.operationId:null,
       delivered:s.handedOff?{revision:3,runId:s.runId}:null})
   return {command,s,open:()=>createOperations(flow,auth),counts:()=>({runs,writes,advances})}
@@ -81,7 +81,7 @@ test('default closed without U1 evidence and current execution budget',async()=>
 
 test('the SDK can resume an interrupted RUNNING root only after original ID settlement',async()=>{
   const calls=[]
-  const a={owner:true,authorized:true,qualified:true,continuous:true,remaining:2,runId:'r',operationId:'old',
+  const a={owner:true,authorized:true,qualified:true,continuous:true,minimumRevision:0,remaining:2,runId:'r',operationId:'old',
     expectedKey:'request',slot:'one',subject:'owner',delivered:null}
   let phase='RUNNING',readback='unknown',onRead=()=>{}
   const root={
