@@ -39,7 +39,8 @@ function directory(path:string){
   check(meta.isDirectory()&&realpathSync.native(path)===path&&resolve(path)===path,'WORKSPACE')
   return meta.dev+'-'+meta.ino
 }
-function envelope(id:string,p:Permit,now:number){
+export const driverOf=(p:Snapshot)=>p.source==='CODEX_CLI'&&p.adapter==='codex-cli'?'codex':p.adapter
+export function envelope(id:string,p:Permit,now:number){
   const {claim:c,profile,proposal,identity,workspace}=p
   const {node,packet}=proposal
   check(valid(id)&&p.qualified===true&&p.authorized===true&&p.platform===process.platform&&
@@ -51,7 +52,7 @@ function envelope(id:string,p:Permit,now:number){
     c.head.commit===packet.baseline,'CLAIM')
   const {digest:seal,...body}=profile
   check(digest(body)===seal&&node.executor.profileRevision===profile.profileRevision&&
-    (node.executor.mode==='agent'||node.executor.mode==='agent_with_mcp')&&profile.adapter===node.executor.adapterId,'PROFILE')
+    (node.executor.mode==='agent'||node.executor.mode==='agent_with_mcp')&&driverOf(profile)===node.executor.adapterId,'PROFILE')
   check(parseNodeSpec(node).ok&&digest(packet)===proposal.digest&&digest(node)===digest(packet.node),'PACKET')
   const device=directory(workspace)
   for(const path of node.executor.writeSet){
@@ -67,7 +68,7 @@ function envelope(id:string,p:Permit,now:number){
       }catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')break;throw e}
     }
   }
-  const scope:Scope={attempt:id,workspace,device,writeSet:node.executor.writeSet,identity,adapter:profile.adapter,
+  const scope:Scope={attempt:id,workspace,device,writeSet:node.executor.writeSet,identity,adapter:driverOf(profile),
     platform:p.platform,operationId:p.operationId,policyPin:p.policyPin,commandPin:p.commandPin,network:'deny',env:{}}
   return {scope,claim:c.claimId,generation:c.generation,profile:seal,proposal:proposal.digest,
     pin:digest({scope,subject:c.subject,head:c.head,claim:c.claimId,generation:c.generation,profile:seal,proposal:proposal.digest})}

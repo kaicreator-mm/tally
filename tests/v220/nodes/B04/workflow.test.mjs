@@ -86,3 +86,15 @@ test('an older independent report cannot diagnose a different candidate',async()
   const diagnostic={verdict:prior.digest,reproduction:'fail',rejected:['a'],next:'b',probe:source}
   stops('STALE_CANDIDATE',()=>plan({prior,diagnostic,previousCandidate:{...prior.candidate,tree:'e'.repeat(40)}}))
 })
+test('renaming evidence is not progress but the full label stays sealed',()=>{
+ const [old]=plan(),factRefs=[{...source,label:'renamed'}]
+ stops('NO_PROGRESS',()=>plan({factRefs,lastAttempt:old.packet}))
+ stops("NO_PROGRESS",()=>plan({factRefs:[source,source],lastAttempt:old.packet}))
+ assert.notEqual(plan({factRefs})[0].digest,old.digest)
+})
+test('presentation changes inside criteria and reordering options are not new facts',()=>{
+ const [old]=plan(),lastAttempt=old.packet,c=structuredClone(criteria)
+ c.criteria[0].proofs[0].ref.label='renamed'
+ stops('NO_PROGRESS',()=>plan({lastAttempt},{},c))
+ stops('NO_PROGRESS',()=>plan({lastAttempt,facts:{options:[{...LOCAL,readOnlyTriggersWrite:true},KEEP]}}))
+})

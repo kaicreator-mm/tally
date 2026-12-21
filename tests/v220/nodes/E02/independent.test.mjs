@@ -86,3 +86,29 @@ test('a new tree must meet the full contract before a separate review and merge 
  assert.deepEqual(seen.map(x=>x.action),order)
  assert.equal(v.history(c.series)[0].outcome,'NOT_PASSED')
 })
+test('a different reviewer cannot spend a previous approval and in-place changes invalidate readback',async t=>{
+ const {v,store}=await setup(t),c=seal()
+ v.verifyIndependent(c,'review1')
+ const a={authorized:true,seal:c.digest,approved:true,owner:true,reviewer:'reviewer1'}
+ const calls=[]
+ const p=publisher(store,v,()=>a,{send:(_,action)=>{calls.push(action)},lookup:(_,action)=>{
+  if(action==='merge')a.owner=false
+  return {action,seal:c.digest,...CANDIDATE,approved:true,pr:5,reviewer:a.reviewer}
+ }})
+ for(const action of ['push','draft','review'])await p.publishReviewed(c,action)
+ a.reviewer='reviewer2'
+ await assert.rejects(p.publishReviewed(c,'merge'),/REVIEW/)
+ assert.deepEqual(calls,['push','draft','review'])
+ a.reviewer='reviewer1'
+ await assert.rejects(p.publishReviewed(c,'merge'),/APPROVAL|AUTH_CHANGED/)
+ assert.equal(calls.length,4)
+})
+test('actor aliases cannot publish',async t=>{
+ const {v,store}=await setup(t),c=seal()
+ v.verifyIndependent(c,'review1')
+ const a={authorized:true,seal:c.digest,approved:true,owner:true,reviewer:' BUILDER-1 '}
+ const calls=[]
+ const p=publisher(store,v,()=>a,{send:(_,action)=>calls.push(action),lookup:(_,action)=>({action,seal:c.digest,...CANDIDATE,approved:true,pr:5,reviewer:a.reviewer})})
+ await assert.rejects(p.publishReviewed(c,'push'),/SELF/)
+ assert.deepEqual(calls,[])
+})

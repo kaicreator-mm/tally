@@ -1,11 +1,11 @@
 import {classifyEvidence} from '../../../../packages/tally-engineering-business/src/quality/index.ts'
-import type {Required,Observations,Candidate} from '../../../../packages/tally-engineering-business/src/quality/index.ts'
+import type {Required,Observations,Candidate,Verdict} from '../../../../packages/tally-engineering-business/src/quality/index.ts'
 import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
 type Case={id:string,task:string,input:string,expected:string}
 type Result={id:string,candidate:Candidate,actual:string,ok:boolean,evidence:string,trace:string[]}
 type Facts={required:Required,observations:Observations,cases:string[],checks:string[],actor:string,builder:string,independent:boolean}
 type CI=Candidate&{name:string,passed:boolean,pipeline:string}
-type Row=({kind:'case'}&Case|{kind:'result',verdict:string,passed:boolean}&Result|
+type Row=({kind:'case'}&Case|{kind:'result',verdict:string,passed:boolean,disposition:'PASS'|'NEED_EVIDENCE'|'DEFECT',matrix:Verdict['matrix'],blocking:Verdict['blocking']}&Result|
  {kind:'defect',task:string,report:string,diagnosis:ReturnType<typeof diagnose>}|
  {kind:'qa',decision:'ACCEPTED',actor:string,reason:string,pin:string,checks:CI[]})&{digest:string}
 export function diagnose(trace:string[]){
@@ -34,18 +34,19 @@ export function quality(initial:Row[],read:()=>Facts,persist:(r:Row,expected:num
   const v=classifyEvidence(f.required,f.observations)
   check(v.ok&&f.observations.held.every(o=>o.binding.repoId===f.required.candidate.repoId&&
    o.binding.tree===f.required.candidate.tree&&o.binding.commit===f.required.candidate.commit&&
-   o.binding.subject===f.builder&&o.by!==f.builder&&!o.selfReported),'STALE')
+   o.binding.subject===f.builder&&valid(o.by)&&o.by.trim().toLowerCase()!==f.builder.trim().toLowerCase()&&!o.selfReported),'STALE')
   return v.value
  }
  function bindReport(r:Result){
   const f=read(),v=evidence(f)
   check(find(r.id)&&valid(r.actual)&&typeof r.ok==='boolean'&&/^[a-f0-9]{64}$/.test(r.evidence)&&
    digest(v.candidate)===digest(r.candidate),'REPORT')
-  return add({...r,kind:'result' as const,verdict:v.digest,passed:r.ok&&v.outcome==='PASS'})
+  const disposition=!r.ok||v.failures.length?'DEFECT':v.outcome==='PASS'?'PASS':'NEED_EVIDENCE'
+  return add({...r,kind:'result' as const,verdict:v.digest,passed:disposition==='PASS',disposition,matrix:v.matrix,blocking:v.blocking})
  }
  function returnDefect(report:string){
   const old=log.find(x=>x.digest===report)
-  check(old?.kind==='result'&&!old.passed,'FAILURE')
+  check(old?.kind==='result'&&old.disposition==='DEFECT','FAILURE')
   const spec=find(old.id)
   check(spec,'UNKNOWN_CASE')
   return add({kind:'defect' as const,task:spec.task,report,diagnosis:diagnose(old.trace)})
@@ -54,9 +55,10 @@ export function quality(initial:Row[],read:()=>Facts,persist:(r:Row,expected:num
  function decideAcceptance(expected:string,checks:CI[],reason:string){
   const f=read(),v=evidence(f),c=v.candidate
   check(pin()===expected&&v.outcome==='PASS'&&valid(reason)&&valid(f.actor)&&f.independent===true&&
-   f.actor.toLowerCase()!==f.builder.toLowerCase(),'NOT_APPROVED')
+   f.actor.trim().toLowerCase()!==f.builder.trim().toLowerCase(),'NOT_APPROVED')
   const results=log.filter((r):r is Extract<Row,{kind:'result'}>=>r.kind==='result'&&digest(r.candidate)===digest(c))
-  check(f.cases.length&&f.cases.every(id=>results.some(r=>r.id===id&&r.verdict===v.digest))&&results.every(r=>r.passed),'RETEST')
+  check(f.cases.length&&f.cases.every(id=>results.some(r=>r.id===id&&r.verdict===v.digest&&r.passed))&&
+   results.every(r=>r.passed||r.disposition==='NEED_EVIDENCE'),'RETEST')
   check(f.checks.length&&new Set(f.checks).size===f.checks.length&&checks.length===f.checks.length&&
    f.checks.every(name=>checks.some(x=>x.name===name&&valid(x.pipeline)&&x.passed===true&&
     x.repoId===c.repoId&&x.commit===c.commit&&x.tree===c.tree)),'CI')

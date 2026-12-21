@@ -47,9 +47,14 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services){
   const d=s.dispatch
   if(!d||!source(id))throw deny()
   const engine=dispatcher(db,{...d,outbox:source,start:async(r,f)=>{
-   const [approval,io]=d.cli(r.attempt),permit=io.read(r.attempt)
-   if(permit.claim.subject!==c.actor||digest(permit.proposal)!==digest(f.proposal))throw deny()
-   const x=await runCli(r.attempt,f.wire,approval,{...io,archive})
+   const [approval,io]=d.cli(r.attempt)
+   const read=(attempt:string)=>{
+    const permit=io.read(attempt)
+    if(attempt!==r.attempt||permit.claim.subject!==c.actor||permit.claim.requestId!==r.id||
+     permit.claim.claimId!==f.claim||permit.operationId!==r.operation||digest(permit.proposal)!==digest(f.proposal))throw deny()
+    return permit
+   }
+   const x=await runCli(r.attempt,f.wire,approval,{...io,read,archive})
    return {id:x.id,state:x.state}
   }})
   return engine.dispatchOne(id)

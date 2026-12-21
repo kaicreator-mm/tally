@@ -62,3 +62,7 @@ test('an unrelated approved document cannot justify skipping architecture',()=>{
   assert.throws(()=>plan('architecture',{skip},{optional:true},[artifacts[0]]),/SKIP_DENIED/)
   assert.throws(()=>plan('implementation',{}, {defaultModule:undefined}),/TARGET_REQUIRED/)
 })
+test('a skip cannot borrow a verified digest from another origin',()=>{
+ const skip={reason:'复用',evidence:{...source,origin:'different'}}
+ assert.throws(()=>plan('architecture',{skip},{optional:true}),/SKIP_DENIED/)
+})

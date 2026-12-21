@@ -30,7 +30,7 @@ export function sealCandidate(series:string,parts:Part[],head:Candidate,changed:
  check(new Set(parts.map(p=>p.task)).size===parts.length,'DUPLICATE')
  const grants:string[]=[]
  for(const p of parts){
-  check(valid(p.builder)&&valid(p.task)&&gitId(p.base)&&p.base===first.base&&p.repoId===head.repoId&&
+  check(valid(p.builder)&&p.builder===p.builder.trim()&&valid(p.task)&&gitId(p.base)&&p.base===first.base&&p.repoId===head.repoId&&
    gitId(p.commit)&&gitId(p.tree)&&p.writes.length,'INCOMPATIBLE')
   for(const write of p.writes){
    const w=normalized(write)
@@ -59,7 +59,7 @@ export function createVerifier(db:Store,read:(series:string)=>Facts){
   const f=read(c.series)
   check(digest(f.candidate)===digest(c)&&sealCandidate(c.series,c.parts,c.head,c.changed).digest===c.digest&&
    digest(f.required.candidate)===digest(c.head),'STALE_SEAL')
-  check(valid(f.actor)&&f.independent===true&&c.parts.every(p=>p.builder.toLowerCase()!==f.actor.toLowerCase())&&
+  check(valid(f.actor)&&f.actor===f.actor.trim()&&f.independent===true&&c.parts.every(p=>p.builder.toLowerCase()!==f.actor.toLowerCase())&&
     f.observations.held.every(x=>!x.selfReported&&x.by===f.actor&&x.binding.commit===c.head.commit&&
      x.binding.tree===c.head.tree&&x.binding.repoId===c.head.repoId&&c.parts.some(p=>p.builder===x.binding.subject)),'INDEPENDENCE')
   const v=classifyEvidence(f.required,f.observations)

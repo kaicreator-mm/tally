@@ -8,27 +8,44 @@ type Receipt={action:Action,seal:string,repoId:string,commit:string,tree:string,
 type Port={send:(c:Seal,action:Action,key:string)=>void|Promise<void>,lookup:(c:Seal,action:Action,key:string)=>Promise<Receipt|null>|Receipt|null}
 export function publisher(db:Store,v:Pick<ReturnType<typeof createVerifier>,'eligible'>,authority:()=>Authority,port:Port){
  async function publishReviewed(c:Seal,action:Action){
+  c=structuredClone(c)
   const pos=order.indexOf(action)
   check(pos>=0,'ACTION')
   const id=(step:Action)=>digest([c.digest,step]),key=id(action)
   const get=(step:Action)=>db.select<{receipt:string|null}>('SELECT receipt FROM candidate_actions WHERE id=?',[id(step)],1)[0]
   function allow(){
-   const a=authority()
+   const a=structuredClone(authority())
    check(a.seal===c.digest&&a.authorized===true&&v.eligible(c),'STALE')
-   check(valid(a.reviewer)&&!c.parts.some(p=>p.builder.toLowerCase()===a.reviewer.toLowerCase()),'SELF')
+   check(valid(a.reviewer)&&a.reviewer===a.reviewer.trim()&&!c.parts.some(p=>p.builder.toLowerCase()===a.reviewer.toLowerCase()),'SELF')
    if(action==='merge')check(a.owner===true&&a.approved===true,'APPROVAL')
    return a
   }
   const a=allow()
-  for(const prior of order.slice(0,pos))check(get(prior)?.receipt,'PREDECESSOR')
+  function recheck(){
+   check(digest(allow())===digest(a),'AUTH_CHANGED')
+   let pr:number|undefined
+   for(const prior of order.slice(0,pos)){
+    const raw=get(prior)?.receipt
+    check(raw,'PREDECESSOR')
+    const r=JSON.parse(raw) as Receipt
+    check(r.action===prior&&r.seal===c.digest&&r.repoId===c.head.repoId&&r.commit===c.head.commit&&r.tree===c.head.tree,'RECEIPT')
+    if(prior==='draft'){
+     check(Number.isSafeInteger(r.pr)&&Number(r.pr)>0,'PR')
+     pr=r.pr
+    }
+    if(prior==='review')check(r.pr===pr&&r.approved===true&&r.reviewer===a.reviewer,'REVIEW')
+   }
+  }
+  recheck()
   if(!get(action)){
    const r=db.transact(db.snapshot().revision,tx=>tx.run('INSERT INTO candidate_actions VALUES(?,NULL)',[key]))
    check(r.kind==='applied','CLAIMED')
-   allow()
+   recheck()
    try{await port.send(structuredClone(c),action,key)}catch{/* only lookup is safe now */}
   }
-  const seen=await port.lookup(structuredClone(c),action,key)
-  check(digest(allow())===digest(a),'AUTH_CHANGED')
+  recheck()
+  const seen=structuredClone(await port.lookup(structuredClone(c),action,key))
+  recheck()
   if(!seen)return {state:'UNKNOWN',key}
   check(seen.action===action&&seen.seal===c.digest&&seen.repoId===c.head.repoId&&seen.tree===c.head.tree&&
     seen.commit===c.head.commit,'RECEIPT')

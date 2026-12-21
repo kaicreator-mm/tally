@@ -43,7 +43,7 @@ export function probeCli(approved:Partial<Record<Tool,string>>,id:Tool){
     basename(file).toLowerCase().replace(/\.exe$/,'')!==id)throw Error('CLI_UNAVAILABLE')
   const result=spawnSync(file,['--version'],{shell:false,timeout:5000,maxBuffer:16384,windowsHide:true,
     encoding:'utf8',env:{LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GH_NO_UPDATE_NOTIFIER:'1'},stdio:['ignore','pipe','ignore']})
-  const match=result.stdout?.trim().split('\n')[0]?.match(/^([\w-]+)(?: version)?\s+v?(\d+\.\d+(?:\.\d+)?)/i)
+  const match=result.stdout?.trim().split('\n')[0]?.match(/^([\w-]+)(?: version)?\s+v?(\d+\.\d+(?:\.\d+)?(?:-[\w-]+(?:\.[\w-]+)*)?(?:\+[\w-]+(?:\.[\w-]+)*)?)(?=\s|$|\.windows\.)/i)
   if(result.status!==0||!match||match[1]?.toLowerCase().replace(/-cli$/,'')!==id)throw Error('CLI_UNAVAILABLE')
   return {id,version:match[2],capability:'version'}
 }

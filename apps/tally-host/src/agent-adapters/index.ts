@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
 import {readFileSync,realpathSync} from 'node:fs'
 import {probeCli} from '../integrations/index.ts'
+import {driverOf,envelope} from '../executor/index.ts'
 import type {Permit,createExecutor,ProcessReceipt} from '../executor/index.ts'
 import type {Attempts} from '../attempts/index.ts'
 import {checkInput} from '../../../../packages/tally-engineering-business/src/workflows/index.ts'
@@ -33,8 +34,8 @@ export function resolveExecutor(p:Permit,approved:Approval,seen:Approval,stdin:s
     proposal.packet.criteria.every(c=>c.forbidden)&&proposal.packet.excluded&&
     Buffer.byteLength(stdin)<=profile.inputLimit,'INPUT')
   check(digest(approved)===digest(seen)&&['codex','zcode'].includes(seen.adapter)&&seen.stdin===true&&
-    seen.adapter===profile.adapter&&seen.adapter===proposal.node.executor.adapterId&&
-    hash.test(seen.binary)&&hash.test(seen.help)&&/^\d+\.\d+(\.\d+)?$/.test(seen.version),'CLI')
+    seen.adapter===driverOf(profile)&&seen.adapter===proposal.node.executor.adapterId&&
+    hash.test(seen.binary)&&hash.test(seen.help)&&/^\d+\.\d+(?:\.\d+)?(?:-[\w-]+(?:\.[\w-]+)*)?(?:\+[\w-]+(?:\.[\w-]+)*)?$/.test(seen.version),'CLI')
   check(digest(body)===seal&&word.test(profile.model)&&Number.isSafeInteger(profile.timeoutSec)&&profile.timeoutSec>0&&
     profile.timeoutSec<=86400&&seen.argv.length<=32&&seen.argv.filter(a=>a==='{model}').length===1&&
     seen.argv.every(a=>a==='{model}'||a==='-'||/^-{0,2}[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(a)),'PROFILE')
@@ -59,9 +60,17 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   const permit=structuredClone(io.read(id))
   const cmd=resolveExecutor(permit,approved,io.probe(id),wire)
   check(cmd.pin===permit.commandPin,'COMMAND_DRIFT')
+  const current=()=>envelope(id,structuredClone(io.read(id)),io.now?.()??Date.now())
+  const expected=envelope(id,permit,io.now?.()??Date.now())
+  const recheck=()=>check(current().pin===expected.pin,'STALE_AUTHORITY')
+  recheck()
   // Register by content only. E01 consumes this pin once, via the qualified broker.
   if(!reconcile)io.bind(structuredClone(cmd))
-  const receipt=reconcile?io.executor.reconcile(id):io.executor.spawnScoped(id)
+  recheck()
+  const receipt=structuredClone(reconcile?io.executor.reconcile(id):io.executor.spawnScoped(id))
+  recheck()
+  check(receipt.pin===expected.pin&&receipt.claim===expected.claim&&receipt.generation===expected.generation&&
+    digest(receipt.scope)===digest(expected.scope),'RECEIPT')
   check(receipt.id===id&&receipt.proposal===permit.proposal.digest&&receipt.profile===cmd.profile&&
     receipt.scope.commandPin===cmd.pin&&receipt.scope.workspace===cmd.workspace&&
     receipt.scope.operationId===cmd.operation,'RECEIPT')
@@ -74,7 +83,9 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
     if(elapsed>=cmd.timeoutMs)result.state='TIMEOUT_PENDING'
     return result
   }
-  const diff=io.inspect(receipt.scope)
+  recheck()
+  const diff=io.inspect(structuredClone(receipt.scope))
+  recheck()
   const legal=diff.complete===true&&diff.baseline===permit.proposal.packet.baseline&&/^[a-f0-9]{40}$/.test(diff.tree)&&
     diff.paths.every(p=>!p.includes('\\')&&!p.includes(':')&&p.split('/').every(k=>k&&k!=='.'&&k!=='..'&&k.toLowerCase()!=='.git')&&
       receipt.scope.writeSet.some(w=>p===w||p.startsWith(w+'/')))
@@ -84,5 +95,6 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   const bytes=Buffer.from(JSON.stringify(result))
   await io.archive.appendResource(permit.claim.subject,{schemaVersion:1,attemptId:id,kind:'log',stream:'executor',seq:1,
     ref:{kind:'text',refId:'cli_'+digest({id,pin:cmd.pin}),digest:sha(bytes),label:'CLI',mediaType:'text/plain',origin:cmd.adapter}},bytes)
+  recheck()
   return result
 }

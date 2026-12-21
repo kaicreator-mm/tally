@@ -92,3 +92,28 @@ test('revocation after reservation is checked at the final boundary',async t=>{
  assert.equal((await d.dispatchOne(id)).state,'WAITING')
  assert.equal(log.length,0)
 })
+test('only a fresh full-node proposal may start after a graph change',async t=>{
+ const {id,d,io,log,facts,again}=await example(t)
+ io.revision=()=>({graph,guard,patch})
+ assert.equal((await d.dispatchOne(id)).state,'WAITING')
+ const next=d.changes(id).next
+ Object.assign(facts,{revision:next.revision,graphDigest:graphDigest(next)})
+ assert.equal((await again.dispatchOne(id)).state,'WAITING')
+ assert.equal(log.length,0)
+ const node=next.nodes.find(n=>n.key.taskId==='D2'),packet={...facts.proposal.packet,node}
+ const proposal={node,packet,digest:digest(packet)}
+ Object.assign(facts,{proposal,wire:renderInput(proposal),confirmed:proposal.digest})
+ assert.equal((await again.dispatchOne(id)).state,'RUNNING')
+ assert.equal(log.length,1)
+})
+test('authorization drift during start or observation never certifies an old effect',async t=>{
+ for(const duringStart of [true,false]){
+  const {id,d,io,log,facts}=await example(t)
+  const stale=r=>{facts.live=false;facts.claim='other';return {id:r.attempt,state:'CHANGED'}}
+  if(duringStart)io.start=r=>{log.push(r);return stale(r)}
+  else {await d.dispatchOne(id);io.observe=stale}
+  assert.equal((await d.dispatchOne(id)).state,'UNKNOWN')
+  await d.dispatchOne(id)
+  assert.equal(log.length,1)
+ }
+})

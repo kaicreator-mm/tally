@@ -39,3 +39,17 @@ test('a changed target, missing authorization, unready rollback or wrong CI SHA 
  authority.ci[0].commit='wrong';await assert.rejects(a.requestSwitch(pin))
  authority.stage.target='wrong';await assert.rejects(a.requestSwitch(pin))
 })
+test('a different report cannot bypass unresolved effects on the same target',async t=>{
+ const {a,b,pin,authority,count,reveal}=await sandbox(t)
+ assert.equal((await a.requestSwitch(pin)).state,'UNKNOWN')
+ authority.stage.report='7'.repeat(64)
+ const next=stagingKey(authority.stage)
+ authority.staged=authority.approval.pin=next
+ await assert.rejects(b.requestSwitch(next),/PENDING|CONFLICT/)
+ assert.equal(count(),1)
+ reveal()
+ assert.equal((await b.requestSwitch(pin)).state,'OBSERVED')
+ assert.equal(count(),1)
+ assert.equal((await a.requestSwitch(next)).state,'OBSERVED')
+ assert.equal(count(),2)
+})

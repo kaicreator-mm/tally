@@ -57,3 +57,24 @@ test('TS-04 revoke at 600 with both competing failures, then enforce before row 
  assert.deepEqual(replay('cached'),[601,'STALE_AUTH'])
  assert.equal(replay('fixed')[0],600)
 })
+test('incomplete evidence stays on record, does not blame code and permits full verification',()=>{
+ const {f,report,q,accept}=fixture()
+ f.observations=observations([])
+ const gap=report()
+ assert.throws(()=>q.returnDefect(gap.digest))
+ assert.equal(gap.disposition,'NEED_EVIDENCE')
+ assert.equal(gap.matrix[0].state,'MISSING')
+ f.observations=passing()
+ assert.throws(()=>accept())
+ report()
+ assert.equal(accept().decision,'ACCEPTED')
+ assert.equal(q.history()[1].passed,false)
+})
+test('neither tester nor approver can be an alias of the builder',()=>{
+ const {f,report,accept}=fixture()
+ report()
+ f.actor=' BUILDER-1 '
+ assert.throws(()=>accept(),/NOT_APPROVED/)
+ for(const o of f.observations.held)o.by='BUILDER-1'
+ assert.throws(()=>report(),/STALE/)
+})

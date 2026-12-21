@@ -4,7 +4,7 @@ import type {CriteriaDraft} from '../requirements/index.ts'
 import {composeWorkflow,checkInput,renderInput} from '../workflows/index.ts'
 import type {Step,Goal,WorkflowPolicy,ActionProposal} from '../workflows/index.ts'
 import {validateFlow} from '../impact/index.ts'
-import {requireFact as check,valid} from '../tasks/index.ts'
+import {requireFact as check,valid,digest} from '../tasks/index.ts'
 
 type Artifact={kind:string,verified:boolean,ref:Ref}
 type Skip={reason:string,evidence:Ref}
@@ -25,10 +25,11 @@ export function proposePhase(target:Target,policy:Policy,outputs:Artifact[]):Pha
   if(target.skip){
     check(['architecture','requirements','operations'].includes(phase),'SKIP_DENIED')
     const requiredKind=phase==='requirements'?'product':phase==='architecture'?'architecture':'ops-waiver'
-    const matches=outputs.filter(x=>x.kind===requiredKind&&x.verified&&x.ref.digest===target.skip!.evidence.digest&&x.ref.refId===target.skip!.evidence.refId)
+    const matches=outputs.filter(x=>x.kind===requiredKind&&x.verified===true&&parseRef(x.ref).ok&&parseRef(target.skip!.evidence).ok&&digest(x.ref)===digest(target.skip!.evidence))
     check(matches.length===1,'SKIP_DENIED')
-    composeWorkflow({...policy,steps:[],skip:target.skip},{kind,phase},criteria)
-    return {graph:null,exit:null,actions:[],skip:structuredClone(target.skip)}
+    const skip={reason:target.skip.reason,evidence:matches[0]!.ref}
+    composeWorkflow({...policy,steps:[],skip},{kind,phase},criteria)
+    return {graph:null,exit:null,actions:[],skip:structuredClone(skip)}
   }
   function input(name:string){
     const matches=outputs.filter(x=>x.kind===name)

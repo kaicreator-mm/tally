@@ -35,11 +35,14 @@ export function operations(db:Store,port:Port){
  }
  async function issue(pin:string,action:Action,reason:string){
   const revision=db.snapshot().revision
-  const facts=port.read(),s=facts.stage
-  check(pin===stagingKey(s)&&valid(reason),'DRIFT')
-  const command={pin,action,reason,desired:action==='rollback'?s.rollback:s.artifact,target:s.target}
+  const facts=structuredClone(port.read()),s=facts.stage
   const old=get(pin,action)
-  if(old)check(digest(JSON.parse(old.command))===digest(command),'REUSED')
+  // Only the journal can supply a previous command. A newer staging pin
+  // may observe that exact effect on the same target, never send it again.
+  check(valid(reason)&&(old||pin===stagingKey(s)),'DRIFT')
+  const command:Command=old?JSON.parse(old.command):
+   {pin,action,reason,desired:action==='rollback'?s.rollback:s.artifact,target:s.target}
+  if(old)check(command.pin===pin&&command.action===action&&command.reason===reason&&command.target===s.target,'REUSED')
   else{
    verifyStaging(pin,facts)
    const a=facts.approval
@@ -48,8 +51,13 @@ export function operations(db:Store,port:Port){
     check(get(pin,'switch')?.result&&facts.isolated===true&&health(pin)==='ISOLATE','ISOLATE_FIRST')
     check(!get(pin,action==='rollback'?'recover':'rollback'),'CONFLICT')
    }
-   const saved=db.transact(revision,tx=>tx.run('INSERT INTO switches VALUES(?,?,?,NULL)',[pin,action,JSON.stringify(command)]))
-   check(saved.kind==='applied','CONFLICT')
+   const saved=db.transact(revision,tx=>{
+    const pending=tx.get("SELECT pin FROM switches WHERE result IS NULL AND json_extract(command,'$.target')=? LIMIT 1",[command.target])
+    if(pending)return false
+    tx.run('INSERT INTO switches VALUES(?,?,?,NULL)',[pin,action,JSON.stringify(command)])
+    return true
+   })
+   check(saved.kind==='applied'&&saved.value,'CONFLICT')
    const latest=port.read()
    verifyStaging(pin,latest)
    check(digest(latest.approval)===digest(a)&&latest.now<a.expires&&latest.release===true&&
@@ -59,10 +67,10 @@ export function operations(db:Store,port:Port){
   const r=await port.readback({...command})
   if(!r)return {state:'UNKNOWN',pin,action}
   const {actual,...seen}=r
-  check(actual===command.desired&&digest(seen)===digest(command)&&stagingKey(port.read().stage)===pin,'READBACK')
+  check(actual===command.desired&&digest(seen)===digest(command)&&port.read().stage.target===command.target,'READBACK')
   if(!old?.result){
    const stored=db.transact(db.snapshot().revision,tx=>tx.run('UPDATE switches SET result=? WHERE pin=? AND action=? AND result IS NULL',[JSON.stringify(r),pin,action]))
-   check(stored.kind==='applied','CONFLICT')
+   check(stored.kind==='applied'&&digest(JSON.parse(get(pin,action)!.result!))===digest(r),'CONFLICT')
   }
   return {state:'OBSERVED',pin,action,actual}
  }

@@ -49,12 +49,28 @@ function diagnosis(p:WorkflowPolicy):Diagnostic|null{
   return {verdict:d.verdict,reproduction:d.reproduction,rejected:d.rejected,next:d.next,probe:d.probe}
 }
 
+// Labels are for display. Only the retry gate uses this projection, never the action seal.
+const unordered=new Set(['options','semantics','citations','proofs','rejected'])
+function progress(value:unknown,field=''):unknown{
+  if(Array.isArray(value)){
+    const items=value.map(item=>progress(item))
+    return unordered.has(field)?[...new Set(items.map(item=>digest(item)))].sort():items
+  }
+  if(!value||typeof value!=='object')return value
+  const ref=parseRef(value)
+  if(ref.ok){
+    const {label,...identity}=ref.value
+    return identity
+  }
+  return Object.fromEntries(Object.entries(value).map(([key,v])=>[key,progress(v,key)]))
+}
+
 export function composeWorkflow(policy:WorkflowPolicy,intent:Goal,c:CriteriaDraft):ActionProposal[]{
   const p=structuredClone(policy)
   requireFact(Object.hasOwn(routes,intent.kind)&&Object.hasOwn(stage,intent.phase),'BAD_GOAL')
   requireFact(c.scheduled&&c.target.versionId&&c.status==='ready'&&c.criteria.length&&!c.questions.length,'CRITERIA_UNRESOLVED')
   requireFact(Number.isSafeInteger(p.revision)&&p.revision>0&&/^[0-9a-f]{40}$/.test(p.baseline),'BAD_BASELINE')
-  requireFact(valid(p.builder)&&valid(p.reviewer)&&p.builder.trim()!==p.reviewer.trim(),'SELF_REVIEW')
+  requireFact(valid(p.builder)&&valid(p.reviewer)&&p.builder.trim().toLowerCase()!==p.reviewer.trim().toLowerCase(),'SELF_REVIEW')
   requireFact(p.required.length&&p.required.every(valid)&&new Set(p.required).size===p.required.length,'OBLIGATIONS')
   requireFact(p.factRefs.length&&p.factRefs.every(r=>parseRef(r).ok),'MISSING_SOURCE')
   const diagnostic=diagnosis(p)
@@ -70,7 +86,8 @@ export function composeWorkflow(policy:WorkflowPolicy,intent:Goal,c:CriteriaDraf
   requireFact(d.status==='SINGLE'||d.status==='TRADEOFF','NO_FEASIBLE_OPTION',d.status)
   const allowed=d.options.filter(x=>x.standing==='CANDIDATE').map(x=>x.id)
   const excluded=d.options.filter(x=>x.standing==='EXCLUDED')
-  const factsDigest=digest({facts:p.facts,refs:p.factRefs,baseline:p.baseline,criteria:c.criteria,diagnostic})
+  const refs=[...new Set(p.factRefs.map(ref=>digest(progress(ref))))].sort()
+  const factsDigest=digest(progress({facts:p.facts,refs,baseline:p.baseline,criteria:c.criteria,diagnostic}))
   requireFact(factsDigest!==p.lastAttempt?.factsDigest,'NO_PROGRESS')
   const methods=[...new Set([...routes[intent.kind],...(p.steps.length>1?['W10']:[]),'W11',...stage[intent.phase]])]
   const steps=materialize({projectId:c.target.projectId,versionId:c.target.versionId,phase:intent.phase},

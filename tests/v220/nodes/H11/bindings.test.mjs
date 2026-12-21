@@ -110,3 +110,14 @@ test('provider cancellation errors never echo opaque credentials',async()=>{
   assert.throws(()=>service.cancel('me',id),/^Error: PROVIDER_UNAVAILABLE$/)
   await assert.rejects(()=>service.poll('me',id),/EXPIRED/)
 })
+test('a CLI prerelease cannot impersonate a stable version',async t=>{
+ if(process.platform==='win32')return
+ const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs')
+ const {tmpdir}=await import('node:os')
+ const {join}=await import('node:path')
+ const dir=mkdtempSync(join(tmpdir(),'probe-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const codex=join(dir,'codex')
+ writeFileSync(codex,'#!/bin/sh\necho codex-cli 0.172.0-alpha.2+build.7\n',{mode:0o700})
+ assert.equal(probeCli({codex},'codex').version,'0.172.0-alpha.2+build.7')
+})

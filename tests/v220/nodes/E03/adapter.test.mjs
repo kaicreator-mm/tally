@@ -87,3 +87,65 @@ test('H08 holds one redacted observation even after receipt reconciliation',asyn
  const item=await s.service.openRef('id_owner',logs.data[0].ref.refId)
  assert.deepEqual(JSON.parse(Buffer.from(item.bytes)),first)
 })
+test('reconciliation cannot copy a previous receipt to a different claim, generation or subject',async t=>{
+ const {p,pin,io,a,go,saved}=await setup(t)
+ assert.equal((await go()).state,'CHANGED')
+ const original=structuredClone(p.claim)
+ let inspections=0
+ io.inspect=()=>{inspections++;throw Error('unexpected inspection')}
+ for(const patch of [{generation:3},{claimId:'c2'},{subject:'someone-else'},{state:'EXPIRED'}]){
+  p.claim={...original,...patch}
+  await assert.rejects(runCli('att1',renderInput(a),pin,io,true),/RECEIPT|CLAIM|AUTHORITY/)
+ }
+ assert.equal(inspections,0)
+ assert.equal(saved.length,1)
+})
+test('a permit revoked during inspection cannot archive a result',async t=>{
+ const {io,p,go,saved}=await setup(t),inspect=io.inspect
+ io.inspect=scope=>{p.authorized=false;return inspect(scope)}
+ await assert.rejects(go(),/AUTHORITY|ISOLATED/)
+ assert.equal(saved.length,0)
+})
+test('prerelease and build tags are pinned literally',async t=>{
+ const {p,a,pin}=await setup(t)
+ const tag={...pin,version:'0.172.0-alpha.2+build.7'}
+ assert.equal(resolveExecutor(p,tag,tag,renderInput(a)).version,tag.version)
+ assert.throws(()=>resolveExecutor(p,tag,{...tag,version:'0.172.0'},renderInput(a)),/CLI/)
+})
+import {setup as h03,candidate,checkCommand,saveCommand} from '../H03/fixtures.mjs'
+test('H03 Codex profile passes through E03 and E01 unmodified',async t=>{
+ const s=await h03();t.after(()=>s.space.remove())
+ const {endpoint,...rest}=candidate()
+ const cli={...rest,source:'CODEX_CLI',model:'gpt-cli'}
+ const check=(await checkCommand(s.owner,{candidate:cli},'check-2')).body.check
+ await saveCommand(s.owner,{candidate:cli,checkId:check.checkId},'save-1')
+ const resolution=await s.policy.resolveProfile(s.ownerAccountId,s.P.projectId)
+ assert.ok(resolution.ok)
+ const {p,pin,go,a}=await setup(t)
+ p.profile=resolution.value
+ p.commandPin=resolveExecutor(p,pin,pin,renderInput(a)).pin
+ assert.equal((await go()).state,'CHANGED')
+})
+import {openStore,scratchHere} from '../H04/fixtures.mjs'
+import {createConversations,CONVERSATIONS} from '../../../../apps/tally-host/src/conversations/index.ts'
+import {DISPATCH} from '../../../../apps/tally-host/src/dispatch/index.ts'
+import {bindWorkflow} from '../../../../apps/tally-host/src/routes/workflow.ts'
+for(const bad of ['request','claim','operation','mutated','none'])test('I01 workflow permit binding '+bad,async t=>{
+ const {f,p,a,pin,io,saved}=await setup(t)
+ const dir=scratchHere();t.after(dir.remove)
+ const {store}=await openStore(dir.directory,[...CONVERSATIONS,...DISPATCH])
+ const chat=createConversations(store,{now:()=>1000,access:()=>({allowedFields:[],revision:4,graphExists:true})})
+ const actor='operator'
+ const target={kind:'TASK',key:a.node.key},x=chat.getOrCreate(actor,target)
+ chat.append(actor,x.id,0,{schemaVersion:1,clientMessageId:'line',event:{kind:'text',text:'restore'}})
+ const c=chat.complete(actor,x.id,{commandId:'done',expectedRevision:1,expectedCheckpoint:0,throughSeq:1,formPatch:{},targetRevision:4})
+ const id=c.request.requestId
+ const attempt=digest({id,target});
+ p.operationId=bad==='operation'?'op':digest({attempt,kind:c.request.kind});f.live.scope=p.operationId;p.commandPin=resolveExecutor(p,pin,pin,renderInput(a)).pin;Object.assign(p.claim,{requestId:bad==='request'?'old':id,attemptNo:1});let count=0;io.read=()=>{if(++count>1&&bad==='mutated')p.claim.requestId='old';return p}
+ const facts={revision:4,reviewed:true,claim:bad==='claim'?'other':'c1',dependencies:true,live:true,confirmed:a.digest,lock:'pin',
+  active:false,unknown:false,proposal:a,wire:renderInput(a),candidate:'c1',previous:null,graphDigest:'g'}
+ const dispatch={facts:()=>structuredClone(facts),cli:()=>[pin,io],observe:()=>null,index:()=>{}}
+ const w=bindWorkflow(store,io.archive,{actor,...target.key},{dispatch})
+ await w.run(id)
+ assert.equal(f.sends,bad==='none'?1:0);assert.equal(saved.length,bad==='none'?1:0)
+})
