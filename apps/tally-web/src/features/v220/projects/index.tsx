@@ -1,0 +1,70 @@
+import {useState} from 'react'
+import {projectTarget} from '../settings/index.ts'
+import {labels} from '../../../i18n/v220/W02/index.ts'
+import type {Lang} from '../../../i18n/v220/W02/index.ts'
+export type Version={versionId:string,name:string,goal:string,phase:string,done:number,total:number,released:boolean}
+export type Project={projectId:string,name:string,repository:string,live:string|null,versions:Version[]}
+type Actions={create:(name:string,repository:string)=>Promise<Project>,addVersion:(id:string,name:string,goal:string)=>Promise<Project>,
+ bind:(id:string,repository:string)=>Promise<Project>,settings:(id:string)=>void,
+ select:(project:string,version:string)=>Promise<{projectId:string,versionId:string}>,confirmed:(p:string,v:string)=>void}
+const repo=(s:string)=>/^[a-z\d_-][a-z\d._-]*\/[a-z\d_-][a-z\d._-]*$/i.test(s)
+export function ProjectList({initial,lang,ports}:{initial:Project[],lang:Lang,ports:Actions}){
+ const t=labels[lang],[rows,replace]=useState(initial),[id,open]=useState(''),[busy,lock]=useState(false),[error,set]=useState('')
+ const p=rows.find(x=>x.projectId===id)
+ async function create(data:FormData){
+  const name=String(data.get('name')).trim(),repository=String(data.get('repository')).trim()
+  lock(true);set('')
+  try{
+   if(!name||!repo(repository)||rows.some(x=>x.name.toLowerCase()===name.toLowerCase()))throw Error()
+   const r=await ports.create(name,repository)
+   if(!r.projectId||r.name!==name||r.repository!==repository||rows.some(x=>x.projectId===r.projectId))throw Error()
+   replace([...rows,r]);open(r.projectId)
+  }catch{set(t[15])}finally{lock(false)}
+ }
+ if(p)return <><button onClick={()=>open('')}>{t[0]}</button>
+ <VersionList key={id} p={p} ports={ports} lang={lang} replace={r=>replace(rows.map(x=>x===p?r:x))}/></>
+ return <section><h2>{t[0]}</h2><table><thead><tr>{[t[5],t[20],t[22],t[26]].map(h=><th key={h}>{h}</th>)}</tr></thead>
+ <tbody>{rows.map(r=><tr key={r.projectId}><td><button disabled={busy} onClick={()=>open(r.projectId)}>{r.name}</button></td>
+ <td>{r.versions.length}</td><td>{r.live??t[23]}</td><td>{r.repository}</td></tr>)}</tbody></table>
+ <form onSubmit={e=>{e.preventDefault();void create(new FormData(e.currentTarget))}}>
+ <label>{t[5]}<input name="name" required/></label><label>{t[26]}<input required placeholder="owner/repo" name="repository"/></label>
+ <button disabled={busy}>{t[1]}</button></form><p role="status">{error}</p></section>
+}
+export function VersionList({p,lang,ports,replace}:{p:Project,lang:Lang,ports:Actions,replace:(p:Project)=>void}){
+ const t=labels[lang],[error,set]=useState(''),[busy,lock]=useState(false),[version,pick]=useState('')
+ const id=p.projectId
+ async function action(data?:FormData){
+  lock(true);set('')
+  try{
+   if(!data){
+    if(!p.versions.some(x=>x.versionId===version))throw Error()
+    const r=await ports.select(id,version)
+    if(r.projectId!==id||r.versionId!==version)throw Error()
+    ports.confirmed(id,version);return
+   }
+   const repository=String(data.get('repository')??'').trim()
+   if(data.has('repository')){
+    if(!repo(repository))throw Error()
+    const r=await ports.bind(id,repository)
+    if(r.projectId!==id||r.repository!==repository)throw Error()
+    replace(r)
+   }else{
+    const v=projectTarget(p,id,String(data.get('version'))),goal=String(data.get('goal')).trim()
+    if(!goal)throw Error()
+    const r=await ports.addVersion(id,v,goal)
+    if(r.projectId!==id||r.versions.filter(x=>x.name===v&&x.goal===goal).length!==1)throw Error()
+    replace(r)
+   }
+   pick('')
+  }catch{set(t[15])}finally{lock(false)}
+ }
+ const form=(e:React.FormEvent<HTMLFormElement>)=>{e.preventDefault();void action(new FormData(e.currentTarget))}
+ return <fieldset disabled={busy}><legend>{p.name} · {t[22]} {p.live??t[23]}</legend>
+ <button onClick={()=>ports.settings(id)}>{t[21]}</button>
+ <form onSubmit={form}><input aria-label={t[26]} required name="repository" defaultValue={p.repository}/><button>{t[11]}</button></form>
+ <table><tbody>{p.versions.map(v=><tr key={v.versionId}><td><label><input type="radio" name="selected" checked={version===v.versionId}
+ onChange={()=>pick(v.versionId)}/>{v.name}</label></td><td>{v.goal}</td><td>{v.phase}</td><td>{v.done} / {v.total}</td><td>{v.released?t[27]:t[23]}</td></tr>)}</tbody></table>
+ <button disabled={!version} onClick={()=>action()}>{t[25]}</button>
+ <form onSubmit={form}><label>{t[20]}<input name="version" required/></label><label>{t[3]}<input name="goal" required/></label>
+ <button>{t[2]}</button></form><p role="status">{error}</p></fieldset>
+}
