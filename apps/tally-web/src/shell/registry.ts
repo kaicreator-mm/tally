@@ -12,6 +12,9 @@ import {ConversationPage,HistorySearch} from '../features/v220/conversations/Con
 import type {Thread} from '../features/v220/conversations/index.ts'
 import {TaskPage} from '../features/v220/task-detail/TaskPage.tsx'
 import {StageView} from '../features/v220/tasks/StageView.tsx'
+import {SkipReviewForm,SkipStageView} from '../features/v220/tasks/SkipView.tsx'
+import {skipScopeMatches} from '../features/v220/tasks/skip.ts'
+import type {SkipStageModel} from '../features/v220/tasks/skip.ts'
 import {Catalog} from '../features/v220/components/Catalog.tsx'
 import {Editor} from '../features/v220/editor/Editor.tsx'
 import {SpecViewer} from '../features/v220/specifications/SpecViewer.tsx'
@@ -27,6 +30,7 @@ import type {TaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 type Chat=Parameters<typeof ConversationPage>[0]['initial']
 type Task=Parameters<typeof TaskPage>[0]
 type Stage=Parameters<typeof StageView>[0]
+type StageGraph=Pick<Stage,'graph'|'status'|'reviewed'|'gaps'|'diff'>&{digest:string,kind?:'graph'}
 type Row=Parameters<Task['open']>[0]
 type Version={canonicalVersion:string,versionId:string}
 type Detail={version:string,content:string,acceptance?:string|null}
@@ -441,6 +445,17 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    }},h('label',null,message('恢复或回退依据','Recovery or rollback reason'),h('textarea',{name:'reason',required:true,maxLength:4096})),
    h('button',{type:'submit'},message('确认','Confirm')+' '+suffix)))
   }))
+  if(mode.startsWith('skip-review/'))return head(load(async()=>{
+   const digest=suffix
+   const model=await request<StageGraph|SkipStageModel|null>('stage'+query(phase))
+   if(!model||model.kind!=='skip'||model.digest!==digest)throw Error('SKIP')
+   if(!skipScopeMatches(model,{projectId:p,versionId:v,phase:page}))throw Error('SCOPE')
+   return h(SkipReviewForm,{skip:model,lang,back:()=>go(''),submit:async(action,reason)=>{
+    const next=await request<{digest?:string}>('review',{...phase,action,digest,reason})
+    if(!next||next.digest!==digest)throw Error('REVIEW')
+    go('')
+   }})
+  }))
   if(mode.startsWith('review/'))return head(h('form',{onSubmit:(e:import('react').FormEvent<HTMLFormElement>)=>{
    e.preventDefault();const data=new FormData(e.currentTarget)
    request('review',{...phase,action:data.get('action'),digest:suffix,reason:data.get('reason')}).then(()=>go(''),()=>fail(true))
@@ -452,9 +467,20 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    page==='testing'?btn(message('测试证据','Test evidence'),()=>go('quality')):null,
    page==='operations'?btn(message('交付与运行','Release and runtime'),()=>go('delivery')):null,
    load(async()=>{
-    const model=await request<(Pick<Stage,'graph'|'status'|'reviewed'|'gaps'|'diff'>&{digest:string})|null>('stage'+query(phase))
+    const model=await request<StageGraph|SkipStageModel|null>('stage'+query(phase))
     if(isLocal(model))return local(model)
     if(!model)return btn(message('生成草案','Generate draft'),()=>{request('plan',phase).then(()=>go(''),()=>fail(true))})
+    if(model.kind==='skip'){
+     if(!skipScopeMatches(model,{projectId:p,versionId:v,phase:page}))throw Error('SCOPE')
+     return h(SkipStageView,{skip:model,lang,chat:()=>openChat(),review:()=>open('skip-review',model.digest),
+      reconfirm:async input=>{
+       const next=await request<{projectId?:string,versionId?:string,phase?:string,digest?:string,previous?:string|null,review?:unknown,approval?:unknown}>(
+        'skip-reconfirm',{...phase,digest:model.digest,...input})
+       if(!next||next.projectId!==p||next.versionId!==v||next.phase!==page||next.previous!==model.digest||
+        !next.digest||next.digest===model.digest||next.review!==null||next.approval!==null)throw Error('CONFIRM')
+       go('')
+      }})
+    }
     if(model.graph.projectId!==p||model.graph.versionId!==v||model.graph.phase!==page)throw Error('SCOPE')
     const states=model.status as Record<string,{requestId?:string}>
     return h('section',null,model.reviewed?btn(message('核对 GitHub','Check GitHub'),()=>open('publication',model.digest)):null,h(StageView,{...model,lang,open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),

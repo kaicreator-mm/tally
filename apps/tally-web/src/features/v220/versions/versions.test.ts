@@ -101,3 +101,31 @@ test('version record distinguishes a missing provider from empty records', {skip
   assert.match(html, /No runtime connected; no release records available\./);
   assert.match(html, /1 rounds · 2 messages/);
 });
+
+test('version record shows a skip source with digest, reason, verified evidence and state', {skip}, async () => {
+  const skipDigest = 'b'.repeat(64), evidenceDigest = 'e'.repeat(64), context = 'c'.repeat(64);
+  const data: VersionRecordData = {...sample, snapshots: {...sample.snapshots, perPhaseLimit: 10, items: []},
+    phases: sample.phases.map(row => row.phase === 'requirements' ? {
+      phase: 'requirements', source: 'skip', plan: null,
+      skip: {phase: 'requirements', seq: 3, digest: skipDigest, reason: '沿用已冻结产品文档',
+        evidence: {kind: 'report', refId: 'ref-product', label: 'approved product', digest: evidenceDigest,
+          mediaType: 'text/markdown', origin: 'host'},
+        author: 'alice', review: {actor: 'bob', reason: 'independent'}, approval: {actor: 'carol', reason: 'approved'},
+        previous: null, state: 'APPROVED', context},
+      chat: row.chat} : row)};
+  const html = await render({data, lang: 'zh'});
+  assert.match(html, /需求<\/td><td>跳过<\/td><td>沿用已冻结产品文档<\/td><td>已批准<\/td>/);
+  assert.match(html, /已跳过流程/);
+  assert.match(html, new RegExp(skipDigest));
+  assert.match(html, /跳过依据<\/dt><dd>沿用已冻结产品文档/);
+  assert.match(html, /核验依据<\/dt><dd>report · approved product · <code>ref-product<\/code> · <code>/);
+  assert.match(html, new RegExp(evidenceDigest));
+  assert.match(html, /审核<\/dt><dd>bob · independent/);
+  assert.match(html, /批准<\/dt><dd>carol · approved/);
+  assert.match(html, new RegExp(context));
+  const en = await render({data: {...data, phases: data.phases.map(row => row.phase === 'requirements' ?
+    {...row, skip: {...row.skip!, state: 'DRAFT' as const, review: null, approval: null}} : row)}, lang: 'en'});
+  assert.match(en, /Skipped phases/);
+  assert.match(en, /<td>Skipped<\/td>/);
+  assert.match(en, /<dt>Plan state<\/dt><dd>Draft<\/dd>/);
+});

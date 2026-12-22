@@ -6,10 +6,17 @@ export type PlanSnapshot={
  phase:PhaseName,seq:number,revision:number,digest:string,state:PlanState,tasks:number,
  author:string,review:{actor:string,reason:string}|null,approval:{actor:string,reason:string}|null,graph:unknown
 }
+export type SkipState='DRAFT'|'REVIEWED'|'APPROVED'
+export type SkipEvidence={kind:string,refId:string,label:string,digest:string,mediaType:string,origin:string}
+export type SkipSummary={
+ phase:PhaseName,seq:number,digest:string,reason:string,evidence:SkipEvidence,author:string,
+ review:{actor:string,reason:string}|null,approval:{actor:string,reason:string}|null,previous:string|null,
+ state:SkipState,context:string
+}
 export type PhaseRecord={
- phase:PhaseName,source:'plan'|'chat',
+ phase:PhaseName,source:'plan'|'chat'|'skip',
  plan:null|{seq:number,revision:number,digest:string,state:PlanState,tasks:number},
- chat:{rounds:number,messages:number,checkpoint:number}
+ skip?:SkipSummary,chat:{rounds:number,messages:number,checkpoint:number}
 }
 export type ReleaseSummary={
  candidate:string|null,tree:string,artifact:string,report:string,target:string,baseline:string,
@@ -37,6 +44,11 @@ export const STATE_LABELS:Record<PlanState,{zh:string,en:string}>={
  REVIEWED:{zh:'已审核',en:'Reviewed'},
  APPROVED:{zh:'已批准',en:'Approved'},
  FROZEN:{zh:'已冻结',en:'Frozen'}
+}
+export const SKIP_STATE_LABELS:Record<SkipState,{zh:string,en:string}>={
+ DRAFT:{zh:'草案',en:'Draft'},
+ REVIEWED:{zh:'已审核',en:'Reviewed'},
+ APPROVED:{zh:'已批准',en:'Approved'}
 }
 export const versionRecordJson=(data:VersionRecordData):string=>JSON.stringify(data,null,2)
 const safe=(value:string):string=>value.replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^[._]+|[._]+$/g,'')||'record'

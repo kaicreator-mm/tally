@@ -1,4 +1,4 @@
-import {PHASE_LABELS,STATE_LABELS,versionRecordFilename,versionRecordJson} from './model.ts'
+import {PHASE_LABELS,SKIP_STATE_LABELS,STATE_LABELS,versionRecordFilename,versionRecordJson} from './model.ts'
 import type {VersionRecordData} from './model.ts'
 export type {VersionRecordData} from './model.ts'
 export type VersionRecordLang='zh'|'en'
@@ -6,9 +6,11 @@ const copy={
  zh:{
   goal:'版本目标',missingGoal:'未填写版本目标',acceptance:'验收条件',missingAcceptance:'未填写验收条件',
   progress:'流程进度',phase:'流程',source:'来源',progressValue:'进度',
-  planState:'计划状态',planTasks:'个任务',sourcePlan:'计划',sourceChat:'会话',rounds:'轮',messages:'条消息',
+  planState:'计划状态',planTasks:'个任务',sourcePlan:'计划',sourceChat:'会话',sourceSkip:'跳过',rounds:'轮',messages:'条消息',
   snapshots:'变更与历史快照',noSnapshots:'暂无不可变计划快照。',limit:'每个流程最多显示',truncated:'快照超过上限，仅显示最早的部分。',
   reviewedBy:'审核',approvedBy:'批准',graph:'快照图',
+  skippedPhases:'已跳过流程',skipDigest:'跳过摘要',skipReason:'跳过依据',skipEvidence:'核验依据',
+  skipAuthor:'提交人',skipPrevious:'上一记录',skipContext:'上下文绑定',
   releases:'发布与运行记录',noRuntime:'未连接运行环境，暂无发布记录。',runtimeDown:'运行环境数据源暂不可用。',
   noReleases:'运行环境尚未返回发布记录。',release:'当前发布状态',history:'决策记录',time:'时间',sourceLabel:'来源',
   decision:'决策',actor:'执行者',candidate:'候选',baseline:'基线',target:'目标',eligible:'可发布',staged:'已预发布',
@@ -17,9 +19,11 @@ const copy={
  en:{
   goal:'Version goal',missingGoal:'No version goal recorded',acceptance:'Acceptance criteria',
   missingAcceptance:'No acceptance criteria recorded',progress:'Phase progress',phase:'Phase',source:'Source',progressValue:'Progress',
-  planState:'Plan state',planTasks:'tasks',sourcePlan:'Plan',sourceChat:'Chat',rounds:'rounds',messages:'messages',
+  planState:'Plan state',planTasks:'tasks',sourcePlan:'Plan',sourceChat:'Chat',sourceSkip:'Skipped',rounds:'rounds',messages:'messages',
   snapshots:'Changes and immutable snapshots',noSnapshots:'No immutable plan snapshots yet.',limit:'Shown per phase',truncated:'Snapshots exceed the limit; only the earliest are shown.',
   reviewedBy:'Review',approvedBy:'Approval',graph:'Snapshot graph',
+  skippedPhases:'Skipped phases',skipDigest:'Skip digest',skipReason:'Skip reason',skipEvidence:'Verified evidence',
+  skipAuthor:'Author',skipPrevious:'Previous record',skipContext:'Context pin',
   releases:'Release and runtime records',noRuntime:'No runtime connected; no release records available.',runtimeDown:'Runtime source is temporarily unavailable.',
   noReleases:'The runtime provider returned no release records.',release:'Current release state',history:'Decision history',time:'Time',sourceLabel:'Source',
   decision:'Decision',actor:'Actor',candidate:'Candidate',baseline:'Baseline',target:'Target',eligible:'Eligible',staged:'Staged',
@@ -43,7 +47,7 @@ export function downloadVersionRecord(data:VersionRecordData,onExport?:ExportVer
  setTimeout(()=>URL.revokeObjectURL(url),0)
 }
 export function VersionRecord({data,lang='zh',onExport}:{data:VersionRecordData,lang?:VersionRecordLang,onExport?:ExportVersionRecord}){
- const t=copy[lang]
+ const t=copy[lang],skipped=data.phases.filter(row=>row.source==='skip'&&row.skip)
  return <section className="version-record">
   <h2>{data.project} · {data.version}</h2>
   <p>{t.goal} · {data.goal??t.missingGoal}</p>
@@ -55,12 +59,29 @@ export function VersionRecord({data,lang='zh',onExport}:{data:VersionRecordData,
    <thead><tr><th>{t.phase}</th><th>{t.source}</th><th>{t.progressValue}</th><th>{t.planState}</th></tr></thead>
    <tbody>{data.phases.map(row=><tr key={row.phase}>
     <td>{PHASE_LABELS[row.phase][lang]}</td>
-    <td>{row.source==='plan'?t.sourcePlan:t.sourceChat}</td>
-    <td>{row.source==='plan'&&row.plan?row.plan.tasks+' '+t.planTasks
+    <td>{row.source==='plan'?t.sourcePlan:row.source==='skip'?t.sourceSkip:t.sourceChat}</td>
+    <td>{row.source==='skip'&&row.skip?row.skip.reason:row.source==='plan'&&row.plan?row.plan.tasks+' '+t.planTasks
      :t.sourceChat+' '+row.chat.rounds+' '+t.rounds+' · '+row.chat.messages+' '+t.messages}</td>
-    <td>{row.source==='plan'&&row.plan?STATE_LABELS[row.plan.state][lang]:'—'}</td>
+    <td>{row.source==='skip'&&row.skip?SKIP_STATE_LABELS[row.skip.state][lang]:row.source==='plan'&&row.plan?STATE_LABELS[row.plan.state][lang]:'—'}</td>
    </tr>)}</tbody>
   </table>
+  {skipped.length>0&&<section aria-label={t.skippedPhases}>
+   <h3>{t.skippedPhases}</h3>
+   <ul>{skipped.map(row=>{const skip=row.skip!;return <li key={row.phase}><article>
+    <h4>{PHASE_LABELS[row.phase][lang]}</h4>
+    <dl>
+     <dt>{t.planState}</dt><dd>{SKIP_STATE_LABELS[skip.state][lang]}</dd>
+     <dt>{t.skipDigest}</dt><dd><code>{skip.digest}</code></dd>
+     <dt>{t.skipReason}</dt><dd>{skip.reason}</dd>
+     <dt>{t.skipEvidence}</dt><dd>{skip.evidence.kind} · {skip.evidence.label} · <code>{skip.evidence.refId}</code> · <code>{skip.evidence.digest}</code> · {skip.evidence.mediaType} · {skip.evidence.origin}</dd>
+     <dt>{t.skipAuthor}</dt><dd>{skip.author}</dd>
+     <dt>{t.reviewedBy}</dt><dd>{skip.review?skip.review.actor+' · '+skip.review.reason:'—'}</dd>
+     <dt>{t.approvedBy}</dt><dd>{skip.approval?skip.approval.actor+' · '+skip.approval.reason:'—'}</dd>
+     {skip.previous&&<><dt>{t.skipPrevious}</dt><dd><code>{skip.previous}</code></dd></>}
+     <dt>{t.skipContext}</dt><dd><code>{skip.context??'—'}</code></dd>
+    </dl>
+   </article></li>})}</ul>
+  </section>}
   <h3>{t.snapshots}</h3>
   {data.snapshots.items.length===0?<p>{t.noSnapshots}</p>:<ol>{data.snapshots.items.map(snapshot=>
    <li key={snapshot.phase+'-'+snapshot.seq}>
