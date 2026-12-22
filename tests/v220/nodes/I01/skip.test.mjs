@@ -46,7 +46,7 @@ function provider(state){
    profiles:[exec('agent',['document','design','code','unit','test-plan','scripts'],['src/modules','scripts/deploy','scripts/rollback']),
     exec('ci',['integration','startup','system','acceptance','staging','cutover','health']),
     exec('human',['review','approve'])]}
-  const facts=()=>({...ctx,repo:REPO,repoId:REPO_ID,actor:ctx.actor,head,rights:cfg.rights??state.rights??rights,
+  const facts=()=>({...ctx,repo:state.repo??REPO,repoId:state.repoId??REPO_ID,actor:ctx.actor,head,rights:cfg.rights??state.rights??rights,
    policyRevision:1,upstream:cfg.upstream??[],unresolved:[],active:[],later:[],qualified:false,mutationApproved:null})
   const phase=()=>{
    const target={kind:'fix',goal:'restore snapshot',phase:ctx.phase,
@@ -177,6 +177,29 @@ test('POST plan records a skip, stage returns a distinct skip model, and review/
  assert.equal(recordAfter.phases.find(x=>x.phase==='requirements').skip.review.actor,'reviewer')
  // A later review/approve with a stale or foreign digest never mutates the record.
  assert.equal((await actors.reviewer.send('POST','/api/v1/review',{...scope,action:'review',digest:'f'.repeat(64),reason:'wrong'})).status,422)
+})
+
+test('ambiguous repository contexts never share skip metadata across providers',async t=>{
+ const state={projectId:'',versionId:'',head:'b'.repeat(40),contexts:[],phases:{}}
+ const env=setup(t,state),client=browser(env.host())
+ const scoped=await login(client)
+ Object.assign(state,{projectId:scoped.projectId,versionId:scoped.versionId})
+ state.phases={requirements:{outputs:[{kind:'product',ref:productRef,verified:true}],skip:{reason:'repository specific basis'}}}
+ const scope={projectId:scoped.projectId,versionId:scoped.versionId,phase:'requirements'}
+ const post=(path,body)=>client.send('POST','/api/v1/'+path,body)
+ const first=await post('plan',scope)
+ assert.equal(first.status,200,JSON.stringify(first.body))
+ Object.assign(state,{repo:'team/other',repoId:202})
+ const second=await post('plan',scope)
+ assert.equal(second.status,200,JSON.stringify(second.body))
+ assert.notEqual(second.body.context,first.body.context)
+ const before=state.contexts.length
+ const stage=await env.host().handle({method:'GET',path:'/api/v1/stage',cookie:client.cookie,query:scope})
+ assert.equal(stage.status,200,JSON.stringify(stage.body))
+ assert.equal(stage.body.digest,second.body.digest)
+ const later=state.contexts.slice(before)
+ assert.ok(later.length>0)
+ assert.ok(later.every(ctx=>ctx.skip===undefined&&ctx.upstreamSkips===undefined),JSON.stringify(later))
 })
 
 test('skip rejects disallowed phases, missing or unverified evidence, and validates reconfirm input',async t=>{

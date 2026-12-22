@@ -99,16 +99,19 @@ export function registerRoutes(store:Store,opts:Options){
    const rows=store.select<{record:string}>(
     "SELECT record FROM skip_events WHERE json_extract(record,'$.projectId')=? AND json_extract(record,'$.versionId')=?",
     [projectId,versionId],10000)
-   const latest=new Map<Phase,SkipRecord>()
+   const latest=new Map<Phase,SkipRecord>(),contexts=new Map<Phase,Set<string>>()
    for(const row of rows){
     try{
      const record=JSON.parse(row.record) as SkipRecord
      if(!record||record.projectId!==projectId||record.versionId!==versionId)continue
+     const seen=contexts.get(record.phase)??new Set<string>()
+     seen.add(record.context);contexts.set(record.phase,seen)
      const prior=latest.get(record.phase)
      if(!prior||record.seq>=prior.seq)latest.set(record.phase,record)
     }catch{}
    }
    return PHASES.flatMap(phase=>{
+    if(contexts.get(phase)?.size!==1)return []
     const record=latest.get(phase)
     return record?[skipSummary(record)]:[]
    })
