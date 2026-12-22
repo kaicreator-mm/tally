@@ -4,17 +4,17 @@ import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
 import {createInterface} from 'node:readline'
 import {join} from 'node:path'
-import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync,realpathSync} from 'node:fs'
+import {mkdtempSync,readFileSync,rmSync,writeFileSync,realpathSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
-import {childEnv} from '../../../scripts/v220/verify-env.mjs'
+import {isolatedEnv,pythonCommand} from '../support/isolated-env.mjs'
 import {verify} from '../../../scripts/v220/package/integrity.mjs'
 const repo=fileURLToPath(new URL('../../../',import.meta.url))
 export async function installed(browser=false){
  const root=realpathSync.native(mkdtempSync(join(tmpdir(),'tally-stage-'))),out=join(root,'install'),db=join(root,'data')
  const node=process.execPath,entry=join(out,'scripts/v220/package/start.mjs')
- const env=childEnv({PATH:process.env.PATH,HOME:root,TEMP:root,TMP:root,SystemRoot:process.env.SystemRoot})
+ const env=isolatedEnv(root)
  const isolated={cwd:root,env,encoding:'utf8',timeout:24000}
  let child
  async function start(mode,pin){
@@ -46,16 +46,16 @@ export async function installed(browser=false){
   const manifest=JSON.parse(readFileSync(join(out,'integrity.json')))
   assert.equal(manifest.files.length,files)
   assert.equal(manifest.files.some(([p])=>/^(experiments|web\/v2|tests|\.git)\/|^packages\/.*\.mjs$|\.tgz$|\.map$/.test(p)&&!p.startsWith('node_modules/')),false)
+  for(const name of ['start.mjs','integrity.mjs','local-host.mjs','start-local.ps1','status-local.ps1','stop-local.ps1','restart-local.ps1'])
+   assert.ok(manifest.files.some(([p])=>p==='scripts/v220/package/'+name),'missing lifecycle file '+name)
   const first=await start('init',pin)
   const page=await fetch(first+'/app/')
   assert.equal(page.status,200)
   assert.match(await page.text(),/\/app\/assets\//)
   if(browser){
    // Use a disposable browser profile. Never forward the operator's AppData.
-   const profile=process.platform==='win32'?{APPDATA:join(root,'Roaming'),LOCALAPPDATA:join(root,'Local'),USERPROFILE:root}:{}
-   if(profile.APPDATA&&profile.LOCALAPPDATA){mkdirSync(profile.APPDATA);mkdirSync(profile.LOCALAPPDATA)}
-   const proof=spawnSync(process.env.PYTHON??'python3',[join(repo,'tests/v220/journeys/browser.py')],{
-    ...isolated,env:{...env,...profile,CHROMIUM_PATH:process.env.CHROMIUM_PATH,TALLY_EMPTY_TEST_ORIGIN:first}})
+   const proof=spawnSync(pythonCommand(),[join(repo,'tests/v220/journeys/browser.py')],{
+    ...isolated,env:{...env,CHROMIUM_PATH:process.env.CHROMIUM_PATH,TALLY_EMPTY_TEST_ORIGIN:first}})
    assert.equal(proof.status,0,(proof.stdout+proof.stderr).slice(-900))
    assert.match(proof.stdout,/FIRST_RUN_PROJECT_VERSION_CHAT_REOPEN_OK/)
   }else{
@@ -82,7 +82,7 @@ export async function installed(browser=false){
   return {pin,files,browser,restored:!browser,driftRefused:true}
  }finally{
   if(child&&child.exitCode===null){const end=once(child,'exit');child.kill();await end}
-  rmSync(root,{recursive:true,force:true})
+  rmSync(root,{recursive:true,force:true,maxRetries:50,retryDelay:50})
  }
 }
 if(process.argv[1]===fileURLToPath(import.meta.url))console.log(JSON.stringify(await installed(process.argv.includes('--browser'))))

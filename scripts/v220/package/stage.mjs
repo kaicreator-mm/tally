@@ -40,7 +40,7 @@ for(const name of expected){
 copy(web,join(out,'web'),f=>/\.(html|css|js|svg)$/.test(f))
 const codeDir=join(out,'scripts/v220/package')
 mkdirSync(codeDir,{recursive:true})
-for(const name of ['start.mjs','integrity.mjs'])copy(join(source,'scripts/v220/package',name),join(codeDir,name))
+for(const name of ['start.mjs','integrity.mjs','local-host.mjs','start-local.ps1','status-local.ps1','stop-local.ps1','restart-local.ps1'])copy(join(source,'scripts/v220/package',name),join(codeDir,name))
 writeFileSync(join(out,'package.json'),JSON.stringify({name:'tally-v220-local',version:'2.2.0',type:'module',private:true,engines:{node:'24.x'}}))
 const data=inventory(out),pin=hash(data)
 writeFileSync(join(out,'integrity.json'),data,{flag:'wx'})

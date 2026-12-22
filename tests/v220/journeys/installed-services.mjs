@@ -4,12 +4,13 @@ import {ready,KEEP} from '../nodes/B02/fixtures.mjs'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {pathToFileURL,fileURLToPath} from 'node:url'
-import {realpathSync,mkdtempSync,rmSync,mkdirSync} from 'node:fs'
+import {realpathSync,mkdtempSync,rmSync} from 'node:fs'
 import {once} from 'node:events'
 import {createServer} from 'node:net'
 import {spawn} from 'node:child_process'
 import {tmpdir} from 'node:os'
 import assert from 'node:assert/strict'
+import {isolatedEnv,pythonCommand} from '../support/isolated-env.mjs'
 const root=realpathSync.native(process.argv[2]),pin=process.argv[3]
 verify(root,pin)
 const load=part=>import(pathToFileURL(join(root,part)).href)
@@ -57,18 +58,13 @@ const dir=realpathSync.native(mkdtempSync(join(tmpdir(),'installed-journey-')))
 let app
 try{
  app=await startInstalled({mode:'init',location:join(dir,'data'),pin,port},provide)
- const {PATH,SystemRoot,CHROMIUM_PATH,PYTHON}=process.env
- const env={PATH,SystemRoot,CHROMIUM_PATH,HOME:dir,TEMP:dir,TMP:dir,TALLY_EMPTY_TEST_ORIGIN:app.origin,TALLY_TEST_SERVICES:'1'}
- if(process.platform==='win32'){
-  Object.assign(env,{APPDATA:join(dir,'Roaming'),LOCALAPPDATA:join(dir,'Local'),USERPROFILE:dir})
-  mkdirSync(env.APPDATA);mkdirSync(env.LOCALAPPDATA)
- }
- const child=spawn(PYTHON??'python3',[fileURLToPath(new URL('./browser.py',import.meta.url))],
+ const env={...isolatedEnv(dir),CHROMIUM_PATH:process.env.CHROMIUM_PATH,TALLY_EMPTY_TEST_ORIGIN:app.origin,TALLY_TEST_SERVICES:'1'}
+ const child=spawn(pythonCommand(),[fileURLToPath(new URL('./browser.py',import.meta.url))],
   {env,stdio:'inherit',cwd:dir,timeout:60000})
  assert.deepEqual(await once(child,'exit'),[0,null])
  assert.deepEqual([probe,saves,decisions,external],[1,1,1,0])
  console.log(JSON.stringify({pin,probe,saves,decisions,external,providers:'fixture'}))
 }finally{
  await app?.stop()
- rmSync(dir,{recursive:true,force:true})
+ rmSync(dir,{recursive:true,force:true,maxRetries:50,retryDelay:50})
 }

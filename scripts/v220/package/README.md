@@ -27,6 +27,40 @@ node tests/v220/cutover/smoke.mjs --browser
 
 最后一项需要 Python Playwright 和 Chromium。用 CHROMIUM_PATH 指定浏览器，必要时用 PYTHON 指定解释器。仅在临时目录内首次注册。脚本会核对真实页面、模拟修改安装文件并验证启动拒绝，最后清理自己的目录。
 
+## 本机长期启停（Windows）
+
+`start-local.ps1`、`status-local.ps1`、`stop-local.ps1`、`restart-local.ps1` 与 `local-host.mjs` 位于源码 `scripts/v220/package/`，只调用本机 Node 24 与 Windows PowerShell，不下载运行时、不注册服务或开机自启、不保存凭据。`stage.mjs` 会将它们与 `start.mjs`、`integrity.mjs` 一并复制到 OUT 的 `scripts/v220/package/`，因此日常可直接使用验收制品内的同名脚本；脚本用 `-Out` 指向已核验的安装目录。路径参数可以是绝对路径，也可以相对当前工作目录；脚本自身资源按脚本位置解析，因此可从任意目录执行（下例在仓库根目录执行，在其他目录把脚本路径换成绝对路径即可）。
+
+`local-host.mjs` 是受控启动器：它为 `start.mjs` 子进程保留 stdin 管道不关闭（避免 stdin 关闭触发退出），写入实例元数据并按匹配的停止控制文件请求优雅关闭（关闭子进程 stdin、等待其释放写锁后退出）。数据旁的 `<DATA>.local-host` 目录保存 `state.json`（Out、Data、Port、Pin、supervisorPid、childPid、instanceId、mode、generation、origin 等归属信息）、`stop.request.json` 控制文件和 `host.log`。不要手改或删除正在运行实例的元数据、锁或数据。
+
+先完成附录 D 的打包并保存可信 pin，再按下列方式启动。首次仅允许对同时不存在 `DATA` 与 `DATA.continuity` 的全新路径显式使用 `-Init`；之后一律默认 `open`。启动会拒绝已有实例元数据、已占用端口（只拒绝，不触碰占用方）或非全新数据上的 `-Init`。
+
+```powershell
+# 首次：仅全新 DATA 与 DATA.continuity
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\v220\package\start-local.ps1 `
+  -Out C:\path\to\OUT -Data C:\path\to\DATA -Port 4173 -Pin <PIN> -Init
+
+# 日常：默认 open
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\v220\package\start-local.ps1 `
+  -Out C:\path\to\OUT -Data C:\path\to\DATA -Port 4173 -Pin <PIN>
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\v220\package\status-local.ps1 `
+  -Out C:\path\to\OUT -Data C:\path\to\DATA -Port 4173 -Pin <PIN>
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\v220\package\stop-local.ps1 `
+  -Out C:\path\to\OUT -Data C:\path\to\DATA -Port 4173 -Pin <PIN>
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\v220\package\restart-local.ps1 `
+  -Out C:\path\to\OUT -Data C:\path\to\DATA -Port 4173 -Pin <PIN>
+```
+
+- `status-local.ps1` 核对元数据中的 Out/Data/Port/Pin，通过进程命令行与父子关系确认 supervisorPid/childPid 归属，再请求回环 `http://127.0.0.1:PORT/app/`（期望 200）与未登录 `http://127.0.0.1:PORT/api/v1/session`（期望 401）。退出码：`0` 已运行且通过核验，`1` 未运行，`2` 归属或健康核验失败。
+- `stop-local.ps1` 只在归属核验通过后写入匹配的 `stop.request.json`，由 supervisor 关闭子进程 stdin 并等待退出；不向未知进程发信号或强制结束。超时或归属不符会失败并保留现场供核查。退出码：`0` 已停止，`1` 未运行或等待超时，`2` 拒绝（元数据或进程归属未通过）。
+- `restart-local.ps1` 在存在实例元数据时先执行同样的校验与优雅停止，再以 `open` 启动；停止失败或残留元数据时中止，不会使用 `-Init`。
+- 启动失败时脚本只清理由本次 `instanceId` 创建且确认进程已退出的失败元数据，保留 `host.log`；遗留的 `ready`/`exited` 元数据、未知写锁或缺失见证必须先核实现场，不要清库、清锁或重新初始化。
+
+浏览器访问 `http://127.0.0.1:PORT/app/`。持久实例的首个账户留给 Owner 在本机自行注册，脚本不设置默认密码；仅一次性测试库可注册测试用户。
+
 ## 旧链切换边界
 
 [17 项意图、效果和替代模块](../../../apps/tally-host/src/cutover/index.ts) 供核查。控制器只能根据实际的独立证据调用 drain、switchGeneration、confirm 和 revertGeneration。排空时核对旧身份已撤权、在途动作清空、17 项逐条回执及宿主未决记录。目标安装、U1 及恢复点需在接管前验证。写者必须在同一事务中核对代次。接管中断后先读回原操作，确认唯一代次及恢复性读写，回退取得新代次。

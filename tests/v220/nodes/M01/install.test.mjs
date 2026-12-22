@@ -10,6 +10,9 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {ready,KEEP} from '../B02/fixtures.mjs'
+import {stageNativeFromRepo} from '../../support/staged-native.mjs'
+
+stageNativeFromRepo()
 
 test('relocated production tree starts without a model, retains the project and refuses modified bytes',{timeout:45000},async()=>{
  const result=await installed()
@@ -21,7 +24,7 @@ test('relocated production tree starts without a model, retains the project and 
 test('a relocated installation accepts trusted planning ports and never reads grants from HTTP',{timeout:45000},async t=>{
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'installed-ports-')))
  let current
- t.after(async()=>{try{await current?.stop()}finally{rmSync(dir,{recursive:true,force:true})}})
+ t.after(async()=>{try{await current?.stop()}finally{rmSync(dir,{recursive:true,force:true,maxRetries:50,retryDelay:50})}})
  const out=join(dir,'install'),location=join(dir,'data')
  const stage=fileURLToPath(new URL('../../../../scripts/v220/package/stage.mjs',import.meta.url))
  const built=spawnSync(process.execPath,[stage,out],{cwd:dir,encoding:'utf8',timeout:30000})
@@ -121,7 +124,7 @@ test('installed open refuses a full data-directory restore to an earlier revisio
   const temp=realpathSync(mkdtempSync(join(tmpdir(),'install-rewind-')))
   const out=join(temp,'out'),location=join(temp,'data'),backup=join(temp,'copy')
   let app
-  t.after(async()=>{try{await app?.stop()}finally{rmSync(temp,{recursive:true,force:true})}})
+  t.after(async()=>{try{await app?.stop()}finally{rmSync(temp,{recursive:true,force:true,maxRetries:50,retryDelay:50})}})
   const stage=fileURLToPath(new URL('../../../../scripts/v220/package/stage.mjs',import.meta.url))
   const built=spawnSync(process.execPath,[stage,out],{cwd:temp,encoding:'utf8',timeout:30000})
   assert.equal(built.status,0,built.stderr)
@@ -200,5 +203,5 @@ try{
  assert.deepEqual(events,[])
  assert.deepEqual([local,save,bind,publish],[409,409,409,409])
  assert.equal(cut.readState(db).mode,'ISOLATED')
-}finally{db?.close();await app?.stop();rmSync(dir,{recursive:true,force:true})}
+}finally{db?.close();await app?.stop();rmSync(dir,{recursive:true,force:true,maxRetries:50,retryDelay:50})}
 })
