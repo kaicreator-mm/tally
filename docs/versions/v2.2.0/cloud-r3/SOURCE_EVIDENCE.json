@@ -1,0 +1,1377 @@
+{
+  "format": 1,
+  "scope": "builder source checks only",
+  "remoteCandidate": "6cdd4e7cbb6367edd8f24fa3cb6015c3136c65d3",
+  "platform": "Linux x64",
+  "node": "24.24.0",
+  "sdk": "0.11.11",
+  "independentValidation": "NOT_RUN",
+  "production": "NOT_RUN",
+  "sourceJoint": {
+    "command": "node --test --test-concurrency=3 tests/v220/nodes/*/*.test.mjs",
+    "tested": 795,
+    "passed": 795,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "exitCode": 0
+  },
+  "priorRuns": [
+    {
+      "test": "I02 R1 follow-up Host regression",
+      "passed": 353,
+      "tests": 354,
+      "reason": "H04 race result JSON parsing",
+      "rerun": 354
+    },
+    {
+      "test": "initial sparse tree",
+      "tests": 795,
+      "passed": 794,
+      "reason": "A01 historical file absent"
+    },
+    {
+      "test": "plain copy",
+      "tests": 795,
+      "passed": 793,
+      "reason": "H01/K01 require git metadata"
+    }
+  ],
+  "packages": {
+    "Host": 354,
+    "Business": 196,
+    "Web": 133
+  },
+  "typecheck": [
+    "host",
+    "business",
+    "contracts",
+    "web"
+  ],
+  "isolatedChromium": [
+    {
+      "id": "W02",
+      "exit": 0
+    },
+    {
+      "id": "W03",
+      "exit": 0
+    },
+    {
+      "id": "W04",
+      "exit": 0
+    },
+    {
+      "id": "W05",
+      "exit": 0
+    },
+    {
+      "id": "W06",
+      "exit": 0
+    },
+    {
+      "id": "W07",
+      "exit": 0
+    },
+    {
+      "id": "W08",
+      "exit": 0
+    },
+    {
+      "id": "W09",
+      "exit": 0
+    },
+    {
+      "id": "W10",
+      "exit": 0
+    }
+  ],
+  "public": {
+    "mode": "ci",
+    "ran": [
+      {
+        "id": "A01",
+        "discovered": 35,
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "A02",
+        "discovered": 31,
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "A03",
+        "discovered": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W01",
+        "discovered": 86,
+        "passed": 86,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W02",
+        "discovered": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W03",
+        "discovered": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W04",
+        "discovered": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W05",
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W06",
+        "discovered": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W07",
+        "discovered": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W08",
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W09",
+        "discovered": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W10",
+        "discovered": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      }
+    ],
+    "notRun": [
+      {
+        "id": "B01",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "B02",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "B03",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "B04",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "B05",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "B06",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "B07",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "B08",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "B09",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "D01",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "D02",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "E01",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "E02",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "E03",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "E04",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "E05",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H01",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H02",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H03",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H04",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H05",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H06",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H07",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H08",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H09",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H10",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H11",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "H12",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "I01",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "I02",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "K01",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "K02",
+        "reason": "NEEDS_PRIVATE_SDK"
+      },
+      {
+        "id": "M01",
+        "reason": "NEEDS_PRIVATE_SDK"
+      }
+    ],
+    "failed": [],
+    "reason": "CI_SOURCE_CHECKS_PASSED",
+    "exitCode": 0
+  },
+  "apps": {
+    "E03": {
+      "task": "E03",
+      "mode": "full",
+      "discovered": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "W02": {
+      "task": "W02",
+      "mode": "full",
+      "discovered": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "E02": {
+      "task": "E02",
+      "mode": "full",
+      "discovered": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "H10": {
+      "task": "H10",
+      "mode": "full",
+      "discovered": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "B06": {
+      "task": "B06",
+      "mode": "full",
+      "discovered": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        },
+        {
+          "name": "packages/tally-engineering-business test",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "D01": {
+      "task": "D01",
+      "mode": "full",
+      "discovered": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "E05": {
+      "task": "E05",
+      "mode": "full",
+      "discovered": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "W04": {
+      "task": "W04",
+      "mode": "full",
+      "discovered": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "D02": {
+      "task": "D02",
+      "mode": "full",
+      "discovered": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "W06": {
+      "task": "W06",
+      "mode": "full",
+      "discovered": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "W07": {
+      "task": "W07",
+      "mode": "full",
+      "discovered": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "W09": {
+      "task": "W09",
+      "mode": "full",
+      "discovered": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "W08": {
+      "task": "W08",
+      "mode": "full",
+      "discovered": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "W05": {
+      "task": "W05",
+      "mode": "full",
+      "discovered": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "I01": {
+      "task": "I01",
+      "mode": "full",
+      "discovered": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        },
+        {
+          "name": "packages/tally-engineering-business test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "I02": {
+      "task": "I02",
+      "mode": "full",
+      "discovered": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        },
+        {
+          "name": "packages/tally-engineering-business test",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    },
+    "M01": {
+      "task": "M01",
+      "mode": "full",
+      "discovered": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-host test",
+          "exit": 0
+        },
+        {
+          "name": "packages/tally-engineering-business test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ],
+      "exitCode": 0,
+      "reason": "SOURCE_CHECKS_PASSED"
+    }
+  },
+  "journeys": [
+    {
+      "journey": "J01",
+      "key": {
+        "projectId": "5ed2ded1-9f3c-483d-aa33-dcdea9d0d637",
+        "versionId": "83ec49e9-a41e-4e86-a813-4ff56fbae785",
+        "phase": "implementation",
+        "taskId": "D2"
+      },
+      "before": "bd0af1b9bbce832b541b48587b4a8d7f13ffaac3",
+      "observations": [
+        "second-project-same-version-D2"
+      ],
+      "after": "bd0af1b9bbce832b541b48587b4a8d7f13ffaac3",
+      "baseTree": "a017c7cdc2f021fc2fb4e6932563c657caf428cf",
+      "checkpoint": "35e89f20-37eb-4226-9ac4-adb6d1061c48",
+      "replayed": "35e89f20-37eb-4226-9ac4-adb6d1061c48",
+      "history": 1,
+      "messageState": "APPROVAL",
+      "subject": "http-sqlite-git",
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J01",
+      "subject": "tests/v220/nodes/W01/late-response.test.mjs",
+      "sourceDigest": "0d1381e03aa420d5d9fa010e239e2283902a4c8d4064b3267ce18637050e9ec8",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J01",
+      "subject": "tests/v220/nodes/W03/query.test.mjs",
+      "sourceDigest": "29785a773a6bd78f47b9f1c3e012b0b2298ced194f02e9cee0aac09be50d71f4",
+      "tests": 3,
+      "passed": 3,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J01",
+      "subject": "tests/v220/nodes/H07/project.test.mjs",
+      "sourceDigest": "fa157b353bf7e04a3160f8a503ed956cb54788851ab8bece76afcdd46cbe1238",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J01",
+      "subject": "tests/v220/nodes/H07/detail.test.mjs",
+      "sourceDigest": "6ffa030a188b91bbdc8967d701b25240bf6b923c079eabdd05ce881eecc0f01e",
+      "tests": 3,
+      "passed": 3,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J02",
+      "key": {
+        "projectId": "91424d34-8b61-4aba-8e01-fc2f1a46e0a7",
+        "versionId": "2ec29772-5043-44de-8ca8-a4657b28bdb6",
+        "phase": "implementation",
+        "taskId": "D2"
+      },
+      "before": "c705d0b8b08c587d38762cb2a156e0d3e11f0abb",
+      "observations": [
+        {
+          "choices": [
+            "UNKNOWN",
+            "UNKNOWN",
+            "TRADEOFF"
+          ],
+          "search": [
+            "pilot-references.json#records[12]"
+          ]
+        },
+        {
+          "name": "snapshot",
+          "count": 1248,
+          "sha256": "62542be102fb789d798829cc60fd3f544edc3cee01c5b3eeb645a49e1e97a0a4"
+        },
+        {
+          "name": "latest",
+          "count": 1284,
+          "sha256": "3f0d954161753bbcb7a8c96706d8f8681867195c734e4c117696f3bae8790068"
+        }
+      ],
+      "after": "c705d0b8b08c587d38762cb2a156e0d3e11f0abb",
+      "baseTree": "509fde68d97b825dcc6b0d7b5e356dfa28162f30",
+      "checkpoint": "8294e415-1cee-4238-94a7-7605afc92332",
+      "replayed": "8294e415-1cee-4238-94a7-7605afc92332",
+      "history": 1,
+      "messageState": "APPROVAL",
+      "subject": "http-sqlite-git",
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J02",
+      "subject": "tests/v220/nodes/K01/import.test.mjs",
+      "sourceDigest": "883484958714cf115b146a33b53e3a7217317c049642ec3deebb56bb91262ca3",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J02",
+      "subject": "tests/v220/nodes/K02/sources.test.mjs",
+      "sourceDigest": "128257449e149c8f962445f008178480df3bb1cfbc4da855d275b3a6005f03ca",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J02",
+      "subject": "tests/v220/nodes/B02/knowledge.test.mjs",
+      "sourceDigest": "0230b82ca883918f2404dd69a96b6d07b93d5c56b623c11e0ffde477a0320b0f",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J02",
+      "subject": "tests/v220/nodes/B02/exclude.test.mjs",
+      "sourceDigest": "01a5306dae6fd2b4a2efc76fd2903cefe893d1d141beaea14a39e2b4010c4471",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J02",
+      "subject": "tests/v220/nodes/B01/criteria.test.mjs",
+      "sourceDigest": "36f3a0026dba75856ec90d47405231b612dbc4266ec664a0243b7a01c8d53395",
+      "tests": 10,
+      "passed": 10,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J02",
+      "subject": "tests/v220/nodes/B09/blueprint.test.mjs",
+      "sourceDigest": "a7211e9a0fab0e0ebb893b0602a95469a867cf29e870df9f5109baff2212366c",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J02",
+      "subject": "tests/v220/nodes/W09/cases.test.mjs",
+      "sourceDigest": "7da20bb73f61a7be7be07f4ea7fab4f959c45db759186c161d6f5dc5c90fa673",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J03",
+      "key": {
+        "projectId": "92f2b0f9-e539-4741-a53e-bcbafa8664ca",
+        "versionId": "c2a30893-2bc6-415d-9aff-758545c79ae8",
+        "phase": "implementation",
+        "taskId": "D2"
+      },
+      "before": "b2de803d8e809c09839f989c2909e2283dd76c32",
+      "observations": [
+        "15749601-8089-4b30-a897-c8f5a2692021",
+        "ae41d2a4-f1d5-4572-a120-693cd8404083"
+      ],
+      "after": "b2de803d8e809c09839f989c2909e2283dd76c32",
+      "baseTree": "02182d8a50d23630897f09a7fe30960a16be2726",
+      "checkpoint": "15749601-8089-4b30-a897-c8f5a2692021",
+      "replayed": "15749601-8089-4b30-a897-c8f5a2692021",
+      "history": 1,
+      "messageState": "APPROVAL",
+      "subject": "http-sqlite-git",
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J03",
+      "subject": "tests/v220/nodes/H09/chat.test.mjs",
+      "sourceDigest": "3db547a9507825c0a3138b1751def5f307275acaeffc24b989ddfd773f32582e",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J03",
+      "subject": "tests/v220/nodes/H10/dispatch.test.mjs",
+      "sourceDigest": "c6b3c45713df9fed1d6ec90df4855e5ca8000eaa58dfbbd26bc0b500feafaf13",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J03",
+      "subject": "tests/v220/nodes/W06/cases.test.mjs",
+      "sourceDigest": "93e85ff6a2821e6594a5e3e1e19d6545680f70136c702637f20e657af65c6d67",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J03",
+      "subject": "tests/v220/nodes/W08/cases.test.mjs",
+      "sourceDigest": "66ded047aff17e8d7fb97a841434d539bc335eb9f1871a152df8133aab1875ff",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J04",
+      "key": {
+        "projectId": "4238bab4-359d-41ea-865d-02464246ad21",
+        "versionId": "0543dcb8-6ce1-4028-9a14-82c40e2d4e5e",
+        "phase": "implementation",
+        "taskId": "D2"
+      },
+      "before": "108e32992feae52fcc7927afda9fa7f568c5d9e2",
+      "observations": [
+        {
+          "path": "publish",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "path": "dispatch",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "path": "switch",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "path": "rollback",
+          "state": "UNAVAILABLE"
+        }
+      ],
+      "after": "108e32992feae52fcc7927afda9fa7f568c5d9e2",
+      "baseTree": "f660f3bf2e856bfeafcaca3d2387754a67b98882",
+      "checkpoint": "d4ac086d-58b9-4499-868b-e96afb60cc0c",
+      "replayed": "d4ac086d-58b9-4499-868b-e96afb60cc0c",
+      "history": 1,
+      "messageState": "APPROVAL",
+      "subject": "http-sqlite-git",
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J04",
+      "subject": "tests/v220/nodes/B07/impact.test.mjs",
+      "sourceDigest": "646fa6dde43d834c40d77596eaa940687f75a3438e7e65085218edf974618fdd",
+      "tests": 9,
+      "passed": 9,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J04",
+      "subject": "tests/v220/nodes/H10/dispatch.test.mjs",
+      "sourceDigest": "c6b3c45713df9fed1d6ec90df4855e5ca8000eaa58dfbbd26bc0b500feafaf13",
+      "tests": 7,
+      "passed": 7,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J04",
+      "subject": "tests/v220/nodes/H06/planning.test.mjs",
+      "sourceDigest": "2dc052fc37918cd09ffe824976acf7dc027ccc84bdbe39c3ea68a4780a21ed86",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J04",
+      "subject": "tests/v220/nodes/W04/cases.test.mjs",
+      "sourceDigest": "f43183d0b30ca077660122b45a7e0aa6f42c1a556200313abacb77921f667e14",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J05",
+      "key": {
+        "projectId": "738d3ff0-e842-4fbc-9f53-30174324b21b",
+        "versionId": "8a9c5a82-6171-49fc-8f63-e69f1d491f0a",
+        "phase": "implementation",
+        "taskId": "D2"
+      },
+      "before": "f36615f88940d8e5c7d0fb2b912653a9293257e9",
+      "observations": [],
+      "after": "f36615f88940d8e5c7d0fb2b912653a9293257e9",
+      "baseTree": "dcb3b322e23e0d1dcacf35973d60d0ed7eef0e9c",
+      "checkpoint": "e39b0952-6751-4b8e-b6c1-f7ab1f062f39",
+      "replayed": "e39b0952-6751-4b8e-b6c1-f7ab1f062f39",
+      "history": 1,
+      "messageState": "APPROVAL",
+      "subject": "http-sqlite-git",
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J05",
+      "subject": "tests/v220/nodes/E01/isolation.test.mjs",
+      "sourceDigest": "1ecf9db66ba6a0cae0b140408bc4f9a563b3fd7330809b6a5315b9dd484de7a2",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J05",
+      "subject": "tests/v220/nodes/E01/native.test.mjs",
+      "sourceDigest": "ed8b3ddc8cf00dda35928be1d52d7fe8426b990c70cec96226cdb7e621cc4dd3",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J05",
+      "subject": "tests/v220/nodes/E05/cases.test.mjs",
+      "sourceDigest": "84db6198e005880939f6e31c6c2797d543037a182b3506a38af9b598b4edc314",
+      "tests": 3,
+      "passed": 3,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J05",
+      "subject": "tests/v220/nodes/H04/resources.test.mjs",
+      "sourceDigest": "4af9148f540214ed75e2e85a875dd1a216bb4c05d0f7e78b82d960426482c398",
+      "tests": 8,
+      "passed": 8,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J05",
+      "subject": "tests/v220/nodes/H08/append.test.mjs",
+      "sourceDigest": "be7542208b12cadd61f3e7b6cb4045ba0d421fccfa2aab4e5507949e8ca88351",
+      "tests": 12,
+      "passed": 12,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J05",
+      "subject": "tests/v220/nodes/W07/cases.test.mjs",
+      "sourceDigest": "2520ec9472469476b209ee3d7630b7fc9993aa28aa3f00035f89a107858f094f",
+      "tests": 2,
+      "passed": 2,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J06",
+      "key": {
+        "projectId": "f9c23367-b9a8-4e77-b73a-3495521dc767",
+        "versionId": "275ba866-87d2-4b33-8ef8-816eb870a631",
+        "phase": "implementation",
+        "taskId": "D2"
+      },
+      "before": "6459aade94c65b10a82428fa038963fb34dab6bf",
+      "observations": [
+        {
+          "path": "publish",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "path": "dispatch",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "path": "switch",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "path": "rollback",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "mode": "cached",
+          "trace": [
+            "revoke",
+            "read-cached-allow",
+            "write"
+          ],
+          "actual": 601,
+          "cause": "STALE_AUTH",
+          "next": "bypass cache and recheck row"
+        },
+        {
+          "mode": "late",
+          "trace": [
+            "revoke",
+            "write",
+            "read-denied"
+          ],
+          "actual": 601,
+          "cause": "WRITE_BEFORE_CHECK",
+          "next": "assert check precedes side effect"
+        },
+        {
+          "mode": "corrected",
+          "trace": [
+            "revoke",
+            "read-denied"
+          ],
+          "actual": 600,
+          "cause": "UNKNOWN",
+          "next": "capture ordered revoke, cache, check and write events"
+        }
+      ],
+      "after": "6459aade94c65b10a82428fa038963fb34dab6bf",
+      "baseTree": "dd597fd01eefa107fbcde9fffd1647ef027ad778",
+      "checkpoint": "960cfb7d-1925-435b-b262-5ee9db1c669b",
+      "replayed": "960cfb7d-1925-435b-b262-5ee9db1c669b",
+      "history": 1,
+      "messageState": "APPROVAL",
+      "subject": "http-sqlite-git",
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J06",
+      "subject": "tests/v220/nodes/B03/matching.test.mjs",
+      "sourceDigest": "57c4b559366373f2b054676caf1fb15b32561c6b6f8cbc2c541375477b9cadb5",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J06",
+      "subject": "tests/v220/nodes/B03/vectors.test.mjs",
+      "sourceDigest": "a6673887991ca654212458b95ada753a64aaa577973fc91c4f30133dd2cc16ee",
+      "tests": 13,
+      "passed": 13,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J06",
+      "subject": "tests/v220/nodes/D01/quality.test.mjs",
+      "sourceDigest": "e27f61d523ed2cc14fcbc396ee68f9bd47cb689bd3b5b9a73e8a06f1845f2a0d",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J06",
+      "subject": "tests/v220/nodes/E02/independent.test.mjs",
+      "sourceDigest": "0248d8b3623bc8b42d40ec8f60943457c8a1e8d828caac080555d42d74f933d4",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J06",
+      "subject": "tests/v220/nodes/W05/cases.test.mjs",
+      "sourceDigest": "c0f0a5fabdd8df1c2c9e700575360f545d554eadde69dd93e6f1d5a95a7bbd5f",
+      "tests": 1,
+      "passed": 1,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J07",
+      "key": {
+        "projectId": "5558ad7d-8503-4c8c-88cf-a92bbecd3a24",
+        "versionId": "2f3712b0-2c4c-4b1a-80f5-c7c662e02a77",
+        "phase": "implementation",
+        "taskId": "D2"
+      },
+      "before": "bad913d836c7308b7b51e77e0958571e5aafb46f",
+      "observations": [
+        {
+          "path": "publish",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "path": "dispatch",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "path": "switch",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "path": "rollback",
+          "state": "UNAVAILABLE"
+        },
+        {
+          "kind": "git-archive",
+          "candidate": "bad913d836c7308b7b51e77e0958571e5aafb46f",
+          "bytes": 10240,
+          "pin": "4279deabfa1a10935f844390296c0d33d1f6edf55932280e99a5f3f5fee346d1"
+        }
+      ],
+      "after": "bad913d836c7308b7b51e77e0958571e5aafb46f",
+      "baseTree": "81eb30fdc42c6c0467aadb5f822b664ce7701b00",
+      "checkpoint": "187514b1-32e5-40d2-b6cc-bdbdf207e3c2",
+      "replayed": "187514b1-32e5-40d2-b6cc-bdbdf207e3c2",
+      "history": 1,
+      "messageState": "APPROVAL",
+      "subject": "http-sqlite-git",
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J07",
+      "subject": "tests/v220/nodes/D02/cases.test.mjs",
+      "sourceDigest": "cb1b47a56faac5d106511a161c8da012407210ad3eff6f6a443438ad0a882228",
+      "tests": 3,
+      "passed": 3,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J07",
+      "subject": "tests/v220/nodes/B06/delivery.test.mjs",
+      "sourceDigest": "e4d83bb39853065683e74955bfb35350fd93c76920d65d1ff2f607471cf81640",
+      "tests": 3,
+      "passed": 3,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J07",
+      "subject": "tests/v220/nodes/E04/provider.test.mjs",
+      "sourceDigest": "28f52da97a1f25c22b6d251aa34dd1af0b9a1a2a38cc936cc20f53d12d055620",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J08",
+      "key": {
+        "projectId": "05cada70-f7d1-439b-81e3-186c69b7d949",
+        "versionId": "b9b50c7b-ec7b-4039-8f48-3861c82f8c7a",
+        "phase": "implementation",
+        "taskId": "D2"
+      },
+      "before": "3aa7463fc1958e54ad4ad12c9a3f9aff0eca4553",
+      "observations": [],
+      "after": "3aa7463fc1958e54ad4ad12c9a3f9aff0eca4553",
+      "baseTree": "bad9fba773d5db4b4193322a23f9d9031de94f8a",
+      "checkpoint": "f23528c9-bae9-42f8-b219-cf87a9218f41",
+      "replayed": "f23528c9-bae9-42f8-b219-cf87a9218f41",
+      "history": 1,
+      "messageState": "APPROVAL",
+      "subject": "http-sqlite-git",
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J08",
+      "subject": "tests/v220/nodes/I01/plans.test.mjs",
+      "sourceDigest": "591e567c33ae53700fc242df11b7fcf2afe023a93de77103cb93f5c763b6917a",
+      "tests": 4,
+      "passed": 4,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J08",
+      "subject": "tests/v220/nodes/H03/decision.test.mjs",
+      "sourceDigest": "4eea5a0e6d6dd40308f1d33365b66666621cf443798b59e9fd3ed30ad920996e",
+      "tests": 5,
+      "passed": 5,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J08",
+      "subject": "tests/v220/nodes/H03/policy.test.mjs",
+      "sourceDigest": "b7c984c191ab2eed1c145e57be4c17e5596aac43bf87d3134740cee9ebdf7a6d",
+      "tests": 11,
+      "passed": 11,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J08",
+      "subject": "tests/v220/nodes/B04/workflow.test.mjs",
+      "sourceDigest": "2c3251515616ef711fab7df6f52f8050fb64ae359e99d52de036051fe16d6f3a",
+      "tests": 6,
+      "passed": 6,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    },
+    {
+      "journey": "J08",
+      "subject": "tests/v220/nodes/H04/decide.test.mjs",
+      "sourceDigest": "d590e37573eeec3cea2c89bfa9b198115c8ff40f3d9a48f411d1f8364b138533",
+      "tests": 13,
+      "passed": 13,
+      "status": "PASS",
+      "liveAcceptance": "NOT_RUN"
+    }
+  ],
+  "browser": {
+    "pin": "3816d7000697448feb8337c6c8bf0f7947e72d3f73dece846412f3028afb5b56",
+    "files": 786,
+    "browser": true,
+    "restored": false,
+    "driftRefused": true
+  },
+  "shell": {
+    "checks": 49,
+    "passed": 49,
+    "failed": 0,
+    "browser": "HeadlessChrome/131.0.6778.0"
+  }
+}

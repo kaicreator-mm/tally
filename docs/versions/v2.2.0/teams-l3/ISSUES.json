@@ -1,0 +1,583 @@
+{
+  "repo": "kaicreator-mm/tally",
+  "freeze": "e104a286746a43708da0e66bfc8ea10c80a8d7e4",
+  "graph": "bfb112c4be985eed9bf0c5d16070db058178ae7297c797171564a09a7b38cea7",
+  "issues": {
+    "A01": {
+      "number": 681,
+      "id": 7132647601,
+      "title": "[v2.2.0][A01] 构建与 SDK 基线",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "bff7d87ce4f24ca9c10d2254834481b254d48e7e62a1f0c770c4cfe7ad0d0355"
+    },
+    "A02": {
+      "number": 684,
+      "id": 7132651787,
+      "title": "[v2.2.0][A02] 共享运行时契约",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "144f4e82d0032fa2ce74f806dd4869d35c06afa88c77e60eda8cc5cadfb0bf9f"
+    },
+    "A03": {
+      "number": 682,
+      "id": 7132649982,
+      "title": "[v2.2.0][A03] 流程与会话协议",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "8374953e433e66ab213669ab57858e4c51d5f4078e64d750415fda2d5cb49f1c"
+    },
+    "K01": {
+      "number": 685,
+      "id": 7132652502,
+      "title": "[v2.2.0][K01] 知识来源导入",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "b313aa3d0cc83d8104ed5d03831f55bc3beb68f0101e36734b13374711a58da8"
+    },
+    "H01": {
+      "number": 683,
+      "id": 7132650769,
+      "title": "[v2.2.0][H01] 宿主会话与项目接入",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "b9e1432ce4a2e3efa1e3281cd5c20fedf17025e23b8e4b45ad63c44f6bd61caf"
+    },
+    "K02": {
+      "number": 686,
+      "id": 7132653119,
+      "title": "[v2.2.0][K02] 有界检索与反例",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "1b6066e68e3bdc8182a6b9dcaf9d0bd587ce2d33911744fd2039d5e7959a611e"
+    },
+    "W01": {
+      "number": 687,
+      "id": 7132653679,
+      "title": "[v2.2.0][W01] 登录与五流程统一外壳",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "0beda9a79833432e9f7550dfc52b890b1c81c2af9884eca7fe4fee89bb050894"
+    },
+    "B01": {
+      "number": 689,
+      "id": 7132654966,
+      "title": "[v2.2.0][B01] 目标与行为判据",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "332a1dbfd2c94496fb161ff5da0356284325cc7230fdc541bb55587e86434529"
+    },
+    "B03": {
+      "number": 688,
+      "id": 7132654402,
+      "title": "[v2.2.0][B03] 证据裁决与故障定位",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "f2ba686dce28df440460413d2e23817d3b61dab2674a109a1da7d77ea7ac0251"
+    },
+    "H02": {
+      "number": 690,
+      "id": 7132655622,
+      "title": "[v2.2.0][H02] 本地存储和迁移",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "415b379356e4bafde1cbe05b950e67602b4b5c71be1a564c5a1e9126a183e786"
+    },
+    "B02": {
+      "number": 691,
+      "id": 7132656397,
+      "title": "[v2.2.0][B02] 方案与最小抽象",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "7e549d49ace5814b913e16a67c89f4f686e930fff5b01bbeef0b418e0dc92058"
+    },
+    "H03": {
+      "number": 692,
+      "id": 7132657095,
+      "title": "[v2.2.0][H03] 模型档位和项目策略",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "0fd6a483030e32ed9e23385367ea6a3184f928f6cdb7c78a39c52b8586035d44"
+    },
+    "H04": {
+      "number": 693,
+      "id": 7132658496,
+      "title": "[v2.2.0][H04] 任务领取与原生依赖",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "e1bbaaa8cee37b419f70b3beb3b11a28b61a2d89e04a0a1f39d1915fb658c4b5"
+    },
+    "H07": {
+      "number": 696,
+      "id": 7132660565,
+      "title": "[v2.2.0][H07] 版本任务索引与筛选",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "e8548f1f5819ee8f8e89890ad3621d78be52742a47a334fc628400864d77ee6f"
+    },
+    "H08": {
+      "number": 695,
+      "id": 7132659860,
+      "title": "[v2.2.0][H08] 任务尝试与证据归档",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "a2433d71424e1c99f6925af92dc5a167c4615e9876c6a7dea3f4d29890abeca4"
+    },
+    "H09": {
+      "number": 697,
+      "id": 7132661236,
+      "title": "[v2.2.0][H09] 持续会话及增量检查点",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "e0b7eaa4ac34dcecf51d0f4eb45fc5cb7a80419899e537ede6b08004d1815773"
+    },
+    "B04": {
+      "number": 694,
+      "id": 7132659191,
+      "title": "[v2.2.0][B04] 任务编排与交接",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "8c4d8f1594a19f51e3059cd292199e419c22f5dd94a1ffa686f18be477ea39bc"
+    },
+    "E04": {
+      "number": 699,
+      "id": 7132663122,
+      "title": "[v2.2.0][E04] 对话模型与动态表单",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "fc0ac0569e6abce759977d68f6433d886e2f8646d953da8dc0f8a125cc3ac534"
+    },
+    "H05": {
+      "number": 698,
+      "id": 7132661939,
+      "title": "[v2.2.0][H05] 持久动作与故障恢复",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "868a4562f747d4c5443a485921262e651356c3158e13d7073724aaa957068970"
+    },
+    "H11": {
+      "number": 700,
+      "id": 7132664222,
+      "title": "[v2.2.0][H11] 账户与集成配置",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "3b71fb358410728791198877b9f6cc58aa70a6af0363c06dc68afcb5701b3ecd"
+    },
+    "H12": {
+      "number": 701,
+      "id": 7132664839,
+      "title": "[v2.2.0][H12] 组件目录和版本锁定",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "c4b06300c334fe4abae16bc0bc4e77c5a48ef95995b5065d3dcc1edb85d3ac7a"
+    },
+    "W03": {
+      "number": 704,
+      "id": 7132667230,
+      "title": "[v2.2.0][W03] 全项目 Task 工作台",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "0a4bcf9056228caf064ebbd7d8678d9d470bafe49fbeadd25f4916e69d24a807"
+    },
+    "B05": {
+      "number": 703,
+      "id": 7132666518,
+      "title": "[v2.2.0][B05] 经验与 DM1 边界",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "c7a4a6d07ab6893b3cd1be919e334388910b578a78715f4d7db312be240c4a9b"
+    },
+    "B07": {
+      "number": 702,
+      "id": 7132665624,
+      "title": "[v2.2.0][B07] DAG 变更与失效传播",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "3d6b59c2bf2f2754ec0f9f16c4b78c3eca5953f36a487720bf4cc92b545cf2db"
+    },
+    "E01": {
+      "number": 705,
+      "id": 7132667986,
+      "title": "[v2.2.0][E01] 本地执行隔离",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "a75b2183e3e02d3f46aced126c9bf5ae1f9e436a1c89e94c8ddfdbb88f072d3f"
+    },
+    "W10": {
+      "number": 706,
+      "id": 7132668782,
+      "title": "[v2.2.0][W10] 组件浏览与选择",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "1dbdf37a060bb1c832bcc8b3ecc40b455d09b3a57dad74975d7ca445e5d2ccec"
+    },
+    "B08": {
+      "number": 707,
+      "id": 7132669460,
+      "title": "[v2.2.0][B08] 五流程计划与执行策略",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "459e51cc81da297877328c24fd8fb1ca2f5ccdffe9cf74a8924932cbfd18f896"
+    },
+    "E03": {
+      "number": 709,
+      "id": 7132670783,
+      "title": "[v2.2.0][E03] CLI 执行与工具适配",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "b66ff9f081a403eb2020da3f3b42583c7f7b05e8f1f8115bf917d924bca204a5"
+    },
+    "B09": {
+      "number": 708,
+      "id": 7132670108,
+      "title": "[v2.2.0][B09] 可选蓝图与工厂任务",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "82ea4e0028459abe9e71831a73599747acd8a68c2f8df9b65aabe397ee11682c"
+    },
+    "E02": {
+      "number": 710,
+      "id": 7132671806,
+      "title": "[v2.2.0][E02] 独立验证及候选发布",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "365a20d0abf54630fa696a804cd1acf08bb23b8137840949026a6ca99550850b"
+    },
+    "B06": {
+      "number": 711,
+      "id": 7132672519,
+      "title": "[v2.2.0][B06] 制品、交付与维护",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "737b5c51332d8ec6d79e5dbc5647b36a5ce3f3bd6b07a37fd30970611faf2692"
+    },
+    "H06": {
+      "number": 713,
+      "id": 7132674476,
+      "title": "[v2.2.0][H06] 版本规划与任务发布",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "939648b315e188e44fb654c89810464928e66f4861c7b3df21f817baf5eaf7e0"
+    },
+    "D01": {
+      "number": 712,
+      "id": 7132673254,
+      "title": "[v2.2.0][D01] 测试方案、缺陷与验收",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "95261395be131cf7df955d3395a1836472edce310245235da238f62f9f8da237"
+    },
+    "H10": {
+      "number": 716,
+      "id": 7132677612,
+      "title": "[v2.2.0][H10] 完成请求与 DAG 调度衔接",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "589a64a466961238e7cde82ee5c07c8cae05881d6dd8ae68f1ae519bb66716a6"
+    },
+    "W02": {
+      "number": 714,
+      "id": 7132675533,
+      "title": "[v2.2.0][W02] 项目版本与配置分区",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "f1a122d40ebf9d385fed2f78743116ac480b479bdbfa57af3e2b7570db6af4db"
+    },
+    "D02": {
+      "number": 717,
+      "id": 7132678571,
+      "title": "[v2.2.0][D02] 预发布、切换与故障处置",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "c336ba0d566ff892903918e1b82a88b9905508d944040045d903c09ed2dc23b4"
+    },
+    "E05": {
+      "number": 715,
+      "id": 7132676884,
+      "title": "[v2.2.0][E05] 工作区文件与补丁服务",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "c682e3ebd7da2707c87c7872e7f8e24ece738d11e857e926be5c3e120845d5d0"
+    },
+    "W04": {
+      "number": 718,
+      "id": 7132679283,
+      "title": "[v2.2.0][W04] 通用五流程 DAG 与列表",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "e11292fe61793ff4f2dbb93a7aff1fd050770a8cfdff7e8ba1832758a3f8e954"
+    },
+    "W06": {
+      "number": 720,
+      "id": 7132680295,
+      "title": "[v2.2.0][W06] 持续对话页面及历史检索",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "e7c9bc20fd705dd0f31fa7ae270aeba28500ece3fc9994b6eaa77ff9d62465e3"
+    },
+    "W07": {
+      "number": 721,
+      "id": 7132681105,
+      "title": "[v2.2.0][W07] Task 详情和多次尝试",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "fa2864c86c32320fb97a647965c9815f2cbb3e00cc530b4a8472e093aadd3c0b"
+    },
+    "W05": {
+      "number": 719,
+      "id": 7132679787,
+      "title": "[v2.2.0][W05] 质量、交付与治理",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "56917c067b9b9b64bd15cd397891f268fb0356ec52c9a317bdb67e21cb5196e7"
+    },
+    "W08": {
+      "number": 722,
+      "id": 7132681698,
+      "title": "[v2.2.0][W08] 代码编辑与修订",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "3cf10cf1e03ef234e9b0496c2d3f599f860dc8b5d05d497640c3c2351de1f764"
+    },
+    "W09": {
+      "number": 725,
+      "id": 7132684380,
+      "title": "[v2.2.0][W09] 需求架构与蓝图浏览",
+      "labels": [
+        "review:required",
+        "risk:medium",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "50f9b4a525ccfe5b481e26a85f4cd2d1cdd983a8f9a8da279c2538420603abe1"
+    },
+    "I01": {
+      "number": 724,
+      "id": 7132683669,
+      "title": "[v2.2.0][I01] 真实端到端接线",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "72ae359cf83cc39f03829777192200b4796ce985fed6ae9b0cb9503378c6973f"
+    },
+    "I02": {
+      "number": 723,
+      "id": 7132682648,
+      "title": "[v2.2.0][I02] 安装前跨流程回归",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "f0975d2cfe49bd3aa0387c7b4c2b96577b25c578f690d7ff7c8a4d6c9c0b0dae"
+    },
+    "M01": {
+      "number": 727,
+      "id": 7132686012,
+      "title": "[v2.2.0][M01] 旧链退出和可逆切换",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "be6acc1ba0e72f5855d0c6947af9acdc173a043e16dd9f2f2631518e5451b016"
+    },
+    "V01": {
+      "number": 726,
+      "id": 7132685381,
+      "title": "[v2.2.0][V01] 安装验收与效果对照",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "b37d930072a4713cd834c3e3d7e8e03bdb5c125dca203d8d48c9611abd285154"
+    },
+    "Z01": {
+      "number": 728,
+      "id": 7132686830,
+      "title": "[v2.2.0][Z01] 版本交接复核",
+      "labels": [
+        "review:required",
+        "risk:high",
+        "state:planned",
+        "type:task"
+      ],
+      "digest": "3a4ad822f3c093747290bd3324cb1c84150a1f771c439ea7577187c8e27d8119"
+    }
+  }
+}

@@ -1,0 +1,1355 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Tally · 项目工作台</title><link rel="icon" href="data:,">
+<!-- Lucide ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+ --><style>:root{--ink:#202e45;--sub:#68778c;--line:#dee5ee;--blue:#2459c5;--light:#edf3ff;--side:194px;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;overflow-wrap:anywhere}body[data-bg=雾蓝]{background:#e8effb}body[data-bg=暖白]{background:#f7f4ed}
+button,input,select,textarea{font:inherit;color:inherit}button,input,select,textarea,.tag{border-radius:6px}button{display:inline-flex;gap:6px;align-items:center;justify-content:center;cursor:pointer;background:white;border:1px solid #d6dfea;padding:7px 12px;font-size:13px;text-align:left;max-width:100%}button:hover{color:var(--blue);background:#f5f8ff;border-color:#a4bde7}button.primary{background:var(--blue);border-color:var(--blue);color:white}button.primary:hover{background:#1e479f}.link,.quiet{border-color:transparent;background:transparent;padding:4px;color:var(--blue)}.quiet{color:var(--ink)}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #97bafa;outline-offset:1px}svg{vertical-align:middle;flex-shrink:0}.row,.bar,header,nav,.brand{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}.bar,header{justify-content:space-between}.bar>div{min-width:0}.bar .row{gap:9px}.bar>.row:empty{display:none}
+aside{position:fixed;inset:0 auto 0 0;width:var(--side);background:white;border-right:1px solid var(--line);padding:0 13px;overflow:auto;z-index:4;display:flex;flex-direction:column}.brand{font-size:23px;font-weight:760;letter-spacing:-.8px;height:66px;padding:0 12px;flex-shrink:0;margin-bottom:14px}.brand i{width:26px;height:26px;border-radius:7px;background:linear-gradient(90deg,#285ccf 21%,#fff 21% 29%,#285ccf 29% 46%,white 46% 54%,#285ccf 54% 71%,white 71% 79%,#285ccf 79%);transform:skew(-9deg)}.nav{width:100%;justify-content:flex-start;border:none;background:none;padding:10px 13px;gap:12px;color:#40536e;font-size:14px;margin-bottom:3px;flex-shrink:0}.nav.on,.nav:hover{background:var(--light);color:var(--blue);font-weight:600}h6{font-size:11px;color:#8795a9;margin:21px 13px 9px;letter-spacing:1px}.foot{margin-top:auto;padding:25px 12px}.foot small{display:block}.hamb{display:none}main{margin-left:var(--side)}header{background:white;padding:0 30px;min-height:62px;border-bottom:1px solid var(--line)}header>.row{flex-wrap:nowrap}header select{width:auto;max-width:25vw;border:none;background:white;font-weight:500;padding-left:3px}header label{margin:0}article{max-width:1410px;padding:0 32px 36px;margin:auto}nav{padding:16px 0 18px;font-size:13px;gap:6px;color:#8794a8}nav .link{color:var(--sub);padding:0}nav strong{font-weight:500;color:#45546a}h1{font-size:23px;font-weight:680;line-height:1.4;margin:0 0 4px;letter-spacing:-.4px}h3{font-size:16px;margin:24px 0 12px}small{font-size:12px;color:var(--sub)}.panel{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;box-shadow:0 2px 3px #22396304;min-width:0}.panel.flat,.panel.stage{padding:0;overflow:hidden}.stage>.bar{padding:17px 22px}.stage>.bar:last-child{background:#fafbfd;border-top:1px solid var(--line)}progress{accent-color:var(--blue);height:8px;width:124px}p{margin:9px 0}.note{padding:12px 14px;background:#f0f5fe;color:#39577e;border-radius:6px;margin:12px 0}.panel>.row{margin:16px 0 0}.tag{display:inline-flex;white-space:nowrap;background:#eff2f7;color:#596b84;padding:3px 8px;font-size:12px;font-weight:500}.green{color:#147458;background:#e7f6f0}.blue{color:#2357b7;background:#eaf1ff}.amber{color:#995f11;background:#fff2dc}.red{color:#b63540;background:#fcebed}
+.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;text-align:left;width:100%;min-width:610px}th{background:#f6f8fb;font-size:12px;color:#64748a;font-weight:500;white-space:nowrap}td,th{padding:14px 18px;border-bottom:1px solid #e8edf4}td{font-size:13px;max-width:350px}td small{display:block}td .link{padding-left:0;font-size:14px;font-weight:560}tbody tr:last-child td{border-bottom:none}tbody tr:hover{background:#fafcff}.graph{background:radial-gradient(#d9e1ee .85px,transparent .95px) 0 0 / 16px 16px,#f9fbfe;border-top:1px solid var(--line);padding:27px 20px}.node{display:block;position:absolute;width:206px;height:104px;text-align:left;padding:10px 13px;border-radius:9px;box-shadow:0 2px 4px #193a6b09}.node b,.node small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.node b{margin:6px 0 2px;font-size:14px}.node strong{font:600 12px monospace;color:#546986}.node.busy{border-color:#6793ee;box-shadow:0 0 0 2px #e3edff}.node.passed{border-color:#aedacd}.node:hover{border-color:var(--blue)}.kv{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:10px 0;border-bottom:1px solid #edf1f6}.kv>span{color:var(--sub)}.kv+table,.kv+.scroll{margin-top:19px}hr{border:0;border-top:1px solid var(--line);margin:22px 0}pre,.code{white-space:pre-wrap;word-break:break-word;background:#f4f7fb;border:1px solid #e2e9f3;border-radius:8px;padding:15px;line-height:1.7;font-family:Consolas,"Liberation Mono",monospace;font-size:13px}details{padding:10px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:var(--blue)}label{display:block;font-size:13px;font-weight:520;margin:14px 0}.check{display:flex;align-items:center;gap:10px}.check input{width:auto;margin:0}input,select,textarea{display:block;width:100%;background:white;padding:9px 11px;border:1px solid #ced9e8;margin:5px 0 0;font-weight:400;min-width:0}textarea{resize:vertical}.code{min-height:320px;width:100%;margin:0;background:#192b43;color:#d9e7fd}.short{min-height:180px}.form{max-width:820px}.login{display:grid;min-height:100vh;place-items:center;padding:18px;background:linear-gradient(140deg,#eaf1ff,#f6f8fc 58%,#e9f2fe)}.login .panel{width:min(426px,100%);padding:36px;box-shadow:0 16px 52px #14315e10}.login .brand{height:38px;padding:0;margin-bottom:26px}.login .note{margin-top:20px;font-size:12px}.tabs{display:flex;overflow:auto;border-bottom:1px solid var(--line);padding:0 15px}.tabs button{padding:15px;font-size:14px;border-radius:0;border:none;border-bottom:2px solid transparent;white-space:nowrap}.tabs .sel{color:var(--blue);border-color:var(--blue)}.setting{padding:22px}.setting label{max-width:640px}.setting>.bar{margin-bottom:18px}
+.conversation{display:flex;flex-direction:column;height:calc(100vh - 228px);min-height:460px;padding:0;overflow:hidden}#thread{position:relative;overflow:auto;flex:1}.feed{padding:18px 22px 28px;max-width:790px;margin:auto}.bubble{margin:12px 0 20px}.bubble p{white-space:pre-wrap;margin:4px 0}.user{text-align:right}.user p{background:var(--light);border-radius:10px;padding:10px 15px;display:inline-block;text-align:left}.user small{display:block}#schema{border:1px solid var(--line);padding:15px 20px 18px;border-radius:10px}#schema label:first-child{margin-top:0}#schema>.row{margin-top:16px}.composer{border-top:1px solid var(--line);padding:10px max(18px,calc(50% - 360px))}.composer textarea{flex:1;margin:0}.composer small{display:block;margin-top:6px}#toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#192e49;color:#fff;max-width:92vw;width:max-content;padding:10px 20px;border-radius:8px;z-index:20}
+@media(max-width:1040px){article{padding:0 18px 20px}header{padding:0 18px}:root{--side:162px}.nav{gap:8px}.stage>.bar{padding:13px}}
+@media(max-width:880px){main{margin-left:0}aside{display:none;width:200px}.drawer aside{display:flex}.drawer #veil{position:fixed;inset:0;background:#13203655;z-index:3}.hamb{display:inline-flex;padding:5px}header>.row{gap:4px}header select{max-width:26vw}}
+@media(max-width:600px){header{padding:7px 10px;gap:4px}header>.row:last-child .quiet{font-size:0;gap:0}header select{font-size:12px;max-width:26vw;padding:6px 0}article{padding:0 12px 16px}h1{font-size:20px}nav{padding:12px 0}.panel{padding:14px}.kv{grid-template-columns:82px 1fr;gap:8px}.stage .bar .row{gap:5px}.conversation{height:calc(100vh - 248px);padding:0}.composer{padding:9px}.composer .row{gap:5px}.feed{padding:12px}.setting{padding:12px}.login .panel{padding:22px}.stage .graph{padding:18px 10px}.form .row{gap:6px}.row{gap:6px}.tabs button{font-size:13px;padding:12px}.composer .link{font-size:12px;padding:3px}#schema{padding:12px}.node .bar{flex-wrap:nowrap}}
+@supports not (aspect-ratio:1){.row>*+*,.brand>*+*,.nav svg+*,nav>*+*{margin-left:7px}button svg{margin-right:5px}.nav svg{margin-right:12px}.brand i{margin-right:5px}.row{row-gap:6px}.row>*{margin-bottom:2px}.bar>div+div{margin-top:4px}.node .bar>div{margin:0}.stage>.bar{padding-block:12px}header .row>*+*{margin-left:3px}}
+
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px 13px;align-items:end;margin-bottom:14px}.filters label{margin:0}.filters>.row{align-self:end;flex-wrap:nowrap}.stage>.kv{padding:10px 22px}.stage>.note{margin:12px 22px}.amber{white-space:nowrap}button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:600px){.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.filters label{font-size:12px}.filters>.row{grid-column:1/-1}.stage>.kv{padding:8px 12px}.stage>.note{margin:8px 12px}}
+</style><body><div id="app"></div><dialog></dialog><div id="toast" role="status"></div>
+<script>'use strict';const paths={"LogOut":"<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>","UserRoundCheck":"<path d=\"M2 21a8 8 0 0 1 13.292-6\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/><path d=\"m16 19 2 2 4-4\"/>","Cpu":"<path d=\"M12 20v2\"/><path d=\"M12 2v2\"/><path d=\"M17 20v2\"/><path d=\"M17 2v2\"/><path d=\"M2 12h2\"/><path d=\"M2 17h2\"/><path d=\"M2 7h2\"/><path d=\"M20 12h2\"/><path d=\"M20 17h2\"/><path d=\"M20 7h2\"/><path d=\"M7 20v2\"/><path d=\"M7 2v2\"/><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\"/>","Server":"<rect width=\"20\" height=\"8\" x=\"2\" y=\"2\" rx=\"2\" ry=\"2\"/><rect width=\"20\" height=\"8\" x=\"2\" y=\"14\" rx=\"2\" ry=\"2\"/><line x1=\"6\" x2=\"6.01\" y1=\"6\" y2=\"6\"/><line x1=\"6\" x2=\"6.01\" y1=\"18\" y2=\"18\"/>","MonitorDot":"<path d=\"M12 17v4\"/><path d=\"M22 12.307V15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8.693\"/><path d=\"M8 21h8\"/><circle cx=\"19\" cy=\"6\" r=\"3\"/>","CodeXml":"<path d=\"m18 16 4-4-4-4\"/><path d=\"m6 8-4 4 4 4\"/><path d=\"m14.5 4-5 16\"/>","ArrowDown":"<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>","FileCode2":"<path d=\"M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m5 16-3 3 3 3\"/><path d=\"m9 22 3-3-3-3\"/>","MessagesSquare":"<path d=\"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1\"/>","ChartNoAxesGantt":"<path d=\"M6 5h12\"/><path d=\"M4 12h10\"/><path d=\"M12 19h8\"/>","SquareTerminal":"<path d=\"m7 11 2-2-2-2\"/><path d=\"M11 13h4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/>","BadgeCheck":"<path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\"/><path d=\"m9 12 2 2 4-4\"/>","CircleDot":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>","Ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","ListChecks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","PencilLine":"<path d=\"M13 21h8\"/><path d=\"m15 5 4 4\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>","PanelsTopLeft":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M9 21V9\"/>","FolderKanban":"<path d=\"M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z\"/><path d=\"M8 10v4\"/><path d=\"M12 10v2\"/><path d=\"M16 10v6\"/>","Inbox":"<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>","Layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","ListTodo":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><rect x=\"3\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/>","ClipboardList":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>","GitBranch":"<path d=\"M15 6a9 9 0 0 0-9 9V3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>","Activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","FlaskConical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>","PackageCheck":"<path d=\"M12 22V12\"/><path d=\"m16 17 2 2 4-4\"/><path d=\"M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753\"/><path d=\"M3.29 7 12 12l8.71-5\"/><path d=\"m7.5 4.27 8.997 5.148\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Boxes":"<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\"/><path d=\"m7 16.5-4.74-2.85\"/><path d=\"m7 16.5 5-3\"/><path d=\"M7 16.5v5.17\"/><path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\"/><path d=\"m17 16.5-5-3\"/><path d=\"m17 16.5 4.74-2.85\"/><path d=\"M17 16.5v5.17\"/><path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\"/><path d=\"M12 8 7.26 5.15\"/><path d=\"m12 8 4.74-2.85\"/><path d=\"M12 13.5V8\"/>","CircleHelp":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","CircleCheck":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","CircleAlert":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>","ArrowRight":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","ChevronDown":"<path d=\"m6 9 6 6 6-6\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","History":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","RotateCcw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","Play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","Pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","Bot":"<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>","Send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","UserRound":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","Clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","FileText":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","Network":"<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\"/><path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\"/><path d=\"M12 12V8\"/>","List":"<path d=\"M3 5h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 19h.01\"/><path d=\"M8 5h13\"/><path d=\"M8 12h13\"/><path d=\"M8 19h13\"/>","Columns3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>","LockKeyhole":"<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>","ScanEye":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><path d=\"M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0\"/>","Braces":"<path d=\"M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1\"/><path d=\"M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1\"/>","Pencil":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>","BookOpen":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","ArrowLeft":"<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>","Megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","Workflow":"<rect width=\"8\" height=\"8\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M7 11v4a2 2 0 0 0 2 2h4\"/><rect width=\"8\" height=\"8\" x=\"13\" y=\"13\" rx=\"2\"/>","RefreshCw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","FolderOpen":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>","Download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","ArrowUpRight":"<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>","Terminal":"<path d=\"M12 19h8\"/><path d=\"m4 17 6-6-6-6\"/>","GitCommitHorizontal":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><line x1=\"3\" x2=\"9\" y1=\"12\" y2=\"12\"/><line x1=\"15\" x2=\"21\" y1=\"12\" y2=\"12\"/>"};
+if(!Array.prototype.at)Object.defineProperty(Array.prototype,"at",{value:function(n){return this[n<0?this.length+n:n]}});
+const procurement=[
+ [
+  "C1",
+  "",
+  "工程 Agent",
+  "将已核准的 L2 接口投影为可执行契约和测试替身",
+  "contracts/approval/",
+  "决策枚举、角色、回执、反馈字段与 L2 一致，拒绝未声明状态"
+ ],
+ [
+  "F1",
+  "C1",
+  "Forge",
+  "细化审批包内部模块、SDK 选型与测试映射",
+  "engineering/approval/",
+  "每条规则有实现位置和测试，未改变接口或写入权限"
+ ],
+ [
+  "F2",
+  "F1",
+  "Forge",
+  "实现有效策略解析与来源核对",
+  "packages/approval/policy/",
+  "缺失、失效、冲突的参数均不能产生放行结果"
+ ],
+ [
+  "F3",
+  "F1",
+  "Forge",
+  "实现纯金额判断函数",
+  "packages/approval/decide/",
+  "用已解析策略样本验证 999、1000、1001 及无效金额，无写入"
+ ],
+ [
+  "F4",
+  "F2 F3",
+  "Forge",
+  "将策略与判断组合为审批工作流，定义补证出口",
+  "packages/approval/flow/",
+  "缺证后补交再判断，未确认时无审批副作用"
+ ],
+ [
+  "F5",
+  "F4",
+  "Forge",
+  "生成静态公开入口、依赖清单和审批包候选",
+  "packages/approval/export/",
+  "仅导出批准入口，可从已接受输出重建同一包"
+ ],
+ [
+  "V1",
+  "F5",
+  "独立验证者",
+  "仅凭包与公开依赖，在干净宿主验包",
+  "evidence/package/",
+  "按独立预期验证公开行为、错误和副作用，回执绑定包摘要"
+ ],
+ [
+  "H1",
+  "C1",
+  "宿主 Agent",
+  "实现订单授权、幂等确认及写后回读",
+  "apps/host/approval/",
+  "自批被拒绝，重试最多产生一次事件，断连可查询"
+ ],
+ [
+  "U1",
+  "C1",
+  "UX",
+  "规划角色旅程、页面状态与恢复动作",
+  "engineering/ux/",
+  "覆盖待补证、拒绝、未知、过期及恢复，不复制业务规则"
+ ],
+ [
+  "U2",
+  "U1",
+  "UX",
+  "生成申请端提交与结果页",
+  "apps/request/",
+  "按契约替身展示实际结果与补证，金额不在客户端判定"
+ ],
+ [
+  "U3",
+  "U1",
+  "UX",
+  "生成主管待办、确认与回读",
+  "apps/review/",
+  "待办来自宿主，响应未知时先查询，禁止盲目重试"
+ ],
+ [
+  "U4",
+  "U2 U3 H1 V1",
+  "UX",
+  "绑定两端、宿主和已验包版本",
+  "apps/bindings/",
+  "同一订单两端状态一致，回读关联原请求 ID"
+ ],
+ [
+  "EV1",
+  "C1",
+  "Simulator",
+  "实现授权反馈投影、去重与版本关联",
+  "evolution/feedback/",
+  "未授权数据不进入实验，重复事件只计一次"
+ ],
+ [
+  "EV2",
+  "C1",
+  "Simulator",
+  "生成边界场景与确定性回放工具",
+  "evolution/replay/",
+  "同输入和版本可复现，模拟数据独立于真实订单"
+ ],
+ [
+  "EV3",
+  "EV1 EV2 V1",
+  "Simulator",
+  "实现新旧候选对照、硬约束检查和退化报告",
+  "evolution/evaluation/",
+  "固定两版、数据与预算，违反硬约束拒绝建议，禁止直接生效"
+ ],
+ [
+  "EV4",
+  "EV3",
+  "Simulator",
+  "封装可安装的进化后端与模型策略",
+  "evolution/export/",
+  "可脱离工厂运行，反馈中断可恢复，未获准模型关闭"
+ ],
+ [
+  "A1",
+  "U4 EV4",
+  "集成 Agent",
+  "组合已验包、宿主、交互、进化后端和复用的报价包",
+  "integration/app/",
+  "锁定准确版本，应用脱离工厂服务启动，禁止覆盖手写扩展"
+ ],
+ [
+  "V2",
+  "A1",
+  "独立验证者",
+  "执行跨端、权限、恢复和进化隔离验收",
+  "evidence/app/",
+  "核对真实回读、反馈去重和原订单，模拟结果无生产写入"
+ ],
+ [
+  "R1",
+  "V2",
+  "封装 Agent",
+  "封装应用候选并生成证据索引",
+  "dist/candidate/",
+  "只引用已验组合，记录最终制品摘要并转交交付页复检"
+ ]
+];
+const teams=[
+ ['需求','产品经理','产品文档','FileText','提取用户目标、异常和验收标准','哪些人遇到什么问题，什么结果才算完成？','行为规格与反例','订单恢复的范围和例外'],
+ ['架构','架构师','架构图与技术方案','Layers','确定模块、接口与数据边界','现有模块能否复用？需要隔离哪些写入？','依赖方向与接口契约','作业状态和重试幂等'],
+ ['实现','开发工程师','通过集成测试的可运行产品','CodeXml','拆分可独立提交的实现工作','如何拆分可并行开发的模块？我会保留集成测试作为交付条件。','工作区隔离与局部验证','按请求键复用作业'],
+ ['测试','测试工程师','测试方案与验收报告','FlaskConical','制定系统验证和验收策略','哪些场景必须独立验证？谁来确认验收结果？','边界值与故障注入','中断、重放和未授权访问'],
+ ['运维','运维工程师','部署脚本与运行记录','Activity','确定发布、观察和恢复策略','发布前需要检查哪些指标，异常时如何恢复？','渐进发布与回退','超时后先查询写入回执']
+];
+const defaults={
+ models:[['工程推理','LiteLLM','planning','启用'],['轻量执行','LiteLLM','builder','启用']],
+ agents:['codex','zcode','domain-forge','domain-ux','domain-simulator'].map((x,i)=>[x,x,i?'轻量执行':'工程推理','启用']),
+ ci:['Woodpecker','https://ci.example.test','.woodpecker.yml','启用'],
+ system:['Tally 用户','tally','浅灰','简体中文'],limit:'3'
+};
+const samples=[
+ ['Atlas 订单中心','ATL','v2.4.1','订单导出断点续传','服务重启后继续导出 CSV，重复请求不能生成第二份文件。','第 600 行重启后仍为 1,248 笔，同一请求只生成一份文件。'],
+ ['Relay 数据导入','RLY','v1.8.2','修复 CSV 首列乱码','导入带 BOM 的 CSV 时识别首列 order_id，正文保持原值。','仅清除首字符 BOM，空文件返回原错误码。'],
+ ['采购协同','PO','v1.1.0','采购审批与主管待办','申请达到 1,000 元转主管审批，禁止自批，依据缺失要求补证。','等额单进入主管待办，重复批准只有一次事件。'],
+ ['Domain Harness SDK','SDK','v0.11.11','公开契约兼容性','在消费方样例中验证公开入口与回执类型。','消费方仅依赖公开模块，类型检查和回放均通过。']
+];
+const options=[
+ ['标准产品分析','精简需求','领域蓝图'],
+ ['模块化设计','沿用现有架构','隔离适配层'],
+ ['并行开发','串行开发','最小修改'],
+ ['完整验证','串行验证','验收已测制品'],
+ ['预发布后切换','仅准备脚本','快速发布']
+];
+function rowsFor(w,i,d){
+ const topic=d.goal,ac=d.check,small=d.mode===1,domain=w.domain||i===0&&d.mode===2;
+ let rows;
+ if(i===0){
+ rows=[['P1','','提炼用户场景','product/stories.md',topic],['P2','P1','定义验收与反例','product/acceptance.md',ac]];
+ if(domain)rows.push(['PB','P1','产品蓝图与规则审查','blueprint/index.md','DKE → SAP → DIS / ECP · 来源、规则、示例与约束可追踪','domain-forge']);
+ rows.push(['PR',domain?'P2 PB':'P2','整理产品文档','product/PRD.md',ac]);
+ if(small)rows=rows.slice(-1)
+ }
+ if(i===1){
+ rows=[['A1','','技术方案与选型','architecture/decision.md',d.mode===2?'隔离适配层，旧接口保留只读访问':'复用既有存储与公开契约'],
+ ['A2','A1','模块划分与架构图','architecture/modules.md','界面仅访问服务，存储由服务端持有'],['A3','A1','定义接口与异常','architecture/api.md','约束写入者、重试和冲突返回值'],
+ ['AR','A2 A3','汇总架构设计','architecture/L2.md','模块职责、失败路径与测试约束一致']];
+ if(small)rows=rows.slice(-1)
+ }
+ if(i===2){
+ const atlas=w.case==='ATL',csv=w.case==='RLY';
+ rows=[['D1','','定义行为契约','src/contract.ts',ac],
+ ['D2','D1',atlas?'保存作业与游标':csv?'清理表头 BOM':'实现业务处理','src/service.ts',ac],
+ ['D3','D1',atlas?'按请求键去重':'检查历史输入','src/guard.ts',atlas?'同租户重复请求只创建一次作业':'保留旧调用与拒绝条件'],
+ ['D4','D1',atlas?'恢复入口与进度':'调整结果呈现','ui/result.ts','错误可恢复，回读结果与服务一致','zcode'],
+ ['D5','D2 D3 D4','组装可运行制品','app/main.ts','入口可启动，配置与接口已绑定'],
+ ['IT','D5','集成测试与启动检查','reports/integration.json','跨模块调用、权限、启动和回读全部通过','Woodpecker']];
+ if(domain)rows=procurement.map(([id,deps,tool,name,file,check])=>[id,deps,name,file.endsWith('/')?file+'index.ts':file,check,({Forge:'domain-forge',UX:'domain-ux',Simulator:'domain-simulator'})[tool]||'codex']);
+ if(domain)rows[rows.length-1]=['IT','V2','集成测试与制品封装','dist/integration.json','脱离工厂启动，审批、回读与反馈隔离通过','Woodpecker'];
+ if(d.mode===2)rows=[rows[1],rows.at(-1)];
+ }
+ if(i===3){
+ rows=[['Q1','','制定测试方案','qa/plan.md','区域覆盖、输入数据和退出条件明确'],
+ ['Q2','Q1','设计验收方案','qa/acceptance.md',ac],['Q3','Q1','独立系统测试','qa/system.md','正常、越权、重放、中断恢复','Woodpecker'],
+ ['QA','Q2 Q3','验收测试与报告','qa/report.md',ac]];
+ if(d.mode===2)rows=rows.slice(-1)
+ }
+ if(i===4){
+ rows=[['O1','','生成部署脚本','ops/deploy.sh','校验版本后执行预发布'],['O2','','准备回退脚本','ops/rollback.sh','恢复旧入口，不重复写入'],
+ ['O3','O1 O2','预发布与冒烟','ops/smoke.md','启动、读写、旧数据与回退验证','Woodpecker'],
+ ['OP','O3','确认生产切换','ops/release.md','仅切换已验收的候选'],['O5','OP','核对运行指标','ops/health.md','写入成功，读回与生产记录一致']];
+ if(small)rows=rows.slice(0,2)
+ }
+ const serial=rows.length===1||(small&&i!==4)||i===2&&d.mode===2||i===4&&d.mode===2;
+ return rows.map(([id,deps,name,file,check,agent],n)=>node(id,serial?(n?rows[n-1][0]:''):deps,name,file,check,agent||d.agent))
+}
+function scaffold(w,t){
+ if(t.id==='D3'&&w.case==='ATL')return `export function requestKey(tenant: string, id: string) {
+  return JSON.stringify([tenant, id])
+}`;
+ if(t.id==='D2'&&w.case==='RLY')return "export const header = (s: string) => s.replace(/^\\uFEFF/, '')";
+ if(t.id==='D2'&&w.case==='ATL')return `export function resume(saved: number, size: number) {
+  return Math.min(Math.max(0, saved), size)
+}`;
+ if(t.file.endsWith('.sh'))return '#!/bin/sh\nset -eu\n# 演练脚本，只输出拟执行动作\nprintf "%s\\n" "'+(t.id==='O1'?'stage $CANDIDATE && smoke':'restore $PREVIOUS && check')+'"';
+ return '// '+t.name+'\nexport function execute(input: string) {\n  if (!input.trim()) throw new Error("missing input")\n  return input.trim()\n}'
+}
+const libs=[['持久作业','1.1','游标与快照一起保存','jobs/checkpoint.ts'],['表头解码器','1.2','支持流式首字符与 UTF-8 BOM','csv/header.ts'],['策略读取器','1.1','缺少审批依据时拒绝放行','policy/read.ts'],['公开契约','0.11.11','仅调用已公开的 SDK 入口','sdk/public.ts']];
+function decisions(w,i,mode){
+ if(i===0){
+ if(mode===2)return ['产品蓝图依据','确认规则与边界案例，后续逐项实现',['制度与审批规则','既有产品契约','用户访谈与样例']];
+ if(w.case==='ATL')return ['重启后数据范围','决定导出行数与恢复断点',['沿用发起时快照','按当前数据重建']];
+ if(w.case==='RLY')return ['输入覆盖','保持正文和原有错误码',['只覆盖 CSV 文件','流式与批量入口']];
+ return ['目标用户','产品文档的主要服务对象',null]
+ }
+ return [
+ null,['异常处理','影响架构约束和任务验收',['失败后按请求键重试','失败即停止，转人工处理']],
+ ['实现约束','影响领取时的任务上下文',['保留公开接口，复用现有组件','使用适配层隔离旧接口','先固定反例，再调整实现']],
+ ['重点验证','形成独立测试样本和验收记录',['中断恢复与重复请求','权限收回与越权访问','旧接口兼容与空输入']],
+ ['回退条件','生产只接受已验证的候选',['写入失败立即隔离','连续三次超时后隔离','健康检查失败后隔离']]
+ ][i]
+}
+function decisionOf(w,i,d){
+ const [name,,opts]=decisions(w,i,+d.mode);
+ const value=d.rule&&(!opts||opts.includes(d.rule))?d.rule:opts?.[0]||'项目使用者';
+ return [name,value]
+}
+function testsFor(w,g){
+ const k=g.rule?.[1],sample=k==='权限收回与越权访问'?['移除调用者写权限后提交','拒绝请求，原记录保持不变']:k==='旧接口兼容与空输入'?['旧客户端提交空值','沿用历史校验错误']:['中断后重复提交同一请求','只保留一次有效结果'];
+ return [['主场景',w.goal,w.check||g.check],['独立验证',...sample],['验收样本',g.goal,g.check]]
+}
+
+// Each verification row defines one concrete input, expected response, and
+// responsible implementation node. Executed receipts live on task attempts.
+function systemCases(w,g){
+ const id=(n)=>'TS-'+String(n).padStart(2,'0');
+ const rows=w.case==='ATL'?[
+ ['锁定快照与导出','从样例租户读取 '+(g.check.includes('1,284')?'1,284':'1,248')+' 笔订单并完成 CSV 导出',g.check.includes('1,284')?'新快照 1,284 笔；旧分片作废':'原快照 1,248 笔，文件仅一份','导出文件数量与固定快照一致，校验摘要相符','D2'],
+ ['断点恢复','写到第 600 行主动重启服务','从有效检查点续写，无漏行或重复行','600 行检查点已恢复，余下分片仅写入一次','D2'],
+ ['幂等重放','两次并发请求后重试三次，使用同一请求键','只生成一个作业和一份文件','返回同一作业 ID JOB-208，产物数 1','D3'],
+ ['权限撤回','写到第 600 行后撤回下载权限，再发起续写','拒绝续写，不生成第 601 行，记录拒绝事件','HTTP 403；临时分片未追加；审计记录 1 条','D2'],
+ ['旧客户端','使用已有客户端查询完成作业','公开字段与老版一致，状态可查询','旧客户端读到 completed 和同一文件引用','D4'],
+ ['异常响应与读回','写入成功后断开响应，再查询同一作业','可查询实际回执，未知结果不盲目重试','读回 job_id 与写入回执一致，无重复文件','D5']
+ ]:w.case==='RLY'?[
+ ['合法输入','导入带 UTF-8 BOM 的 CSV','首列为 order_id，正文保持原值','order_id 正确识别，正文摘要相同','D2'],
+ ['非法输入','提交空文件','返回原有参数错误码','EMPTY_CSV，无数据写入','D2'],
+ ['兼容回归','导入不含 BOM 的历史样例','原结果保持一致','旧样例行数与摘要一致','D2']
+ ]:w.case==='PO'?[
+ ['等额边界','申请金额 1000','进入主管待办','待办记录 1 条','A1'],
+ ['角色拒绝','申请人自行审批','拒绝自批，不产生审批事件','拒绝自批，审批事件 0 条','H1'],
+ ['回执重放','主管批准后断开，再查询相同请求','只产生一次有效审批记录','批准记录 1 条，读回一致','H1'],
+ ['缺失依据','未附有效策略依据','进入待补证，停止批准','补证状态可见，原订单不变','F4']
+ ]:[
+ ['公开契约',w.goal,w.check,'按当前契约得到预期输出','D2'],
+ ['异常输入','提交空值或未授权请求','拒绝非法输入，不产生业务副作用','返回拒绝回执，业务数据不变','D2'],
+ ['回归验证','重放原有合法样例','已确认行为及公开接口保持一致','原有样例全部通过','D3']
+ ];
+ return rows.map(([name,input,expected,actual,task],n)=>({id:id(n+1),name,input,expected,actual,task:get(w.graphs[2]||{nodes:[]},task)?.id||w.graphs[2]?.nodes.find(t=>t.id!=='IT')?.id||'IT',duration:[420,1830,720,960,340,550][n]}))
+}
+function opsCases(w,p,g,t){
+ const target=g.candidate||w.graphs[2]?.output||'待绑定';
+ const prev=g.restore||g.base,shared=[
+ ['OP-01','制品与配置','核对候选摘要及部署配置','制品与验收报告匹配；必需参数齐全',target+' · 摘要匹配；配置校验通过'],
+ ['OP-02','启动与就绪','部署隔离环境 staging，查询 /ready','HTTP 200；依赖就绪','HTTP 200 · 数据库可连接 · 3/3 实例就绪'],
+ ['OP-03','读写与回读','脱敏样例提交一次写入后按请求键查询','一次写入；读回同一记录；无重复','写入 1 次 · 回读 1 次 · 重复 0'],
+ ['OP-04','兼容与迁移','从上一稳定版本复制隔离样例，验证旧入口','旧数据可读；迁移可恢复','旧版样例回归通过，未修改生产数据'],
+ ['OP-05','10 分钟观察窗口','模拟预发布流量，采集错误率和队列','错误率低于 0.5%；队列不持续增长','0.2%（2/1000） · 队列 18 → 7 → 0'],
+ ['OP-06','回退演练','隔离环境切回 '+prev+' 并核查在途写入','恢复旧入口；无重复请求；生产保持原版','隔离回退成功；请求去重通过；生产保留 '+prev]
+ ];
+ const rows=t.id==='O5'?[
+ ['H-01','运行制品读回','查询 /version 和 /ready','运行版本等于已批准候选；入口可达',p.active+' · HTTP 200'],
+ ['H-02','业务回归','使用脱敏样例检查一次写入和回读','写入成功且读回一致','写入 1 次 · 回读一致 · 重复 0'],
+ ['H-03','运行指标','模拟切换后 10 分钟健康探针','错误率低于 0.5%；P95 不超过 300ms；队列无积压','错误率 0.1% · P95 168ms · 队列 0']
+ ]:shared;
+ return rows.map(([id,name,input,expected,actual])=>({id,name,input,expected,actual,task:t.id,duration:300}))
+}
+
+const clone=x=>JSON.parse(JSON.stringify(x)),now=()=>new Date().toLocaleString('zh-CN',{hour12:false});
+const iso=()=>new Date().toISOString();
+const get=(g,id)=>g?.nodes.find(t=>t.id===id);
+const agentList=s=>s.agents.filter(r=>r[3]==='启用'&&s.models.some(m=>m[0]===r[2]&&m[3]==='启用')).map(r=>r[0]);
+function project(name,key,ver){
+ return {name,key,ver,versions:[],git:['team/'+key.toLowerCase(),'main','git','gh','未认证'],active:key+'-stable',running:null,events:[],locks:libs.map(x=>x[1])}
+}
+function createVersion(p,title,goal,check,kind='',version=p.ver){
+ if(p.versions.some(x=>x.version===version))throw Error('该项目已存在版本 '+version);
+ const x={id:p.key+'-'+(101+p.versions.length),title,initial:goal,goal,check,case:kind,domain:kind==='PO',key:p.key,version,graphs:[null,null,null,null,null],archives:[],changes:[],releases:[],dialogs:[],edits:{},rev:0};
+ p.versions.unshift(x);return x
+}
+function node(id,deps,name,file,check,agent){
+ return {id,deps:deps?deps.split(' '):[],name,file,check,agent,status:'待执行',runs:[],source:'',body:'',notes:[]}
+}
+function layers(g){
+ const seen=new Set(),arr=[];
+ while(seen.size<g.nodes.length){
+ const ready=g.nodes.filter(t=>!seen.has(t.id)&&t.deps.every(k=>seen.has(k)));
+ if(!ready.length)break;
+ arr.push(ready);ready.forEach(t=>seen.add(t.id))
+ }
+ return arr
+}
+function display(g){return layers(g).some(l=>l.length>1)?'DAG':'列表'}
+function impacted(g,id){
+ const set=new Set([id]);
+ for(const t of layers(g).flat())if(t.deps.some(a=>set.has(a)))set.add(t.id);
+ return [...set]
+}
+const done=g=>!!g&&!g.needsReview&&(!!g.skip||g.nodes.length>0&&g.nodes.every(t=>t.status==='完成'));
+const available=(w,i)=>w.graphs.slice(0,i).every(done);
+const current=w=>{const n=w.graphs.findIndex(g=>!done(g));return n<0?4:n};
+const sealed=w=>!!w.shipped;
+const stageReady=(w,i)=>available(w,i)&&!w.graphs[i]?.needsReview;
+const taskState=(w,g,t)=>g.needsReview?'待复核':!available(w,g.i)?'待上游':t.status;
+const held=g=>g.nodes.find(t=>['待确认','失败'].includes(t.status));
+function checkGraph(g){
+ if(g.nodes.some(t=>t.parent&&!get(g,t.parent)))return '子任务没有有效的父任务。';
+ if(!g.nodes.length)return '至少保留一项任务。';
+ const all=g.nodes.map(t=>t.id);
+ if(new Set(all).size!==all.length||layers(g).flat().length!==all.length)return '依赖成环或引用不存在的任务。';
+ if(new Set(g.nodes.map(t=>t.file)).size!==all.length)return '产物路径冲突。';
+ const end=['PR','AR','IT','QA',g.mode===1?null:'O5'][g.i];
+ if(end&&(!all.includes(end)||all.some(id=>!impacted(g,id).includes(end))))return '所有工作都必须汇入 '+end+'，请检查前置和后继。';
+ if(g.i===3&&g.mode!==2&&['Q1','Q2','Q3'].some(id=>!all.includes(id)))return '测试方案、验收方案和系统测试必须保留。';
+ if(g.nodes.some(t=>t.parent&&!impacted(g,t.id).includes(t.parent)))return '子任务应在父任务交付前完成。';
+ if(g.i===2&&all.length<2)return '集成测试前至少保留一个实现任务。';
+ if(g.i===4&&end&&(!all.includes('OP')||!all.includes('O3')||!impacted(g,'O3').includes('OP')||g.nodes.some(t=>!['O5','OP'].includes(t.id)&&!impacted(g,t.id).includes('OP'))||get(g,'O5').deps.join()!=='OP'))return '生产切换前必须完成全部准备和冒烟，切换后只允许健康检查。';
+ return ''
+}
+function baseline(w,i){return w.graphs.slice(0,i).map((g,j)=>teams[j][0]+' · '+(g?.skip?'沿用 '+g.skip:g?.output||'未交付'))}
+function graph(w,p,i,d){
+ const g={i,goal:d.goal,check:d.check,mode:+d.mode,notes:d.notes||'',nodes:[],base:p.active,inputs:baseline(w,i),seq:0,edition:1,events:[]};
+ g.rule=decisionOf(w,i,d);g.nodes=rowsFor(w,i,{...d,mode:g.mode});
+ if(i>=3)g.candidate=w.graphs[2]?.output||'';
+ if(i===4){g.acceptance=w.graphs[3]?.output||'';g.restore=p.active}
+ for(const t of g.nodes)if(isCode(t))t.initialSource=t.source=scaffold(w,t);
+ return g
+}
+const isCode=t=>/\.(ts|sh|js|tsx)$/.test(t.file);
+// A revision never removes the later graph. Preserve old attempts and input refs;
+ // downstream dispatch waits for explicit rebinding, not a destructive regeneration.
+function replace(w,i,g,why,p){
+ const old=w.graphs[i];
+ if(w.shipped){
+ if(p?.fault)throw Error('先处置生产故障，再修订当前版本。');
+ w.changes.unshift([now(),'发布历史','原发布 '+w.shipped+' 保持不变；开始版本内修订']);
+ w.shipped='';
+ if(i===2&&p)g.base=p.active;
+ if(i===4&&!g.skip){rework(g,g.nodes.map(t=>t.id));if(p){g.base=p.active;g.restore=w.previous||p.active}}
+ }
+ if(old)w.archives.push({at:now(),why,graph:clone(old)});
+ w.graphs[i]=g;
+ for(let j=i+1;j<5;j++){
+ const prior=w.graphs[j];if(!prior)continue;
+ w.archives.push({at:now(),why,graph:clone(prior)});
+ const next=clone(prior);
+ if(!next.skip)rework(next,next.nodes.map(t=>t.id));
+ next.needsReview={from:i,why,at:now(),previous:prior.inputs||baseline(w,j)};
+ next.output='';w.graphs[j]=next;
+ }
+ w.rev++;w.changes.unshift([now(),teams[i][0],why]);
+ if(i===0&&!g.skip){w.goal=g.goal;w.check=g.check;w.domain=g.mode===2}
+}
+function rebind(w,p,g){
+ if(!available(w,g.i))throw Error('先完成上游，再复核此 DAG 的输入。');
+ g.inputs=baseline(w,g.i);
+ if(g.i===2||g.i===4)g.base=p.active;
+ if(g.i>=3)g.candidate=w.graphs[2]?.output||'';
+ if(g.i===4){g.acceptance=w.graphs[3]?.output||'';g.restore=g.candidate===p.active?w.previous||p.active:p.active;}
+ delete g.needsReview;return g
+}
+function resetTask(t){
+ t.context=null;t.approval='';if(t.manualRequest&&t.manualRequest.status!=='待执行')t.manualRequest.status='历史执行已失效';const r=t.runs.at(-1);
+ if(r&&['执行中','待确认'].includes(t.status)){r.log.push('变更中止，未接受');r.endedAt=iso();r.outcome='中止'}
+ t.status='待执行';t.sha='';t.body='';t.evidence=''
+}
+function planEdit(w,g,d){
+ const x=clone(g),a=d.action,t=get(x,d.target),changed=new Set();
+ if(a==='复核上游输入'){x.affected=x.nodes.map(t=>t.id);return x}
+ if(!t)throw Error('请选择任务');
+ const mark=id=>impacted(x,id).forEach(k=>changed.add(k));
+ if(a==='删除任务'){
+ if(['IT','PR','AR','QA','OP','O5','O3'].includes(t.id))throw Error('不可删除必要的交付节点。');
+ mark(t.id);x.nodes=x.nodes.filter(v=>v!==t);for(const v of x.nodes)if(v.parent===t.id)delete v.parent;
+ for(const v of x.nodes)if(v.deps.includes(t.id))v.deps=[...new Set(v.deps.filter(k=>k!==t.id).concat(t.deps))]
+ }else if(['调整前置','调整顺序'].includes(a)){
+ mark(t.id);
+ if(a==='调整前置')t.deps=[...new Set(d.deps)];
+ else{
+ const b=get(x,d.other);if(!b||b===t)throw Error('请选择不同的任务');
+ mark(b.id);
+ const order=layers(x).flat().filter(v=>v!==t);order.splice(order.indexOf(b),0,t);
+ for(const [n,v] of order.entries()){
+ const next=n?[order[n-1].id]:[];
+ if(v.deps.join()!==next.join())mark(v.id);
+ v.deps=next
+ }
+ }
+ }else{
+ if(!d.name||!d.check)throw Error('请填写任务名和完成标准');
+ const id='N'+(++x.seq),sub=a==='拆分子任务',after=a==='添加后继';
+ const file=({2:'src/',4:'ops/'})[x.i]||'docs/';
+ const v=node(id,after?t.id:t.deps.join(' '),d.name,file+x.i+'-'+id+(['.md','.md','.ts','.md','.sh'][x.i]),d.check,d.agent);
+ if(sub)v.parent=t.id;
+ if(isCode(v))v.initialSource=v.source=scaffold(w,v);
+ if(after){
+ for(const n of x.nodes)if(n.deps.includes(t.id)){mark(n.id);n.deps=n.deps.map(key=>key===t.id?id:key)}
+ }else{
+ mark(t.id);t.deps=sub?[...t.deps,id]:[id]
+ }
+ x.nodes.push(v);changed.add(id)
+ }
+ const error=checkGraph(x);if(error)throw Error(error);
+ for(let id of [...changed])if(get(x,id))impacted(x,id).forEach(k=>changed.add(k));
+ return rework(x,[...changed])
+}
+function rework(x,ids){
+ for(const t of x.nodes)if(ids.includes(t.id))resetTask(t);
+ x.output='';x.edition++;x.affected=ids;return x
+}
+function taskEdit(g,d){
+ const x=clone(g),t=get(x,d.target);
+ if(!t||!d.reason)throw Error('请补充变更依据。');
+ if(d.code!=null){if(!d.code.trim()||d.code===t.source)throw Error('请提交有效的内容变更。');t.source=d.code;t.author=d.author||'Chat';t.patch=d.reason}
+ else{
+ if(!d.check||!d.name)throw Error('请填写任务和完成标准。');
+ t.name=d.name;t.check=d.check;if(t.agent!=='Woodpecker')t.agent=d.agent;
+ if(isCode(t)){
+ if(d.action==='重新实现')t.source=t.initialSource||t.source;
+ t.source='// '+d.action+' · '+d.reason.replace(/\n/g,' ')+'\n'+t.source
+ }
+ }
+ t.notes.push(d.action+' · '+d.reason);
+ return rework(x,impacted(x,t.id))
+}
+function executionContext(w,p,g,t){
+ const k=Math.max(0,['ATL','RLY','PO','SDK'].indexOf(w.case));
+ return [g.goal,g.check,g.rule.join(' · '),g.notes,...w.graphs.slice(0,g.i).flatMap(k=>k?.rule?[k.rule.join(' · '),k.check,k.notes]:[]),...g.inputs,teams[g.i][5],w.case==='ATL'?teams[g.i][6]:w.goal,libs[k][0]+' @'+p.locks[k]+' · '+libs[k][3],p.git[0]+' / '+p.git[1],...t.notes].filter(Boolean)
+}
+function contextRecords(w,p,g,t){
+ const files=t.deps.map(id=>get(g,id)).filter(Boolean).map(n=>({kind:'文件',name:n.file,body:n.body||n.check,ref:n.sha||'待生成'}));
+ if(g.i>0){for(const prev of w.graphs.slice(0,g.i))if(prev&&!prev.skip){const n=prev.nodes.at(-1);if(n)files.push({kind:'文件',name:n.file,body:n.body||n.check,ref:n.sha||'待生成'})}}
+ return [...files,{kind:'链接',name:'项目仓库',body:'https://github.com/'+p.git[0]+'/tree/'+p.git[1],ref:'模拟仓库链接'},{kind:'链接',name:'工程知识与案例',body:'knowledge://'+teams[g.i][0]+'/'+w.case,ref:'本地知识索引（模拟）'}]
+}
+function runLogs(r){
+ return [{name:'Agent 执行日志',body:r.log.filter(x=>!x.startsWith('git commit')).join('\n')},
+ {name:'检查日志 / CI',body:(r.verification?.map(v=>v.id+' · '+v.status+' · '+v.observed)||r.tests||r.log.filter(x=>/检查|校验|PASS|失败/.test(x))).join('\n')||'等待检查'}]
+}
+function runOne(w,p,g,c,id){
+ const t=get(g,id);if(!t)return '任务不存在';
+ t.manualRequest={at:iso(),status:'待执行'};
+ if(!stageReady(w,g.i)||!t.deps.every(d=>get(g,d)?.status==='完成'))return '等待上游、依赖或复核';
+ if(t.status!=='执行中'&&live(g).length>=+c.limit)return '等待可用执行槽位';
+ advance(w,p,g,c,true,false,id);
+ t.manualRequest.status=t.status;return t.status
+}
+function artifact(w,p,g,t){
+ const intro=[t.name,'项目版本  '+w.key+' / '+w.version,'目标  '+g.goal,'判据  '+t.check,'验收  '+g.check,g.rule.join(' · '),g.notes,...t.notes,...g.inputs].filter(Boolean);
+ const input=t.deps.map(id=>get(g,id)).map(k=>k.file+' @'+k.sha+' · '+k.check);
+ const specific={
+ PR:['核心流程  '+w.goal,'异常  身份无效时拒绝写入，重试需核对上次结果。','验收条件  '+g.check],
+ PB:['sources/S3.yaml  '+g.rule[1],'rules/R17.yaml  '+g.goal,'scenarios/C8.yaml  '+g.check,'assurance/SAP.yaml  业务判断与界面回读是否一致？','DIS / ECP  契约与反例约束后续任务，宿主持有写入权。'],
+ AR:['入口 → 应用服务 → 数据存储','写入在服务端统一授权。客户端只读回执，重试沿用请求标识。','验收映射  '+g.check],
+ IT:['集成检查  模块契约通过 · 入口可启动 · 数据回读通过','制品  dist/'+w.id+'.tgz','启动演练  npm run start'],
+ Q1:['候选  '+g.candidate,'范围  当前已集成制品、公开接口及隔离测试环境','退出条件  无失败、无未执行用例；验收人核对候选与报告。',...systemCases(w,g).map(v=>v.id+' '+v.name+' · '+v.input+' → '+v.expected)],
+ Q2:['验收对象  '+g.candidate,'业务判据  '+g.check,'业务验收人核对逐项系统测试，明确确认或退回实现。'],
+ Q3:receiptLines(t),
+ QA:['验收候选  '+g.candidate,'测试依据  '+(get(g,'Q3')?.sha||g.notes),'验收判据  '+g.check,'验收意见  '+(t.approval||'待人工确认'),...receiptLines(t)],
+ O3:['隔离预发布环境 staging','恢复点  '+(g.restore||g.base),...receiptLines(t)],
+ OP:['切换依据  '+t.approval,'目标  '+g.candidate,'验收报告  '+g.acceptance,'原生产  '+g.base,'恢复点  '+(g.restore||g.base)],
+ O5:['生产运行记录  '+p.active,...receiptLines(t)]
+ };
+ return [...intro,...(specific[t.id]||[]),...input].join('\n')
+}
+function receiptLines(t){
+ const r=t.runs.at(-1);
+ return (r?.verification||[]).map(v=>v.id+' · '+v.name+' · '+v.status+' · 预期 '+v.expected+' · 实测 '+v.observed)
+}
+function hash(s){let v=5381;for(const c of s)v=(Math.imul(v,33)^c.charCodeAt(0))>>>0;return v.toString(16).padStart(8,'0')}
+function live(g){return g.nodes.filter(t=>t.status==='执行中')}
+function advance(w,p,g,c,auto=false,fail=false,only=''){
+ if(!g||done(g)||(!only&&held(g))||w.graphs[g.i]!==g||!stageReady(w,g.i))return;
+ if(only&&!get(g,only))return;
+ const running=()=>live(g).filter(t=>!only||t.id===only);
+ if(g.i===3&&g.candidate!==w.graphs[2].output)throw Error('测试计划需绑定当前集成候选。');
+ if(g.i===4){
+ if(!g.acceptance&&!g.nodes.some(t=>t.runs.length)){g.acceptance=w.graphs[3].output;g.inputs=baseline(w,4)}
+ if(g.candidate!==w.graphs[2].output||g.acceptance!==w.graphs[3].output)throw Error('运维计划需绑定当前候选与验收报告。');
+ }
+ if(g.i===4&&w.shipped&&w.shipped!==p.active)throw Error('候选已回退；通过同一版本的调整会话发起新一轮修订。');
+ if(g.i>=2&&w.graphs[2].base!==p.active&&!w.shipped&&w.graphs[2].output!==p.active)throw Error('生产基线已经改变，请从实现重新集成。');
+ if(p.fault&&g.i===4)throw Error('项目写入已隔离，请先处置故障。');
+ for(let round=0;round<200;round++){
+ if(running().length){
+ for(const t of running()){
+ const r=t.runs.at(-1);
+ const knownDefect=g.i===3&&t.id==='Q3'&&w.demoDefect&&get(w.graphs[2],w.demoDefect.task)?.sha===w.demoDefect.source;
+ const failed=!!(fail===t.id||/\bFAIL\b/.test(t.source)||knownDefect);
+ if(t.id==='Q3'||['O3','O5'].includes(t.id)){
+ const cases=t.id==='Q3'?systemCases(w,g):opsCases(w,p,g,t),bad=knownDefect?3:Math.min(1,cases.length-1);
+ r.candidate=g.candidate;r.environment=t.id==='Q3'?'隔离测试 / Woodpecker':t.id==='O3'?'预发布 staging / Woodpecker':'生产 health / 模拟';
+ r.verification=cases.map((v,n)=>({...v,status:failed?(n<bad?'通过':n===bad?'失败':'待执行'):'通过',observed:failed&&n>=bad?(n===bad?(knownDefect?'写入第 601 行后权限缓存仍有效，临时流已隔离':'故障注入后实际回执不符合判据'):'—'):v.actual}));
+ r.log.push(...r.verification.map(v=>v.id+' '+v.status+' · '+v.observed));
+ const badCase=r.verification.find(v=>v.status==='失败');
+ if(badCase&&t.id==='Q3')r.defect={id:knownDefect?w.demoDefect.id:'BUG-'+hash(w.id+g.edition+r.at).slice(0,5),task:badCase.task,case:badCase.id,input:badCase.input,expected:badCase.expected,actual:badCase.observed,candidate:g.candidate};
+ if(badCase)t.body=artifact(w,p,g,t)
+ }
+ if(t.id==='QA'){
+ const sys=get(g,'Q3');
+ r.candidate=g.candidate;
+ if(sys){const proof=sys.runs.at(-1);if(proof?.candidate!==g.candidate||!proof.verification?.length||proof.verification.some(v=>v.status!=='通过'))throw Error('需要当前候选的完整通过回执');r.verification=clone(proof.verification);r.log.push('核对独立系统测试提交 '+sys.sha+' · '+r.verification.length+' 条通过')}
+ else r.log.push('已有测试报告需验收人核对 · '+g.notes)
+ }
+ if(failed){
+ if(t.id==='O5'){p.fault=true;p.diagnosed=false;if(p.running)p.running.health='写入隔离';p.events.unshift([now(),'健康检查失败 · 写入隔离',p.active,'切换后验证失败，等待诊断和恢复或回退'])}
+ r.endedAt=iso();r.outcome='失败';if(t.manualRequest)t.manualRequest.status='失败';r.artifacts=[{kind:'失败检查报告 / JSON',name:'reports/'+g.i+'-'+t.id+'-failure.json',body:JSON.stringify({task:t.id,checks:r.verification||[t.check],outcome:'失败'},null,2),sha:'未接纳提交'}];t.status='失败';t.evidence=r.verification?r.verification.filter(v=>v.status==='失败').length+' 条验证失败，等待修复':(g.i===2&&t.id!=='IT'?'单元测试':'任务检查')+'失败';r.log.push('检查失败 · '+t.check+'。未接纳提交，下游暂停。');fail=false;continue
+ }
+ const check=r.verification?(t.id==='QA'?'系统测试证据已核对 ':t.id==='Q3'?'系统测试 ':'环境检查 ')+r.verification.length+'/'+r.verification.length:t.id==='IT'?'集成与启动测试 3/3':g.i===2?'单元测试 3/3':'产物校验 1/1';
+ t.evidence=check+' 通过';
+ if(g.i===2){
+ r.tests=t.id==='IT'?['跨模块契约与装配','服务启动检查','数据写入和回读']:[t.check,'异常输入被拒绝','重试不产生重复副作用'];
+ r.log.push(c.ci[0]+' · '+c.ci[2],...r.tests.map(x=>'PASS · '+x))
+ }
+ r.log.push('写入 '+t.file,t.evidence+' · '+t.check);
+ if(t.id==='OP'){r.candidate=g.candidate;r.acceptance=g.acceptance;r.log.push('发布对象 '+g.candidate,'验收报告 '+g.acceptance,'预发布回执 '+get(g,'O3').sha,'恢复点 '+(g.restore||g.base))}
+ if(['QA','OP'].includes(t.id)){t.status='待确认';if(t.manualRequest)t.manualRequest.status=t.status;r.log.push('等待人工确认');continue}
+ finish(w,p,g,t)
+ }
+ }else{
+ const next=g.nodes.filter(t=>(!only||t.id===only)&&t.status==='待执行'&&t.deps.every(id=>get(g,id)?.status==='完成')).slice(0,+c.limit);
+ if(!next.length)break;
+ for(const t of next){
+ const ci=t.agent==='Woodpecker',a=c.agents.find(x=>x[0]===t.agent);
+ if(ci?c.ci[3]!=='启用':!agentList(c).includes(t.agent))throw Error(t.agent+' 不可用，请检查设置。');
+ if(g.i===2&&c.ci[3]!=='启用')throw Error('请先启用 Woodpecker');
+ if(t.id==='OP'&&(!w.graphs[3]?.output||!w.graphs[2]?.output||w.graphs[2].base!==p.active&&w.graphs[2].output!==p.active))throw Error('切换要求当前生产基线、集成制品和验收报告一致。');
+ }
+ for(const t of next){
+ const a=c.agents.find(x=>x[0]===t.agent),model=c.models.find(m=>m[0]===a?.[2]),command=a?a[1]+' · '+a[2]+' / '+model[1]+' / '+model[2]:c.ci.slice(0,3).join(' · ');
+ t.status='执行中';if(t.manualRequest)t.manualRequest.status='已领取';t.approval='';t.context=executionContext(w,p,g,t);
+ t.runs.push({at:now(),startedAt:iso(),branch:w.key+'/'+w.version+'/'+g.i+'/'+t.id+'-'+(t.runs.length+1),agent:t.agent,source:t.source,context:contextRecords(w,p,g,t),log:[command,'领取任务 '+t.name,'依赖 '+(t.deps.map(d=>d+'@'+get(g,d).sha).join(', ')||g.base),...t.context,t.patch?'应用 '+t.author+' 修改 · '+t.patch:'写入范围 '+t.file]})
+ }
+ }
+ w.rev++;
+ if(!auto||done(g)||(!only&&held(g))||(only&&['完成','待确认','失败'].includes(get(g,only).status)))break
+ }
+}
+function finish(w,p,g,t){
+ const r=t.runs.at(-1);t.status='完成';if(t.manualRequest)t.manualRequest.status='完成';t.body=isCode(t)?t.source:artifact(w,p,g,t);
+ r.endedAt=iso();r.outcome='完成';r.sha=t.sha=hash([w.id,g.i,g.edition,t.id,t.runs.length,t.body].join(':'));r.log.push('git commit '+t.sha+' · '+t.name);r.body=t.body;t.patch='';
+ const evidenceSha=hash(t.sha+'-verification');
+ r.commits=[{sha:t.sha,message:t.name,files:[t.file],branch:r.branch,at:r.endedAt},{sha:evidenceSha,message:'保存检查回执',files:['reports/'+g.i+'-'+t.id+'-checks.json'],branch:r.branch,at:r.endedAt}];
+ r.artifacts=[{kind:isCode(t)?'源代码':'文档',name:t.file,body:t.body,sha:t.sha},{kind:'检查报告 / JSON',name:'reports/'+g.i+'-'+t.id+'-checks.json',body:JSON.stringify({task:t.id,checks:r.verification||r.tests||[t.evidence],candidate:r.candidate||g.candidate||null},null,2),sha:evidenceSha}];
+ if(t.id==='IT')r.artifacts.push({kind:'制品 / TGZ',name:'dist/'+w.key+'-'+w.version+'.tgz',body:'模拟制品登记 · '+t.sha,sha:t.sha});
+ if(['AR','A2'].includes(t.id))r.artifacts.push({kind:'架构图 / Mermaid',name:'architecture/'+t.id+'.mmd',body:'flowchart LR\n  UI --> Service --> Storage',sha:t.sha});
+ 
+ if(t.id==='O3')p.events.unshift([now(),'预发布及回退演练通过',g.candidate,'6/6 项 · 观察 10 分钟 · 错误率 0.2% · 队列 18 → 7 → 0 · 生产 '+p.active+' 保持不变']);
+ if(t.id==='O5'){if(p.running?.candidate===p.active)p.running.health='健康';p.events.unshift([now(),'切换后健康检查通过',p.active,'3/3 项 · 错误率 0.1% · P95 168ms · 队列 0'])}
+ if(done(g)){
+ const ref=hash(g.nodes.map(t=>t.sha).join('/'));
+ g.output=g.i===2?w.key+'-'+w.version+'-RC-'+ref:teams[g.i][2]+' @'+ref;
+ if(g.i===4&&g.mode===1)g.output='运维脚本 @'+ref;
+ w.changes.unshift([now(),teams[g.i][0],g.output])
+ }
+}
+function approve(w,p,g,t,why){
+ if(t.status!=='待确认'||!why.trim()||w.graphs[g.i]!==g||!stageReady(w,g.i))throw Error('需要确认依据和当前上游交付物');
+ if(t.id==='QA'&&g.candidate!==w.graphs[2].output)throw Error('验收对象已经变化，请重新验证。');
+ if(t.id==='OP'){
+ if(g.base!==p.active||p.fault||!w.graphs[3]?.output||!w.graphs[2]?.output||g.candidate!==w.graphs[2].output||g.acceptance!==w.graphs[3].output||(w.graphs[2].base!==p.active&&g.candidate!==p.active)||!get(g,'O3')?.runs.at(-1)?.verification?.every(v=>v.status==='通过'))throw Error('请先重新集成并核对环境。');
+ if(p.active!==g.candidate)w.previous=p.active;w.previous=w.previous||g.base;p.active=w.shipped=g.candidate;p.running={version:w.id,candidate:g.candidate,previous:w.previous,health:'待健康检查'};p.events.unshift([now(),'切换',p.active,why])
+ }
+ t.approval=why;t.runs.at(-1).log.push('人工确认 · '+why);finish(w,p,g,t);
+ if(t.id==='OP')w.releases.push({at:now(),candidate:g.candidate,acceptance:g.acceptance,base:w.previous,graphs:clone(w.graphs),decision:why});
+ if(t.id==='QA'&&done(g)){const ops=w.graphs[4];if(ops&&!ops.skip&&!ops.needsReview&&!ops.acceptance&&!ops.nodes.some(n=>n.runs.length)){ops.acceptance=g.output;ops.inputs=baseline(w,4)}}w.rev++
+}
+function demo(){
+ const s={projects:[],config:clone(defaults),selected:'ATL-101'};
+ for(const [name,key,v,title,goal,check] of samples){
+ const p=project(name,key,v),w=createVersion(p,title,goal,check,key);s.projects.push(p);
+ const count={ATL:3,RLY:3,PO:3,SDK:1}[key];
+ for(let i=0;i<count;i++){
+ const mode=key==='PO'&&i===0?2:key==='RLY'?[1,1,2][i]:key==='SDK'?1:0;
+ const g=graph(w,p,i,{goal,check,agent:'codex',mode});w.graphs[i]=g;
+ if(i<count-1)advance(w,p,g,s.config,true);
+ else if(key==='ATL'){for(let k=0;k<3;k++)advance(w,p,g,s.config)}
+ }
+ }
+ return s
+}
+
+// All walkthroughs are seeded through the real prototype task state machine.
+// This file adds data and evidence; the five stage views are shared.
+function seedGraph(w,p,c,i,mode=0,patch={}){
+ const g=graph(w,p,i,{goal:w.goal,check:w.check,agent:'codex',mode,...patch});
+ w.graphs[i]=g;
+ return g
+}
+function seedEarlier(w,p,c,last){
+ for(let j=0;j<=last;j++){
+ const g=w.graphs[j]||seedGraph(w,p,c,j);
+ advance(w,p,g,c,true);
+ if(!done(g))throw Error('Incomplete walkthrough prerequisite '+w.id+' / '+j)
+ }
+}
+function seedPlanDialogue(w,g,purpose){
+ const id=w.dialogs.length+1;
+ w.dialogs.unshift({
+ id,kind:'plan',focus:'',i:g.i,at:now(),saved:now(),closed:true,preview:false,
+ title:teams[g.i][0]+'分析',
+ d:{goal:g.goal,check:g.check,agent:'codex',mode:String(g.mode),rule:g.rule[1],notes:g.notes||''},
+ messages:[{role:'user',text:purpose},{role:'bot',text:strategy(g.i,g.mode)+' '+g.rule.join(' · ')+'。将绑定当前集成候选与上下游回执。'},{role:'user',text:'确认执行范围、通过条件和任务拆分。'},{role:'bot',text:'已保存计划，作为本轮执行输入。'}],
+ result:clone(g)
+ })
+}
+function seedTestAndOps(w,p,c,scenario){
+ const test=seedGraph(w,p,c,3,0,{rule:'权限收回与越权访问',notes:'使用隔离环境、固定候选、脱敏数据和独立预期。'});
+ seedPlanDialogue(w,test,'请根据本版本的需求文档、架构契约和已通过集成测试的候选制定系统测试和验收方案。');
+ if(scenario==='发布待确认'){
+ // Initial isolated test attempt fails on a transient runner check, then passes on retry.
+ for(let n=0;n<3;n++)advance(w,p,test,c);
+ advance(w,p,test,c,false,'Q3');resetTask(get(test,'Q3'));
+ }
+ advance(w,p,test,c,true);
+ if(scenario==='发布待确认')approve(w,p,test,get(test,'QA'),'逐项核对系统测试回执与验收目标，六条用例通过，批准交给运维。');
+ const ops=seedGraph(w,p,c,4,0,{notes:'staging · Woodpecker 模拟流水线；观察 10 分钟，错误率低于 0.5%，演练回退并核对在途请求。'});
+ seedPlanDialogue(w,ops,'生成部署和回退方案，预发布完成后由人工确认生产切换。');
+ if(done(test))advance(w,p,ops,c,true)
+}
+const originalDemo=demo;
+demo=function(){
+ const s=originalDemo(),p=s.projects[0],primary=p.versions.find(x=>x.id==='ATL-101'),c=s.config;
+ // Preserve a separate copy of the implementation-in-progress scenario.
+ const dev=createVersion(p,'订单导出断点续传 · 实现中',primary.goal,primary.check,'ATL','v2.4.2');
+ seedEarlier(dev,p,c,1);
+ const implementation=seedGraph(dev,p,c,2);
+ for(let k=0;k<3;k++)advance(dev,p,implementation,c);
+ dev.scenario='从实现开始';
+ // Default work item has accepted testing evidence, with a prepared deployment.
+ primary.scenario='发布待确认';seedEarlier(primary,p,c,2);
+ const impl=primary.graphs[2];get(impl,'D2').notes.push('第二轮补充断点恢复的边界校验');rework(impl,impacted(impl,'D2'));advance(primary,p,impl,c,true);
+ seedTestAndOps(primary,p,c,primary.scenario);
+ // Independent candidate with a real failing system-test attempt.
+ const failed=createVersion(p,'权限撤回后续写入 · 缺陷修复',primary.goal+' 权限收回后必须停止写入。',primary.check+' 撤权后不生成新分片。','ATL','v2.4.3');
+ failed.scenario='测试失败';seedEarlier(failed,p,c,2);
+ failed.demoDefect={task:'D2',id:'SEC-204',source:get(failed.graphs[2],'D2').sha};
+ seedTestAndOps(failed,p,c,failed.scenario);
+ // Another candidate is at the business acceptance gate.
+ const review=createVersion(p,'订单导出兼容性 · 待业务验收',primary.goal,primary.check,'ATL','v2.4.4');
+ review.scenario='待人工验收';seedEarlier(review,p,c,2);
+ seedTestAndOps(review,p,c,review.scenario);
+ p.versions=[primary,dev,failed,review];
+ // Normalize all seeded sessions into one persistent conversation per identity.
+ for(const project of s.projects)for(const version of project.versions){
+ for(const c of version.dialogs){c.key='dag:'+c.i;c.owner='local';c.updatedAt=iso();c.rounds=[{at:c.saved,from:0,to:c.messages.length,summary:'已确认任务图与执行范围',outcome:'DAG 已生成'}];c.checkpoint=c.messages.length;delete c.closed;delete c.result;c.kind='dag';c.d=null}
+ for(const g of version.graphs)if(g&&!g.skip){
+ for(const [n,t] of g.nodes.entries())for(const [j,r] of t.runs.entries()){
+ const start=Date.now()-((5-g.i)*36+project.versions.indexOf(version)*4)*3600000+n*180000+j*90000;
+ r.startedAt=new Date(start).toISOString();r.at=new Date(start).toLocaleString('zh-CN',{hour12:false});
+ if(r.endedAt){r.endedAt=new Date(start+72000).toISOString();for(const c of r.commits||[])c.at=r.endedAt}
+ }
+ ensureSession(version,g.i,'','dag');for(const t of g.nodes){const c=ensureSession(version,g.i,t.id,'task');if(t.runs.length){c.messages.push({role:'bot',text:'已记录 '+t.runs.length+' 次执行。可继续补充要求并完成。'});c.checkpoint=c.messages.length;c.rounds=[{at:t.runs[0].at,from:0,to:c.messages.length,summary:'初始任务执行上下文与检查标准',outcome:t.status}];c.createdAt=t.runs[0].startedAt;c.updatedAt=t.runs.at(-1).endedAt||t.runs.at(-1).startedAt;c.at=t.runs[0].at}}}
+ }
+ return s
+}
+
+const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,k=17)=>n?`<svg width="${k}" height="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[n]}</svg>`:'';
+const btn=(a,t,n='',cl='',off=false)=>`<button type="button" class="${cl}" data-a="${esc(a)}" ${off?'disabled':''}>${ic(n)}${esc(t)}</button>`;
+const link=(a,t,n)=>btn(a,t,n,'link'),main=(a,t,n='ArrowRight')=>btn(a,t,n,'primary');
+const row=(...x)=>'<div class="row">'+x.join('')+'</div>',bar=(a,b)=>'<div class="bar">'+a+b+'</div>';
+const sm=t=>'<small>'+esc(t)+'</small>',note=t=>'<p class="note">'+esc(t)+'</p>',strong=t=>'<strong>'+esc(t)+'</strong>';
+const box=(html,cl='')=>'<section class="panel '+cl+'">'+html+'</section>';
+const kv=(k,v)=>'<div class="kv"><span>'+esc(k)+'</span><div>'+esc(v)+'</div></div>';
+const head=(t,tools='',sub='')=>bar('<div><h1>'+esc(t)+'</h1>'+sm(sub)+'</div>',row(tools));
+const tag=t=>`<span class="tag ${/完成|通过|启用|已认证|上线/.test(t)?'green':/失败|隔离|异常/.test(t)?'red':/执行中|进行中/.test(t)?'blue':/待确认|待处理|待分析/.test(t)?'amber':''}">${esc(t)}</span>`;
+const table=(labels,arr)=>'<div class="scroll"><table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+arr.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const field=(k,l,v='',type='text')=>`<label>${esc(l)}${type==='area'?`<textarea id="${k}" rows="3" maxlength="2400">${esc(v)}</textarea>`:`<input id="${k}" maxlength="140" type="${type}" value="${esc(v)}" autocomplete="off">`}</label>`;
+const select=(k,opts,v=opts[0],label='')=>`<label>${esc(label)}<select id="${k}" aria-label="${esc(label||k)}">${opts.map(o=>{const [id,n]=Array.isArray(o)?o:[o,o];return `<option value="${esc(id)}" ${v==id?'selected':''}>${esc(n)}</option>`}).join('')}</select></label>`;
+const read=k=>$('#'+k)?.value.trim()||'';
+const formatTime=x=>x?new Date(x).toLocaleString('zh-CN',{hour12:false}):'—';
+const filters={home:{project:'',version:'',flow:'',status:'',from:'',to:''},history:{project:'',version:'',task:'',from:'',to:''}};
+function matches(f,o,v){return (!f.project||f.project===o.key)&&(!f.version||f.version===v.id)}
+function dateKey(value){if(!value)return '';const d=new Date(value);if(isNaN(d))return '';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function timeMatch(f,times){
+ if(!f.from&&!f.to)return true;
+ return times.filter(Boolean).some(x=>{const d=dateKey(x);return d&&(!f.from||d>=f.from)&&(!f.to||d<=f.to)})
+}
+function filterPanel(which,chat=false){
+ const f=filters[which],projects=s.projects.filter(o=>!f.project||o.key===f.project);
+ const versions=projects.flatMap(o=>o.versions.map(v=>[v.id,(f.project?'':o.name+' / ')+v.version]));
+ return '<div class="filters">'+select('filter-project',[['','全部项目'],...s.projects.map(o=>[o.key,o.name])],f.project,'项目')+
+ select('filter-version',[['','全部版本'],...versions],f.version,'版本')+
+ (chat?field('filter-task','任务 / 会话',f.task):select('filter-flow',[['','全部流程'],...teams.map((a,j)=>[String(j),a[0]])],f.flow,'流程')+select('filter-status',[['','全部状态'],'待执行','待上游','待复核','执行中','待确认','完成','失败'],f.status,'状态'))+
+ field('filter-from',chat?'最近活动起始':'执行日期起始（任一次）',f.from,'date')+field('filter-to','结束日期',f.to,'date')+row(btn('filterApply','筛选','Search','primary'),btn('filterClear','重置'))+'</div>'
+}
+function home(){
+ const f=filters.home,all=s.projects.flatMap(o=>o.versions.flatMap(v=>v.graphs.filter(g=>g&&!g.skip).flatMap(g=>g.nodes.map(t=>({o,v,g,t})))));
+ const data=all.filter(({o,v,g,t})=>matches(f,o,v)&&(!f.flow||String(g.i)===f.flow)&&(!f.status||taskState(v,g,t)===f.status)&&timeMatch(f,t.runs.flatMap(r=>[r.startedAt,r.endedAt])));
+ return head(tr('工作台','Workbench'),'','所有项目版本的 Task')+box(filterPanel('home')+sm(data.length+' / '+all.length+' 项任务')+
+ table(['项目','版本','流程','任务','进度','开始时间','完成时间'],data.map(({o,v,g,t})=>{
+ const r=['待执行','待复核','待上游'].includes(taskState(v,g,t))?null:t.runs.at(-1);
+ return [esc(o.name),esc(v.version),teams[g.i][0],link('openTask:'+v.id+':'+g.i+':'+t.id,t.name)+sm(t.id),tag(taskState(v,g,t)),r?esc(formatTime(r.startedAt)):'—',t.status==='完成'&&r?esc(formatTime(r.endedAt)):'—']
+ }))+(!data.length?note('无符合条件的 Task。'):''))
+}
+function projects(){
+ return head(tr('项目','Projects'),main('create','新建项目','Plus'))+box(table(['项目','版本数','生产环境','GitHub 仓库'],s.projects.map(o=>[link('project:'+o.key,o.name),o.versions.length,esc(o.active),esc(o.git[0])])),'flat')
+}
+function projectPage(){
+ return head(p.name,main('new','新建版本','Plus'),p.git[0]+' · 当前运行 '+p.active)+box(table(['版本','版本目标','流程','任务进度'],p.versions.map(x=>{
+ const nodes=x.graphs.flatMap(g=>g?.nodes||[]);return [link('pick:'+x.id,x.version),esc(x.title),teams[current(x)][0]+' · '+(x.scenario||'工程执行'),strong(nodes.filter(t=>t.status==='完成').length+' / '+nodes.length)+sm(x.shipped?'已发布':'未发布')]
+ })),'flat')
+}
+function newPage(){
+ const creating=page==='create';
+ return head(creating?'新建项目':'新建版本')+box((creating?field('projectName','项目名称'):kv('归属项目',p.name))+field('version','版本号',creating?'v1.0.0':'')+field('title','版本目标')+field('goal','目标与范围',feedback?'跟进 '+w.version+' / '+p.events[0]?.[3]:'','area')+main('make','保存并开始需求','Bot'),'form')
+}
+function info(){
+ return head(w.version+' · 版本记录',row(btn('export','导出证据','Download')),p.name)+box(kv('版本目标',w.title)+kv('初始目标',w.initial||w.goal)+kv('确认目标',w.goal)+kv('验收条件',w.check)+
+ table(['流程','任务进度','状态'],teams.map(([label,who],k)=>{const g=w.graphs[k];return [link('team:'+k,label+' · '+who),g?esc(g.nodes.filter(t=>t.status==='完成').length+' / '+g.nodes.length):'—',tag(g?.needsReview?'待复核':done(g)?'完成':g?'进行中':'未开始')]}))+
+ '<h3>变更记录</h3>'+w.changes.map(a=>kv(a[0],a.slice(1).join(' · '))).join('')+
+ (w.releases?.length?'<h3>不可变发布记录</h3>'+w.releases.map(r=>kv(r.at,r.candidate+' · '+r.decision)).join(''):'')+
+ (w.archives.length?'<h3>历史快照</h3>'+w.archives.map(({at,graph:g,why},n)=>row(link('archive:'+n,teams[g.i][0]+' · '+at),sm(why))).join(''):''))
+}
+function diagram(g){
+ const groups=layers(g),cols=Math.max(...groups.map(a=>a.length)),width=Math.max(720,cols*222),height=groups.length*148-34;
+ const pos={};for(const [j,l] of groups.entries())l.forEach((t,k)=>pos[t.id]=[(k+.5)*width/l.length,j*148+3]);
+ let lines='',cards='';
+ for(const t of g.nodes){
+ const [x,y]=pos[t.id];
+ for(const dep of t.deps){
+ const [a,b]=pos[dep],mid=b+124;
+ const path=y-b<150?`M${a} ${b+104} V${mid} H${x} V${y-5}`:`M${a} ${b+104} V${mid} H${a<width/2?8:width-8} V${y-18} H${x} V${y-5}`;
+ lines+=`<path d="${path}" marker-end="url(#arrow)"/>`
+ }
+ cards+=`<button class="node ${t.status==='执行中'?'busy':t.status==='完成'?'passed':''}" style="left:${(x-103)/width*100}%;top:${y}px" data-a="task:${t.id}">${bar(strong(t.id),tag(taskState(w,g,t))) }<b>${esc(t.name)}</b>${sm(t.agent+' · '+(t.deps.length?'前置 '+t.deps.join(', '):'起点'))}</button>`
+ }
+ return `<div class="scroll graph"><div style="position:relative;width:${width}px;height:${height}px;margin:auto"><svg width="${width}" height="${height}" stroke="#8fa4c2" fill="none" stroke-width="1.6"><defs><marker id="arrow" markerWidth="5" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0 0L4 3L0 6" fill="#8fa4c2"/></marker></defs>${lines}</svg>${cards}</div></div>`
+}
+function stage(){
+ const [name,who]=teams[i],g=w.graphs[i],ready=stageReady(w,i),upstream=available(w,i);
+ const headline=(title,tools='')=>head(title,tools,who+' · '+p.name+' / '+w.version);
+ if(!g||g.skip)return headline(name,main('chat:plan','开始','Bot'))+box(kv('版本目标',w.goal)+kv('上游输入',baseline(w,i).join(' / ')||'版本 '+w.version)+kv('讨论重点',teams[i][4])+(g?.skip?kv('沿用依据',g.skip):'')+(!upstream?note('上游还未完成，可继续讨论，首次生成 Task DAG 需等待上游。'):'')+row([0,1,4].includes(i)&&upstream?btn('skip',g?.skip?'确认沿用依据':'跳过此流程'):'',!upstream?link('team:'+current(w),'前往'+teams[current(w)][0]):''));
+ const complete=done(g),gate=held(g),list=display(g)==='列表',n=g.nodes.filter(t=>t.status==='完成').length;
+ let buttons=[main('chat:dag','调整','Bot')];
+ if(!ready){if(!upstream)buttons.push(btn('team:'+current(w),'查看上游'))}
+ else if(complete)buttons.push(i===4?btn('runtime','运行环境','Activity'):btn('team:'+(i+1),'进入'+teams[i+1][0]));
+ else if(i===4&&w.shipped&&w.shipped!==p.active)buttons.push(btn('runtime','查看回退记录','Activity'));
+ else if(i===4&&p.fault)buttons.push(btn('runtime','处理运行故障','Activity'));
+ else if(gate)buttons.push(btn('task:'+gate.id,'处理 '+gate.id));
+ else buttons.push(btn('step',live(g).length?'收取本轮结果':'执行一轮','Play'),btn('auto','自动执行','Play'));
+ const stale=i>=2&&w.graphs[2]&&w.graphs[2].base!==p.active&&!w.shipped&&w.graphs[2].output!==p.active;
+ if(stale&&ready&&i===2)buttons.push(btn('rebase','重新集成'));
+ const binding=i>=3?kv('集成候选',g.candidate||'待集成')+(i===4?kv('验收报告引用',g.acceptance||'等待测试验收')+kv('生产基线',g.base):''):'';
+ const blocked=g.needsReview?note('待复核：'+teams[g.needsReview.from][0]+'已调整 · '+g.needsReview.why+'。原图及历史执行均保留；上游完成后通过「调整」中的复核上游输入重新绑定。'):!upstream?note('已预排任务；上游未通过，执行暂时阻断。'):'';
+ return headline(name+' · '+(list?'任务列表':'Task DAG'),row(...buttons))+box(binding+blocked+(stale?note('当前生产基线已变化；如需发布，先重新集成。'):'')+
+ bar(row(`<progress value="${n}" max="${g.nodes.length}"></progress>`,strong(n+' / '+g.nodes.length+' 完成'),sm(g.needsReview?'待复核':!ready?'等待上游':live(g).length?'执行中 '+live(g).map(t=>t.id).join('、'):gate?gate.id+' · '+gate.status:complete?'已完成':layers(g).length+' 层依赖')),link('info:'+w.id,'版本记录','History'))+
+ (list?table(['任务','执行方','完成标准','状态','提交'],layers(g).flat().map(t=>[link('task:'+t.id,t.id+' · '+t.name)+sm(t.parent?'子任务 · '+t.parent:t.file),esc(t.agent),esc(t.check),tag(taskState(w,g,t)),esc(t.sha||'—')])):diagram(g))+
+ bar(sm('目标 · '+g.goal),row(i===4?link('runtime','生产环境'):'',link('chat:dag','查看 DAG 对话','MessagesSquare'))),'stage')
+}
+function proofTable(rows,actual=false){
+ return table(actual?['用例 / 检查','输入与步骤','预期','实际回执','状态']:['用例 / 检查','输入与步骤','预期'],rows.map(v=>[strong(v.id)+sm(v.name),esc(v.input),esc(v.expected),...(actual?[esc(v.observed),tag(v.status)]:[])]))
+}
+function currentRun(t){return !t||t.status==='待执行'?null:t.runs.at(-1)}
+function taskEvidence(g,t){
+ const r=currentRun(t),cases=r?.verification;
+ const base=g.i>=3?kv('候选',g.candidate||'待绑定')+(g.i===4?kv('验收报告',g.acceptance||'待验收')+kv('恢复点',g.restore||g.base):''):'';
+ let content='';
+ if(t.id==='Q1'||t.id==='Q2')content='<h3>'+ (t.id==='Q1'?'系统测试与数据方案':'业务验收方案')+'</h3>'+kv('环境 / 数据','隔离测试 · 脱敏固定数据 · 不写入生产')+kv('退出条件','全部用例通过；核对候选、测试回执和验收条件')+proofTable(systemCases(w,g))+ (t.id==='Q2'?kv('人工验收判据',g.check):'');
+ if(['Q3','QA','O3','O5'].includes(t.id)){
+ const planned=t.id==='Q3'||t.id==='QA'?systemCases(w,g):opsCases(w,p,g,t);
+ content='<h3>'+({Q3:'系统测试执行记录',QA:'验收依据与测试回执',O3:'预发布与回退演练记录',O5:'切换后健康检查'}[t.id])+'</h3>'+
+ kv('环境',r?.environment||(t.id==='QA'?'测试报告复核':t.id==='Q3'?'隔离测试 / Woodpecker':t.id==='O3'?'预发布 staging / Woodpecker':'生产 health / 模拟'))+
+ (t.id==='QA'&&g.mode===2?kv('已有测试报告依据',g.notes):cases?.length?kv('回执统计',cases.filter(v=>v.status==='通过').length+' / '+cases.length+' 通过 · '+cases.filter(v=>v.status==='失败').length+' 失败 · '+cases.filter(v=>v.status==='待执行').length+' 未执行')+proofTable(cases,true):note('尚无当前执行回执，以下为待验证计划。')+proofTable(planned))+
+ (r?.defect?'<h3>缺陷 '+esc(r.defect.id)+'</h3>'+kv('失败用例',r.defect.case)+kv('复现条件',r.defect.input)+kv('预期',r.defect.expected)+kv('实测',r.defect.actual)+row(link('implTask:'+r.defect.task,'定位实现 '+r.defect.task),btn('return','退回实现修复')):'');
+ }
+ if(['O1','O2'].includes(t.id))content='<h3>脚本与执行范围</h3>'+kv('目标环境',t.id==='O1'?'staging；未授权前不切生产':'staging 回退演练；生产仅在故障并确认后回退')+kv('配置输入',t.id==='O1'?'CANDIDATE · ENV · HEALTH_URL':'PREVIOUS · REQUEST_ID · HEALTH_URL')+`<pre>${esc(t.body||t.source)}</pre>`+kv('脚本检查',t.evidence||'待执行');
+ if(t.id==='OP'){
+ const smoke=get(g,'O3');
+ content='<h3>发布门禁</h3>'+kv('生产当前制品',p.active)+kv('目标制品',g.candidate)+kv('业务验收',g.acceptance||'待验收')+kv('预发布及回退回执',smoke?.sha?smoke.sha+' · '+smoke.evidence:'待完成')+row(w.graphs[3]?link('openTask:'+w.id+':3:QA','查看验收 Task'):'',link('task:O3','检视预发布记录'))+kv('人工决定',t.approval|| (t.status==='失败'?t.evidence:'尚未确认切换'));
+ }
+ if(t.approval&&t.id==='QA')content+=kv('人工验收意见',t.approval);
+ return base+content
+}
+function taskResources(g,t){
+ const artifacts=t.runs.flatMap((r,n)=>(r.artifacts||[]).map((a,j)=>({...a,attempt:n+1,action:'resource:artifact:'+n+':'+j})));
+ const context=currentRun(t)?.context||contextRecords(w,p,g,t);
+ return {artifacts,context}
+}
+function attemptLabel(t,r,n){return '第 '+(n+1)+' 次 · '+formatTime(r.startedAt)+' · '+(r.outcome||'进行中')+(n===t.runs.length-1&&t.status!=='待执行'?' · 当前':' · 历史')}
+function detail(){
+ const g=w.graphs[i],t=get(g,tid),gate=t.status==='待确认',ready=stageReady(w,i),rs=taskResources(g,t);
+ const review=gate&&ready?'<h3>人工确认</h3>'+note(t.id==='OP'?'生产将从 '+p.active+' 切换至 '+g.candidate+'。仅确认后才执行切换。':'请核对候选 '+g.candidate+' 与实际测试记录。')+
+ row(...t.deps.map(id=>link('task:'+id,'核查 '+id)))+field('why','确认依据或拒绝原因','','area')+row(main('approve',t.id==='OP'?'确认切换':'验收通过','Check'),btn('reject','拒绝并阻断'),i===3?btn('return','退回实现任务'):''):'';
+ const actions=row(main('chat:task','查看对话','MessagesSquare'),isCode(t)?btn('editor','编辑代码','CodeXml'):'',i===2&&t.id==='IT'&&g.output?btn('launch','试运行制品','Play'):'',i===3&&t.status==='失败'&&!currentRun(t)?.defect?btn('return','退回实现任务'):'');
+ const groups=(renderRecord)=>t.runs.length?t.runs.map((r,n)=>({r,n})).reverse().map(({r,n},j)=>`<details ${j?'':'open'}><summary>${esc(attemptLabel(t,r,n))}</summary>${renderRecord(r,n)}</details>`).join(''):sm('尚无执行记录。');
+ return head(t.id+' · '+t.name,actions,p.name+' / '+w.version+' / '+teams[i][0])+box(bar(row(tag(taskState(w,g,t)),strong(t.agent),sm(t.file)),row(ready&&t.status==='执行中'?btn('fail','演练检查失败'):'',ready&&t.status==='失败'&&!(p.fault&&i===4)?btn('retry','重新执行','RefreshCw'):'',ready&&t.status==='待执行'?btn('runTask','手工执行','Play'):'',link('team:'+i,'返回'+teams[i][0],'ArrowLeft')))+
+ (!ready?note('等待上游或复核绑定；可以继续对话，实际执行请求将等待解锁。'):'')+kv('完成标准',t.check)+kv('开始时间',formatTime(currentRun(t)?.startedAt))+kv('完成时间',t.status==='完成'?formatTime(currentRun(t)?.endedAt):'—')+kv('检查回执',t.evidence||'待执行')+(t.manualRequest?kv('手工执行请求',formatTime(t.manualRequest.at)+' · '+t.manualRequest.status):'')+row(sm('直接前置'),...(t.deps.length?t.deps.map(id=>link('task:'+id,id)):[sm('无')]),sm('后继'),...g.nodes.filter(d=>d.deps.includes(t.id)).map(a=>link('task:'+a.id,a.id)))+
+ taskEvidence(g,t)+review+(i===4&&p.fault&&w.shipped===p.active?row(main('runtime','处理运行故障','Activity')):'')+
+ '<h3>任务上下文</h3>'+table(['类型','内容 / 引用','来源'],[...(t.context||executionContext(w,p,g,t)).map(a=>['文本',esc(a),'任务约束']),...rs.context.map((a,j)=>[esc(a.kind),link('resource:context:'+j,a.name),esc(a.ref)])])+
+ '<h3>执行日志</h3>'+groups((r,n)=>table(['日志','内容'],runLogs(r).map((l,j)=>[link('resource:log:'+n+':'+j,l.name),esc(l.body.split('\n').slice(-2).join(' · '))])))+
+ '<h3>Git 提交记录</h3>'+groups(r=>r.commits?.length?table(['提交','分支','文件','时间'],r.commits.map(c=>[strong(c.sha)+sm(c.message),esc(c.branch),esc(c.files.join('、')),esc(formatTime(c.at))])):sm('本次没有接纳提交。'))+
+ '<h3>产物</h3>'+(rs.artifacts.length?table(['执行次数','类型','产物','引用'],rs.artifacts.slice().reverse().map(a=>[a.attempt,esc(a.kind),link(a.action,a.name),esc(a.sha)])):sm('尚未生成产物。')))
+}
+function resourcePage(){
+ const g=w.graphs[i],t=get(g,tid),r=t.runs[resource.n],rs=taskResources(g,t);
+ const item=resource.kind==='context'?rs.context[resource.n]:resource.kind==='log'?runLogs(r)[resource.j]:r.artifacts[resource.j];
+ return head(item.name,btn('task:'+tid,'返回 Task','ArrowLeft'),resource.kind==='context'?item.kind:'第 '+(resource.n+1)+' 次执行')+box(kv('类型',item.kind||'执行日志')+(item.ref||item.sha?kv('引用',item.ref||item.sha):'')+`<pre>${esc(item.body)}</pre>`)
+}
+function outputs(){
+ const g=w.archives[index].graph,tasks=g.nodes;
+ const arch=()=>row(...(g.mode===2?['交互入口','隔离适配层','应用服务','持久存储']:['交互入口','应用服务','持久存储']).map((a,k)=>row(k?ic('ArrowRight'):'',tag(a))));
+ return head(teams[g.i][0]+'历史快照',tag('历史只读'),w.version)+box((g.rule?kv(...g.rule):'')+kv('输入',g.inputs?.join(' / ')||w.id)+kv('验收',g.check||g.skip)+(g.i===3&&g.output?kv('验收意见',get(g,'QA')?.approval||'—'):'')+
+ 
+ tasks.map(t=>`<h3>${esc(t.id+' · '+t.name)} ${sm(t.sha||t.status)}</h3>`+(t.body&&['AR','A2'].includes(t.id)?arch():'')+`<pre>${esc(t.body||'尚未生成')}</pre>`+(!t.body&&currentRun(t)?.log?'<pre>'+esc(currentRun(t).log.join('\n'))+'</pre>':'')).join(''))
+}
+function editor(){
+ const t=get(w.graphs[i],tid);
+ return head(t.file,row(btn('task:'+tid,'返回 Task'),btn('chat:code','Chat 修改','Bot'),main('saveCode','保存并重验','Check')),tid+' · '+t.name)+box(note('保存后重新执行当前任务和下游。离线检查仅模拟结果，输入 FAIL 可演练失败。')+`<textarea class="code" id="source" spellcheck="false" >${esc(w.edits[i+':'+tid]??t.source)}</textarea>`+field('why','变更说明'))
+}
+function runtime(){
+ const on=p.running?.version===w.id&&p.running.candidate===p.active,g=w.graphs[4],healthy=on&&p.running.health==='健康'&&!p.fault;
+ return head('生产环境',row(btn('team:4','返回运维'),btn('project:'+p.key,'返回项目'),...p.versions.filter(x=>x!==w&&p.running?.version===x.id&&p.running.candidate===p.active).map(x=>link('info:'+x.id,'当前运行版本 '+x.version))),p.name)+box(kv('当前制品',p.active)+kv('运行状态',p.fault?'写入隔离':on&&!healthy?'已切换，待健康检查':'入口正常')+kv('版本候选',w.graphs[2]?.output||'待集成')+kv('验收报告',w.graphs[3]?.output||'待验收')+kv('恢复点',on?p.running.previous:w.previous||g?.base||p.active)+kv('发布记录',on?p.running.candidate:w.shipped||w.releases?.at(-1)?.candidate||'未切换')+(g?.rule?kv(...g.rule):'')+
+ (g&&get(g,'O3')?row(link('task:O3','预发布回执'),get(g,'O5')?link('task:O5','健康检查 Task'):''):'')+
+ (on?kv('运行指标',p.fault?'错误率 25%（5/20） · 队列 18':healthy?'错误率 0.1% · P95 168ms · 队列 0':'等待健康探针'):'')+
+ (on?(p.fault?field('reason','回退原因（选择回退时填写）')+row(btn('probe','查询写入回执'),p.diagnosed?main('recover','恢复并回归'):'',btn('rollback','回退至 '+p.running.previous)):healthy?btn('outage','演练写入超时'):''):'')+
+ (on||w.releases?.length?row(link('feedback','从运行记录创建跟进需求','Plus')):'')+table(['时间','动作','制品','说明'],p.events.map(a=>a.map(esc))))
+}
+
+const scenes={
+ plan:['分析','任务规划','请给出目标或直接编辑下面的建议。'],
+ dag:['调整','调整后的依赖关系','选择结构操作。我会校验前置、检查环路，列出需要重新执行的任务。'],
+ task:['任务对话','任务执行说明','选择重构、优化或重新实现。补充目标、完成标准和执行者。'],
+ code:['修改代码','单文件修改','输入“增加输入检查”或“优化”，也可直接编辑建议内容。确认后交给任务重新验证。']
+};
+const actions=['复核上游输入','调整目标与约束','添加前置','添加后继','拆分子任务','删除任务','调整前置','调整顺序'];
+const methods=['重构','优化','重新实现'];
+const activeDialog=()=>w.dialogs.find(a=>a.id===cid);
+function say(c,role,text){c.messages.push({role,text});c.updatedAt=iso()}
+function ensureSession(version,j,focus,kind){
+ const key=focus?'task:'+j+':'+focus:'dag:'+j,old=version.dialogs.find(c=>c.key===key);
+ if(old){const current=get(version.graphs[j],focus);if(current)old.title=teams[j][0]+' · '+focus+' '+current.name;else if(!focus)old.title=teams[j][0]+' · Task DAG';return old}
+ const t=get(version.graphs[j],focus),title=teams[j][0]+' · '+(focus?focus+' '+(t?.name||'历史任务'):'Task DAG');
+ const c={id:Math.max(0,...version.dialogs.map(a=>a.id))+1,key,owner:'local',kind,focus,i:j,title,at:now(),createdAt:iso(),updatedAt:iso(),checkpoint:0,rounds:[],messages:[],drafts:{}};
+ say(c,'bot',focus?'任务 '+(t?.name||focus)+'。补充要求后点击完成，本轮仅重新执行该任务。':'讨论'+teams[j][0]+'的任务 DAG；首次完成生成任务图，之后在同一会话调整。');
+ version.dialogs.unshift(c);return c
+}
+function ensureStageSessions(version,j){
+ const g=version.graphs[j];if(!g||g.skip)return;
+ ensureSession(version,j,'','dag');for(const t of g.nodes)ensureSession(version,j,t.id,'task')
+}
+function initForm(c,kind){
+ const g=w.graphs[c.i],t=get(g,c.focus),obj=t||g?.nodes[0];
+ c.kind=kind;c.removed=!!c.focus&&!t;
+ c.d={goal:g?.goal||w.goal,check:t?.check||g?.check||w.check,agent:t?.agent||agentList(s.config)[0],notes:g?.notes||'',
+ rule:g?.rule?.[1]||decisionOf(w,c.i,{mode:g?.mode??(c.i===0&&w.domain?2:0)})[1],mode:String(g?.mode??(c.i===0&&w.domain?2:0)),
+ action:kind==='dag'?(g?.needsReview?'复核上游输入':'调整目标与约束'):methods[0],target:obj?.id||'',other:g?.nodes[1]?.id||'',
+ deps:obj?.deps.slice()||[],name:t?.name||'',reason:'',code:kind==='code'?w.edits[c.i+':'+c.focus]??t?.source??'':'',text:''};
+ c.formBase=clone(c.d);c.formRev=w.rev;return c.d
+}
+function enterConversation(c,kind){
+ const g=w.graphs[c.i];
+ kind=c.focus?(kind==='code'&&get(g,c.focus)&&isCode(get(g,c.focus))?'code':'task'):g&&!g.skip?'dag':'plan';
+ c.drafts=c.drafts||{};
+ if(c.d&&c.kind!==kind)c.drafts[c.kind]={d:c.d,base:c.formBase,rev:c.formRev};
+ if(!c.d||c.kind!==kind){if(c.drafts[kind]){const saved=c.drafts[kind];c.d=saved.d;c.formBase=saved.base;c.formRev=saved.rev;c.kind=kind}else initForm(c,kind)}
+ if(c.formRev!==w.rev){
+ const old=c.d,base=c.formBase||{};initForm(c,kind);
+ for(const k of Object.keys(old))if(JSON.stringify(old[k])!==JSON.stringify(base[k]))c.d[k]=old[k];
+ say(c,'bot','当前 DAG 或输入已有变化；表单已同步，保留你尚未提交的修改。请核对本轮内容。')
+ }
+ if(c.kind==='dag'&&!get(g,c.d.target)){c.d.target=g.nodes[0]?.id||'';c.d.deps=get(g,c.d.target)?.deps.slice()||[]}
+ c.removed=!!c.focus&&!get(g,c.focus);cid=c.id;i=c.i;tid=c.focus&&!c.removed?c.focus:'';
+ return go('chat')
+}
+function begin(kind){
+ const focus=['task','code'].includes(kind)?tid:'';
+ if(!focus)tid='';
+ const c=ensureSession(w,i,focus,kind);return enterConversation(c,kind)
+}
+function readChat(){
+ const c=activeDialog();if(!c?.d)return;
+ for(const k of Object.keys(c.d))if($('#f-'+k))c.d[k]=k==='code'||k==='text'?$('#f-'+k).value:read('f-'+k);
+ if($('#deps'))c.d.deps=Array.from(document.querySelectorAll('#deps input:checked'),el=>el.value);
+ persist()
+}
+function changeChat(k){
+ const c=activeDialog(),d=c.d,g=w.graphs[i];readChat();
+ if(k==='target')d.deps=get(g,d.target)?.deps.slice()||[];
+ if(k==='mode'){d.rule=decisionOf(w,i,{mode:d.mode})[1];say(c,'bot',strategy(i,+d.mode))}
+ if(k==='rule'&&w.case==='ATL'&&i===0&&d.mode!=='2')d.check=d.rule.includes('重建')?'丢弃旧分片，以最新 1,284 笔重建，重复请求仅生成一份文件。':samples[0][5];
+ render()
+}
+function strategy(i,n){
+ return [
+ ['提取场景与反例，汇总为 PRD。','合并为一份产品文档。','加入产品蓝图，并在实现阶段使用领域 Agent。'],
+ ['模块设计与接口定义并行推进。','以一个任务核对现有方案。','以适配层隔离旧调用，定义异常映射。'],
+ ['拆出独立模块，再组装和集成。','同一时间只执行一个实现任务。','保留一个实现任务和独立集成测试。'],
+ ['并行制定验收方案与运行系统测试。','测试方案、验收方案、系统测试依次进行。','使用已有测试依据，只生成验收任务。'],
+ ['部署与回退脚本并行，冒烟后再确认切换。','只输出脚本，不切换生产。','沿用同样的切换门槛，串行执行。']
+ ][i][n]
+}
+function sendChat(text){
+ const c=activeDialog(),d=c.d,g=w.graphs[i];text=text.trim();if(!text)return;
+ say(c,'user',text);d.text='';
+ if(c.removed){d.reason=text;say(c,'bot','已记录。任务已从当前 DAG 移除，完成会保存本轮摘要；请先恢复任务才能重新执行。');render();return scrollChat()}
+ let reply='已记录，请核对表单。';
+ if(/[？?]|为什么/.test(text))reply='本次只输出'+scenes[c.kind][1]+'。'+(c.kind==='plan'?strategy(i,+d.mode):'完成时会校验依赖并保留受影响任务的历史记录。');
+ else if(c.kind==='plan'){
+ const n=options[i].findIndex(v=>text.includes(v));
+ if(n>=0||/串行|并行|精简|最小修改|领域蓝图/.test(text)){
+ d.mode=String(n>=0?n:/串行|精简/.test(text)?1:/最小修改|领域蓝图/.test(text)?2:0);d.rule=decisionOf(w,i,{mode:d.mode})[1];reply=strategy(i,+d.mode)
+ }else if(/^验收[：:]/.test(text))d.check=text.slice(3);
+ else if(/^目标[：:]/.test(text))d.goal=text.slice(3);
+ else d.notes=[d.notes,text].filter(Boolean).join('\n')
+ }else if(c.kind==='dag'){
+ const a=actions.find(v=>text.includes(v))||(/删除/.test(text)?'删除任务':/子任务/.test(text)?'拆分子任务':/添加|新增/.test(text)?'添加前置':'');
+ if(a)d.action=a;
+ if(/^目标[：:]/.test(text)){d.action='调整目标与约束';d.goal=text.slice(3)}
+ if(/^验收[：:]/.test(text)){d.action='调整目标与约束';d.check=text.slice(3)}
+ const ids=(text.match(/[A-Z]+\d*|IT|QA/g)||[]).filter(id=>get(g,id));
+ if(ids.length){d.target=ids[0];d.deps=d.action==='调整前置'?ids.slice(1):get(g,d.target).deps.slice();if(ids[1])d.other=ids[1]}
+ if(/[：:]/.test(text))d.name=text.split(/[：:]/).slice(1).join(' ');
+ d.reason=text;reply='拟对 '+d.target+' 执行「'+d.action+'」。请核对依赖和具体内容。'
+ }else if(c.kind==='task'){
+ d.action=methods.find(x=>text.includes(x))||d.action;d.reason=text;reply='已将要求写入「'+d.action+'」任务说明。'
+ }else{
+ if(/检查|校验/.test(text)){
+ if(d.code.includes('{\n')){const arg=d.code.match(/function \w+\((\w+)/)?.[1]||'input';d.code=d.code.replace('{\n','{\n  if ('+arg+' == null) throw new Error("missing input")\n')}
+ else if(d.code.startsWith('#!'))d.code=d.code.replace('set -eu','set -eu\n: "\${CANDIDATE:?missing candidate}"');
+ else d.code=d.code.replace('=> s.replace','=> (s ?? "").replace')
+ }else if(/优化/.test(text))d.code=d.code.replace('Math.min(Math.max(0, saved), size)','Math.max(0, Math.min(saved, size))').replace('input.trim()\n','input.trim()\n').replace('return JSON.stringify([tenant, id])','return JSON.stringify([tenant, id.trim()])');
+ if(d.code===get(g,c.focus).source)reply='没有匹配的本地编辑规则。请直接修改建议内容。';
+ else reply='请检查下方代码，完成时执行本轮修改。';d.reason=text
+ }
+ say(c,'bot',reply);render();scrollChat()
+}
+function schema(c){
+ const d=c.d,g=w.graphs[i],f=(key,l,type)=>field('f-'+key,l,d[key],type),sel=(key,l,opts)=>select('f-'+key,opts,d[key],l);
+ const agent=()=>d.agent==='Woodpecker'?kv('执行者','Woodpecker'):sel('agent','执行 Agent',agentList(s.config));
+ const question=decisions(w,i,+d.mode);
+ if(c.removed)return note('原 Task 已移除，历史会话仍可继续。')+f('reason','本轮补充','area');
+ if(c.kind==='plan')return (i>0?kv('输入',baseline(w,i).join(' / ')):'')+f('goal','交付目标','area')+sel('mode','拆分策略',options[i].map((v,n)=>[n,v]))+sm(strategy(i,+d.mode))+(question[2]?sel('rule',question[0],question[2]):f('rule',question[0]))+sm(question[1])+
+ (d.mode==='2'&&i===0?note('蓝图交由 domain-forge 作为一个独立任务生成，后续按任务使用。'):'')+
+ f('check',i===3&&d.mode==='2'?'已有测试依据和验收标准':'通过条件','area')+agent()+f('notes','补充约束','area');
+ if(c.kind==='dag'){
+ const opts=g.nodes.map(t=>[t.id,t.id+' · '+t.name]);
+ const allActions=g.needsReview?actions:actions.slice(1);
+ if(d.action==='复核上游输入'&&!g.needsReview)d.action='调整目标与约束';
+ const start=sel('action','调整内容',allActions);
+ if(d.action==='复核上游输入')return start+kv('旧输入',g.needsReview.previous.join(' / '))+kv('当前输入',baseline(w,i).join(' / '))+kv('当前版本目标',w.goal)+kv('当前版本验收条件',w.check)+note('保留全部 Task 和依赖；确认新输入后重新执行必要的任务。')+f('reason','复核依据','area');
+ if(d.action==='调整目标与约束')return start+f('goal','流程目标','area')+f('check','完成标准','area')+f('rule','决策约束')+f('notes','补充约束','area')+f('reason','调整依据','area');
+ return start+sel('target','目标 Task',opts)+
+ (d.action==='调整前置'?'<div id="deps"><b>保留以下前置</b>'+opts.filter(([id])=>id!==d.target).map(([id,v])=>`<label class="check"><input type="checkbox" value="${id}" ${d.deps.includes(id)?'checked':''}>${esc(v)}</label>`).join('')+'</div>':
+ d.action==='调整顺序'?note('将目标移到指定任务前，并按新顺序串行执行。仅调整单条依赖时选择“调整前置”。')+sel('other','移到哪一项前面',opts):
+ d.action==='删除任务'?note('直接后继将继承被删任务的前置。'):f('name','新增任务名称')+f('check','完成标准','area')+agent())+f('reason','调整依据')
+ }
+ if(c.kind==='task')return sel('action','维护方式',methods)+f('name','任务名称')+f('check','完成标准','area')+agent()+f('reason','具体要求','area');
+ return '<label>建议内容<textarea id="f-code" class="code short">'+esc(d.code)+'</textarea></label>'+f('reason','修改依据')
+}
+function proposal(c){
+ const g=w.graphs[i],d=c.d;
+ if(!d.check||!d.goal)throw Error('请补全目标与完成标准。');
+ if(c.kind==='plan'){
+ if(g&&!g.skip)throw Error('任务图已存在，请调整现有任务图。');
+ if(!available(w,i))throw Error('上游未完成，暂不能生成任务图。');
+ if(!d.agent||!d.rule)throw Error('请填写分析条件与执行者。');
+ if(i===3&&d.mode==='2'&&!d.notes)throw Error('请提供已有测试报告的依据。');
+ return graph(w,p,i,d)
+ }
+ if(!d.reason)throw Error('请补充本轮要求或复核依据。');
+ if(c.kind==='dag'){
+ let x;
+ if(d.action==='调整目标与约束'){
+ x=clone(g);x.goal=d.goal;x.check=d.check;x.notes=d.notes;x.rule=[g.rule[0],d.rule];
+ const terminal=get(x,['PR','AR','IT','QA','O5'][i]);if(terminal&&d.check!==g.check)terminal.check=terminal.check+'；新版约束：'+d.check;
+ // Keep node identities; an explicit goal/constraint change invalidates this stage.
+ rework(x,x.nodes.map(t=>t.id))
+ }else{
+ if(['添加前置','添加后继','拆分子任务'].includes(d.action)&&!d.agent)throw Error('请选择执行者。');
+ if(d.action==='复核上游输入'&&(!g.needsReview||!available(w,i)))throw Error('上游尚未完成，无法复核绑定。');
+ x=planEdit(w,g,d)
+ }
+ if(x.needsReview&&available(w,i))rebind(w,p,x);
+ return x
+ }
+ if(c.kind==='task'&&!d.agent)throw Error('请选择执行者。');
+ return taskEdit(g,{...d,target:c.focus,code:c.kind==='code'?d.code:null,action:c.kind==='code'?'修改代码':d.action})
+}
+function scopeNotice(c){
+ const g=w.graphs[i],later=w.graphs.slice(i+1).filter(Boolean),t=get(g,c.focus);
+ const local=t?impacted(g,t.id):g?g.nodes.map(n=>n.id):[];
+ return note((t?'当前影响：'+local.join('、')+'。完成后只手工触发 '+t.id+'，后继按依赖重新调度。':g?'在现有 DAG 内调整，保留 Task 标识及历史；不会重新生成整个图。':'首次完成后生成本流程 Task DAG。')+(later.length?' 下游 '+later.map(x=>teams[x.i][0]).join('、')+' 将保留原图、标记待复核，并停止执行直到重新绑定上游输入。':'')+(w.shipped?' 已发布快照与当前运行制品保持不变；本轮是同版本的新修订。':''))
+}
+function commitChat(c){
+ readChat();if(c.d.text.trim())sendChat(c.d.text); // send and keep the message within this completion interval
+ const d=c.d,from=c.checkpoint||0,last=c.messages.length;
+ const summary=[...c.messages.slice(from,last).filter(m=>m.role==='user').map(m=>m.text),d.reason||d.notes||d.goal].filter(Boolean).join('；');
+ let outcome='',label=c.title+' · '+(c.kind==='plan'?'生成 Task DAG':c.kind==='code'?'修改代码':d.action);
+ if(c.removed){if(!summary||!d.reason)throw Error('请补充本轮内容');outcome='历史会话已摘要；Task 已移除，未执行'}
+ else{
+ const x=proposal(c),err=checkGraph(x);if(err)throw Error(err);
+ if(c.kind==='plan'&&w.graphs[i]&&!w.graphs[i].skip)throw Error('必须调整现有 DAG');
+ replace(w,i,x,label,p);ensureStageSessions(w,i);
+ if(c.focus){
+ delete w.edits[c.i+':'+c.focus];try{outcome='手工执行 '+c.focus+'：'+runOne(w,p,x,s.config,c.focus)}catch(e){outcome='手工执行请求待处理：'+e.message}
+ }else outcome=c.kind==='plan'?'已生成 Task DAG':x.needsReview?'已保存调整，等待上游复核':'已完成 DAG 调整';
+ }
+ say(c,'user','完成本轮');say(c,'bot','本轮摘要：'+summary+'\n'+outcome+'。可在本会话继续。');
+ c.rounds.push({at:now(),from,to:last,summary,outcome});c.checkpoint=c.messages.length;c.saved=now();c.updatedAt=iso();c.drafts={};initForm(c,c.focus?(c.kind==='code'?'code':'task'):'dag');persist();render();scrollChat();msg(outcome)
+}
+function scrollChat(){const t=$('#thread');if(t)t.scrollTop=Math.max(0,($('#schema')?.offsetTop||t.scrollHeight)-100)}
+function discussion(){
+ const c=activeDialog(),g=w.graphs[i],t=get(g,c.focus);
+ const hints=c.removed?[]:c.kind==='plan'?options[i]:c.kind==='dag'?['拆分子任务','调整前置','删除任务']:c.kind==='task'?methods:['增加输入检查','优化'];
+ const form='<div id="schema">'+(t&&isCode(t)?row(btn('chatmode:task','任务要求','',c.kind==='task'?'primary':''),btn('chatmode:code','代码修改','',c.kind==='code'?'primary':'')):'')+schema(c)+scopeNotice(c)+'</div>';
+ return head(c.title,main('commit','完成','Check'),p.name+' / '+w.version+' · 已完成 '+c.rounds.length+' 轮')+
+ box('<div id="thread"><div class="feed">'+c.messages.map((m,j)=>`<div class="bubble ${m.role}">${sm(m.role==='user'?'我':'Tally 助手')}${c.rounds.some(r=>r.to===j)?sm(' · 完成检查点'):''}<p>${esc(m.text)}</p></div>`).join('')+form+'</div></div>'+
+ '<div class="composer">'+row(...hints.map((a,n)=>link('hint:'+n,a)))+row(`<textarea placeholder="继续对话，或补充本轮要求…" aria-label="消息" id="f-text" rows="2">${esc(c.d.text||'')}</textarea>`,main('send','发送','Send'))+sm('点击完成：仅总结上次完成后的内容，提交本轮任务执行。')+'</div>','conversation')
+}
+function historyPage(){
+ const f=filters.history,all=s.projects.flatMap(o=>o.versions.flatMap(v=>v.dialogs.map(c=>({o,v,c}))));
+ const filtered=all.filter(({o,v,c})=>matches(f,o,v)&&(!f.task||(c.title+' '+c.focus).toLowerCase().includes(f.task.toLowerCase()))&&timeMatch(f,[c.updatedAt||c.createdAt]));
+ return head('会话记录','', s.config.system[0]+' · '+s.config.system[1]+' · 所有项目、版本与历史会话')+box(filterPanel('history',true)+sm(filtered.length+' 条会话')+table(['项目','版本','流程','任务 / 会话','完成次数','最近活动'],filtered.sort((a,b)=>(b.c.updatedAt||'').localeCompare(a.c.updatedAt||'')).map(({o,v,c})=>[esc(o.name),esc(v.version),teams[c.i][0],link('openchat:'+v.id+':'+c.id,c.title),c.rounds.length,esc(formatTime(c.updatedAt)||c.at)]))+(filtered.length?'':note('无符合条件的会话。')))
+}
+
+const groups=['LLM 网关','Agent CLI','CI','GitHub','SDK 项目','系统'];
+const tr=(a,b)=>s.config.system[3]==='English'?b:a;
+let password='demo',auth=0;
+function settings(){
+ const c=s.config,x=c.system,multi=tab<2,kind=tab===0?'models':'agents',enable=['启用','停用'];
+ let fields='';
+ if(multi){
+ const opts=c[kind];
+ fields=bar(strong(tab?'本地 CLI 执行器':'模型路由'),btn('config:new',tab?'添加 Agent':'添加 LLM','Plus'))+
+ table(tab?['名称','命令','模型','状态','操作']:['名称','网关类型','路由','状态','操作'],opts.map((r,n)=>[esc(r[0]),esc(r[1]),esc(r[2]),tag(r[3]),link('config:'+n,'编辑')]))+
+ (tab?select('limit',[1,2,3,4,5,6],c.limit,'最大并发任务数')+main('limit','保存并发设置','Check'):note('网关统一转发模型请求。演练只保存连接信息与模型别名，不收集密钥。'))
+ }
+ if(tab===2)fields=kv('CI','Woodpecker')+field('server','服务地址',c.ci[1])+field('pipeline','流水线文件',c.ci[2])+select('enabled',enable,c.ci[3],'状态')+note('实现任务运行单元测试。集成、系统测试和冒烟任务使用同一构建服务。')+row(btn('testCI','检查配置'),main('saveSettings','保存 CI','Check'));
+ if(tab===3)fields=bar(strong(p.name),tag(p.git[4]))+field('repo','GitHub 仓库',p.git[0])+field('branch','集成分支',p.git[1])+field('git','本地 git 命令',p.git[2])+field('gh','本地 gh 命令',p.git[3])+
+ row(main('saveSettings','保存仓库','Check'),p.git[4]==='已认证'?btn('unlink','解除演练认证'):btn('auth','GitHub 设备认证','GitBranch'),btn('cli','本地客户端','SquareTerminal'))+note('此页仅模拟认证和本地命令。保存后再发起认证。');
+ if(tab===4)fields=kv('依赖项目','Domain Harness SDK')+kv('使用方式','SDK 以独立项目管理，支持相同的五个工程环节。')+kv('当前项目锁定',p.locks[3])+row(main('project:SDK','进入 SDK 项目'),btn('library:3','更换依赖'));
+ if(tab===5)fields=field('user','显示名称',x[0])+field('account','登录名',x[1])+select('bg',['浅灰','雾蓝','暖白'],x[2],'背景')+select('lang',['简体中文','English'],x[3],'导航语言')+row(btn('password','更改演练密码'),main('saveSettings','保存系统设置','Check'));
+ return head(tr('设置','Settings'))+box('<div class="tabs">'+groups.map((x,n)=>btn('tab:'+n,x,'',tab===n?'sel':'')).join('')+'</div><div class="setting">'+fields+'</div>','flat')
+}
+function configPage(){
+ const c=s.config,old=(tab?c.agents:c.models)[index]||['','',tab?c.models[0][0]:'','启用','https://gateway.example.test'];
+ return head((index<0?'新增':'编辑')+(tab?' Agent':' LLM'))+box(field('alias','名称',old[0])+
+ (tab?field('bin','CLI 可执行文件',old[1])+select('model',c.models.map(o=>o[0]),old[2],'调用模型'):
+ select('provider',['LiteLLM','OpenAI 兼容网关','本地网关'],old[1],'网关类型')+field('address','网关地址',old[4]||'https://gateway.example.test')+field('model','模型路由名',old[2]))+
+ select('enabled',['启用','停用'],old[3],'状态')+row(btn('settings','取消'),main('saveConfig','保存配置','Check')),'form')
+}
+function login(){
+ return `<div class="login">${box('<div class="brand"><i></i>Tally</div><h1>登录工作空间</h1>'+sm('v2.2.0 · 离线交互演练')+field('login','用户名',s.config.system[1])+field('pass','演练密码','','password')+row(main('login','登录'),btn('demo','体验演示项目'))+note('初始密码 demo。请勿输入真实凭据。'),'form')}</div>`
+}
+function account(){
+ return head(tr('我的','My account'))+box(kv('用户',s.config.system[0])+kv('账号',s.config.system[1])+row(btn('tab:5','个人设置','Settings'),btn('history','全部会话','History'),btn('logout','退出登录','LogOut'))+'<h3>待我处理</h3>'+
+ (s.projects.flatMap(a=>a.versions).map(o=>{const g=o.graphs[current(o)],t=g&&!g.skip&&held(g);return t?row(link('openTask:'+o.id+':'+g.i+':'+t.id,o.version+' · '+t.name),tag(t.status)):''}).join('')||sm('当前没有待确认或受阻任务。'))+
+ '<h3>最近会话</h3>'+s.projects.flatMap(a=>a.versions).flatMap(o=>o.dialogs.map(d=>row(link('openchat:'+o.id+':'+d.id,o.version+' · '+d.title),sm(d.at)))).slice(0,12).join('')+'<hr>'+link('reset','重置全部演示数据','RotateCcw'))
+}
+function passwordPage(){return head('更改演练密码')+box(note('密码仅在本次页面会话有效，刷新后恢复 demo。')+field('old','原演练密码','','password')+field('pass','新演练密码','','password')+field('again','确认新演练密码','','password')+main('changePass','确认修改','Check'),'form')}
+function authorization(){
+ return head('GitHub 设备认证',tag('本地演练'))+box(kv('项目仓库',p.git[0])+kv('调用方式',p.git[3]+' auth login --web')+
+ (auth===0?note('生成一次演练设备码，不访问 GitHub。')+main('device','获取设备码'):auth===1?kv('模拟设备码','DEMO-TLY2')+main('allow','模拟在 GitHub 上授权'):note('授权已返回。等待 gh auth status 回读账号与仓库。')+main('verifyAuth','核对并完成认证'))+btn('settings','取消'),'form')
+}
+function clients(){
+ return head('本地客户端演练')+box(select('command',['git status','git log','gh auth status','gh repo view','gh pr list'],undefined,'命令')+main('execute','模拟执行','SquareTerminal')+'<pre id="console">只允许选择预置样例，不访问本机。</pre>','form')
+}
+function library(){
+ return head('组件库',sm(p.name))+box(table(['组件','项目锁定','能力','来源'],libs.map(([t,v,d,path],k)=>[link('library:'+k,t),esc(p.locks[k]),esc(d),esc(path)])),'flat')
+}
+function component(){
+ const [t,v,d,path]=libs[index];return head(t,link('lib','返回组件库'))+box(kv('使用项目',p.name)+kv('来源',path)+kv('当前锁定',p.locks[index])+table(['可用版本','变更说明','操作'],[v,index===3?'0.11.10':'1.0'].map((n,j)=>[n,j?'历史兼容接口':d,n===p.locks[index]?tag('使用中'):btn('pin:'+n,'锁定')]))+note('只影响后续领取的任务。已执行尝试保留当时的依赖记录。'))
+}
+function admin(a,v){
+ const c=s.config,k=tab?'agents':'models';
+ if(a==='tab'){tab=+v;return go('settings')}
+ if(a==='config'){index=v==='new'?-1:+v;return go('config')}
+ if(a==='saveConfig'){
+ const rows=c[k],newRow=[read('alias'),read(tab?'bin':'provider'),read('model'),read('enabled')];
+ if(!tab)newRow.push(read('address'));
+ if(newRow.some(x=>!x)||rows.some((x,j)=>j!==index&&x[0]===newRow[0]))throw Error('请使用唯一名称并补齐所有字段');
+ if(tab&&newRow[0]==='Woodpecker')throw Error('此名称已由 CI 使用');
+ if(index<0)rows.push(newRow);
+ else{
+ const prev=rows[index][0];
+ if(tab&&prev!==newRow[0])throw Error('为保留任务引用，已有 Agent 的名称固定。可以复制配置新增。');
+ if(!tab)for(const r of c.agents)if(r[2]===prev)r[2]=newRow[0];
+ rows[index]=newRow
+ }
+ return go('settings')
+ }
+ if(a==='limit'){c.limit=read('limit');persist();return msg('并发上限已保存')}
+ if(a==='saveSettings'||a==='testCI'){
+ const keys={2:['server','pipeline','enabled'],3:['repo','branch','git','gh'],5:['user','account','bg','lang']}[tab],values=keys.map(read);
+ if(values.some(v=>!v))throw Error('请补齐设置');
+ if(tab===2){
+ if(!/^https?:\/\//.test(values[0])||!/.ya?ml$/.test(values[1]))throw Error('请检查地址与 YAML 文件名');
+ if(a==='testCI')return msg('地址与文件格式有效，未连接外部服务');
+ c.ci=['Woodpecker',...values]
+ }
+ if(tab===3){if(!/^[\w.-]+\/[\w.-]+$/.test(values[0]))throw Error('仓库格式为 owner/repo');p.git=[...values,values.join()===p.git.slice(0,4).join()?p.git[4]:'未认证']}
+ if(tab===5)c.system=values;
+ render();return msg('设置已保存')
+ }
+ if(a==='auth'){auth=0;return go('auth')}
+ if(a==='device'||a==='allow'){auth++;return render()}
+ if(a==='verifyAuth'||a==='unlink'){p.git[4]=a==='unlink'?'未认证':'已认证';return go('settings')}
+ if(a==='execute'){
+ const [repo,branch,git,gh,status]=p.git,q=read('command');
+ const result={'git status':'On branch '+branch+'\nworking tree clean','git log':w.graphs.filter(Boolean).flatMap(g=>g.nodes.filter(t=>t.sha).map(t=>t.sha+' '+t.name)).join('\n')||'暂无提交','gh auth status':status,'gh repo view':repo,'gh pr list':'暂无演练 PR'};
+ $('#console').textContent='$ '+q.replace(/^\w+/,q.startsWith('gh')?gh:git)+'\n'+(q.startsWith('gh')&&status!=='已认证'?'请先完成设备认证':result[q]);return
+ }
+ if(a==='changePass'){
+ if(read('old')!==password||!read('pass')||read('pass')!==read('again'))throw Error('原密码有误或两次新密码不一致');
+ password=read('pass');return go('me')
+ }
+ if(a==='library'){index=+v;return go('component')}
+ if(a==='pin'){p.locks[index]=v;return render()}
+}
+
+const key='tally.teams.220.4';let s;
+try{s=JSON.parse(localStorage.getItem(key))}catch(e){}
+if(!s)s=demo();
+let p,w,tid='',i=2,page='login',tab=0,cid=0,index=0,feedback=false,timer,back='',resource={};
+function persist(){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){msg('存储不可用，仅在此页保留进度')}}
+function use(id){
+ p=s.projects.find(o=>o.versions.some(x=>x.id===id));w=p.versions.find(x=>x.id===id);s.selected=id;i=current(w);tid='';cid=0
+}
+use(s.selected);
+function msg(x){const el=$('#toast');el.textContent=x;el.style.display='block';clearTimeout(timer);timer=setTimeout(()=>el.style.display='none',3600)}
+const titles={home:'工作台',projects:'项目',project:'版本',new:'新建版本',create:'新建项目',info:'版本记录',history:'会话记录',editor:'代码编辑',archive:'历史快照',resource:'任务引用',runtime:'生产环境',chat:'Chat',skip:'跳过环节',return:'退回实现',trial:'试运行',settings:'设置',config:'连接设置',lib:'组件库',component:'组件详情',me:'我的',password:'修改密码',auth:'GitHub 认证',cli:'本地客户端',reset:'重置演示'};
+function shell(){
+ const eng=['stage','detail','editor','chat','resource','skip','runtime','return','trial'].includes(page);
+ const side=(a,t,n,on)=>btn(a,t,n,'nav'+(on?' on':''));
+ const menu=side('home',tr('工作台','Workbench'),'Inbox',page==='home')+side('projects',tr('项目','Projects'),'FolderKanban',['project','projects','new','create','info'].includes(page))+'<h6>'+tr('项目工程','ENGINEERING')+'</h6>'+
+ teams.map(([name,,,icon],k)=>side('team:'+k,tr(name,['Product','Architecture','Development','Testing','Operations'][k]),icon,eng&&i===k)).join('')+'<h6>'+tr('资源与配置','RESOURCES')+'</h6>'+side('lib',tr('组件库','Components'),'Boxes',['lib','component'].includes(page))+side('settings',tr('设置','Settings'),'Settings',['settings','auth','cli','password','config'].includes(page));
+ const crumbs=[];
+ if(['settings','auth','cli','password','config','lib','component','me','reset','home','projects','create','history'].includes(page)){
+ crumbs.push(['home','工作空间']);if(['auth','cli','password','config'].includes(page))crumbs.push(['settings','设置']);if(page==='component')crumbs.push(['lib','组件库'])
+ }else{
+ crumbs.push(['projects','项目'],['project:'+p.key,p.name]);
+ if(!['new','project'].includes(page))crumbs.push(['info:'+w.id,w.version]);
+ if(eng)crumbs.push(['team:'+i,teams[i][0]]);
+ if(tid&&['detail','resource','editor','chat','return'].includes(page))crumbs.push(['task:'+tid,tid])
+ }
+ if(!['stage','detail'].includes(page))crumbs.push(['',titles[page]]);
+ const nav=crumbs.map(([a,b],j)=>j===crumbs.length-1?strong(b):link(a,b)+ic('ChevronRight',13)).join('');
+ return `<aside><div class="brand"><i></i>Tally</div>${menu}<div class="foot">${sm('Tally v2.2.0')}${sm('本地模拟 · 无外部写入')}</div></aside><div id="veil" data-a="menu"></div><main><header>${row(btn('menu','','Menu','hamb'),select('project',s.projects.map(o=>[o.key,o.name]),p.key),ic('ChevronRight',14),select('versionChoice',p.versions.map(x=>[x.id,x.version]),w.id))}${row(btn('history',tr('会话','Chats'),'MessagesSquare','quiet'),btn('me',tr('我的','Me'),'UserRound','quiet'))}</header><article><nav>${nav}</nav>`
+}
+function simple(){
+ if(page==='skip')return head('跳过'+teams[i][0])+box(note('请说明本次可以沿用哪些成果。下游将保留这条依据。')+field('why','已有文档、方案或无需部署的原因',w.graphs[i]?.skip||'','area')+main('doSkip','确认跳过'),'form');
+ if(page==='return'){const defect=currentRun(get(w.graphs[3],tid))?.defect;return head('退回实现')+box(select('cause',w.graphs[2].nodes.map(t=>[t.id,t.id+' · '+t.name]),defect?.task||undefined,'责任 Task')+field('why','复现条件、实际结果与预期',defect?[defect.id,defect.input,'预期：'+defect.expected,'实际：'+defect.actual].join('\n'):'','area')+note('原测试报告保留在历史中。责任任务、下游和集成测试需要重跑。')+main('doReturn','建立修复'),'form')}
+ if(page==='trial')return head('制品试运行',tag('模拟'))+box(kv('当前候选',w.graphs[2].output)+field('sample','样例输入',w.domain?'1000':w.case==='RLY'?'\uFEFForder_id':'600')+main('try','运行样例','Play')+'<pre id="out">等待输入</pre><p>'+link('task:IT','查看集成测试 Task')+'</p>');
+ return head('重置全部演示项目')+box(note('清除本版原型的本地项目版本、会话与设置。')+row(btn('me','取消'),main('resetYes','重置演示','RotateCcw')))
+}
+function render(){
+ document.body.dataset.bg=s.config.system[2];
+ const views={home,projects,project:projectPage,new:newPage,create:newPage,info,stage,detail,history:historyPage,editor,chat:discussion,archive:outputs,resource:resourcePage,runtime,settings,config:configPage,auth:authorization,cli:clients,me:account,password:passwordPage,lib:library,component};
+ $('#app').innerHTML=page==='login'?login():shell()+(views[page]||simple)()+'</article></main>';
+ const canvas=$('.graph');if(canvas)canvas.scrollLeft=(canvas.scrollWidth-canvas.clientWidth)/2;
+ persist()
+}
+function go(q){page=q;document.body.classList.remove('drawer');render();window.scrollTo(0,0);if(page==='chat')scrollChat()}
+function handle(a,v,z,q){
+ if(page==='login'){
+ if(a==='demo'||a==='login'&&read('login')===s.config.system[1]&&read('pass')===password){use(s.selected);return go('home')}
+ return msg('请检查演练用户名与密码')
+ }
+ if(a==='logout')return go('login');
+ if(a==='resetYes'){s=demo();password='demo';use(s.selected);tab=0;for(const f of Object.values(filters))for(const k in f)f[k]='';return go('home')}
+ if(a==='menu'){document.body.classList.toggle('drawer');return}
+ if(a==='openTask'){use(v);i=+z;tid=q;return go('detail')}
+ if(a==='resource'){resource={kind:v,n:+z,j:+q};return go('resource')}
+ if(a==='implTask'){i=2;tid=v;return go('detail')}
+ if(a==='team'){i=+v;tid='';return go('stage')}
+ if(a==='pick'||a==='info'||a==='project'){
+ use(a==='project'?s.projects.find(o=>o.key===v).versions[0].id:v);
+ return go(a==='pick'?'stage':a)
+ }
+ if(a==='new'||a==='create'||a==='feedback'){feedback=a==='feedback';return go(a==='create'?'create':'new')}
+ if(a==='make'){
+ const title=read('title'),goal=read('goal'),version=read('version'),name=read('projectName');
+ if(!goal||!title||!/^v?[0-9][0-9A-Za-z._-]*$/.test(version)||page==='create'&&!name)throw Error('请补齐项目、目标与合法版本号。');
+ let o=p;
+ if(name){if(s.projects.some(x=>x.name===name))throw Error('已存在同名项目，请为其新建版本。');o=project(name,'PR'+(s.projects.length+1),version);s.projects.push(o)}
+ const x=createVersion(o,title,goal,'',feedback?w.case:/BOM|乱码/i.test(goal)?'RLY':/导出.*订单|订单.*导出/.test(goal)?'ATL':/采购.*审批/.test(goal)?'PO':'',version);x.initial=goal;if(feedback)x.from=w.id;use(x.id);return begin('plan')
+ }
+ if(a==='task'){tid=v;return go('detail')}
+ if(a==='archive'){index=+v;return go('archive')}
+ if(a==='doSkip'){
+ if(![0,1,4].includes(i)||!available(w,i)||!read('why')||w.graphs[i]&&!w.graphs[i].skip)throw Error('请补充沿用依据');
+ replace(w,i,{i,nodes:[],skip:read('why')},'跳过 · '+read('why'),p);return go('stage')
+ }
+ if(a==='chat'){if(['dag','plan'].includes(v))tid='';return begin(v)}
+ if(a==='chatmode'){const c=activeDialog();readChat();return enterConversation(c,v)}
+ if(a==='openchat'){use(v);v=z;a='resume'}
+ if(a==='resume'){const c=w.dialogs.find(d=>d.id===+v);return enterConversation(c,c.kind)}
+ if(a==='filterApply'||a==='filterClear'){return applyFilters(a==='filterClear')}
+ if(page==='chat'&&['send','hint','commit'].includes(a)){
+ const c=activeDialog();readChat();
+ if(a==='commit')return commitChat(c);
+ const hints=c.removed?[]:c.kind==='plan'?options[i]:c.kind==='dag'?['拆分子任务','调整前置','删除任务']:c.kind==='task'?methods:['增加输入检查','优化'];
+ return sendChat(a==='hint'?hints[+v]:c.d.text)
+ }
+ const g=w.graphs[i],t=g&&get(g,tid);
+ if(a==='saveCode'){
+ const x=taskEdit(g,{target:tid,action:'手工修改',code:$('#source').value,reason:read('why'),author:s.config.system[0]});
+ replace(w,i,x,'手工修改 '+tid+' · '+read('why'),p);delete w.edits[i+':'+tid];try{runOne(w,p,x,s.config,tid)}catch(e){msg(e.message)}return go('detail')
+ }
+ if(a==='fail'||a==='step'||a==='auto'){
+ advance(w,p,g,s.config,a==='auto',a==='fail'?tid:false);render();return
+ }
+ if(a==='runTask'){msg('执行结果：'+runOne(w,p,g,s.config,tid));return render()}
+ if(a==='retry'){if(!stageReady(w,i)||p.fault&&i===4)throw Error('请先解除阻断。');resetTask(t);w.rev++;return go('stage')}
+ if(a==='approve'){approve(w,p,g,t,read('why'));return go('stage')}
+ if(a==='reject'){
+ if(t.status!=='待确认')throw Error('当前没有待确认结果');
+ if(!read('why'))throw Error('请填写拒绝原因');
+ t.runs.at(-1).log.push('人工拒绝 · '+read('why'));t.evidence='人工拒绝 · '+read('why');t.status='失败';if(t.manualRequest)t.manualRequest.status='人工拒绝';t.runs.at(-1).endedAt=iso();t.runs.at(-1).outcome='人工拒绝';w.rev++;return render()
+ }
+ if(a==='doReturn'||a==='rebase'){
+ const y=clone(w.graphs[2]),id=a==='doReturn'?read('cause'):'IT',why=a==='doReturn'?read('why'):'按 '+p.active+' 重新集成';
+ if(!why)throw Error('请填写复现条件');
+ get(y,id).notes.push(why);y.base=p.active;rework(y,impacted(y,id));replace(w,2,y,why,p);i=2;tid=id;return go('detail')
+ }
+ if(a==='launch'){if(!w.graphs[2]?.output)throw Error('请先生成当前制品');i=2;return go('trial')}
+ if(a==='try'){
+ let input=read('sample');if(!input)throw Error('请输入样例');
+ $('#out').textContent=w.domain?(+input>=1000?'生成主管待办，禁止自批':'免主管审批'):w.case==='RLY'?input.replace(/^\uFEFF/,''):w.case==='ATL'?'从第 '+input+' 行恢复 · '+w.check:'演练输入 '+input+' · 请核对 '+w.check;return
+ }
+ if(['outage','probe','recover','rollback'].includes(a)){
+ if(p.running?.version!==w.id||p.running.candidate!==p.active)throw Error('请查看当前运行版本');
+ let text={outage:'连接池耗尽，暂停写入',probe:'最后一次写入已成功，避免重复',recover:'恢复连接，回读与重试通过',rollback:'新请求回到原运行制品'}[a];
+ if(a==='outage'){if(p.fault)throw Error('故障已隔离');text=(g?.rule?.[1]||'运行制品探针异常')+'，暂停写入；写入超时 5/20，队列 18';p.fault=true;p.diagnosed=false;p.running.health='写入隔离'}
+ if(a==='probe'){if(!p.fault)throw Error('暂无故障');p.diagnosed=true}
+ if(a==='recover'){if(!p.fault||!p.diagnosed)throw Error('先核对最后一次写入回执');p.fault=false;const health=get(w.graphs[4],'O5');if(w.shipped===p.active&&health?.status==='失败'){resetTask(health);advance(w,p,w.graphs[4],s.config,true)}else p.running.health='健康'}
+ if(a==='rollback'){if(!p.fault)throw Error('当前未隔离');if(!read('reason'))throw Error('请先填写回退原因');text+=' · '+read('reason');p.active=p.running.previous;p.running=null;p.fault=false}
+ p.events.unshift([now(),{outage:'故障',probe:'诊断',recover:'恢复',rollback:'回退'}[a],p.active,text]);return render()
+ }
+ if(a==='export'){
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify({simulation:true,project:p.name,runtime:p.events,version:w},null,2)],{type:'application/json'}));el.download=w.key+'-'+w.version+'.json';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000);return
+ }
+ if(['home','projects','history','me','settings','password','lib','editor','runtime','skip','return','reset','cli'].includes(a))return go(a);
+ admin(a,v)
+}
+function applyFilters(clear=false){
+ const f=filters[page];if(!f)return;
+ for(const k in f)f[k]=clear?'':$('#filter-'+k)?.value??f[k];
+ if(f.project&&!s.projects.find(o=>o.key===f.project)?.versions.some(v=>v.id===f.version))f.version='';
+ if(f.from&&f.to&&f.from>f.to){f.to='';msg('结束日期不得早于起始日期。')}
+ render()
+}
+function act(...args){try{handle(...args)}catch(e){msg(e.message)}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&!el.disabled)act(...el.dataset.a.split(':'))});
+document.addEventListener('input',e=>{
+ if(page==='chat'&&e.target.id.startsWith('f-'))readChat();
+ if(e.target.id==='source'){w.edits[i+':'+tid]=e.target.value;persist()}
+});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='project'||el.id==='versionChoice'){use(el.id==='project'?s.projects.find(o=>o.key===el.value).versions[0].id:el.value);return go(['settings','lib','project'].includes(page)?page:'stage')}
+ if(el.id==='filter-project'){applyFilters();return}
+ if(page==='chat'&&el.tagName==='SELECT'&&el.id.startsWith('f-'))changeChat(el.id.slice(2))
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&['pass','f-text'].includes(e.target.id)){e.preventDefault();act(page==='login'?'login':'send')}});
+render();
+
+</script></body></html>

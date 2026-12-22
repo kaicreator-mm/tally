@@ -1,0 +1,1 @@
+{"name":"tally-engineering-teams","private":true,"scripts":{"build":"node build.cjs","test":"node build.cjs && node test.cjs"},"devDependencies":{"lucide":"1.8.0"}}
