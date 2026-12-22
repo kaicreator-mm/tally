@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {history,completion,sessionTitle,syncDraftContext} from '../../../../apps/tally-web/src/features/v220/conversations/index.ts'
+import {history,completion,sessionTitle,syncDraftContext,fieldLabel,fieldOptions,actionLabel,DAG_ACTION_OPTIONS} from '../../../../apps/tally-web/src/features/v220/conversations/index.ts'
 const v={id:'a',subject:'alice',projectId:'p',versionId:'v',taskId:'D2',updated:12,last:3,checkpoint:1,revision:3,targetRevision:1}
 test('one conversation is scoped by subject, filters and time',()=>{
  assert.deepEqual(history([v,{...v,subject:'bob'}],'alice',{from:12,taskId:'D2'}),[v])
@@ -28,4 +28,19 @@ test('context change sync keeps matching draft values, prunes removed fields and
  assert.equal(synced.draft.text,'unsent')
  assert.deepEqual(synced.draft.context,{targetRevision:2,fields:['goal','format']})
  assert.equal(syncDraftContext(synced.draft,{targetRevision:2,fields:[{name:'goal'},{name:'format'}]}).updated,false)
+})
+
+test('structured DAG fields have bilingual labels and meaningful action options',()=>{
+ for(const [name,zh,en] of [['action','动作','Action'],['target','目标任务','Target task'],['dependencies','前置任务','Dependencies'],['name','名称','Name'],['check','完成标准','Completion criteria'],['agent','执行者','Executor'],['code','代码','Code']]){
+  assert.equal(fieldLabel({name,label:name},'zh'),zh)
+  assert.equal(fieldLabel({name,label:name},'en'),en)
+ }
+ assert.ok(DAG_ACTION_OPTIONS.includes('reviseGoal')&&DAG_ACTION_OPTIONS.includes('setDependencies')&&
+  DAG_ACTION_OPTIONS.includes('splitTask')&&DAG_ACTION_OPTIONS.includes('remove'))
+ assert.deepEqual(fieldOptions({name:'action'}),[...DAG_ACTION_OPTIONS])
+ assert.deepEqual(fieldOptions({name:'action',options:['reviseGoal','remove']}),['reviseGoal','remove'])
+ assert.equal(fieldOptions({name:'goal'}),undefined)
+ assert.equal(actionLabel('reviseGoal','zh'),'调整目标')
+ assert.equal(actionLabel('remove','en'),'Remove task')
+ assert.equal(actionLabel('custom','zh'),'custom')
 })

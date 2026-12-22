@@ -8,7 +8,7 @@ export const messages={
     info:'按任一次执行的时间筛选，列表显示当前执行时间。时区',busy:'正在读取任务…',
     partial:'部分来源不可用，仅显示可确认的任务。',empty:'当前筛选下没有任务',pages:'工作台分页',
     prev:'上一页',next:'下一页',page:(n:number)=>'第 '+n+' 页',
-    count:(shown:number,total:number|null)=>shown+' / '+(total??'…')+' 项任务',
+    count:(shown:number|null,total:number|null)=>(shown??'…')+' / '+(total??'…')+' 项任务',
     waitingReasons:{
       DEPENDENCY:'等待上游',APPROVAL:'等待审批',REVIEW:'等待复核',AUTHORITY:'等待授权',
       STALE:'输入已变更，等待核对',RECONCILE:'待核对原操作',NOTES_ONLY:'仅保存摘要，未执行',
@@ -25,7 +25,7 @@ export const messages={
     info:'Dates match any attempt. The table shows the current attempt. Time zone',busy:'Loading tasks…',
     partial:'Some sources are unavailable. Showing confirmed tasks only.',empty:'No matching tasks.',pages:'Task pages',
     prev:'Previous',next:'Next',page:(n:number)=>'Page '+n,
-    count:(shown:number,total:number|null)=>shown+' / '+(total??'…')+' tasks',
+    count:(shown:number|null,total:number|null)=>(shown??'…')+' / '+(total??'…')+' tasks',
     waitingReasons:{
       DEPENDENCY:'Waiting for upstream',APPROVAL:'Waiting for approval',REVIEW:'Waiting for review',AUTHORITY:'Waiting for authority',
       STALE:'Stale input; needs refresh',RECONCILE:'Reconcile previous operation',NOTES_ONLY:'Notes saved; not executed',

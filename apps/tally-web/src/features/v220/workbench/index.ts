@@ -71,23 +71,16 @@ export async function loadTasks(read:Http['read'],q:Query,catalog:Project[],time
   }
   return page.value
 }
-// Exact result count for the current filters. The Host read model has no total, so a query with
-// more than one page is walked through the same authorized cursor contract. A single page is
-// already its own total and costs no extra request.
-export async function countTasks(read:Http['read'],q:Query,catalog:Project[],timeZone?:string):Promise<number>{
-  const base={...q,cursor:'',back:[],focus:'',scroll:0}
-  const rows=new Set<string>(),cursors=new Set<string>()
-  let query=base
-  for(;;){
-    const page=await loadTasks(read,query,catalog,timeZone)
-    for(const row of page.data){
-      const href=taskHref(row.key)
-      if(rows.has(href))throw new Error('DUPLICATE')
-      rows.add(href)
-    }
-    if(!page.nextCursor)return rows.size
-    if(!page.data.length||cursors.has(page.nextCursor))throw new Error('BAD_PAGE')
-    cursors.add(page.nextCursor)
-    query={...base,cursor:page.nextCursor}
-  }
+// Exact result count for the current filters, computed by the same authorized Host projection as the
+// visible rows. No cursor walk or per-page DAG metadata enrichment is needed just to show a total.
+export async function countTasks(read:Http['read'],q:Query,_catalog:Project[],timeZone?:string):Promise<number>{
+ const path=requestPath(q,timeZone).replace(/^\/tasks(?=\?|$)/,'/task-count')
+ const result=await read(path)
+ if(!result.ok)throw new Error(result.failure.kind==='offline'?'OFFLINE':'UNAVAILABLE')
+ const value=result.value as {total?:number,scope?:{kind:string,projectId?:string,versionId?:string|null}}
+ const scope=value.scope
+ if(!Number.isSafeInteger(value.total)||(value.total as number)<0||!scope)throw new Error('BAD_PAGE')
+ if(q.projectId?scope.kind!=='PROJECT'||scope.projectId!==q.projectId||scope.versionId!==(q.versionId||null)
+   :scope.kind!=='VISIBLE_SET')throw new Error('BAD_SCOPE')
+ return value.total as number
 }

@@ -31,7 +31,32 @@ const fieldLabels:Record<string,Record<Lang,string>>={
  goal:{zh:'目标',en:'Goal'},
  format:{zh:'格式',en:'Format'},
  reason:{zh:'原因',en:'Reason'},
- notes:{zh:'备注',en:'Notes'}
+ notes:{zh:'备注',en:'Notes'},
+ action:{zh:'动作',en:'Action'},
+ target:{zh:'目标任务',en:'Target task'},
+ dependencies:{zh:'前置任务',en:'Dependencies'},
+ name:{zh:'名称',en:'Name'},
+ check:{zh:'完成标准',en:'Completion criteria'},
+ agent:{zh:'执行者',en:'Executor'},
+ code:{zh:'代码',en:'Code'}
+}
+// Structured DAG fields use protocol action names as values; show readable labels without
+// changing the value sent through the chat interval.
+export const DAG_ACTION_OPTIONS=['reviseGoal','setDependencies','splitTask','remove','reorder','addTask','reviewInputs'] as const
+const actionLabels:Record<string,Record<Lang,string>>={
+ reviseGoal:{zh:'调整目标',en:'Revise goal'},
+ setDependencies:{zh:'调整前置',en:'Set dependencies'},
+ splitTask:{zh:'拆分子任务',en:'Split task'},
+ remove:{zh:'删除任务',en:'Remove task'},
+ reorder:{zh:'调整顺序',en:'Reorder'},
+ addTask:{zh:'新增任务',en:'Add task'},
+ reviewInputs:{zh:'复核上游输入',en:'Review upstream inputs'}
+}
+export function actionLabel(value:string,lang:Lang){
+ return actionLabels[value]?.[lang]??value
+}
+export function fieldOptions(field:{name:string,options?:string[]}){
+ return field.options&&field.options.length?field.options:field.name==='action'?[...DAG_ACTION_OPTIONS]:undefined
 }
 // Known form fields arrive from the Host as {name,label:name}; show their bilingual label while
 // keeping any Host-supplied label for fields outside the known set.

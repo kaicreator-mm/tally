@@ -72,10 +72,12 @@ test('pending human actions require an explicit Host waiting reason in the human
     task('OBSERVE', {waitingReason: 'OBSERVE_ONLY'}),
     task('UNKNOWN', {waitingReason: 'SOMETHING_ELSE'}),
     task('BLANK', {waitingReason: '   '}),
-    task('BARE')
+    task('BARE'),
+    task('DONE', {waitingReason: 'APPROVAL', status: 'SUCCEEDED'}),
+    task('AUTHOR', {waitingReason: 'INDEPENDENT_REVIEW'})
   ];
   assert.deepEqual(pendingHumanActions(rows).map(row => row.key.taskId),
-    ['APPROVAL', 'REVIEW', 'RUN', 'INPUT', 'REQUEST']);
+    ['APPROVAL', 'REVIEW', 'INPUT']);
   assert.deepEqual(pendingHumanActions([task('BARE', {status: 'REQUESTED'})]), []);
 });
 

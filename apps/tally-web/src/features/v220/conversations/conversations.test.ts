@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {mkdirSync, rmSync} from 'node:fs';
 import {join, dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {history, fieldLabel, insertHintText, hintsFor, sessionProjects, sessionVersions, sessionTitle, syncDraftContext} from './index.ts';
+import {history, fieldLabel, fieldOptions, actionLabel, DAG_ACTION_OPTIONS, insertHintText, hintsFor, sessionProjects, sessionVersions, sessionTitle, syncDraftContext} from './index.ts';
 import type {Thread} from './index.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -229,4 +229,34 @@ test('reopened thread with changed context shows a bilingual notice and synchron
   assert.equal(en.includes('>Notes<'), false);
   assert.match(en, /unsubmitted text/);
   assert.match(en, /value="my goal"/);
+});
+
+test('structured DAG form renders labelled fields and readable action options from Host fields', {skip}, async () => {
+  const view = {
+    ...thread({id: 'dag-session', phase: 'testing', taskId: '', last: 0, checkpoint: 0}),
+    messages: [], rounds: [],
+    fields: [
+      {name: 'action', label: 'action', options: ['reviseGoal', 'setDependencies', 'splitTask', 'remove']},
+      {name: 'target', label: 'target'}, {name: 'dependencies', label: 'dependencies'},
+      {name: 'goal', label: 'goal'}, {name: 'name', label: 'name'},
+      {name: 'check', label: 'check'}, {name: 'agent', label: 'agent'}, {name: 'code', label: 'code'}
+    ]
+  };
+  const html = await render('ConversationPage', {
+    initial: view, lang: 'zh', ports: {append: async () => view, finish: async () => view}
+  });
+  assert.match(html, /<label>动作<select[^>]*name="action"/);
+  assert.match(html, /<option value="reviseGoal"[^>]*>调整目标<\/option>/);
+  assert.match(html, /<option value="setDependencies"[^>]*>调整前置<\/option>/);
+  assert.match(html, /<option value="splitTask"[^>]*>拆分子任务<\/option>/);
+  assert.match(html, /<option value="remove"[^>]*>删除任务<\/option>/);
+  for (const label of ['目标任务', '前置任务', '目标', '名称', '完成标准', '执行者', '代码'])
+    assert.match(html, new RegExp('<label>' + label + '<input'), label);
+  const actionOnly = await render('ConversationPage', {
+    initial: {...view, fields: [{name: 'action', label: 'action'}]}, lang: 'en',
+    ports: {append: async () => view, finish: async () => view}
+  });
+  assert.match(actionOnly, /<option value="reviseGoal"[^>]*>Revise goal<\/option>/);
+  assert.deepEqual(fieldOptions({name: 'action'}), [...DAG_ACTION_OPTIONS]);
+  assert.equal(actionLabel('reviseGoal', 'en'), 'Revise goal');
 });

@@ -50,36 +50,18 @@ test('waiting taxonomy is localized and completedAt is shown only for SUCCEEDED'
   assert.equal(taskStatusText({status: 'SUCCEEDED'}, 'zh-CN'), '已完成');
 });
 
-test('countTasks walks the real cursor pages without duplicating rows', async () => {
+test('countTasks reads one authorized Host total and rejects malformed responses', async () => {
   const catalog = [{projectId: 'P', name: 'P', versions: [{versionId: 'v1', canonicalVersion: '2.2.0'}]}];
-  const row = (taskId: string) => ({
-    key: {projectId: 'P', versionId: 'v1', phase: 'implementation', taskId},
-    projectName: 'P', canonicalVersion: '2.2.0', status: 'SUCCEEDED' as const,
-    startedAt: null, completedAt: null, updatedAt: null, attempts: 0
-  });
-  const pages: Record<string, {data: Row[]; nextCursor?: string}> = {
-    '': {data: [row('D1')], nextCursor: 'cursor-2'},
-    'cursor-2': {data: [row('D2')], nextCursor: 'cursor-3'},
-    'cursor-3': {data: [row('D3')]}
-  };
   const read = async (path: string) => {
-    const cursor = new URL(path, 'http://localhost').searchParams.get('cursor') ?? '';
-    const page = pages[cursor]!;
-    return {
-      ok: true as const,
-      value: {
-        data: page.data, scope: {kind: 'VISIBLE_SET'} as const, revision: 1,
-        observedAt: '2026-12-21T00:00:00.000Z', completeness: {status: 'complete'} as const,
-        allowedActions: [], ...(page.nextCursor ? {nextCursor: page.nextCursor} : {})
-      }
-    };
+    assert.match(path, /^\/task-count(?:\?|$)/);
+    assert.equal(new URL(path, 'http://localhost').searchParams.has('cursor'), false);
+    return {ok: true as const, value: {total: 3, scope: {kind: 'VISIBLE_SET'} as const}};
   };
   assert.equal(await countTasks(read, initial(), catalog), 3);
-  const loop = async (_path: string) => {
-    const page = await read('');
-    return {...page, value: {...page.value, nextCursor: 'same'}};
-  };
-  await assert.rejects(() => countTasks(loop, initial(), catalog), /BAD_PAGE|DUPLICATE/);
+  const malformed = async (_path: string) => ({ok: true as const, value: {total: '3', scope: {kind: 'VISIBLE_SET'} as const}});
+  await assert.rejects(() => countTasks(malformed, initial(), catalog), /BAD_PAGE/);
+  const wrongScope = async (_path: string) => ({ok: true as const, value: {total: 3, scope: {kind: 'PROJECT', projectId: 'Q', versionId: null} as const}});
+  await assert.rejects(() => countTasks(wrongScope, initial(), catalog), /BAD_SCOPE/);
 });
 
 test('rendered task results show N / M count, waiting taxonomy and completedAt suppression', {skip}, async () => {

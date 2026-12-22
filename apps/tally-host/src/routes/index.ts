@@ -1,4 +1,5 @@
 import {serviceRoutes} from './services.ts'
+import {AsyncLocalStorage} from 'node:async_hooks'
 import type {Services} from './services.ts'
 import {randomUUID} from 'node:crypto'
 import {dirname} from 'node:path'
@@ -63,7 +64,12 @@ type VersionPhase={phase:Phase,source:'plan'|'chat',
  chat:{rounds:number,messages:number,checkpoint:number}}
 type VersionRuntime={available:true,live:string,checks:{id:string,healthy:boolean}[],
  history:{source:string,decision:string,actor:string,time:string}[],release:unknown}|{available:false,reason:string}
-const SNAPSHOT_LIMIT=25
+const SNAPSHOT_LIMIT=10
+const BASE_CHAT_FIELDS=['goal','format','reason','notes'] as const
+// Structured DAG edits are only exposed when a trusted workflows+proposePatch provider is present.
+// Without that provider the generic notes form stays unchanged.
+const DAG_CHAT_FIELDS=['action','target','dependencies','goal','name','check','agent','code','format','reason','notes'] as const
+const DAG_ACTIONS=['reviseGoal','setDependencies','splitTask','remove','reorder','addTask','reviewInputs'] as const
 const planState=(p:{frozen:boolean,review:unknown,approval:unknown}):PlanState=>
  p.frozen?'FROZEN':p.approval?'APPROVED':p.review?'REVIEWED':'DRAFT'
 export function registerRoutes(store:Store,opts:Options){
@@ -72,6 +78,32 @@ export function registerRoutes(store:Store,opts:Options){
   log:{write:(row:Record<string,unknown>)=>opts.log?.(row)}}
  const hasher=scryptHasher(),account=profileSettings(store,hasher)
  const attempts=createAttempts({...ports,store,objects:createFileObjects(dirname(store.path))})
+ const requestPlans=new AsyncLocalStorage<Map<string,unknown>>()
+ function plannerFor(actor:string,context:{actor?:string,projectId:Id,versionId:Id,phase:Phase}){
+  const compute=()=>{
+   const workflow=opts.workflows?.({...context,actor})??null
+   const bound=workflow?bindWorkflow(store,attempts,{...context,actor},workflow):null
+   return {workflow,bound,plan:bound?.planner?.read()??null}
+  }
+  const cache=requestPlans.getStore(),key=JSON.stringify([actor,context.projectId,context.versionId,context.phase])
+  if(!cache)return compute()
+  if(!cache.has(key))cache.set(key,compute())
+  return cache.get(key) as ReturnType<typeof compute>
+ }
+ async function plannedTasks(actor:string):Promise<RunRequest[]>{
+  if(!opts.workflows)return []
+  const scopes=store.select<{projectId:Id,versionId:Id}>(
+   'SELECT v.project_id AS projectId,v.version_id AS versionId FROM versions v JOIN grants g ON v.project_id=g.project_id WHERE g.account_id=? AND g.access IN (\'read\',\'write\')',
+   [actor],10000)
+  const rows:RunRequest[]=[]
+  for(const scope of scopes)for(const phase of PHASES){
+   const {plan}=plannerFor(actor,{...scope,phase})
+   if(!plan)continue
+   for(const node of plan.graph.nodes)rows.push({schemaVersion:1,requestId:asId(digest(['planned',plan.digest,node.key]))!,
+    conversationId:asId(plan.digest)!,round:plan.graph.revision,target:{kind:'TASK',key:node.key},kind:'runTask'})
+  }
+  return rows
+ }
  const entries=<T>(sql:string)=>store.select<{data:string}>(sql,[],10000).map(x=>JSON.parse(x.data) as T)
  // Planner metadata for a task list: the node goal is its name and the current preview gap is its
  // waiting reason. A planner that is absent, unreadable or refuses the actor omits the optional
@@ -89,11 +121,8 @@ export function registerRoutes(store:Store,opts:Options){
   for(const group of groups.values()){
    try{
     const context={actor,projectId:group.projectId,versionId:group.versionId,phase:group.phase}
-    const services=workflows(context)
-    if(!services)continue
-    const bound=bindWorkflow(store,attempts,context,services)
-    const plan=bound.planner?.read()
-    if(!plan)continue
+    const {bound,plan}=plannerFor(actor,context)
+    if(!bound||!plan)continue
     const reviewed=!!plan.review&&!!plan.approval&&plan.frozen
     let preview:Record<string,{gaps:readonly string[]}>|null=null
     try{preview=bound.preview(plan.graph,reviewed)}catch{preview=null}
@@ -102,7 +131,7 @@ export function registerRoutes(store:Store,opts:Options){
      if(!node)continue
      const meta:TaskMetadata={name:node.goal}
      const gap=preview?.[row.key.taskId]?.gaps.find(item=>typeof item==='string'&&item.trim()!=='')
-     if(gap)meta.waitingReason=gap
+     if(gap&&row.status!=='SUCCEEDED')meta.waitingReason=gap==='REVIEW'&&plan.author===actor?'INDEPENDENT_REVIEW':gap
      out.set(rowKey(row.key),meta)
     }
    }catch{/* The list keeps its core columns when a planner cannot answer. */}
@@ -111,7 +140,7 @@ export function registerRoutes(store:Store,opts:Options){
  }
  const indexFor=(timeZone?:string)=>createTaskIndex({...ports,store,enrich:taskMetadata,runs:{
   attempts:async()=>({items:entries<Attempt>('SELECT record AS data FROM attempts'),gap:null}),
-  requests:async()=>({items:entries<{request:RunRequest}>('SELECT body AS data FROM chat_outbox').map(x=>x.request),gap:null})
+  requests:async subject=>({items:[...entries<{request:RunRequest}>('SELECT body AS data FROM chat_outbox').map(x=>x.request),...await plannedTasks(subject)],gap:null})
  }},timeZone===undefined?{}:{timeZone})
  const index=indexFor()
  function access(actor:string,t:Target){
@@ -120,15 +149,18 @@ export function registerRoutes(store:Store,opts:Options){
     [k.projectId,k.versionId,actor,'write'],1)[0]
   if(!v)return null
   if(opts.policy)return opts.policy(actor,t)
-  let workflow:null|ReturnType<Workflows>=null
+  let workflow:null|ReturnType<Workflows>=null,graphExists=false,planRevision:number|null=null
   if(t.kind==='DAG'&&opts.workflows){
-   const context={actor,projectId:k.projectId,versionId:k.versionId,phase:k.phase}
-   workflow=opts.workflows(context)
+   const context={projectId:k.projectId,versionId:k.versionId,phase:k.phase}
+   const current=plannerFor(actor,context)
+   workflow=current.workflow
+   graphExists=!!current.plan
+   if(current.plan)planRevision=current.plan.graph.revision
   }
   const adjustable=t.kind==='DAG'&&!!opts.proposePatch&&!!workflow
-  const graphExists=adjustable&&!!bindWorkflow(store,attempts,{actor,projectId:k.projectId,versionId:k.versionId,phase:k.phase},workflow!).planner?.read()
-  return {revision:Number(JSON.parse(v.record).revision),allowedFields:['goal','format','reason','notes'],deleted:false,
-   blocked:!adjustable,frozen:!adjustable,graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined}
+  const allowedFields=adjustable?DAG_CHAT_FIELDS:BASE_CHAT_FIELDS
+  return {revision:planRevision??Number(JSON.parse(v.record).revision),allowedFields,deleted:false,
+   blocked:!adjustable,frozen:!adjustable,graphExists:adjustable&&graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined}
  }
  const chat=createConversations(store,{access,now:Date.now})
  // Real catalog and planner names for threads, when those sources answer for this actor. A missing
@@ -158,9 +190,8 @@ export function registerRoutes(store:Store,opts:Options){
     if(!nodes){
      nodes=new Map()
      try{
-      const context={actor,projectId:scope.projectId,versionId:scope.versionId,phase:scope.phase}
-      const services=workflows(context)
-      const plan=services?bindWorkflow(store,attempts,context,services).planner?.read():null
+      const context={projectId:scope.projectId,versionId:scope.versionId,phase:scope.phase}
+      const {plan}=plannerFor(actor,context)
       if(plan)for(const node of plan.graph.nodes)nodes.set(node.key.taskId,node.goal)
      }catch{}
      plans.set(at,nodes)
@@ -178,13 +209,15 @@ export function registerRoutes(store:Store,opts:Options){
   const meta=(await threadMetadata(who,[x.target])).get(targetKey(x.target))??{}
   return {id,subject:who,projectId:k.projectId,versionId:k.versionId,phase:k.phase,
    taskId:x.target.kind==='TASK'?x.target.key.taskId:'',updated:x.updated,revision:x.revision,targetRevision:policy.revision,
-   last:x.last,checkpoint:x.checkpoint,...meta,fields:policy.allowedFields.map(name=>({name,label:name})),
+   last:x.last,checkpoint:x.checkpoint,...meta,
+   fields:policy.allowedFields.map(name=>name==='action'
+    ?{name,label:name,options:[...DAG_ACTIONS]}:{name,label:name}),
    messages:chat.messages(who,id,Math.max(0,x.last-200),200).map(({seq,message:{clientMessageId,event:e}})=>({seq,clientMessageId,text:e.kind==='text'?e.text:JSON.stringify(e.formPatch)})),
    rounds:chat.history(who,id,Math.max(0,x.round-200),200).map(c=>({...c.summary,reason:c.reason??c.state}))}
  }
  // A read-only version archive built from the facts the host already holds. No release object is
  // synthesized when a provider is absent; each phase falls back to its durable chat counts.
- async function versionRecord(actor:string,projectId:Id,versionId:Id){
+ async function versionRecord(actor:string,projectId:Id,versionId:Id,recheck:()=>Promise<string>){
   const version=(await ports.projects.versions(projectId)).find(v=>v.versionId===versionId)
   if(!version)throw new Refusal(404,'NOT_FOUND')
   const project=await ports.projects.find(projectId)
@@ -201,38 +234,33 @@ export function registerRoutes(store:Store,opts:Options){
    const chat={rounds:thread?.round??0,messages:thread?.last??0,checkpoint:thread?.checkpoint??0}
    let source:'plan'|'chat'='chat',plan:VersionPhase['plan']=null
    if(opts.workflows){
-    const context={actor,projectId,versionId,phase}
-    let workflow:null|ReturnType<Workflows>=null
-    try{workflow=opts.workflows(context)}catch{workflow=null}
-    if(workflow){
-     const planner=bindWorkflow(store,attempts,context,workflow).planner
-     if(planner){
+    const context={projectId,versionId,phase}
+    try{
+     const {bound,plan:current}=plannerFor(actor,context)
+     const planner=bound?.planner
+     if(planner&&current){
+      source='plan'
+      plan={seq:current.seq,revision:current.graph.revision,digest:current.digest,state:planState(current),tasks:current.graph.nodes.length}
       try{
-       const current=planner.read()
-       if(current){
-        source='plan'
-        plan={seq:current.seq,revision:current.graph.revision,digest:current.digest,state:planState(current),tasks:current.graph.nodes.length}
-        const upto=Math.min(current.seq,SNAPSHOT_LIMIT)
-        try{
-         for(let seq=1;seq<=upto;seq++){
-          const snapshot=planner.read(seq)
-          if(!snapshot||snapshot.seq!==seq)continue
-          snapshots.push({phase,seq:snapshot.seq,revision:snapshot.graph.revision,digest:snapshot.digest,state:planState(snapshot),
-           tasks:snapshot.graph.nodes.length,author:snapshot.author,review:snapshot.review,approval:snapshot.approval,graph:snapshot.graph})
-         }
-        }catch{truncated=true}
-        if(current.seq>SNAPSHOT_LIMIT)truncated=true
+       const history=planner.readHistory(SNAPSHOT_LIMIT),seen=new Set<number>()
+       for(const snapshot of history){
+        seen.add(snapshot.seq)
+        snapshots.push({phase,seq:snapshot.seq,revision:snapshot.graph.revision,digest:snapshot.digest,state:planState(snapshot),
+         tasks:snapshot.graph.nodes.length,author:snapshot.author,review:snapshot.review,approval:snapshot.approval,graph:snapshot.graph})
        }
-      }catch{/* A provider that cannot read this phase falls back to its durable chat counts. */}
+       const upto=Math.min(current.seq,SNAPSHOT_LIMIT)
+       for(let seq=1;seq<=upto;seq++)if(!seen.has(seq))truncated=true
+      }catch{truncated=true}
+      if(current.seq>SNAPSHOT_LIMIT)truncated=true
      }
-    }
+    }catch{/* A provider that cannot read this phase falls back to its durable chat counts. */}
    }
    phases.push({phase,source,plan,chat})
   }
   let runtime:null|VersionRuntime=null
   if(opts.runtime){
    try{
-    const report=await services.stage(actor,projectId,{projectId,versionId,phase:'operations'},'runtime',async()=>'') as
+    const report=await services.stage(actor,projectId,{projectId,versionId,phase:'operations'},'runtime',recheck) as
      {runtime:{live:string,checks:{id:string,healthy:boolean}[]},history:{source:string,decision:string,actor:string,time:string}[],release:unknown}
     runtime={available:true,live:report.runtime.live,checks:report.runtime.checks,history:report.history,release:report.release}
    }catch(e){
@@ -243,7 +271,7 @@ export function registerRoutes(store:Store,opts:Options){
   return {projectId,versionId,project:project.name,version:version.canonicalVersion,goal,acceptance,phases,
    snapshots:{items:snapshots,perPhaseLimit:SNAPSHOT_LIMIT,truncated},runtime}
  }
- return createHost(ports,{origin:opts.origin,hasher,mount:sessions=>{
+ const host=createHost(ports,{origin:opts.origin,hasher,mount:sessions=>{
   const credentials=opts.credentials??{has:()=>false}
   const models=createModels({...ports,store,sessions,credentials,gateway:opts.gateway??{probe:async()=>{throw new Refusal(503,'SOURCE_UNAVAILABLE')}}})
   const policy=createModelPolicy({...ports,store,sessions,credentials})
@@ -268,6 +296,10 @@ export function registerRoutes(store:Store,opts:Options){
   route('GET','tasks',(who,_id,_b,ctx)=>{
    const {timeZone,...filters}=queryOf(ctx)
    return (timeZone===undefined?index:indexFor(timeZone)).scanTasks(who,filters)
+  })
+  route('GET','task-count',(who,_id,_b,ctx)=>{
+   const {timeZone,...filters}=queryOf(ctx)
+   return (timeZone===undefined?index:indexFor(timeZone)).countTasks(who,filters)
   })
   route('GET','tasks/{id}',async(who,id,_b,ctx)=>{
    const target={...queryOf(ctx),taskId:id}
@@ -429,7 +461,7 @@ export function registerRoutes(store:Store,opts:Options){
     if(path==='version-record'){
      const versionId=asId(input.versionId)
      if(!versionId)throw new Refusal(422,'INVALID_INPUT')
-     return versionRecord(actor,pid,versionId)
+     return versionRecord(actor,pid,versionId,recheck)
     }
     const versionId=asId(input.versionId)
     if(versionId&&opts.workspace&&(path==='workspace'||path==='patches'&&input.body)){
@@ -600,4 +632,5 @@ export function registerRoutes(store:Store,opts:Options){
   }
   return routes
  }})
+ return {routes:host.routes,handle:(request:Request)=>requestPlans.run(new Map(),()=>host.handle(request))}
 }

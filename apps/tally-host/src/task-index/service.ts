@@ -20,7 +20,7 @@ import type {CatalogProject,Facts,RunRow,TaskFacts,TaskMetadata,TaskRow,TaskStat
 // What the execution modules hand over: the run requests and the runs as the contract states them,
 // each list whole or named as a source that could not be read.
 export type RunPage<T>={items:T[],gap:Id|null}
-export type Runs={requests():Promise<RunPage<RunRequest>>,attempts():Promise<RunPage<Attempt>>}
+export type Runs={requests(subject:Id):Promise<RunPage<RunRequest>>,attempts():Promise<RunPage<Attempt>>}
 // The index mints nothing and writes nothing: it needs no identifiers, only the store to read the
 // revision from, the clock, the log, the catalog and the runs.
 export type TaskIndexDeps={store:Store,clock:Clock,log:Log,projects:Projects,runs:Runs,
@@ -33,6 +33,7 @@ export type TaskIndex={
   // The zone local days are judged in: the one the host runs in unless one is given.
   readonly timeZone:string
   scanTasks(subject:Id,query?:unknown,cursor?:unknown):Promise<Read<TaskRow>>
+  countTasks(subject:Id,query?:unknown):Promise<{total:number,scope:Read<TaskRow>['scope'],revision:number,observedAt:string,completeness:Read<TaskRow>['completeness']}>
   readTask(subject:Id,key:unknown):Promise<TaskDetail>
 }
 
@@ -100,14 +101,14 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
     return {projects:seen,gaps}
   }
   // The facts, both lists read at once; a list that could not be read is named.
-  async function facts():Promise<{facts:Facts,gaps:Id[]}>{
-    const [requests,attempts]=await Promise.all([runs.requests(),runs.attempts()])
+  async function facts(subject:Id):Promise<{facts:Facts,gaps:Id[]}>{
+    const [requests,attempts]=await Promise.all([runs.requests(subject),runs.attempts()])
     return {facts:{requests:requests.items,attempts:attempts.items},gaps:[attempts.gap,requests.gap].filter((gap):gap is Id=>gap!==null)}
   }
   const taskOf=(target:RunRequest['target']):TaskKey|null=>target.kind==='TASK'?target.key:null
   const same=(left:TaskKey,right:TaskKey):boolean=>rowKey(left)===rowKey(right)
 
-  async function scanTasks(subject:Id,input:unknown,cursor?:unknown):Promise<Read<TaskRow>>{
+  async function queryTasks(subject:Id,input:unknown,cursor:unknown,metadata:boolean):Promise<{page:Read<TaskRow>,total:number}>{
     const query=parsedQuery(input===undefined?{}:input,pageSize)
     if(cursor!==undefined)query.cursor=cursor
     const interval=intervalOf({from:query.from,until:query.until},timeZone)
@@ -134,7 +135,7 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
       from:interval.value.from,until:interval.value.until,limit:query.limit},seen:seen.projects.map(item=>item.projectId)})
     const issued=query.cursor===null?null:decodeCursor(query.cursor)
     const resume=issued!==null&&issued.snapshot===snapshot?issued.position:null
-    const loaded=await facts()
+    const loaded=await facts(subject)
     // Without the runs nothing can be vouched for: a task shown as only asked for may be in its third run.
     const projected=loaded.gaps.includes(RUNS_ATTEMPTS)?{rows:[] as TaskRow[],facts:new Map<string,TaskFacts>(),gaps:[] as Id[]}
       :projectFacts(loaded.facts,seen.projects)
@@ -147,7 +148,7 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
     // Optional metadata is attached only where a real source supplied it; a row without it keeps
     // exactly the columns the projection knows.
     let data=page
-    if(enrich&&page.length){
+    if(metadata&&enrich&&page.length){
       const extra=await enrich(subject,page)
       data=page.map(row=>{
         const meta=extra.get(rowKey(row.key))
@@ -162,7 +163,14 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
       completeness:gaps.length===0?{status:'complete'}:{status:'partial',gaps},allowedActions:[]}
     if(from+query.limit<selected.length)answer.nextCursor=encodeCursor({snapshot,position:positionOf(page[page.length-1] as TaskRow)})
     log.write({event:'tasks.scanned',actor:subject,rows:page.length,gaps,zone:timeZone,resumed:resume!==null})
-    return answer
+    return {page:answer,total:selected.length}
+  }
+  async function scanTasks(subject:Id,input:unknown,cursor?:unknown):Promise<Read<TaskRow>>{
+    return (await queryTasks(subject,input,cursor,true)).page
+  }
+  async function countTasks(subject:Id,input:unknown){
+    const {page,total}=await queryTasks(subject,input,undefined,false)
+    return {total,scope:page.scope,revision:page.revision,observedAt:page.observedAt,completeness:page.completeness}
   }
 
   async function readTask(subject:Id,input:unknown):Promise<TaskDetail>{
@@ -173,7 +181,7 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
     const project=seen.projects.find(item=>item.projectId===key.projectId)
     // Not found reads the same for a task the subject may not see and for one that is not there.
     if(project===undefined||!project.versions.some(item=>item.versionId===key.versionId))throw notFound()
-    const loaded=await facts()
+    const loaded=await facts(subject)
     // Without the runs the detail would show a task without runs, which may not be true.
     if(loaded.gaps.includes(RUNS_ATTEMPTS))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:true,actions:[RETRY]})
     const ofTask:TaskFacts={requests:loaded.facts.requests.filter(item=>{const own=taskOf(item.target);return own!==null&&same(own,key)}),
@@ -184,5 +192,5 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
     return {...rowOf(key,project,ofTask),current:currentRun(runsOfTask),runs:runsOfTask,gaps:loaded.gaps}
   }
 
-  return {timeZone,scanTasks,readTask}
+  return {timeZone,scanTasks,countTasks,readTask}
 }

@@ -1,6 +1,6 @@
 import {useEffect,useState,useRef} from 'react'
 import type {Thread} from './index.ts'
-import {history,completion,fieldLabel,hintsFor,insertHintText,sessionFilters,sessionProjects,sessionVersions,sessionTitle,syncDraftContext} from './index.ts'
+import {history,completion,fieldLabel,fieldOptions,actionLabel,hintsFor,insertHintText,sessionFilters,sessionProjects,sessionVersions,sessionTitle,syncDraftContext} from './index.ts'
 import type {DraftContext} from './index.ts'
 import {copy} from '../../../i18n/v220/W06/index.ts'
 type Lang=keyof typeof copy
@@ -49,8 +49,9 @@ export function DynamicForm({fields,busy,submit,lang,values,update}:{values?:Rec
  if(!fields.length)return null
  return <form className="chat-form" onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget)
   submit(Object.fromEntries(fields.map(f=>[f.name,String(data.get(f.name))])))}}>
-  {fields.map(f=><label key={f.name}>{fieldLabel(f,lang)}{f.options?<select defaultValue={values?.[f.name]} onChange={e=>update?.(f.name,e.target.value)} disabled={busy} name={f.name}>{f.options.map(x=><option key={x}>{x}</option>)}</select>:
-   <input defaultValue={values?.[f.name]} onChange={e=>update?.(f.name,e.target.value)} disabled={busy} required maxLength={4000} name={f.name}/>}</label>)}
+  {fields.map(f=>{const options=fieldOptions(f)
+   return <label key={f.name}>{fieldLabel(f,lang)}{options?<select defaultValue={values?.[f.name]} onChange={e=>update?.(f.name,e.target.value)} disabled={busy} name={f.name}>{options.map(x=><option key={x} value={x}>{f.name==='action'?actionLabel(x,lang):x}</option>)}</select>:
+   <input defaultValue={values?.[f.name]} onChange={e=>update?.(f.name,e.target.value)} disabled={busy} required maxLength={4000} name={f.name}/>}</label>})}
  <button type="submit" disabled={busy}>{copy[lang][11]}</button></form>
 }
 type Pending={payload:string,id:string,kind:'text'|'form'|'complete'}

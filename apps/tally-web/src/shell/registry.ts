@@ -18,6 +18,7 @@ import {SpecViewer} from '../features/v220/specifications/SpecViewer.tsx'
 import {TestEvidence} from '../features/v220/quality/TestEvidence.tsx'
 import {Governance} from '../features/v220/governance/index.tsx'
 import {Runtime,ReleaseGate} from '../features/v220/delivery/index.tsx'
+import {validateFollowUp} from '../features/v220/delivery/model.ts'
 import {VersionRecord} from '../features/v220/versions/index.tsx'
 import type {VersionRecordData} from '../features/v220/versions/index.tsx'
 import {parseTaskKey} from '../../../../packages/tally-contracts/src/index.ts'
@@ -97,6 +98,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   const s=shell.getState(),page=s.route.page
   const [mode,change]=React.useState(''),[error,fail]=React.useState(false),[seq,refresh]=React.useState(0)
   const requested=React.useRef<Pick<Chat,'id'|'subject'|'projectId'|'versionId'|'phase'|'taskId'>|null>(null)
+  const recordReturn=React.useRef('')
   const [hash,setHash]=React.useState(()=>location.hash)
   React.useEffect(()=>{const read=()=>setHash(location.hash);window.addEventListener('hashchange',read);return ()=>window.removeEventListener('hashchange',read)},[])
   if(s.session.phase!=='signed-in')return null
@@ -123,7 +125,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   const go=(name:string)=>{fail(false);change(name);refresh(x=>x+1)}
   const load=(fn:()=>Promise<Node>)=>h(Resource,{key:JSON.stringify([mode,seq,hash]),load:fn})
   const open=(kind:string,id:string)=>go(kind+'/'+id)
-  const back=btn(message('返回','Back'),()=>go(''))
+  const back=btn(message('返回','Back'),()=>{const target=mode.startsWith('record/')?recordReturn.current:'';if(mode.startsWith('record/'))recordReturn.current='';go(target)})
   const openChat=(key?:TaskKey)=>{
    const target=key?{kind:'TASK',key}:{kind:'DAG',...phase}
    request<Chat>('threads',target).then(x=>{
@@ -171,17 +173,17 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    const scope=id?{kind:'PROJECT',projectId:id,versionId:null}:{kind:'GLOBAL'}
    return (await request<{evidenceRefs:string[]}>(path,{schemaVersion:1,action,payload,scope,expectedRevision,commandId:crypto.randomUUID()})).evidenceRefs[0]
   }
+  if(mode.startsWith('record/')){
+   const parts=mode.slice(7).split('/')
+   const [recordProject,recordVersion]=parts
+   if(parts.length!==2||!recordProject||!recordVersion)return head(h('p',{role:'alert'},message('版本记录范围无效','Invalid version record scope')))
+   return head(load(async()=>{
+    const data=await request<VersionRecordData>('version-record'+query({projectId:recordProject,versionId:recordVersion}))
+    if(data.projectId!==recordProject||data.versionId!==recordVersion)throw Error('SCOPE')
+    return h(VersionRecord,{data,lang:language==='en'?'en':'zh'})
+   }))
+  }
   if(page==='projects'){
-   if(mode.startsWith('record/')){
-    const parts=mode.slice(7).split('/')
-    const [recordProject,recordVersion]=parts
-    if(parts.length!==2||!recordProject||!recordVersion)return head(h('p',{role:'alert'},message('版本记录范围无效','Invalid version record scope')))
-    return head(load(async()=>{
-     const data=await request<VersionRecordData>('version-record'+query({projectId:recordProject,versionId:recordVersion}))
-     if(data.projectId!==recordProject||data.versionId!==recordVersion)throw Error('SCOPE')
-     return h(VersionRecord,{data,lang:language==='en'?'en':'zh'})
-    }))
-   }
    return load(async()=>{
     const list=await headers(),initial=await Promise.all(list.map(project))
    return h('section',null,h('p',null,message('仓库名仅作登记，执行需单独授权。运行和交付状态请到运维页核验。','Repository names require separate authorization. Verify deployments under Operations.')),
@@ -223,7 +225,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
       return project(row)
      },
      settings:(projectId,version)=>{cache.project={projectId,version};location.hash=formatLocation({page:'settings',projectId,...(version?{versionId:version}:{})})},
-     record:(projectId,versionId)=>{cache.project={projectId,version:''};go('record/'+projectId+'/'+versionId)},
+     record:(projectId,versionId)=>{cache.project={projectId,version:''};recordReturn.current='';go('record/'+projectId+'/'+versionId)},
      select:async(projectId,versionId)=>{
       if(!(await get(projectId)).versions.some(x=>x.versionId===versionId))throw Error('VERSION')
       return {projectId,versionId}
@@ -414,7 +416,19 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      }):null))??[]):null,
     h('fieldset',{disabled:x.canDeploy===false||!!x.operations?.length},
      h(ReleaseGate,{value:x.release,request:async snapshot=>{await request('switch',{...phase,snapshot});go('delivery')},lang})),
-    h(Governance,{rows:x.history,open:id=>open('ref',id),lang}))
+    h(Governance,{rows:x.history,open:id=>open('ref',id),lang,followUp:async(row,input)=>{
+     const detail=validateFollowUp(row,input)
+     const record=(await request<{data:{projectId:string,revision:number}[]}>('projects')).data.find(item=>item.projectId===p)
+     if(!record)throw Error('PROJECT')
+     const versionId=await command('projects/'+enc(p)+'/versions','createVersion',p,{canonicalVersion:detail.versionName},record.revision)
+     if(typeof versionId!=='string'||!versionId)throw Error('VERSION')
+     await request('project-detail',{projectId:p,versionId,content:detail.goal,acceptance:detail.acceptance})
+     const data=await request<VersionRecordData>('version-record'+query({projectId:p,versionId}))
+     if(data.projectId!==p||data.versionId!==versionId||data.version!==detail.versionName||
+        data.goal!==detail.goal||data.acceptance!==detail.acceptance)throw Error('VERSION')
+     recordReturn.current='delivery'
+     go('record/'+p+'/'+versionId)
+    }}))
   }))
   if(mode.startsWith('inspect/'))return head(load(async()=>{
    const data=await request<{effects:string[],digest:string,operationPin?:string,canDeploy?:boolean}>('runtime'+query({...phase,inspect:suffix}))

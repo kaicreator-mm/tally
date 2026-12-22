@@ -102,7 +102,7 @@ test('version record returns real goal, plan progress, immutable snapshots, chat
  assert.equal(testing.source,'chat');assert.equal(testing.plan,null)
  assert.deepEqual(testing.chat,{rounds:1,messages:1,checkpoint:1})
  assert.equal(body.snapshots.truncated,false)
- assert.equal(body.snapshots.perPhaseLimit,25)
+ assert.equal(body.snapshots.perPhaseLimit,10)
  assert.deepEqual(body.snapshots.items.map(x=>[x.phase,x.seq,x.state,x.revision]),
   [['requirements',1,'DRAFT',1],['requirements',2,'REVIEWED',1],['requirements',3,'APPROVED',1],['requirements',4,'FROZEN',1]])
  assert.deepEqual(body.snapshots.items[0].graph,seeded.first.graph)
@@ -137,6 +137,26 @@ test('version record enforces authentication, scope and read-only access without
  assert.deepEqual(calls,{workflows:0,runtime:0})
 })
 
+test('version record marks snapshot sequence gaps as incomplete history',async t=>{
+ let projectId,versionId
+ const {store,post,get,client}=setup(t,{workflows:ctx=>{
+  if(ctx.projectId!==projectId||ctx.versionId!==versionId||ctx.phase!=='requirements')return null
+  return plannerServices(ctx,ctx.actor,['read']).services
+ }})
+ const scoped=await login(client,'g')
+ projectId=scoped.projectId;versionId=scoped.versionId
+ seedPlan(store,{projectId,versionId,phase:'requirements'})
+ const changed=store.transact(store.snapshot().revision,tx=>{
+  for(let seq=4;seq>=2;seq--)tx.run("UPDATE plan_events SET seq=?,record=json_set(record,'$.seq',?) WHERE seq=?",[seq+1,seq+1,seq])
+ })
+ assert.equal(changed.kind,'applied')
+ assert.deepEqual(store.select('SELECT seq FROM plan_events ORDER BY seq',[],10).map(x=>x.seq),[1,3,4,5])
+ const response=await get('version-record',{projectId,versionId})
+ assert.equal(response.status,200,JSON.stringify(response.body))
+ assert.equal(response.body.snapshots.truncated,true,JSON.stringify(response.body.snapshots))
+ assert.deepEqual(response.body.snapshots.items.map(x=>x.seq),[1,3,4,5])
+})
+
 test('version record without providers exposes durable chat counts and no fabricated releases or snapshots',async t=>{
  const {post,get,client}=setup(t)
  const {projectId,versionId}=await login(client,'n')
@@ -157,7 +177,7 @@ test('version record without providers exposes durable chat counts and no fabric
  assert.ok(body.phases.every(x=>x.source==='chat'&&x.plan===null))
  assert.deepEqual(body.phases[0].chat,{rounds:1,messages:1,checkpoint:1})
  assert.deepEqual(body.phases[1].chat,{rounds:0,messages:0,checkpoint:0})
- assert.deepEqual(body.snapshots,{items:[],perPhaseLimit:25,truncated:false})
+ assert.deepEqual(body.snapshots,{items:[],perPhaseLimit:10,truncated:false})
  assert.equal(body.runtime,null)
  assert.equal(JSON.stringify(body).includes('demo'),false)
 })

@@ -5,13 +5,13 @@ export type PendingTask=Pick<TaskRow,'key'|'projectName'|'canonicalVersion'|'sta
 
 // Host waiting reasons that explicitly ask for a person. Upstream waits, notes-only summaries,
 // removed tasks and unknown codes are not guessed into a human-action queue.
-export const HUMAN_ACTION_REASONS=['APPROVAL','REVIEW','AUTHORITY','RUN_AUTHORITY','INPUT','STALE','RECONCILE','NO_PROGRESS','NO_REQUEST'] as const
+export const HUMAN_ACTION_REASONS=['APPROVAL','REVIEW','AUTHORITY','INPUT','RECONCILE','NO_PROGRESS'] as const
 
 export function pendingHumanActions<T extends PendingTask>(rows:readonly T[]):T[]{
  const allowed=new Set<string>(HUMAN_ACTION_REASONS)
  return rows.filter(row=>{
   const reason=typeof row.waitingReason==='string'?row.waitingReason.trim().toUpperCase():''
-  return reason!==''&&allowed.has(reason)
+  return row.status==='REQUESTED'&&reason!==''&&allowed.has(reason)
  })
 }
 

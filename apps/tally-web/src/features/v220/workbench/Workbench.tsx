@@ -26,7 +26,7 @@ export function TaskResults({page,query,locale='zh-CN',timeZone,total,overall,ta
   const t=messages[locale]
   const fmt=new Intl.DateTimeFormat(locale,{timeZone,dateStyle:'short',timeStyle:'medium',hour12:false})
   return <>
-    <p className="task-count" role="status">{t.count(total??page.data.length,overall===undefined?total:overall)}</p>
+    <p className="task-count" role="status">{t.count(total,overall===undefined?total:overall)}</p>
     <div className="task-grid"><table ref={tableRef}><thead><tr>{t.columns.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead>
       <tbody>{page.data.map(row=>{
         const href=taskHref(row.key),done=completedAtFor(row)
