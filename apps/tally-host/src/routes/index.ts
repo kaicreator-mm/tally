@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto'
 import {dirname} from 'node:path'
 import {createHost} from '../entry.ts'
 import {migration,HOST_CORE,sqlitePorts} from '../storage/index.ts'
+import type {Migration} from '../storage/migrations.ts'
 import type {Store} from '../storage/index.ts'
 import {asId,Refusal} from '../ports/index.ts'
 import type {Id,Context,Method,Request} from '../ports/index.ts'
@@ -35,19 +36,21 @@ import type {Workflows} from './workflow.ts'
 export {bindWorkflow} from './workflow.ts'
 export {serveWeb} from './http.ts'
 
+const VERSION_ACCEPTANCE=[migration('version-acceptance/1',tx=>{
+ tx.run('CREATE TABLE version_acceptance(project TEXT NOT NULL,version TEXT NOT NULL,acceptance TEXT NOT NULL,'
+  +'PRIMARY KEY(project,version))',[])
+})]
+const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE]
+const AFTER_CUTOVER_IDS=new Set(AFTER_CUTOVER.map(item=>item.id))
+
 export function registerMigrations(){
  return [...HOST_CORE,...MODELS,...MODEL_POLICY,...CLAIMS,...ATTEMPTS,...CONVERSATIONS,...DESIGNS,...PLANNING.filter(item=>item.id!=='planning/2'),
   ...SETTINGS.filter(item=>item.id!=='preferences/2'),...COMPONENTS,...EXECUTOR,...DISPATCH,...VERIFICATION,...PATCHES,...OPERATIONS_RUNTIME,
   migration('project-detail/1',tx=>{tx.run('CREATE TABLE project_detail (project TEXT,version TEXT,content TEXT NOT NULL,PRIMARY KEY(project,version))',[])}),
-  // New migrations are appended after the legacy project-detail/1 marker so every older database
-  // remains a strict prefix of this registration order.
-  ...PLANNING_NEXT,...PREFERENCES_NEXT,
-  // Optional version acceptance criteria live beside the goal, never concatenated into it. Old
-  // project_detail rows stay valid and read back with no acceptance (null).
-  migration('version-acceptance/1',tx=>{
-   tx.run('CREATE TABLE version_acceptance(project TEXT NOT NULL,version TEXT NOT NULL,acceptance TEXT NOT NULL,'
-    +'PRIMARY KEY(project,version))',[])
-  })]
+  ...AFTER_CUTOVER]
+}
+export function withCutover(cutover:readonly Migration[]){
+ return [...registerMigrations().filter(item=>!AFTER_CUTOVER_IDS.has(item.id)),...cutover,...AFTER_CUTOVER]
 }
 type Policy=NonNullable<ReturnType<Parameters<typeof createConversations>[1]['access']>>
 type Options=Services&{origin:string,installedGeneration?:number,

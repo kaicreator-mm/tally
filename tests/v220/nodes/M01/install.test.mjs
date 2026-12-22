@@ -170,7 +170,7 @@ const {pin}=JSON.parse(built.stdout.trim().split('\n').at(-1))
 const load=path=>import(pathToFileURL(join(out,path)).href)
 const {startInstalled}=await load('scripts/v220/package/start.mjs')
 const cut=await load('apps/tally-host/src/cutover/index.ts')
-const {registerMigrations}=await load('apps/tally-host/src/routes/index.ts')
+ const {withCutover}=await load('apps/tally-host/src/routes/index.ts')
 const {openKnown}=await load('apps/tally-host/src/storage/index.ts')
 const events=[]
 let db,app,config
@@ -196,7 +196,7 @@ try{
  config={projectId,kind:'LLM',address:'model.example',alias:'local',port:443,credential:'host',revision:1,policy:'PIN'}
  const checked=await (await post('check',config)).json()
  assert.equal(checked.passed,true)
- db=openKnown({directory:location,evidenceDirectory:location+'.continuity',namespace:'tally',migrations:[...registerMigrations(),...cut.CUTOVER]}).store
+ db=openKnown({directory:location,evidenceDirectory:location+'.continuity',namespace:'tally',migrations:withCutover(cut.CUTOVER)}).store
  const before=cut.readState(db)
  const mode=cut.drain(db,before,{source:pin,generation:before.generation,independent:true,writers:[1]}).mode
  const local=(await post('project-detail',{projectId,versionId,content:'local'})).status

@@ -41,7 +41,7 @@ export async function startInstalled({mode,location,port,pin},provide){
   mkdirSync(directory,{mode:0o700})
  }
  if(realpathSync.native(directory)!==directory)throw Error('ALIAS')
- const {registerRoutes,registerMigrations,serveWeb}=await import('../../../apps/tally-host/src/routes/index.ts')
+ const {registerRoutes,withCutover,serveWeb}=await import('../../../apps/tally-host/src/routes/index.ts')
  const {CUTOVER,initialize,writer,readState}=await import('../../../apps/tally-host/src/cutover/index.ts')
  const {createNew,openKnown}=await import('../../../apps/tally-host/src/storage/index.ts')
  // A restored data directory must not restore its own last-known-good revision.
@@ -57,8 +57,8 @@ export async function startInstalled({mode,location,port,pin},provide){
   try{store?.close()}finally{closeSync(fd);unlinkSync(lock)}
  }
  try{
-  const result=(mode==='init'?createNew:openKnown)({directory,evidenceDirectory,namespace:'tally',migrations:[...registerMigrations(),...CUTOVER]})
-  if(result.kind!=='opened')throw Error(result.reason)
+  const result=(mode==='init'?createNew:openKnown)({directory,evidenceDirectory,namespace:'tally',migrations:withCutover(CUTOVER)})
+  if(result.kind!=='opened')throw Error(result.reason==='UNREGISTERED_MIGRATION'?'FENCED':result.reason)
   store=result.store
   const generation=mode==='init'?initialize(store,pin):readState(store)
   if(generation.mode!=='ACTIVE'||generation.build!==pin)throw Error('FENCED')

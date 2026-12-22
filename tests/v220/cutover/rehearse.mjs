@@ -18,11 +18,12 @@ async function load(path,pin){
  const from=part=>import(pathToFileURL(join(root,part)).href)
  const {startInstalled,separateContinuity=false}=await from('scripts/v220/package/start.mjs')
  const cut=await from('apps/tally-host/src/cutover/index.ts')
- const {registerMigrations}=await from('apps/tally-host/src/routes/index.ts')
+ const {withCutover,registerMigrations}=await from('apps/tally-host/src/routes/index.ts')
  const {openKnown}=await from('apps/tally-host/src/storage/index.ts')
  function open(directory){
-  const result=openKnown({directory,evidenceDirectory:separateContinuity?directory+'.continuity':directory,namespace:'tally',migrations:[...registerMigrations(),...cut.CUTOVER]})
-  assert.equal(result.kind,'opened')
+  const result=openKnown({directory,evidenceDirectory:separateContinuity?directory+'.continuity':directory,namespace:'tally',
+   migrations:withCutover?withCutover(cut.CUTOVER):[...registerMigrations(),...cut.CUTOVER]})
+  assert.equal(result.kind,'opened',JSON.stringify(result))
   return result.store
  }
  return {separateContinuity,pin,cut,open,startInstalled,check:()=>verify(root,pin)}
@@ -36,7 +37,13 @@ await new Promise(resolve=>listener.close(resolve))
 const states=[],projects=[]
 let auth,app,fences=0
 async function launch(pkg,mode='open'){
- app=await pkg.startInstalled({mode,location,port,pin:pkg.pin})
+ try{app=await pkg.startInstalled({mode,location,port,pin:pkg.pin})}
+ catch(error){
+  // The legacy package reports its migration incompatibility before it learned the FENCED label.
+  // Preserve that raw reason while asserting the same old-writer isolation boundary.
+  if(pkg===prior&&String(error).includes('UNREGISTERED_MIGRATION'))throw Error('FENCED: legacy UNREGISTERED_MIGRATION')
+  throw error
+ }
  assert.equal(app.pin,pkg.pin)
 }
 async function refuse(pkg){
