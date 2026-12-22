@@ -17,14 +17,16 @@ const CREDENTIAL=/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-
 const CREDENTIAL_ENV=/\b(?:GH|GITHUB)_[A-Z_]*TOKEN\b/
 const LOCAL_PATH=/(?:\b[A-Za-z]:\\\\?(?:Users|Documents and Settings)\\\\?|\/(?:home|Users)\/[A-Za-z0-9._-]+\/)/
 const GO=/\bgo\s+(?:build|run|test|install|vet)\b|\bv15server\b|\b(?:cmd|internal)\/(?:server|worker|tally)\b|\w\.go\b/
-const SPECIFIER=/(?:\bfrom|\bimport|\brequire|\bimport\.meta\.resolve)\s*\(?\s*(['"])([^'"]+)\1/g
+const SPECIFIER=/(?:\bfrom|\bimport|\brequire|\bimport\.meta\.resolve)(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)*(?:\((?:\s|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*)*)?(['"])([^'"]+)\1/g
 const LOADER=/\b(?:import|require|import\.meta\.resolve)\s*\(\s*([^\s'")]+)/g
 
 export function scanSource(text,sdk) {
   const findings=[]
   const add=(rule,detail)=>findings.push({rule,detail})
   for(const [, ,spec] of text.matchAll(SPECIFIER)) {
-    if(spec.startsWith('@kaicreator/')&&spec!==SDK)add('OLD_OR_DEEP_IMPORT',spec)
+    // An escaped specifier is not a literal, reviewable SDK entry.
+    if(spec.includes('\\'))add('OLD_OR_DEEP_IMPORT',spec)
+    else if(spec.startsWith('@kaicreator/')&&spec!==SDK)add('OLD_OR_DEEP_IMPORT',spec)
     else if(spec===SDK&&sdk!=='root')add('SDK_NOT_ALLOWED',spec)
   }
   for(const [expr] of text.matchAll(LOADER))add('DYNAMIC_IMPORT',expr.slice(0,40))

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {realpathSync,cpSync,mkdtempSync,rmSync} from 'node:fs'
+import {realpathSync,cpSync,mkdirSync,renameSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
@@ -16,16 +16,16 @@ async function load(path,pin){
  const root=realpathSync.native(path)
  verify(root,pin)
  const from=part=>import(pathToFileURL(join(root,part)).href)
- const {startInstalled}=await from('scripts/v220/package/start.mjs')
+ const {startInstalled,separateContinuity=false}=await from('scripts/v220/package/start.mjs')
  const cut=await from('apps/tally-host/src/cutover/index.ts')
  const {registerMigrations}=await from('apps/tally-host/src/routes/index.ts')
  const {openKnown}=await from('apps/tally-host/src/storage/index.ts')
  function open(directory){
-  const result=openKnown({directory,namespace:'tally',migrations:[...registerMigrations(),...cut.CUTOVER]})
+  const result=openKnown({directory,evidenceDirectory:separateContinuity?directory+'.continuity':directory,namespace:'tally',migrations:[...registerMigrations(),...cut.CUTOVER]})
   assert.equal(result.kind,'opened')
   return result.store
  }
- return {pin,cut,open,startInstalled,check:()=>verify(root,pin)}
+ return {separateContinuity,pin,cut,open,startInstalled,check:()=>verify(root,pin)}
 }
 const prior=await load(priorPath,priorPin),next=await load(nextPath,nextPin)
 const dir=realpathSync.native(mkdtempSync(join(tmpdir(),'tally-two-packages-'))),location=join(dir,'db')
@@ -83,6 +83,7 @@ function checkStale(db,cut){
 async function change(from,to,rollback){
  const snapshot=join(dir,'restore-'+projects.length)
  cpSync(location,snapshot,{recursive:true,errorOnExist:true,force:false})
+ if(from.separateContinuity)cpSync(location+'.continuity',snapshot+'.continuity',{recursive:true})
  const live=inspect(from,snapshot,(db,cut,s)=>{
   assert.equal(s.mode,'ACTIVE')
   assert.equal(db.select('SELECT * FROM projects',[],10).length,projects.length)
@@ -103,6 +104,13 @@ async function change(from,to,rollback){
  })
  assert.equal(staged.mode,'VERIFYING')
  await refuse(from)
+ // The controller has just verified the live revision. Offline test only. Move its
+ // witness exactly once, never allowing two writable copies of the same identity.
+ if(from.separateContinuity!==to.separateContinuity){
+  const path=pkg=>join(pkg.separateContinuity?location+'.continuity':location,'tally.continuity.json')
+  if(to.separateContinuity)mkdirSync(location+'.continuity',{recursive:true,mode:0o700})
+  renameSync(path(from),path(to))
+ }
  await refuse(to)
  inspect(to,location,(db,cut,s)=>{
   assert.deepEqual(s,staged)
@@ -111,7 +119,11 @@ async function change(from,to,rollback){
   assert.equal(active.mode,'ACTIVE')
   checkStale(db,cut)
  })
- await refuse(from)
+ if(from.separateContinuity===to.separateContinuity)await refuse(from)
+ else {
+  await assert.rejects(launch(from),/CONTINUITY_UNPROVEN|EVIDENCE_MISSING|MISSING_EVIDENCE/)
+  fences++
+ }
 }
 try{
  await throughHttp(prior,1)

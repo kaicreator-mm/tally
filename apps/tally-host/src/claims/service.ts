@@ -15,7 +15,7 @@ import {closure,loop} from './edges.ts'
 import type {Edge,EdgeView,Unclosed} from './edges.ts'
 import {assess} from './readiness.ts'
 import type {Facts,Holder,Readiness,Stopped} from './readiness.ts'
-import {overlaps,resourcesOf} from './resources.ts'
+import {overlaps,resourcesOf,branchAliases,branchKey} from './resources.ts'
 import {COMMAND,commandOf,rowOf,rowsOf,stored,writing} from './store.ts'
 
 // The identity of the process that holds a lease, and how the host says whether it still runs.
@@ -102,7 +102,7 @@ export function createClaims(deps:ClaimDeps,options:ClaimOptions={}):ClaimServic
   const leaseMs=options.leaseMs??LEASE_MS,maxIssues=options.maxIssues??MAX_ISSUES
   const now=():string=>clock.now()
   const expired=(expiresAt:string):boolean=>Date.parse(now())>=Date.parse(expiresAt)
-  const branchOf=(head:Head):string=>`${head.repoId}\n${head.ref}\n`
+  const branchOf=(head:Head):string=>`${head.repoId}\n${branchKey(head.ref)}\n`
   const keysOf=(request:AcquireRequest):string[]=>{
     const keys=resourcesOf({repoId:request.head.repoId,ref:request.head.ref},request.writeSet)
     if(!keys.ok)throw invalid(keys.error.path)
@@ -154,8 +154,8 @@ export function createClaims(deps:ClaimDeps,options:ClaimOptions={}):ClaimServic
     if(keys.length===0)return {holders:[],revision:0}
     const paths=pathsOf(keys),holders:Holder[]=[],seen=new Set<unknown>()
     const total=rowOf(store,`SELECT total(generation) AS total FROM claim_leases WHERE resource_key IN (${keys.map(()=>'?').join(',')})`,keys)
-    for(const row of rowsOf(store,'SELECT resource_key, claim_id FROM claim_leases WHERE branch = ? AND claim_id IS NOT NULL',[branch])){
-      const path=String(row.resource_key).slice(branch.length)
+    for(const row of rowsOf(store,'SELECT resource_key, claim_id FROM claim_leases WHERE branch IN (?,?,?) AND claim_id IS NOT NULL',branchAliases(branch))){
+      const path=String(row.resource_key).split('\n').at(-1)!
       if(!paths.some(mine=>overlaps(mine,path))||seen.has(row.claim_id))continue
       const claim=rowOf(store,'SELECT record FROM claims WHERE claim_id = ?',[row.claim_id as Id])
       if(claim===undefined)continue
@@ -323,11 +323,11 @@ export function createClaims(deps:ClaimDeps,options:ClaimOptions={}):ClaimServic
       let after=''
       for(let lease=0;;lease++){
         if(lease>=MAX_LEASES)throw new Refusal(503,'LEASES_UNREADABLE',{retryable:true})
-        const row=see('SELECT resource_key, claim_id FROM claim_leases WHERE branch = ? AND resource_key > ? AND claim_id IS NOT NULL'
-          +' ORDER BY resource_key LIMIT 1',[branch,after])
+        const row=see('SELECT resource_key, claim_id FROM claim_leases WHERE branch IN (?,?,?) AND resource_key > ? AND claim_id IS NOT NULL'
+          +' ORDER BY resource_key LIMIT 1',[...branchAliases(branch),after])
         if(row===undefined)break
         after=String(row.resource_key)
-        if(!paths.some(mine=>overlaps(mine,after.slice(branch.length))))continue
+        if(!paths.some(mine=>overlaps(mine,after.split('\n').at(-1)!)))continue
         const held=see('SELECT record FROM claims WHERE claim_id = ?',[row.claim_id as Id])
         if(held===undefined)continue
         const record=stored<ClaimRecord>(held)

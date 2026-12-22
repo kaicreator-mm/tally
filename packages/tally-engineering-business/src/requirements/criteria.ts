@@ -124,7 +124,9 @@ function derive(asked:Intent,held:Baseline,found:Facts):CriteriaDraft{
     if(rule!==undefined){barred.set(reading.id,{reading:reading.id,by:'rule',rule:rule.id});continue}
     const state=vouchState(reading.citations)
     if(state!=='founded'){barred.set(reading.id,{reading:reading.id,by:state});continue}
-    if(reading.observed!==undefined&&factOf(reading.observed)===undefined){
+    const observed=reading.observed===undefined?undefined:factOf(reading.observed)
+    if(observed&&!founded(observed.citations))barred.set(reading.id,{reading:reading.id,by:'unconfirmed'})
+    if(reading.observed!==undefined&&observed===undefined){
       barred.set(reading.id,{reading:reading.id,by:'fact-missing'})
       gaps.push({code:'FACT_MISSING',about:reading.id,detail:`基线没有已知事实 ${reading.observed}，这个口径的结果无法独立观察。`})
     }
@@ -134,7 +136,8 @@ function derive(asked:Intent,held:Baseline,found:Facts):CriteriaDraft{
 
   // A cut search cannot say a key is not there. A complete one that did not return a key says so.
   const keys=new Set([...approved.flatMap(id=>keysOf(behaviourOf(id).citations)),
-    ...readings.flatMap(reading=>keysOf(reading.citations)),...rules.flatMap(rule=>keysOf(rule.citations))])
+    ...readings.flatMap(reading=>keysOf(reading.citations)),
+    ...readings.flatMap(reading=>reading.observed===undefined?[]:keysOf(factOf(reading.observed)?.citations??[])),...rules.flatMap(rule=>keysOf(rule.citations))])
   if(!found.complete&&keys.size>0)
     gaps.push({code:'EVIDENCE_INCOMPLETE',detail:'检索不完整。引用的知识键无法确认，靠它们的判据只是候选。'})
   for(const key of keys)if(found.complete&&!vouched.has(key))
@@ -169,7 +172,7 @@ function derive(asked:Intent,held:Baseline,found:Facts):CriteriaDraft{
         readingsOf(id).some(reading=>reading.id===decision.reading&&reading.when===when))
       let decided:Decision|undefined
       if(recorded!==undefined){
-        const changed=changeSince(recorded,held,barred)
+        const changed=changeSince(recorded,held,barred,asked.target)
         if(changed===null)decided=recorded
         else gaps.push({code:'DECISION_STALE',about:recorded.reading,detail:`决定不再有效：${changed}。`})
       }
@@ -179,7 +182,7 @@ function derive(asked:Intent,held:Baseline,found:Facts):CriteriaDraft{
           id:`${id}@${at+1}`,behaviour:id,when,
           options:group.map(reading=>({reading:reading.id,text:reading.text,
             criterion:readingCriterion(behaviour,reading,held,vouched,found),
-            decision:decisionToRecord(behaviour,group,reading,held)})),
+            decision:decisionToRecord(behaviour,group,reading,held,asked.target)})),
         })
         continue
       }
@@ -218,7 +221,7 @@ function derive(asked:Intent,held:Baseline,found:Facts):CriteriaDraft{
 }
 
 // Why a decision no longer holds, or null while it does.
-function changeSince(decision:Decision,held:Baseline,barred:ReadonlyMap<string,Excluded>):string|null{
+function changeSince(decision:Decision,held:Baseline,barred:ReadonlyMap<string,Excluded>,target:Target):string|null{
   const chosen=held.readings.find(reading=>reading.id===decision.reading) as Reading
   const notOffered=barred.get(chosen.id)
   if(notOffered!==undefined){
@@ -233,7 +236,7 @@ function changeSince(decision:Decision,held:Baseline,barred:ReadonlyMap<string,E
   for(const reading of group)
     if(decision.decidedOn.readings[reading.id]!==digest(readingWords(reading)))return `口径 ${reading.id} 的文字已修订`
   const behaviour=held.behaviours.find(item=>item.id===chosen.behaviour) as Behaviour
-  if(decision.decidedOn.behaviour!==digest(behaviourWords(behaviour)))return '行为陈述已修订'
+  if(decision.decidedOn.behaviour!==digest([target,behaviourWords(behaviour)]))return '行为陈述已修订'
   const requiredFacts=new Set(group.flatMap(option=>option.observed===undefined?[]:[option.observed]))
   if(requiredFacts.size!==Object.keys(decision.decidedOn.facts).length||
     [...requiredFacts].some(name=>!Object.hasOwn(decision.decidedOn.facts,name)))return '决定所依赖的事实清单已变化'
@@ -245,14 +248,14 @@ function changeSince(decision:Decision,held:Baseline,barred:ReadonlyMap<string,E
 }
 
 // What to record when this option is chosen: all it was decided on, as it is now.
-function decisionToRecord(behaviour:Behaviour,group:readonly Reading[],reading:Reading,held:Baseline):Decision{
+function decisionToRecord(behaviour:Behaviour,group:readonly Reading[],reading:Reading,held:Baseline,target:Target):Decision{
   const facts:Record<string,number|string>={},readings:Record<string,string>={}
   for(const option of group){
     readings[option.id]=digest(readingWords(option))
     if(option.observed!==undefined)
       facts[option.observed]=(held.facts.find(fact=>fact.name===option.observed) as Fact).value
   }
-  return {reading:reading.id,decidedOn:{facts,readings,behaviour:digest(behaviourWords(behaviour))}}
+  return {reading:reading.id,decidedOn:{facts,readings,behaviour:digest([target,behaviourWords(behaviour)])}}
 }
 
 const proofsOf=(citations:readonly Citation[],vouched:Vouched):Proof[]=>citations.flatMap((citation):Proof[]=>

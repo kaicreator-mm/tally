@@ -32,8 +32,8 @@ export function configOf(candidate:unknown):Result<Config>{
 // limits, the reference and the connection all count, so changing any one of them leaves the old
 // check bound to something else. Whether the profile is enabled does not count: a disabled profile
 // needs no check.
-export async function configDigest(config:Config):Promise<string>{
-  const bound={schemaVersion:config.schemaVersion,source:config.source,model:config.model,parameters:config.parameters,
+export async function configDigest(config:Config,executable?:string):Promise<string>{
+  const bound={...(config.source==='CODEX_CLI'?{executable:executable??null}:{}),schemaVersion:config.schemaVersion,source:config.source,model:config.model,parameters:config.parameters,
     inputLimit:config.inputLimit,timeoutSec:config.timeoutSec,
     ...(config.credentialRef===undefined?{}:{credentialRef:config.credentialRef}),
     ...(config.endpoint===undefined?{}:{endpoint:config.endpoint})}
@@ -69,6 +69,6 @@ export function judged(kind:ProbeKind,result:ProbeResult):ProbeLine{
     :kind==='reach'?status<500&&(status<300||status>=400)
     :kind==='model'?status===200&&result.hint==='MODEL_LISTED'
     :kind==='tools'?status===200&&result.hint==='TOOLS_OK'
-    :status===200)
+    :kind==='generation'?status===200&&result.hint==='GENERATION_OK':status===200)
   return {kind,status,latencyMs:result.latencyMs,hint:result.hint,ok}
 }

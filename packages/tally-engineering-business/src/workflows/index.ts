@@ -50,7 +50,7 @@ function diagnosis(p:WorkflowPolicy):Diagnostic|null{
 }
 
 // Labels are for display. Only the retry gate uses this projection, never the action seal.
-const unordered=new Set(['options','semantics','citations','proofs','rejected'])
+const unordered=new Set(['options','semantics','citations','proofs','rejected','criteria'])
 function progress(value:unknown,field=''):unknown{
   if(Array.isArray(value)){
     const items=value.map(item=>progress(item))

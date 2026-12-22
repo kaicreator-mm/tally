@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {installed} from '../../cutover/smoke.mjs'
-import {randomUUID} from 'node:crypto'
+import {randomUUID,createHash} from 'node:crypto'
 import {once} from 'node:events'
 import {createServer} from 'node:net'
 import {spawnSync} from 'node:child_process'
-import {mkdtempSync,realpathSync,rmSync} from 'node:fs'
+import {mkdtempSync,cpSync,renameSync,realpathSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
@@ -85,7 +85,9 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  const {taskId,...params}=p.graph.nodes[0].key
  const detail=await fetch(api+'tasks/'+encodeURIComponent(taskId)+'?'+new URLSearchParams(params),{headers})
  assert.equal(detail.status,200)
- assert.equal((await detail.json()).status,'DRAFT')
+ const task=await detail.json()
+ assert.equal(task.status,'DRAFT')
+ assert.deepEqual(task.planning,{revision:p.graph.revision,digest:p.digest,dependsOn:p.graph.nodes[0].dependsOn,reviewed:false,approved:false,frozen:false})
  assert.equal((await fetch(api+'tasks/missing?'+new URLSearchParams(params),{headers})).status,404)
  assert.equal((await post('threads',{kind:'TASK',key:p.graph.nodes[0].key})).status,200)
  assert.equal(p.author,actor)
@@ -113,4 +115,90 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  current=await startInstalled(open)
  assert.equal((await (await read()).json()).kind,'local-only')
  assert.equal((await post('plan',{...scope,workflows:true})).status,503)
+})
+
+test('installed open refuses a full data-directory restore to an earlier revision',{timeout:45000},async t=>{
+  const temp=realpathSync(mkdtempSync(join(tmpdir(),'install-rewind-')))
+  const out=join(temp,'out'),location=join(temp,'data'),backup=join(temp,'copy')
+  let app
+  t.after(async()=>{try{await app?.stop()}finally{rmSync(temp,{recursive:true,force:true})}})
+  const stage=fileURLToPath(new URL('../../../../scripts/v220/package/stage.mjs',import.meta.url))
+  const built=spawnSync(process.execPath,[stage,out],{cwd:temp,encoding:'utf8',timeout:30000})
+  assert.equal(built.status,0,built.stderr)
+  const {pin}=JSON.parse(built.stdout.trim().split('\n').at(-1))
+  const {startInstalled}=await import(pathToFileURL(join(out,'scripts/v220/package/start.mjs')).href)
+  const listener=createServer().listen(0,'127.0.0.1')
+  await once(listener,'listening')
+  const port=String(listener.address().port)
+  await new Promise(resolve=>listener.close(resolve))
+  async function launch(mode){app=await startInstalled({mode,location,port,pin})}
+  await launch('init')
+  await app.stop()
+  cpSync(location,backup,{recursive:true})
+  await launch('open')
+  const response=await fetch(app.origin+'/api/v1/session',{method:'POST',
+    headers:{origin:app.origin,connection:'close','content-type':'application/json'},
+    body:JSON.stringify({name:'fixture',password:randomUUID(),firstRun:true})})
+  assert.equal(response.status,200)
+  await app.stop()
+  renameSync(location,join(temp,'current'))
+  renameSync(backup,location)
+  await assert.rejects(launch('open'))
+})
+
+test('isolation blocks installed profile, repository and design writes before side effects',{timeout:45000},async()=>{
+const dir=mkdtempSync(join(tmpdir(),'tally-review-ig-')),location=join(dir,'db')
+const listener=createServer().listen(0,'127.0.0.1')
+await once(listener,'listening')
+const port=String(listener.address().port)
+await new Promise(resolve=>listener.close(resolve))
+const content='orders',path='orders.md',hash=createHash('sha256').update(content).digest('hex')
+const doc={path,hash,content,review:hash,approved:true,sources:['source'],tasks:['A1'],counterexamples:[]}
+const view={scope:'Orders',revision:'1',list:[doc],selected:[path],frozen:true}
+const out=join(dir,'install')
+const stage=fileURLToPath(new URL('../../../../scripts/v220/package/stage.mjs',import.meta.url))
+const built=spawnSync(process.execPath,[stage,out],{cwd:dir,encoding:'utf8',timeout:30000})
+assert.equal(built.status,0,built.stderr)
+const {pin}=JSON.parse(built.stdout.trim().split('\n').at(-1))
+const load=path=>import(pathToFileURL(join(out,path)).href)
+const {startInstalled}=await load('scripts/v220/package/start.mjs')
+const cut=await load('apps/tally-host/src/cutover/index.ts')
+const {registerMigrations}=await load('apps/tally-host/src/routes/index.ts')
+const {openKnown}=await load('apps/tally-host/src/storage/index.ts')
+const events=[]
+let db,app,config
+try{
+ const provide=()=>({
+  bindRepository:scope=>{events.push('bind');return {scope,value:true}},
+  profiles:{read:scope=>({scope,value:[config]}),probe:scope=>({scope,value:true}),save:(scope,x)=>{events.push('save');config={...x,revision:x.revision+1};return {scope,value:true}}},
+  specifications:scope=>({scope,value:view}),decideSpec:(scope,cmd)=>{events.push(cmd.action);return {scope,value:true}}
+ })
+ app=await startInstalled({mode:'init',location,port,pin},provide)
+ const base=app.origin+'/api/v1/',headers={origin:app.origin,connection:'close','content-type':'application/json'}
+ const post=(path,body)=>fetch(base+path,{method:'POST',headers,body:JSON.stringify(body)})
+ const r=await post('session',{name:'local',password:randomUUID(),firstRun:true})
+ assert.equal(r.status,200)
+ Object.assign(headers,{cookie:r.headers.get('set-cookie').split(';')[0],'x-csrf-token':(await r.json()).session.csrfToken})
+ async function create(path,action,scope,payload){
+  const r=await post(path,{schemaVersion:1,action,commandId:randomUUID(),expectedRevision:0,scope,payload})
+  assert.equal(r.status,202)
+  return (await r.json()).evidenceRefs[0]
+ }
+ const projectId=await create('projects','createProject',{kind:'GLOBAL'},{name:'Orders'})
+ const versionId=await create('projects/'+projectId+'/versions','createVersion',{kind:'PROJECT',projectId,versionId:null},{canonicalVersion:'2.2'})
+ config={projectId,kind:'LLM',address:'model.example',alias:'local',port:443,credential:'host',revision:1,policy:'PIN'}
+ const checked=await (await post('check',config)).json()
+ assert.equal(checked.passed,true)
+ db=openKnown({directory:location,evidenceDirectory:location+'.continuity',namespace:'tally',migrations:[...registerMigrations(),...cut.CUTOVER]}).store
+ const before=cut.readState(db)
+ const mode=cut.drain(db,before,{source:pin,generation:before.generation,independent:true,writers:[1]}).mode
+ const local=(await post('project-detail',{projectId,versionId,content:'local'})).status
+ const save=(await post('settings',{...config,checkId:checked.checkId})).status
+ const bind=(await post('settings',{projectId,action:'bind',repository:'local/fixture'})).status
+ const publish=(await post('spec-action',{projectId,versionId,phase:'architecture',action:'publish',revision:view.revision,pins:[{path,hash}]})).status
+ assert.equal(mode,'ISOLATED')
+ assert.deepEqual(events,[])
+ assert.deepEqual([local,save,bind,publish],[409,409,409,409])
+ assert.equal(cut.readState(db).mode,'ISOLATED')
+}finally{db?.close();await app?.stop();rmSync(dir,{recursive:true,force:true})}
 })

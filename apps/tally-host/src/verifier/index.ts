@@ -62,8 +62,22 @@ export function createVerifier(db:Store,read:(series:string)=>Facts){
   check(valid(f.actor)&&f.actor===f.actor.trim()&&f.independent===true&&c.parts.every(p=>p.builder.toLowerCase()!==f.actor.toLowerCase())&&
     f.observations.held.every(x=>!x.selfReported&&x.by===f.actor&&x.binding.commit===c.head.commit&&
      x.binding.tree===c.head.tree&&x.binding.repoId===c.head.repoId&&c.parts.some(p=>p.builder===x.binding.subject)),'INDEPENDENCE')
+  // A joint verification covers the sealed tree, never a subset of unrelated candidate heads.
+  for(const part of c.parts){
+   check(part.commit===c.head.commit&&part.tree===c.head.tree,'UNVERIFIED_JOIN')
+   check(c.changed.some(path=>part.writes.some(w=>path===w||path.startsWith(w+'/')))&&
+    f.observations.held.some(x=>x.binding.subject===part.builder),'MISSING_CONTRIBUTION')
+  }
   const v=classifyEvidence(f.required,f.observations)
   check(v.ok,'EVIDENCE')
+  if(c.parts.length>1&&v.value.outcome==='PASS'){
+   // A record naming a builder counts only when it proves a required atom on this candidate.
+   for(const subject of new Set(c.parts.map(p=>p.builder))){
+    const held=f.observations.held.filter(x=>x.binding.subject===subject)
+    const member=classifyEvidence(f.required,{...f.observations,held})
+    check(member.ok&&member.value.matrix.some(row=>row.state==='PASS'),'MISSING_CONTRIBUTION')
+   }
+  }
   return {seal:c.digest,actor:f.actor,outcome:v.value.outcome,verdict:v.value.digest,head:c.head,
     proofs:f.observations.held.map(x=>x.record.digest),requirements:digest(f.required)}
  }

@@ -41,13 +41,14 @@ export function midnightOf(input:unknown,timeZone:unknown):Result<string>{
   if(day===null)return problem('date')
   if(!knownZone(timeZone))return problem('timeZone')
   const wall=Date.UTC(day.y,day.m-1,day.d)
-  let utc=wall
-  for(let round=0;round<3;round++){
-    const next=wall-zoneOffset(utc,timeZone)
-    if(next===utc)break
-    utc=next
+  // A transition can skip midnight or repeat it. Locate the first instant of the local date.
+  let low=wall-36*3600000,high=wall+36*3600000
+  while(high-low>1){
+    const t=low+Math.floor((high-low)/2)
+    if(t+zoneOffset(t,timeZone)>=wall)high=t
+    else low=t
   }
-  return {ok:true,value:new Date(utc).toISOString()}
+  return {ok:true,value:new Date(high).toISOString()}
 }
 
 // The interval two dates bound: from the midnight that starts the first in the zone to the midnight

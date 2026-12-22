@@ -51,10 +51,11 @@ export function quality(initial:Row[],read:()=>Facts,persist:(r:Row,expected:num
   check(spec,'UNKNOWN_CASE')
   return add({kind:'defect' as const,task:spec.task,report,diagnosis:diagnose(old.trace)})
  }
- const pin=()=>{const f=read();return digest([f.required,f.observations,f.cases,f.checks,log.map(x=>x.digest)])}
+ const seal=(f:ReturnType<typeof read>)=>digest([f.actor,f.builder,f.independent,f.required,f.observations,f.cases,f.checks,log.map(x=>x.digest)])
+ const pin=()=>seal(read())
  function decideAcceptance(expected:string,checks:CI[],reason:string){
   const f=read(),v=evidence(f),c=v.candidate
-  check(pin()===expected&&v.outcome==='PASS'&&valid(reason)&&valid(f.actor)&&f.independent===true&&
+  check(seal(f)===expected&&v.outcome==='PASS'&&valid(reason)&&valid(f.actor)&&f.independent===true&&
    f.actor.trim().toLowerCase()!==f.builder.trim().toLowerCase(),'NOT_APPROVED')
   const results=log.filter((r):r is Extract<Row,{kind:'result'}>=>r.kind==='result'&&digest(r.candidate)===digest(c))
   check(f.cases.length&&f.cases.every(id=>results.some(r=>r.id===id&&r.verdict===v.digest&&r.passed))&&
@@ -62,6 +63,7 @@ export function quality(initial:Row[],read:()=>Facts,persist:(r:Row,expected:num
   check(f.checks.length&&new Set(f.checks).size===f.checks.length&&checks.length===f.checks.length&&
    f.checks.every(name=>checks.some(x=>x.name===name&&valid(x.pipeline)&&x.passed===true&&
     x.repoId===c.repoId&&x.commit===c.commit&&x.tree===c.tree)),'CI')
+  check(pin()===expected,'NOT_APPROVED')
   return add({kind:'qa' as const,actor:f.actor,decision:'ACCEPTED' as const,reason,pin:expected,checks})
  }
  return {registerCase,bindReport,returnDefect,decideAcceptance,pin,history:()=>structuredClone(log)}

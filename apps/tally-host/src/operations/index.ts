@@ -72,6 +72,7 @@ export function createOperations<I,O>(root:BoundRoot<I,O>,readAuthority:()=>Auth
     requireNow(result.run.id===id&&result.run.phase==='SUCCEEDED'&&result.outcome?.status==='COMPLETE'&&
       typeof result.resultRevision==='number'&&Number.isSafeInteger(result.resultRevision),'NO_RESULT')
     const current=gate(id)
+    requireNow(Number.isSafeInteger(result.run.revision)&&result.run.revision>=Math.max(before.minimumRevision,current.minimumRevision),'ROLLBACK')
     requireNow(current.subject===before.subject&&current.slot===before.slot&&
       current.expectedKey===before.expectedKey&&current.operationId===before.operationId,'STALE')
     return {result,delivered:current.delivered}

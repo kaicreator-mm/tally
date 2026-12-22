@@ -1,5 +1,6 @@
 import {canonicalJson,parseTaskKey} from '../../../tally-contracts/src/teams/index.ts'
 import type {TaskKey} from '../../../tally-contracts/src/teams/index.ts'
+import {parseVerdict} from '../quality/recheck.ts'
 import type {Verdict} from '../quality/index.ts'
 
 export type Experience={
@@ -18,6 +19,12 @@ export function recordExperience(log:readonly Experience[],item:Experience):Expe
     item.outcome==='delivered'&&item.verdict?.outcome!=='PASS'||
     item.verdict!==null&&(!/^[0-9a-f]{64}$/.test(item.verdict.digest)||!item.verdict.matrix.length))
     throw new Error('INVALID_ATTEMPT')
+  if(item.verdict!==null){
+    try{parseVerdict(item.verdict)}catch{throw Error('INVALID_ATTEMPT')}
+    if(item.outcome==='delivered'&&(item.verdict.matrix.some(x=>x.state!=='PASS')||
+      item.verdict.blocking.gaps.length||item.verdict.blocking.states.length||item.verdict.failures.length||item.verdict.conflicts.length))
+      throw Error('INVALID_ATTEMPT')
+  }
   const known=log.find(row=>row.attemptId===item.attemptId&&canonicalJson(row.task)===canonicalJson(task.value))
   if(known&&canonicalJson(known)!==canonicalJson(item))throw new Error('ATTEMPT_CONFLICT')
   return structuredClone(known?[...log]:[...log,item])
@@ -52,7 +59,7 @@ export function evaluatePairs(d:FixedChecks,pairs:Pair[]){
   const s=d.study,control=totals(),treatment=totals()
   const report=(reason:string)=>({reason,denominator:s?.subjects.length??0,observed:pairs.length,control,treatment})
   if(!s||!text(s.id)||!text(s.model)||!text(s.independent)||!text(s.investigator)||
-    s.independent.trim()===s.investigator.trim()||!unique(s.subjects)||!unique(s.training)||
+    s.independent.trim().toLowerCase()===s.investigator.trim().toLowerCase()||!unique(s.subjects)||!unique(s.training)||
     !Number.isSafeInteger(s.minimum)||s.minimum<1)return report('UNVERIFIED')
   if(!permutation(pairs.map(x=>x.id),s.subjects))return report('INCOMPLETE')
   if(s.subjects.length<s.minimum)return report('INSUFFICIENT')

@@ -295,6 +295,10 @@ steps:
             - 'package-lock.json'
             - 'tsconfig.base.json'
             - 'scripts/v220/**'
+            - 'apps/tally-host/**'
+            - 'apps/tally-web/**'
+            - 'packages/tally-contracts/**'
+            - 'packages/tally-engineering-business/**'
             - 'tests/v220/**'
       - event: [manual]
     commands:

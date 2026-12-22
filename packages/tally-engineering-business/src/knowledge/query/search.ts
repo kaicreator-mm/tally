@@ -130,7 +130,7 @@ function run(q:Question,b:Budget,loaded:Imported):SearchResult{
     const candidates=inventory.keys.filter(key=>key.standing==='advisory')
     const res=query.select(candidates,key=>contains(key.key,key.purpose,key.when,key.materialFacts,key.counterexampleOrLimit)
       &&ownerOk([key.owner])&&(q.keys===undefined||(q.keys as string[]).includes(key.key)),
-    {maxVisited:remaining,maxReturned:b.maxReturned??remaining+1})
+    {maxVisited:remaining,maxReturned:b.maxReturned??Math.min(Number.MAX_SAFE_INTEGER,remaining+1)})
     spend('keys',res,candidates.length)
     for(const key of res.items)add(keyHit(key))
   }
@@ -146,7 +146,7 @@ function run(q:Question,b:Budget,loaded:Imported):SearchResult{
       :direction==='IN'?edge.to===from&&edge.from===to
       :(edge.from===from&&edge.to===to)||(edge.to===from&&edge.from===to)
     for(const start of starts){
-      const res=graph.search(typed,{start,direction,limits:{maxDepth:1,maxVisited:remaining,maxReturned:b.maxReturned??remaining+1}})
+      const res=graph.search(typed,{start,direction,limits:{maxDepth:1,maxVisited:remaining,maxReturned:b.maxReturned??Math.min(Number.MAX_SAFE_INTEGER,remaining+1)}})
       visited.edges+=res.visited
       remaining-=res.visited
       if(res.truncated){
@@ -177,7 +177,7 @@ function run(q:Question,b:Budget,loaded:Imported):SearchResult{
     const res=query.select(candidates,title=>{
       const chapter=chapters.get(title.chapterId)
       return contains(title.heading,title.chapter,chapter?.title??'')&&ownerOk(chapter?.ownersFromIndex??[])
-    },{maxVisited:remaining,maxReturned:b.maxReturned??remaining+1})
+    },{maxVisited:remaining,maxReturned:b.maxReturned??Math.min(Number.MAX_SAFE_INTEGER,remaining+1)})
     spend('titles',res,candidates.length)
     for(const title of res.items)add(titleHit(title,chapters.get(title.chapterId)))
   }
@@ -186,7 +186,7 @@ function run(q:Question,b:Budget,loaded:Imported):SearchResult{
   if(surfaces.includes('nodes')){
     const candidates=inventory.historical.filter(node=>node.standing!=='quarantined')
     const res=query.select(candidates,node=>contains(node.nodeId,node.subject,node.predicate,node.object)&&q.owners===undefined,
-      {maxVisited:remaining,maxReturned:b.maxReturned??remaining+1})
+      {maxVisited:remaining,maxReturned:b.maxReturned??Math.min(Number.MAX_SAFE_INTEGER,remaining+1)})
     spend('nodes',res,candidates.length)
     for(const node of res.items)add(nodeHit(node))
   }

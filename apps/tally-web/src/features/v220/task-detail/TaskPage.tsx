@@ -5,13 +5,14 @@ import type {Group,Preview,Row} from './index.ts'
 import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 type Lang=keyof typeof copy
 type Attempt={attemptId:string,status:string,startedAt:string,exitCode:number|null,adapter:string}
-type Props={target:TaskKey,status:string,attempts:Attempt[],lang?:Lang,chat:(key:TaskKey)=>void,edit:(key:TaskKey)=>void,
+type Props={extensions?:React.ReactNode,target:TaskKey,status:string,attempts:Attempt[],lang?:Lang,chat:(key:TaskKey)=>void,edit:(key:TaskKey)=>void,
  load:(id:string,group:Group,cursor:string|null)=>Promise<{rows:Row[],next:string|null}>,open:(row:Row)=>Promise<Preview>}
 const groups:Group[]=['logs','commits','context','artifacts']
 export function TaskPage(p:Props){
  const t=copy[p.lang??'zh'],k=p.target
  return <article><h2>{k.projectId} / {k.versionId} / {k.phase} / {k.taskId} · {p.status}</h2>
  <button onClick={()=>p.chat(k)}>{t[5]}</button><button onClick={()=>p.edit(k)}>{t[6]}</button>
+ {p.extensions}
  <AttemptGroup key={JSON.stringify([k,p.attempts.map(x=>x.attemptId)])} {...p}/></article>
 }
 export function AttemptGroup({attempts,lang='zh',load,open}:Props){

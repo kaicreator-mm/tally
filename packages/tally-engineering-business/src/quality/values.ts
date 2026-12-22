@@ -74,8 +74,8 @@ export function digest(value:unknown):string{
 }
 // A request states no verdict and no authority fact, at any depth.
 const VERDICTS=['verifier','proof','authorized','passed']
-export function refuseVerdicts(value:unknown,path:string,seen={count:0}):void{
-  refuse(++seen.count<=10000,path)
+export function refuseVerdicts(value:unknown,path:string,seen={count:0,limit:10000}):void{
+  refuse(++seen.count<=seen.limit,path)
   if(Array.isArray(value))for(const item of value)refuseVerdicts(item,path,seen)
   else if(value!==null&&typeof value==='object')
     for(const [key,nested] of Object.entries(value)){

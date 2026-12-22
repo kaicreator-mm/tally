@@ -22,7 +22,12 @@ export const parseRunRequest=(x:unknown)=>parse(()=>{
   refuse(round>0,'round')
   const request:RunRequest={schemaVersion:1,requestId:handle(o.requestId,'requestId'),conversationId:handle(o.conversationId,'conversationId'),
     round,target:targetOf(o.target),kind}
-  if(withPatch)request.patch=patchOf(o.patch)
+  if(kind==='runTask')refuse(request.target.kind==='TASK','target')
+  if(withPatch){
+    const patch=patchOf(o.patch),t=request.target
+    refuse(t.kind==='DAG'&&patch.key.projectId===t.projectId&&patch.key.versionId===t.versionId&&patch.key.phase===t.phase,'patch.key')
+    request.patch=patch
+  }
   if(kind==='generateGraph')refuse(request.target.kind==='DAG','target')
   return request
 })
@@ -48,6 +53,7 @@ export const parseAttempt=(x:unknown)=>parse(()=>{
     policyRevision:revision(o.policyRevision,'policyRevision'),inputDigest:o.inputDigest as string,workspace:handle(o.workspace,'workspace'),
     startedAt:instant(o.startedAt,'startedAt'),exitCode:exitCode as number|null,
     outputs:(o.outputs as unknown[]).map(v=>artifactRefOf(v,'outputs'))}
+  refuse(attempt.outputs.every(x=>x.attemptId===attempt.attemptId),'outputs')
   refuse(attempt.attemptNo>=1,'attemptNo')
   if(withEnd){
     attempt.endedAt=instant(o.endedAt,'endedAt')

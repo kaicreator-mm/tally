@@ -59,6 +59,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    if(detectLocale({storage:window.localStorage})===pref.language)location.reload()
   }
  }
+ const caches=new WeakMap<object,{files:Parameters<typeof Editor>[0]['drafts'],messages:NonNullable<Parameters<typeof ConversationPage>[0]['drafts']>,project?:{projectId:string,version:string}}>()
  function Root({shell}:{shell:Shell}){
   const s=shell.getState()
   const session=s.session.phase==='signed-in'?s.session.session.sessionId:null
@@ -66,11 +67,12 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   React.useEffect(()=>{
    let live=true
    if(session)http.read('/account/preferences').then(r=>{
-    if(live&&r.ok){
-     const value=r.value as Preferences
-     applyPreference(value)
-     set(value)
-    }
+    const current=shell.getState().session
+    if(!live||current.phase!=='signed-in'||current.session.sessionId!==session)return
+    if(!r.ok){shell.sessionFailure?.(r.failure);return}
+    const value=r.value as Preferences
+    applyPreference(value)
+    set(value)
    }).catch(()=>{})
    return ()=>{live=false;delete document.documentElement.dataset.background;document.documentElement.style.colorScheme=''}
   },[session])
@@ -80,16 +82,25 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
  function Screen({shell,pref,set}:{shell:Shell,pref:Preferences|null,set:(x:Preferences)=>void}){
   const s=shell.getState(),page=s.route.page
   const [mode,change]=React.useState(''),[error,fail]=React.useState(false),[seq,refresh]=React.useState(0)
-  const [drafts]=React.useState(()=>new Map())
+  const requested=React.useRef<Pick<Chat,'id'|'subject'|'projectId'|'versionId'|'phase'|'taskId'>|null>(null)
   const [hash,setHash]=React.useState(()=>location.hash)
   React.useEffect(()=>{const read=()=>setHash(location.hash);window.addEventListener('hashchange',read);return ()=>window.removeEventListener('hashchange',read)},[])
   if(s.session.phase!=='signed-in')return null
+  const login=s.session.session
+  if(!caches.has(login))caches.set(login,{files:new Map(),messages:new Map()})
+  const cache=caches.get(login)!,drafts=cache.files
+  function checked<T extends Awaited<ReturnType<Http['read']>>>(result:T){
+   const active=shell.getState().session
+   if(active.phase!=='signed-in'||active.session!==login)throw Error('SESSION')
+   if(!result.ok)shell.sessionFailure?.(result.failure)
+   return result
+  }
   const {accountId:subject,csrfToken}=s.session.session,{projectId:p,versionId:v}=s.selection
   const scope={projectId:p??'',versionId:v??''},phase={...scope,phase:page}
   async function request<T>(path:string,body?:unknown):Promise<T>{
    const state=shell.getState()
    if(state.session.phase!=='signed-in'||state.session.session.csrfToken!==csrfToken)throw Error('SESSION')
-   const result=body===undefined?await http.read('/'+path):await http.write('/'+path,body,csrfToken)
+   const result=checked(body===undefined?await http.read('/'+path):await http.write('/'+path,body,csrfToken))
    if(!result.ok)throw Error(result.failure.code)
    if(result.value&&typeof result.value==='object'&&'items' in result.value&&Object.keys(result.value).length===1)return result.value.items as T
    return result.value as T
@@ -101,7 +112,11 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   const back=btn(message('返回','Back'),()=>go(''))
   const openChat=(key?:TaskKey)=>{
    const target=key?{kind:'TASK',key}:{kind:'DAG',...phase}
-   request<Chat>('threads',target).then(x=>open('chat',x.id),()=>fail(true))
+   request<Chat>('threads',target).then(x=>{
+    if(!x.id||x.subject!==subject||x.projectId!==p||x.versionId!==v||x.phase!==page||x.taskId!==(key?.taskId??''))throw Error('THREAD')
+    requested.current=x
+    open('chat',x.id)
+   }).catch(()=>fail(true))
   }
   const head=(...children:Node[])=>h('section',null,mode?back:null,error?h('p',{role:'alert'},message('操作未确认，请重新核对。','Operation unconfirmed.')):null,...children)
   const local=(x:Local)=>{
@@ -126,7 +141,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    const [versions,meta]=await Promise.all([request<{data:Version[]}>(base),request<Detail[]>('project-detail'+query({projectId:x.projectId}))])
    const read=(id:string)=>meta.find(r=>r.version===id)?.content??''
    return {projectId:x.projectId,name:x.name,repository:x.binding?.repoId??read(''),live:null,
-    versions:versions.data.map(a=>({versionId:a.versionId,name:a.canonicalVersion,goal:read(a.versionId),phase:'—',done:0,total:0,released:false}))}
+    versions:versions.data.map(a=>({versionId:a.versionId,name:a.canonicalVersion,goal:read(a.versionId),phase:'—'}))}
   }
   const headers=async()=> (await request<{data:Header[]}>('projects')).data
   const get=async(id:string)=>{const x=(await headers()).find(x=>x.projectId===id);if(!x)throw Error('PROJECT');return project(x)}
@@ -138,7 +153,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    const list=await headers(),initial=await Promise.all(list.map(project))
    return h('section',null,h('p',null,message('仓库名仅作登记，执行需单独授权。运行和交付状态请到运维页核验。','Repository names require separate authorization. Verify deployments under Operations.')),
     h('ul',null,...list.map(x=>h('li',{key:x.projectId},x.name+' · '+(x.binding?x.binding.repoId:message('待绑定','Unbound'))))),
-    h(ProjectList,{initial,lang:language,ports:{
+    h(ProjectList,{initial,restore:cache.project,lang:language,ports:{
      create:async(name,repository)=>{
       if(!repository.trim()||repository.length>4096)throw Error('REPOSITORY')
       const projectId=await command('projects','createProject',null,{name})
@@ -173,7 +188,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
       if(row?.binding?.repoId!==repository)throw Error('UNBOUND')
       return project(row)
      },
-     settings:projectId=>{location.hash=formatLocation({page:'settings',projectId});location.reload()},
+     settings:(projectId,version)=>{cache.project={projectId,version};location.hash=formatLocation({page:'settings',projectId,...(version?{versionId:version}:{})})},
      select:async(projectId,versionId)=>{
       if(!(await get(projectId)).versions.some(x=>x.versionId===versionId))throw Error('VERSION')
       return {projectId,versionId}
@@ -183,7 +198,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   })
   if(page==='workbench')return load(async()=>{
    const projects=await Promise.all((await headers()).map(async x=>({...x,versions:(await request<{data:Version[]}>('projects/'+enc(x.projectId)+'/versions')).data})))
-   return h(Workbench,{subject,projects,http,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language})
+   return h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language})
   })
   if(page==='settings'){
    const ports:Ports={probe:c=>request('check',c),save:c=>request('settings',c),
@@ -196,10 +211,13 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   }
   if(mode.startsWith('chat/'))return head(load(async()=>{
    const initial=await request<Chat>('threads/'+enc(mode.slice(5)))
-   if(initial.subject!==subject||page!=='sessions'&&(initial.projectId!==p||initial.versionId!==v))throw Error('THREAD')
+   const expected=requested.current
+   if(!expected||initial.id!==mode.slice(5)||initial.subject!==subject||
+     (['id','subject','projectId','versionId','phase','taskId'] as const).some(k=>initial[k]!==expected[k]))throw Error('THREAD')
    let last=initial.last
-   return h(ConversationPage,{initial,lang,ports:{append:async(id,revision,message)=>{
+   return h(ConversationPage,{initial,drafts:cache.messages,lang,ports:{append:async(id,revision,message)=>{
      const next=await request<Chat>('threads/'+enc(id)+'/messages',{revision,after:last,message})
+     if((['id','subject','projectId','versionId','phase','taskId'] as const).some(k=>next[k]!==expected[k])||next.revision<=revision||next.last<=last)throw Error('THREAD')
      last=next.last
      return next
     },
@@ -219,7 +237,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     cursor=batch.after
     if(cursor&&(batch.items.at(-1)?.id!==cursor.id||batch.items.at(-1)?.updated!==cursor.updated))throw Error('CURSOR')
    }while(cursor)
-   return h(HistorySearch,{rows,subject,lang,open:id=>open('chat',id)})
+   return h(HistorySearch,{rows,subject,lang,open:id=>{requested.current=rows.find(row=>row.id===id)??null;open('chat',id)}})
   })
   if(!p||!v)return page==='components'?h('p',null,message('请先选择项目和版本。','Select project and version.')):null
   if(page==='components')return load(async()=>{
@@ -230,7 +248,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    lockComponent:(b,digest)=>request('component-lock',{...b,digest}),readLock:(s,revision)=>request('component-lock'+query({...s,revision}))}})
   })
   const suffix=mode.slice(mode.indexOf('/')+1)
-  const taskId=mode.startsWith('task/')||mode.startsWith('edit/')?suffix:!mode?new URLSearchParams(hash.split('?')[1]).get('taskId'):null
+  const taskId=mode.startsWith('task/')||mode.startsWith('edit/')?suffix:!mode&&s.route.projectId===p&&s.route.versionId===v?s.route.taskId:null
   if(taskId){
    const parsed=parseTaskKey({...phase,taskId})
    if(!parsed.ok)return head(message('任务标识无效','Invalid task'))
@@ -242,12 +260,25 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      return h(Editor,{initial:await read(),drafts,read,lang,save:b=>request('patches',{...phase,key,body:b}),chat:()=>openChat(key)})
     }
     const {taskId,...rest}=key
-    const detail=await request<{status:string,key:TaskKey,goal?:string,revision?:number}>('tasks/'+enc(taskId)+query(rest))
+    type Planning={revision:number,digest:string,dependsOn:TaskKey[],reviewed:boolean,approved:boolean,frozen:boolean}
+    const detail=await request<{status:string,key:TaskKey,goal?:string,revision?:number,planning?:Planning}>('tasks/'+enc(taskId)+query(rest))
     if(!Object.keys(key).every(k=>detail.key[k as keyof TaskKey]===key[k as keyof TaskKey]))throw Error('SCOPE')
+    const plan=detail.planning
+    const extensions=h('section',{'aria-label':message('任务依赖与审核','Dependencies and review')},
+     plan?h('div',null,
+      h('p',null,'r'+plan.revision+' · '+(plan.frozen?message('已冻结','Frozen'):plan.approved?message('已批准','Approved'):plan.reviewed?message('已审核','Reviewed'):message('待审核','Review pending'))),
+      ...plan.dependsOn.map(dep=>{
+       if(dep.projectId!==p||dep.versionId!==v||dep.phase!==page||!parseTaskKey(dep).ok)throw Error('SCOPE')
+       return h('button',{key:dep.taskId,onClick:()=>open('task',dep.taskId)},message('前置任务 ','Prerequisite ')+dep.taskId)
+      }),
+      !plan.frozen?btn(message('查看审核','Review'),()=>open('review',plan.digest)):null):null,
+     page==='testing'?btn(message('任务测试与验收','Tests and acceptance'),()=>open('quality',taskId)):null,
+     page==='operations'?btn(message('交付审批与恢复','Release and recovery'),()=>go('delivery')):null,
+     page==='requirements'||page==='architecture'?btn(message('设计与蓝图','Specifications'),()=>go('spec')):null)
     if(detail.status==='DRAFT'||detail.status==='PLANNED')return h('article',null,
      h('h2',null,taskId,' · ',detail.status==='DRAFT'?message('草案','Draft'):message('待执行','Planned')),
      h('p',null,detail.goal),h('p',null,message('暂无执行记录','No runs yet')),
-     btn(message('任务会话','Task chat'),()=>openChat(key)))
+     btn(message('任务会话','Task chat'),()=>openChat(key)),extensions)
     const attempts:Task['attempts']=[]
     let cursor:string|undefined
     const seen=new Set<string>()
@@ -257,7 +288,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      cursor=rows.nextCursor
      if(cursor){if(seen.has(cursor))throw Error('CURSOR');seen.add(cursor)}
     }while(cursor)
-    return h(TaskPage,{target:key,status:detail.status,attempts,lang,chat:openChat,edit:k=>open('edit',k.taskId),
+    return h(TaskPage,{extensions,target:key,status:detail.status,attempts,lang,chat:openChat,edit:k=>open('edit',k.taskId),
      load:async(id,group,cursor)=>{
       const r=await request<{data:(Row&{ref?:Row,entry?:{ref:Row}})[],nextCursor?:string}>('runs/'+enc(id)+'/'+group+(cursor?query({cursor}):''))
       return {rows:r.data.map(x=>{const ref=x.ref??x.entry?.ref;return {...x,label:ref?.label??x.commit??x.kind,refId:ref?.refId,digest:ref?.digest}}),next:r.nextCursor??null}
@@ -271,22 +302,43 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    return h(SpecViewer,{...data,frozen:data.frozen&&data.selected.length>0,lang,navigate:(kind,id)=>{
     if(kind==='architecture'){go('');location.hash=formatLocation({page:'architecture',...scope})}
     else open(kind,id)
+   },feedback:async(action,revision,pins,reason)=>{
+    await request('spec-action',{...phase,action,revision,pins,reason})
+    go('spec')
    },perform:async(action,revision,pins)=>{
     await request('spec-action',{...phase,action,revision,pins})
     go('spec')
    }})
   }))
-  if(mode==='quality')return head(load(async()=>{
+  if(mode==='quality'||mode.startsWith('quality/'))return head(load(async()=>{
    const rows=await request<Parameters<typeof TestEvidence>[0]['rows']|Local>('evidence'+query(phase))
-   return isLocal(rows)?local(rows):h(TestEvidence,{rows,open,lang})
+   return isLocal(rows)?local(rows):h(TestEvidence,{rows:mode==='quality'?rows:rows.filter(row=>row.task===suffix),open,lang,decide:async(row,action,reason)=>{await request('qa-action',{...phase,row,action,reason});go('quality')}})
+  }))
+  if(mode.startsWith('publication/'))return head(load(async()=>{
+   const data=await request<{digest:string,absent:string[],missing:string[],gaps:string[],extra:string[],complete:boolean,pending:string|null}>('publication'+query({...phase,digest:suffix}))
+   if(data.digest!==suffix)throw Error('STALE')
+   const publish=(cmd:object)=>request('publish',{...phase,digest:suffix,...cmd}).then(()=>go(mode),()=>fail(true))
+   const safe=!data.gaps.length&&!data.extra.length&&!data.pending&&!error
+   return h('article',null,h('h2',null,message('核对 GitHub 任务和依赖','Compare GitHub tasks and dependencies')),
+    h('code',null,suffix),data.complete?message('一致','Matched'):null,
+    h('pre',null,[...data.gaps,...data.extra,data.pending].filter(Boolean).join('\n')),
+    ...data.absent.map(name=>h('button',{key:name,disabled:!safe,onClick:()=>publish({action:'task',name})},message('发布任务 ','Publish task ')+name)),
+    ...data.missing.map(edge=>{
+     const [from,to]=JSON.parse(edge)
+     return h('button',{key:edge,disabled:!safe||!!data.absent.length,onClick:()=>publish({action:'edge',from,to})},message('建立依赖 ','Add dependency ')+from+' → '+to)
+    }))
   }))
   if(mode==='delivery')return head(load(async()=>{
-   type Report={canDeploy?:boolean,runtime:Pick<Parameters<typeof Runtime>[0],'live'|'checks'>,release:Parameters<typeof ReleaseGate>[0]['value'],history:Parameters<typeof Governance>[0]['rows']}
+   type Report={canDeploy?:boolean,operationPin?:string,operations?:{action:string,state:string}[],runtime:Pick<Parameters<typeof Runtime>[0],'live'|'checks'>,release:Parameters<typeof ReleaseGate>[0]['value'],history:Parameters<typeof Governance>[0]['rows']}
    const x=await request<Report>('runtime'+query(phase))
    if(isLocal(x))return local(x)
    return h('section',null,h(Runtime,{...x.runtime,inspect:op=>open('inspect',op),lang}),
-    h('fieldset',{disabled:x.canDeploy===false},
-     h(ReleaseGate,{value:x.release,request:snapshot=>request('switch',{...phase,snapshot}),lang})),
+    x.operationPin?h('section',null,h('code',null,x.operationPin),...x.operations?.map(o=>
+     h('p',{key:o.action},o.action+' · '+o.state,o.state==='UNKNOWN'?btn(message('核对原操作','Reconcile'),()=>{
+      request('reconcile',{...phase,action:o.action,pin:x.operationPin}).then(()=>go('delivery'),()=>fail(true))
+     }):null))??[]):null,
+    h('fieldset',{disabled:x.canDeploy===false||!!x.operations?.length},
+     h(ReleaseGate,{value:x.release,request:async snapshot=>{await request('switch',{...phase,snapshot});go('delivery')},lang})),
     h(Governance,{rows:x.history,open:id=>open('ref',id),lang}))
   }))
   if(mode.startsWith('inspect/'))return head(load(async()=>{
@@ -314,9 +366,9 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     if(!model)return btn(message('生成草案','Generate draft'),()=>{request('plan',phase).then(()=>go(''),()=>fail(true))})
     if(model.graph.projectId!==p||model.graph.versionId!==v||model.graph.phase!==page)throw Error('SCOPE')
     const states=model.status as Record<string,{requestId?:string}>
-    return h(StageView,{...model,lang,open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
-     action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe')&&key?states[key.taskId]?.requestId:undefined}),
-     reload:async()=>go('')})
+    return h('section',null,model.reviewed?btn(message('核对 GitHub','Check GitHub'),()=>open('publication',model.digest)):null,h(StageView,{...model,lang,open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
+     action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause')&&key?states[key.taskId]?.requestId:undefined}),
+     reload:async()=>go('')}))
    }))
  }
  return Object.fromEntries(PAGES.map(page=>[page,Root]))

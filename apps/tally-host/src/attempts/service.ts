@@ -146,12 +146,13 @@ export function createAttempts(deps:AttemptDeps,options:AttemptOptions={}):Attem
     const stream=await objects.read(ref.digest)
     if(stream===null)throw new Refusal(410,'REF_GONE',{path:'ref.digest'})
     const hash=createHash('sha256'),check:ContentCheck=where.check()
-    let size=0,overflow=false
+    let size=0
     const chunks:Uint8Array[]=[]
     for await(const part of stream){
       hash.update(part);size+=part.byteLength
       try{check.push(part)}catch(error){if(error instanceof NotTheType)throw invalid('bytes');throw error}
-      if(forOpening&&!overflow){if(size<=maxInlineBytes)chunks.push(part);else overflow=true}
+      if(forOpening&&size>maxInlineBytes)throw new Refusal(413,'REF_TOO_LARGE',{path:'ref.digest'})
+      if(forOpening)chunks.push(part)
     }
     try{check.end()}catch(error){if(error instanceof NotTheType)throw invalid('bytes');throw error}
     if(hash.digest('hex')!==ref.digest)throw new Refusal(damage.status,damage.code,{path:'ref.digest'})
@@ -171,6 +172,13 @@ export function createAttempts(deps:AttemptDeps,options:AttemptOptions={}):Attem
   // ---- recording a run -----------------------------------------------------------------------------------
   async function recordAttempt(subject:Id,input:unknown):Promise<AttemptView>{
     const parsed=parseAttempt(input)
+    if(!parsed.ok&&parsed.error.path==='outputs'&&input&&typeof input==='object'){
+      const a=input as {attemptId?:string,outputs?:{attemptId?:string}[]}
+      if(Array.isArray(a.outputs)){
+        const at=a.outputs.findIndex(o=>o&&o.attemptId!==a.attemptId)
+        if(at!==-1)throw new Refusal(422,'OUTPUT_UNKNOWN',{path:`outputs[${at}]`})
+      }
+    }
     if(!parsed.ok)throw invalid(parsed.error.path)
     const attempt=parsed.value
     const place=placeOf(attempt.target)
@@ -298,15 +306,18 @@ export function createAttempts(deps:AttemptDeps,options:AttemptOptions={}):Attem
     const key=parsed.value,page=pageOf(pageInput)
     await accessOf(subject,key.projectId,false)
     if(!(await projects.versions(key.projectId)).some(version=>version.versionId===key.versionId))throw notFound()
-    const after=decodeCursor(page.cursor,`runs:${JSON.stringify([key.projectId,key.versionId,key.phase,key.taskId])}`)
+    // Bound the opaque cursor independently of identifier lengths and UTF-8 expansion.
+    const scopeKey=JSON.stringify([key.projectId,key.versionId,key.phase,key.taskId])
+    const list='runs:'+createHash('sha256').update(scopeKey).digest('hex')
+    const after=decodeCursor(page.cursor,list)??decodeCursor(page.cursor,'runs:'+scopeKey)
+    const cursor=Array.isArray(after)&&Number.isSafeInteger(after[1])?after:null
     const rows=rowsOf(store,'SELECT '+ATTEMPT_COLUMNS+' FROM attempts WHERE project_id = ? AND version_id = ? AND phase = ? AND task_id = ?'
-      +(after!==null&&typeof after==='number'?' AND attempt_no < ?':'')+' ORDER BY attempt_no DESC LIMIT ?',
-      [key.projectId,key.versionId,key.phase,key.taskId,...(after!==null&&typeof after==='number'?[after]:[]),page.limit+1],page.limit+1)
+      +(cursor?' AND (attempt_no,attempt_id) < (?,?)':'')+' ORDER BY attempt_no DESC,attempt_id DESC LIMIT ?',
+      [key.projectId,key.versionId,key.phase,key.taskId,...(cursor?[cursor[1],cursor[0]]:[]),page.limit+1],page.limit+1)
     const more=rows.length>page.limit,runs=rows.slice(0,page.limit).map(attemptOf),counts=countsOf(runs.map(run=>run.attemptId as Id))
     const scope:Scope={kind:'OBJECT',projectId:key.projectId,versionId:key.versionId,objectKind:'TASK' as Id,id:key.taskId}
     const answer=answerOf(runs.map(run=>({attempt:run.record,finished:run.finished,counts:counts.get(run.attemptId as Id)??empty(),recorded:false})),scope)
-    const list=`runs:${JSON.stringify([key.projectId,key.versionId,key.phase,key.taskId])}`
-    if(more&&runs.length>0)answer.nextCursor=encodeCursor({list,after:(runs[runs.length-1] as AttemptRow).attemptNo}) as Id
+    if(more&&runs.length>0)answer.nextCursor=encodeCursor({list,after:[runs.at(-1)!.attemptId,runs.at(-1)!.attemptNo]}) as Id
     return answer
   }
   async function listResources(subject:Id,attemptId:unknown,groupInput:unknown,pageInput:unknown):Promise<Read<ResourceView>>{

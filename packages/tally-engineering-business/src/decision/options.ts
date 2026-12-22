@@ -48,8 +48,8 @@ const REQUIRED=['id','kind','boundary','callers','readOnlyTriggersWrite','semant
 
 function place(x:unknown,path:string):Place{
   const o=only(x,['repoId','path','lines'],path)
-  refuse(typeof o.repoId==='string'&&PATH.test(o.repoId),`${path}.repoId`)
-  refuse(typeof o.path==='string'&&PATH.test(o.path)&&!o.path.includes('..'),`${path}.path`)
+  refuse(typeof o.repoId==='string'&&PATH.test(o.repoId)&&!o.repoId.split('/').some(part=>!part||part==='.'||part==='..'),`${path}.repoId`)
+  refuse(typeof o.path==='string'&&PATH.test(o.path)&&!o.path.includes('..')&&!o.path.split('/').some(part=>!part||part==='.'),`${path}.path`)
   const found:Place={repoId:o.repoId as string,path:o.path as string}
   if(o.lines!==undefined){
     const lines=o.lines

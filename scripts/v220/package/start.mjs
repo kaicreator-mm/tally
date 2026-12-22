@@ -15,7 +15,7 @@ function services(provide,context){
  const ports={}
  for(const key of Reflect.ownKeys(result)){
   const value=Object.getOwnPropertyDescriptor(result,key)?.value
-  if(['workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository'].includes(key)){
+  if(['workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository','proposePatch','decideEvidence'].includes(key)){
    if(typeof value!=='function')throw Error('INVALID_PORTS')
   }else if(key==='profiles'){
    const fields=['read','probe','save']
@@ -29,6 +29,7 @@ function services(provide,context){
  return ports
 }
 
+export const separateContinuity=true
 export async function startInstalled({mode,location,port,pin},provide){
  if(process.versions.node.split('.')[0]!=='24'||!['init','open'].includes(mode)||typeof location!=='string'||!location||
     typeof port!=='string'||!/^[1-9]\d{3,4}$/.test(port)||+port<1024||+port>65535||typeof pin!=='string')throw Error('USAGE')
@@ -43,6 +44,10 @@ export async function startInstalled({mode,location,port,pin},provide){
  const {registerRoutes,registerMigrations,serveWeb}=await import('../../../apps/tally-host/src/routes/index.ts')
  const {CUTOVER,initialize,writer,readState}=await import('../../../apps/tally-host/src/cutover/index.ts')
  const {createNew,openKnown}=await import('../../../apps/tally-host/src/storage/index.ts')
+ // A restored data directory must not restore its own last-known-good revision.
+ const evidenceDirectory=directory+'.continuity'
+ if(mode==='init')mkdirSync(evidenceDirectory,{mode:0o700})
+ if(realpathSync.native(evidenceDirectory)!==evidenceDirectory)throw Error('ALIAS')
  const lock=join(directory,'writer.lock')
  const fd=openSync(lock,'wx',0o600)
  let store,closed=false
@@ -52,7 +57,7 @@ export async function startInstalled({mode,location,port,pin},provide){
   try{store?.close()}finally{closeSync(fd);unlinkSync(lock)}
  }
  try{
-  const result=(mode==='init'?createNew:openKnown)({directory,namespace:'tally',migrations:[...registerMigrations(),...CUTOVER]})
+  const result=(mode==='init'?createNew:openKnown)({directory,evidenceDirectory,namespace:'tally',migrations:[...registerMigrations(),...CUTOVER]})
   if(result.kind!=='opened')throw Error(result.reason)
   store=result.store
   const generation=mode==='init'?initialize(store,pin):readState(store)
@@ -60,7 +65,7 @@ export async function startInstalled({mode,location,port,pin},provide){
   const origin='http://127.0.0.1:'+port
   const info={origin,pin,generation:generation.generation}
   const ports=services(provide,{...info})
-  const host=registerRoutes(writer(store,generation),{...ports,origin})
+  const host=registerRoutes(writer(store,generation),{...ports,origin,installedGeneration:generation.generation})
   const server=serveWeb(host,join(root,'web'))
   server.listen(Number(port),'127.0.0.1')
   await once(server,'listening')

@@ -58,9 +58,10 @@ export function envelope(id:string,p:Permit,now:number){
   for(const path of node.executor.writeSet){
     const n=normalizePath(path)
     check(n.ok&&n.value===path&&c.resources.includes(resourceKey({...c.head,path})),'WRITE_SET')
+    const parts=path.split('/')
+    check(parts.every(part=>!/[:. ]$|:|^\.git$/i.test(part)),'PROTECTED')
     let current=workspace
-    for(const part of path.split('/')){
-      check(!/[:. ]$|:|^\.git$/i.test(part),'PROTECTED')
+    for(const part of parts){
       current=join(current,part)
       try{
         const st=lstatSync(current)

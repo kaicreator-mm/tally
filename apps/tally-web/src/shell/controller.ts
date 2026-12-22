@@ -20,6 +20,7 @@ import {initial,reduce} from './state.ts'
 import type {Action,ShellState} from './state.ts'
 
 export type Shell={
+  sessionFailure?(failure:Failure):boolean
   getState():ShellState
   subscribe(listener:()=>void):()=>void
   // Read the session and, with it, the catalogue; follow the location from then on.
@@ -154,8 +155,11 @@ export function createShell(deps:ShellDeps):Shell{
     if(!signedIn()||state.catalog.phase!=='ready')return
     const {projectId,versionId}=state.selection
     if(projectId!==null&&!versionsIn())return
-    const named:Route={page:route.page,...(projectId===null?{}:{projectId}),...(versionId===null?{}:{versionId})}
+    const resource=route.component&&route.projectId===projectId&&route.versionId===versionId?
+      {component:route.component,...(route.release?{release:route.release}:{})}:{}
+    const named:Route={page:route.page,...resource,...(route.taskId&&route.projectId===projectId&&route.versionId===versionId?{taskId:route.taskId}:{}),...(projectId===null?{}:{projectId}),...(versionId===null?{}:{versionId})}
     if(!sameRoute(named,route))routePort.open(named)
+    else if(state.returnTo)dispatch({type:'ROUTE_CHANGED',route:named})
   }
 
   const selectProject=(projectId:string|null):Promise<void>=>{
@@ -164,7 +168,7 @@ export function createShell(deps:ShellDeps):Shell{
     if(state.selection.projectId===projectId)return Promise.resolve()
     leave()
     dispatch({type:'SELECT_PROJECT',projectId})
-    routePort.open({page:state.route.page,...(projectId===null?{}:{projectId})})
+    if((state.route.projectId??null)!==projectId)routePort.open({page:state.route.page,...(projectId===null?{}:{projectId})})
     return projectId===null?Promise.resolve():loadVersions(projectId)
   }
 
@@ -176,7 +180,7 @@ export function createShell(deps:ShellDeps):Shell{
     if(state.selection.versionId===versionId)return Promise.resolve()
     leave()
     dispatch({type:'SELECT_VERSION',versionId})
-    routePort.open({page:state.route.page,projectId,...(versionId===null?{}:{versionId})})
+    if((state.route.projectId??null)!==projectId||(state.route.versionId??null)!==versionId)routePort.open({page:state.route.page,projectId,...(versionId===null?{}:{versionId})})
     return Promise.resolve()
   }
 
@@ -189,6 +193,7 @@ export function createShell(deps:ShellDeps):Shell{
     if(projectId!==undefined){
       if(visible(projectId)){if(state.selection.projectId!==projectId)await selectProject(projectId)}
       else if(state.selection.projectId!==null)await selectProject(null)
+      if(!sameRoute(state.route,route))return
       if(route.versionId!==undefined&&state.selection.projectId===projectId)
         await selectVersion(holds(route.versionId)?route.versionId:null)
     }
@@ -257,6 +262,7 @@ export function createShell(deps:ShellDeps):Shell{
 
   let started=false
   return {
+    sessionFailure:ended,
     getState:()=>state,
     subscribe(listener){
       listeners.add(listener)

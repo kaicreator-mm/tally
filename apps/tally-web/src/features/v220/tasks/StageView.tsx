@@ -43,15 +43,15 @@ export function StageView(p:Props){
   return <><button onClick={()=>p.open(n.key)}>{n.key.taskId} · {n.goal}</button>
    <div>{s?.state==='PAUSE_REQUESTED'?t[7]:s?.state??'—'}</div>
    <small>{n.dependsOn.map(k=>k.taskId).join(' + ')} {s?.gaps.join(', ')}</small>
-   {s?.observe?<button disabled={busy||error} onClick={()=>send('observe',n.key)}>{p.lang==='en'?'Check status':'核对状态'}</button>:
-    s?.state==='RUNNING'?<button disabled={busy||error} onClick={()=>send('pause',n.key)}>{t[6]}</button>:
-    <button disabled={busy||error||!ready||!s||!canRun(s)} onClick={()=>send('run',n.key)}>{t[5]}</button>}</>
+   {s?.observe&&<button disabled={busy||error} onClick={()=>send('observe',n.key)}>{p.lang==='en'?'Check status':'核对状态'}</button>}
+   {s?.state==='RUNNING'&&(!s.observe||s.canPause)?<button disabled={busy||error} onClick={()=>send('pause',n.key)}>{t[6]}</button>:
+    !s?.observe&&<button disabled={busy||error||!ready||!s||!canRun(s)} onClick={()=>send('run',n.key)}>{t[5]}</button>}</>
  }
  return <section><h2>{g.phase} · r{g.revision}</h2><button onClick={p.chat}>{t[mode==='empty'?0:1]}</button>
  {!p.reviewed&&<button onClick={p.review}>{t[3]}</button>}
  {!!p.gaps.length&&<p role="alert">{t[9]} · {p.gaps.join(', ')}</p>}
  {p.diff&&<details><summary>{t[2]}</summary><GraphDiff changes={p.diff.changes}/>
- <button disabled={!ready||!p.diff.approved||!p.diff.digest||busy||error} onClick={()=>send('patch')}>{t[4]}</button></details>}
+ <button disabled={!p.diff.approved||!p.diff.digest||busy||error} onClick={()=>send('patch')}>{t[4]}</button></details>}
  {error&&<p role="alert">{t[10]}</p>}
  {mode==='dag'?<DagCanvas rows={rows} item={item}/>:<SerialList rows={rows} item={item}/>}</section>
 }

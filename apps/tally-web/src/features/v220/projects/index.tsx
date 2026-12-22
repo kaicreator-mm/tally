@@ -2,14 +2,14 @@ import {useState} from 'react'
 import {projectTarget} from '../settings/index.ts'
 import {labels} from '../../../i18n/v220/W02/index.ts'
 import type {Lang} from '../../../i18n/v220/W02/index.ts'
-export type Version={versionId:string,name:string,goal:string,phase:string,done:number,total:number,released:boolean}
+export type Version={versionId:string,name:string,goal:string,phase:string,done?:number,total?:number,released?:boolean}
 export type Project={projectId:string,name:string,repository:string,live:string|null,versions:Version[]}
 type Actions={completeGoal?:(projectId:string,versionId:string,goal:string)=>Promise<Project>,create:(name:string,repository:string)=>Promise<Project>,addVersion:(id:string,name:string,goal:string)=>Promise<Project>,
- bind:(id:string,repository:string)=>Promise<Project>,settings:(id:string)=>void,
+ bind:(id:string,repository:string)=>Promise<Project>,settings:(id:string,version:string)=>void,
  select:(project:string,version:string)=>Promise<{projectId:string,versionId:string}>,confirmed:(p:string,v:string)=>void}
 const repo=(s:string)=>s.length<=4096&&/^[a-z\d_-][a-z\d._-]*\/[a-z\d_-][a-z\d._-]*$/i.test(s)
-export function ProjectList({initial,lang,ports}:{initial:Project[],lang:Lang,ports:Actions}){
- const t=labels[lang],[rows,replace]=useState(initial),[id,open]=useState(''),[busy,lock]=useState(false),[error,set]=useState('')
+export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:string,version:string},initial:Project[],lang:Lang,ports:Actions}){
+ const t=labels[lang],[rows,replace]=useState(initial),[id,open]=useState(restore?.projectId??''),[busy,lock]=useState(false),[error,set]=useState('')
  const p=rows.find(x=>x.projectId===id)
  async function create(data:FormData){
   const name=String(data.get('name')).trim(),repository=String(data.get('repository')).trim()
@@ -22,16 +22,16 @@ export function ProjectList({initial,lang,ports}:{initial:Project[],lang:Lang,po
   }catch{set(t[15])}finally{lock(false)}
  }
  if(p)return <><button onClick={()=>open('')}>{t[0]}</button>
- <VersionList key={id} p={p} ports={ports} lang={lang} replace={r=>replace(rows.map(x=>x===p?r:x))}/></>
+ <VersionList restored={restore?.projectId===id?restore.version:undefined} key={id} p={p} ports={ports} lang={lang} replace={r=>replace(rows.map(x=>x===p?r:x))}/></>
  return <section><h2>{t[0]}</h2><table><thead><tr>{[t[5],t[20],t[22],t[26]].map(h=><th key={h}>{h}</th>)}</tr></thead>
  <tbody>{rows.map(r=><tr key={r.projectId}><td><button disabled={busy} onClick={()=>open(r.projectId)}>{r.name}</button></td>
- <td>{r.versions.length}</td><td>{r.live??t[23]}</td><td>{r.repository}</td></tr>)}</tbody></table>
+ <td>{r.versions.length}</td><td>{r.live??'—'}</td><td>{r.repository}</td></tr>)}</tbody></table>
  <form onSubmit={e=>{e.preventDefault();void create(new FormData(e.currentTarget))}}>
  <label>{t[5]}<input name="name" required/></label><label>{t[26]}<input required placeholder="owner/repo" name="repository"/></label>
  <button disabled={busy}>{t[1]}</button></form><p role="status">{error}</p></section>
 }
-export function VersionList({p,lang,ports,replace}:{p:Project,lang:Lang,ports:Actions,replace:(p:Project)=>void}){
- const t=labels[lang],[error,set]=useState(''),[busy,lock]=useState(false),[version,pick]=useState('')
+export function VersionList({p,lang,ports,replace,restored}:{restored?:string,p:Project,lang:Lang,ports:Actions,replace:(p:Project)=>void}){
+ const t=labels[lang],[error,set]=useState(''),[busy,lock]=useState(false),[version,pick]=useState(p.versions.find(x=>x.versionId===restored)?.versionId??'')
  const id=p.projectId
  async function action(data?:FormData){
   lock(true);set('')
@@ -71,12 +71,12 @@ export function VersionList({p,lang,ports,replace}:{p:Project,lang:Lang,ports:Ac
  }
  const form=(e:React.FormEvent<HTMLFormElement>)=>{e.preventDefault();void action(new FormData(e.currentTarget))}
  return <fieldset disabled={busy}><legend>{p.name} · {t[22]} {p.live??t[23]}</legend>
- <button onClick={()=>ports.settings(id)}>{t[21]}</button>
+ <button onClick={()=>ports.settings(id,version)}>{t[21]}</button>
  <form onSubmit={form}><input aria-label={t[26]} required name="repository" defaultValue={p.repository}/><button>{t[11]}</button></form>
  <table><tbody>{p.versions.map(v=><tr key={v.versionId}><td><label><input type="radio" name="selected" checked={version===v.versionId}
  onChange={()=>pick(v.versionId)}/>{v.name}</label></td><td>{v.goal||(!ports.completeGoal?null:<form onSubmit={form}>
  <input type="hidden" name="missingGoal" value={v.versionId}/><input name="goal" required aria-label={t[3]}/>
- <button>{lang==='en'?'Complete goal':'补填目标'}</button></form>)}</td><td>{v.phase}</td><td>{v.done} / {v.total}</td><td>{v.released?t[27]:t[23]}</td></tr>)}</tbody></table>
+ <button>{lang==='en'?'Complete goal':'补填目标'}</button></form>)}</td><td>{v.phase}</td><td>{v.total===undefined?'—':v.done+' / '+v.total}</td><td>{v.released===undefined?'—':v.released?t[27]:t[23]}</td></tr>)}</tbody></table>
  <button disabled={!version} onClick={()=>action()}>{t[25]}</button>
  <form onSubmit={form}><label>{t[20]}<input name="version" required/></label><label>{t[3]}<input name="goal" required/></label>
  <button>{t[2]}</button></form><p role="status">{error}</p></fieldset>

@@ -1,8 +1,10 @@
 import {createHash,randomUUID} from 'node:crypto'
+import type {Store} from '../storage/index.ts'
 import {Refusal} from '../ports/index.ts'
 import {parseTarget} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
 
+type Fence=Readonly<{id:string,generation:number}>
 type Project=Readonly<{actor:string,projectId:string}>
 type Scope=Project&Readonly<{versionId:string,phase:string}>
 type Reply<S,T>={scope:S,value:T}
@@ -12,7 +14,7 @@ type Profile={projectId:string,kind:'LLM'|'Agent'|'GitHub'|'CI'|'SDK',alias:stri
 type Pin={path:string,hash:string}
 type Document=Pin&{approved:boolean,review:string|null,content:string,sources:string[],tasks:string[],counterexamples:string[]}
 type Design={scope:string,revision:string,selected:string[],list:Document[],frozen:boolean}
-type Decision={action:'review'|'publish'|'bind',revision:string,pins:Pin[]}
+type Decision={action:'review'|'publish'|'bind'|'supplement'|'comment'|'confirm'|'freeze',revision:string,pins:Pin[],reason?:string}
 type Evidence={caseId:string,task:string,expected:string,actual:string,state:string,report:string,candidate:string,qa:string}
 type Snapshot={candidate:string|null,tree:string,artifact:string,report:string,target:string,baseline:string}
 type Report={runtime:{live:string,checks:{id:string,healthy:boolean}[]},
@@ -21,10 +23,10 @@ type Report={runtime:{live:string,checks:{id:string,healthy:boolean}[]},
  permit:null|Snapshot&{expires:number},effects:string[]}}
 export type Services={
  profiles?:{read:Port<Project,Profile[]>,probe:Port<Project,boolean,[Readonly<Profile>]>,
-  save:Port<Project,boolean,[Readonly<Profile>]>},
- bindRepository?:Port<Project,boolean,[string]>,
- specifications?:Port<Scope,Design>,decideSpec?:Port<Scope,boolean,[Decision]>,
- evidence?:Port<Scope,Evidence[]>,runtime?:Port<Scope,Report>,
+  save:Port<Project,boolean,[Readonly<Profile>,Fence]>},
+ bindRepository?:Port<Project,boolean,[string,Fence]>,
+ specifications?:Port<Scope,Design>,decideSpec?:Port<Scope,boolean,[Decision,Fence]>,
+ evidence?:Port<Scope,Evidence[]>,decideEvidence?:Port<Scope,boolean,[{row:Evidence,action:'return'|'requestAcceptance',reason:string},Fence]>,runtime?:Port<Scope,Report>,
  inspect?:Port<Scope,{effects:string[],digest:string},['recover'|'rollback']>
 }
 const conflict=()=>new Refusal(409,'CONFLICT')
@@ -72,9 +74,11 @@ function design(d:Design){
  return d
 }
 function decision(input:Record<string,unknown>,d:Design):Decision{
- only(input,'projectId versionId phase action revision pins')
- const {action,revision,pins}=input
- requireValue((action==='review'||action==='bind'||action==='publish')&&Array.isArray(pins)&&pins.length>0)
+ const {action,revision,pins,reason}=input
+ const note=action==='supplement'||action==='comment'||action==='confirm'||action==='freeze'
+ only(input,'projectId versionId phase action revision pins'+(note?' reason':''))
+ if(note)requireValue(text(reason)&&reason.trim()&&reason.length<=4096)
+ requireValue((note||action==='review'||action==='bind'||action==='publish')&&Array.isArray(pins)&&pins.length>0)
  if(revision!==d.revision)throw conflict()
  const used=new Set<string>()
  const checked=pins.map(pin=>{
@@ -82,12 +86,13 @@ function decision(input:Record<string,unknown>,d:Design):Decision{
   const f=d.list.find(x=>x.path===pin.path)
   if(!f||pin.hash!==f.hash||used.has(f.path))throw conflict()
   used.add(f.path)
+  if(action==='freeze'&&(d.frozen||!f.approved||f.review!==f.hash||!d.selected.includes(f.path)))throw conflict()
   if(action==='publish'&&(!d.frozen||!f.approved||f.review!==f.hash||!f.sources.length||!f.tasks.length||
     [...f.sources,...f.tasks].some(x=>!x.trim())||!d.selected.includes(f.path)))throw conflict()
   return {path:f.path,hash:f.hash}
  })
- if(checked.length!==(action==='publish'?d.selected.length:1))throw conflict()
- return {action,revision:d.revision,pins:checked}
+ if(checked.length!==(action==='publish'||action==='freeze'?d.selected.length:1))throw conflict()
+ return {action,revision:d.revision,pins:checked,...(note?{reason:String(reason)}:{})}
 }
 function report(x:Report){
  only(x,'runtime history release')
@@ -104,7 +109,25 @@ function report(x:Report){
  return x
 }
 
-export function serviceRoutes(ports:Services){
+export function serviceRoutes(ports:Services,store:Store,generation=0){
+ // Reserve effects inside the same fenced transaction as other publication intents.
+ // Keep an uncertain outcome pending. A later click cannot implicitly replay the effect.
+ async function effect<T>(scope:Project,action:string,input:unknown,invoke:(f:Fence)=>Promise<T>){
+  const token=Object.freeze({id:'service/'+randomUUID(),generation})
+  const key='service/'+digest(scope),seal=digest(input)
+  const opened=store.transact(store.snapshot().revision,tx=>{
+   if(tx.get('SELECT id FROM publication_ops WHERE scope=? AND receipt IS NULL',[key]))return false
+   tx.run('INSERT INTO publication_ops VALUES(?,?,?,?,?,NULL)',[token.id,key,action,'service',seal])
+   return true
+  })
+  if(opened.kind!=='applied'||!opened.value)throw conflict()
+  const value=await invoke(token)
+  const end=store.transact(store.snapshot().revision,tx=>tx.run(
+   'UPDATE publication_ops SET receipt=? WHERE id=? AND request=? AND receipt IS NULL',
+   [JSON.stringify({generation,confirmed:value!==false}),token.id,seal]))
+  if(end.kind!=='applied'||end.value.changes!==1)throw conflict()
+  return value
+ }
  // One active proof per subject/project/kind. Restart, failed save and replay all require a fresh probe.
  const checks=new Map<string,{id:string,pin:string,expires:number}>()
  async function settings(actor:string,projectId:string,input:Record<string,unknown>,op:'read'|'check'|'save'|'bind',recheck:()=>Promise<string>){
@@ -114,7 +137,8 @@ export function serviceRoutes(ports:Services){
    requireValue(text(input.repository)&&/^[a-z0-9_-][a-z0-9_.-]*\/[a-z0-9_-][a-z0-9_.-]*$/i.test(input.repository))
    if(!ports.bindRepository)throw unavailable()
    await recheck()
-   if(await read(scope,ports.bindRepository,input.repository)!==true)throw conflict()
+   const bind=ports.bindRepository,repo=input.repository
+   if(await effect(scope,'bind',repo,f=>read(scope,bind,repo,f))!==true)throw conflict()
    return {bound:true}
   }
   const port=ports.profiles
@@ -135,6 +159,7 @@ export function serviceRoutes(ports:Services){
   if(op==='check'){
    requireValue(x.policy!=='OFF')
    checks.delete(key)
+   if(store.transact(store.snapshot().revision,()=>true).kind!=='applied')throw conflict()
    const passed=await read(scope,port.probe,x)===true
    const proof={id:randomUUID(),expires:Date.now()+60000,pin}
    if(passed){
@@ -147,10 +172,14 @@ export function serviceRoutes(ports:Services){
   const check=checks.get(key)
   if(x.policy==='OFF'?checkId!==null:!check||check.id!==checkId||check.expires<=Date.now()||check.pin!==pin)throw conflict()
   checks.delete(key)
-  if(await read(scope,port.save,x)!==true)throw conflict()
-  const saved=await current()
-  if(!saved||digest(saved)!==digest({...x,revision:x.revision+1}))throw conflict()
-  return saved
+  const result=await effect(scope,'profile',x,async f=>{
+   if(await read(scope,port.save,x,f)!==true)return false
+   const saved=await current()
+   if(!saved||digest(saved)!==digest({...x,revision:x.revision+1}))throw conflict()
+   return saved
+  })
+  if(!result)throw conflict()
+  return result
  }
  async function stage(actor:string,projectId:string,input:Record<string,unknown>,path:string,recheck:()=>Promise<string>){
   const {versionId,phase}=input
@@ -163,14 +192,29 @@ export function serviceRoutes(ports:Services){
    if(!ports.decideSpec)throw unavailable()
    const command=decision(input,d)
    await recheck()
-   if(await read(scope,ports.decideSpec,command)!==true)throw conflict()
+   const decide=ports.decideSpec
+   if(await effect(scope,'spec/'+command.action,command,f=>read(scope,decide,command,f))!==true)throw conflict()
    return {accepted:true}
   }
-  if(path==='evidence'&&ports.evidence){
+  if((path==='evidence'||path==='qa-action')&&ports.evidence){
    requireValue(phase==='testing')
    const rows=await read(scope,ports.evidence)
    requireValue(Array.isArray(rows))
    for(const row of rows)labels(row,'caseId task expected actual state report candidate qa')
+   if(path==='qa-action'){
+    const decide=ports.decideEvidence
+    if(!decide)throw unavailable()
+    only(input,'projectId versionId phase row action reason')
+    const {action,reason}=input
+    requireValue((action==='return'||action==='requestAcceptance')&&text(reason)&&reason.trim()&&reason.length<=4096)
+    const matches=rows.filter(r=>digest(r)===digest(input.row))
+    const row=matches[0]
+    if(matches.length!==1||!row||!row.candidate||!row.report)throw conflict()
+    const command={row,action,reason} as const
+    await recheck()
+    if(await effect(scope,'qa/'+action,command,f=>read(scope,decide,command,f))!==true)throw conflict()
+    return {requested:true}
+   }
    return rows
   }
   requireValue(path==='runtime'&&phase==='operations')
@@ -185,5 +229,5 @@ export function serviceRoutes(ports:Services){
   if(!ports.runtime)throw unavailable()
   return report(await read(scope,ports.runtime))
  }
- return {settings,stage}
+ return {settings,stage,effect}
 }

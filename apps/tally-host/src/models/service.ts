@@ -99,7 +99,7 @@ export function createModels(deps:ModelDeps,options:ModelOptions={}):ModelServic
     const {endpoint}=config
     if(config.source==='LOCAL_COMPAT'&&endpoint!==undefined&&bindingRow(store,endpoint.host,endpoint.port)===null)
       throw new Refusal(422,'BINDING_NOT_APPROVED',{actions:[APPROVE_BINDING],path:`${at}.endpoint.port`})
-    if(config.source==='CODEX_CLI'&&cliModelRow(store,config.model)===null)
+    if(config.source==='CODEX_CLI'&&!['codex','zcode'].includes(cliModelRow(store,config.model)?.executable??''))
       throw new Refusal(422,'MODEL_NOT_APPROVED',{actions:[APPROVE_MODEL],path:`${at}.model`})
     if(config.credentialRef!==undefined&&!(await credentials.has(config.credentialRef)))
       throw new Refusal(422,'CREDENTIAL_UNKNOWN',{actions:[SAVE],path:`${at}.credentialRef`})
@@ -127,10 +127,12 @@ export function createModels(deps:ModelDeps,options:ModelOptions={}):ModelServic
     await approved(config,at)
     // A disabled profile has nothing to check: it is saved without a check, and no probe is sent.
     if(!live(config))throw invalid(`${at}.enabled`)
+    const executable=probeFor(config,'version').cli?.executable
     const lines:ProbeLine[]=[]
     for(const kind of plan(config,ask.extra))lines.push(judged(kind,await gateway.probe(probeFor(config,kind))))
+    if(executable!==probeFor(config,'version').cli?.executable)throw new Refusal(409,'CHECK_MISMATCH')
     const checkedAt=clock.now()
-    return {schemaVersion:1,checkId:ids.next(),subject:actor,profileId,profileRevision,configDigest:await configDigest(config),
+    return {schemaVersion:1,checkId:ids.next(),subject:actor,profileId,profileRevision,configDigest:await configDigest(config,executable),
       binding:config.endpoint??null,checkedAt,expiresAt:new Date(Date.parse(checkedAt)+ttl).toISOString(),probes:lines,
       passed:lines.every(line=>line.ok)}
   }
@@ -201,7 +203,7 @@ export function createModels(deps:ModelDeps,options:ModelOptions={}):ModelServic
       return configIn(o.candidate)
     })
     await approved(config,'payload.candidate')
-    const configHash=await configDigest(config)
+    const configHash=await configDigest(config,probeFor(config,'version').cli?.executable)
     // An enabled profile is saved on a check only. A disabled one needs none, so nothing is asked of
     // the network for it.
     const check=live(config)?verified(payload,actor,configHash):null

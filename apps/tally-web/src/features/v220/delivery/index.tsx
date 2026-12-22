@@ -4,12 +4,14 @@ import type {Release} from '../quality/index.ts'
 import {copy} from '../../../i18n/v220/W05/index.ts'
 type Lang=keyof typeof copy
 export function ReleaseGate({value:r,request,lang='zh'}:{value:Release,request:(snapshot:Release)=>Promise<void>,lang?:Lang}){
+ const [failed,fail]=useState(false)
  const [sent,mark]=useState(false),t=copy[lang],state=sent?'RECONCILE':gate(r)
  const index={BASELINE:2,PERMIT:3,EVIDENCE:4,RECONCILE:5,READY:6}[state]
  return <section><h2>{r.target} · {r.candidate??r.baseline}</h2>
  {r.candidate&&<><code>{r.tree} / {r.artifact}</code><p>{t[12]} · {r.staged?'✓':'—'}</p></>}
  {state!=='READY'&&<p role="status">{t[index]}</p>}
- <button disabled={state!=='READY'} onClick={()=>{mark(true);if(gate(r)==='READY')void request(structuredClone(r)).catch(()=>undefined)}}>{t[6]}</button>
+ <button disabled={state!=='READY'} onClick={()=>{mark(true);if(gate(r)==='READY')void request(structuredClone(r)).catch(()=>fail(true))}}>{t[6]}</button>
+ {failed&&<p role="alert">{lang==='en'?'Unconfirmed. Reload to check the original operation.':'未确认，请刷新并核对原操作。'}</p>}
  <h3>{t[13]}</h3><ul>{r.effects.map(x=><li key={x}>{x}</li>)}</ul></section>
 }
 export function Runtime({live,checks,inspect,lang='zh'}:{live:string,checks:{id:string,healthy:boolean}[],inspect:(operation:string)=>void,lang?:Lang}){

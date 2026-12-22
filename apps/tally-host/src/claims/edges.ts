@@ -57,11 +57,11 @@ export function closure(start:number,views:readonly EdgeView[]):Closure{
     const view=bySubject.get(subject)
     if(view===undefined)return
     onPath.add(subject)
-    if(view.blockedBy===null){unreadable.push(subject);return}
+    if(view.blockedBy===null){unreadable.push(subject);onPath.delete(subject);return}
     for(const item of view.blockedBy.items){
       const next=item.number
-      if(done.has(next))continue
       if(onPath.has(next)){cycle=[...path,next];return}
+      if(done.has(next))continue
       done.add(next)
       blockers.push(next)
       if(item.state!=='closed')open.push(next)

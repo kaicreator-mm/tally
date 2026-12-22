@@ -20,6 +20,7 @@ type Rules=Parameters<typeof validateFlow>[1]
 type Sources={documents:Document['kind'][],proposals:ActionProposal[],blueprints:{manifest:Manifest,selection:Selection}[]}
 export type Facts=Context&Repository&{phase:Phase,policyRevision:number,upstream:string[],unresolved:string[],
   active:string[],later:Phase[],qualified:boolean,mutationApproved:string|null}
+type OnRevision=(tx:Parameters<Parameters<Store['transact']>[1]>[0],result:ReturnType<typeof applyPatch>)=>void
 type Decision={actor:string,reason:string}
 type Plan={seq:number,graph:Graph,rules:Rules,digest:string,context:string,inputs:string,author:string,
   review:Decision|null,approval:Decision|null,frozen:boolean,impact:ReturnType<typeof applyPatch>|null}
@@ -67,20 +68,21 @@ export function createPlanner(store:Store,context:()=>Facts,sources:()=>Sources,
       [scopeOf(c),seq??Number.MAX_SAFE_INTEGER],1)[0]
     return row?JSON.parse(row.record) as Plan:null
   }
-  function save(c:Facts,p:Plan){
+  function save(c:Facts,p:Plan,onRevision?:OnRevision){
     check(digest(context())===digest(c),'STALE')
     const r=store.transact(store.snapshot().revision,tx=>{
+      if(onRevision&&p.impact)onRevision(tx,p.impact)
       tx.run('INSERT INTO plan_events VALUES(?,?,?)',[scopeOf(c),p.seq,JSON.stringify(p)])
     })
     check(r.kind==='applied','CONFLICT')
     return structuredClone(p)
   }
-  function stage(c:Facts,g:Graph,rules:Rules,seq:number,impact:Plan['impact']){
+  function stage(c:Facts,g:Graph,rules:Rules,seq:number,impact:Plan['impact'],onRevision?:OnRevision){
     check(g.projectId===c.projectId&&g.versionId===c.versionId&&g.phase===c.phase&&g.policyRevision===c.policyRevision&&
       digest(g.upstreamDigests)===digest(c.upstream)&&g.nodes.every(n=>n.key.taskId!==version),'SCOPE')
     const input=inputs(g),ctx=pin(c)
     return save(c,{graph:g,rules,context:ctx,seq,digest:digest([ctx,g,rules,input]),inputs:input,impact,
-      author:c.actor,frozen:false,review:null,approval:null})
+      author:c.actor,frozen:false,review:null,approval:null},onRevision)
   }
   function draftGraph(graph:Graph,rules:Rules){
     const c=gate('draft')
@@ -93,13 +95,13 @@ export function createPlanner(store:Store,context:()=>Facts,sources:()=>Sources,
     return p
   }
   const pending=(c:Facts)=>store.select<Op>('SELECT * FROM publication_ops WHERE scope=? AND receipt IS NULL',[scopeOf(c)],1)[0]
-  function adjust(expected:string,patch:Patch|Patch[],rules:Rules,specs:Graph['nodes']=[]){
+  function adjust(expected:string,patch:Patch|Patch[],rules:Rules,specs:Graph['nodes']=[],onRevision?:OnRevision){
     const c=gate('draft'),p=read()
     check(p&&p.digest===expected&&pin(c)===p.context,'STALE')
     check(!pending(c),'UNKNOWN_EFFECT')
     const result=applyPatch(p.graph,patch,{...rules,expectedRevision:p.graph.revision,baseDigest:graphDigest(p.graph),
       later:c.later,active:c.active,unresolvedEffects:c.unresolved,specs})
-    return stage(c,result.next,{...rules,children:result.children},p.seq+1,result)
+    return stage(c,result.next,{...rules,children:result.children},p.seq+1,result,onRevision)
   }
   function review(expected:string,reason:string){
     const c=gate('review'),p=current(c,expected)
@@ -188,6 +190,21 @@ export function createPlanner(store:Store,context:()=>Facts,sources:()=>Sources,
     }
     toRequest(repoOf(c),cmd)
     const op=operation(key)
+    // Reconcile an independently updated issue by its immutable identity. No outbound mutation.
+    if(op&&op.request!==digest(cmd)&&cmd.kind==='issue'&&op.receipt&&plan.impact){
+      const prior=JSON.parse(op.receipt)
+      const ticket=(await tickets(port,repoOf(c))).get(cmd.key)
+      again()
+      check(ticket&&ticket.state==='open'&&ticket.id===prior.id&&ticket.number===prior.number&&
+        ticket.title===cmd.title&&ticket.body===cmd.body&&ticket.repoId===prior.repoId&&prior.graph!==expected,'COMMAND_DRIFT')
+      const proof=JSON.stringify({...prior,ticket:digest(ticket),actor:c.actor,graph:expected,
+        previous:{request:op.request,receipt:prior}})
+      const update=store.transact(store.snapshot().revision,tx=>tx.run(
+        'UPDATE publication_ops SET request=?,receipt=? WHERE id=? AND request=? AND receipt=?',
+        [digest(cmd),proof,key,op.request,op.receipt]))
+      check(update.kind==='applied'&&update.value.changes===1,'CONFLICT')
+      return readDiff(expected)
+    }
     if(op)check(op.request===digest(cmd),'COMMAND_DRIFT')
     else{
       check(!before.gaps.length&&!before.extra.length,'NATIVE_DRIFT')

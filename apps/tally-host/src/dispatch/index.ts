@@ -92,7 +92,8 @@ export function dispatcher(db:Store,io:Ports){
   if(r.state==='PENDING'||r.state==='WAITING'){
    const facts=io.facts(id),change=changes(id)
    // The original authorization covered the edit only. Bind the new one at reservation.
-   const next=change?{...r,binding:binding(facts)}:r
+   const initialClaim=!change&&valid(facts.claim)&&r.binding===binding({...facts,claim:''})
+   const next=change||initialClaim?{...r,binding:binding(facts)}:r
    const why=reason(next,source(id),facts,change)
    if(why)return finish(transition(r,'WAITING',why))
    r=transition(next,'RESERVED');send=true

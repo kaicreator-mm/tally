@@ -53,3 +53,13 @@ test('a different report cannot bypass unresolved effects on the same target',as
  assert.equal((await a.requestSwitch(next)).state,'OBSERVED')
  assert.equal(count(),2)
 })
+test('reconciliation can only read the journalled operation and never initiates a switch',async t=>{
+ const {a,b,pin,count,reveal}=await sandbox(t)
+ assert.throws(()=>b.reconcile(pin,'switch'),/UNKNOWN/)
+ assert.equal(count(),0)
+ assert.equal((await a.requestSwitch(pin)).state,'UNKNOWN')
+ assert.equal((await b.reconcile(pin,'switch')).state,'UNKNOWN')
+ reveal()
+ assert.equal((await b.reconcile(pin,'switch')).state,'OBSERVED')
+ assert.equal(count(),1)
+})

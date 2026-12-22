@@ -1,4 +1,4 @@
-export type Thread={id:string,subject:string,projectId:string,versionId:string,taskId:string,updated:number,
+export type Thread={id:string,subject:string,projectId:string,versionId:string,phase?:string,taskId:string,updated:number,
  last:number,checkpoint:number,revision:number,targetRevision:number}
 type Filters={projectId?:string,versionId?:string,taskId?:string,from?:number,to?:number}
 export function history(rows:Thread[],subject:string,f:Filters){

@@ -149,6 +149,18 @@ export function applyPatch(input:Graph,raw:Patch|Patch[],guard:Guard){
     }
   }
   const next=validateFlow(g,{...guard,children})
+  // Preserve the contracts of the approved phase producers and all consuming steps.
+  // Auxiliary tasks may still be removed and their direct dependencies inherited.
+  const required=/^(?:patch-\d+|unit-\d+|product|architecture|diagram|runnable|accepted|scripts|plan|system-report|acceptance-report|approval|deploy-script|rollback-script|staging-report|active-build|health-report)$/
+  const original=predecessors(input),afterParents=predecessors(next),kept=byKey(next)
+  for(const producer of input.nodes){
+    if(!producer.expected.some(x=>required.test(x)))continue
+    const name=id(producer),node=kept.get(name)
+    check(node&&producer.expected.every(x=>node.expected.includes(x))&&
+      canonicalJson(node.executor)===canonicalJson(producer.executor),'MISSING_PRODUCER',name)
+    for(const [consumer,deps] of original)if(deps.has(name)&&kept.has(consumer))
+      check(afterParents.get(consumer)?.has(name),'MISSING_DEPENDENCY',consumer)
+  }
   const position=new Map(next.nodes.map((n,i)=>[id(n),i]))
   for(const n of next.nodes)for(const d of n.dependsOn){
     if(reordered.has(id(n))||reordered.has(task(d)))check(position.get(task(d))!<position.get(id(n))!,'ORDER')

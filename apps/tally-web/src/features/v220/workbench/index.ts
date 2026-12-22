@@ -19,9 +19,10 @@ export function change(q:Query,field:Filter,value:string):Query{
   if(field==='projectId')next.versionId=''
   return next
 }
-export function requestPath(q:Query):string{
+export function requestPath(q:Query,timeZone?:string):string{
   const params=new URLSearchParams()
   for(const k of ['projectId','versionId','status','phase','from','until','cursor'] as const)if(q[k])params.set(k,q[k])
+  if(timeZone&&(q.from||q.until))params.set('timeZone',timeZone)
   return '/tasks'+(params.size?'?'+params.toString():'')
 }
 export function taskHref(key:Key):string{
@@ -29,9 +30,9 @@ export function taskHref(key:Key):string{
   if(!whole.ok)throw new Error('BAD_KEY')
   return formatLocation({page:key.phase,projectId:key.projectId,versionId:key.versionId})+'&taskId='+encodeURIComponent(key.taskId)
 }
-export async function loadTasks(read:Http['read'],q:Query,catalog:Project[]):Promise<Read<Row>>{
+export async function loadTasks(read:Http['read'],q:Query,catalog:Project[],timeZone?:string):Promise<Read<Row>>{
   if(q.from&&q.until&&q.from>q.until)throw new Error('DATES')
-  const result=await read(requestPath(q))
+  const result=await read(requestPath(q,timeZone))
   if(!result.ok)throw new Error(result.failure.kind==='offline'?'OFFLINE':'UNAVAILABLE')
   const page=parseRead<Row>(result.value,v=>v as Row)
   if(!page.ok)throw new Error('BAD_PAGE')

@@ -228,8 +228,9 @@ export function parseProfile(x:unknown):Result<Profile>{
     requireValue(entries.length<=16,'parameters')
     const flat:Record<string,string|number|boolean>={}
     for(const [key,value] of entries){
-      requireValue(/^[\w.-]{1,32}$/.test(key),'parameters')
-      requireValue(typeof value==='number'||typeof value==='boolean'
+      requireValue(/^[\w.-]{1,32}$/.test(key)&&!key.split('.').some(k=>['__proto__','constructor','prototype'].includes(k))&&
+        !/(?:apikey|accesskey|password|passwd|secret|token|authorization|privatekey|credential)$/i.test(key.replace(/[._-]/g,'')),'parameters.'+key)
+      requireValue(typeof value==='number'&&Number.isFinite(value)||typeof value==='boolean'
         ||(typeof value==='string'&&value.length<=256&&!SECRET.test(value)),'parameters.'+key)
       flat[key]=value
     }

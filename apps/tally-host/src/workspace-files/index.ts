@@ -41,20 +41,32 @@ export function workspaceFiles(db:Store,authority:()=>Permit){
  }
  function proposePatch(e:Edit){
   const old=readText(e.path),p=authority(),bytes=Buffer.from(e.text)
+  const prior=db.select<{seal:string,receipt:string|null}>('SELECT seal,receipt FROM workspace_patches WHERE command=?',[e.command],1)[0]
+  if(prior?.receipt){
+   const previous=JSON.parse(prior.receipt)
+   const same={command:e.command,key:e.key,claim:p.claim,path:e.path,expectedBlob:e.expectedBlob,baseTree:e.baseTree,
+    reason:e.reason,text:e.text,identity:previous.originalIdentity,next:blob(bytes)}
+   check(previous.originalIdentity&&digest(same)===prior.seal&&same.next===old.blob&&p.baseTree===e.baseTree&&
+    digest(e.key)===digest(p.key),'COMMAND_REUSE')
+   return {...same,diffRef:prior.seal}
+  }
   check(valid(e.command)&&valid(e.reason)&&digest(e.key)===digest(p.key)&&e.expectedBlob===old.blob&&
    e.baseTree===old.baseTree&&e.text!==old.text&&bytes.length<=max&&!bytes.includes(0)&&bytes.toString()===e.text,'CONFLICT')
   const item={command:e.command,key:p.key,claim:p.claim,path:e.path,expectedBlob:e.expectedBlob,baseTree:e.baseTree,
     reason:e.reason,text:e.text,identity:old.identity,next:blob(bytes)}
   return {...item,diffRef:digest(item)}
  }
- function apply(plan:ReturnType<typeof proposePatch>){
+ function apply(plan:ReturnType<typeof proposePatch>,recheck?:{actor:string,thread:string,revision:number}){
   const {diffRef,...body}=plan,p=authority()
   check(digest(body)===diffRef&&p.claim===plan.claim&&p.baseTree===plan.baseTree&&digest(p.key)===digest(plan.key),'DRIFT')
   const row=db.select<{seal:string,receipt:string|null}>('SELECT seal,receipt FROM workspace_patches WHERE command=?',[plan.command],1)[0]
   if(row){
    check(row.seal===diffRef,'COMMAND_REUSE')
-   readText(plan.path)
-   return row.receipt?JSON.parse(row.receipt):{state:'UNKNOWN',diffRef}
+   const current=readText(plan.path)
+   if(!row.receipt)return {state:'UNKNOWN',diffRef}
+   const done=JSON.parse(row.receipt)
+   check(current.blob===done.blob&&(!recheck||done.recheck?.actor===recheck.actor&&done.recheck.thread===recheck.thread),'CONFLICT')
+   return done
   }
   const verify=()=>check(proposePatch(plan).diffRef===diffRef,'CONFLICT')
   verify()
@@ -69,7 +81,8 @@ export function workspaceFiles(db:Store,authority:()=>Permit){
    renameSync(tmp,file);renamed=true
    const result=readText(plan.path)
    check(result.blob===plan.next,'READBACK')
-   const receipt={state:'APPLIED',key:plan.key,baseTree:plan.baseTree,blob:result.blob,diffRef,command:plan.command}
+   const receipt={state:'APPLIED',originalIdentity:plan.identity,key:plan.key,baseTree:plan.baseTree,blob:result.blob,diffRef,command:plan.command,
+    ...(recheck?{recheck:{...recheck,id:randomUUID()}}:{})}
    const commit=db.transact(db.snapshot().revision,tx=>tx.run('UPDATE workspace_patches SET receipt=? WHERE command=? AND seal=?',
     [JSON.stringify(receipt),plan.command,diffRef]))
    check(commit.kind==='applied','UNKNOWN')

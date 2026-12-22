@@ -6,7 +6,7 @@ import {parseCandidate} from './evidence.ts'
 import {parseLimit} from './search.ts'
 import {ATOM_STATES,GAP_CODES,VERDICTS} from './verdict.ts'
 import type {AtomState,Gap,GapCode,MatrixRow,Outcome,Verdict,Where} from './verdict.ts'
-import {attempt,choice,digest,exact,handle,HEX64,list,natural,only,refuseVerdicts,unique} from './values.ts'
+import {attempt,choice,digest,exact,handle,text,HEX64,list,natural,only,refuseVerdicts,unique} from './values.ts'
 import {refuse} from './values.ts'
 import type {Result} from './values.ts'
 
@@ -50,33 +50,34 @@ function gap(x:unknown,path:string):Gap{
   const o=only(x,['code','detail','about'],path)
   refuse(typeof o.detail==='string'&&o.detail!=='',`${path}.detail`)
   const found:Gap={code:choice(o.code,GAP_CODES,`${path}.code`),detail:o.detail as string}
-  if(o.about!==undefined)found.about=handle(o.about,`${path}.about`)
+  if(o.about!==undefined)found.about=found.code==='SOURCE_UNCONFIRMED'||found.code==='SOURCE_MISMATCH'?text(o.about,200,`${path}.about`):handle(o.about,`${path}.about`)
   return found
 }
 
 // A verdict as this module concluded it. Its digest must still say so.
 export function parseVerdict(x:unknown):Verdict{
   const FIELDS=['outcome','candidate','matrix','blocking','failures','conflicts','request','aside','counterexamples','digest']
-  refuseVerdicts(x,'verdict')
+  // The producer accepts up to 256 obligations of 64 atoms each.
+  refuseVerdicts(x,'verdict',{count:0,limit:1048576})
   const o=only(x,FIELDS,'verdict')
   for(const field of FIELDS)refuse(Object.hasOwn(o,field),'verdict')
   const blocking=exact(o.blocking,'states gaps','verdict.blocking')
   const request=exact(o.request,'selected omitted claims','verdict.request')
-  const aside=exact(o.aside,'selfReported stale unknown outside unrequired','verdict.aside')
+  const aside=exact(o.aside,'binding selfReported stale unknown outside unrequired','verdict.aside')
   const core={
     outcome:choice(o.outcome,VERDICTS,'verdict.outcome') as Outcome,
     candidate:parseCandidate(o.candidate,'verdict.candidate'),
-    matrix:list(o.matrix,4096,'verdict.matrix').map((item,at)=>row(item,`verdict.matrix[${at}]`)),
+    matrix:list(o.matrix,256*64,'verdict.matrix').map((item,at)=>row(item,`verdict.matrix[${at}]`)),
     blocking:{
       states:list(blocking.states,ATOM_STATES.length,'verdict.blocking.states')
         .map((state,at)=>choice(state,ATOM_STATES,`verdict.blocking.states[${at}]`)) as AtomState[],
-      gaps:list(blocking.gaps,256,'verdict.blocking.gaps').map((item,at)=>gap(item,`verdict.blocking.gaps[${at}]`)),
+      gaps:list(blocking.gaps,1024,'verdict.blocking.gaps').map((item,at)=>gap(item,`verdict.blocking.gaps[${at}]`)),
     },
-    failures:list(o.failures,4096,'verdict.failures').map((item,at)=>where(item,`verdict.failures[${at}]`)),
-    conflicts:list(o.conflicts,4096,'verdict.conflicts').map((item,at)=>where(item,`verdict.conflicts[${at}]`)),
+    failures:list(o.failures,256*64,'verdict.failures').map((item,at)=>where(item,`verdict.failures[${at}]`)),
+    conflicts:list(o.conflicts,256*64,'verdict.conflicts').map((item,at)=>where(item,`verdict.conflicts[${at}]`)),
   }
   refuse(typeof o.digest==='string'&&HEX64.test(o.digest),'verdict.digest')
-  refuse(o.digest===digest(core),'verdict.digest')
+  refuse(typeof aside.binding==='string'&&HEX64.test(aside.binding)&&o.digest===digest({...core,binding:aside.binding}),'verdict.digest')
   return {
     ...core,
     request:{
@@ -85,6 +86,7 @@ export function parseVerdict(x:unknown):Verdict{
       claims:natural(request.claims,'verdict.request.claims'),
     },
     aside:{
+      binding:aside.binding as string,
       selfReported:handles(aside.selfReported,'verdict.aside.selfReported'),
       stale:handles(aside.stale,'verdict.aside.stale'),
       unknown:handles(aside.unknown,'verdict.aside.unknown'),

@@ -60,8 +60,16 @@ function save(db:Store,old:State|null,next:State){
     OR EXISTS(SELECT 1 FROM publication_ops WHERE receipt IS NULL)
     OR EXISTS(SELECT 1 FROM switches WHERE result IS NULL)
     OR EXISTS(SELECT 1 FROM executor_runs WHERE COALESCE(json_extract(record,'$.state'),'')<>'EXITED')
-    OR EXISTS(SELECT 1 FROM dispatch_requests WHERE COALESCE(json_extract(body,'$.state'),'') NOT IN
-       ('CHANGED','NO_CHANGE','INVALID_TREE','TIMEOUT','FAILED','REVISED'))
+    OR EXISTS(SELECT 1 FROM dispatch_requests d WHERE COALESCE(json_extract(d.body,'$.state'),'') NOT IN
+       ('CHANGED','NO_CHANGE','INVALID_TREE','TIMEOUT','FAILED','REVISED') AND NOT (
+        COALESCE(json_extract(d.body,'$.state'),'')='SUPERSEDED' AND EXISTS (
+         SELECT 1 FROM dispatch_requests r JOIN dispatch_changes c ON c.id=r.id
+         JOIN chat_outbox a ON a.request=d.id JOIN chat_outbox b ON b.request=r.id
+         WHERE r.id=json_extract(d.body,'$.reason') AND json_extract(r.body,'$.state')='REVISED'
+         AND a.thread=b.thread AND a.round<b.round
+         AND json_extract(a.body,'$.request.kind')='applyPatch' AND json_extract(b.body,'$.request.kind')='applyPatch'
+         AND json_extract(a.body,'$.targetRevision')=json_extract(b.body,'$.targetRevision')
+         AND json_extract(d.body,'$.binding')=json_extract(r.body,'$.binding'))))
     OR EXISTS(SELECT 1 FROM chat_outbox o WHERE NOT EXISTS(SELECT 1 FROM dispatch_requests r WHERE r.id=o.request))
    ) AS blocked`,[])
    if(pending?.blocked!==0)next={...old,seq:old.seq+1,mode:'ISOLATED',reason:'LOCAL_UNRESOLVED',proof:next.proof}

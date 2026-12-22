@@ -28,7 +28,7 @@ function Board({subject,projects,http,timeZone,locale='zh-CN'}:WorkbenchProps){
   const list=useRef<HTMLTableElement>(null)
   const versions=projects.find(p=>p.projectId===query.projectId)?.versions??[]
   // Clear data on any authorization or filter change, even before the effect runs.
-  const key=JSON.stringify([query,subject,projects,reload,locale])
+  const key=JSON.stringify([query,subject,projects,reload,locale,timeZone])
   const current=answer?.key===key?answer:undefined
   const page=current?.page
   useEffect(()=>{
@@ -41,7 +41,7 @@ function Board({subject,projects,http,timeZone,locale='zh-CN'}:WorkbenchProps){
       setQuery(change(query,'versionId',''))
       return
     }
-    loadTasks(path=>http.read(path),query,projects).then(page=>{
+    loadTasks(path=>http.read(path),query,projects,timeZone).then(page=>{
       if(active)setAnswer({key,page})
     },e=>{
       if(active)setAnswer({key,error:e?.message==='OFFLINE'?t.offline:e?.message==='DATES'?t.dates:t.failure})

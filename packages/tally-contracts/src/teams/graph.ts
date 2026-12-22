@@ -64,7 +64,7 @@ function patch(x:unknown):Patch{
   if(op==='splitTask'){
     const o=exact(x,'op key children'),k=unwrap(parseTaskKey(o.key),'key')
     refuse(Array.isArray(o.children)&&o.children.length>0,'children')
-    const children=(o.children as unknown[]).map(v=>{const c=object(v,'children');return {taskId:id(c.taskId,'children.taskId'),goal:goal(c.goal,'children.goal')}})
+    const children=(o.children as unknown[]).map(v=>{const c=exact(v,'taskId goal');return {taskId:id(c.taskId,'children.taskId'),goal:goal(c.goal,'children.goal')}})
     refuse(new Set(children.map(c=>c.taskId)).size===children.length&&!children.some(c=>c.taskId===k.taskId),'children.taskId')
     return {op,key:k,children}
   }

@@ -141,3 +141,94 @@ test('a probe from another login of the same account cannot authorize a save',as
  assert.equal((await post('settings',{...config,checkId:proof.body.checkId})).status,409)
  assert.equal(saved,0)
 })
+
+test('DAG patch uses only the trusted proposal for the exact revision and conversation interval',async t=>{
+ let count=0,stale=true
+ const policy=()=>({revision:7,allowedFields:[],deleted:false,graphExists:true,blocked:false,frozen:false})
+ const {post,projectId,versionId}=await setup(t,{policy,proposePatch:(s,w)=>{
+  count++
+  const {kind,...scope}=s.target
+  assert.equal(w.intervalDigest,s.intervalDigest)
+  assert.equal(s.revision,7)
+  return {revision:7,intervalDigest:stale?'bad':w.intervalDigest,patch:{op:'remove',key:{...scope,taskId:'D2'}}}
+ }})
+ const thread=(await post('threads',{kind:'DAG',projectId,versionId,phase:'implementation'})).body
+ const path='threads/'+thread.id
+ const msg=(await post(path+'/messages',{after:0,message:{schemaVersion:1,clientMessageId:'user',event:{kind:'text',text:'revise'}}})).body
+ assert.equal(msg.messages[0].clientMessageId,'user')
+ const cmd={commandId:'r5',expectedRevision:msg.revision,expectedCheckpoint:0,throughSeq:msg.last,formPatch:{},targetRevision:7}
+ assert.equal((await post(path+'/complete',cmd)).status,409)
+ stale=false
+ const r=await post(path+'/complete',cmd)
+ assert.equal(r.status,200)
+ assert.equal(r.body.rounds.length,1)
+ assert.equal(r.body.rounds[0].reason,'REQUESTED')
+ assert.deepEqual((await post(path+'/complete',cmd)).body,r.body)
+ assert.equal(count,2)
+})
+
+test('date filter honors the supplied browser zone and rejects an unknown one',async t=>{
+ const {get}=await setup(t)
+ assert.equal((await get('tasks',{from:'2026-12-22',timeZone:'Asia/Yangon'})).status,200)
+ assert.equal((await get('tasks',{from:'2026-12-22',timeZone:'bad/zone'})).status,422)
+})
+
+test('a current graph proposal and its consumed request commit together, resetting approval',async t=>{
+ const {scenario}=await import('../H06/fixture.mjs')
+ const {createConversations}=await import('../../../../apps/tally-host/src/conversations/index.ts')
+ const {bindWorkflow}=await import('../../../../apps/tally-host/src/routes/workflow.ts')
+ const directory=mkdtempSync(join(tmpdir(),'tally-stage-'))
+ const {store}=createNew({directory,namespace:'tally',migrations:registerMigrations()})
+ t.after(()=>{store.close();rmSync(directory,{recursive:true,force:true})})
+ const s=scenario(store,{})
+ s.design('Product');s.design('L2');s.freeze()
+ s.facts.actor='author'
+ const {actor,projectId,versionId,phase}=s.facts
+ const w=bindWorkflow(store,null,{actor,projectId,versionId,phase},{planner:[()=>s.facts,()=>s.source,{}],rules:()=>({exit:'A02'})})
+ const chat=createConversations(store,{now:()=>100,access:()=>({allowedFields:[],revision:1,graphExists:true})})
+ const thread=chat.getOrCreate(actor,{kind:'DAG',projectId,versionId,phase})
+ chat.append(actor,thread.id,0,{schemaVersion:1,clientMessageId:'edit',event:{kind:'text',text:'rewrite goal'}})
+ const cp=chat.completeWithPatch(actor,thread.id,{commandId:'revise',expectedRevision:1,expectedCheckpoint:0,throughSeq:1,formPatch:{},targetRevision:1},
+  ()=>({op:'reviseGoal',key:s.graph.nodes[0].key,goal:'new goal'}))
+ const initial=w.patch(w.planner.read())
+ chat.append(actor,thread.id,1,{schemaVersion:1,clientMessageId:'edit2',event:{kind:'text',text:'amend'}})
+ const revisedRequest=chat.completeWithPatch(actor,thread.id,{commandId:'amend',expectedRevision:3,expectedCheckpoint:1,throughSeq:2,formPatch:{},targetRevision:1},
+  ()=>({op:'reviseGoal',key:s.graph.nodes[0].key,goal:'amended goal'}))
+ const proposal=w.patch(w.planner.read())
+ assert.ok(proposal.diff.changes.includes('SUPERSEDED '+cp.request.requestId))
+ assert.throws(()=>proposal.apply(initial.diff.digest))
+ assert.throws(()=>proposal.apply('forged'))
+ assert.equal(w.planner.read().frozen,true)
+ const revised=proposal.apply(proposal.diff.digest)
+ assert.equal(revised.graph.revision,2)
+ assert.equal(revised.graph.nodes[0].goal,'amended goal')
+ assert.equal(revised.review,null)
+ assert.equal(revised.approval,null)
+ assert.equal(revised.frozen,false)
+ assert.equal(w.patch(revised),null)
+ assert.throws(()=>proposal.apply(proposal.diff.digest))
+ const row=store.select('SELECT body FROM dispatch_requests WHERE id=?',[cp.request.requestId],1)[0]
+ assert.equal(JSON.parse(row.body).state,'SUPERSEDED')
+ assert.equal(JSON.parse(row.body).reason,revisedRequest.request.requestId)
+ const current=store.select('SELECT body FROM dispatch_requests WHERE id=?',[revisedRequest.request.requestId],1)[0]
+ assert.equal(JSON.parse(current.body).state,'REVISED')
+})
+
+test('QA requests and design comments are scoped, reasoned requests against the exact evidence',async t=>{
+ const row={caseId:'case',task:'D2',expected:'A',actual:'B',state:'FAIL',report:'rep',candidate:'tree',qa:'waiting'}
+ const hash=createHash('sha256').update('content').digest('hex')
+ const file={path:'spec.md',hash,content:'content',approved:false,review:null,sources:['input'],tasks:['D2'],counterexamples:[]}
+ const calls=[]
+ const write=(scope,cmd,token)=>{calls.push([scope.phase,cmd.action,cmd.reason,token.id]);return reply(scope,true)}
+ const {projectId,versionId,post}=await setup(t,{evidence:s=>reply(s,[row]),decideEvidence:write,decideSpec:write,
+  specifications:s=>reply(s,{scope:'Orders',revision:'1',selected:['spec.md'],list:[file],frozen:false})})
+ const qa={projectId,versionId,phase:'testing',row,action:'return',reason:'reproduce B'}
+ assert.equal((await post('qa-action',{...qa,row:{...row,candidate:'other'}})).status,409)
+ assert.equal((await post('qa-action',{...qa,action:'accept'})).status,422)
+ assert.equal((await post('qa-action',qa)).status,200)
+ const spec={projectId,versionId,phase:'architecture',action:'comment',revision:'1',pins:[{path:file.path,hash}],reason:'input needed'}
+ assert.equal((await post('spec-action',{...spec,action:'freeze'})).status,409)
+ assert.equal((await post('spec-action',spec)).status,200)
+ assert.deepEqual(calls.map(x=>x.slice(0,3)),[['testing','return','reproduce B'],['architecture','comment','input needed']])
+ assert.equal(new Set(calls.map(x=>x[3])).size,2)
+})

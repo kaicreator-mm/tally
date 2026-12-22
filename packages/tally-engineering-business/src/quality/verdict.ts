@@ -37,7 +37,7 @@ export type Verdict={
   // What the request selected and left out, and how much it claimed. The denominator did not move.
   request:{selected:string[],omitted:string[],claims:number}
   // Records that count for nothing here and stay in view.
-  aside:{selfReported:string[],stale:string[],unknown:string[],outside:string[],unrequired:string[]}
+  aside:{binding:string,selfReported:string[],stale:string[],unknown:string[],outside:string[],unrequired:string[]}
   // The limits the cited records carry, whoever asks.
   counterexamples:Limit[]
   digest:string
@@ -106,14 +106,14 @@ function judge(asked:Required,seen:Observations):Verdict{
     :asked.evidence.counterexamples.filter(limit=>[...confirmed.values()].some(hit=>hit.id===limit.forHit))
 
   // What each held receipt is worth here.
-  const aside:Verdict['aside']={selfReported:[],stale:[],unknown:[],outside:[],unrequired:[]}
+  const aside:Omit<Verdict['aside'],'binding'>={selfReported:[],stale:[],unknown:[],outside:[],unrequired:[]}
   const demanded=new Map(asked.obligations.map(obligation=>[obligation.id,obligation]))
   const current:Observation[]=[],older:Observation[]=[],unverified:Observation[]=[]
   const {candidate,contract,target,environment}=asked
   for(const receipt of seen.held){
     if(!demanded.has(receipt.binding.obligation)){aside.unrequired.push(receipt.id);continue}
     // The candidate's own builder reports. It does not verify.
-    if(receipt.selfReported||receipt.by===receipt.binding.subject){aside.selfReported.push(receipt.id);continue}
+    if(receipt.selfReported||receipt.by.trim().toLowerCase()===receipt.binding.subject.trim().toLowerCase()){aside.selfReported.push(receipt.id);continue}
     if(receipt.standing==='stale'){aside.stale.push(receipt.id);older.push(receipt);continue}
     if(receipt.standing==='unknown'){aside.unknown.push(receipt.id);unverified.push(receipt);continue}
     const bound=contract!==null&&receipt.binding.contract.id===contract.id&&receipt.binding.contract.version===contract.version
@@ -185,12 +185,23 @@ function judge(asked:Required,seen:Observations):Verdict{
   const states=[...new Set(matrix.filter(row=>row.state!=='PASS').map(row=>row.state))]
   if(failures.length&&!states.includes('FAIL'))states.push('FAIL')
   const outcome:Outcome=gaps.length===0&&states.length===0?'PASS':'NOT_PASSED'
+  // A verdict is scoped to an evidence set, independent of presentation and client selection.
+  const binding=digest({target:asked.target,contract:asked.contract,environment:asked.environment,
+    obligations:asked.obligations.map(o=>{
+      if(o.source?.kind!=='ref')return o
+      const {label,...ref}=o.source.ref
+      return {...o,source:{kind:'ref',ref}}
+    }),
+    receipts:current.map(({record,...row})=>{
+      const {label,...identity}=record
+      return digest({...row,record:identity})
+    }).sort()})
   const core={outcome,candidate,matrix,blocking:{states,gaps},failures,conflicts}
   return {
     ...core,
     request:{selected,omitted:ids.filter(id=>!selected.includes(id)),claims:seen.claimed?.length??0},
-    aside,
+    aside:{...aside,binding},
     counterexamples,
-    digest:digest(core),
+    digest:digest({...core,binding}),
   }
 }

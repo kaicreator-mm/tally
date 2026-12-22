@@ -11,6 +11,7 @@ import {accepted,digestOf,parseWrite} from '../projects/commands.ts'
 import type {Store} from '../storage/store.ts'
 import type {Binding,CredentialRefs,ProbeKind,ProfileRevision,Route} from '../models/index.ts'
 import {bindingRow,cliModelRow,hasProfile,profileRow,profileRows,validChecks,writing} from '../models/index.ts'
+import {configDigest} from '../models/index.ts'
 import {accessOf,policyRow} from './store.ts'
 import {decide,nominated,requiredProbes} from './decide.ts'
 import type {Facts,Line,Needs,PolicyMode,PolicyRecord,Stopped,Unavailable,Verdict} from './decide.ts'
@@ -87,9 +88,9 @@ export function createModelPolicy(deps:PolicyDeps):PolicyService{
     const covering=checks.find(check=>required.every(kind=>verifiedOf(check).includes(kind)))??first
     return {checkId:covering.checkId,probes:verifiedOf(covering)}
   }
-  const snapshotOf=async({profile,source:via,policyRevision,checkId}:Use):Promise<Snapshot>=>{
+  const snapshotOf=async({profile,source:via,policyRevision,checkId}:Use,driver?:string):Promise<Snapshot>=>{
     const facts={schemaVersion:1 as const,profileId:profile.profileId,profileRevision:profile.revision,policyRevision,via,
-      source:profile.source,adapter:ADAPTERS[profile.source] as Id,model:profile.model,endpoint:profile.endpoint??null,
+      source:profile.source,adapter:(driver==='zcode'?'zcode':ADAPTERS[profile.source]) as Id,model:profile.model,endpoint:profile.endpoint?Object.freeze({...profile.endpoint}):null,
       inputLimit:profile.inputLimit,timeoutSec:profile.timeoutSec,credentialRef:profile.credentialRef??null,
       configDigest:profile.configDigest,checkId}
     return Object.freeze({...facts,digest:await sha256Hex(canonicalJson(facts))})
@@ -98,15 +99,27 @@ export function createModelPolicy(deps:PolicyDeps):PolicyService{
   async function resolveProfile(subject:Id,projectId:Id|null,needs:Needs={}):Promise<Resolution>{
     // The facts as they are now. The first pass learns which revision the policy leads to; the
     // credential and the check are then read for that revision, and the whole table decides.
+    const revision=store.snapshot().revision
     const base:Facts={policy:null,line:lineOf(),credential:true,approved:true,check:{checkId:'-' as Id,probes:EVERY},needs}
     if(projectId!==null){base.access=accessOf(store,projectId,subject);base.policy=policyRow(store,projectId)}
     const found=nominated(base)
     if('verdict' in found)return {ok:false,error:errorOf(found.verdict)}
     const {profile}=found
     const credential=profile.credentialRef===undefined||(await credentials.has(profile.credentialRef))
-    const verdict=decide({...base,credential,approved:approvedNow(profile),
+    const driver=profile.source==='CODEX_CLI'?cliModelRow(store,profile.model)?.executable:undefined
+    const unchanged=profile.source!=='CODEX_CLI'||(!!driver&&['codex','zcode'].includes(driver)&&
+      await configDigest(profile,driver)===profile.configDigest&&driver===cliModelRow(store,profile.model)?.executable)
+    const verdict=decide({...base,credential,approved:unchanged&&approvedNow(profile),
       check:holding(profile,requiredProbes(profile.source,needs),clock.now())})
-    return verdict.kind==='unavailable'?{ok:false,error:errorOf(verdict)}:{ok:true,value:await snapshotOf(verdict)}
+    if(verdict.kind==='unavailable')return {ok:false,error:errorOf(verdict)}
+    const value=await snapshotOf(verdict,driver)
+    // Credential and digest checks yield. A revoked permission or changed policy must win.
+    const revoked=projectId!==null&&accessOf(store,projectId,subject)===null
+    if(revoked||store.snapshot().revision!==revision||
+      holding(profile,requiredProbes(profile.source,needs),clock.now())?.checkId!==value.checkId)
+      return {ok:false,error:{code:'MODEL_UNAVAILABLE',reason:(revoked?'ACCESS_REVOKED':'STALE_PROFILE') as Id,
+       action:null,policyRevision:value.policyRevision}}
+    return {ok:true,value}
   }
 
   // A project admin binds a policy. The path is H01's for every project write: current permission,

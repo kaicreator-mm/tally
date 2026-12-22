@@ -105,9 +105,10 @@ export function createConversations(db:Store,ports:Ports){
     const intervalDigest=hash({who,id,cmd,items,form})
     return {fromExclusive,toInclusive,items,form,intervalDigest,text:notes.join(' · ').slice(0,8000)}
   }
-  function complete(who:string,id:string,input:unknown,proposal:Proposal={}):Checkpoint{
+  type Propose=(window:ReturnType<typeof interval>,revision:number)=>unknown
+  function complete(who:string,id:string,input:unknown,proposal:Proposal={},propose?:Propose):Checkpoint{
     const rev=db.snapshot().revision,x=read(who,id),cmd=get(parseComplete(input))
-    const fingerprint=hash({id,cmd,proposal}),args=[who,cmd.commandId]
+    const fingerprint=hash({id,cmd,proposal:propose?'trusted-graph-patch':proposal}),args=[who,cmd.commandId]
     type Prior={fingerprint:string,receipt:string}
     const lookup='SELECT fingerprint,receipt FROM chat_checkpoint WHERE actor=? AND command=?'
     function replay(old:Prior):Checkpoint{
@@ -118,6 +119,11 @@ export function createConversations(db:Store,ports:Ports){
     if(old)return replay(old)
     const w=interval(who,id,cmd),p=policy(who,x.target)
     if(p.revision!==cmd.targetRevision)throw Error('CONFLICT')
+    if(propose){
+      if(x.target.kind!=='DAG'||!p.graphExists||p.deleted)throw Error('CONFLICT')
+      proposal={intervalDigest:w.intervalDigest,patch:propose(w,p.revision)}
+      if(policy(who,x.target).revision!==p.revision)throw Error('CONFLICT')
+    }
     if((proposal.text!==undefined||proposal.intervalDigest!==undefined)&&proposal.intervalDigest!==w.intervalDigest)throw Error('STALE_SUMMARY')
     const requestId=randomUUID(),round=x.round+1
     const summary=get(parseSummary({round,fromExclusive:w.fromExclusive,toInclusive:w.toInclusive,
@@ -125,7 +131,7 @@ export function createConversations(db:Store,ports:Ports){
     const target=x.target,kind=target.kind==='TASK'?'runTask':x.round||p.graphExists?'applyPatch':'generateGraph'
     const request={schemaVersion:1,requestId,conversationId:id,round,target,kind}
     if(kind!=='applyPatch'&&proposal.patch!==undefined)throw Error('PATCH')
-    const notes=target.kind==='DAG'&&p.notesOnly===true&&!p.graphExists
+    const notes=p.notesOnly===true&&(target.kind==='TASK'||!p.graphExists)
     if(notes&&proposal.patch!==undefined)throw Error('PATCH')
     if(!notes&&kind==='applyPatch'&&target.kind==='DAG'){
       const patch=get(parsePatch(proposal.patch),'PATCH')
@@ -171,11 +177,20 @@ export function createConversations(db:Store,ports:Ports){
   }
   // Immutable outbox. H10 owns the applied request ID set. Reads do not acknowledge or execute.
   function pending(who:string,afterRow=0,limit=50){
-    return db.select<{ordinal:number,body:string}>('SELECT o.rowid AS ordinal,o.body FROM chat_outbox o JOIN chat_thread t ON t.id=o.thread WHERE t.actor=? AND o.rowid>? ORDER BY o.rowid LIMIT ?',
-      [who,afterRow,size(limit)],size(limit)).flatMap(r=>{
+    const result:(Checkpoint&{ordinal:number})[]=[],count=size(limit)
+    for(;;){
+      const batch=db.select<{ordinal:number,body:string}>('SELECT o.rowid AS ordinal,o.body FROM chat_outbox o JOIN chat_thread t ON t.id=o.thread WHERE t.actor=? AND o.rowid>? ORDER BY o.rowid LIMIT ?',[who,afterRow,100],100)
+      for(const r of batch){
+        afterRow=r.ordinal
         const c=JSON.parse(r.body) as Checkpoint
-        return c.request&&ports.access(who,c.request.target)?[{...c,ordinal:r.ordinal}]:[]
-      })
+        if(c.request&&ports.access(who,c.request.target))result.push({...c,ordinal:r.ordinal})
+        if(result.length===count)return result
+      }
+      if(batch.length<100)return result
+    }
   }
-  return {getOrCreate,read,append,messages,interval,complete,list,history,pending}
+  function completeWithPatch(who:string,id:string,cmd:unknown,propose:Propose){
+    return complete(who,id,cmd,{},propose)
+  }
+  return {getOrCreate,read,append,messages,interval,complete,completeWithPatch,list,history,pending}
 }

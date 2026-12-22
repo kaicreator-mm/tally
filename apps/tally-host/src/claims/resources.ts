@@ -4,6 +4,18 @@
 import type {Id,Result} from '../../../../packages/tally-contracts/src/index.ts'
 
 export type Resource={repoId:Id,ref:Id,path:string}
+// Match the GitHub ref endpoint. Keep the historic bare key for ordinary branches.
+export function branchKey(ref:string){
+  const full=ref.startsWith('refs/')?ref:ref.startsWith('heads/')?'refs/'+ref:'refs/heads/'+ref
+  if(!full.startsWith('refs/heads/'))return full
+  const name=full.slice(11)
+  return name.startsWith('refs/')||name.startsWith('heads/')?full:name
+}
+export function branchAliases(branch:string){
+  const [repo,name]=branch.split('\n')
+  if(!name||name.startsWith('refs/'))return [branch,branch,branch]
+  return [branch,repo+'\nheads/'+name+'\n',repo+'\nrefs/heads/'+name+'\n']
+}
 const MAX=512
 const problem=(path:string):Result<never>=>({ok:false,error:{code:'INVALID_INPUT',path,retryable:false}})
 
@@ -27,12 +39,15 @@ export function normalizePath(input:unknown,path='path'):Result<string>{
 export function resourceKey(resource:Resource):string{
   const normalized=normalizePath(resource.path)
   if(!normalized.ok)throw new Error('a resource path that is not a path')
-  return `${resource.repoId}\n${resource.ref}\n${normalized.value.toLowerCase()}`
+  return `${resource.repoId}\n${branchKey(resource.ref)}\n${normalized.value.toLowerCase()}`
 }
 
 // Two resources overlap when one holds the other: a file and its directory. A prefix of a segment
 // is not the segment.
 export function overlaps(left:string,right:string):boolean{
+  // A recursive write grant holds the entire directory, including existing unexpanded keys.
+  left=left.replace(/\/\*\*$/,'')
+  right=right.replace(/\/\*\*$/,'')
   return left===right||left.startsWith(right+'/')||right.startsWith(left+'/')
 }
 
@@ -40,7 +55,7 @@ export type Pair={a:Resource,b:Resource}
 // The first resource two write sets share, or nothing.
 export function exclusive(left:readonly Resource[],right:readonly Resource[]):Pair|null{
   for(const a of left)for(const b of right)
-    if(a.repoId===b.repoId&&a.ref===b.ref&&overlaps(a.path.toLowerCase(),b.path.toLowerCase()))return {a,b}
+    if(a.repoId===b.repoId&&branchKey(a.ref)===branchKey(b.ref)&&overlaps(a.path.toLowerCase(),b.path.toLowerCase()))return {a,b}
   return null
 }
 
@@ -51,7 +66,7 @@ export function resourcesOf(target:{repoId:Id,ref:Id},writeSet:readonly unknown[
   for(const [at,input] of writeSet.entries()){
     const normalized=normalizePath(input,`writeSet[${at}]`)
     if(!normalized.ok)return normalized
-    keys.add(`${target.repoId}\n${target.ref}\n${keyOf(normalized.value)}`)
+    keys.add(`${target.repoId}\n${branchKey(target.ref)}\n${keyOf(normalized.value)}`)
   }
   return {ok:true,value:[...keys].sort()}
 }

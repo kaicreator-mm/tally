@@ -34,7 +34,8 @@ function Edit({initial,read,save,chat,drafts,lang='zh'}:Props){
    if(step==='preview'){show('preview');return}
    const r=await save({...input,command:d.command})
    if(!r.requestId||r.command!==d.command||r.scope!==key)throw Error()
-   drafts.delete(key);show('saved')
+   if(drafts.get(key)?.command===d.command)drafts.delete(key)
+   show('saved')
   }catch{show('conflict')}
  }
  return <section><h2>{initial.path} · {initial.taskId}</h2>

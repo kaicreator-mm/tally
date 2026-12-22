@@ -61,6 +61,8 @@ with sync_playwright() as p:
    a.fill('textarea','First task note')
    click('^发送$|^Send$')
    a.locator('li').filter(has_text='First task note').first.wait_for()
+   click('^完成$|^Finish$')
+   saved('1–1')
    a.reload()
    click('设计与蓝图|Specifications')
    a.get_by_text('Orders material').wait_for()

@@ -75,15 +75,25 @@ export function operations(db:Store,port:Port){
   return {state:'OBSERVED',pin,action,actual}
  }
  function observeHealth(pin:string,report:{elapsed:number,checks:Record<string,boolean>}){
-  const s=port.read().stage
+  const revision=db.snapshot().revision,s=port.read().stage
   check(stagingKey(s)===pin&&get(pin,'switch')?.result,'UNKNOWN')
   const repair=get(pin,'rollback')??get(pin,'recover')
   const state=(!repair||repair.result)&&Number.isFinite(report.elapsed)&&report.elapsed>=s.window&&
    s.probes.length&&s.probes.every(k=>Object.hasOwn(report.checks,k)&&report.checks[k]===true)?'HEALTHY':'ISOLATE'
-  const saved=db.transact(db.snapshot().revision,tx=>tx.run('INSERT INTO health_log(pin,report,state) VALUES(?,?,?)',[pin,JSON.stringify(report),state]))
+  const saved=db.transact(revision,tx=>{
+   const last=tx.get<{pin:string}>("SELECT pin FROM switches WHERE json_extract(command,'$.target')=? ORDER BY rowid DESC LIMIT 1",[s.target])
+   const pending=tx.get("SELECT pin FROM switches WHERE result IS NULL AND json_extract(command,'$.target')=? LIMIT 1",[s.target])
+   check(last?.pin===pin&&!pending,'UNKNOWN')
+   tx.run('INSERT INTO health_log(pin,report,state) VALUES(?,?,?)',[pin,JSON.stringify(report),state])
+  })
   check(saved.kind==='applied','CONFLICT')
   return state
  }
- return {requestSwitch:(pin:string)=>issue(pin,'switch','authorized'),observeHealth,
+ function reconcile(pin:string,action:Action){
+  const row=get(pin,action)
+  check(row,'UNKNOWN')
+  return issue(pin,action,JSON.parse(row.command).reason)
+ }
+ return {reconcile,requestSwitch:(pin:string)=>issue(pin,'switch','authorized'),observeHealth,
   recover:(pin:string,reason:string)=>issue(pin,'recover',reason),rollback:(pin:string,reason:string)=>issue(pin,'rollback',reason)}
 }

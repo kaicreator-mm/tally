@@ -67,17 +67,25 @@ export function createLoopbackGateway(credentials:CredentialSource,options:Gatew
           return {status:response.status,latencyMs:latencyMs(),
             hint:list===null?'BAD_REPLY':list.some(item=>item.id===probe.model)?'MODEL_LISTED':'MODEL_NOT_LISTED'}
         }
-        if(probe.kind==='tools'&&response.status===200){
+        if((probe.kind==='generation'||probe.kind==='tools')&&response.status===200){
           const choices=(await jsonOf(response))?.choices
           const first=Array.isArray(choices)?choices[0]:undefined
           const message=first!==null&&typeof first==='object'?(first as Json).message:undefined
-          const called=message!==null&&typeof message==='object'&&Array.isArray((message as Json).tool_calls)
-            &&((message as Json).tool_calls as unknown[]).length>0
+          if(probe.kind==='generation'){
+            const content=message&&typeof message==='object'?(message as Json).content:null
+            return {status:200,latencyMs:latencyMs(),hint:typeof content==='string'&&(message as Json).role==='assistant'?'GENERATION_OK':'BAD_REPLY'}
+          }
+          const called=message!==null&&typeof message==='object'&&(message as Json).role==='assistant'&&Array.isArray((message as Json).tool_calls)
+            &&((message as Json).tool_calls as unknown[]).length>0&&((message as Json).tool_calls as unknown[]).every(value=>{
+              const call=value as {type?:unknown,function?:{name?:unknown,arguments?:unknown}}|null
+              if(call?.type!=='function'||call.function?.name!=='probe'||typeof call.function.arguments!=='string')return false
+              try{const parsed=JSON.parse(call.function.arguments);return !!parsed&&typeof parsed==='object'&&!Array.isArray(parsed)}catch{return false}
+            })
           return {status:200,latencyMs:latencyMs(),hint:called?'TOOLS_OK':'TOOLS_UNUSED'}
         }
         // The answer of the other probes is not read; the connection is released.
         await response.body?.cancel()
-        return {status:response.status,latencyMs:latencyMs(),hint:probe.kind==='generation'&&response.status===200?'GENERATION_OK':null}
+        return {status:response.status,latencyMs:latencyMs(),hint:null}
       }catch(error){
         // A timeout and an unreachable binding are reported as what they are; nothing of the
         // error's text leaves here.

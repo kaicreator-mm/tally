@@ -128,7 +128,7 @@ function exclusionOf(option:Option,keys:ReadonlyMap<string,Hit[]>):{because:Excl
   if(option.readOnlyTriggersWrite)return {because:'READ_TRIGGERS_WRITE',detail:'只读调用可以触发写操作'}
   const broken=option.probes?.find(probe=>!probe.holds)
   if(broken!==undefined)return {because:'BREAKS_CRITERION',detail:`${broken.criterion} 不成立：${broken.test.path}`}
-  if(option.kind==='abstraction'&&new Set(option.callers.map(c=>JSON.stringify([c.repoId,c.path]))).size<2)return {because:'SINGLE_CONSUMER',detail:'只有一处消费者，不推抽象'}
+  if(option.kind==='abstraction'&&new Set(option.callers.map(c=>JSON.stringify([c.repoId.toLowerCase().replace(/\.git$/,''),c.path]))).size<2)return {because:'SINGLE_CONSUMER',detail:'只有一处消费者，不推抽象'}
   const conflict=option.semantics.find(seen=>seen.compatible==='CONFLICT'&&evidenced(seen.citations,keys))
   if(conflict!==undefined)return {because:'SEMANTIC_CONFLICT',detail:`${conflict.dimension} 与依据冲突`}
   const incompatible=option.semantics.find(seen=>seen.compatible==='NO'&&evidenced(seen.citations,keys))
@@ -224,8 +224,8 @@ function decide(criteria:Criteria,evidence:Evidence):Decision{
   if(left.length===1)return conclude('SINGLE',options,left[0]!.id,null,[],counterexamples)
   const between=left.map(option=>option.id)
   const differs={
-    maintenance:new Set(left.map(option=>option.costs.maintenance.estimate)).size>1,
-    compatibility:new Set(left.map(option=>option.costs.compatibility.estimate)).size>1,
+    maintenance:new Set(left.map(option=>option.costs.maintenance.estimate.trim())).size>1,
+    compatibility:new Set(left.map(option=>option.costs.compatibility.estimate.trim())).size>1,
   }
   if(!differs.maintenance&&!differs.compatibility)
     return conclude('UNKNOWN',options,null,null,[`${between.join('、')} 的维护成本与兼容成本没有差异：没有可权衡的东西`],counterexamples)

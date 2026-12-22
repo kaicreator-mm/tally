@@ -32,7 +32,10 @@ export const parseContextRef=(x:unknown)=>parse(()=>{
   if(detail==='path')out.path=repoPath(o.path,'path')
   else if(detail==='url'){
     refuse(typeof o.url==='string'&&o.url.length<=2000&&!o.url.includes('@'),'url')
-    refuse(new URL(o.url as string).protocol==='https:','url')
+    const url=new URL(o.url as string)
+    refuse(url.protocol==='https:'&&!url.username&&!url.password&&!url.search&&!url.hash,'url')
+    const path=decodeURIComponent(url.pathname)
+    refuse(!/(?:token|signature|credential|secret|password|passwd|authorization|api[-_]?key)\s*[:=]|bearer\s+|%[0-9a-f]{2}/i.test(path),'url')
     out.url=o.url as string
   } else if(detail==='locator')out.locator=text(o.locator,200,'locator')
   return out

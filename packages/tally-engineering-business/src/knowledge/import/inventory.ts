@@ -19,6 +19,7 @@ type Checked={records:SourceRecord[],texts:Map<string,string>,gaps:Gap[],unreada
 function checkSources(inputs:readonly unknown[]):Checked{
   const supplied=new Map<string,Uint8Array>()
   inputs.forEach((input,i)=>{
+    refuse(input!==null&&typeof input==='object'&&!Array.isArray(input),`sources[${i}]`)
     const {id,bytes}=input as Partial<SourceInput>
     refuse(typeof id==='string'&&PINNED_SOURCES.some(pin=>pin.id===id)&&!supplied.has(id),`sources[${i}].id`)
     refuse(bytes instanceof Uint8Array,`sources[${i}].bytes`)

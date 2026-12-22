@@ -4,7 +4,7 @@
 export const PAGES=['architecture','components','implementation','operations','projects','requirements','sessions',
   'settings','testing','workbench'] as const
 export type Page=typeof PAGES[number]
-export type Route={page:Page,projectId?:string,versionId?:string}
+export type Route={page:Page,projectId?:string,versionId?:string,taskId?:string,component?:string,release?:string}
 export type Context='none'|'project'|'version'
 export type Section='workbench'|'engineering'|'resources'
 export type NavItem={section:Section,page:Page,label:string}
@@ -50,19 +50,30 @@ export function parseLocation(hash:string):Route{
     if(!opaque(value))continue
     const key=pair.slice(0,at)
     if(key==='projectId'&&route.projectId===undefined)route.projectId=value
+    else if(route.page==='components'&&key==='component'&&!route.component)route.component=value
+    else if(route.page==='components'&&key==='release'&&!route.release)route.release=value
+    else if(key==='taskId'&&route.taskId===undefined)route.taskId=value
     else if(key==='versionId'&&route.versionId===undefined)route.versionId=value
   }
+  if(!route.projectId||!route.versionId||contextOf(route.page)!=='version')delete route.taskId
+  if(!route.projectId||!route.versionId)delete route.component
+  if(!route.component)delete route.release
   return route
 }
 
 // What a link names: a page, and what is selected of a project and a version; null names nothing.
-export type Location={page:string,projectId?:string|null,versionId?:string|null}
+export type Location={page:string,projectId?:string|null,versionId?:string|null,taskId?:string,component?:string,release?:string}
 
 export function formatLocation(route:Location):string{
   const page=(PAGES as readonly string[]).includes(route.page)?route.page:'workbench'
   const query:string[]=[]
   if(typeof route.projectId==='string'&&opaque(route.projectId))query.push('projectId='+encodeURIComponent(route.projectId))
   if(typeof route.versionId==='string'&&opaque(route.versionId))query.push('versionId='+encodeURIComponent(route.versionId))
+  if(query.length===2&&contextOf(page)==='version'&&route.taskId&&opaque(route.taskId))query.push('taskId='+encodeURIComponent(route.taskId))
+  if(query.length===2&&page==='components'&&route.component&&opaque(route.component)){
+    query.push('component='+encodeURIComponent(route.component))
+    if(route.release&&opaque(route.release))query.push('release='+encodeURIComponent(route.release))
+  }
   return '#/'+page+(query.length?'?'+query.join('&'):'')
 }
 
@@ -103,4 +114,4 @@ export function createHashRoutePort(source:HashSource):RoutePort{
   }
 }
 
-export const sameRoute=(a:Route,b:Route):boolean=>a.page===b.page&&a.projectId===b.projectId&&a.versionId===b.versionId
+export const sameRoute=(a:Route,b:Route):boolean=>a.page===b.page&&a.projectId===b.projectId&&a.versionId===b.versionId&&a.taskId===b.taskId&&a.component===b.component&&a.release===b.release

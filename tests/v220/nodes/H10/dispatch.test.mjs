@@ -15,10 +15,10 @@ const graph={...context,revision:4,policyRevision:3,upstreamDigests:['a'.repeat(
  n('D2'),n('D3'),n('D4'),n('D5','D2'),n('IT','D5','D3','D4')]}
 const guard={expectedRevision:4,baseDigest:graphDigest(graph),exit:'IT',unresolvedEffects:[],later:['testing','operations']}
 const patch={op:'reviseGoal',key:k('D2'),goal:'restore'}
-async function example(t){
+async function example(t,blocked=false){
  const dir=scratchHere();t.after(dir.remove)
  const {store,other}=await openStore(dir.directory,[...CONVERSATIONS,...DISPATCH])
- const chat=createConversations(store,{now:()=>1000,access:()=>({allowedFields:[],revision:4,graphExists:true})})
+ const chat=createConversations(store,{now:()=>1000,access:()=>({allowedFields:[],revision:4,graphExists:true,blocked})})
  const target={kind:'TASK',key:k('D2')},x=chat.getOrCreate('alice',target)
  chat.append('alice',x.id,0,{schemaVersion:1,clientMessageId:'line',event:{kind:'text',text:'restore'}})
  const c=chat.complete('alice',x.id,{commandId:'done',expectedRevision:1,expectedCheckpoint:0,throughSeq:1,formPatch:{},targetRevision:4})
@@ -184,4 +184,34 @@ test('a pagination cursor is transport metadata but a changed summary invalidate
  assert.deepEqual(d.consumeCompletion(id),row)
  io.outbox=()=>({...c,summary:{...c.summary,text:'changed'}})
  assert.throws(()=>d.consumeCompletion(id),/REUSED_REQUEST/)
+})
+
+test('a running request exposes a pause command only to the current bound claim',async t=>{
+ const {bindWorkflow}=await import('../../../../apps/tally-host/src/routes/workflow.ts')
+ const {store,id,io,d,facts}=await example(t)
+ const w=bindWorkflow(store,null,{actor:'alice',...context},{dispatch:io,pause:async()=>{throw Error()}})
+ await d.dispatchOne(id)
+ const item=w.preview(graph,true).D2
+ assert.equal(item.observe,true)
+ assert.equal(item.canPause,true)
+ assert.equal(w.pauseCommand(id).attempt,d.get(id).attempt)
+ facts.claim='replacement'
+ assert.throws(()=>w.pauseCommand(id))
+})
+test('dependency wait clears only with live policy, facts and the same request',async t=>{
+ const {bindWorkflow}=await import('../../../../apps/tally-host/src/routes/workflow.ts')
+ const {store,c,id,io,facts,d}=await example(t,true)
+ assert.equal(c.reason,'DEPENDENCY')
+ let allowed=false
+ const w=bindWorkflow(store,null,{actor:'alice',...context},{dispatch:io},()=>allowed)
+ const read=()=>w.preview(graph,true).D2
+ assert.equal(read().ready,false)
+ allowed=true
+ facts.dependencies=false
+ assert.equal(read().ready,false)
+ facts.dependencies=true
+ assert.equal(read().requestId,id)
+ allowed=false
+ await assert.rejects(w.run(id))
+ assert.equal(d.get(id),null)
 })
