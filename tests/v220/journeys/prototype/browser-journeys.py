@@ -31,11 +31,27 @@ page_errors = []
 network_events = []
 responses = []
 
+SENSITIVE_KEYS = {'csrftoken', 'password', 'cookie', 'set_cookie', 'set-cookie', 'authorization',
+                  'accesstoken', 'refreshtoken', 'secret', 'apikey', 'api_key', 'x-csrf-token'}
+
+def redact(value):
+    if isinstance(value, dict):
+        return {key: '[REDACTED]' if str(key).lower() in SENSITIVE_KEYS else redact(item)
+                for key, item in value.items()}
+    if isinstance(value, list):
+        return [redact(item) for item in value]
+    if isinstance(value, str):
+        text = value
+        for key in SENSITIVE_KEYS:
+            text = re.sub(r'(?i)(["\']?' + re.escape(key) + r'["\']?\s*[:=]\s*["\'])[^"\']+', r'\1[REDACTED]', text)
+        return text
+    return value
+
 
 def substep(sid, status, detail='', extra=None):
-    row = {'id': sid, 'status': status, 'detail': detail}
+    row = redact({'id': sid, 'status': status, 'detail': detail})
     if extra is not None:
-        row['data'] = extra
+        row['data'] = redact(extra)
     substeps.append(row)
     print(f'[{status}] {sid}: {detail}', flush=True)
     return row
@@ -1749,8 +1765,8 @@ def main():
             else:
                 raise ValueError('unknown journey ' + JOURNEY)
         finally:
-            result = {'journey': JOURNEY, 'substeps': substeps, 'data': data, 'errors': errors,
-                      'pageErrors': page_errors, 'consoleErrors': console_errors}
+            result = redact({'journey': JOURNEY, 'substeps': substeps, 'data': data, 'errors': errors,
+                      'pageErrors': page_errors, 'consoleErrors': console_errors})
             if RESULT_FILE:
                 Path(RESULT_FILE).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
             browser.close()
@@ -1762,8 +1778,8 @@ if __name__ == '__main__':
         sys.exit(main())
     except Exception as exc:
         errors.append({'step': 'fatal', 'error': f'{type(exc).__name__}: {exc}', 'trace': traceback.format_exc()[-3000:]})
-        result = {'journey': JOURNEY, 'substeps': substeps, 'data': data, 'errors': errors,
-                  'pageErrors': page_errors, 'consoleErrors': console_errors}
+        result = redact({'journey': JOURNEY, 'substeps': substeps, 'data': data, 'errors': errors,
+                  'pageErrors': page_errors, 'consoleErrors': console_errors})
         if RESULT_FILE:
             Path(RESULT_FILE).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
         print('FATAL:', exc, flush=True)
