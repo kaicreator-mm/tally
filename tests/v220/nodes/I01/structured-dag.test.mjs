@@ -360,6 +360,11 @@ test('business applyPatch splits and edits copied graphs without mutating the or
  assert.deepEqual(split.next.nodes.find(x=>x.key.taskId==='D2').dependsOn,[k('sub')])
  assert.deepEqual(split.children,[{parent:'D2',child:'sub'}])
  assert.equal(JSON.stringify(graph),original)
+ const removedChild=applyPatch(split.next,{op:'remove',key:k('sub')},{...rules,expectedRevision:split.next.revision,
+  baseDigest:graphDigest(split.next),children:split.children})
+ assert.equal(removedChild.next.nodes.some(n=>n.key.taskId==='sub'),false)
+ assert.deepEqual(removedChild.children,[])
+ assert.equal(JSON.stringify(graph),original)
  assert.throws(()=>applyPatch(graph,{op:'setDependencies',key:k('D2'),dependsOn:[k('IT')]},rules),/CYCLE|INVALID_GRAPH/)
  assert.equal(JSON.stringify(graph),original)
 })

@@ -148,7 +148,8 @@ export function applyPatch(input:Graph,raw:Patch|Patch[],guard:Guard){
         reordered.add(k)
     }
   }
-  const next=validateFlow(g,{...guard,children})
+  const retainedChildren=children.filter(link=>!removed.has(link.parent)&&!removed.has(link.child))
+  const next=validateFlow(g,{...guard,children:retainedChildren})
   // Preserve the contracts of the approved phase producers and all consuming steps.
   // Auxiliary tasks may still be removed and their direct dependencies inherited.
   const required=/^(?:patch-\d+|unit-\d+|product|architecture|diagram|runnable|accepted|scripts|plan|system-report|acceptance-report|approval|deploy-script|rollback-script|staging-report|active-build|health-report)$/
@@ -175,7 +176,7 @@ export function applyPatch(input:Graph,raw:Patch|Patch[],guard:Guard){
   const review:InputReview[]=effect.removed.length||effect.rerun.length?later.map(phase=>({
     projectId:g.projectId,versionId:g.versionId,phase,source:g.phase,previous:before,digest:after,
     status:'NEEDS_REVIEW',approval:null,dispatch:false})):[]
-  return {...effect,next,digest:after,review,children}
+  return {...effect,next,digest:after,review,children:retainedChildren}
 }
 export function reviewInputs(queue:InputReview[],answer:Pick<InputReview,'projectId'|'versionId'|'phase'|'source'|'previous'|'digest'> &
     {reason:string,reviewer:string}){
