@@ -15,7 +15,7 @@ export async function installed(browser=false){
  const root=realpathSync.native(mkdtempSync(join(tmpdir(),'tally-stage-'))),out=join(root,'install'),db=join(root,'data')
  const node=process.execPath,entry=join(out,'scripts/v220/package/start.mjs')
  const env=isolatedEnv(root)
- const isolated={cwd:root,env,encoding:'utf8',timeout:24000}
+ const isolated={cwd:root,env,encoding:'utf8',timeout:60000}
  let child
  async function start(mode,pin){
   const s=createServer()

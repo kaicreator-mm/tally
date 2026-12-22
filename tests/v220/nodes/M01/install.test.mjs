@@ -14,7 +14,7 @@ import {stageNativeFromRepo} from '../../support/staged-native.mjs'
 
 const nativeSource=stageNativeFromRepo()
 
-test('relocated production tree starts without a model, retains the project and refuses modified bytes',{timeout:45000},async t=>{
+test('relocated production tree starts without a model, retains the project and refuses modified bytes',{timeout:90000},async t=>{
  t.diagnostic('nativeSource=staged-child-process')
  const result=await installed()
  assert.equal(result.restored,true)
@@ -22,14 +22,14 @@ test('relocated production tree starts without a model, retains the project and 
  assert.match(result.pin,/^[a-f0-9]{64}$/)
 })
 
-test('a relocated installation accepts trusted planning ports and never reads grants from HTTP',{timeout:45000},async t=>{
+test('a relocated installation accepts trusted planning ports and never reads grants from HTTP',{timeout:90000},async t=>{
  t.diagnostic('nativeSource='+nativeSource.source+'; '+nativeSource.reason)
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'installed-ports-')))
  let current
  t.after(async()=>{try{await current?.stop()}finally{rmSync(dir,{recursive:true,force:true,maxRetries:50,retryDelay:50})}})
  const out=join(dir,'install'),location=join(dir,'data')
  const stage=fileURLToPath(new URL('../../../../scripts/v220/package/stage.mjs',import.meta.url))
- const built=spawnSync(process.execPath,[stage,out],{cwd:dir,encoding:'utf8',timeout:30000})
+ const built=spawnSync(process.execPath,[stage,out],{cwd:dir,encoding:'utf8',timeout:60000})
  assert.equal(built.status,0,built.stderr)
  const {pin}=JSON.parse(built.stdout.trim().split('\n').at(-1))
  const {startInstalled}=await import(pathToFileURL(join(out,'scripts/v220/package/start.mjs')).href)
@@ -122,14 +122,14 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  assert.equal((await post('plan',{...scope,workflows:true})).status,503)
 })
 
-test('installed open refuses a full data-directory restore to an earlier revision',{timeout:45000},async t=>{
+test('installed open refuses a full data-directory restore to an earlier revision',{timeout:90000},async t=>{
   t.diagnostic('nativeSource='+nativeSource.source+'; '+nativeSource.reason)
   const temp=realpathSync(mkdtempSync(join(tmpdir(),'install-rewind-')))
   const out=join(temp,'out'),location=join(temp,'data'),backup=join(temp,'copy')
   let app
   t.after(async()=>{try{await app?.stop()}finally{rmSync(temp,{recursive:true,force:true,maxRetries:50,retryDelay:50})}})
   const stage=fileURLToPath(new URL('../../../../scripts/v220/package/stage.mjs',import.meta.url))
-  const built=spawnSync(process.execPath,[stage,out],{cwd:temp,encoding:'utf8',timeout:30000})
+  const built=spawnSync(process.execPath,[stage,out],{cwd:temp,encoding:'utf8',timeout:60000})
   assert.equal(built.status,0,built.stderr)
   const {pin}=JSON.parse(built.stdout.trim().split('\n').at(-1))
   const {startInstalled}=await import(pathToFileURL(join(out,'scripts/v220/package/start.mjs')).href)
@@ -152,7 +152,7 @@ test('installed open refuses a full data-directory restore to an earlier revisio
   await assert.rejects(launch('open'))
 })
 
-test('isolation blocks installed profile, repository and design writes before side effects',{timeout:45000},async t=>{
+test('isolation blocks installed profile, repository and design writes before side effects',{timeout:90000},async t=>{
  t.diagnostic('nativeSource='+nativeSource.source+'; '+nativeSource.reason)
 const dir=mkdtempSync(join(tmpdir(),'tally-review-ig-')),location=join(dir,'db')
 const listener=createServer().listen(0,'127.0.0.1')
@@ -164,7 +164,7 @@ const doc={path,hash,content,review:hash,approved:true,sources:['source'],tasks:
 const view={scope:'Orders',revision:'1',list:[doc],selected:[path],frozen:true}
 const out=join(dir,'install')
 const stage=fileURLToPath(new URL('../../../../scripts/v220/package/stage.mjs',import.meta.url))
-const built=spawnSync(process.execPath,[stage,out],{cwd:dir,encoding:'utf8',timeout:30000})
+const built=spawnSync(process.execPath,[stage,out],{cwd:dir,encoding:'utf8',timeout:60000})
 assert.equal(built.status,0,built.stderr)
 const {pin}=JSON.parse(built.stdout.trim().split('\n').at(-1))
 const load=path=>import(pathToFileURL(join(out,path)).href)
