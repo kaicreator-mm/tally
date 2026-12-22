@@ -51,3 +51,29 @@ export async function openTally(location, pin, trustedServices) {
 启动返回 `{origin,pin,generation,stop}`。嵌入方管理进程生命周期，在关闭或切换前调用并等待 `app.stop()`。初始化已创建数据目录后若服务配置被拒绝，保留目录，排查后用 open 恢复。不要删除写锁。启用计划读取与草拟并不授予审批、发布、CLI 或部署权限。
 
 M01 的隔离安装测试通过受控的需求样本检查真实 HTTP、身份、草案持久化、重开和拒绝路径。它不连接真实托管仓库或模型。生产仍需单独提供可信服务及双平台资格证据。
+
+### 项目资料、蓝图与只读运维
+
+同一工厂也可按需提供以下服务。参数及返回值以 [services.ts](../../../apps/tally-host/src/routes/services.ts) 为准。方法可同步或异步，使用闭包持有服务状态，无需绑定 this。每个方法都要以真实数据来源的作用域返回 `{scope,value}`。宿主根据会话确定 actor，根据本地项目授权和版本目录核对请求。服务须自行核对来源、权限和最新修订，不得把请求标签直接当作外部材料的身份。返回值只放允许展示的字段。不要把密钥放进名称、内容或其他字符串。
+
+| 入口 | 工厂成员 | 约束 |
+|---|---|---|
+| GET settings | profiles.read(scope) | 项目作用域为 actor 与 projectId。返回配置列表，同类至多一条。服务可为未设置的类型提供 revision 0 的受控初始配置 |
+| POST check、settings | profiles.probe(scope, config)、profiles.save(scope, config) | 两个方法返回布尔值。probe 只能从本机预批准的连接表解析端点，不得直接连接任意用户输入的地址。save 必须原子比较原 revision，成功时递增一并持久化。宿主复读确认 |
+| POST settings，action 为 bind | bindRepository(scope, repository) | 仅接受 owner/repo 格式。服务独立核验目标、设备授权和账户，绑定后的项目目录必须可读回 |
+| GET specifications、POST spec-action | specifications(scope)、decideSpec(scope, command) | 以下作用域额外包含 versionId 和 phase。文件内容使用 UTF-8 原字节的 SHA-256。命令包含 action、revision、pins，服务端仍需原子核对修订、逐文件批准、当前授权和实际效果。请求复核不能作为批准，发布不得自动重放 |
+| GET evidence | evidence(scope) | 限测试流程。空列表表示没有用例，缺少服务显示本地资料 |
+| GET runtime | runtime(scope)、inspect(scope, operation) | 限运维流程。inspect 仅预览 recover 或 rollback。无 deployment 时界面只读。写入仍经独立的部署授权、快照或操作摘要与执行记录核验 |
+
+profiles 必须整组提供。启用配置前，宿主绑定当前登录、项目、类别、旧值与拟保存值，签发 60 秒的一次性检查结果。提交后即消耗，停用只接受空检查编号。重启或重新登录需重新检查。服务负责实际连接策略和原子写入，示例测试中的服务仅返回受控数据。
+
+### 两个离线复现入口
+
+以下脚本在开发验证环境运行。使用 Node 24 及已构建、受保护的本机制品目录，pin 须来自独立可信记录。脚本均自建并清理临时数据库，不接受生产数据目录。浏览器测试需 Python Playwright 与 CHROMIUM_PATH。可用 PYTHON 指定解释器。
+
+```sh
+node tests/v220/journeys/installed-services.mjs "$CURRENT_DIR" "$CURRENT_PIN"
+node tests/v220/cutover/rehearse.mjs "$PRIOR_DIR" "$PRIOR_PIN" "$CURRENT_DIR" "$CURRENT_PIN"
+```
+
+第一项用临时服务验证交互和安装接线，不调用付费模型或实际发布。第二项跑两次代次变更，验证中断、旧制品拒绝、回退及数据保持。旧系统清单、U1 资格与控制面确认证词来自测试夹具，结果不授予真实切换资格。

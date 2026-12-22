@@ -205,7 +205,22 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     },
     finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}})
   }))
-  if(page==='sessions')return load(async()=>h(HistorySearch,{rows:await request<Chat[]>('threads'),subject,lang,open:id=>open('chat',id)}))
+  if(page==='sessions')return load(async()=>{
+   type Index=Parameters<typeof HistorySearch>[0]['rows']
+   type Cursor={updated:number,id:string}
+   const rows:Index=[],seen=new Set<string>()
+   let cursor:Cursor|null=null
+   do{
+    const batch:{items:Index,after:Cursor|null}=await request('thread-index'+(cursor?query(cursor):''))
+    for(const row of batch.items){
+     if(row.subject!==subject||seen.has(row.id))throw Error('HISTORY')
+     rows.push(row);seen.add(row.id)
+    }
+    cursor=batch.after
+    if(cursor&&(batch.items.at(-1)?.id!==cursor.id||batch.items.at(-1)?.updated!==cursor.updated))throw Error('CURSOR')
+   }while(cursor)
+   return h(HistorySearch,{rows,subject,lang,open:id=>open('chat',id)})
+  })
   if(!p||!v)return page==='components'?h('p',null,message('请先选择项目和版本。','Select project and version.')):null
   if(page==='components')return load(async()=>{
    const first=await request<Local|Awaited<ReturnType<Parameters<typeof Catalog>[0]['ports']['load']>>>('components'+query(scope))
@@ -227,8 +242,12 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      return h(Editor,{initial:await read(),drafts,read,lang,save:b=>request('patches',{...phase,key,body:b}),chat:()=>openChat(key)})
     }
     const {taskId,...rest}=key
-    const detail=await request<{status:string,key:TaskKey}>('tasks/'+enc(taskId)+query(rest))
+    const detail=await request<{status:string,key:TaskKey,goal?:string,revision?:number}>('tasks/'+enc(taskId)+query(rest))
     if(!Object.keys(key).every(k=>detail.key[k as keyof TaskKey]===key[k as keyof TaskKey]))throw Error('SCOPE')
+    if(detail.status==='DRAFT'||detail.status==='PLANNED')return h('article',null,
+     h('h2',null,taskId,' · ',detail.status==='DRAFT'?message('草案','Draft'):message('待执行','Planned')),
+     h('p',null,detail.goal),h('p',null,message('暂无执行记录','No runs yet')),
+     btn(message('任务会话','Task chat'),()=>openChat(key)))
     const attempts:Task['attempts']=[]
     let cursor:string|undefined
     const seen=new Set<string>()
@@ -249,23 +268,31 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    type Spec=Parameters<typeof SpecViewer>[0]
    const data=await request<Omit<Spec,'navigate'|'perform'>>('specifications'+query(phase))
    if(isLocal(data))return local(data)
-   return h(SpecViewer,{...data,lang,navigate:open,perform:(action,revision,pins)=>request(action==='publish'?'publish':'review',{...phase,action,revision,pins})})
+   return h(SpecViewer,{...data,frozen:data.frozen&&data.selected.length>0,lang,navigate:(kind,id)=>{
+    if(kind==='architecture'){go('');location.hash=formatLocation({page:'architecture',...scope})}
+    else open(kind,id)
+   },perform:async(action,revision,pins)=>{
+    await request('spec-action',{...phase,action,revision,pins})
+    go('spec')
+   }})
   }))
   if(mode==='quality')return head(load(async()=>{
    const rows=await request<Parameters<typeof TestEvidence>[0]['rows']|Local>('evidence'+query(phase))
    return isLocal(rows)?local(rows):h(TestEvidence,{rows,open,lang})
   }))
   if(mode==='delivery')return head(load(async()=>{
-   type Report={runtime:Pick<Parameters<typeof Runtime>[0],'live'|'checks'>,release:Parameters<typeof ReleaseGate>[0]['value'],history:Parameters<typeof Governance>[0]['rows']}
+   type Report={canDeploy?:boolean,runtime:Pick<Parameters<typeof Runtime>[0],'live'|'checks'>,release:Parameters<typeof ReleaseGate>[0]['value'],history:Parameters<typeof Governance>[0]['rows']}
    const x=await request<Report>('runtime'+query(phase))
    if(isLocal(x))return local(x)
    return h('section',null,h(Runtime,{...x.runtime,inspect:op=>open('inspect',op),lang}),
-    h(ReleaseGate,{value:x.release,request:snapshot=>request('switch',{...phase,snapshot}),lang}),
+    h('fieldset',{disabled:x.canDeploy===false},
+     h(ReleaseGate,{value:x.release,request:snapshot=>request('switch',{...phase,snapshot}),lang})),
     h(Governance,{rows:x.history,open:id=>open('ref',id),lang}))
   }))
   if(mode.startsWith('inspect/'))return head(load(async()=>{
-   const data=await request<{effects:string[],digest:string}>('runtime'+query({...phase,inspect:suffix}))
-   return h('section',null,h('pre',null,data.effects.join('\n')),btn(message('确认','Confirm')+' '+suffix,()=>{
+   const data=await request<{effects:string[],digest:string,canDeploy?:boolean}>('runtime'+query({...phase,inspect:suffix}))
+   return h('section',null,h('pre',null,data.effects.join('\n')),
+    data.canDeploy===false?message('只读预览','Read-only preview'):btn(message('确认','Confirm')+' '+suffix,()=>{
     const reason=window.prompt(message('请输入恢复或回退依据','Reason for recovery or rollback'))?.trim()
     if(!reason)return
     request(suffix,{...phase,digest:data.digest,reason}).then(()=>go('delivery'),()=>fail(true))

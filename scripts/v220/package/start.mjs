@@ -15,8 +15,12 @@ function services(provide,context){
  const ports={}
  for(const key of Reflect.ownKeys(result)){
   const value=Object.getOwnPropertyDescriptor(result,key)?.value
-  if(['workflows','policy','catalog','workspace','deployment','log'].includes(key)){
+  if(['workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository'].includes(key)){
    if(typeof value!=='function')throw Error('INVALID_PORTS')
+  }else if(key==='profiles'){
+   const fields=['read','probe','save']
+   if(!value||Object.getPrototypeOf(value)!==Object.prototype||Reflect.ownKeys(value).length!==fields.length||
+    fields.some(k=>typeof Object.getOwnPropertyDescriptor(value,k)?.value!=='function'))throw Error('INVALID_PORTS')
   }else if(key==='gateway'||key==='credentials'){
    if(typeof value?.[key==='gateway'?'probe':'has']!=='function')throw Error('INVALID_PORTS')
   }else throw Error('INVALID_PORTS')

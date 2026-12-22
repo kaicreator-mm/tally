@@ -48,6 +48,49 @@ with sync_playwright() as p:
   saved('2–2')
   assert a.locator('summary').count()==2
   assert a.get_by_role('button',name=re.compile('^完成$|^Finish$')).is_disabled()
+  if os.getenv('TALLY_TEST_SERVICES')=='1':
+   requirements=a.url
+   assert '#/requirements?' in requirements
+   def stage(page):
+    a.goto(requirements.replace('#/requirements?', '#/'+page+'?'))
+   a.reload()
+   click('生成草案|Generate draft')
+   click('restore snapshot')
+   a.get_by_text(re.compile('暂无执行记录|No runs yet')).wait_for()
+   click('任务会话|Task chat')
+   a.fill('textarea','First task note')
+   click('^发送$|^Send$')
+   a.locator('li').filter(has_text='First task note').first.wait_for()
+   a.reload()
+   click('设计与蓝图|Specifications')
+   a.get_by_text('Orders material').wait_for()
+   with a.expect_response(lambda r:r.url.endswith('/spec-action')) as receipt:
+    click('提交复核|Request review')
+   assert receipt.value.status==200
+   click('架构方案|^Architecture$')
+   a.wait_for_url(re.compile(r'#/architecture\?'))
+   stage('testing')
+   click('测试证据|Test evidence')
+   a.locator('summary').filter(has_text='case-123').click()
+   a.get_by_text('2 / 1').wait_for()
+   stage('operations')
+   click('交付与运行|Release and runtime')
+   a.get_by_text(re.compile('fixture-v1')).wait_for()
+   assert a.get_by_role('button',name=re.compile('申请切换|Request switch')).is_disabled()
+   click('^回退$|^Rollback$')
+   a.get_by_text('preview-rollback').wait_for()
+   a.get_by_text(re.compile('只读预览|Read-only preview')).wait_for()
+   stage('settings')
+   click('检查连接|Test connection')
+   a.get_by_text(re.compile('检查通过|Verified')).wait_for()
+   a.locator('fieldset').get_by_role('button',name=re.compile('^保存$|^Save$')).click()
+   a.get_by_text('LLM · r2').wait_for()
+   a.reload()
+   a.get_by_text('LLM · r2').wait_for()
+   stage('sessions')
+   a.get_by_role('button',name=re.compile('PRD')).first.click()
+   a.locator('li').filter(has_text='First task note').first.wait_for()
+   print("DRAFT_TASK_CHAT_DESIGN_QA_OPS_SETTINGS_HISTORY_OK")
   assert not errors,errors
   print("FIRST_RUN_PROJECT_VERSION_CHAT_REOPEN_OK")
  except Exception as e:

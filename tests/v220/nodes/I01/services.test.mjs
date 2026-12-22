@@ -1,0 +1,143 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {createHash} from 'node:crypto'
+import {registerMigrations,registerRoutes} from '../../../../apps/tally-host/src/routes/index.ts'
+import {createNew} from '../../../../apps/tally-host/src/storage/index.ts'
+import {browser,ORIGIN,PASSWORD} from '../H01/fixtures.mjs'
+
+async function setup(t,services={}){
+ const directory=mkdtempSync(join(tmpdir(),'tally-services-'))
+ const {store}=createNew({directory,namespace:'tally',migrations:registerMigrations()})
+ t.after(()=>{store.close();rmSync(directory,{recursive:true,force:true})})
+ const host=registerRoutes(store,{origin:ORIGIN,...services}),client=browser(host)
+ const post=(path,body)=>client.send('POST','/api/v1/'+path,body)
+ const get=(path,query)=>host.handle({method:'GET',path:'/api/v1/'+path,cookie:client.cookie,query})
+ const actor=(await post('session',{name:'alice',password:PASSWORD,firstRun:true})).body.session.accountId
+ const p='/api/v1/projects'
+ const projectId=(await client.command(p,{commandId:'p',scope:{kind:'GLOBAL'},action:'createProject',payload:{name:'Orders'}})).body.evidenceRefs[0]
+ const versionId=(await client.command(p+'/'+projectId+'/versions',{commandId:'v',scope:{kind:'PROJECT',projectId,versionId:null},action:'createVersion',payload:{canonicalVersion:'2.2'}})).body.evidenceRefs[0]
+ return {actor,get,post,projectId,versionId,client}
+}
+const reply=(scope,value)=>({scope,value})
+test('profile probe is tied to login, exact settings, revision and one use, with readback',async t=>{
+ let config,probes=0,saves=0,drop=false
+ const profiles={
+  read:scope=>reply(scope,[config]),
+  probe:(scope,x)=>{probes++;return reply(scope,x.address==='model.example')},
+  save:(scope,x)=>{saves++;if(!drop)config={...x,revision:x.revision+1};return reply(scope,true)}
+ }
+ const {projectId,post,get}=await setup(t,{profiles})
+ config={projectId,kind:'LLM',address:'model.example',alias:'local',port:443,credential:'host',revision:1,policy:'PIN'}
+ assert.deepEqual((await get('settings',{projectId})).body.items,[config])
+ assert.equal((await post('check',{...config,secret:'disallowed'})).status,422)
+ assert.equal((await post('check',{...config,projectId:'elsewhere'})).status,403)
+ const denied=await post('check',{...config,address:'other.example'})
+ assert.equal(denied.body.passed,false)
+ const proof=(await post('check',config)).body
+ assert.equal(probes,2)
+ assert.equal(proof.passed,true)
+ const input={...config,checkId:proof.checkId}
+ assert.equal((await post('settings',{...input,port:80})).status,409)
+ assert.equal(saves,0)
+ const checked={...config,checkId:(await post('check',config)).body.checkId}
+ const replies=await Promise.all([post('settings',checked),post('settings',checked)])
+ assert.deepEqual(replies.map(x=>x.status).sort(),[200,409])
+ assert.equal(config.revision,2)
+ assert.equal(saves,1)
+ assert.equal((await post('settings',input)).status,409)
+ drop=true
+ assert.equal((await post('settings',{...config,policy:'OFF',checkId:null})).status,409)
+ config={...config,token:'not-for-client'}
+ const invalid=await get('settings',{projectId})
+ assert.notEqual(invalid.status,200)
+ assert.ok(!JSON.stringify(invalid.body).includes('not-for-client'))
+})
+test('test evidence, runtime and recovery previews cannot cross scope or confer deployment',async t=>{
+ const row={caseId:'c',task:'T1',expected:'1',actual:'0',state:'failed',report:'r',candidate:'v2',qa:'qa'}
+ let seen,wrong=false
+ const history=[{source:'ref',actor:'qa',decision:'hold',time:'2026-12-21'}]
+ const release={candidate:null,tree:'',artifact:'',report:'',target:'test',baseline:'v1',eligible:false,independent:false,
+  staged:false,conflict:false,unknown:true,permit:null,effects:[]}
+ const {actor,get,post,projectId,versionId}=await setup(t,{
+  evidence:scope=>{seen=scope;return reply(wrong?{...scope,versionId:'other'}:scope,[row])},
+  runtime:scope=>reply(scope,{runtime:{live:'v1',checks:[{id:'api',healthy:false}]},history,release}),
+  inspect:(scope,op)=>reply(scope,{effects:[op],digest:'d'.repeat(64)})
+ })
+ const qa={projectId,versionId,phase:'testing'},ops={...qa,phase:'operations'}
+ assert.equal((await get('evidence',ops)).status,422)
+ assert.equal((await get('evidence',{...qa,projectId:'other'})).status,403)
+ assert.equal(seen,undefined)
+ assert.deepEqual((await get('evidence',qa)).body.items,[row])
+ assert.deepEqual(seen,{actor,...qa})
+ wrong=true
+ assert.equal((await get('evidence',qa)).status,409)
+ wrong=false;row.accessToken='redacted'
+ assert.notEqual((await get('evidence',qa)).status,200)
+ assert.deepEqual((await get('runtime',ops)).body.history,history)
+ assert.equal((await get('runtime',{...ops,inspect:'switch'})).status,422)
+ assert.deepEqual((await get('runtime',{...ops,inspect:'rollback'})).body.effects,['rollback'])
+ assert.equal((await post('switch',{...ops,snapshot:release})).status,503)
+})
+test('specification decisions are distinct from task publication and bind the live selected bytes',async t=>{
+ const content='orders',path='architecture/orders.md',hash=createHash('sha256').update(content).digest('hex')
+ const doc={path,hash,content,review:hash,approved:true,sources:['source'],tasks:['A1'],counterexamples:[]}
+ const view={scope:'Orders',revision:'1',list:[doc],selected:[path],frozen:true}
+ const actions=[]
+ const {get,post,projectId,versionId}=await setup(t,{
+  specifications:scope=>reply(scope,view),
+  decideSpec:(scope,cmd)=>{actions.push(cmd);return reply(scope,true)}
+ })
+ const q={projectId,versionId,phase:'architecture'}
+ assert.deepEqual((await get('specifications',q)).body,view)
+ const change={...q,revision:'1',action:'publish',pins:[{path,hash}]}
+ const send=(overrides={})=>post('spec-action',{...change,...overrides})
+ for(const input of [{pins:[]},{revision:'older'},{pins:[{path,hash:'a'.repeat(64)}]},{action:'approve'},{actor:'other'}])
+  assert.notEqual((await send(input)).status,200)
+ doc.approved=false
+ assert.notEqual((await send()).status,200)
+ assert.equal(actions.length,0)
+ assert.equal((await send({action:'review'})).status,200)
+ doc.approved=true
+ assert.equal((await send()).status,200)
+ assert.equal((await post('publish',change)).status,503)
+ doc.content+='!'
+ assert.notEqual((await send()).status,200)
+ assert.deepEqual(actions.map(x=>x.action),['review','publish'])
+})
+test('session history can reach older threads without disclosing message bodies',async t=>{
+ const {get,post,projectId,versionId}=await setup(t)
+ for(let i=0;i<51;i++)assert.equal((await post('threads',{kind:'TASK',key:{projectId,versionId,phase:'testing',taskId:'T'+i}})).status,200)
+ const first=(await get('thread-index',{})).body
+ assert.equal(first.items.length,50)
+ assert.ok(first.after)
+ const next=(await get('thread-index',{updated:String(first.after.updated),id:first.after.id})).body
+ assert.equal(next.after,null)
+ const all=[...first.items,...next.items]
+ assert.equal(new Set(all.map(x=>x.id)).size,51)
+ assert.ok(all.every(x=>!('messages' in x)))
+ assert.equal((await get('thread-index',{updated:'NaN'})).status,422)
+})
+test('a host offering just one workflow still returns scoped facts in the other stages',async t=>{
+ let calls=0
+ const {projectId,versionId,get,post}=await setup(t,{workflows:()=>{calls++;return null}})
+ const scope={projectId,versionId,phase:'operations'}
+ assert.equal((await get('stage',{...scope,phase:'not-a-phase'})).status,422)
+ assert.equal(calls,0)
+ assert.equal((await get('stage',scope)).body.reason,'NO_PLANNER')
+ assert.equal((await post('plan',scope)).status,503)
+})
+test('a probe from another login of the same account cannot authorize a save',async t=>{
+ let saved=0,config
+ const {projectId,post}=await setup(t,{profiles:{
+  read:scope=>reply(scope,[config]),probe:scope=>reply(scope,true),save:scope=>{saved++;return reply(scope,true)}
+ }})
+ config={projectId,kind:'Agent',address:'agent.example',alias:'agent',port:443,credential:'device',revision:1,policy:'PIN'}
+ const proof=await post('check',config)
+ assert.equal(proof.body.passed,true)
+ assert.equal((await post('session',{name:'alice',password:PASSWORD})).status,200)
+ assert.equal((await post('settings',{...config,checkId:proof.body.checkId})).status,409)
+ assert.equal(saved,0)
+})

@@ -1,3 +1,5 @@
+import {serviceRoutes} from './services.ts'
+import type {Services} from './services.ts'
 import {randomUUID} from 'node:crypto'
 import {dirname} from 'node:path'
 import {createHost} from '../entry.ts'
@@ -36,7 +38,7 @@ export function registerMigrations(){
   migration('project-detail/1',tx=>{tx.run('CREATE TABLE project_detail (project TEXT,version TEXT,content TEXT NOT NULL,PRIMARY KEY(project,version))',[])})]
 }
 type Policy=NonNullable<ReturnType<Parameters<typeof createConversations>[1]['access']>>
-type Options={origin:string,
+type Options=Services&{origin:string,
  workspace?:(actor:Id,key:Parameters<ReturnType<typeof workspaceFiles>['proposePatch']>[0]['key'])=>
   {path:string,authority:Parameters<typeof workspaceFiles>[1]}|null,
  deployment?:(actor:Id,scope:{projectId:Id,versionId:Id})=>
@@ -45,6 +47,7 @@ type Options={origin:string,
  log?:(v:Record<string,unknown>)=>void,extend?:(context:{actor:string,path:string,write:boolean,input:unknown})=>Promise<unknown>}
 const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,string>}).query??{}
 export function registerRoutes(store:Store,opts:Options){
+ const services=serviceRoutes(opts)
  const ports={...sqlitePorts(store),clock:{now:()=>new Date().toISOString()},ids:{next:()=>asId(randomUUID())!},
   log:{write:(row:Record<string,unknown>)=>opts.log?.(row)}}
  const hasher=scryptHasher(),account=profileSettings(store,hasher)
@@ -95,7 +98,23 @@ export function registerRoutes(store:Store,opts:Options){
    }})
   }
   route('GET','tasks',(who,_id,_b,ctx)=>index.scanTasks(who,queryOf(ctx)))
-  route('GET','tasks/{id}',(who,id,_b,ctx)=>index.readTask(who,{...queryOf(ctx),taskId:id}))
+  route('GET','tasks/{id}',async(who,id,_b,ctx)=>{
+   const target={...queryOf(ctx),taskId:id}
+   try{return await index.readTask(who,target)}catch(e){
+    // A planned task has no outbox entry or execution history yet. Never mask source failures.
+    if(!(e instanceof Refusal)||e.status!==404||!opts.workflows)throw e
+    const key=parseTaskKey(target)
+    if(!key.ok)throw e
+    const {projectId,versionId,phase}=key.value
+    if(!await ports.projects.access(projectId,who)||!(await ports.projects.versions(projectId)).some(v=>v.versionId===versionId))throw e
+    const context={actor:who,projectId,versionId,phase},w=opts.workflows(context)
+    if(!w)throw e
+    const plan=bindWorkflow(store,attempts,context,w).planner?.read()
+    const node=plan?.graph.nodes.find(n=>digest(n.key)===digest(key.value))
+    if(!plan||!node)throw e
+    return {key:node.key,goal:node.goal,status:plan.frozen?'PLANNED':'DRAFT',revision:plan.graph.revision}
+   }
+  })
   route('GET','attempts',(who,_id,_b,ctx)=>{
    const {cursor,...key}=queryOf(ctx)
    if(!parseTaskKey(key).ok)throw new Refusal(422,'INVALID_INPUT')
@@ -106,6 +125,19 @@ export function registerRoutes(store:Store,opts:Options){
    const x=await attempts.openRef(who,id)
    if(!("bytes" in x)||!x.inline||!['text/plain','application/json','text/markdown'].includes(x.mediaType)||x.bytes.length>1048576)throw new Refusal(403,'FORBIDDEN')
    return {attemptId:x.attemptId,refId:id,digest:x.ref.digest,kind:'text',value:new TextDecoder('utf-8',{fatal:true}).decode(x.bytes),allowed:true,expires:Date.now()+30000}
+  })
+  route('GET','thread-index',(who,_id,_b,ctx)=>{
+   const {updated,id,...rest}=queryOf(ctx)
+   if(Object.keys(rest).length||(updated!==undefined||id!==undefined)&&
+     (!updated||!/^\d+$/.test(updated)||!Number.isSafeInteger(+updated)||!asId(id)))throw new Refusal(422,'INVALID_INPUT')
+   const {items,after}=chat.list(who,updated&&id?{after:{updated:+updated,id}}:{})
+   return {after,items:items.map(x=>{
+    const t=x.target,k=t.kind==='TASK'?t.key:t,policy=access(who,t)
+    if(!policy)throw new Refusal(403,'FORBIDDEN')
+    return {id:x.id,subject:who,projectId:k.projectId,versionId:k.versionId,phase:k.phase,
+     taskId:t.kind==='TASK'?t.key.taskId:'',updated:x.updated,revision:x.revision,
+     targetRevision:policy.revision,last:x.last,checkpoint:x.checkpoint}
+   })}
   })
   route('GET','threads',(who,_id,_b,ctx)=>chat.list(who,queryOf(ctx)).items.map(x=>view(who,x.id)))
   route('POST','threads',(who,_id,b)=>{
@@ -131,7 +163,7 @@ export function registerRoutes(store:Store,opts:Options){
    account.rotatePassword(who,store.snapshot().revision,b.old,b.next);return {closed:true}
   })
   for(const [method,paths] of [['GET',['project-detail','stage','components','component-lock','settings','evidence','runtime','specifications','workspace']],
-   ['POST',['project-detail','plan','patches','review','publish','dispatch','pause','component-preview','component-lock','check','settings','switch','recover','rollback']]] as const){
+   ['POST',['project-detail','plan','patches','review','publish','dispatch','pause','component-preview','component-lock','check','settings','spec-action','switch','recover','rollback']]] as const){
    for(const path of paths)route(method,path,async(actor,_id,b,ctx)=>{
     const input=method==='GET'?queryOf(ctx):b
     const project=input.projectId
@@ -140,6 +172,21 @@ export function registerRoutes(store:Store,opts:Options){
     const role=await ports.projects.access(pid,actor)
     if(!role||method!=='GET'&&role!=='write')throw new Refusal(403,'FORBIDDEN')
     if(input.versionId!==undefined&&!(await ports.projects.versions(pid)).some(v=>v.versionId===input.versionId))throw new Refusal(404,'NOT_FOUND')
+    const recheck=async()=>{
+     const {account,session}=await sessions.writer(ctx)
+     if(account.accountId!==actor||await ports.projects.access(pid,actor)!=='write')throw new Refusal(403,'FORBIDDEN')
+     return session.sessionId
+    }
+    if(path==='settings'&&method==='POST'&&input.action==='bind'&&opts.bindRepository)
+     return services.settings(actor,pid,input,'bind',recheck)
+    if((path==='settings'||path==='check')&&opts.profiles)
+     return services.settings(actor,pid,input,method==='GET'?'read':path==='check'?'check':'save',recheck)
+    if((path==='specifications'||path==='spec-action')&&opts.specifications||
+      path==='evidence'&&opts.evidence||path==='runtime'&&(opts.runtime||input.inspect!==undefined&&opts.inspect)){
+     const value=await services.stage(actor,pid,input,path,recheck)
+     if(path==='runtime')return {...value,canDeploy:role==='write'&&!!opts.deployment}
+     return value
+    }
     if(path==='project-detail'){
      if(method==='GET')return store.select<{version:string,content:string}>('SELECT version,content FROM project_detail WHERE project=?',[pid],10000)
      const value=input.content
@@ -194,38 +241,41 @@ export function registerRoutes(store:Store,opts:Options){
      return path==='component-preview'?catalog.previewPin(actor,change):catalog.lockComponent(actor,change,String(input.digest))
     }
     if(opts.workflows&&versionId&&typeof input.phase==='string'&&['plan','stage','dispatch','review','publish'].includes(path)){
+     if(!parseTarget({kind:'DAG',projectId:pid,versionId,phase:input.phase}).ok)throw new Refusal(422,'INVALID_INPUT')
      const context={actor,projectId:pid,versionId,phase:input.phase},ports=opts.workflows(context)
-     if(!ports)throw new Refusal(503,'SOURCE_UNAVAILABLE')
-     const {planner,propose,run,preview}=bindWorkflow(store,attempts,context,ports)
-     if(path==='dispatch'&&typeof input.requestId==='string'){
-      const plan=planner?.read(),k=parseTaskKey(input.key)
-      if(!plan?.frozen||!plan.review||!plan.approval||!k.ok||input.revision!==plan.graph.revision||
-       !plan.graph.nodes.some(n=>digest(n.key)===digest(k.value)))throw new Refusal(409,'CONFLICT')
-      const item=preview(plan.graph,true)[k.value.taskId]
-      if(item?.requestId!==input.requestId||input.action!==(item.observe?'observe':'run'))throw new Refusal(409,'CONFLICT')
-      return run(input.requestId)
-     }
-     if(planner){
-      const d=String(input.digest),reason=String(input.reason??'')
-      if(path==='stage'){
-       const p=planner.read()
-       if(!p)return null
-       const reviewed=!!p.review&&!!p.approval&&p.frozen
-       return {graph:p.graph,digest:p.digest,reviewed,status:preview(p.graph,reviewed),gaps:ports.dispatch?[]:['RUN_AUTHORITY']}
+     if(!ports&&path!=='stage')throw new Refusal(503,'SOURCE_UNAVAILABLE')
+     if(ports){
+      const {planner,propose,run,preview}=bindWorkflow(store,attempts,context,ports)
+      if(path==='dispatch'&&typeof input.requestId==='string'){
+       const plan=planner?.read(),k=parseTaskKey(input.key)
+       if(!plan?.frozen||!plan.review||!plan.approval||!k.ok||input.revision!==plan.graph.revision||
+        !plan.graph.nodes.some(n=>digest(n.key)===digest(k.value)))throw new Refusal(409,'CONFLICT')
+       const item=preview(plan.graph,true)[k.value.taskId]
+       if(item?.requestId!==input.requestId||input.action!==(item.observe?'observe':'run'))throw new Refusal(409,'CONFLICT')
+       return run(input.requestId)
       }
-      if(path==='plan'){
-       const draft=propose()
-       if(!draft.graph||!ports.rules)throw Error('INPUT')
-       return planner.draftGraph(draft.graph,ports.rules())
-      }
-      if(path==='review'){
-       if(input.action==='review')return planner.review(d,reason)
-       if(input.action==='approve')return planner.approve(d,reason)
-       if(input.action==='freeze')return planner.freezeGraph(d)
-      }
-      if(path==='publish'){
-       if(input.action==='task')return planner.publishTask(d,String(input.name))
-       if(input.action==='edge')return planner.addDependency(d,String(input.from),String(input.to))
+      if(planner){
+       const d=String(input.digest),reason=String(input.reason??'')
+       if(path==='stage'){
+        const p=planner.read()
+        if(!p)return null
+        const reviewed=!!p.review&&!!p.approval&&p.frozen
+        return {graph:p.graph,digest:p.digest,reviewed,status:preview(p.graph,reviewed),gaps:ports.dispatch?[]:['RUN_AUTHORITY']}
+       }
+       if(path==='plan'){
+        const draft=propose()
+        if(!draft.graph||!ports.rules)throw Error('INPUT')
+        return planner.draftGraph(draft.graph,ports.rules())
+       }
+       if(path==='review'){
+        if(input.action==='review')return planner.review(d,reason)
+        if(input.action==='approve')return planner.approve(d,reason)
+        if(input.action==='freeze')return planner.freezeGraph(d)
+       }
+       if(path==='publish'){
+        if(input.action==='task')return planner.publishTask(d,String(input.name))
+        if(input.action==='edge')return planner.addDependency(d,String(input.from),String(input.to))
+       }
       }
      }
     }
