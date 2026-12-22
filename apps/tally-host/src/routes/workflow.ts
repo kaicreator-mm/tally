@@ -8,7 +8,7 @@ import {proposePhase} from '../../../../packages/tally-engineering-business/src/
 import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
 import {Refusal} from '../ports/index.ts'
 import {targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
-import type {Graph,TaskKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
+import type {Graph,Patch,TaskKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {graphDigest} from '../../../../packages/tally-engineering-business/src/impact/index.ts'
 import {checkInput} from '../../../../packages/tally-engineering-business/src/workflows/index.ts'
 type Flow=Parameters<typeof dispatcher>[1]
@@ -16,6 +16,7 @@ type Cli=Parameters<typeof runCli>
 type Source=Parameters<typeof createPlanner>
 type Services={
  rules?:()=>Parameters<ReturnType<typeof createPlanner>["draftGraph"]>[1],phase:()=>Parameters<typeof proposePhase>,planner?:[Source[1],Source[2],Source[3]],
+ specs?:(change:Patch)=>Graph['nodes'],
  pause?:(command:Readonly<{requestId:string,attempt:string,operation:string,claim:string,revision:number}>,fence:Readonly<{id:string,generation:number}>)=>Promise<{requestId:string,attempt:string,state:'PAUSE_REQUESTED'|'PAUSED'}>
  dispatch?:Omit<Flow,'outbox'|'start'> & {cli:(id:string)=>[Cli[2],Omit<Cli[3],'archive'>]}
 }
@@ -156,7 +157,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   function apply(expected:string){
    if(expected!==pin||!diff.approved||!planner||!s.rules)throw deny()
    const attempt=digest({id,target}),operation=digest({attempt,kind:request!.kind})
-   return planner.adjust(plan.digest,change,s.rules(),[],(tx,impact)=>{
+   return planner.adjust(plan.digest,change,s.rules(),s.specs?.(change)??[],(tx,impact)=>{
     // The same transaction persists the draft, its impact and exactly one consumed request.
     const live=tx.get<{body:string}>('SELECT o.body FROM chat_outbox o JOIN chat_thread t ON o.thread=t.id AND o.round=t.round WHERE o.request=? AND t.actor=? AND t.last=t.checkpoint',[id,c.actor])
     if(!live||digest(JSON.parse(live.body))!==digest(cp))throw deny()
