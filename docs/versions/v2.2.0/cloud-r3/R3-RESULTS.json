@@ -1,0 +1,1484 @@
+{
+  "repo": "kaicreator-mm/tally",
+  "platform": "linux x64",
+  "node": "24.24.0",
+  "sdk": "0.11.11",
+  "date": "2026-12-22",
+  "target": "version/v2.2.0",
+  "base": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+  "command": "node scripts/v220/verify.mjs --task <task>",
+  "combined": "node --test --test-concurrency=3 tests/v220/nodes/*/*.test.mjs",
+  "candidates": [
+    {
+      "pr": 776,
+      "sha": "d2fc9a37a8885aceb3dd230b6175b8ec2164c5f0",
+      "tree": "c04594659520d916966c2dc7b60ac1842dfdf80a",
+      "full": {
+        "A01": {
+          "task": "A01",
+          "mode": "full",
+          "discovered": 35,
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": ". verify:runtime",
+              "exit": 0
+            },
+            {
+              "name": ". verify:sdk",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "A02": {
+          "task": "A02",
+          "mode": "full",
+          "discovered": 31,
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-contracts test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "A03": {
+          "task": "A03",
+          "mode": "full",
+          "discovered": 14,
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-contracts test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "B01": {
+          "task": "B01",
+          "mode": "full",
+          "discovered": 41,
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "B02": {
+          "task": "B02",
+          "mode": "full",
+          "discovered": 43,
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "B03": {
+          "task": "B03",
+          "mode": "full",
+          "discovered": 41,
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "B04": {
+          "task": "B04",
+          "mode": "full",
+          "discovered": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "B05": {
+          "task": "B05",
+          "mode": "full",
+          "discovered": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "B06": {
+          "task": "B06",
+          "mode": "full",
+          "discovered": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "B07": {
+          "task": "B07",
+          "mode": "full",
+          "discovered": 9,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "B08": {
+          "task": "B08",
+          "mode": "full",
+          "discovered": 6,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "B09": {
+          "task": "B09",
+          "mode": "full",
+          "discovered": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "D01": {
+          "task": "D01",
+          "mode": "full",
+          "discovered": 6,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "D02": {
+          "task": "D02",
+          "mode": "full",
+          "discovered": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "E01": {
+          "task": "E01",
+          "mode": "full",
+          "discovered": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "E02": {
+          "task": "E02",
+          "mode": "full",
+          "discovered": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "E03": {
+          "task": "E03",
+          "mode": "full",
+          "discovered": 17,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "E04": {
+          "task": "E04",
+          "mode": "full",
+          "discovered": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "E05": {
+          "task": "E05",
+          "mode": "full",
+          "discovered": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H01": {
+          "task": "H01",
+          "mode": "full",
+          "discovered": 51,
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H02": {
+          "task": "H02",
+          "mode": "full",
+          "discovered": 41,
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H03": {
+          "task": "H03",
+          "mode": "full",
+          "discovered": 75,
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H04": {
+          "task": "H04",
+          "mode": "full",
+          "discovered": 65,
+          "passed": 65,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H05": {
+          "task": "H05",
+          "mode": "full",
+          "discovered": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H06": {
+          "task": "H06",
+          "mode": "full",
+          "discovered": 12,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H07": {
+          "task": "H07",
+          "mode": "full",
+          "discovered": 40,
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H08": {
+          "task": "H08",
+          "mode": "full",
+          "discovered": 37,
+          "passed": 37,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H09": {
+          "task": "H09",
+          "mode": "full",
+          "discovered": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H10": {
+          "task": "H10",
+          "mode": "full",
+          "discovered": 13,
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H11": {
+          "task": "H11",
+          "mode": "full",
+          "discovered": 8,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "H12": {
+          "task": "H12",
+          "mode": "full",
+          "discovered": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "I01": {
+          "task": "I01",
+          "mode": "full",
+          "discovered": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "I02": {
+          "task": "I02",
+          "mode": "full",
+          "discovered": 9,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "K01": {
+          "task": "K01",
+          "mode": "full",
+          "discovered": 27,
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "K02": {
+          "task": "K02",
+          "mode": "full",
+          "discovered": 18,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "M01": {
+          "task": "M01",
+          "mode": "full",
+          "discovered": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W01": {
+          "task": "W01",
+          "mode": "full",
+          "discovered": 86,
+          "passed": 86,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W02": {
+          "task": "W02",
+          "mode": "full",
+          "discovered": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W03": {
+          "task": "W03",
+          "mode": "full",
+          "discovered": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W04": {
+          "task": "W04",
+          "mode": "full",
+          "discovered": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W05": {
+          "task": "W05",
+          "mode": "full",
+          "discovered": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W06": {
+          "task": "W06",
+          "mode": "full",
+          "discovered": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W07": {
+          "task": "W07",
+          "mode": "full",
+          "discovered": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W08": {
+          "task": "W08",
+          "mode": "full",
+          "discovered": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W09": {
+          "task": "W09",
+          "mode": "full",
+          "discovered": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        "W10": {
+          "task": "W10",
+          "mode": "full",
+          "discovered": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        }
+      },
+      "combined": {
+        "passed": 821,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "install": "5a2bc05bdca346354d81a8c63007f3bdc78487de27e07c133db90694449ea662"
+    },
+    {
+      "pr": 777,
+      "sha": "0b2277b24fed8b810b2b7cf3c8278ee1d0cf06f6",
+      "tree": "dc96b8b3f4593506ca6d51532467867657486e98",
+      "full": {
+        "M01": {
+          "task": "M01",
+          "mode": "full",
+          "discovered": 6,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "checks": [
+            {
+              "name": "node:test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-host test",
+              "exit": 0
+            },
+            {
+              "name": "packages/tally-engineering-business test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web test",
+              "exit": 0
+            },
+            {
+              "name": "apps/tally-web build",
+              "exit": 0
+            }
+          ],
+          "exitCode": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        }
+      },
+      "combined": {
+        "passed": 822,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "install": "3474a7a7c08509e18b482753d0ea22a78495615de6b0ea518592793b5100e8d6"
+    }
+  ],
+  "pulls": [
+    {
+      "pr": 729,
+      "sha": "0a1c1fdc8ddfefdb764316f09fdd37437da589c2",
+      "issue": 681,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1051/1"
+    },
+    {
+      "pr": 730,
+      "sha": "0dc39c26b4241fde54a22e1f456e730cebac0c23",
+      "issue": 684,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1052/1"
+    },
+    {
+      "pr": 731,
+      "sha": "6ce2416f29c2b121410c3c753b52dbb8f56e43bd",
+      "issue": 682,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1053/1"
+    },
+    {
+      "pr": 732,
+      "sha": "02a731b42f1c8aa8622a6119cf68580506248d9a",
+      "issue": 685,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1054/1"
+    },
+    {
+      "pr": 733,
+      "sha": "7f183521357fe6412aeeb6253d835aaf108bad71",
+      "issue": 686,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1055/1"
+    },
+    {
+      "pr": 734,
+      "sha": "74e447dba59708100cdcd1275aaa515e474edcdc",
+      "issue": 683,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1061/1"
+    },
+    {
+      "pr": 735,
+      "sha": "49f90292e4767b83f52cc4fae9b812beecf18bfe",
+      "issue": 690,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1075/1"
+    },
+    {
+      "pr": 736,
+      "sha": "57561f9e9f98bdae5dd1815767b5da10959f1c2f",
+      "issue": 689,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1077/1"
+    },
+    {
+      "pr": 737,
+      "sha": "949c0e925953fd10309799f2e887c3cb81ec489a",
+      "issue": 688,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1078/1"
+    },
+    {
+      "pr": 738,
+      "sha": "11752e6e8ade97fe8e0146c838efad1584f15112",
+      "issue": 691,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1080/1"
+    },
+    {
+      "pr": 739,
+      "sha": "c4176d2c5ef5a7a8ae6efb1bbaadc3ea5f317be3",
+      "issue": 687,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1081/1"
+    },
+    {
+      "pr": 740,
+      "sha": "c3fa96515f2571ee14f110b0baad9a7fdaccc00d",
+      "issue": 692,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1082/1"
+    },
+    {
+      "pr": 741,
+      "sha": "f4590dfc2cf76db089117c0ac6ccddd4576c5608",
+      "issue": 693,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1083/1"
+    },
+    {
+      "pr": 742,
+      "sha": "7b9e0a66f3c96b3e867a6d0e0a4b5a78d965c25e",
+      "issue": 696,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1084/1"
+    },
+    {
+      "pr": 743,
+      "sha": "f160f6f174c4f4dd0669728a93c8efef3d2d42d6",
+      "issue": 695,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1085/1"
+    },
+    {
+      "pr": 744,
+      "sha": "df378c9ef4b6be3fe0a9b164df9071be2f990034",
+      "issue": 694,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1086/1"
+    },
+    {
+      "pr": 745,
+      "sha": "28fb97687e015ff726f10a0f5e886c9f8ec0f559",
+      "issue": 703,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1087/1"
+    },
+    {
+      "pr": 746,
+      "sha": "22e88fb74593fc53ba1d4457bb38c7643ee1422b",
+      "issue": 704,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1088/1"
+    },
+    {
+      "pr": 747,
+      "sha": "19d1f0fb9fc9d18344cb4d3d60dfcf73e7815943",
+      "issue": 702,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1089/1"
+    },
+    {
+      "pr": 748,
+      "sha": "3e7d28376ffc476cb7d005ae769f45a925ce47d5",
+      "issue": 701,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1096/1"
+    },
+    {
+      "pr": 749,
+      "sha": "371acad00f06ae11ebac9a8a04233d55d2c7f3ba",
+      "issue": 707,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1091/1"
+    },
+    {
+      "pr": 750,
+      "sha": "e394f56ffbcb6db288392352f55596e343ee3c67",
+      "issue": 700,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1102/1"
+    },
+    {
+      "pr": 751,
+      "sha": "3b850c12a3a47c0e1ea88ec8a34f2bb6b4f6fbf4",
+      "issue": 708,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1093/1"
+    },
+    {
+      "pr": 752,
+      "sha": "31f1d352d6d5a33d8b0729dde3a157861658b60d",
+      "issue": 698,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1132/1"
+    },
+    {
+      "pr": 753,
+      "sha": "17cc574162e4f07e14ab400bf12ed1960960ca6a",
+      "issue": 697,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1098/1"
+    },
+    {
+      "pr": 754,
+      "sha": "9eca3cb58116da3644b0a5a0d3b4783079c3a4bc",
+      "issue": 706,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1100/1"
+    },
+    {
+      "pr": 755,
+      "sha": "75f49deb4c3f74dd4b06cafc8d16280491f9c334",
+      "issue": 699,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1101/1"
+    },
+    {
+      "pr": 756,
+      "sha": "ae92a289525461c4599a594184b8a9a7cb58c65f",
+      "issue": 705,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1133/1"
+    },
+    {
+      "pr": 757,
+      "sha": "f84a5a91846fa9f3e3069746244e5374655f9a8a",
+      "issue": 713,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1134/1"
+    },
+    {
+      "pr": 758,
+      "sha": "c592dfd2dd5614ecbf8cc96e833d76186a0d4f32",
+      "issue": 709,
+      "status": "failure",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1135/1"
+    },
+    {
+      "pr": 759,
+      "sha": "3694380f7183f186f74a96b00f5f2fc401e17b31",
+      "issue": 714,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1136/1"
+    },
+    {
+      "pr": 760,
+      "sha": "d80d86d4778a80e374d4516bef8d8ad38ba8b7c1",
+      "issue": 710,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1137/1"
+    },
+    {
+      "pr": 761,
+      "sha": "03081af19df1ee17905451a6008295f1372b5674",
+      "issue": 716,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1138/1"
+    },
+    {
+      "pr": 762,
+      "sha": "d4c61ec09192af31cced75dee8ec21e2ce974463",
+      "issue": 711,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1139/1"
+    },
+    {
+      "pr": 763,
+      "sha": "3ea6dadfca2fd9f3577ac2c781a5676a137ca76d",
+      "issue": 712,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1140/1"
+    },
+    {
+      "pr": 764,
+      "sha": "0629a9a2d1d114e9236cad31ca1316d0f60b8dcb",
+      "issue": 715,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1141/1"
+    },
+    {
+      "pr": 765,
+      "sha": "2b0c998331651324099db8fdc292b4b96b91bfef",
+      "issue": 718,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1142/1"
+    },
+    {
+      "pr": 766,
+      "sha": "9e79716e9e02ee1fbc268d1aa391fdec2cf49c6e",
+      "issue": 717,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1143/1"
+    },
+    {
+      "pr": 767,
+      "sha": "dd748787ced706ebb74c93b282365d17f70df26e",
+      "issue": 720,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1144/1"
+    },
+    {
+      "pr": 768,
+      "sha": "56a7d41959dbd41549ef798fb71c0b35d0ec61c6",
+      "issue": 721,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1145/1"
+    },
+    {
+      "pr": 769,
+      "sha": "d5793feb3787c4f03332dcda6123b31efebd6bd0",
+      "issue": 725,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1146/1"
+    },
+    {
+      "pr": 770,
+      "sha": "8cea3d51e8308f9aef7974e0775fc7e2defaf16c",
+      "issue": 722,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1147/1"
+    },
+    {
+      "pr": 771,
+      "sha": "64f02a7965c98a549c8dea6563a5af0c67624caa",
+      "issue": 719,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1148/1"
+    },
+    {
+      "pr": 772,
+      "sha": "52794e7c8e1bfe04806ca8b857e09276d7350902",
+      "issue": 724,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1130/1"
+    },
+    {
+      "pr": 773,
+      "sha": "290f588d693841b6f7a7f7a042e5bb6a5ca153c0",
+      "issue": 723,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1129/1"
+    },
+    {
+      "pr": 774,
+      "sha": "6cdd4e7cbb6367edd8f24fa3cb6015c3136c65d3",
+      "issue": 727,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1128/1"
+    },
+    {
+      "pr": 775,
+      "sha": "ca2c1c647f6e6005125d39a13bceddc29b7d242b",
+      "issue": 693,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1131/1"
+    },
+    {
+      "pr": 776,
+      "sha": "d2fc9a37a8885aceb3dd230b6175b8ec2164c5f0",
+      "issue": 670,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1150/1"
+    },
+    {
+      "pr": 777,
+      "sha": "0b2277b24fed8b810b2b7cf3c8278ee1d0cf06f6",
+      "issue": 727,
+      "status": "success",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1151/1"
+    }
+  ],
+  "h06ReadOnly": [
+    [
+      "4/dependencies/blocking",
+      [
+        [
+          5,
+          7163336587,
+          "closed",
+          "completed",
+          "[H06-R2-713-2212dd08][A02] check-A02"
+        ]
+      ]
+    ],
+    [
+      "5/dependencies/blocked_by",
+      [
+        [
+          4,
+          7163307326,
+          "closed",
+          "completed",
+          "[H06-R2-713-2212dd08][A01] check-A01"
+        ]
+      ]
+    ],
+    [
+      "3",
+      [
+        [
+          3,
+          7163254979,
+          "closed",
+          "completed",
+          "[TallyProbe] H06-R2-713-2212dd08"
+        ]
+      ]
+    ],
+    [
+      "4",
+      [
+        [
+          4,
+          7163307326,
+          "closed",
+          "completed",
+          "[H06-R2-713-2212dd08][A01] check-A01"
+        ]
+      ]
+    ],
+    [
+      "5",
+      [
+        [
+          5,
+          7163336587,
+          "closed",
+          "completed",
+          "[H06-R2-713-2212dd08][A02] check-A02"
+        ]
+      ]
+    ]
+  ]
+}
