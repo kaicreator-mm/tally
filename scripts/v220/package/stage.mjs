@@ -1,0 +1,48 @@
+import {fileURLToPath} from 'node:url'
+import {resolve,join,sep} from 'node:path'
+import {mkdirSync,realpathSync,lstatSync,readFileSync,readdirSync,writeFileSync,copyFileSync,constants} from 'node:fs'
+import {gate} from '../runtime-gate.mjs'
+import {hash,inventory,verify} from './integrity.mjs'
+const source=realpathSync.native(fileURLToPath(new URL('../../../',import.meta.url)))
+if(!process.argv[2]||process.argv.length!==3||process.versions.node.split('.')[0]!=='24')throw Error('NEED_NODE_24_AND_NEW_OUTPUT_DIRECTORY')
+const out=resolve(process.argv[2]),parent=realpathSync.native(resolve(out,'..'))
+if(parent===source||parent.startsWith(source+sep)||parent!==resolve(out,'..'))throw Error('CHOOSE_SEPARATE_OUTPUT')
+await import('./build.mjs')
+const web=join(source,'apps/tally-web/dist')
+const result=gate(source,{webDist:web})
+if(result.findings.length)throw Error('RUNTIME_GATE')
+mkdirSync(out,{mode:0o700})
+function copy(from,to,keep=()=>true){
+ const stat=lstatSync(from)
+ if(stat.isSymbolicLink())throw Error('ALIAS')
+ if(stat.isDirectory()){
+  mkdirSync(to,{recursive:true})
+  for(const entry of readdirSync(from))copy(join(from,entry),join(to,entry),keep)
+ }else if(!stat.isFile())throw Error('NOT_FILE')
+ else if(keep(from))copyFileSync(from,to,constants.COPYFILE_EXCL)
+}
+for(const pkg of ['apps/tally-host','packages/tally-engineering-business','packages/tally-contracts']){
+ const path=pkg+'/src'
+ copy(join(source,path),join(out,path),f=>!f.endsWith('.test.ts')&&(f.endsWith('.ts')||
+  (f.startsWith(join(source,'packages/tally-engineering-business/src/knowledge/import/sources')+sep)&&/\.(json|tsv)$/.test(f))))
+}
+// Copy the already verified, platform-local production closure only. No npm scripts in the staged installation.
+const host=join(source,'apps/tally-host')
+const packages=JSON.parse(readFileSync(join(host,'package-lock.json'),'utf8')).packages
+const expected=['@kaicreator/domain-harness','@photostructure/sqlite','node-addon-api','node-gyp-build','yaml']
+const prod=Object.entries(packages).filter(([key,p])=>key&&!p.dev&&!p.inBundle).map(([key])=>key.slice('node_modules/'.length)).sort()
+if(JSON.stringify(prod)!==JSON.stringify(expected))throw Error('LOCK_DRIFT')
+for(const name of expected){
+ const key='node_modules/'+name,actual=JSON.parse(readFileSync(join(host,key,'package.json'),'utf8'))
+ if(actual.name!==name||actual.version!==packages[key]?.version)throw Error('INSTALL_DRIFT')
+ copy(join(host,key),join(out,key))
+}
+copy(web,join(out,'web'),f=>/\.(html|css|js|svg)$/.test(f))
+const codeDir=join(out,'scripts/v220/package')
+mkdirSync(codeDir,{recursive:true})
+for(const name of ['start.mjs','integrity.mjs'])copy(join(source,'scripts/v220/package',name),join(codeDir,name))
+writeFileSync(join(out,'package.json'),JSON.stringify({name:'tally-v220-local',version:'2.2.0',type:'module',private:true,engines:{node:'24.x'}}))
+const data=inventory(out),pin=hash(data)
+writeFileSync(join(out,'integrity.json'),data,{flag:'wx'})
+verify(out,pin)
+console.log(JSON.stringify({pin,files:JSON.parse(data).files.length,platform:process.platform,arch:process.arch}))

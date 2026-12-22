@@ -1,0 +1,82 @@
+import {fileURLToPath} from 'node:url'
+import {join,resolve,sep} from 'node:path'
+import {mkdirSync,realpathSync,openSync,closeSync,unlinkSync} from 'node:fs'
+import {once} from 'node:events'
+import {verify} from './integrity.mjs'
+const root=realpathSync.native(fileURLToPath(new URL('../../../',import.meta.url)))
+
+// Only the trusted embedding process can supply ports. No dynamic imports, credentials,
+// grant objects or service selectors are accepted from argv, files or HTTP.
+function services(provide,context){
+ if(provide===undefined)return {}
+ if(typeof provide!=='function')throw Error('INVALID_PORTS')
+ const result=provide(Object.freeze(context))
+ if(!result||Object.getPrototypeOf(result)!==Object.prototype)throw Error('INVALID_PORTS')
+ const ports={}
+ for(const key of Reflect.ownKeys(result)){
+  const value=Object.getOwnPropertyDescriptor(result,key)?.value
+  if(['workflows','policy','catalog','workspace','deployment','log'].includes(key)){
+   if(typeof value!=='function')throw Error('INVALID_PORTS')
+  }else if(key==='gateway'||key==='credentials'){
+   if(typeof value?.[key==='gateway'?'probe':'has']!=='function')throw Error('INVALID_PORTS')
+  }else throw Error('INVALID_PORTS')
+  ports[key]=value
+ }
+ return ports
+}
+
+export async function startInstalled({mode,location,port,pin},provide){
+ if(process.versions.node.split('.')[0]!=='24'||!['init','open'].includes(mode)||typeof location!=='string'||!location||
+    typeof port!=='string'||!/^[1-9]\d{3,4}$/.test(port)||+port<1024||+port>65535||typeof pin!=='string')throw Error('USAGE')
+ verify(root,pin)
+ const directory=resolve(location)
+ if(directory===root||directory.startsWith(root+sep)||root.startsWith(directory+sep))throw Error('DATA_PATH')
+ if(mode==='init'){
+  if(realpathSync.native(resolve(directory,'..'))!==resolve(directory,'..'))throw Error('ALIAS')
+  mkdirSync(directory,{mode:0o700})
+ }
+ if(realpathSync.native(directory)!==directory)throw Error('ALIAS')
+ const {registerRoutes,registerMigrations,serveWeb}=await import('../../../apps/tally-host/src/routes/index.ts')
+ const {CUTOVER,initialize,writer,readState}=await import('../../../apps/tally-host/src/cutover/index.ts')
+ const {createNew,openKnown}=await import('../../../apps/tally-host/src/storage/index.ts')
+ const lock=join(directory,'writer.lock')
+ const fd=openSync(lock,'wx',0o600)
+ let store,closed=false
+ function finish(){
+  if(closed)return
+  closed=true
+  try{store?.close()}finally{closeSync(fd);unlinkSync(lock)}
+ }
+ try{
+  const result=(mode==='init'?createNew:openKnown)({directory,namespace:'tally',migrations:[...registerMigrations(),...CUTOVER]})
+  if(result.kind!=='opened')throw Error(result.reason)
+  store=result.store
+  const generation=mode==='init'?initialize(store,pin):readState(store)
+  if(generation.mode!=='ACTIVE'||generation.build!==pin)throw Error('FENCED')
+  const origin='http://127.0.0.1:'+port
+  const info={origin,pin,generation:generation.generation}
+  const ports=services(provide,{...info})
+  const host=registerRoutes(writer(store,generation),{...ports,origin})
+  const server=serveWeb(host,join(root,'web'))
+  server.listen(Number(port),'127.0.0.1')
+  await once(server,'listening')
+  let closing
+  const stop=()=>closing??=new Promise((resolve,reject)=>server.close(err=>{
+   try{finish()}catch(e){reject(e);return}
+   if(err)reject(err)
+   else resolve()
+  }))
+  return Object.freeze({...info,stop})
+ }catch(e){finish();throw e}
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ if(process.argv.length!==6)throw Error('USAGE')
+ const [mode,location,port,pin]=process.argv.slice(2)
+ const {stop,...ready}=await startInstalled({mode,location,port,pin})
+ const close=()=>{stop().catch(e=>{console.error(e.code);process.exitCode=1})}
+ process.once('SIGINT',close)
+ process.once('SIGTERM',close)
+ if(!process.stdin.isTTY){process.stdin.on('end',close);process.stdin.resume()}
+ console.log(JSON.stringify(ready))
+}
