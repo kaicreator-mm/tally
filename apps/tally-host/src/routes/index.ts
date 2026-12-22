@@ -18,10 +18,10 @@ import {CONVERSATIONS,createConversations} from '../conversations/index.ts'
 import {createTaskIndex,rowKey} from '../task-index/index.ts'
 import type {TaskMetadata,TaskRow} from '../task-index/index.ts'
 import {DESIGNS} from '../designs/index.ts'
-import {PLANNING} from '../planning/index.ts'
+import {PLANNING,PLANNING_NEXT} from '../planning/index.ts'
 import type {SkipRecord} from '../planning/index.ts'
 import {EXECUTOR} from '../executor/index.ts'
-import {SETTINGS,profileSettings} from '../integrations/index.ts'
+import {SETTINGS,PREFERENCES_NEXT,profileSettings} from '../integrations/index.ts'
 import {COMPONENTS,createComponents} from '../components/index.ts'
 import {DISPATCH} from '../dispatch/index.ts'
 import {VERIFICATION} from '../verifier/index.ts'
@@ -39,6 +39,9 @@ export function registerMigrations(){
  return [...HOST_CORE,...MODELS,...MODEL_POLICY,...CLAIMS,...ATTEMPTS,...CONVERSATIONS,...DESIGNS,...PLANNING,
   ...SETTINGS,...COMPONENTS,...EXECUTOR,...DISPATCH,...VERIFICATION,...PATCHES,...OPERATIONS_RUNTIME,
   migration('project-detail/1',tx=>{tx.run('CREATE TABLE project_detail (project TEXT,version TEXT,content TEXT NOT NULL,PRIMARY KEY(project,version))',[])}),
+  // New migrations are appended after the legacy project-detail/1 marker so every older database
+  // remains a strict prefix of this registration order.
+  ...PLANNING_NEXT,...PREFERENCES_NEXT,
   // Optional version acceptance criteria live beside the goal, never concatenated into it. Old
   // project_detail rows stay valid and read back with no acceptance (null).
   migration('version-acceptance/1',tx=>{
@@ -336,8 +339,8 @@ export function registerRoutes(store:Store,opts:Options){
     try{
      const value=await handler(who,id,(input??{}) as Record<string,unknown>,ctx)
      return {status:200,body:Array.isArray(value)||value===null?{items:value}:value}
-    }catch(e){
-     if(e instanceof Refusal)throw e
+   }catch(e){
+    if(e instanceof Refusal)throw e
      if(e instanceof Error&&e.message==='DENIED')throw new Refusal(403,'FORBIDDEN')
      if(e instanceof Error&&['CONFLICT','COMMAND_REUSE'].includes(e.message))throw new Refusal(409,'CONFLICT')
      throw new Refusal(422,'INVALID_INPUT')

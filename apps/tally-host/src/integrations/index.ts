@@ -7,7 +7,8 @@ import {migration} from '../storage/migrations.ts'
 
 export const SETTINGS=[migration('preferences/1',tx=>{
   tx.run('CREATE TABLE preferences(account_id TEXT PRIMARY KEY, language TEXT NOT NULL,background TEXT NOT NULL)',[])
-}),migration('preferences/2',tx=>{
+})]
+export const PREFERENCES_NEXT=[migration('preferences/2',tx=>{
   // Existing rows keep their language and background; the bounded default is the prototype's 3.
   tx.run('ALTER TABLE preferences ADD COLUMN agent_concurrency INTEGER NOT NULL DEFAULT 3',[])
 })]

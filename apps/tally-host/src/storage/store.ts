@@ -88,8 +88,17 @@ function appliedOf(db:SQLiteDatabaseElement):string[] {
   try{rows=db.select<Row>('SELECT id FROM schema_migrations ORDER BY rowid',[],MIGRATION_LIMIT)}catch{throw new Unreadable()}
   return rows.map(row=>String(row.id))
 }
-const isPrefix=(appliedIds:readonly string[],registered:readonly string[]):boolean=>
-  appliedIds.length<=registered.length&&appliedIds.every((id,at)=>registered[at]===id)
+const isPrefix=(appliedIds:readonly string[],registered:readonly string[]):boolean=>{
+  let at=0
+  // Additive migrations may land in different groups, but every already-applied migration must be
+  // registered and keep its relative order. Unknown or reordered histories stay isolated.
+  for(const id of appliedIds){
+    const index=registered.indexOf(id,at)
+    if(index<0)return false
+    at=index+1
+  }
+  return true
+}
 const record=(tx:SQLiteTransaction,item:Migration):void=>{
   tx.run('INSERT INTO schema_migrations(id, module, applied_at) VALUES (?,?,?)',[item.id,item.module,new Date().toISOString()])
 }
