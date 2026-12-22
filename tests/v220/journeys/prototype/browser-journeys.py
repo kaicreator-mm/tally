@@ -53,7 +53,7 @@ def substep(sid, status, detail='', extra=None):
     if extra is not None:
         row['data'] = redact(extra)
     substeps.append(row)
-    print(f'[{status}] {sid}: {detail}', flush=True)
+    print(f'[{status}] {sid}: {row["detail"]}', flush=True)
     return row
 
 

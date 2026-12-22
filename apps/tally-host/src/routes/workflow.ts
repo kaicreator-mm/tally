@@ -157,7 +157,8 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   function apply(expected:string){
    if(expected!==pin||!diff.approved||!planner||!s.rules)throw deny()
    const attempt=digest({id,target}),operation=digest({attempt,kind:request!.kind})
-   return planner.adjust(plan.digest,change,s.rules(),s.specs?.(change)??[],(tx,impact)=>{
+   const specs=change.op==='splitTask'||change.op==='addTask'?s.specs?.(change)??[]:[]
+   return planner.adjust(plan.digest,change,s.rules(),specs,(tx,impact)=>{
     // The same transaction persists the draft, its impact and exactly one consumed request.
     const live=tx.get<{body:string}>('SELECT o.body FROM chat_outbox o JOIN chat_thread t ON o.thread=t.id AND o.round=t.round WHERE o.request=? AND t.actor=? AND t.last=t.checkpoint',[id,c.actor])
     if(!live||digest(JSON.parse(live.body))!==digest(cp))throw deny()

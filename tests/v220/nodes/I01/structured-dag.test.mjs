@@ -280,6 +280,14 @@ test('splitTask applies only with trusted complete node specifications',async t=
  assert.deepEqual(plan.graph.nodes.find(n=>n.key.taskId==='D1').dependsOn.map(k=>k.taskId),['D1a'])
  assert.equal(plan.review,null)
  assert.equal(plan.approval,null)
+ const reopened=await ctx.client.send('GET','/api/v1/threads/'+thread.id)
+ assert.equal(reopened.body.targetRevision,2)
+ const removed=await ctx.sendForm(reopened.body,{...FULL_FIELDS,action:'remove',target:'D1a'},'form-remove-child','cmd-remove-child')
+ assert.equal(removed.status,200,JSON.stringify(removed.complete))
+ const after=await ctx.apply()
+ assert.equal(after.applied.status,200,JSON.stringify(after.applied.body))
+ assert.equal(after.applied.body.revision,3)
+ assert.equal(ctx.planner.read().graph.nodes.some(n=>n.key.taskId==='D1a'),false)
 })
 
 test('three DAG proposals only apply the last valid proposal and reset approval',async t=>{
