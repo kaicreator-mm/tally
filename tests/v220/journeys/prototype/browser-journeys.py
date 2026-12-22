@@ -868,7 +868,8 @@ def jx03(page, api):
                     'revision': stage['graph']['revision']}
         seen = len(responses)
         status = apply_stage_patch(page, seen)
-        nodes = {n['key']['taskId'] for n in stage['graph']['nodes']}
+        applied = api.get('/stage?projectId=' + project_id + '&versionId=' + version_id + '&phase=implementation')
+        nodes = {n['key']['taskId'] for n in applied['graph']['nodes']}
         if status == 200 and 'N1' not in nodes:
             return {'detail': 'child N1 removed', 'httpStatus': status}
         return {'status': 'FAIL', 'detail': f'child removal failed (HTTP {status})', 'httpStatus': status}
