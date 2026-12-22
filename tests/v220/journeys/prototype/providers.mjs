@@ -126,7 +126,7 @@ export function createProviders({state, lib}) {
       if (!parent) continue
       for (const child of patch.children ?? []) {
         specs.push({...structuredClone(parent), key: {...parent.key, taskId: child.taskId},
-          goal: child.goal, dependsOn: [], rev: 1, expected: [...parent.expected]})
+          goal: child.goal, dependsOn: [], rev: 1, expected: ['child-'+child.taskId]})
       }
     }
     return specs
