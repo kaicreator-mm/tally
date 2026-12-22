@@ -7,8 +7,8 @@
     "node": ">=22.16.0"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "node ../../scripts/v220/package/build.mjs --dev",
+    "build": "node ../../scripts/v220/package/build.mjs",
     "test": "node --experimental-strip-types --test \"src/app/*.test.ts\" \"src/i18n/*.test.ts\" \"src/features/**/*.test.ts\""
   },
   "dependencies": {
