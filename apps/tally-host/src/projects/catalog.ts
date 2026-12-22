@@ -5,7 +5,7 @@ import {parseScope} from '../../../../packages/tally-contracts/src/index.ts'
 import type {Command,Id,Receipt,Route} from '../../../../packages/tally-contracts/src/index.ts'
 import type {Access,ApprovedRoots,Clock,Context,Ids,Log,ProjectRecord,Projects,Repositories,WriteUnit} from '../ports/index.ts'
 import type {Binding,Reply,VersionRecord} from '../ports/index.ts'
-import {DuplicateVersion,Refusal,SourceUnavailable,opaqueId,read} from '../ports/index.ts'
+import {DuplicateProject,DuplicateVersion,Refusal,SourceUnavailable,normalizeProjectName,opaqueId,read} from '../ports/index.ts'
 import type {LiveSession,SessionService} from '../session/index.ts'
 import {approvedBinding} from './bindings.ts'
 import type {BindingInput} from './bindings.ts'
@@ -108,12 +108,14 @@ export function createProjects(ports:Ports):ProjectService {
     const {command,digest}=prepared,{accountId,roles}=prepared.held.account
     // Creating a project is the one project action without a target, so the role decides.
     if(!roles.includes(OWNER))throw new Refusal(403,'FORBIDDEN')
-    const name=field(command.payload,'name')
+    const supplied=field(command.payload,'name'),name=normalizeProjectName(supplied)
+    if(!name)throw invalid('payload.name')
     return submit(ctx,prepared,async tx=>{
       const prior=await replayed(tx,accountId,command,digest)
       if(prior)return prior
       const projectId=ids.next()
-      await tx.insertProject({projectId,name,binding:null,revision:0,createdBy:accountId,createdAt:clock.now()})
+      try{await tx.insertProject({projectId,name,binding:null,revision:0,createdBy:accountId,createdAt:clock.now()})}
+      catch(error){if(error instanceof DuplicateProject)throw new Refusal(409,'PROJECT_EXISTS');throw error}
       // Whoever made the project holds write access to it from now on.
       await tx.grant(projectId,accountId,'write')
       const done=receipt(command,0,[projectId],[CREATE])

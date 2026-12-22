@@ -13,10 +13,11 @@ import {EvidenceDamaged} from './continuity.ts'
 import {readEvidence,writeEvidence} from './continuity.ts'
 import type {Evidence,Step} from './continuity.ts'
 import type {Migration} from './migrations.ts'
+import {ProjectNameConflict} from './migrations.ts'
 import {STORE_SCHEMA} from './schema.ts'
 
 export type Reason='STORE_EXISTS'|'DATABASE_MISSING'|'EVIDENCE_MISSING'|'EVIDENCE_DAMAGED'|'DATABASE_UNREADABLE'
-  |'IDENTITY_MISMATCH'|'ROLLBACK_SUSPECTED'|'CONTINUITY_UNPROVEN'|'UNREGISTERED_MIGRATION'
+  |'IDENTITY_MISMATCH'|'ROLLBACK_SUSPECTED'|'CONTINUITY_UNPROVEN'|'UNREGISTERED_MIGRATION'|'PROJECT_NAME_CONFLICT'
 export type Snapshot={
   storeId:string
   namespace:string
@@ -221,9 +222,11 @@ export function openKnown(options:StoreOptions):Opened|Isolated {
     schema=appliedOf(reader)
   }catch{reader.close();return unreadable()}
   const appliedIds=schema.filter(id=>id!==STORE_SCHEMA.id)
+  const isolation=(reason:Reason):Isolated=>({kind:'isolated',reason,
+    snapshot:{...identity,revision:state.revision,schema:appliedIds,status:'isolated',reason}})
   const isolated=(reason:Reason):Isolated=>{
     reader.close()
-    return {kind:'isolated',reason,snapshot:{...identity,revision:state.revision,schema:appliedIds,status:'isolated',reason}}
+    return isolation(reason)
   }
   let evidence:Evidence|null
   try{evidence=readEvidence(file)}catch{return isolated('EVIDENCE_DAMAGED')}
@@ -260,7 +263,11 @@ export function openKnown(options:StoreOptions):Opened|Isolated {
   if(missing.length) {
     let outcome:Outcome<unknown>
     try{outcome=store.transact(state.revision,tx=>{for(const item of missing){item.apply(tx);record(tx,item)}})}
-    catch(error){store.close();throw error}
+    catch(error){
+      store.close()
+      if(error instanceof ProjectNameConflict)return isolation('PROJECT_NAME_CONFLICT')
+      throw error
+    }
     if(outcome.kind!=='applied') {
       store.close()
       return {kind:'isolated',reason:'CONTINUITY_UNPROVEN',snapshot:outcome.kind==='conflict'?outcome.snapshot:null}

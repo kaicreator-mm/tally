@@ -94,10 +94,10 @@ test('the host source breaks no gate rule and imports the contracts only by thei
     .every(spec=>spec.startsWith('./')),true)
 })
 
-test('the ports are types, one path constant, strict readers and two error classes: nothing that stores or connects',async()=>{
+test('the ports are types, strict readers, name normalization and three error classes: nothing that stores or connects',async()=>{
   const ports=await import(pathToFileURL(join(src,'ports/index.ts')).href)
   assert.deepEqual(Object.keys(ports).sort(),
-    ['API_PATH','DuplicateVersion','Invalid','Refusal','SourceUnavailable','asId','fieldOf','need','opaqueId','read','shape'])
+    ['API_PATH','DuplicateProject','DuplicateVersion','Invalid','Refusal','SourceUnavailable','asId','fieldOf','need','normalizeProjectName','opaqueId','projectNameKey','read','shape'])
   // Directories other than these belong to later host tasks and are listed by their own tests.
   const dirs=readdirSync(src,{withFileTypes:true}).filter(entry=>entry.isDirectory()).map(entry=>entry.name).sort()
   assert.deepEqual(dirs.filter(name=>OWN.includes(name)),OWN)

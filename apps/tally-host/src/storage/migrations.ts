@@ -4,6 +4,9 @@ import type {SQLiteTransaction} from '@kaicreator/domain-harness'
 
 export type Migration={id:string,module:string,apply:(tx:SQLiteTransaction)=>void}
 
+// Existing names may predate the uniqueness rule. Never rename or merge them during an upgrade.
+export class ProjectNameConflict extends Error {}
+
 export function migration(id:string,apply:(tx:SQLiteTransaction)=>void):Migration {
   if(!/^[a-z][a-z0-9-]*\/[1-9]\d*$/.test(id))throw new Error('a migration is named module/version')
   return {id,module:id.slice(0,id.indexOf('/')),apply}

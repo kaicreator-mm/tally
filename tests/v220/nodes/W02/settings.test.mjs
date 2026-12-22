@@ -88,8 +88,7 @@ test('settings renders meaningful LLM, Agent, CI, GitHub, SDK and System section
  const sdk=await render({...base,initialKind:'SDK'})
  assert.match(sdk,/SDK 项目/)
  assert.match(sdk,/Domain Harness SDK/)
- assert.match(sdk,/Domain Harness SDK/)
- assert.equal(sdk.includes('@kaicreator/domain-harness'),false)
+ assert.match(sdk,/@kaicreator\/domain-harness/)
  assert.match(sdk,/0\.11\.11/)
  assert.match(sdk,/5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3/)
  assert.match(sdk,/57c883bbc16da77fe1ca3dbe647b908c3766f81c74f55165811675e66d8b0b60/)
@@ -170,7 +169,8 @@ test('SDK information matches the actual host lock and vendored core digest',asy
  assert.equal(sha(corePath),sdkInfo.coreDigest)
  assert.equal(sha(lockPath),sdkInfo.lockDigest)
  const lock=JSON.parse(readFileSync(lockPath,'utf8'))
- const entry=lock.packages['node_modules/@kaicreator/domain-harness']
+ assert.equal(sdkInfo.packageName,'@kaicreator/domain-harness')
+ const entry=lock.packages['node_modules/'+sdkInfo.packageName]
  assert.equal(entry.version,sdkInfo.version)
  assert.equal(entry.integrity,sdkInfo.integrity)
  assert.equal(entry.resolved,sdkInfo.resolved)

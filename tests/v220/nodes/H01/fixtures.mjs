@@ -29,8 +29,9 @@ export function countingHasher() {
 }
 
 export class Memory {
-  constructor({SourceUnavailable,DuplicateVersion}){
+  constructor({SourceUnavailable,DuplicateProject,DuplicateVersion}){
     this.unavailable=SourceUnavailable
+    this.duplicateProject=DuplicateProject
     this.duplicate=DuplicateVersion
     this.counter=0
     this.now='2026-12-20T09:00:00.000Z'
@@ -59,7 +60,12 @@ export class Memory {
     project:projectId=>this.project(projectId),
     version:async(project,canonical)=>this.rows.versions.get(project)?.get(canonical)??null,
     command:async(actor,command)=>this.rows.commands.get(pair(actor,command))??null,
-    insertProject:async project=>{this.rows.sources.get('local').set(project.projectId,project)},
+    insertProject:async project=>{
+      const key=project.name.normalize('NFKC').trim().toLowerCase()
+      for(const rows of this.rows.sources.values())
+        for(const existing of rows.values())if(existing.name.normalize('NFKC').trim().toLowerCase()===key)throw new this.duplicateProject()
+      this.rows.sources.get('local').set(project.projectId,project)
+    },
     updateProject:async(projectId,expected,change)=>{
       const rows=this.projectRows(projectId),current=rows?.get(projectId)
       if(current===undefined||current.revision!==expected)return false

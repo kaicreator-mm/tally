@@ -1,4 +1,4 @@
-import {useRef,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {labels} from '../../../i18n/v220/W02/index.ts'
 import type {Lang} from '../../../i18n/v220/W02/index.ts'
 import {kinds,concurrencyRange,saveConfig,validate,checked,validateAgentConcurrency,normalizeCli,ciState,validRepository,sdkInfo,projectLinks} from './index.ts'
@@ -9,8 +9,10 @@ export type Ports={
  rotate?:(old:string,next:string)=>Promise<void>,bindRepository?:(repository:string)=>Promise<void>,
  expired?:()=>void,back?:()=>void,reload?:()=>void
 }
-export function Account({ports,lang,background='system',agentConcurrency=3}:{ports:Ports,lang:Lang,background?:string,agentConcurrency?:number}){
+export function Account({ports,lang,background='system',agentConcurrency=3,onPreferences}:{ports:Ports,lang:Lang,background?:string,agentConcurrency?:number,onPreferences?:(background:string,concurrency:number)=>void}){
  const t=labels[lang],[status,set]=useState(''),[busy,lock]=useState(false)
+ const [language,setLanguage]=useState(lang),[backgroundValue,setBackgroundValue]=useState(background),[concurrency,setConcurrency]=useState(agentConcurrency)
+ useEffect(()=>{setLanguage(lang);setBackgroundValue(background);setConcurrency(agentConcurrency)},[lang,background,agentConcurrency])
  const preferences=ports.preferences,rotate=ports.rotate
  const canPrefs=typeof preferences==='function',canRotate=typeof rotate==='function'
  return <section><h2>{t[4]}</h2><form onSubmit={async e=>{
@@ -19,10 +21,10 @@ export function Account({ports,lang,background='system',agentConcurrency=3}:{por
   try{concurrency=validateAgentConcurrency(data.get('agentConcurrency'))}catch{set(t[15]);return}
   if(!preferences){set(t[15]);return}
   lock(true)
-  try{await preferences(data.get('language') as Lang,String(data.get('background')),concurrency);set(t[14])}catch{set(t[15])}finally{lock(false)}
- }}><label>{t[18]}<select name="language" defaultValue={lang}><option>zh-CN</option><option>en</option></select></label>
- <label>{t[19]}<select name="background" defaultValue={background}><option>system</option><option>dark</option><option>light</option></select></label>
- <label>{lang==='en'?'Max concurrent tasks':'最大并发任务数'}<select name="agentConcurrency" defaultValue={String(agentConcurrency)}>
+  try{await preferences(data.get('language') as Lang,String(data.get('background')),concurrency);onPreferences?.(String(data.get('background')),concurrency);set(t[14])}catch{set(t[15])}finally{lock(false)}
+ }}><label>{t[18]}<select name="language" value={language} onChange={e=>setLanguage(e.target.value as Lang)}><option>zh-CN</option><option>en</option></select></label>
+ <label>{t[19]}<select name="background" value={backgroundValue} onChange={e=>setBackgroundValue(e.target.value)}><option>system</option><option>dark</option><option>light</option></select></label>
+ <label>{lang==='en'?'Max concurrent tasks':'最大并发任务数'}<select name="agentConcurrency" value={String(concurrency)} onChange={e=>setConcurrency(Number(e.target.value))}>
   {concurrencyRange.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
  <button disabled={busy||!canPrefs}>{t[11]}</button></form>
  <form onSubmit={async e=>{
@@ -59,6 +61,8 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
  const [data,update]=useState(profiles)
  const [probe,setProbe]=useState<Probe|null>(null),[status,set]=useState(''),[busy,lock]=useState(false)
  const [concurrency,setConcurrency]=useState(initialConcurrency),[prefStatus,setPrefStatus]=useState(''),[prefBusy,setPrefBusy]=useState(false)
+ const [backgroundValue,setBackgroundValue]=useState(background)
+ useEffect(()=>{setConcurrency(initialConcurrency);setBackgroundValue(background)},[initialConcurrency,background])
  const [boundRepo,setBoundRepo]=useState(project?.repository??''),[bindStatus,setBindStatus]=useState(''),[bindBusy,setBindBusy]=useState(false)
  const current=useRef(0)
  const hasProject=!!projectId
@@ -116,7 +120,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
  {localOnly?<p role="status">{en?'Project profile service is not connected (local-only). Project sections stay available for inspection and repair; account preferences can still be saved.':'项目配置服务未连接（local-only）。项目分组仍可查看与排查，账户偏好仍可保存。'}</p>:null}
  {kind==='System'?<section><h3>{en?'System account':'系统账户'}</h3>
   <dl><div><dt>{en?'Account':'账号'}</dt><dd>{accountName??subject}</dd></div><div><dt>{en?'Account ID':'账户标识'}</dt><dd>{subject}</dd></div></dl>
-  <Account ports={ports} lang={lang} background={background} agentConcurrency={concurrency}/></section>
+  <Account ports={ports} lang={lang} background={backgroundValue} agentConcurrency={concurrency} onPreferences={(nextBackground,nextConcurrency)=>{setBackgroundValue(nextBackground);setConcurrency(nextConcurrency)}}/></section>
  :<>
   {kind==='LLM'?<section><h3>LLM {en?'gateway':'网关'}</h3><p>{en?'Model requests are forwarded through the gateway. Tally stores connection information and model aliases only; credentials stay on the host and are never collected or displayed here.':'模型请求由网关统一转发。Tally 仅保存连接信息与模型别名，不收集或展示密钥。'}</p></section>:null}
   {kind==='Agent'?<section><h3>Agent CLI</h3>
@@ -127,7 +131,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
     const preferences=ports.preferences
     if(!preferences){setPrefStatus(t[15]);return}
     setPrefBusy(true);setPrefStatus('')
-    try{await preferences(lang,background,next);setConcurrency(next);setPrefStatus(t[14])}
+    try{await preferences(lang,backgroundValue,next);setConcurrency(next);setPrefStatus(t[14])}
     catch(err){if(err instanceof Error&&err.message==='SESSION_EXPIRED')ports.expired?.();setPrefStatus(t[15])}
     finally{setPrefBusy(false)}
    }}><label>{en?'Max concurrent tasks':'最大并发任务数'}<select name="agentConcurrency" value={String(concurrency)} disabled={prefBusy}
@@ -165,6 +169,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
    <CliList rows={cliRows} lang={lang} failed={cliFailed===true} notLoaded={notLoaded} ids={['gh','git']}/></section>:null}
   {kind==='SDK'?<section><h3>{en?'SDK project':'SDK 项目'}</h3><dl>
    <div><dt>{en?'Dependency project':'依赖项目'}</dt><dd>{sdkInfo.displayName}</dd></div>
+   <div><dt>{en?'Package':'包名'}</dt><dd><code>{sdkInfo.packageName}</code></dd></div>
    <div><dt>{en?'Locked version':'当前锁定版本'}</dt><dd>{sdkInfo.version}</dd></div>
    <div><dt>{en?'Core digest (SHA-256)':'核心包摘要（SHA-256）'}</dt><dd><code>{sdkInfo.coreDigest}</code></dd></div>
    <div><dt>{en?'Lock digest (SHA-256)':'锁文件摘要（SHA-256）'}</dt><dd><code>{sdkInfo.lockDigest}</code></dd></div>

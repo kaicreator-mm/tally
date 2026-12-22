@@ -57,7 +57,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
  const h=React.createElement
  const zh=locale!=='en',lang=zh?'zh':'en',language=zh?'zh-CN' as const:'en' as const
  const message=(a:string,b:string)=>zh?a:b
- function Resource({load}:{load:()=>Promise<Node>}){
+ function Resource({load,deps=[]}:{load:()=>Promise<Node>,deps?:readonly unknown[]}){
   const [view,set]=React.useState<{body:Node}|null>(null),[count,retry]=React.useState(0)
   React.useEffect(()=>{
    let live=true
@@ -66,7 +66,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      h('button',{onClick:()=>{set(null);retry(x=>x+1)}},message('重试','Retry')))})
    })
    return ()=>{live=false}
-  },[count])
+  },[count,...deps])
   return view?view.body:h('p',{role:'status'},message('加载中…','Loading…'))
  }
  function applyPreference(pref:Preferences){
@@ -127,7 +127,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   }
   const btn=(title:string,click:()=>void)=>h('button',{type:'button',onClick:click},title)
   const go=(name:string)=>{fail(false);change(name);refresh(x=>x+1)}
-  const load=(fn:()=>Promise<Node>)=>h(Resource,{key:JSON.stringify([mode,seq,hash]),load:fn})
+  const load=(fn:()=>Promise<Node>,deps:readonly unknown[]=[])=>h(Resource,{key:JSON.stringify([mode,seq,hash]),load:fn,deps})
   const open=(kind:string,id:string)=>go(kind+'/'+id)
   const back=btn(message('返回','Back'),()=>{const target=mode.startsWith('record/')?recordReturn.current:'';if(mode.startsWith('record/'))recordReturn.current='';go(target)})
   const openChat=(key?:TaskKey)=>{
@@ -140,7 +140,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   }
   const head=(...children:Node[])=>h('section',null,mode?back:null,error?h('p',{role:'alert'},message('操作未确认，请重新核对。','Operation unconfirmed.')):null,...children)
   const ports:Ports={probe:c=>request('check',c),save:c=>request('settings',c),
-   preferences:async(language,background,agentConcurrency)=>{
+   preferences:pref===null?undefined:async(language,background,agentConcurrency)=>{
     const result=normalizePreferences(await request<Preferences>('account/preferences',{language,background,agentConcurrency}))
     set(result);applyPreference(result)
    },
@@ -254,7 +254,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const cliValue=await request<unknown>('cli-status').catch(()=>null)
     return h(Settings,{projectId:'',subject,lang:language,ports,profiles:[],background,agentConcurrency,
      accountName:login.name,...(cliValue===null?{cliFailed:true}:{cli:cliValue})})
-   }))
+   },[pref]))
    return head(load(async()=>{
     const [profileValue,cliValue,projects,details]=await Promise.all([
      request<Parameters<typeof Settings>[0]['profiles']|Local>('settings'+query({projectId:p})),
@@ -268,7 +268,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const profiles=localInfo?[]:profileValue as Parameters<typeof Settings>[0]['profiles']
     return h(Settings,{projectId:p,subject,lang:language,ports,profiles,background,agentConcurrency,project,
      accountName:login.name,...(localInfo?{localOnly:true}:{}),...(cliValue===null?{cliFailed:true}:{cli:cliValue})})
-   }))
+   },[pref]))
   }
   if(mode.startsWith('chat/'))return head(load(async()=>{
    const initial=await request<Chat>('threads/'+enc(mode.slice(5)))

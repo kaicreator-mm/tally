@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto'
 import {dirname} from 'node:path'
 import {createHost} from '../entry.ts'
 import {migration,HOST_CORE,sqlitePorts} from '../storage/index.ts'
+import {HOST_CORE_NEXT} from '../storage/schema.ts'
 import type {Migration} from '../storage/migrations.ts'
 import type {Store} from '../storage/index.ts'
 import {asId,Refusal} from '../ports/index.ts'
@@ -41,11 +42,11 @@ const VERSION_ACCEPTANCE=[migration('version-acceptance/1',tx=>{
  tx.run('CREATE TABLE version_acceptance(project TEXT NOT NULL,version TEXT NOT NULL,acceptance TEXT NOT NULL,'
   +'PRIMARY KEY(project,version))',[])
 })]
-const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE]
+const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE,...HOST_CORE_NEXT]
 const AFTER_CUTOVER_IDS=new Set(AFTER_CUTOVER.map(item=>item.id))
 
 export function registerMigrations(){
- return [...HOST_CORE,...MODELS,...MODEL_POLICY,...CLAIMS,...ATTEMPTS,...CONVERSATIONS,...DESIGNS,...PLANNING.filter(item=>item.id!=='planning/2'),
+ return [...HOST_CORE.filter(item=>item.id!=='host-core/2'),...MODELS,...MODEL_POLICY,...CLAIMS,...ATTEMPTS,...CONVERSATIONS,...DESIGNS,...PLANNING.filter(item=>item.id!=='planning/2'),
   ...SETTINGS.filter(item=>item.id!=='preferences/2'),...COMPONENTS,...EXECUTOR,...DISPATCH,...VERIFICATION,...PATCHES,...OPERATIONS_RUNTIME,
   migration('project-detail/1',tx=>{tx.run('CREATE TABLE project_detail (project TEXT,version TEXT,content TEXT NOT NULL,PRIMARY KEY(project,version))',[])}),
   ...AFTER_CUTOVER]

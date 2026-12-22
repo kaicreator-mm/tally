@@ -31,6 +31,8 @@ export class SourceUnavailable extends Error {
   readonly sourceId:Id
   constructor(sourceId:Id){super('SOURCE_UNAVAILABLE');this.sourceId=sourceId}
 }
+// A normalized project name already exists: the unique index spoke.
+export class DuplicateProject extends Error {}
 // A version with this canonical name already exists in the project: the unique index spoke.
 export class DuplicateVersion extends Error {}
 

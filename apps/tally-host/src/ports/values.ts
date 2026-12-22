@@ -24,3 +24,6 @@ export function opaqueId(x:unknown,path:string):Id{
   return id
 }
 export const fieldOf=(payload:Record<string,unknown>,name:string):Id=>opaqueId(payload[name],name)
+// One comparison rule for project names at the domain and storage boundaries.
+export const normalizeProjectName=(name:string):string=>name.normalize('NFKC').trim()
+export const projectNameKey=(name:string):string=>normalizeProjectName(name).toLowerCase()

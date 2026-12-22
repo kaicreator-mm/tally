@@ -82,6 +82,29 @@ test('only an owner creates a project; a member is refused and nothing is stored
   assert.deepEqual(storedNames(memory),['P','Q'])
 })
 
+test('stale clients cannot create duplicate project names or Unicode/case variants',async()=>{
+  const {owner,P}=await scenario()
+  for(const [index,name] of ['p',' P ','Ｐ'].entries()){
+    const duplicate=await create(owner,`duplicate-${index}`,name)
+    assert.deepEqual([duplicate.status,duplicate.body.error.code],[409,'PROJECT_EXISTS'])
+  }
+  const made=await create(owner,'normalized-project','  Ｎew Project  ')
+  assert.equal(made.status,202,JSON.stringify(made.body))
+  const list=await owner.send('GET',LIST)
+  assert.equal(list.body.data.find(project=>project.projectId===made.body.evidenceRefs[0]).name,'New Project')
+  assert.equal(list.body.data.filter(project=>project.name.normalize('NFKC').trim().toLowerCase()==='new project').length,1)
+  assert.ok(P.projectId)
+})
+
+test('two fresh commands racing with one project name produce exactly one project',async()=>{
+  const {owner,P,Q,memory}=await scenario()
+  const replies=await Promise.all([create(owner,'race-name-a','Race'),create(owner,'race-name-b',' race ')])
+  assert.deepEqual(replies.map(reply=>reply.status).sort(),[202,409])
+  assert.equal(replies.find(reply=>reply.status===409).body.error.code,'PROJECT_EXISTS')
+  assert.equal([...memory.rows.sources.get('local').values()].filter(project=>project.name==='Race').length,1)
+  assert.ok(P.projectId&&Q.projectId)
+})
+
 test('every receipt and page is in the shape the contracts accept',async()=>{
   const {owner,alice,P}=await scenario()
   const {parseReceipt,parseRead}=await loadContracts()

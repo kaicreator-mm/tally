@@ -71,17 +71,25 @@ export function probeCli(approved:Partial<Record<Tool,string>>,id:Tool){
   if(result.status!==0||!match||!version||match[1]?.toLowerCase().replace(/-cli$/,'')!==id)throw Error('CLI_UNAVAILABLE')
   return {id,version,capability:'version'}
 }
-export function cliInventory(trusted:Partial<Record<Tool,string>>={}):CliStatus[]{
+const CLI_CACHE_TTL_MS=30_000
+const cliCache=new Map<string,{expires:number,value:CliStatus[]}>()
+export function clearCliInventoryCache(){cliCache.clear()}
+export function cliInventory(trusted:Partial<Record<Tool,string>>={},now=Date.now(),probe=probeCli):CliStatus[]{
   const supplied=trusted&&typeof trusted==='object'?trusted:{}
-  return CLI_TOOLS.map(id=>{
+  const key=JSON.stringify(Object.entries(supplied).sort(([a],[b])=>a.localeCompare(b)))
+  const cached=cliCache.get(key)
+  if(cached&&cached.expires>now)return structuredClone(cached.value)
+  const value:CliStatus[]=CLI_TOOLS.map(id=>{
     const own=Object.hasOwn(supplied,id)?supplied[id]:undefined
     const candidates=[...(typeof own==='string'?[own]:[]),...(SYSTEM_CLI_CANDIDATES[id]??[])]
     for(const file of new Set(candidates)){
-      try{return {id,available:true,version:probeCli({[id]:file},id).version}}
+      try{return {id,available:true,version:probe({[id]:file},id).version}}
       catch{/* Unavailable candidates are not distinguished; no path leaves this function. */}
     }
     return {id,available:false,error:'CLI_UNAVAILABLE'}
   })
+  cliCache.set(key,{expires:now+CLI_CACHE_TTL_MS,value})
+  return structuredClone(value)
 }
 export const cliStatus=cliInventory
 

@@ -6,7 +6,7 @@
 import type {SQLiteScalar,SQLiteTransaction} from '@kaicreator/domain-harness'
 import type {Access,Account,Accounts,ApprovedRoot,ApprovedRoots,ProjectRecord,Projects,Repositories,SessionRecord,
   Sessions,WriteTx} from '../ports/index.ts'
-import {DuplicateVersion,Refusal,SourceUnavailable} from '../ports/index.ts'
+import {DuplicateProject,DuplicateVersion,Refusal,SourceUnavailable,projectNameKey} from '../ports/index.ts'
 import type {Id} from '../ports/index.ts'
 import type {Store} from './store.ts'
 
@@ -84,6 +84,10 @@ export function sqlitePorts(store:Store):{accounts:Accounts,sessions:Sessions,pr
         }
         const project=async(projectId:Id):Promise<ProjectRecord|null>=>
           JSON.parse(text(fact(`project:${projectId}`,'SELECT record FROM projects WHERE project_id = ?',[projectId])?.record??'null'))
+        const projectNamed=async(name:string):Promise<boolean>=>{
+          const key=projectNameKey(name)
+          return fact(`project-name:${key}`,'SELECT project_id FROM project_names WHERE name_key = ?',[key])!==undefined
+        }
         const version=async(projectId:Id,canonicalVersion:string)=>{
           const row=fact(`version:${JSON.stringify([projectId,canonicalVersion])}`,
             'SELECT record FROM versions WHERE project_id = ? AND canonical_version = ?',[projectId,canonicalVersion])
@@ -99,8 +103,16 @@ export function sqlitePorts(store:Store):{accounts:Accounts,sessions:Sessions,pr
             (fact(`access:${JSON.stringify([projectId,accountId])}`,'SELECT access FROM grants WHERE project_id = ? AND account_id = ?',
               [projectId,accountId])?.access??null) as Access|null,
           project,version,command,
-          insertProject:async record=>{writes.push(write=>write.run('INSERT INTO projects(project_id, source_id, record) VALUES (?,?,?)',
-            [record.projectId,SOURCE,JSON.stringify(record)]))},
+          insertProject:async record=>{
+            if(await projectNamed(record.name))throw new DuplicateProject()
+            writes.push(write=>{
+              write.run('INSERT INTO projects(project_id, source_id, record) VALUES (?,?,?)',
+                [record.projectId,SOURCE,JSON.stringify(record)])
+              try{write.run('INSERT INTO project_names(name_key, project_id) VALUES(?,?)',
+                [projectNameKey(record.name),record.projectId])}
+              catch{throw new DuplicateProject()}
+            })
+          },
           updateProject:async(projectId,expectedRevision,change)=>{
             const current=await project(projectId)
             if(current===null||current.revision!==expectedRevision)return false

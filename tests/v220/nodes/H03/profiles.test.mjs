@@ -379,7 +379,7 @@ test('reopening the store keeps the revisions and the checks; a store opened wit
       first.close()
       const later=await reopenStore(older.directory)
       assert.equal(later.kind,'opened')
-      assert.deepEqual(later.store.snapshot().schema,['store/1','host-core/1','models/1','model-policy/1'])
+      assert.deepEqual(later.store.snapshot().schema,['store/1','host-core/1','host-core/2','models/1','model-policy/1'])
     }finally{older.remove()}
   }finally{s.space.remove()}
 })
@@ -388,7 +388,7 @@ test('the tables of this task are registered by module, after the host tables, w
   const s=await setup()
   try{
     assert.deepEqual(rows(s.store,'SELECT id, module FROM schema_migrations ORDER BY rowid'),
-      [{id:'store/1',module:'store'},{id:'host-core/1',module:'host-core'},{id:'models/1',module:'models'},{id:'model-policy/1',module:'model-policy'}])
+      [{id:'store/1',module:'store'},{id:'host-core/1',module:'host-core'},{id:'host-core/2',module:'host-core'},{id:'models/1',module:'models'},{id:'model-policy/1',module:'model-policy'}])
     const table=name=>rows(s.store,"SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",name)[0].sql
     // A revision is one row per (profile, revision); a policy one row per project; a check one row per id.
     assert.match(table('model_profiles'),/PRIMARY KEY\(profile_id, revision\)/)

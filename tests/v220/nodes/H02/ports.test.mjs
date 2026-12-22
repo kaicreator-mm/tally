@@ -15,7 +15,7 @@ test('sessions and projects of H01 run on the SQLite ports and leave durable row
     assert.equal(rows(s.store,'SELECT count(*) AS n FROM projects')[0].n,2)
     assert.deepEqual(rows(s.store,'SELECT canonical_version FROM versions ORDER BY canonical_version').map(row=>row.canonical_version),
       ['D2','D2','v1','v1'])
-    assert.deepEqual(rows(s.store,"SELECT id FROM schema_migrations WHERE module = 'host-core' ORDER BY id").map(row=>row.id),['host-core/1'])
+    assert.deepEqual(rows(s.store,"SELECT id FROM schema_migrations WHERE module = 'host-core' ORDER BY id").map(row=>row.id),['host-core/1','host-core/2'])
     const list=await s.alice.send('GET',LIST)
     assert.deepEqual([list.body.data.map(p=>p.name),list.body.completeness,list.body.revision],[['P','Q'],{status:'complete'},3])
     // One store is one source: nothing is reported as a gap.
@@ -114,6 +114,42 @@ test('the unique index of versions and the key of commands speak when a write re
       error=>error instanceof Refusal&&[error.status,error.code].join(',')==='409,COMMAND_CONFLICT')
     assert.equal(rows(s.store,'SELECT version_id FROM versions').length,4)
     assert.equal(rows(s.store,'SELECT digest FROM commands WHERE command_id = ?','bind-P')[0].digest.length,64)
+  }finally{s.remove()}
+})
+
+test('SQLite rejects stale and concurrent duplicate names with a domain refusal',async()=>{
+  const s=await scenario()
+  try{
+    const create=(commandId,name)=>s.owner.command(LIST,{commandId,action:'createProject',scope:{kind:'GLOBAL'},payload:{name}})
+    for(const [index,name] of ['p',' P ','Ｐ'].entries()){
+      const reply=await create(`stale-name-${index}`,name)
+      assert.deepEqual([reply.status,reply.body.error.code],[409,'PROJECT_EXISTS'])
+    }
+    const replies=await Promise.all([create('sqlite-race-a','Race'),create('sqlite-race-b',' race ')])
+    assert.deepEqual(replies.map(reply=>reply.status).sort(),[202,409])
+    assert.equal(replies.find(reply=>reply.status===409).body.error.code,'PROJECT_EXISTS')
+    assert.equal(rows(s.store,'SELECT count(*) AS n FROM projects')[0].n,3)
+    assert.equal(rows(s.store,'SELECT count(*) AS n FROM project_names')[0].n,3)
+    assert.equal(rows(s.store,"SELECT count(*) AS n FROM commands WHERE command_id LIKE 'sqlite-race-%'")[0].n,1)
+  }finally{s.remove()}
+})
+
+test('the project-name primary key is the final backstop inside one transaction',async()=>{
+  const s=await scenario()
+  try{
+    const {sqlitePorts}=await load()
+    const {DuplicateProject}=await loadPorts()
+    const {projects}=sqlitePorts(s.store)
+    const base={binding:null,revision:0,createdBy:s.ownerAccountId,createdAt:'2026-12-20T09:00:00.000Z'}
+    const outcome={receipt:{},replayed:false}
+    await assert.rejects(projects.submit({actorId:s.ownerAccountId,commandId:'name-pk-backstop',run:async tx=>{
+      await tx.insertProject({...base,projectId:'name-one',name:'Guarded'})
+      await tx.insertProject({...base,projectId:'name-two',name:' guarded '})
+      return outcome
+    }}),error=>error instanceof DuplicateProject)
+    assert.equal(rows(s.store,'SELECT count(*) AS n FROM projects')[0].n,2)
+    assert.equal(rows(s.store,'SELECT count(*) AS n FROM project_names')[0].n,2)
+    assert.equal(rows(s.store,"SELECT count(*) AS n FROM commands WHERE command_id='name-pk-backstop'")[0].n,0)
   }finally{s.remove()}
 })
 

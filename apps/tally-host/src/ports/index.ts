@@ -5,5 +5,5 @@ export {API_PATH,Refusal} from './request.ts'
 export type {Clock,Ids,Log} from './runtime.ts'
 export type {Maybe,Access,Account,SessionRecord,Binding,ProjectRecord,VersionRecord,Accounts,Sessions,WriteTx,WriteOutcome,
   WriteUnit,Projects,Repository,Repositories,ApprovedRoot,ApprovedRoots} from './storage.ts'
-export {SourceUnavailable,DuplicateVersion} from './storage.ts'
-export {Invalid,need,read,shape,asId,opaqueId,fieldOf} from './values.ts'
+export {SourceUnavailable,DuplicateProject,DuplicateVersion} from './storage.ts'
+export {Invalid,need,read,shape,asId,opaqueId,fieldOf,normalizeProjectName,projectNameKey} from './values.ts'

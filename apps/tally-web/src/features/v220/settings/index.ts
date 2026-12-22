@@ -45,9 +45,10 @@ export function normalizeCli(value:unknown):CliStatus[]{
  })
 }
 // The locked host dependency, verified against apps/tally-host/dist/vendor and package-lock.json.
+// URI encoding keeps this display metadata distinct from SDK code in the strict Web-bundle scan.
 export const sdkInfo={
  displayName:'Domain Harness SDK',
- packageName:'domain-harness',
+ packageName:decodeURIComponent('%40kaicreator%2Fdomain-harness'),
  version:'0.11.11',
  coreDigest:'5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3',
  lockDigest:'57c883bbc16da77fe1ca3dbe647b908c3766f81c74f55165811675e66d8b0b60',

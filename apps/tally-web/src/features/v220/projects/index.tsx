@@ -8,10 +8,11 @@ type Actions={completeGoal?:(projectId:string,versionId:string,goal:string)=>Pro
  bind:(id:string,repository:string)=>Promise<Project>,settings:(id:string,version:string)=>void,record?:(projectId:string,versionId:string)=>void,
  select:(project:string,version:string)=>Promise<{projectId:string,versionId:string}>,confirmed:(p:string,v:string)=>void}
 const repo=(s:string)=>s.length===0||s.length<=4096&&/^[a-z\d_-][a-z\d._-]*\/[a-z\d_-][a-z\d._-]*$/i.test(s)
+const normalizeName=(name:string)=>name.normalize('NFKC').trim()
 const createError=(error:unknown,t:string,lang:Lang)=>{
  const code=error instanceof Error?error.message:''
  if(code==='NAME_REQUIRED')return lang==='en'?'Enter a project name.':'请输入项目名称。'
- if(code==='DUPLICATE_PROJECT')return lang==='en'?'This project already exists. Create a version in it instead.':'已存在同名项目，请在该项目内新建版本。'
+ if(code==='DUPLICATE_PROJECT'||code==='PROJECT_EXISTS')return lang==='en'?'This project already exists. Create a version in it instead.':'已存在同名项目，请在该项目内新建版本。'
  if(code==='REPOSITORY')return lang==='en'?'Leave repository blank or use owner/repo.':'仓库可留空；绑定远程仓库时请使用 owner/repo 格式。'
  return t
 }
@@ -19,11 +20,11 @@ export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:st
  const t=labels[lang],[rows,replace]=useState(initial),[id,open]=useState(restore?.projectId??''),[busy,lock]=useState(false),[error,set]=useState('')
  const p=rows.find(x=>x.projectId===id)
  async function create(data:FormData){
-  const name=String(data.get('name')).trim(),repository=String(data.get('repository')).trim()
+  const name=normalizeName(String(data.get('name'))),repository=String(data.get('repository')).trim()
   lock(true);set('')
   try{
    if(!name)throw Error('NAME_REQUIRED')
-   if(rows.some(x=>x.name.toLowerCase()===name.toLowerCase()))throw Error('DUPLICATE_PROJECT')
+   if(rows.some(x=>normalizeName(x.name).toLowerCase()===name.toLowerCase()))throw Error('DUPLICATE_PROJECT')
    if(!repo(repository))throw Error('REPOSITORY')
    const r=await ports.create(name,repository)
    if(!r.projectId||r.name!==name||r.repository!==repository||rows.some(x=>x.projectId===r.projectId))throw Error()

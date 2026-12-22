@@ -4,9 +4,60 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createNew,openKnown,migration} from '../../../../apps/tally-host/src/storage/index.ts'
+import {withCutover} from '../../../../apps/tally-host/src/routes/index.ts'
+import {CUTOVER} from '../../../../apps/tally-host/src/cutover/index.ts'
 
 const table=name=>migration(name,tx=>tx.run('CREATE TABLE IF NOT EXISTS '+name.replaceAll('/','_')+'(value TEXT)',[]))
 const options=(directory,migrations)=>({directory,namespace:'tally',migrations})
+
+test('project-name uniqueness backfills after cutover and survives another cold reopen',t=>{
+ const directory=mkdtempSync(join(tmpdir(),'tally-project-name-upgrade-'))
+ t.after(()=>rmSync(directory,{recursive:true,force:true,maxRetries:50,retryDelay:50}))
+ const location=join(directory,'installed'),migrations=withCutover(CUTOVER)
+ assert.ok(migrations.findIndex(item=>item.id==='host-core/2')>migrations.findIndex(item=>item.id==='cutover/1'))
+ const previous=migrations.filter(item=>item.id!=='host-core/2')
+ const created=createNew(options(location,previous))
+ assert.equal(created.kind,'opened')
+ const inserted=created.store.transact(created.store.snapshot().revision,tx=>{
+  tx.run('INSERT INTO projects(project_id,source_id,record) VALUES(?,?,?)',['legacy','local',JSON.stringify({name:' Ｌegacy '})])
+ })
+ assert.equal(inserted.kind,'applied')
+ created.store.close()
+ const upgraded=openKnown(options(location,migrations))
+ assert.equal(upgraded.kind,'opened',JSON.stringify(upgraded))
+ const names=upgraded.store.select('SELECT name_key,project_id FROM project_names',[],1)
+  .map(row=>({name_key:row.name_key,project_id:row.project_id}))
+ upgraded.store.close()
+ const reopened=openKnown(options(location,migrations))
+ assert.equal(reopened.kind,'opened',JSON.stringify(reopened))
+ reopened.store.close()
+ assert.deepEqual(names,[{name_key:'legacy',project_id:'legacy'}])
+})
+
+test('legacy normalized-name collisions isolate the upgrade without changing project rows',t=>{
+ const directory=mkdtempSync(join(tmpdir(),'tally-project-name-collision-'))
+ t.after(()=>rmSync(directory,{recursive:true,force:true,maxRetries:50,retryDelay:50}))
+ const location=join(directory,'installed'),migrations=withCutover(CUTOVER),previous=migrations.filter(item=>item.id!=='host-core/2')
+ const created=createNew(options(location,previous))
+ assert.equal(created.kind,'opened')
+ const inserted=created.store.transact(created.store.snapshot().revision,tx=>{
+  for(const [id,name] of [['one','P'],['two','Ｐ']])
+   tx.run('INSERT INTO projects(project_id,source_id,record) VALUES(?,?,?)',[id,'local',JSON.stringify({name})])
+ })
+ assert.equal(inserted.kind,'applied')
+ created.store.close()
+ for(let attempt=0;attempt<2;attempt++){
+  const refused=openKnown(options(location,migrations))
+  assert.equal(refused.kind,'isolated')
+  assert.equal(refused.reason,'PROJECT_NAME_CONFLICT')
+  assert.equal(refused.snapshot.revision,1)
+ }
+ const original=openKnown(options(location,previous))
+ assert.equal(original.kind,'opened',JSON.stringify(original))
+ assert.equal(original.store.select('SELECT count(*) AS n FROM projects',[],1)[0].n,2)
+ assert.equal(original.store.select("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name='project_names'",[],1)[0].n,0)
+ original.store.close()
+})
 
 test('ordered additive migrations open while unknown or reordered histories stay isolated',async t=>{
  const directory=mkdtempSync(join(tmpdir(),'tally-migration-sequence-'))

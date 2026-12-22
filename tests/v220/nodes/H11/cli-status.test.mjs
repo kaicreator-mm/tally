@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {CLI_TOOLS,cliInventory,probeCli} from '../../../../apps/tally-host/src/integrations/index.ts'
+import {CLI_TOOLS,clearCliInventoryCache,cliInventory,probeCli} from '../../../../apps/tally-host/src/integrations/index.ts'
 
 test('cli inventory reports ids, availability, versions or CLI_UNAVAILABLE without leaking paths',()=>{
  const privatePath='/private/host/codex'
@@ -21,6 +21,24 @@ test('cli inventory reports ids, availability, versions or CLI_UNAVAILABLE witho
  assert.ok(defaults.find(row=>row.id==='zcode')?.available===false)
  assert.throws(()=>probeCli({codex:'relative/codex'},'codex'),/CLI_UNAVAILABLE/)
  assert.throws(()=>probeCli({codex:process.execPath},'codex'),/CLI_UNAVAILABLE/)
+})
+
+test('inventory probes once per trusted configuration during the TTL and reopens after expiry',t=>{
+ t.after(()=>clearCliInventoryCache())
+ clearCliInventoryCache()
+ let calls=0
+ const probe=(_approved,id)=>{calls++;return {id,version:'1.2.3',capability:'version'}}
+ const executable=process.platform==='win32'?'C:\\trusted\\cache-test\\codex.exe':'/trusted/cache-test/codex'
+ const first=cliInventory({codex:executable},1_000,probe)
+ const initialCalls=calls
+ assert.ok(initialCalls>0)
+ assert.deepEqual(cliInventory({codex:executable},29_999,probe),first)
+ assert.equal(calls,initialCalls,'a refresh inside 30 seconds must not spawn more CLI processes')
+ first[0]={id:'git',available:false,error:'CLI_UNAVAILABLE'}
+ assert.equal(cliInventory({codex:executable},29_999,probe)[0].available,true,'callers cannot mutate cached rows')
+ const expired=cliInventory({codex:executable},31_000,probe)
+ assert.equal(calls,initialCalls*2)
+ assert.equal(expired.find(row=>row.id==='codex').version,'1.2.3')
 })
 
 test('trusted host options can enable codex and zcode probes',async t=>{

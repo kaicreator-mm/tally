@@ -69,5 +69,5 @@ test('the tests of this task stand on the store H02 opens and the ports H01 serv
   assert.equal(/\bnew DatabaseSync\b/.test(fixtures),false)
   assert.equal(/node:sqlite/.test(fixtures),false)
   const migrations=await (await import('./fixtures.mjs')).migrations()
-  assert.deepEqual(migrations.map(item=>item.id),['host-core/1','attempts/1'])
+  assert.deepEqual(migrations.map(item=>item.id),['host-core/1','host-core/2','attempts/1'])
 })
