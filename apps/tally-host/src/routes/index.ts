@@ -302,8 +302,8 @@ export function registerRoutes(store:Store,opts:Options){
         snapshots.push({phase,seq:snapshot.seq,revision:snapshot.graph.revision,digest:snapshot.digest,state:planState(snapshot),
          tasks:snapshot.graph.nodes.length,author:snapshot.author,review:snapshot.review,approval:snapshot.approval,graph:snapshot.graph})
        }
-       const upto=Math.min(current.seq,SNAPSHOT_LIMIT)
-       for(let seq=1;seq<=upto;seq++)if(!seen.has(seq))truncated=true
+       const from=Math.max(1,current.seq-SNAPSHOT_LIMIT+1)
+       for(let seq=from;seq<=current.seq;seq++)if(!seen.has(seq))truncated=true
       }catch{truncated=true}
       if(current.seq>SNAPSHOT_LIMIT)truncated=true
      }else if(planner&&currentSkip){

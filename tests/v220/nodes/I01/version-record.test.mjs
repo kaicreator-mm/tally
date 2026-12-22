@@ -157,6 +157,28 @@ test('version record marks snapshot sequence gaps as incomplete history',async t
  assert.deepEqual(response.body.snapshots.items.map(x=>x.seq),[1,3,4,5])
 })
 
+test('version record returns the latest bounded snapshots rather than the oldest page',async t=>{
+ let projectId,versionId
+ const {store,post,get,client}=setup(t,{workflows:ctx=>{
+  if(ctx.projectId!==projectId||ctx.versionId!==versionId||ctx.phase!=='requirements')return null
+  return plannerServices(ctx,ctx.actor,['read']).services
+ }})
+ const scoped=await login(client,'l')
+ projectId=scoped.projectId;versionId=scoped.versionId
+ seedPlan(store,{projectId,versionId,phase:'requirements'})
+ const changed=store.transact(store.snapshot().revision,tx=>{
+  const first=tx.get('SELECT scope,record FROM plan_events WHERE seq=1',[])
+  for(let seq=5;seq<=12;seq++)tx.run("INSERT INTO plan_events VALUES(?,?,?)",[first.scope,seq,
+   JSON.stringify({...JSON.parse(first.record),seq,digest:'latest-'+seq})])
+ })
+ assert.equal(changed.kind,'applied')
+ const response=await get('version-record',{projectId,versionId})
+ assert.equal(response.status,200,JSON.stringify(response.body))
+ assert.equal(response.body.snapshots.truncated,true)
+ assert.deepEqual(response.body.snapshots.items.map(x=>x.seq),[3,4,5,6,7,8,9,10,11,12])
+ assert.equal(response.body.snapshots.items.at(-1).digest,'latest-12')
+})
+
 test('version record without providers exposes durable chat counts and no fabricated releases or snapshots',async t=>{
  const {post,get,client}=setup(t)
  const {projectId,versionId}=await login(client,'n')

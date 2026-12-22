@@ -95,8 +95,8 @@ export function createPlanner(store:Store,context:()=>Facts,sources:()=>Sources,
   function readHistory(limit=10){
     const c=gate('read')
     check(Number.isSafeInteger(limit)&&limit>=1&&limit<=100,'LIMIT')
-    return store.select<{record:string}>('SELECT record FROM plan_events WHERE scope=? AND seq<=? ORDER BY seq',
-      [scopeOf(c),limit],limit).map(row=>JSON.parse(row.record) as Plan)
+    return store.select<{record:string}>('SELECT record FROM plan_events WHERE scope=? ORDER BY seq DESC LIMIT ?',
+      [scopeOf(c),limit],limit).map(row=>JSON.parse(row.record) as Plan).reverse()
   }
   function readSkip(seq?:number){
     const c=gate('read')
