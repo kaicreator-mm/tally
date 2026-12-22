@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as api:
  expect(p.get_by_text('a0out')).to_be_visible()
  btn('Git 提交').click()
  expect(p.get_by_text('没有记录')).to_be_visible()
- btn('a1 · passed').click()
+ btn('执行尝试 1 · 历史 · a1 · passed').click()
  expect(p.locator('li')).to_have_count(2)
  btn('执行日志').click()
  expect(p.get_by_text('a1err')).to_be_visible()

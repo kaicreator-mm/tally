@@ -1,57 +1,95 @@
 import {useState} from 'react'
 import {parseTaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
-import type {Graph,NodeSpec} from './index.ts'
+import type {Graph,NodeSpec,Status} from './index.ts'
 import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
-import {canRun,layout} from './index.ts'
-import type {Status} from './index.ts'
+import {canRun,completion,dependents,layout} from './index.ts'
 import {labels} from '../../../i18n/v220/W04/index.ts'
 type Props={graph:Graph,status:Record<string,Status>,gaps:string[],reviewed:boolean,
  diff?:{digest:string,changes:string[],approved:boolean},lang?:keyof typeof labels,
  open:(k:TaskKey)=>void,chat:()=>void,review:()=>void,
  action:(name:'patch'|'run'|'pause'|'observe',revision:number,key?:TaskKey,pin?:string)=>Promise<void>,reload:()=>Promise<void>}
-type Nodes={rows:NodeSpec[][],item:(n:NodeSpec)=>React.ReactNode}
-export function SerialList({rows,item}:Nodes){return <ol>{rows.flat().map(n=><li key={n.key.taskId}>{item(n)}</li>)}</ol>}
-export function DagCanvas({rows,item}:Nodes){
+type Nodes={rows:NodeSpec[][],item:(n:NodeSpec)=>React.ReactNode,label?:(n:NodeSpec)=>string}
+type Lang=keyof typeof labels
+const text={
+ zh:{progress:'阶段完成进度',completed:(n:number,m:number)=>`${n} / ${m} 完成`,reviewed:'已复核',
+  reviewHint:'待复核：计划完成复核、批准与冻结前，执行保持阻断。',executor:'执行者',dependencies:'前置',dependents:'后继',
+  gapLabel:'依赖缺口',gapList:'阻断原因',none:'无',
+  gapHints:{REVIEW:'待复核：计划尚未完成复核、批准或冻结',RUN_AUTHORITY:'缺少执行授权（未连接派发能力）',
+   NO_REQUEST:'尚无对应的派发请求',STALE:'授权或任务图已过期，需要重新确认',ALREADY_DISPATCHED:'已有派发记录，不能重复执行',
+   OBSERVE_ONLY:'仅可核对状态，不能再次执行',UNAVAILABLE:'状态暂不可用'} as Record<string,string>,
+  states:{READY:'就绪',BLOCKED:'已阻断',RUNNING:'执行中',PAUSED:'已暂停',START_REQUESTED:'启动请求中',
+   CHANGED:'已运行并产生变更',NO_CHANGE:'已运行但无变更',EXITED:'进程已退出（成功未确认）',FAILED:'失败',UNKNOWN:'未知'} as Record<string,string>},
+ en:{progress:'Stage completion progress',completed:(n:number,m:number)=>`${n} / ${m} completed`,reviewed:'Reviewed',
+  reviewHint:'Review required: execution stays blocked until the plan is reviewed, approved and frozen.',executor:'Executor',dependencies:'Depends on',dependents:'Unblocks',
+  gapLabel:'Gaps',gapList:'Blocking reasons',none:'none',
+  gapHints:{REVIEW:'Review required: the plan is not reviewed, approved and frozen',RUN_AUTHORITY:'Execution authority missing (dispatch not connected)',
+   NO_REQUEST:'No dispatch request yet',STALE:'Authority or graph is stale; reconfirm',ALREADY_DISPATCHED:'Already dispatched; cannot run again',
+   OBSERVE_ONLY:'Observe-only; execution is closed',UNAVAILABLE:'Status unavailable'} as Record<string,string>,
+  states:{READY:'Ready',BLOCKED:'Blocked',RUNNING:'Running',PAUSED:'Paused',START_REQUESTED:'Start requested',
+   CHANGED:'Ran with changes',NO_CHANGE:'Ran with no changes',EXITED:'Process exited (success unconfirmed)',FAILED:'Failed',UNKNOWN:'Unknown'} as Record<string,string>}
+}
+export function SerialList({rows,item,label}:Nodes){return <ol>{rows.flat().map(n=><li key={n.key.taskId} aria-label={label?.(n)}>{item(n)}</li>)}</ol>}
+export function DagCanvas({rows,item,label}:Nodes){
  const points=new Map<string,{x:number,y:number}>()
- const height=Math.max(...rows.map(r=>r.length))*125
- rows.forEach((row,i)=>row.forEach((n,j)=>points.set(n.key.taskId,{x:10+i*264,y:height*(j+.5)/row.length-52})))
+ const cardH=132,height=Math.max(1,...rows.map(r=>r.length))*154
+ rows.forEach((row,i)=>row.forEach((n,j)=>points.set(n.key.taskId,{x:10+i*264,y:height*(j+.5)/row.length-cardH/2})))
  return <div style={{overflow:'auto'}}><div style={{width:rows.length*264,height,position:'relative'}}>
  <svg aria-hidden="true" width="100%" height={height}>{rows.flat().map(n=>{
   const b=points.get(n.key.taskId)!
   return n.dependsOn.map(k=>{const a=points.get(k.taskId)!
-   return <path key={JSON.stringify([k.taskId,n.key.taskId])} d={'M'+(a.x+202)+' '+(a.y+50)+' H'+(b.x-26)+' V'+(b.y+50)+' H'+b.x+' l-7 -4 m7 4 l-7 4'} stroke="currentColor" fill="none"/>})
+   return <path key={JSON.stringify([k.taskId,n.key.taskId])} d={'M'+(a.x+202)+' '+(a.y+cardH/2)+' H'+(b.x-26)+' V'+(b.y+cardH/2)+' H'+b.x+' l-7 -4 m7 4 l-7 4'} stroke="currentColor" fill="none"/>})
  })}</svg>{rows.flat().map(n=>{const a=points.get(n.key.taskId)!
- return <article key={n.key.taskId} style={{position:'absolute',left:a.x,top:a.y,border:'1px solid currentColor',padding:8,width:202,height:104,overflow:'auto',boxSizing:'border-box'}}>{item(n)}</article>})}
+ return <article key={n.key.taskId} aria-label={label?.(n)} style={{position:'absolute',left:a.x,top:a.y,border:'1px solid currentColor',padding:8,width:202,height:cardH,overflow:'auto',boxSizing:'border-box'}}>{item(n)}</article>})}
  </div></div>
 }
 export function GraphDiff({changes}:{changes:string[]}){return <ul>{changes.map((c,i)=><li key={i}>{c}</li>)}</ul>}
 export function StageView(p:Props){
- const [busy,set]=useState(false),[error,fail]=useState(false),t=labels[p.lang??'zh']
+ const [busy,set]=useState(false),[error,fail]=useState(false)
+ const lang:Lang=p.lang??'zh',t=labels[lang],cx=text[lang]
  const g=p.graph,ready=p.reviewed&&!p.gaps.length
  const valid=(k:TaskKey)=>parseTaskKey(k).ok&&k.projectId===g.projectId&&k.versionId===g.versionId&&k.phase===g.phase
  if(!g.nodes.every(n=>valid(n.key)&&n.dependsOn.every(valid)))return <p role="alert">{t[8]}</p>
  let view:ReturnType<typeof layout>
  try{view=layout(g.nodes)}catch{return <p role="alert">{t[9]}</p>}
- const {rows,mode}=view
+ const {rows,mode}=view,{done,total}=completion(g.nodes,p.status)
+ const stateText=(s?:Status)=>!s?'—':s.state==='PAUSE_REQUESTED'?t[7]:s.state
+ const stateHint=(s?:Status)=>s&&s.state!=='PAUSE_REQUESTED'?cx.states[s.state.trim().toUpperCase()]:undefined
+ const gapHint=(gap:string)=>cx.gapHints[gap]??cx.gapHints[gap.trim().toUpperCase()]
+ const gapList=(gaps:string[])=><ul aria-label={cx.gapList}>{gaps.map(gap=><li key={gap}><code>{gap}</code>{gapHint(gap)?' · '+gapHint(gap):''}</li>)}</ul>
+ const depsText=(n:NodeSpec)=>n.dependsOn.length?n.dependsOn.map(k=>k.taskId).join(' + '):cx.none
+ const nextText=(n:NodeSpec)=>dependents(g.nodes,n.key).join(', ')||cx.none
+ const executorText=(n:NodeSpec)=>n.executor?.adapterId?n.executor.adapterId+(n.executor.mode?' · '+n.executor.mode:''):n.executor?.mode??'—'
+ const cardLabel=(n:NodeSpec)=>{
+  const s=p.status[n.key.taskId],hint=stateHint(s)
+  return `${n.key.taskId} · ${n.goal} · ${stateText(s)}${hint?' · '+hint:''} · ${cx.executor} ${executorText(n)} · ${cx.dependencies} ${depsText(n)} · ${cx.dependents} ${nextText(n)}`
+ }
  async function send(name:'patch'|'run'|'pause'|'observe',key?:TaskKey){
   if(busy||error)return
   set(true)
   try{await p.action(name,g.revision,key,name==='patch'?p.diff?.digest:undefined);await p.reload()}catch{fail(true)}finally{set(false)}
  }
  const item=(n:NodeSpec)=>{
-  const s=p.status[n.key.taskId]
+  const s=p.status[n.key.taskId],hint=stateHint(s)
   return <><button onClick={()=>p.open(n.key)}>{n.key.taskId} · {n.goal}</button>
-   <div>{s?.state==='PAUSE_REQUESTED'?t[7]:s?.state??'—'}</div>
-   <small>{n.dependsOn.map(k=>k.taskId).join(' + ')} {s?.gaps.join(', ')}</small>
-   {s?.observe&&<button disabled={busy||error} onClick={()=>send('observe',n.key)}>{p.lang==='en'?'Check status':'核对状态'}</button>}
+   <div>{stateText(s)}</div>
+   {hint&&<small>{hint}</small>}
+   <div>{cx.executor} · {executorText(n)}</div>
+   <small>{cx.dependencies} · {depsText(n)} · {cx.dependents} · {nextText(n)}</small>
+   <small>{cx.gapLabel} · {s?.gaps.length?s.gaps.join(', '):cx.none}</small>
+   {!!s?.gaps.length&&gapList(s.gaps)}
+   {s?.observe&&<button disabled={busy||error} onClick={()=>send('observe',n.key)}>{lang==='en'?'Check status':'核对状态'}</button>}
    {s?.state==='RUNNING'&&(!s.observe||s.canPause)?<button disabled={busy||error} onClick={()=>send('pause',n.key)}>{t[6]}</button>:
     !s?.observe&&<button disabled={busy||error||!ready||!s||!canRun(s)} onClick={()=>send('run',n.key)}>{t[5]}</button>}</>
  }
  return <section><h2>{g.phase} · r{g.revision}</h2><button onClick={p.chat}>{t[mode==='empty'?0:1]}</button>
  {!p.reviewed&&<button onClick={p.review}>{t[3]}</button>}
- {!!p.gaps.length&&<p role="alert">{t[9]} · {p.gaps.join(', ')}</p>}
+ {!p.reviewed&&<p role="status">{cx.reviewHint}</p>}
+ {p.reviewed&&<p>{cx.reviewed}</p>}
+ {!!p.gaps.length&&<><p role="alert">{t[9]} · {p.gaps.join(', ')}</p>{gapList(p.gaps)}</>}
+ <div><progress value={done} max={total||1} aria-label={cx.progress} aria-valuetext={cx.completed(done,total)}/>
+ <span>{cx.completed(done,total)}</span></div>
  {p.diff&&<details><summary>{t[2]}</summary><GraphDiff changes={p.diff.changes}/>
  <button disabled={!p.diff.approved||!p.diff.digest||busy||error} onClick={()=>send('patch')}>{t[4]}</button></details>}
  {error&&<p role="alert">{t[10]}</p>}
- {mode==='dag'?<DagCanvas rows={rows} item={item}/>:<SerialList rows={rows} item={item}/>}</section>
+ {mode==='dag'?<DagCanvas rows={rows} item={item} label={cardLabel}/>:<SerialList rows={rows} item={item} label={cardLabel}/>}</section>
 }

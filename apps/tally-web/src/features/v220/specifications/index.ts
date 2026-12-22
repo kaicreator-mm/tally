@@ -1,4 +1,5 @@
 export type Spec={path:string,hash:string,review:string|null,sources:string[],tasks:string[],counterexamples:string[],content:string,approved:boolean}
+export type SpecAction='review'|'publish'|'bind'|'supplement'|'comment'|'confirm'|'freeze'
 export function files(list:Spec[]){
  const keys=new Set<string>()
  for(const f of list){
@@ -6,6 +7,10 @@ export function files(list:Spec[]){
   keys.add(f.path)
  }
  return [...list].sort((a,b)=>a.path.localeCompare(b.path))
+}
+export function pinsFor(action:SpecAction,list:Spec[],selected:string[],currentPath:string){
+ const paths=action==='publish'||action==='freeze'?selected:currentPath?[currentPath]:[]
+ return files(list).filter(x=>paths.includes(x.path)).map(({path,hash})=>({path,hash}))
 }
 export function canPublish(list:Spec[],selection:string[],frozen:boolean){
  const set=files(list)
