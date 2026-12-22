@@ -24,6 +24,7 @@ with sync_playwright() as p:
   a.locator('form:has(input[name=repository]) button').click()
   a.fill('input[name=version]','v2.2.0')
   a.fill('input[name=goal]','Export 1248')
+  a.fill('input[name=acceptance]','Export is independently verified')
   a.locator('form:has(input[name=version]) button').click()
   a.locator('input[type=radio]').check()
   click('确认选择|Confirm selection')
