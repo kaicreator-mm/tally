@@ -44,9 +44,9 @@ export function TestEvidence({rows,open,decide,lang='zh'}:{decide?:(row:Row,acti
  <button type="button" onClick={()=>open('candidate',r.candidate)}>{r.candidate}</button><p>{'QA · '+r.qa}</p>
  {decide&&r.candidate&&r.report&&<>
   <div className="qa-actions" role="group" aria-label={r.caseId}>
-   <button type="button" disabled={busy} aria-expanded={selected?.index===i&&selected.action==='return'}
+   <button type="button" disabled={busy} aria-expanded={selected?.index===i&&selected.action==='return'} aria-controls={base+'-'+i+'-reason'}
     onClick={()=>choose(i,'return')}>{t[18]}</button>
-   <button type="button" disabled={busy} aria-expanded={selected?.index===i&&selected.action==='requestAcceptance'}
+   <button type="button" disabled={busy} aria-expanded={selected?.index===i&&selected.action==='requestAcceptance'} aria-controls={base+'-'+i+'-reason'}
     onClick={()=>choose(i,'requestAcceptance')}>{t[19]}</button>
   </div>
   {selected?.index===i&&<DecisionForm id={base+'-'+i+'-reason'} action={selected.action} lang={lang}

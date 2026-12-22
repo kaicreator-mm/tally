@@ -49,6 +49,11 @@ test('completion counts only explicit completed node statuses and never infers i
  assert.deepEqual(completion(nodes,status),{done:3,total:5})
  assert.deepEqual(completion([],{}),{done:0,total:0})
  assert.deepEqual(completion(nodes,{}),{done:0,total:5})
+ assert.deepEqual(completion([n('F'),n('G'),n('H')],{
+  F:{state:' completed ',ready:false,reviewed:true,gaps:[]},
+  G:{state:'SUCCEEDED',ready:false,reviewed:true,gaps:[' already_dispatched ']},
+  H:{state:'EXITED',ready:false,reviewed:true,gaps:[]}
+ }),{done:2,total:3})
 })
 test('stage view shows truthful progress, richer cards, accessible names and review/gap explanations',{skip},async()=>{
  const scope={projectId:'p',versionId:'v',phase:'implementation'}

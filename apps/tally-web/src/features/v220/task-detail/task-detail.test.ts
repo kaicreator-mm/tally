@@ -60,6 +60,21 @@ test('attempts are numbered from the authoritative attemptNo and mark the curren
   assert.deepEqual(legacy.map(x => [x.number, x.current]), [[2, true], [1, false]]);
 });
 
+test('mixed, duplicate and non-monotonic attempt numbers retain unique deterministic current labels', () => {
+  const mixed = numberAttempts([
+    {attemptId: 'a3', attemptNo: 3},
+    {attemptId: 'legacy'},
+    {attemptId: 'a1', attemptNo: 1}
+  ]);
+  assert.deepEqual(mixed.map(x => [x.attempt.attemptId, x.number, x.current]),
+    [['a3', 3, true], ['legacy', 2, false], ['a1', 1, false]]);
+  const duplicates = numberAttempts([{attemptId: 'a', attemptNo: 2}, {attemptId: 'b', attemptNo: 2}, {attemptId: 'c', attemptNo: 1}]);
+  assert.equal(new Set(duplicates.map(x => x.number)).size, 3);
+  assert.equal(duplicates.filter(x => x.current).length, 1);
+  const nonMonotonic = numberAttempts([{attemptId: 'a', attemptNo: 1}, {attemptId: 'b', attemptNo: 3}, {attemptId: 'c', attemptNo: 2}]);
+  assert.equal(nonMonotonic.find(x => x.current)?.attempt.attemptId, 'b');
+});
+
 test('task page renders numbered current/history attempts, available details and accessible partitions', {skip}, async () => {
   const target = {projectId: 'p', versionId: 'v', phase: 'testing', taskId: 'D2'};
   const attempts = [

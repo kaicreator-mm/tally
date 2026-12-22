@@ -72,6 +72,7 @@ async function main(){
  }
  mkdirSync(stateDir,{recursive:true,mode:0o700})
  const state={schemaVersion:1,instanceId,state:'starting',mode,out,data,port,pin,stateDir,stateFile,controlFile,logFile,
+  outInput:resolve(flags['--out']),dataInput:resolve(flags['--data']),stateDirInput:resolve(flags['--state-dir']),
   supervisorPid:process.pid,childPid:null,startedAt:new Date().toISOString()}
  try{
   writeFileSync(stateFile,JSON.stringify(state,null,2)+'\n',{flag:'wx',mode:0o600})
@@ -215,15 +216,23 @@ async function main(){
  clearTimeout(startupTimer)
 
  if(stopRequested&&startup.kind!=='ready'){
-  if(stopPromise)await stopPromise
-  else await stopOwnedChild(stopTimeoutMs)
+  const result=stopPromise?await stopPromise:await stopOwnedChild(stopTimeoutMs)
+  if(result?.timeout){
+   try{saveState({state:'stopping',error:'STOP_INCOMPLETE',failedAt:new Date().toISOString()})}catch{}
+   log('stop incomplete; retaining ownership metadata')
+   shutdown(1)
+  }
   removeRuntimeFiles()
   log('stopped during startup')
   shutdown(0)
  }
  if(startup.kind==='stop'){
-  if(stopPromise)await stopPromise
-  else await stopOwnedChild(stopTimeoutMs)
+  const result=stopPromise?await stopPromise:await stopOwnedChild(stopTimeoutMs)
+  if(result?.timeout){
+   try{saveState({state:'stopping',error:'STOP_INCOMPLETE',failedAt:new Date().toISOString()})}catch{}
+   log('stop incomplete; retaining ownership metadata')
+   shutdown(1)
+  }
   removeRuntimeFiles()
   log('stopped during startup')
   shutdown(0)
@@ -258,13 +267,22 @@ async function main(){
  saveState({state:'ready',readyAt:new Date().toISOString(),origin:ready.origin,generation:ready.generation})
  log(`ready origin=${ready.origin} generation=${ready.generation}`)
 
- const exited=await exitPromise
- if(stopRequested){
-  if(stopPromise)await stopPromise
+ const running=await Promise.race([
+  exitPromise.then(value=>({kind:'exit',value})),
+  stopSignal.then(()=>({kind:'stop'}))
+ ])
+ if(stopRequested||running.kind==='stop'){
+  const result=stopPromise?await stopPromise:null
+  if(result?.timeout){
+   try{saveState({state:'stopping',error:'STOP_INCOMPLETE',failedAt:new Date().toISOString()})}catch{}
+   log('stop incomplete; retaining ownership metadata')
+   shutdown(1)
+  }
   removeRuntimeFiles()
   log('stopped gracefully')
   shutdown(0)
  }
+ const exited=running.value
  const detail=stderrTail.trim().slice(-1000)
  const error='CHILD_EXITED code='+(exited?.code??'')+' signal='+(exited?.signal??'')+(detail?' stderr='+detail:'')
  try{

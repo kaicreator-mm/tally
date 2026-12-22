@@ -194,12 +194,12 @@ try {
       }
       if ([string]$state.state -eq 'ready') {
         $problem = $null
-        if (-not (Test-PathSame ([string]$state.out) $OutFull)) { $problem = 'out mismatch' }
-        elseif (-not (Test-PathSame ([string]$state.data) $DataFull)) { $problem = 'data mismatch' }
+        if ((-not (Test-PathSame ([string]$state.out) $OutFull)) -and (-not (Test-PathSame ([string]$state.outInput) $OutFull))) { $problem = 'out mismatch' }
+        elseif ((-not (Test-PathSame ([string]$state.data) $DataFull)) -and (-not (Test-PathSame ([string]$state.dataInput) $DataFull))) { $problem = 'data mismatch' }
         elseif ([string]$state.port -ne [string]$Port) { $problem = 'port mismatch' }
         elseif (([string]$state.pin) -cne $Pin) { $problem = 'pin mismatch' }
         elseif ([string]$state.mode -ne $mode) { $problem = 'mode mismatch' }
-        elseif (-not (Test-PathSame ([string]$state.stateDir) $StateDir)) { $problem = 'state dir mismatch' }
+        elseif ((-not (Test-PathSame ([string]$state.stateDir) $StateDir)) -and (-not (Test-PathSame ([string]$state.stateDirInput) $StateDir))) { $problem = 'state dir mismatch' }
         elseif ([int]$state.supervisorPid -ne $process.Id) { $problem = 'supervisor pid mismatch' }
         elseif ([int]$state.childPid -le 0) { $problem = 'child pid missing' }
         elseif ($null -eq (Get-Process -Id ([int]$state.childPid) -ErrorAction SilentlyContinue)) { $problem = 'child process not running' }

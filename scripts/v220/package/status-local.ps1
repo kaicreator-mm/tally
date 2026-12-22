@@ -38,6 +38,14 @@ function Test-CommandToken([string]$CommandLine, [string]$Name, [string]$Value) 
   return [regex]::IsMatch($CommandLine, $pattern, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
 }
 
+function Test-CommandAnyValue([string]$CommandLine, [string[]]$Values) {
+  foreach ($value in $Values) {
+    if ([string]::IsNullOrEmpty($value)) { continue }
+    if (Test-CommandValue $CommandLine $value) { return $true }
+  }
+  return $false
+}
+
 function Get-ProcessRecord([int]$ProcessIdValue) {
   if ($ProcessIdValue -le 0) { return $null }
   $records = @(Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $ProcessIdValue" -ErrorAction Stop)
@@ -55,11 +63,11 @@ function Test-InstanceIdentity($State, [string]$OutFull, [string]$DataFull, [int
   if ($null -eq $State) { return 'state missing' }
   if ([int]$State.schemaVersion -ne 1) { return 'schema mismatch' }
   if (([string]$State.instanceId) -notmatch '^[a-f0-9]{32}$') { return 'instance id invalid' }
-  if (-not (Test-PathSame ([string]$State.out) $OutFull)) { return 'out mismatch' }
-  if (-not (Test-PathSame ([string]$State.data) $DataFull)) { return 'data mismatch' }
+  if ((-not (Test-PathSame ([string]$State.out) $OutFull)) -and (-not (Test-PathSame ([string]$State.outInput) $OutFull))) { return 'out mismatch' }
+  if ((-not (Test-PathSame ([string]$State.data) $DataFull)) -and (-not (Test-PathSame ([string]$State.dataInput) $DataFull))) { return 'data mismatch' }
   if ([string]$State.port -ne [string]$PortValue) { return 'port mismatch' }
   if (([string]$State.pin) -cne $PinValue) { return 'pin mismatch' }
-  if (-not (Test-PathSame ([string]$State.stateDir) $StateDir)) { return 'state dir mismatch' }
+  if ((-not (Test-PathSame ([string]$State.stateDir) $StateDir)) -and (-not (Test-PathSame ([string]$State.stateDirInput) $StateDir))) { return 'state dir mismatch' }
   if (([string]$State.mode) -ne 'open' -and ([string]$State.mode) -ne 'init') { return 'mode invalid' }
   return $null
 }
@@ -79,18 +87,32 @@ function Test-SupervisorOwnership($State, [string]$LocalHostPath, [string]$Start
   if (-not (Test-CommandValue $record.CommandLine $LocalHostPath)) {
     return @{Ok = $false; Reason = 'supervisor command line does not run local-host.mjs'}
   }
+  $startCandidates = @($StartMjsPath)
+  foreach ($base in @([string]$State.out, [string]$State.outInput)) {
+    if (-not [string]::IsNullOrEmpty($base)) {
+      $startCandidates += [System.IO.Path]::Combine($base, 'scripts', 'v220', 'package', 'start.mjs')
+    }
+  }
+  $outCandidates = @($OutFull, [string]$State.out, [string]$State.outInput)
+  $dataCandidates = @($DataFull, [string]$State.data, [string]$State.dataInput)
+  $stateDirCandidates = @($StateDir, [string]$State.stateDir, [string]$State.stateDirInput)
   $checks = @(
-    @('--start', $StartMjsPath),
-    @('--instance', [string]$State.instanceId),
-    @('--state-dir', $StateDir),
-    @('--out', $OutFull),
-    @('--data', $DataFull),
-    @('--port', [string]$PortValue),
-    @('--pin', $PinValue),
-    @('--mode', [string]$State.mode)
+    @('--start', $startCandidates),
+    @('--instance', @([string]$State.instanceId)),
+    @('--state-dir', $stateDirCandidates),
+    @('--out', $outCandidates),
+    @('--data', $dataCandidates),
+    @('--port', @([string]$PortValue)),
+    @('--pin', @($PinValue)),
+    @('--mode', @([string]$State.mode))
   )
   foreach ($pair in $checks) {
-    if (-not (Test-CommandToken $record.CommandLine $pair[0] $pair[1])) {
+    $matched = $false
+    foreach ($value in $pair[1]) {
+      if ([string]::IsNullOrEmpty($value)) { continue }
+      if (Test-CommandToken $record.CommandLine $pair[0] $value) { $matched = $true; break }
+    }
+    if (-not $matched) {
       return @{Ok = $false; Reason = ("supervisor command line missing {0}" -f $pair[0])}
     }
   }
@@ -112,10 +134,20 @@ function Test-ChildOwnership($State, [int]$SupervisorPid, [string]$StartMjsPath,
   if ($record.ParentId -ne $SupervisorPid) {
     return @{Ok = $false; Reason = 'child parent does not match supervisor pid'}
   }
-  if (-not (Test-CommandValue $record.CommandLine $StartMjsPath)) {
+  $startCandidates = @($StartMjsPath)
+  foreach ($base in @([string]$State.out, [string]$State.outInput)) {
+    if (-not [string]::IsNullOrEmpty($base)) {
+      $startCandidates += [System.IO.Path]::Combine($base, 'scripts', 'v220', 'package', 'start.mjs')
+    }
+  }
+  if (-not (Test-CommandAnyValue $record.CommandLine $startCandidates)) {
     return @{Ok = $false; Reason = 'child command line does not run start.mjs'}
   }
-  foreach ($value in @($DataFull, [string]$PortValue, $PinValue, [string]$State.mode)) {
+  $dataCandidates = @($DataFull, [string]$State.data, [string]$State.dataInput)
+  if (-not (Test-CommandAnyValue $record.CommandLine $dataCandidates)) {
+    return @{Ok = $false; Reason = 'child command line does not match instance arguments'}
+  }
+  foreach ($value in @([string]$PortValue, $PinValue, [string]$State.mode)) {
     if (-not (Test-CommandValue $record.CommandLine $value)) {
       return @{Ok = $false; Reason = 'child command line does not match instance arguments'}
     }

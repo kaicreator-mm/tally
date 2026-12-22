@@ -12,9 +12,10 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {ready,KEEP} from '../B02/fixtures.mjs'
 import {stageNativeFromRepo} from '../../support/staged-native.mjs'
 
-stageNativeFromRepo()
+const nativeSource=stageNativeFromRepo()
 
-test('relocated production tree starts without a model, retains the project and refuses modified bytes',{timeout:45000},async()=>{
+test('relocated production tree starts without a model, retains the project and refuses modified bytes',{timeout:45000},async t=>{
+ t.diagnostic('nativeSource=staged-child-process')
  const result=await installed()
  assert.equal(result.restored,true)
  assert.equal(result.driftRefused,true)
@@ -22,6 +23,7 @@ test('relocated production tree starts without a model, retains the project and 
 })
 
 test('a relocated installation accepts trusted planning ports and never reads grants from HTTP',{timeout:45000},async t=>{
+ t.diagnostic('nativeSource='+nativeSource.source+'; '+nativeSource.reason)
  const dir=realpathSync(mkdtempSync(join(tmpdir(),'installed-ports-')))
  let current
  t.after(async()=>{try{await current?.stop()}finally{rmSync(dir,{recursive:true,force:true,maxRetries:50,retryDelay:50})}})
@@ -121,6 +123,7 @@ test('a relocated installation accepts trusted planning ports and never reads gr
 })
 
 test('installed open refuses a full data-directory restore to an earlier revision',{timeout:45000},async t=>{
+  t.diagnostic('nativeSource='+nativeSource.source+'; '+nativeSource.reason)
   const temp=realpathSync(mkdtempSync(join(tmpdir(),'install-rewind-')))
   const out=join(temp,'out'),location=join(temp,'data'),backup=join(temp,'copy')
   let app
@@ -149,7 +152,8 @@ test('installed open refuses a full data-directory restore to an earlier revisio
   await assert.rejects(launch('open'))
 })
 
-test('isolation blocks installed profile, repository and design writes before side effects',{timeout:45000},async()=>{
+test('isolation blocks installed profile, repository and design writes before side effects',{timeout:45000},async t=>{
+ t.diagnostic('nativeSource='+nativeSource.source+'; '+nativeSource.reason)
 const dir=mkdtempSync(join(tmpdir(),'tally-review-ig-')),location=join(dir,'db')
 const listener=createServer().listen(0,'127.0.0.1')
 await once(listener,'listening')
