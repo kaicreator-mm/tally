@@ -7,8 +7,12 @@ import {migration} from '../storage/migrations.ts'
 
 export const SETTINGS=[migration('preferences/1',tx=>{
   tx.run('CREATE TABLE preferences(account_id TEXT PRIMARY KEY, language TEXT NOT NULL,background TEXT NOT NULL)',[])
+}),migration('preferences/2',tx=>{
+  // Existing rows keep their language and background; the bounded default is the prototype's 3.
+  tx.run('ALTER TABLE preferences ADD COLUMN agent_concurrency INTEGER NOT NULL DEFAULT 3',[])
 })]
-type Preferences={language:'zh-CN'|'en',background:'dark'|'light'|'system'}
+type PreferencesInput={language:'zh-CN'|'en',background:'dark'|'light'|'system',agentConcurrency?:number}
+const sameConcurrency=(value:number)=>Number.isSafeInteger(value)&&value>=1&&value<=6
 // Only called after the host checks session, origin and CSRF. No API accepts a hash or a command.
 export function profileSettings(store:Pick<Store,'transact'>,hasher:Hasher){
   function rotatePassword(subject:string,revision:number,old:string,next:string){
@@ -22,13 +26,18 @@ export function profileSettings(store:Pick<Store,'transact'>,hasher:Hasher){
     })
     if(result.kind!=='applied')throw Error('STALE')
   }
-  function savePreferences(subject:string,revision:number,p:Preferences){
+  function savePreferences(subject:string,revision:number,p:PreferencesInput){
     if(!['zh-CN','en'].includes(p.language)||!['dark','light','system'].includes(p.background))throw Error('PREFERENCES')
+    if(p.agentConcurrency!==undefined&&!sameConcurrency(p.agentConcurrency))throw Error('PREFERENCES')
     const result=store.transact(revision,tx=>{
       if(!tx.get('SELECT account_id FROM accounts WHERE account_id=?',[subject]))throw Error('AUTH_FAILED')
-      tx.run('INSERT INTO preferences VALUES(?,?,?) ON CONFLICT(account_id) DO UPDATE SET language=excluded.language,background=excluded.background',
-        [subject,p.language,p.background])
-      return {language:p.language,background:p.background}
+      const current=tx.get('SELECT agent_concurrency FROM preferences WHERE account_id=?',[subject]) as {agent_concurrency:number}|undefined
+      const agentConcurrency=p.agentConcurrency??current?.agent_concurrency??3
+      tx.run('INSERT INTO preferences(account_id,language,background,agent_concurrency) VALUES(?,?,?,?) '
+        +'ON CONFLICT(account_id) DO UPDATE SET language=excluded.language,background=excluded.background,'
+        +'agent_concurrency=excluded.agent_concurrency',
+        [subject,p.language,p.background,agentConcurrency])
+      return {language:p.language,background:p.background,agentConcurrency}
     })
     if(result.kind!=='applied')throw Error('STALE')
     return result.value

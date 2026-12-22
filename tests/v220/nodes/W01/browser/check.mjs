@@ -235,9 +235,9 @@ try{
   await sleep(150)
   want('A8','the skip link puts the focus on the main view; its fragment is not read as a page',await show(),
     {active:'w01-main',hash:'#w01-main',h1:['工作台'],current:['工作台']})
-  const wideOrder=await tabOrder(13)
-  want('A9','the tab order at 1440 after the skip link: the navigation, the project picker, the session link, the sign-out, the breadcrumb, then the page',{order:wideOrder},
-    {order:['A:工作台','A:项目','A:需求','A:架构','A:实现','A:测试','A:运维','A:组件库','A:设置','SELECT:项目','A:会话','BUTTON:退出登录','A:工作空间']})
+  const wideOrder=await tabOrder(14)
+  want('A9','the tab order at 1440 after the skip link: the navigation, the project picker, the session, me, the sign-out, the breadcrumb, then the page',{order:wideOrder},
+    {order:['A:工作台','A:项目','A:需求','A:架构','A:实现','A:测试','A:运维','A:组件库','A:设置','SELECT:项目','A:会话','A:我的','BUTTON:退出登录','A:工作空间']})
 
   // ---- B. two projects, two versions, by keyboard ----
   made=(await control({op:'seed',password:PASSWORD})).made
@@ -437,9 +437,9 @@ try{
   want('I1','at 390 the page fits the width, the navigation is hidden and closed, and the menu button is offered',narrow,
     {overflow:0,side:'hidden',menu:{display:'block',expanded:'false'},h1:['需求']})
   await screenshot('390-closed')
-  const narrowOrder=await tabOrder(6)
-  want('I2','the tab order at 390 after the skip link skips the closed navigation: the menu button, the pickers, the session link, the sign-out, the breadcrumb',{order:narrowOrder},
-    {order:['BUTTON:菜单','SELECT:项目','SELECT:版本','A:会话','BUTTON:退出登录','A:工作空间']})
+  const narrowOrder=await tabOrder(7)
+  want('I2','the tab order at 390 after the skip link skips the closed navigation: the menu button, the pickers, the session, me, the sign-out, the breadcrumb',{order:narrowOrder},
+    {order:['BUTTON:菜单','SELECT:项目','SELECT:版本','A:会话','A:我的','BUTTON:退出登录','A:工作空间']})
   await walk('BUTTON:菜单')
   await press('Enter')
   want('I3','Enter on the menu button opens the navigation, with the keyboard on its first link',await show(),

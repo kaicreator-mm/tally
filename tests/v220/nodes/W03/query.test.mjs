@@ -47,3 +47,13 @@ test('reject malformed or wrong-scope pages, preserve partial and offline',async
   await assert.rejects(()=>loadTasks(get({data:[{key:key()}]}),initial(),catalog))
   await assert.rejects(()=>loadTasks(async()=>({ok:false,failure:{kind:'offline'}}),initial(),catalog),/OFFLINE/)
 })
+test('task rows accept optional real name and waitingReason, and reject mistyped metadata',async()=>{
+  const row={key:key(),projectName:'P',canonicalVersion:'2.2.0',status:'REQUESTED',startedAt:null,completedAt:null,
+    updatedAt:null,attempts:0,name:'Build orders',waitingReason:'REVIEW'}
+  const page=(data)=>({ok:true,value:{data,scope:{kind:'VISIBLE_SET'},revision:1,observedAt:time,
+    completeness:{status:'complete'},allowedActions:[]}})
+  const loaded=await loadTasks(async()=>page([row]),initial(),catalog)
+  assert.deepEqual([loaded.data[0].name,loaded.data[0].waitingReason],['Build orders','REVIEW'])
+  for(const bad of [{name:5},{waitingReason:null},{name:{}},{waitingReason:['REVIEW']}])
+    await assert.rejects(()=>loadTasks(async()=>page([{...row,...bad}]),initial(),catalog),/BAD_ROW/,JSON.stringify(bad))
+})

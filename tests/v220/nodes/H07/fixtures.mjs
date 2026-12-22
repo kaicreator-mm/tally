@@ -115,7 +115,8 @@ export async function mount(options={}){
       }}:base.projects
     const runs=options.runs??runsOf(options.data)
     const {createTaskIndex}=await load('task-index/index.ts')
-    const index=createTaskIndex({store,...base,projects,runs},options)
+    const {enrich,...indexOptions}=options
+    const index=createTaskIndex({store,...base,projects,runs,...(enrich?{enrich}:{})},indexOptions)
     return {space,directory:space.directory,store,other:opened.other,base,records,time,index,runs}
   }catch(error){space.remove();throw error}
 }

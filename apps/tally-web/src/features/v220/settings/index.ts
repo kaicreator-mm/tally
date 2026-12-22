@@ -1,4 +1,10 @@
 export const kinds=['LLM','Agent','CI','GitHub','SDK'] as const
+export const concurrencyRange=[1,2,3,4,5,6] as const
+export function validateAgentConcurrency(value:unknown):number{
+ const n=typeof value==='string'&&/^[1-6]$/.test(value)?Number(value):value
+ if(typeof n!=='number'||!Number.isSafeInteger(n)||n<1||n>6)throw Error('CONCURRENCY')
+ return n
+}
 export type Config={projectId:string,kind:typeof kinds[number],alias:string,address:string,port:number,
   credential:'device'|'host'|'none',policy:'OFF'|'PIN'|'INHERIT',revision:number}
 export type Probe=Config & {checkId:string,expires:number,passed:boolean}

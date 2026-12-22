@@ -64,11 +64,14 @@ test('a fragment that is not a route, like the target of the skip link, moves no
 })
 
 test('each page says what it needs selected: a version for the five workflows, a project for the components',async()=>{
-  const {contextOf}=await shellModule()
-  assert.deepEqual(['workbench','projects','requirements','architecture','implementation','testing','operations','components','settings','sessions']
+  const {contextOf,parseLocation,formatLocation,PAGES}=await shellModule()
+  assert.deepEqual(['workbench','projects','requirements','architecture','implementation','testing','operations','components','settings','sessions','me']
     .map(page=>[page,contextOf(page)]),[
     ['workbench','none'],['projects','none'],['requirements','version'],['architecture','version'],['implementation','version'],
-    ['testing','version'],['operations','version'],['components','project'],['settings','none'],['sessions','none']])
+    ['testing','version'],['operations','version'],['components','project'],['settings','none'],['sessions','none'],['me','none']])
+  assert.equal(PAGES.includes('me'),true)
+  assert.deepEqual(parseLocation('#/me?projectId=p&versionId=v'),{page:'me',projectId:'p',versionId:'v'})
+  assert.equal(formatLocation({page:'me'}),'#/me')
   assert.equal(contextOf('nowhere'),null)
 })
 

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {checked,saveConfig,projectTarget} from '../../../../apps/tally-web/src/features/v220/settings/index.ts'
+import {checked,saveConfig,projectTarget,validateAgentConcurrency,concurrencyRange} from '../../../../apps/tally-web/src/features/v220/settings/index.ts'
 const a={projectId:'a',kind:'Agent',alias:'builder',address:'localhost',port:5001,credential:'device',policy:'PIN',revision:2}
 const receipt={...a,passed:true,checkId:'ref1',expires:90}
 test('any edit invalidates the probe, even when a different project has the same name',()=>{
@@ -19,4 +19,12 @@ test('version names are unique per project, selection requires the exact binding
  assert.throws(()=>projectTarget(p,'b','v2'))
  assert.throws(()=>projectTarget(p,'a',' V1 '))
  assert.equal(projectTarget(p,'a',' v2 '),'v2')
+})
+test('agent concurrency is validated from 1 through 6 for numeric and form values',()=>{
+ assert.deepEqual([...concurrencyRange],[1,2,3,4,5,6])
+ assert.equal(validateAgentConcurrency(1),1)
+ assert.equal(validateAgentConcurrency(6),6)
+ assert.equal(validateAgentConcurrency('3'),3)
+ for(const bad of [0,7,-1,2.5,'0','7','3.5','03','',null,undefined,Number.NaN,'six',true,{}])
+  assert.throws(()=>validateAgentConcurrency(bad),/CONCURRENCY/,String(bad))
 })

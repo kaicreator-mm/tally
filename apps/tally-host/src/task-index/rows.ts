@@ -14,9 +14,11 @@ export type CatalogProject={projectId:Id,name:string,access:Access,versions:{ver
 export type Facts={requests:RunRequest[],attempts:Attempt[]}
 export type TaskFacts={requests:RunRequest[],attempts:Attempt[]}
 export type RunRow={attemptId:Id,attemptNo:number,startedAt:string,endedAt:string|null,exitCode:number|null}
-// One task, one row: what a list shows, and what pages by.
+// One task, one row: what a list shows, and what pages by. The optional columns come from a real
+// source when one is connected: the planner's node goal and the current execution preview gap.
 export type TaskRow={key:TaskKey,projectName:string,canonicalVersion:string,status:TaskStatus,startedAt:string|null,
-  completedAt:string|null,updatedAt:string|null,attempts:number}
+  completedAt:string|null,updatedAt:string|null,attempts:number,name?:string,waitingReason?:string}
+export type TaskMetadata={name?:string,waitingReason?:string}
 // A filter left out, or null, selects everything; the time is judged apart, over the runs.
 export type Filters={projectId?:Id|null,versionId?:Id|null,phase?:Phase|null,status?:TaskStatus|null}
 export const isStatus=(value:unknown):value is TaskStatus=>typeof value==='string'&&TASK_STATUSES.includes(value as TaskStatus)

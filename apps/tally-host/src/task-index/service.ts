@@ -15,7 +15,7 @@ import type {Store} from '../storage/store.ts'
 import {decodeCursor,encodeCursor} from './cursor.ts'
 import {intervalOf,knownZone} from './interval.ts'
 import {afterPosition,currentRun,positionOf,projectFacts,rowKey,rowOf,runsOf,selectRows,TASK_STATUSES} from './rows.ts'
-import type {CatalogProject,Facts,RunRow,TaskFacts,TaskRow,TaskStatus} from './rows.ts'
+import type {CatalogProject,Facts,RunRow,TaskFacts,TaskMetadata,TaskRow,TaskStatus} from './rows.ts'
 
 // What the execution modules hand over: the run requests and the runs as the contract states them,
 // each list whole or named as a source that could not be read.
@@ -23,7 +23,8 @@ export type RunPage<T>={items:T[],gap:Id|null}
 export type Runs={requests():Promise<RunPage<RunRequest>>,attempts():Promise<RunPage<Attempt>>}
 // The index mints nothing and writes nothing: it needs no identifiers, only the store to read the
 // revision from, the clock, the log, the catalog and the runs.
-export type TaskIndexDeps={store:Store,clock:Clock,log:Log,projects:Projects,runs:Runs}
+export type TaskIndexDeps={store:Store,clock:Clock,log:Log,projects:Projects,runs:Runs,
+  enrich?:(subject:Id,rows:readonly TaskRow[])=>Promise<Map<string,TaskMetadata>>}
 export type TaskIndexOptions={timeZone?:string,pageSize?:number}
 export type TaskDetail=TaskRow&{current:RunRow|null,runs:RunRow[],gaps:Id[]}
 export type TaskQuery={projectId:Id|null,versionId:Id|null,phase:Phase|null,status:TaskStatus|null,from:unknown,until:unknown,limit:number,
@@ -69,7 +70,7 @@ function parsedQuery(input:unknown,pageSize:number):TaskQuery{
 }
 
 export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):TaskIndex{
-  const {store,clock,log,projects,runs}=deps
+  const {store,clock,log,projects,runs,enrich}=deps
   const pageSize=options.pageSize??DEFAULT_PAGE
   if(!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>MAX_PAGE)throw new Error('a page size between 1 and '+MAX_PAGE)
   const timeZone=options.timeZone??new Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -143,7 +144,21 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
     const start=resume===null?0:selected.findIndex(row=>afterPosition(row,resume))
     const from=start<0?selected.length:start
     const page=selected.slice(from,from+query.limit)
-    const answer:Read<TaskRow>={data:page,scope,revision:store.snapshot().revision,observedAt:clock.now(),
+    // Optional metadata is attached only where a real source supplied it; a row without it keeps
+    // exactly the columns the projection knows.
+    let data=page
+    if(enrich&&page.length){
+      const extra=await enrich(subject,page)
+      data=page.map(row=>{
+        const meta=extra.get(rowKey(row.key))
+        if(!meta)return row
+        const next={...row}
+        if(typeof meta.name==='string'&&meta.name.trim()!=='')next.name=meta.name
+        if(typeof meta.waitingReason==='string'&&meta.waitingReason.trim()!=='')next.waitingReason=meta.waitingReason
+        return next
+      })
+    }
+    const answer:Read<TaskRow>={data,scope,revision:store.snapshot().revision,observedAt:clock.now(),
       completeness:gaps.length===0?{status:'complete'}:{status:'partial',gaps},allowedActions:[]}
     if(from+query.limit<selected.length)answer.nextCursor=encodeCursor({snapshot,position:positionOf(page[page.length-1] as TaskRow)})
     log.write({event:'tasks.scanned',actor:subject,rows:page.length,gaps,zone:timeZone,resumed:resume!==null})

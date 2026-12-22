@@ -3,13 +3,27 @@ import type {Read} from '../../../../../../packages/tally-contracts/src/index.ts
 import {taskObjectKey} from '../../../client/keys.ts'
 import type {Http} from '../../../client/http.ts'
 import {formatLocation} from '../../../shell/route-port.ts'
+import {messages} from '../../../i18n/v220/W03/index.ts'
 
 export type Key={projectId:string,versionId:string,phase:string,taskId:string}
 export type Project={projectId:string,name:string,versions:{versionId:string,canonicalVersion:string}[]}
 export type Row={key:Key,projectName:string,canonicalVersion:string,status:keyof typeof statuses,startedAt:string|null,
   completedAt:string|null,updatedAt:string|null,attempts:number,name?:string,waitingReason?:string}
-import {messages} from '../../../i18n/v220/W03/index.ts'
 export const {statuses,phases}=messages['zh-CN']
+type Locale=keyof typeof messages
+
+// The waiting reason is a Host-supplied taxonomy; known codes are localized, unknown ones stay
+// visible as delivered instead of being guessed away.
+export function taskStatusText(row:Pick<Row,'status'|'waitingReason'>,locale:Locale='zh-CN'){
+  const t=messages[locale],base=t.statuses[row.status],reason=row.waitingReason?.trim()
+  if(!reason)return base
+  const table=t.waitingReasons as Record<string,string>
+  return base+' · '+(Object.hasOwn(table,reason)?table[reason]:reason)
+}
+// A failed or running row has no completion, even if an old value is present in the payload.
+export function completedAtFor(row:Pick<Row,'status'|'completedAt'>):string|null{
+  return row.status==='SUCCEEDED'?row.completedAt:null
+}
 
 export type Filter='projectId'|'versionId'|'phase'|'status'|'from'|'until'
 export const initial=()=>({projectId:'',versionId:'',phase:'',status:'',from:'',until:'',cursor:'',back:[] as string[],focus:'',scroll:0})
@@ -56,4 +70,24 @@ export async function loadTasks(read:Http['read'],q:Query,catalog:Project[],time
     seen.add(id)
   }
   return page.value
+}
+// Exact result count for the current filters. The Host read model has no total, so a query with
+// more than one page is walked through the same authorized cursor contract. A single page is
+// already its own total and costs no extra request.
+export async function countTasks(read:Http['read'],q:Query,catalog:Project[],timeZone?:string):Promise<number>{
+  const base={...q,cursor:'',back:[],focus:'',scroll:0}
+  const rows=new Set<string>(),cursors=new Set<string>()
+  let query=base
+  for(;;){
+    const page=await loadTasks(read,query,catalog,timeZone)
+    for(const row of page.data){
+      const href=taskHref(row.key)
+      if(rows.has(href))throw new Error('DUPLICATE')
+      rows.add(href)
+    }
+    if(!page.nextCursor)return rows.size
+    if(!page.data.length||cursors.has(page.nextCursor))throw new Error('BAD_PAGE')
+    cursors.add(page.nextCursor)
+    query={...base,cursor:page.nextCursor}
+  }
 }

@@ -12,7 +12,7 @@ export function numberAttempts<T extends {attemptId:string,attemptNo?:number,sta
   const value=a.attemptNo as number
   if(Number.isSafeInteger(a.attemptNo)&&value>0&&counts.get(value)===1){numbers[i]=value;used.add(value)}
  })
- attempts.forEach((a,i)=>{
+ attempts.forEach((_,i)=>{
   if(numbers[i])return
   let candidate=attempts.length-i
   while(candidate>0&&used.has(candidate))candidate--

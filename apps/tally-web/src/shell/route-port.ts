@@ -1,7 +1,7 @@
 // RoutePort: where the shell is and how it moves. A location is read into a page and its selection and
 // written back on navigation; what renders for a page is a registry wired elsewhere. Each page says
 // what it needs selected before it can show anything.
-export const PAGES=['architecture','components','implementation','operations','projects','requirements','sessions',
+export const PAGES=['architecture','components','implementation','me','operations','projects','requirements','sessions',
   'settings','testing','workbench'] as const
 export type Page=typeof PAGES[number]
 export type Route={page:Page,projectId?:string,versionId?:string,taskId?:string,component?:string,release?:string}

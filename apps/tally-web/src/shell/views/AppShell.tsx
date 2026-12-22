@@ -83,7 +83,7 @@ export function AppShell({registry}:{registry:Registry}){
           <ScopePicker/>
           <div className="w01-account">
             <a href={to('sessions')}>{t('nav.sessions')}</a>
-            <span>{t('session.me')}</span>
+            <a href={to('me')} aria-current={page==='me'?'page':undefined}>{t('session.me')}</a>
             <span className="w01-account-name">{state.session.phase==='signed-in'?state.session.session.name:''}</span>
             <button type="button" onClick={()=>{void shell.logout()}}>{t('session.signOut')}</button>
           </div>

@@ -89,6 +89,7 @@ test('signed in: one main landmark, one heading, a breadcrumb, the left navigati
   assert.ok(order.every(at=>at>0),JSON.stringify(order))
   assert.deepEqual(order,[...order].sort((a,b)=>a-b))
   assert.ok(html.indexOf('>会话<')<html.indexOf('>我的<'))
+  assert.match(html,/<a[^>]*href="#\/me"[^>]*>我的<\/a>/)
   // The project and the version are chosen in the top bar; the version only once a project is.
   assert.match(html,/<select[^>]*aria-label="项目"/)
   assert.match(html,/<select[^>]*aria-label="版本"[^>]*disabled|<select[^>]*disabled[^>]*aria-label="版本"/)
@@ -237,7 +238,9 @@ test('a link of the navigation, of the breadcrumb and of the account names the p
   assert.match(html,new RegExp('<a[^>]*href="#/testing'+selected+'[^>]*>测试<'))
   assert.match(html,new RegExp('<a[^>]*href="#/workbench'+selected+'[^>]*>工作台<'))
   assert.match(html,new RegExp('<a[^>]*href="#/sessions'+selected+'[^>]*>会话<'))
+  assert.match(html,new RegExp('<a[^>]*href="#/me'+selected+'[^>]*>我的<'))
   // With nothing selected, the same links name the page alone.
   const bare=await render((await signedIn()).app)
   assert.match(bare,/<a[^>]*href="#\/testing"[^>]*>测试</)
+  assert.match(bare,/<a[^>]*href="#\/me"[^>]*>我的</)
 })

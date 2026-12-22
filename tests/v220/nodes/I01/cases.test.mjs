@@ -95,9 +95,15 @@ test('installed reads distinguish unavailable services from empty evidence and k
  assert.equal((await get('stage',{...scope,phase:'unknown'})).status,422)
  assert.equal((await get('stage',{...scope,versionId:'other',phase:'operations'})).status,404)
  assert.equal((await post('dispatch',scope)).status,503)
- const prefs={language:'en',background:'dark'}
+ const prefs={language:'en',background:'dark',agentConcurrency:5}
  assert.equal((await post('account/preferences',prefs)).status,200)
  assert.equal((await post('account/preferences',{...prefs,language:['en']})).status,422)
+ for(const bad of [0,7,2.5,'5'])
+  assert.equal((await post('account/preferences',{...prefs,agentConcurrency:bad})).status,422)
+ // An older caller without agentConcurrency keeps the stored value and language/background.
+ assert.deepEqual((await post('account/preferences',{language:'zh-CN',background:'light'})).body,
+  {language:'zh-CN',background:'light',agentConcurrency:5})
+ assert.deepEqual((await post('account/preferences',prefs)).body,prefs)
  const next=reopen()
  assert.deepEqual({... (await next.handle({method:'GET',path:'/api/v1/account/preferences',cookie:client.cookie})).body},prefs)
  assert.equal((await next.handle({method:'GET',path:'/api/v1/account/preferences'})).status,401)

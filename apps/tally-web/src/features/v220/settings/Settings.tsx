@@ -1,20 +1,25 @@
 import {useRef,useState} from 'react'
 import {labels} from '../../../i18n/v220/W02/index.ts'
 import type {Lang} from '../../../i18n/v220/W02/index.ts'
-import {kinds,saveConfig,validate,checked} from './index.ts'
+import {kinds,concurrencyRange,saveConfig,validate,checked,validateAgentConcurrency} from './index.ts'
 import type {Config,Probe} from './index.ts'
 export type Ports={
  probe:(value:Config)=>Promise<Probe>,save:(value:ReturnType<typeof saveConfig>)=>Promise<Config>,
- preferences:(language:Lang,background:string)=>Promise<void>,rotate:(old:string,next:string)=>Promise<void>,
+ preferences:(language:Lang,background:string,agentConcurrency:number)=>Promise<void>,rotate:(old:string,next:string)=>Promise<void>,
  expired:()=>void,back:()=>void
 }
-export function Account({ports,lang,background='system'}:{ports:Ports,lang:Lang,background?:string}){
+export function Account({ports,lang,background='system',agentConcurrency=3}:{ports:Ports,lang:Lang,background?:string,agentConcurrency?:number}){
  const t=labels[lang],[status,set]=useState(''),[busy,lock]=useState(false)
  return <section><h2>{t[4]}</h2><form onSubmit={async e=>{
-  e.preventDefault();const data=new FormData(e.currentTarget);lock(true)
-  try{await ports.preferences(data.get('language') as Lang,String(data.get('background')));set(t[14])}catch{set(t[15])}finally{lock(false)}
+  e.preventDefault();const data=new FormData(e.currentTarget)
+  let concurrency:number
+  try{concurrency=validateAgentConcurrency(data.get('agentConcurrency'))}catch{set(t[15]);return}
+  lock(true)
+  try{await ports.preferences(data.get('language') as Lang,String(data.get('background')),concurrency);set(t[14])}catch{set(t[15])}finally{lock(false)}
  }}><label>{t[18]}<select name="language" defaultValue={lang}><option>zh-CN</option><option>en</option></select></label>
  <label>{t[19]}<select name="background" defaultValue={background}><option>system</option><option>dark</option><option>light</option></select></label>
+ <label>{lang==='en'?'Max concurrent tasks':'最大并发任务数'}<select name="agentConcurrency" defaultValue={String(agentConcurrency)}>
+  {concurrencyRange.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
  <button disabled={busy}>{t[11]}</button></form>
  <form onSubmit={async e=>{
    e.preventDefault();const data=new FormData(e.currentTarget);e.currentTarget.reset();lock(true)
@@ -23,11 +28,11 @@ export function Account({ports,lang,background='system'}:{ports:Ports,lang:Lang,
  <label>{lang==='en'?'New password':'新密码'}<input name="next" required minLength={8} type="password" autoComplete="new-password"/></label>
  <button disabled={busy}>{t[16]}</button></form><p role="status">{status}</p></section>
 }
-type Props={projectId:string,subject:string,lang:Lang,profiles:Config[],ports:Ports}
+type Props={projectId:string,subject:string,lang:Lang,profiles:Config[],ports:Ports,background?:string,agentConcurrency?:number}
 export function Settings(p:Props){
  return <Panel key={JSON.stringify([p.subject,p.projectId,p.profiles.map(x=>x.revision)])} {...p}/>
 }
-function Panel({projectId,lang,profiles,ports}:Props){
+function Panel({projectId,lang,profiles,ports,background,agentConcurrency}:Props){
  const t=labels[lang],[kind,choose]=useState<string>('LLM'),[data,update]=useState(profiles)
  const [probe,setProbe]=useState<Probe|null>(null),[status,set]=useState(''),[busy,lock]=useState(false)
  const current=useRef(0)
@@ -55,7 +60,7 @@ function Panel({projectId,lang,profiles,ports}:Props){
  }
  return <section><h2>{t[21]} · {projectId}</h2><nav>{[...kinds,t[4]].map(k=>
   <button key={k} aria-pressed={kind===k} disabled={busy} onClick={()=>{invalidate();choose(k)}}>{k}</button>)}</nav>
- {kind===t[4]?<Account ports={ports} lang={lang}/>:!a?<p role="alert">{t[15]}</p>:<fieldset disabled={busy}>
+ {kind===t[4]?<Account ports={ports} lang={lang} background={background} agentConcurrency={agentConcurrency}/>:!a?<p role="alert">{t[15]}</p>:<fieldset disabled={busy}>
   <legend>{kind} · r{a.revision}</legend>
   <label>{t[5]}<input value={a.alias} onChange={e=>edit({alias:e.target.value})}/></label>
   <label>{t[6]}<input value={a.address} onChange={e=>edit({address:e.target.value})}/></label>

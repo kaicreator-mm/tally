@@ -2,11 +2,14 @@ import {rememberLocale,detectLocale} from '../i18n/index.ts'
 import type {Registry,Shell,Http,Locale} from './views/index.tsx'
 import {PAGES,formatLocation} from './route-port.ts'
 import {Workbench} from '../features/v220/workbench/Workbench.tsx'
+import {loadTasks,initial as initialTaskQuery} from '../features/v220/workbench/index.ts'
+import {MePage} from '../features/v220/account/Me.tsx'
 import {ProjectList} from '../features/v220/projects/index.tsx'
 import type {Project} from '../features/v220/projects/index.tsx'
 import {Account,Settings} from '../features/v220/settings/Settings.tsx'
 import type {Ports} from '../features/v220/settings/Settings.tsx'
 import {ConversationPage,HistorySearch} from '../features/v220/conversations/ConversationPage.tsx'
+import type {Thread} from '../features/v220/conversations/index.ts'
 import {TaskPage} from '../features/v220/task-detail/TaskPage.tsx'
 import {StageView} from '../features/v220/tasks/StageView.tsx'
 import {Catalog} from '../features/v220/components/Catalog.tsx'
@@ -15,6 +18,8 @@ import {SpecViewer} from '../features/v220/specifications/SpecViewer.tsx'
 import {TestEvidence} from '../features/v220/quality/TestEvidence.tsx'
 import {Governance} from '../features/v220/governance/index.tsx'
 import {Runtime,ReleaseGate} from '../features/v220/delivery/index.tsx'
+import {VersionRecord} from '../features/v220/versions/index.tsx'
+import type {VersionRecordData} from '../features/v220/versions/index.tsx'
 import {parseTaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import type {TaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 
@@ -23,11 +28,20 @@ type Task=Parameters<typeof TaskPage>[0]
 type Stage=Parameters<typeof StageView>[0]
 type Row=Parameters<Task['open']>[0]
 type Version={canonicalVersion:string,versionId:string}
-type Detail={version:string,content:string}
+type Detail={version:string,content:string,acceptance?:string|null}
 type Local={kind:'local-only',name:string,page:string,projectId:string,versionId?:string,version?:string,goal?:string,
  access:string,repository:string|null,reason:string,rounds?:number,messages?:number,checkpoint?:number,lockRevision?:number|null}
 const isLocal=(x:unknown):x is Local=>!!x&&typeof x==='object'&&'kind' in x&&x.kind==='local-only'
-type Preferences={language:Locale|null,background:'light'|'dark'|'system'}
+type Preferences={language:Locale|null,background:'light'|'dark'|'system',agentConcurrency:number}
+// Old hosts and rows predate agentConcurrency: normalize to the bounded default instead of failing.
+function normalizePreferences(value:unknown):Preferences{
+ const x=value&&typeof value==='object'?value as Partial<Record<keyof Preferences,unknown>>:{}
+ const language=x.language==='zh-CN'||x.language==='en'?x.language:null
+ const background=x.background==='light'||x.background==='dark'||x.background==='system'?x.background:'system'
+ const agentConcurrency=typeof x.agentConcurrency==='number'&&Number.isSafeInteger(x.agentConcurrency)&&
+  x.agentConcurrency>=1&&x.agentConcurrency<=6?x.agentConcurrency:3
+ return {language,background,agentConcurrency}
+}
 type Header={name:string,projectId:string,binding?:{repoId:string}|null}
 type Node=import('react').ReactNode
 const enc=encodeURIComponent
@@ -70,7 +84,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const current=shell.getState().session
     if(!live||current.phase!=='signed-in'||current.session.sessionId!==session)return
     if(!r.ok){shell.sessionFailure?.(r.failure);return}
-    const value=r.value as Preferences
+    const value=normalizePreferences(r.value)
     applyPreference(value)
     set(value)
    }).catch(()=>{})
@@ -119,6 +133,12 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    }).catch(()=>fail(true))
   }
   const head=(...children:Node[])=>h('section',null,mode?back:null,error?h('p',{role:'alert'},message('操作未确认，请重新核对。','Operation unconfirmed.')):null,...children)
+  const ports:Ports={probe:c=>request('check',c),save:c=>request('settings',c),
+   preferences:async(language,background,agentConcurrency)=>{
+    const result=normalizePreferences(await request<Preferences>('account/preferences',{language,background,agentConcurrency}))
+    set(result);applyPreference(result)
+   },
+   rotate:(old,next)=>request('account/password',{old,next}),expired:()=>location.reload(),back:()=>history.back()}
   const local=(x:Local)=>{
    if(x.projectId!==p||x.versionId&&x.versionId!==v)throw Error('SCOPE')
    const reasons:Record<string,string>={
@@ -139,9 +159,11 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   const project=async(x:Header):Promise<Project>=>{
    const base='projects/'+enc(x.projectId)+'/versions'
    const [versions,meta]=await Promise.all([request<{data:Version[]}>(base),request<Detail[]>('project-detail'+query({projectId:x.projectId}))])
-   const read=(id:string)=>meta.find(r=>r.version===id)?.content??''
+   const record=(id:string)=>meta.find(r=>r.version===id)
+   const read=(id:string)=>record(id)?.content??''
    return {projectId:x.projectId,name:x.name,repository:x.binding?.repoId??read(''),live:null,
-    versions:versions.data.map(a=>({versionId:a.versionId,name:a.canonicalVersion,goal:read(a.versionId),phase:'—'}))}
+    versions:versions.data.map(a=>({versionId:a.versionId,name:a.canonicalVersion,goal:read(a.versionId),
+     acceptance:record(a.versionId)?.acceptance??undefined,phase:'—'}))}
   }
   const headers=async()=> (await request<{data:Header[]}>('projects')).data
   const get=async(id:string)=>{const x=(await headers()).find(x=>x.projectId===id);if(!x)throw Error('PROJECT');return project(x)}
@@ -149,8 +171,19 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    const scope=id?{kind:'PROJECT',projectId:id,versionId:null}:{kind:'GLOBAL'}
    return (await request<{evidenceRefs:string[]}>(path,{schemaVersion:1,action,payload,scope,expectedRevision,commandId:crypto.randomUUID()})).evidenceRefs[0]
   }
-  if(page==='projects')return load(async()=>{
-   const list=await headers(),initial=await Promise.all(list.map(project))
+  if(page==='projects'){
+   if(mode.startsWith('record/')){
+    const parts=mode.slice(7).split('/')
+    const [recordProject,recordVersion]=parts
+    if(parts.length!==2||!recordProject||!recordVersion)return head(h('p',{role:'alert'},message('版本记录范围无效','Invalid version record scope')))
+    return head(load(async()=>{
+     const data=await request<VersionRecordData>('version-record'+query({projectId:recordProject,versionId:recordVersion}))
+     if(data.projectId!==recordProject||data.versionId!==recordVersion)throw Error('SCOPE')
+     return h(VersionRecord,{data,lang:language==='en'?'en':'zh'})
+    }))
+   }
+   return load(async()=>{
+    const list=await headers(),initial=await Promise.all(list.map(project))
    return h('section',null,h('p',null,message('仓库名仅作登记，执行需单独授权。运行和交付状态请到运维页核验。','Repository names require separate authorization. Verify deployments under Operations.')),
     h('ul',null,...list.map(x=>h('li',{key:x.projectId},x.name+' · '+(x.binding?x.binding.repoId:message('待绑定','Unbound'))))),
     h(ProjectList,{initial,restore:cache.project,lang:language,ports:{
@@ -164,12 +197,13 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
       await request('project-detail',{projectId:id,versionId,content:goal})
       return get(id)
      },
-     addVersion:async(id,canonicalVersion,goal)=>{
+     addVersion:async(id,canonicalVersion,goal,acceptance)=>{
       if(!goal.trim()||goal.length>4096)throw Error('GOAL')
+      if(typeof acceptance!=='string'||!acceptance.trim()||acceptance.length>4096)throw Error('ACCEPTANCE')
       const record=(await request<{data:{projectId:string,revision:number}[]}>('projects')).data.find(x=>x.projectId===id)
       if(!record)throw Error('PROJECT')
       const versionId=await command('projects/'+enc(id)+'/versions','createVersion',id,{canonicalVersion},record.revision)
-      try{await request('project-detail',{projectId:id,versionId,content:goal})}
+      try{await request('project-detail',{projectId:id,versionId,content:goal,acceptance})}
       catch{
        const row=await get(id)
        if(!row.versions.some(x=>x.versionId===versionId))throw Error('VERSION')
@@ -189,24 +223,25 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
       return project(row)
      },
      settings:(projectId,version)=>{cache.project={projectId,version};location.hash=formatLocation({page:'settings',projectId,...(version?{versionId:version}:{})})},
+     record:(projectId,versionId)=>{cache.project={projectId,version:''};go('record/'+projectId+'/'+versionId)},
      select:async(projectId,versionId)=>{
       if(!(await get(projectId)).versions.some(x=>x.versionId===versionId))throw Error('VERSION')
       return {projectId,versionId}
      },
      confirmed:(projectId,versionId)=>{location.hash=formatLocation({page:'requirements',projectId,versionId});location.reload()}
     }}))
-  })
+   })
+  }
   if(page==='workbench')return load(async()=>{
    const projects=await Promise.all((await headers()).map(async x=>({...x,versions:(await request<{data:Version[]}>('projects/'+enc(x.projectId)+'/versions')).data})))
    return h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language})
   })
   if(page==='settings'){
-   const ports:Ports={probe:c=>request('check',c),save:c=>request('settings',c),
-    preferences:async(language,background)=>{const result=await request<Preferences>('account/preferences',{language,background});set(result);applyPreference(result)},
-    rotate:(old,next)=>request('account/password',{old,next}),expired:()=>location.reload(),back:()=>history.back()}
-   return head(h(Account,{ports,lang:language,key:pref?.background??'loading',background:pref?.background}),p?load(async()=>{
+   const background=pref?.background??'system',agentConcurrency=pref?.agentConcurrency??3
+   return head(h(Account,{ports,lang:language,key:JSON.stringify([pref?.language,background,agentConcurrency]),
+    background,agentConcurrency}),p?load(async()=>{
     const profiles=await request<Parameters<typeof Settings>[0]['profiles']|Local>('settings'+query({projectId:p}))
-    return isLocal(profiles)?local(profiles):h(Settings,{projectId:p,subject,lang:language,ports,profiles})
+    return isLocal(profiles)?local(profiles):h(Settings,{projectId:p,subject,lang:language,ports,profiles,background,agentConcurrency})
    }):null)
   }
   if(mode.startsWith('chat/'))return head(load(async()=>{
@@ -223,6 +258,41 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     },
     finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}})
   }))
+  if(page==='me')return load(async()=>{
+   type PreferencesResult=Parameters<typeof MePage>[0]['preferences']
+   type TaskRow=Parameters<typeof MePage>[0]['tasks'][number]
+   const timeZone=Intl.DateTimeFormat().resolvedOptions().timeZone
+   const preferences=normalizePreferences(await request<PreferencesResult>('account/preferences'))
+   const projects=await Promise.all((await headers()).map(async x=>({...x,
+    versions:(await request<{data:Version[]}>('projects/'+enc(x.projectId)+'/versions')).data})))
+   const read=async(path:string)=>checked(await http.read(path))
+   const tasks:TaskRow[]=[]
+   const seenCursors=new Set<string>()
+   let cursor=''
+   for(;;){
+    const page=await loadTasks(read,{...initialTaskQuery(),cursor},projects,timeZone)
+    tasks.push(...page.data)
+    if(!page.nextCursor)break
+    if(seenCursors.has(page.nextCursor))throw Error('PAGE')
+    seenCursors.add(page.nextCursor);cursor=page.nextCursor
+   }
+   const batch=await request<{items:Thread[],after:{updated:number,id:string}|null}>('thread-index')
+   if(!Array.isArray(batch.items))throw Error('HISTORY')
+   const sessions:Thread[]=[],seenSessions=new Set<string>()
+   for(const row of batch.items){
+    if(!row||row.subject!==subject||typeof row.id!=='string'||seenSessions.has(row.id))throw Error('HISTORY')
+    seenSessions.add(row.id);sessions.push(row)
+   }
+   const linkTo=(target:'settings'|'sessions')=>formatLocation({page:target,...(p?{projectId:p}:{}),...(v?{versionId:v}:{})})
+   const openSession=(id:string)=>{
+    const row=sessions.find(item=>item.id===id)
+    if(!row)return
+    requested.current=row
+    open('chat',id)
+   }
+   return h(MePage,{subject,name:login.name,lang:language,preferences,ports,tasks,sessions,openSession,
+    settingsHref:linkTo('settings'),sessionsHref:linkTo('sessions'),timeZone})
+  })
   if(page==='sessions')return load(async()=>{
    type Index=Parameters<typeof HistorySearch>[0]['rows']
    type Cursor={updated:number,id:string}
@@ -268,8 +338,13 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      plan?h('div',null,
       h('p',null,'r'+plan.revision+' · '+(plan.frozen?message('已冻结','Frozen'):plan.approved?message('已批准','Approved'):plan.reviewed?message('已审核','Reviewed'):message('待审核','Review pending'))),
       ...plan.dependsOn.map(dep=>{
-       if(dep.projectId!==p||dep.versionId!==v||dep.phase!==page||!parseTaskKey(dep).ok)throw Error('SCOPE')
-       return h('button',{key:dep.taskId,onClick:()=>open('task',dep.taskId)},message('前置任务 ','Prerequisite ')+dep.taskId)
+       if(dep.projectId!==p||dep.versionId!==v||!parseTaskKey(dep).ok)throw Error('SCOPE')
+       const crossPhase=dep.phase!==page
+       return h('button',{key:JSON.stringify(dep),onClick:()=>{
+        if(!crossPhase){open('task',dep.taskId);return}
+        go('')
+        location.hash=formatLocation({page:dep.phase,projectId:dep.projectId,versionId:dep.versionId,taskId:dep.taskId})
+       }},message('前置任务 ','Prerequisite ')+(crossPhase?dep.phase+' / ':'')+dep.taskId)
       }),
       !plan.frozen?btn(message('查看审核','Review'),()=>open('review',plan.digest)):null):null,
      page==='testing'?btn(message('任务测试与验收','Tests and acceptance'),()=>open('quality',taskId)):null,
@@ -342,13 +417,15 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     h(Governance,{rows:x.history,open:id=>open('ref',id),lang}))
   }))
   if(mode.startsWith('inspect/'))return head(load(async()=>{
-   const data=await request<{effects:string[],digest:string,canDeploy?:boolean}>('runtime'+query({...phase,inspect:suffix}))
-   return h('section',null,h('pre',null,data.effects.join('\n')),
-    data.canDeploy===false?message('只读预览','Read-only preview'):btn(message('确认','Confirm')+' '+suffix,()=>{
-    const reason=window.prompt(message('请输入恢复或回退依据','Reason for recovery or rollback'))?.trim()
+   const data=await request<{effects:string[],digest:string,operationPin?:string,canDeploy?:boolean}>('runtime'+query({...phase,inspect:suffix}))
+   return h('section',null,h('pre',null,data.effects.join('\n')),h('code',null,message('预览摘要 ','Preview digest ')+data.digest),
+    data.canDeploy===false?message('只读预览','Read-only preview'):!data.operationPin?h('p',{role:'alert'},message('部署绑定缺失，禁止确认。','Deployment binding missing; confirmation is blocked.')):h('form',{onSubmit:(e:import('react').FormEvent<HTMLFormElement>)=>{
+    e.preventDefault()
+    const reason=String(new FormData(e.currentTarget).get('reason')??'').trim()
     if(!reason)return
-    request(suffix,{...phase,digest:data.digest,reason}).then(()=>go('delivery'),()=>fail(true))
-   }))
+    request(suffix,{...phase,digest:data.operationPin,reason}).then(()=>go('delivery'),()=>fail(true))
+   }},h('label',null,message('恢复或回退依据','Recovery or rollback reason'),h('textarea',{name:'reason',required:true,maxLength:4096})),
+   h('button',{type:'submit'},message('确认','Confirm')+' '+suffix)))
   }))
   if(mode.startsWith('review/'))return head(h('form',{onSubmit:(e:import('react').FormEvent<HTMLFormElement>)=>{
    e.preventDefault();const data=new FormData(e.currentTarget)
