@@ -1,5 +1,5 @@
 import {fileURLToPath} from 'node:url'
-import {join,resolve,sep} from 'node:path'
+import {join,resolve,sep,isAbsolute} from 'node:path'
 import {mkdirSync,realpathSync,openSync,closeSync,unlinkSync} from 'node:fs'
 import {once} from 'node:events'
 import {verify} from './integrity.mjs'
@@ -23,6 +23,11 @@ function services(provide,context){
     fields.some(k=>typeof Object.getOwnPropertyDescriptor(value,k)?.value!=='function'))throw Error('INVALID_PORTS')
   }else if(key==='gateway'||key==='credentials'){
    if(typeof value?.[key==='gateway'?'probe':'has']!=='function')throw Error('INVALID_PORTS')
+  }else if(key==='cli'){
+   if(!value||Object.getPrototypeOf(value)!==Object.prototype)throw Error('INVALID_PORTS')
+   for(const [tool,path] of Object.entries(value)){
+    if(!['git','gh','codex','zcode'].includes(tool)||typeof path!=='string'||!isAbsolute(path))throw Error('INVALID_PORTS')
+   }
   }else throw Error('INVALID_PORTS')
   ports[key]=value
  }

@@ -6,7 +6,7 @@ import {loadTasks,initial as initialTaskQuery} from '../features/v220/workbench/
 import {MePage} from '../features/v220/account/Me.tsx'
 import {ProjectList} from '../features/v220/projects/index.tsx'
 import type {Project} from '../features/v220/projects/index.tsx'
-import {Account,Settings} from '../features/v220/settings/Settings.tsx'
+import {Settings} from '../features/v220/settings/Settings.tsx'
 import type {Ports} from '../features/v220/settings/Settings.tsx'
 import {ConversationPage,HistorySearch} from '../features/v220/conversations/ConversationPage.tsx'
 import type {Thread} from '../features/v220/conversations/index.ts'
@@ -47,7 +47,7 @@ function normalizePreferences(value:unknown):Preferences{
   x.agentConcurrency>=1&&x.agentConcurrency<=6?x.agentConcurrency:3
  return {language,background,agentConcurrency}
 }
-type Header={name:string,projectId:string,binding?:{repoId:string}|null}
+type Header={name:string,projectId:string,access?:string,binding?:{repoId:string}|null}
 type Node=import('react').ReactNode
 const enc=encodeURIComponent
 const query=(values:object)=>'?'+new URLSearchParams(Object.entries(values).map(([k,v])=>[k,String(v)])).toString()
@@ -144,7 +144,13 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const result=normalizePreferences(await request<Preferences>('account/preferences',{language,background,agentConcurrency}))
     set(result);applyPreference(result)
    },
-   rotate:(old,next)=>request('account/password',{old,next}),expired:()=>location.reload(),back:()=>history.back()}
+   rotate:(old,next)=>request('account/password',{old,next}),
+   bindRepository:async repository=>{
+    if(!p)throw Error('PROJECT')
+    const result=await request<{bound?:unknown}>('settings',{projectId:p,action:'bind',repository})
+    if(result?.bound!==true)throw Error('UNBOUND')
+   },
+   expired:()=>location.reload(),back:()=>history.back(),reload:()=>go(mode)}
   const local=(x:Local)=>{
    if(x.projectId!==p||x.versionId&&x.versionId!==v)throw Error('SCOPE')
    const reasons:Record<string,string>={
@@ -194,9 +200,9 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     h('ul',null,...list.map(x=>h('li',{key:x.projectId},x.name+' · '+(x.binding?x.binding.repoId:message('待绑定','Unbound'))))),
     h(ProjectList,{initial,restore:cache.project,lang:language,ports:{
      create:async(name,repository)=>{
-      if(!repository.trim()||repository.length>4096)throw Error('REPOSITORY')
+      if(repository.length>4096)throw Error('REPOSITORY')
       const projectId=await command('projects','createProject',null,{name})
-      await request('project-detail',{projectId,content:repository})
+      if(repository.trim())await request('project-detail',{projectId,content:repository})
       return get(projectId)
      },
      completeGoal:async(id,versionId,goal)=>{
@@ -244,11 +250,25 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   })
   if(page==='settings'){
    const background=pref?.background??'system',agentConcurrency=pref?.agentConcurrency??3
-   return head(h(Account,{ports,lang:language,key:JSON.stringify([pref?.language,background,agentConcurrency]),
-    background,agentConcurrency}),p?load(async()=>{
-    const profiles=await request<Parameters<typeof Settings>[0]['profiles']|Local>('settings'+query({projectId:p}))
-    return isLocal(profiles)?local(profiles):h(Settings,{projectId:p,subject,lang:language,ports,profiles,background,agentConcurrency})
-   }):null)
+   if(!p)return head(load(async()=>{
+    const cliValue=await request<unknown>('cli-status').catch(()=>null)
+    return h(Settings,{projectId:'',subject,lang:language,ports,profiles:[],background,agentConcurrency,
+     accountName:login.name,...(cliValue===null?{cliFailed:true}:{cli:cliValue})})
+   }))
+   return head(load(async()=>{
+    const [profileValue,cliValue,projects,details]=await Promise.all([
+     request<Parameters<typeof Settings>[0]['profiles']|Local>('settings'+query({projectId:p})),
+     request<unknown>('cli-status').catch(()=>null),
+     headers().catch(():Header[]=>[]),
+     request<Detail[]>('project-detail'+query({projectId:p})).catch(():Detail[]=>[])
+    ])
+    const localInfo=isLocal(profileValue)?profileValue:null,header=projects.find(x=>x.projectId===p)
+    const repository=localInfo?.repository??header?.binding?.repoId??details.find(x=>x.version==='')?.content??null
+    const project={name:localInfo?.name??header?.name,repository,access:localInfo?.access??header?.access}
+    const profiles=localInfo?[]:profileValue as Parameters<typeof Settings>[0]['profiles']
+    return h(Settings,{projectId:p,subject,lang:language,ports,profiles,background,agentConcurrency,project,
+     accountName:login.name,...(localInfo?{localOnly:true}:{}),...(cliValue===null?{cliFailed:true}:{cli:cliValue})})
+   }))
   }
   if(mode.startsWith('chat/'))return head(load(async()=>{
    const initial=await request<Chat>('threads/'+enc(mode.slice(5)))

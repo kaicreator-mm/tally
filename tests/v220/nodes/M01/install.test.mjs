@@ -108,6 +108,8 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  await assert.rejects(startInstalled(open,()=>({extend(){}})),/INVALID_PORTS/)
  await assert.rejects(startInstalled(open,()=>({profiles:{read(){}}})),/INVALID_PORTS/)
  await assert.rejects(startInstalled(open,()=>({evidence:{}})),/INVALID_PORTS/)
+ await assert.rejects(startInstalled(open,()=>({cli:'relative/tool'})),/INVALID_PORTS/)
+ await assert.rejects(startInstalled(open,()=>({cli:{unknown:'/absolute/tool'}})),/INVALID_PORTS/)
  current=await startInstalled(open,meta=>({...provide(meta),evidence:scope=>({scope,value:[]})}))
  const evidence=await fetch(api+'evidence?'+new URLSearchParams({...scope,phase:'testing'}),{headers})
  assert.deepEqual(await evidence.json(),{items:[]})

@@ -7,7 +7,14 @@ export type Project={projectId:string,name:string,repository:string,live:string|
 type Actions={completeGoal?:(projectId:string,versionId:string,goal:string)=>Promise<Project>,create:(name:string,repository:string)=>Promise<Project>,addVersion:(id:string,name:string,goal:string,acceptance:string)=>Promise<Project>,
  bind:(id:string,repository:string)=>Promise<Project>,settings:(id:string,version:string)=>void,record?:(projectId:string,versionId:string)=>void,
  select:(project:string,version:string)=>Promise<{projectId:string,versionId:string}>,confirmed:(p:string,v:string)=>void}
-const repo=(s:string)=>s.length<=4096&&/^[a-z\d_-][a-z\d._-]*\/[a-z\d_-][a-z\d._-]*$/i.test(s)
+const repo=(s:string)=>s.length===0||s.length<=4096&&/^[a-z\d_-][a-z\d._-]*\/[a-z\d_-][a-z\d._-]*$/i.test(s)
+const createError=(error:unknown,t:string,lang:Lang)=>{
+ const code=error instanceof Error?error.message:''
+ if(code==='NAME_REQUIRED')return lang==='en'?'Enter a project name.':'请输入项目名称。'
+ if(code==='DUPLICATE_PROJECT')return lang==='en'?'This project already exists. Create a version in it instead.':'已存在同名项目，请在该项目内新建版本。'
+ if(code==='REPOSITORY')return lang==='en'?'Leave repository blank or use owner/repo.':'仓库可留空；绑定远程仓库时请使用 owner/repo 格式。'
+ return t
+}
 export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:string,version:string},initial:Project[],lang:Lang,ports:Actions}){
  const t=labels[lang],[rows,replace]=useState(initial),[id,open]=useState(restore?.projectId??''),[busy,lock]=useState(false),[error,set]=useState('')
  const p=rows.find(x=>x.projectId===id)
@@ -15,11 +22,13 @@ export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:st
   const name=String(data.get('name')).trim(),repository=String(data.get('repository')).trim()
   lock(true);set('')
   try{
-   if(!name||!repo(repository)||rows.some(x=>x.name.toLowerCase()===name.toLowerCase()))throw Error()
+   if(!name)throw Error('NAME_REQUIRED')
+   if(rows.some(x=>x.name.toLowerCase()===name.toLowerCase()))throw Error('DUPLICATE_PROJECT')
+   if(!repo(repository))throw Error('REPOSITORY')
    const r=await ports.create(name,repository)
    if(!r.projectId||r.name!==name||r.repository!==repository||rows.some(x=>x.projectId===r.projectId))throw Error()
    replace([...rows,r]);open(r.projectId)
-  }catch{set(t[15])}finally{lock(false)}
+  }catch(error){set(createError(error,t[15],lang))}finally{lock(false)}
  }
  if(p)return <><button onClick={()=>open('')}>{t[0]}</button>
  <VersionList restored={restore?.projectId===id?restore.version:undefined} key={id} p={p} ports={ports} lang={lang} replace={r=>replace(rows.map(x=>x===p?r:x))}/></>
@@ -27,7 +36,7 @@ export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:st
  <tbody>{rows.map(r=><tr key={r.projectId}><td><button disabled={busy} onClick={()=>open(r.projectId)}>{r.name}</button></td>
  <td>{r.versions.length}</td><td>{r.live??'—'}</td><td>{r.repository}</td></tr>)}</tbody></table>
  <form onSubmit={e=>{e.preventDefault();void create(new FormData(e.currentTarget))}}>
- <label>{t[5]}<input name="name" required/></label><label>{t[26]}<input required placeholder="owner/repo" name="repository"/></label>
+ <label>{t[5]}<input name="name" required/></label><label>{lang==='en'?'Repository (optional, owner/repo)':'仓库（可选，owner/repo）'}<input placeholder="owner/repo" name="repository"/></label>
  <button disabled={busy}>{t[1]}</button></form><p role="status">{error}</p></section>
 }
 export function VersionList({p,lang,ports,replace,restored}:{restored?:string,p:Project,lang:Lang,ports:Actions,replace:(p:Project)=>void}){

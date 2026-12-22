@@ -49,7 +49,17 @@ export function profileSettings(store:Pick<Store,'transact'>,hasher:Hasher){
   return {rotatePassword,savePreferences}
 }
 
-type Tool='git'|'gh'|'codex'|'zcode'
+export const CLI_TOOLS=['git','gh','codex','zcode'] as const
+export type Tool=typeof CLI_TOOLS[number]
+export type CliStatus={id:Tool,available:true,version:string}|{id:Tool,available:false,error:'CLI_UNAVAILABLE'}
+// Fixed system locations only. Browser input, PATH lookup and environment overrides never reach a probe;
+// codex and zcode come only from trusted host options.
+const SYSTEM_CLI_CANDIDATES:Partial<Record<Tool,readonly string[]>>=process.platform==='win32'
+  ?{git:['C:\\Program Files\\Git\\cmd\\git.exe','C:\\Program Files\\Git\\bin\\git.exe',
+      'C:\\Program Files\\Git\\mingw64\\bin\\git.exe','C:\\Program Files (x86)\\Git\\cmd\\git.exe'],
+    gh:['C:\\Program Files\\GitHub CLI\\gh.exe','C:\\Program Files (x86)\\GitHub CLI\\gh.exe']}
+  :{git:['/usr/bin/git','/usr/local/bin/git','/opt/homebrew/bin/git','/bin/git'],
+    gh:['/usr/bin/gh','/usr/local/bin/gh','/opt/homebrew/bin/gh']}
 export function probeCli(approved:Partial<Record<Tool,string>>,id:Tool){
   const file=approved[id]
   if(!['git','gh','codex','zcode'].includes(id)||typeof file!=='string'||!isAbsolute(file)||
@@ -57,9 +67,23 @@ export function probeCli(approved:Partial<Record<Tool,string>>,id:Tool){
   const result=spawnSync(file,['--version'],{shell:false,timeout:5000,maxBuffer:16384,windowsHide:true,
     encoding:'utf8',env:{LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GH_NO_UPDATE_NOTIFIER:'1'},stdio:['ignore','pipe','ignore']})
   const match=result.stdout?.trim().split('\n')[0]?.match(/^([\w-]+)(?: version)?\s+v?(\d+\.\d+(?:\.\d+)?(?:-[\w-]+(?:\.[\w-]+)*)?(?:\+[\w-]+(?:\.[\w-]+)*)?)(?=\s|$|\.windows\.)/i)
-  if(result.status!==0||!match||match[1]?.toLowerCase().replace(/-cli$/,'')!==id)throw Error('CLI_UNAVAILABLE')
-  return {id,version:match[2],capability:'version'}
+  const version=match?.[2]
+  if(result.status!==0||!match||!version||match[1]?.toLowerCase().replace(/-cli$/,'')!==id)throw Error('CLI_UNAVAILABLE')
+  return {id,version,capability:'version'}
 }
+export function cliInventory(trusted:Partial<Record<Tool,string>>={}):CliStatus[]{
+  const supplied=trusted&&typeof trusted==='object'?trusted:{}
+  return CLI_TOOLS.map(id=>{
+    const own=Object.hasOwn(supplied,id)?supplied[id]:undefined
+    const candidates=[...(typeof own==='string'?[own]:[]),...(SYSTEM_CLI_CANDIDATES[id]??[])]
+    for(const file of new Set(candidates)){
+      try{return {id,available:true,version:probeCli({[id]:file},id).version}}
+      catch{/* Unavailable candidates are not distinguished; no path leaves this function. */}
+    }
+    return {id,available:false,error:'CLI_UNAVAILABLE'}
+  })
+}
+export const cliStatus=cliInventory
 
 type Provider='github'|'woodpecker'
 type Target={subject:string,project:string,account:string,repoId:string,connection:string,revision:number,expires:number}

@@ -22,7 +22,8 @@ import {DESIGNS} from '../designs/index.ts'
 import {PLANNING,PLANNING_NEXT} from '../planning/index.ts'
 import type {SkipRecord} from '../planning/index.ts'
 import {EXECUTOR} from '../executor/index.ts'
-import {SETTINGS,PREFERENCES_NEXT,profileSettings} from '../integrations/index.ts'
+import {SETTINGS,PREFERENCES_NEXT,profileSettings,cliInventory} from '../integrations/index.ts'
+import type {Tool as CliTool} from '../integrations/index.ts'
 import {COMPONENTS,createComponents} from '../components/index.ts'
 import {DISPATCH} from '../dispatch/index.ts'
 import {VERIFICATION} from '../verifier/index.ts'
@@ -61,6 +62,7 @@ type Options=Services&{origin:string,installedGeneration?:number,
  deployment?:(actor:Id,scope:{projectId:Id,versionId:Id})=>
   {port:Parameters<typeof operations>[1],pin:string,snapshot:unknown}|null,
  workflows?:Workflows,catalog?:Parameters<typeof createComponents>[1],credentials?:CredentialRefs,gateway?:Gateway,policy?:(actor:string,t:Target)=>Policy|null,
+ cli?:Partial<Record<CliTool,string>>,
  log?:(v:Record<string,unknown>)=>void,extend?:(context:{actor:string,path:string,write:boolean,input:unknown})=>Promise<unknown>}
 const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,string>}).query??{}
 type PlanState='DRAFT'|'REVIEWED'|'APPROVED'|'FROZEN'
@@ -350,6 +352,8 @@ export function registerRoutes(store:Store,opts:Options){
     }
    }})
   }
+  // Read-only inventory from host-approved executable paths. HTTP input never reaches the probe.
+  route('GET','cli-status',()=>cliInventory(opts.cli??{}))
   route('GET','tasks',(who,_id,_b,ctx)=>{
    const {timeZone,...filters}=queryOf(ctx)
    return (timeZone===undefined?index:indexFor(timeZone)).scanTasks(who,filters)

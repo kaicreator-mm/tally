@@ -21,7 +21,7 @@ createRoot(document.getElementById('root')).render(<><ProjectList initial={initi
 """
 with TemporaryDirectory() as d,sync_playwright() as pw:
  js=Path(d,'app.js')
- run([str(root/'node_modules/.bin/esbuild'),'--bundle','--loader=tsx','--jsx=automatic','--outfile='+str(js)],input=source,cwd=root,text=True,check=True)
+ run(['node',str(root/'node_modules/esbuild/bin/esbuild'),'--bundle','--loader=tsx','--jsx=automatic','--outfile='+str(js)],input=source,cwd=root,text=True,check=True)
  b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
  p=b.new_page()
  p.set_default_timeout(3500)

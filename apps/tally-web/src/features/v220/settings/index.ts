@@ -31,3 +31,35 @@ export function projectTarget(p:{projectId:string,versions:{name:string}[]},id:s
  if(p.projectId!==id||!v||v.length>100||p.versions.some(x=>x.name.normalize('NFKC').trim().toLowerCase()===v.toLowerCase()))throw Error('VERSION')
  return v
 }
+export const cliIds=['git','gh','codex','zcode'] as const
+export type CliId=typeof cliIds[number]
+export type CliStatus={id:CliId,available:true,version:string}|{id:CliId,available:false,error:'CLI_UNAVAILABLE'}
+// Keep the inventory shape tight: the web treats anything else as unavailable and never renders a path.
+export function normalizeCli(value:unknown):CliStatus[]{
+ const rows=Array.isArray(value)?value:[]
+ return cliIds.map(id=>{
+  const found=rows.find(row=>row&&typeof row==='object'&&(row as {id?:unknown}).id===id) as Record<string,unknown>|undefined
+  if(found?.available===true&&typeof found.version==='string'&&/^\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.+-]+)?$/.test(found.version))
+   return {id,available:true,version:found.version}
+  return {id,available:false,error:'CLI_UNAVAILABLE'}
+ })
+}
+// The locked host dependency, verified against apps/tally-host/dist/vendor and package-lock.json.
+export const sdkInfo={
+ displayName:'Domain Harness SDK',
+ packageName:'domain-harness',
+ version:'0.11.11',
+ coreDigest:'5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3',
+ lockDigest:'57c883bbc16da77fe1ca3dbe647b908c3766f81c74f55165811675e66d8b0b60',
+ integrity:'sha512-mr+zV53uoW/1//2s9bC000YUph9nHrrsZ1wQsHK+0OJ6LRtISC3IFbb13LZOdPQ0Y7Sw9GS5k8lkCT/+ThOX9w==',
+ resolved:'file:dist/vendor/kaicreator-domain-harness-0.11.11.tgz'
+} as const
+export function ciState(a:Config|undefined){
+ return {configured:!!a,host:a?`${a.address}:${a.port}`:null,pipeline:a?a.alias:null,
+  enabled:a?a.policy!=='OFF':false}
+}
+export const validRepository=(value:string)=>/^[a-z0-9_-][a-z0-9_.-]*\/[a-z0-9_-][a-z0-9_.-]*$/i.test(value)
+export function projectLinks(projectId:string){
+ const query=projectId?'?projectId='+encodeURIComponent(projectId):''
+ return {projects:'#/projects'+query,components:'#/components'+query}
+}

@@ -1,21 +1,4 @@
-.task-board{color:inherit;min-width:0}
-.task-board .task-filters,.task-board nav{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
-.task-board nav{align-items:center;margin-top:16px}
-.task-board .task-filters label{display:grid;gap:5px;font-size:14px;max-width:100%}
-.task-board .task-filters > *{min-width:0;max-width:100%}
-.task-board :is(input,select,button){font:inherit;padding:7px 10px;border:1px solid #bdc8d9;border-radius:6px;background:transparent;color:inherit;max-width:100%;box-sizing:border-box}
-.task-board button:enabled{cursor:pointer}
-.task-board button:disabled{opacity:.5}
-.task-board p{font-size:14px}
-.task-board .task-count{font-size:14px;margin:12px 0 8px}
-.task-board .task-grid{overflow:auto;max-width:100%}
-.task-board table{border-collapse:collapse;width:100%;text-align:left}
-.task-board :is(td,th){border-bottom:1px solid #cdd6e3;padding:13px 10px;white-space:nowrap}
-.task-board a{color:#2056b9;text-underline-offset:3px}
-.task-board :focus-visible{outline:2px solid #3170ce;outline-offset:2px}
-@media (max-width:767px){
-  .task-board .task-filters{flex-direction:column;align-items:stretch}
-  .task-board .task-filters > *{width:100%}
-  .task-board :is(td,th){white-space:normal;overflow-wrap:anywhere}
-  .task-board nav{flex-wrap:wrap}
-}
+/* Task board styles are owned by ../../../shell/views/shell.css so light/dark tokens and the
+   ledger visual hierarchy stay in one place. Keep this file as the feature-level hook for
+   any future task-board-only overrides. */
+.task-board { min-width: 0; }

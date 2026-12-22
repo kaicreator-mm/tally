@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {checked,saveConfig,projectTarget,validateAgentConcurrency,concurrencyRange} from '../../../../apps/tally-web/src/features/v220/settings/index.ts'
+import {checked,saveConfig,projectTarget,validateAgentConcurrency,concurrencyRange,normalizeCli,ciState,validRepository,projectLinks} from '../../../../apps/tally-web/src/features/v220/settings/index.ts'
 const a={projectId:'a',kind:'Agent',alias:'builder',address:'localhost',port:5001,credential:'device',policy:'PIN',revision:2}
 const receipt={...a,passed:true,checkId:'ref1',expires:90}
 test('any edit invalidates the probe, even when a different project has the same name',()=>{
@@ -27,4 +27,29 @@ test('agent concurrency is validated from 1 through 6 for numeric and form value
  assert.equal(validateAgentConcurrency('3'),3)
  for(const bad of [0,7,-1,2.5,'0','7','3.5','03','',null,undefined,Number.NaN,'six',true,{}])
   assert.throws(()=>validateAgentConcurrency(bad),/CONCURRENCY/,String(bad))
+})
+test('CLI inventory keeps only bounded id/version fields and never renders paths',()=>{
+ const rows=normalizeCli([
+  {id:'git',available:true,version:'2.52.0',path:'C:\\secret\\git.exe'},
+  {id:'gh',available:false,error:'CLI_UNAVAILABLE',path:'/secret/gh'},
+  {id:'codex',available:true,version:'bad version with spaces'},
+  {id:'other',available:true,version:'1.0.0'}
+ ])
+ assert.deepEqual(rows,[
+  {id:'git',available:true,version:'2.52.0'},
+  {id:'gh',available:false,error:'CLI_UNAVAILABLE'},
+  {id:'codex',available:false,error:'CLI_UNAVAILABLE'},
+  {id:'zcode',available:false,error:'CLI_UNAVAILABLE'}
+ ])
+ assert.equal(JSON.stringify(rows).includes('secret'),false)
+})
+test('CI state, repository binding and project links are derived from real profile values',()=>{
+ assert.deepEqual(ciState(undefined),{configured:false,host:null,pipeline:null,enabled:false})
+ assert.deepEqual(ciState(a),{configured:true,host:'localhost:5001',pipeline:'builder',enabled:true})
+ assert.deepEqual(ciState({...a,policy:'OFF'}),{configured:true,host:'localhost:5001',pipeline:'builder',enabled:false})
+ assert.equal(validRepository('org/repo'),true)
+ for(const bad of ['','org','org/','/repo','org/repo/extra','org repo/x','org/../repo'])
+  assert.equal(validRepository(bad),false,bad)
+ assert.deepEqual(projectLinks('p 1'),{projects:'#/projects?projectId=p%201',components:'#/components?projectId=p%201'})
+ assert.deepEqual(projectLinks(''),{projects:'#/projects',components:'#/components'})
 })
