@@ -36,8 +36,8 @@ export {bindWorkflow} from './workflow.ts'
 export {serveWeb} from './http.ts'
 
 export function registerMigrations(){
- return [...HOST_CORE,...MODELS,...MODEL_POLICY,...CLAIMS,...ATTEMPTS,...CONVERSATIONS,...DESIGNS,...PLANNING,
-  ...SETTINGS,...COMPONENTS,...EXECUTOR,...DISPATCH,...VERIFICATION,...PATCHES,...OPERATIONS_RUNTIME,
+ return [...HOST_CORE,...MODELS,...MODEL_POLICY,...CLAIMS,...ATTEMPTS,...CONVERSATIONS,...DESIGNS,...PLANNING.filter(item=>item.id!=='planning/2'),
+  ...SETTINGS.filter(item=>item.id!=='preferences/2'),...COMPONENTS,...EXECUTOR,...DISPATCH,...VERIFICATION,...PATCHES,...OPERATIONS_RUNTIME,
   migration('project-detail/1',tx=>{tx.run('CREATE TABLE project_detail (project TEXT,version TEXT,content TEXT NOT NULL,PRIMARY KEY(project,version))',[])}),
   // New migrations are appended after the legacy project-detail/1 marker so every older database
   // remains a strict prefix of this registration order.

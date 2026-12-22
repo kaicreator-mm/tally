@@ -16,6 +16,9 @@ import type {Graph,Patch,Phase,Ref} from '../../../../packages/tally-contracts/s
 export const PLANNING=[migration('planning/1',tx=>{
   tx.run('CREATE TABLE plan_events(scope TEXT, seq INTEGER, record TEXT NOT NULL, PRIMARY KEY(scope,seq))',[])
   tx.run('CREATE TABLE publication_ops(id TEXT PRIMARY KEY, scope TEXT NOT NULL, item TEXT NOT NULL, kind TEXT NOT NULL, request TEXT NOT NULL, receipt TEXT)',[])
+}),migration('planning/2',tx=>{
+  // Skip records live beside graph plans. They never fabricate a graph or reuse plan_events.
+  tx.run('CREATE TABLE skip_events(scope TEXT, seq INTEGER, record TEXT NOT NULL, PRIMARY KEY(scope,seq))',[])
 })]
 export const PLANNING_NEXT=[migration('planning/2',tx=>{
   // Skip records live beside graph plans. They never fabricate a graph or reuse plan_events.
