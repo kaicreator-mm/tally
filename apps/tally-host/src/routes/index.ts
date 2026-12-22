@@ -19,6 +19,7 @@ import {createTaskIndex,rowKey} from '../task-index/index.ts'
 import type {TaskMetadata,TaskRow} from '../task-index/index.ts'
 import {DESIGNS} from '../designs/index.ts'
 import {PLANNING} from '../planning/index.ts'
+import type {SkipRecord} from '../planning/index.ts'
 import {EXECUTOR} from '../executor/index.ts'
 import {SETTINGS,profileSettings} from '../integrations/index.ts'
 import {COMPONENTS,createComponents} from '../components/index.ts'
@@ -27,8 +28,8 @@ import {VERIFICATION} from '../verifier/index.ts'
 import {PATCHES,workspaceFiles} from '../workspace-files/index.ts'
 import {OPERATIONS_RUNTIME,operations} from '../operations-runtime/index.ts'
 import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
-import {PHASES,parseTaskKey,parseTarget,targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
-import type {Phase,Graph,Target,Attempt,RunRequest} from '../../../../packages/tally-contracts/src/teams/index.ts'
+import {PHASES,parseRef,parseTaskKey,parseTarget,targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
+import type {Phase,Graph,Target,Attempt,RunRequest,Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {bindWorkflow} from './workflow.ts'
 import type {Workflows} from './workflow.ts'
 export {bindWorkflow} from './workflow.ts'
@@ -59,9 +60,13 @@ const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,strin
 type PlanState='DRAFT'|'REVIEWED'|'APPROVED'|'FROZEN'
 type VersionSnapshot={phase:Phase,seq:number,revision:number,digest:string,state:PlanState,tasks:number,
  author:string,review:{actor:string,reason:string}|null,approval:{actor:string,reason:string}|null,graph:Graph}
-type VersionPhase={phase:Phase,source:'plan'|'chat',
+type SkipState='DRAFT'|'REVIEWED'|'APPROVED'
+type SkipDecision={actor:string,reason:string}
+type SkipSummary={phase:Phase,seq:number,digest:string,reason:string,evidence:Ref,author:string,
+ review:SkipDecision|null,approval:SkipDecision|null,previous:string|null,state:SkipState,context:string}
+type VersionPhase={phase:Phase,source:'plan'|'chat'|'skip',
  plan:null|{seq:number,revision:number,digest:string,state:PlanState,tasks:number},
- chat:{rounds:number,messages:number,checkpoint:number}}
+ skip?:SkipSummary,chat:{rounds:number,messages:number,checkpoint:number}}
 type VersionRuntime={available:true,live:string,checks:{id:string,healthy:boolean}[],
  history:{source:string,decision:string,actor:string,time:string}[],release:unknown}|{available:false,reason:string}
 const SNAPSHOT_LIMIT=10
@@ -72,6 +77,13 @@ const DAG_CHAT_FIELDS=['action','target','dependencies','goal','name','check','a
 const DAG_ACTIONS=['reviseGoal','setDependencies','splitTask','remove','reorder','addTask','reviewInputs'] as const
 const planState=(p:{frozen:boolean,review:unknown,approval:unknown}):PlanState=>
  p.frozen?'FROZEN':p.approval?'APPROVED':p.review?'REVIEWED':'DRAFT'
+const skipState=(s:{review:unknown,approval:unknown}):SkipState=>s.approval?'APPROVED':s.review?'REVIEWED':'DRAFT'
+// Skip read models never carry a fabricated graph. The stage and version archive expose the same
+// durable basis; review and approval stay keyed by the record digest.
+const skipSummary=(s:SkipRecord):SkipSummary=>({phase:s.phase,seq:s.seq,digest:s.digest,reason:s.reason,
+ evidence:s.evidence,author:s.author,review:s.review,approval:s.approval,previous:s.previous,state:skipState(s),
+ context:s.context})
+const skipView=(s:SkipRecord)=>({kind:'skip' as const,projectId:s.projectId,versionId:s.versionId,...skipSummary(s)})
 export function registerRoutes(store:Store,opts:Options){
  const services=serviceRoutes(opts,store,opts.installedGeneration)
  const ports={...sqlitePorts(store),clock:{now:()=>new Date().toISOString()},ids:{next:()=>asId(randomUUID())!},
@@ -79,11 +91,44 @@ export function registerRoutes(store:Store,opts:Options){
  const hasher=scryptHasher(),account=profileSettings(store,hasher)
  const attempts=createAttempts({...ports,store,objects:createFileObjects(dirname(store.path))})
  const requestPlans=new AsyncLocalStorage<Map<string,unknown>>()
+ type ExposedSkip=SkipSummary
+ // Downstream providers see the current skip basis when it exists. Skip records stay phase-scoped;
+ // seeing an upstream digest/state never grants review or approval to a downstream phase.
+ function storedSkips(projectId:Id,versionId:Id):ExposedSkip[]{
+  try{
+   const rows=store.select<{record:string}>(
+    "SELECT record FROM skip_events WHERE json_extract(record,'$.projectId')=? AND json_extract(record,'$.versionId')=?",
+    [projectId,versionId],10000)
+   const latest=new Map<Phase,SkipRecord>()
+   for(const row of rows){
+    try{
+     const record=JSON.parse(row.record) as SkipRecord
+     if(!record||record.projectId!==projectId||record.versionId!==versionId)continue
+     const prior=latest.get(record.phase)
+     if(!prior||record.seq>=prior.seq)latest.set(record.phase,record)
+    }catch{}
+   }
+   return PHASES.flatMap(phase=>{
+    const record=latest.get(phase)
+    return record?[skipSummary(record)]:[]
+   })
+  }catch{return []}
+ }
+ function workflowContext(actor:string,context:{projectId:Id,versionId:Id,phase:Phase}){
+  const base={...context,actor}
+  const skips=storedSkips(context.projectId,context.versionId)
+  if(!skips.length)return base
+  const position=PHASES.indexOf(context.phase)
+  const current=skips.find(item=>item.phase===context.phase)
+  const upstream=skips.filter(item=>PHASES.indexOf(item.phase)<position)
+  return {...base,...(current?{skip:current}:{}),...(upstream.length?{upstreamSkips:upstream}:{})}
+ }
  function plannerFor(actor:string,context:{actor?:string,projectId:Id,versionId:Id,phase:Phase}){
   const compute=()=>{
-   const workflow=opts.workflows?.({...context,actor})??null
+   const workflow=opts.workflows?.(workflowContext(actor,{projectId:context.projectId,versionId:context.versionId,phase:context.phase}))??null
    const bound=workflow?bindWorkflow(store,attempts,{...context,actor},workflow):null
-   return {workflow,bound,plan:bound?.planner?.read()??null}
+   const planner=bound?.planner,plan=planner?.read()??null
+   return {workflow,bound,plan,skip:plan?null:planner?.readSkip()??null}
   }
   const cache=requestPlans.getStore(),key=JSON.stringify([actor,context.projectId,context.versionId,context.phase])
   if(!cache)return compute()
@@ -99,7 +144,7 @@ export function registerRoutes(store:Store,opts:Options){
   for(const scope of scopes)for(const phase of PHASES){
    const {plan}=plannerFor(actor,{...scope,phase})
    if(!plan)continue
-   for(const node of plan.graph.nodes)rows.push({schemaVersion:1,requestId:asId(digest(['planned',plan.digest,node.key]))!,
+   for(const node of plan.graph.nodes)rows.push({schemaVersion:1,requestId:asId('planned-'+digest(['planned',plan.digest,node.key]))!,
     conversationId:asId(plan.digest)!,round:plan.graph.revision,target:{kind:'TASK',key:node.key},kind:'runTask'})
   }
   return rows
@@ -232,11 +277,11 @@ export function registerRoutes(store:Store,opts:Options){
    const thread=target.ok?store.select<{round:number,last:number,checkpoint:number}>(
     'SELECT round,last,checkpoint FROM chat_thread WHERE actor=? AND target_key=?',[actor,targetKey(target.value)],1)[0]:undefined
    const chat={rounds:thread?.round??0,messages:thread?.last??0,checkpoint:thread?.checkpoint??0}
-   let source:'plan'|'chat'='chat',plan:VersionPhase['plan']=null
+   let source:'plan'|'chat'|'skip'='chat',plan:VersionPhase['plan']=null,skip:SkipSummary|null=null
    if(opts.workflows){
     const context={projectId,versionId,phase}
     try{
-     const {bound,plan:current}=plannerFor(actor,context)
+     const {bound,plan:current,skip:currentSkip}=plannerFor(actor,context)
      const planner=bound?.planner
      if(planner&&current){
       source='plan'
@@ -252,10 +297,13 @@ export function registerRoutes(store:Store,opts:Options){
        for(let seq=1;seq<=upto;seq++)if(!seen.has(seq))truncated=true
       }catch{truncated=true}
       if(current.seq>SNAPSHOT_LIMIT)truncated=true
+     }else if(planner&&currentSkip){
+      source='skip'
+      skip=skipSummary(currentSkip)
      }
     }catch{/* A provider that cannot read this phase falls back to its durable chat counts. */}
    }
-   phases.push({phase,source,plan,chat})
+   phases.push({phase,source,plan,...(skip?{skip}:{}),chat})
   }
   let runtime:null|VersionRuntime=null
   if(opts.runtime){
@@ -314,7 +362,7 @@ export function registerRoutes(store:Store,opts:Options){
     if(!key.ok)throw e
     const {projectId,versionId,phase}=key.value
     if(!await ports.projects.access(projectId,who)||!(await ports.projects.versions(projectId)).some(v=>v.versionId===versionId))throw e
-    const context={actor:who,projectId,versionId,phase},w=opts.workflows(context)
+    const context={actor:who,projectId,versionId,phase},w=opts.workflows(workflowContext(who,{projectId,versionId,phase}))
     if(!w){if(detail)return detail;throw e}
     const plan=bindWorkflow(store,attempts,context,w).planner?.read()
     const node=plan?.graph.nodes.find(n=>digest(n.key)===digest(key.value))
@@ -405,7 +453,7 @@ export function registerRoutes(store:Store,opts:Options){
    account.rotatePassword(who,store.snapshot().revision,b.old,b.next);return {closed:true}
   })
   for(const [method,paths] of [['GET',['project-detail','version-record','stage','publication','components','component-lock','settings','evidence','runtime','specifications','workspace']],
-   ['POST',['project-detail','plan','patches','review','publish','dispatch','pause','component-preview','component-lock','check','settings','qa-action','reconcile','spec-action','switch','recover','rollback']]] as const){
+   ['POST',['project-detail','plan','patches','review','publish','dispatch','pause','component-preview','component-lock','check','settings','qa-action','reconcile','spec-action','switch','recover','rollback','skip-reconfirm']]] as const){
    for(const path of paths)route(method,path,async(actor,_id,b,ctx)=>{
     const input=method==='GET'?queryOf(ctx):b
     const project=input.projectId
@@ -532,9 +580,10 @@ export function registerRoutes(store:Store,opts:Options){
      const change={...scope,name:String(input.name),version:String(input.version),expectedRevision:Number(input.expectedRevision)}
      return path==='component-preview'?catalog.previewPin(actor,change):catalog.lockComponent(actor,change,String(input.digest))
     }
-    if(opts.workflows&&versionId&&typeof input.phase==='string'&&['plan','stage','dispatch','review','publish','pause','patches','publication'].includes(path)){
+    if(opts.workflows&&versionId&&typeof input.phase==='string'&&['plan','stage','dispatch','review','publish','pause','patches','publication','skip-reconfirm'].includes(path)){
      if(!parseTarget({kind:'DAG',projectId:pid,versionId,phase:input.phase}).ok)throw new Refusal(422,'INVALID_INPUT')
-     const context={actor,projectId:pid,versionId,phase:input.phase},ports=opts.workflows(context)
+     const context={actor,projectId:pid,versionId,phase:input.phase},
+      ports=opts.workflows(workflowContext(actor,{projectId:pid,versionId,phase:input.phase as Phase}))
      if(!ports&&path!=='stage')throw new Refusal(503,'SOURCE_UNAVAILABLE')
      if(ports){
       const {planner,propose,run,preview,patch,pauseCommand}=bindWorkflow(store,attempts,context,ports,cp=>{
@@ -566,7 +615,10 @@ export function registerRoutes(store:Store,opts:Options){
        const d=String(input.digest),reason=String(input.reason??'')
        if(path==='stage'){
         const p=planner.read()
-        if(!p)return null
+        if(!p){
+         const skip=planner.readSkip()
+         return skip?skipView(skip):null
+        }
         const reviewed=!!p.review&&!!p.approval&&p.frozen
         const proposal=patch(p)
         return {graph:p.graph,digest:p.digest,reviewed,...(proposal?{diff:proposal.diff}:{}),status:preview(p.graph,reviewed),gaps:ports.dispatch?[]:['RUN_AUTHORITY']}
@@ -588,6 +640,7 @@ export function registerRoutes(store:Store,opts:Options){
        }
        if(path==='plan'){
         const draft=propose()
+        if(draft.skip)return planner.recordSkip(draft.skip)
         if(!draft.graph||!ports.rules)throw Error('INPUT')
         return planner.draftGraph(draft.graph,ports.rules())
        }
@@ -595,6 +648,23 @@ export function registerRoutes(store:Store,opts:Options){
         if(input.action==='review')return planner.review(d,reason)
         if(input.action==='approve')return planner.approve(d,reason)
         if(input.action==='freeze')return planner.freezeGraph(d)
+       }
+       if(path==='skip-reconfirm'){
+        const allowed=new Set(['projectId','versionId','phase','digest','reason','evidence'])
+        if(Object.keys(input).some(key=>!allowed.has(key))||
+          typeof input.digest!=='string'||!/^[a-f0-9]{64}$/.test(input.digest)||
+          !['requirements','architecture','operations'].includes(input.phase))throw new Refusal(422,'INVALID_INPUT')
+        const change:{reason?:string,evidence?:Ref}={}
+        if(input.reason!==undefined){
+         if(typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>4096)throw new Refusal(422,'INVALID_INPUT')
+         change.reason=input.reason
+        }
+        if(input.evidence!==undefined){
+         const parsed=parseRef(input.evidence)
+         if(!parsed.ok)throw new Refusal(422,'INVALID_INPUT')
+         change.evidence=parsed.value
+        }
+        return planner.reconfirmSkip(input.digest,change)
        }
        if(path==='publish'){
         if(input.action==='task')return planner.publishTask(d,String(input.name))

@@ -184,7 +184,7 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
     const loaded=await facts(subject)
     // Without the runs the detail would show a task without runs, which may not be true.
     if(loaded.gaps.includes(RUNS_ATTEMPTS))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:true,actions:[RETRY]})
-    const ofTask:TaskFacts={requests:loaded.facts.requests.filter(item=>{const own=taskOf(item.target);return own!==null&&same(own,key)}),
+    const ofTask:TaskFacts={requests:loaded.facts.requests.filter(item=>{const own=taskOf(item.target);return own!==null&&same(own,key)&&!item.requestId.startsWith('planned-')}),
       attempts:loaded.facts.attempts.filter(item=>{const own=taskOf(item.target);return own!==null&&same(own,key)})}
     if(ofTask.requests.length===0&&ofTask.attempts.length===0)throw notFound()
     const runsOfTask=runsOf(ofTask)
