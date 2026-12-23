@@ -1,6 +1,6 @@
 // Default local composition. Model outputs are archived proposals, never approved project writes.
 // A verifier may be supplied only by the trusted host. The UI never gets an executable port.
-import {EngineeringWorkflowElement,ProjectPlanElement,StageExitElement,digest,proposePhase,
+import {EngineeringWorkflowElement,ProjectPlanElement,StageExitElement,digest,proposePhase,engineeringBlockCode,requireFact,
  type FailureFacts} from '../../../../packages/tally-engineering-business/v220.ts'
 import {targetKey,type Phase,type TaskKey,type Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Id} from '../ports/index.ts'
@@ -9,7 +9,7 @@ import type {Store} from '../storage/index.ts'
 import type {Checkpoint} from '../conversations/index.ts'
 import type {SimNodeOutcome} from '../simulation-project/adapter.ts'
 import type {ProjectExecutor,Workflows} from './workflow.ts'
-import {latestProof,type RunProof} from './receipts.ts'
+import {lastBuildForRepair,latestProof,reserveVerifierRun,type RunProof} from './receipts.ts'
 
 type Verification={projectId:string,versionId:string,task:string,candidate:string,proposal:string,inputs:string[]}
 export type VerifyEngineering=(request:Verification)=>Promise<{
@@ -106,31 +106,51 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
        return latestProof(store,taskKey(p,row.task))?.requestId===row.requestId
       })
     const stamp=digest([job,inputs,candidate])
-    const rejected=(code:string)=>({inputDigest:stamp,execute:async()=>result(task,false,code,'',candidate,stamp)})
+    const rejected=(code:string,blocked?:string)=>({inputDigest:stamp,...(blocked?{blocked}:{}),execute:async()=>result(task,false,code,'',candidate,stamp)})
     if(action.node.executor.mode==='agent'){
      const generation=new EngineeringWorkflowElement(async input=>(await llm.complete({projectId,phase,input})).content)
      let failure:FailureFacts|undefined
-     if(task==='D1'&&prior?.plan===job.plan&&prior.state==='CHANGED'){
+     const previousBuild=task==='D1'&&prior?.plan===job.plan
+      ?(prior.state==='CHANGED'?prior:lastBuildForRepair(store,action.node.key,job.plan)):null
+     if(previousBuild){
       const failed=['IT','Q2','Q3'].map(name=>latestProof(store,taskKey(name==='IT'?'implementation':'testing',name)))
-       .find(r=>r?.state==='FAILED'&&r.output&&r.candidate===prior.candidate)
+       .find(r=>r?.state==='FAILED'&&r.output&&r.candidate===previousBuild.candidate)
       if(failed){
-       const observation=JSON.parse(failed.output) as VerifyResult
+       let observation:VerifyResult
+       try{observation=JSON.parse(failed.output)}
+       catch{return rejected('HISTORY_INVALID','HISTORY_INVALID')}
+       if(!observation||typeof observation.passed!=='boolean'||!Array.isArray(observation.failed))
+        return rejected('HISTORY_INVALID','HISTORY_INVALID')
        if(observation.passed===false&&observation.failed.length){
         failure={candidate:failed.candidate,report:failed.report,failed:observation.failed,
          observed:observation.summary,reproduction:observation.reproduction}
-        inputs.push(prior.output)
+        inputs.push(previousBuild.output)
        }
       }
      }
-     const request={action,requirements,instruction:job.instruction,upstream:inputs,
-      ...(failure?{failure}:{}),...(prior?{previousInput:prior.inputDigest}:{})}
-     let inputDigest
-     try{inputDigest=generation.prepare(request).inputDigest}
+     const base={action,requirements,instruction:job.instruction,upstream:inputs,...(failure?{failure}:{})}
+     let request:Parameters<typeof generation.prepare>[0]=base
+     let inputDigest,baseInputDigest
+     try{
+      baseInputDigest=generation.prepare(base).inputDigest
+      if(prior?.plan===job.plan&&(prior.baseInputDigest??prior.inputDigest)===baseInputDigest){
+       // Only an archived validator failure adds new facts. ASK needs user input.
+       // One correction per unchanged base prevents retries feeding their own receipt IDs.
+       let error
+       try{error=prior.state==='FAILED'&&prior.output?JSON.parse(prior.output):null}
+       catch{return rejected('HISTORY_INVALID','HISTORY_INVALID')}
+       requireFact(!prior.correctionUsed&&error?.code==='INVALID_PROPOSAL','NO_PROGRESS')
+       request={...base,previousInput:prior.inputDigest,correction:{
+        previousInput:prior.inputDigest,report:prior.report,
+        diagnostic:error.message==='输出格式或判据覆盖不足'?'INVALID_PROPOSAL':error.message}}
+      }
+      inputDigest=generation.prepare(request).inputDigest
+     }
      catch(e){
-      const code=e instanceof Error?e.message:'INPUT_REJECTED'
+      const code=engineeringBlockCode(e)
       return {inputDigest:prior?.inputDigest??stamp,blocked:code,execute:async()=>result(task,false,code,'',candidate,stamp)}
      }
-     return {inputDigest,execute:async()=>{
+     return {inputDigest,baseInputDigest,correctionUsed:!!request.correction,execute:async()=>{
       if(!current())return result(task,false,'STALE_CONTEXT','',candidate,inputDigest)
       const r=await generation.run(request)
       if(r.status!=='COMPLETE'){
@@ -150,19 +170,33 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
      const gate=new StageExitElement(candidate)
      if(!gate.independent(build.actor,actor)||actor!==job.reviewer||
       !gate.accepts(deps,['Q2','Q3'],job.plan)||job.instruction!=='ACCEPT '+candidate)return rejected('QA_REQUIRED')
-     return {inputDigest:stamp,execute:async()=>result(task,current(),'STALE_CONTEXT',JSON.stringify({actor,candidate,stamp}),candidate,stamp)}
+     return {inputDigest:stamp,execute:async()=>current()
+      ?result(task,true,'',JSON.stringify({actor,candidate,stamp}),candidate,stamp)
+      :result(task,false,'STALE_CONTEXT','',candidate,stamp)}
     }
     if(!verify)return rejected('NO_VERIFIER')
-    return {inputDigest:stamp,execute:async()=>{
-     if(!current())return result(task,false,'STALE_CONTEXT','',build.candidate,stamp)
-     const receipt=await verify({projectId,versionId,task,candidate:build.candidate,proposal:build.output,inputs})
-     const reuse=task==='Q3'||task==='Q2'?latestProof(store,taskKey('testing',task==='Q2'?'Q3':'Q2')):null
-     if(!current()||(reuse?.candidate===build.candidate&&reuse.output&&JSON.parse(reuse.output).run===receipt.run)||
-      receipt.candidate!==build.candidate||receipt.task!==task||!receipt.run?.trim()||
-      !receipt.summary?.trim()||!Array.isArray(receipt.failed)||!receipt.failed.every(s=>typeof s==='string'&&s.trim())||
-      typeof receipt.passed!=='boolean'||!receipt.reproduction?.trim())
-      return result(task,false,'INVALID_RECEIPT','',build.candidate,stamp)
-     return result(task,receipt.passed===true&&!receipt.failed.length,'VERIFICATION_FAILED',
+    return {inputDigest:stamp,execute:async requestId=>{
+     const fail=(code:string)=>result(task,false,code,'',build.candidate,stamp)
+     if(!current())return fail('STALE_CONTEXT')
+     const r=await verify({projectId,versionId,task,candidate:build.candidate,proposal:build.output,inputs})
+     if(!r||r.candidate!==build.candidate||r.task!==task||typeof r.run!=='string'||!r.run.trim()||
+      typeof r.summary!=='string'||!r.summary.trim()||!Array.isArray(r.failed)||
+      !r.failed.every(s=>typeof s==='string'&&s.trim())||typeof r.passed!=='boolean'||
+      typeof r.reproduction!=='string'||!r.reproduction.trim())return fail('INVALID_RECEIPT')
+     const receipt:VerifyResult={candidate:r.candidate,task,run:r.run.trim(),summary:r.summary,
+      passed:r.passed,failed:[...r.failed],reproduction:r.reproduction}
+     const conflict=reserveVerifierRun(store,requestId,receipt.run)
+     if(conflict){
+      const denied=fail(conflict)
+      if(conflict==='LEDGER_BUSY'||conflict==='LEDGER_REFUSED'){
+       // The verifier already ran. Do not start it again on a storage failure.
+       denied.detail.unknown=true
+       denied.detail.unconfirmedRun=receipt.run
+      }
+      return denied
+     }
+     if(!current())return fail('STALE_CONTEXT')
+     return result(task,receipt.passed&&!receipt.failed.length,'VERIFICATION_FAILED',
       JSON.stringify(receipt),build.candidate,stamp)
     }}
    }

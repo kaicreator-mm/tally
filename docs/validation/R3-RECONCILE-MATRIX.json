@@ -1,0 +1,334 @@
+{
+  "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+  "records": [
+    {
+      "name": "wrong-attempt",
+      "input": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "0000000000000000000000000000000000000000000000000000000000000000",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+        "task": "IT",
+        "reviewer": "r3-reviewer-id",
+        "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+        "outcome": "NO_EFFECT"
+      },
+      "response": {
+        "input": {
+          "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+          "attemptId": "0000000000000000000000000000000000000000000000000000000000000000",
+          "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+          "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+          "task": "IT",
+          "reviewer": "r3-reviewer-id",
+          "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+          "outcome": "NO_EFFECT"
+        },
+        "result": "RECONCILIATION_REFUSED"
+      },
+      "before": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "after": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "unchanged": true
+    },
+    {
+      "name": "wrong-version",
+      "input": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "IT",
+        "reviewer": "r3-reviewer-id",
+        "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+        "outcome": "NO_EFFECT"
+      },
+      "response": {
+        "input": {
+          "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+          "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+          "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+          "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+          "task": "IT",
+          "reviewer": "r3-reviewer-id",
+          "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+          "outcome": "NO_EFFECT"
+        },
+        "result": "RECONCILIATION_REFUSED"
+      },
+      "before": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "after": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "unchanged": true
+    },
+    {
+      "name": "owner-self-review",
+      "input": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+        "task": "IT",
+        "reviewer": "07ee220b-7892-4df1-a306-0368b03664dc",
+        "evidenceDigest": "e13bcb00548d1639b15f0ced36e24a68b00145e006538a7b7a1859811c842ac9",
+        "outcome": "NO_EFFECT"
+      },
+      "response": {
+        "input": {
+          "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+          "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+          "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+          "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+          "task": "IT",
+          "reviewer": "07ee220b-7892-4df1-a306-0368b03664dc",
+          "evidenceDigest": "e13bcb00548d1639b15f0ced36e24a68b00145e006538a7b7a1859811c842ac9",
+          "outcome": "NO_EFFECT"
+        },
+        "result": "RECONCILIATION_REFUSED"
+      },
+      "before": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "after": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "unchanged": true
+    },
+    {
+      "name": "wrong-evidence-digest",
+      "input": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+        "task": "IT",
+        "reviewer": "r3-reviewer-id",
+        "evidenceDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "outcome": "NO_EFFECT"
+      },
+      "response": {
+        "input": {
+          "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+          "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+          "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+          "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+          "task": "IT",
+          "reviewer": "r3-reviewer-id",
+          "evidenceDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+          "outcome": "NO_EFFECT"
+        },
+        "result": "RECONCILIATION_REFUSED"
+      },
+      "before": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "after": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "unchanged": true
+    },
+    {
+      "name": "trusted-callback-refused",
+      "input": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+        "task": "IT",
+        "reviewer": "r3-reviewer-id",
+        "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+        "outcome": "NO_EFFECT"
+      },
+      "response": {
+        "input": {
+          "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+          "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+          "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+          "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+          "task": "IT",
+          "reviewer": "r3-reviewer-id",
+          "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+          "outcome": "NO_EFFECT"
+        },
+        "result": "RECONCILIATION_REFUSED"
+      },
+      "before": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "after": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "unchanged": true
+    },
+    {
+      "name": "independent-no-effect",
+      "input": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+        "task": "IT",
+        "reviewer": "r3-reviewer-id",
+        "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+        "outcome": "NO_EFFECT"
+      },
+      "response": {
+        "input": {
+          "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+          "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+          "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+          "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+          "task": "IT",
+          "reviewer": "r3-reviewer-id",
+          "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+          "outcome": "NO_EFFECT"
+        },
+        "result": "RECONCILED_NO_EFFECT"
+      },
+      "before": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "UNKNOWN",
+        "reason": "ADAPTER_ERROR",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+        "noEffectRows": 1
+      },
+      "after": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "FAILED",
+        "reason": "RECONCILED_NO_EFFECT",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "1be743e68e232093d2fb54f3b62390ea5bcb386ae89abc8a3b6c9522d9ae2e85",
+        "noEffectRows": 2
+      },
+      "unchanged": false
+    },
+    {
+      "name": "repeat-reconciliation",
+      "input": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+        "task": "IT",
+        "reviewer": "r3-reviewer-id",
+        "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+        "outcome": "NO_EFFECT"
+      },
+      "response": {
+        "input": {
+          "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+          "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+          "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+          "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+          "task": "IT",
+          "reviewer": "r3-reviewer-id",
+          "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+          "outcome": "NO_EFFECT"
+        },
+        "result": "RECONCILIATION_REFUSED"
+      },
+      "before": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "FAILED",
+        "reason": "RECONCILED_NO_EFFECT",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "1be743e68e232093d2fb54f3b62390ea5bcb386ae89abc8a3b6c9522d9ae2e85",
+        "noEffectRows": 2
+      },
+      "after": {
+        "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+        "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+        "state": "FAILED",
+        "reason": "RECONCILED_NO_EFFECT",
+        "verifierRun": null,
+        "proofOutput": "",
+        "bodyDigest": "1be743e68e232093d2fb54f3b62390ea5bcb386ae89abc8a3b6c9522d9ae2e85",
+        "noEffectRows": 2
+      },
+      "unchanged": true
+    }
+  ]
+}

@@ -303,9 +303,9 @@ test('a cold reopen keeps the configuration and the key works again',async t=>{
 test('direct-llm/1 is registered after the cutover fence in every composition',async t=>{
  const ids=registerMigrations().map(item=>item.id)
  assert.ok(ids.includes('direct-llm/1'))
- assert.equal(ids.at(-1),'direct-llm/1')
+ assert.deepEqual(ids.slice(-2),['direct-llm/1','verifier-runs/1'])
  const cutoverIds=withCutover([{id:'zz/1',module:'zz',apply:()=>{}}]).map(item=>item.id)
- assert.equal(cutoverIds.at(-1),'direct-llm/1')
+ assert.deepEqual(cutoverIds.slice(-2),['direct-llm/1','verifier-runs/1'])
  assert.ok(cutoverIds.indexOf('direct-llm/1')>cutoverIds.indexOf('host-core/2'))
  // A store built through withCutover has the table and answers a first save.
  const s=await setup(t,{cutover:true})

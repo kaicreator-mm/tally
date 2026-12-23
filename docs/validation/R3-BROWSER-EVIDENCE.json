@@ -1,0 +1,703 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "browser": "ZCode built-in browser",
+  "playwrightRunner": "NOT_RUN",
+  "realProvider": "NOT_RUN",
+  "externalCi": "NOT_RUN",
+  "productionDeployment": "NOT_RUN",
+  "project": "LibraryLoans",
+  "mainVersion": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+  "matrixVersion": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+  "mainFlow": {
+    "final": [
+      {
+        "requestId": "55e7373d-891f-4c61-b0e3-cb0da880c1fc",
+        "attemptId": "1504b379c10aaf776579318c497b13275b3a2955767bb5d2fc6ff4dc81b79b2f",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "PRD",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "24808c640016e674d43c18dab3b4f07f7b6e1a717f8b194d47a979d7eed7b44c",
+        "run": null,
+        "correctionUsed": true,
+        "output": "ARTIFACT"
+      },
+      {
+        "requestId": "3b6401eb-a6fe-4af7-9580-634eeba86fd6",
+        "attemptId": "262f7491e2d9da9e372548d62692def876ba469a3769f3ea40962aa6f2b59d2c",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "ARCH",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "a2f1ad26a45ba6d7bd699b68522c429e365ffbf9022ebc98402a55b4410e403c",
+        "run": null,
+        "correctionUsed": false,
+        "output": "ARTIFACT"
+      },
+      {
+        "requestId": "bfad04b7-e233-4ee8-8ba0-59db0a1b055e",
+        "attemptId": "cfcf5afe7af9a0f9cb2c253e161d700643a72b12e325f3200e5252e6c94bd907",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "D1",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+        "run": null,
+        "correctionUsed": false,
+        "output": "ARTIFACT"
+      },
+      {
+        "requestId": "35a98db1-86dd-4802-9901-41b5c8184608",
+        "attemptId": "dbe8b420f2bf2f8b6cc03ff84f8ebdd8b562c19e2fc728d8b0ac38ad471390c0",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "IT",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+        "run": "it-recovered",
+        "correctionUsed": false,
+        "output": "VERIFIER_PASS"
+      },
+      {
+        "requestId": "26b331d1-18b6-4dbc-b6ef-caab49bef9dd",
+        "attemptId": "6db5b544b17f89c1e5e8d42c433e85dab3787ca79ad562f916a23da674577e42",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "Q1",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+        "run": null,
+        "correctionUsed": false,
+        "output": "ARTIFACT"
+      },
+      {
+        "requestId": "e2061cee-fdf4-439f-90fa-1126e93b6ba8",
+        "attemptId": "44e0aa76d0327786e59ad1f23e8721e3e2eff2f8e9c38d0e23ab28fb462201d4",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "Q2",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+        "run": "q2-new",
+        "correctionUsed": false,
+        "output": "VERIFIER_PASS"
+      },
+      {
+        "requestId": "b0866257-0500-4adf-81ca-83ee2f80969b",
+        "attemptId": "f8520ff111303512d8ac411289df71c1f634899e715b25e39bcbcc41bc680919",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "Q3",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+        "run": "q3-new",
+        "correctionUsed": false,
+        "output": "VERIFIER_PASS"
+      },
+      {
+        "requestId": "6ecb7a79-cfab-46ed-9c30-ff464b3cf530",
+        "attemptId": "0eb9e1588b9cba2616a99a2afa752259bcd5575ed6e9e8ec56759f5dcb14ab84",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "QA",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+        "run": null,
+        "correctionUsed": false,
+        "output": "QA_RECEIPT",
+        "qaActor": "r3-reviewer-id"
+      }
+    ],
+    "correction": [
+      {
+        "requestId": "37030113-2c09-4824-83e7-03e99b64e6ad",
+        "state": "FAILED",
+        "reason": "INVALID_PROPOSAL",
+        "correctionUsed": false,
+        "output": "INVALID_PROPOSAL"
+      },
+      {
+        "requestId": "55e7373d-891f-4c61-b0e3-cb0da880c1fc",
+        "state": "CHANGED",
+        "reason": null,
+        "correctionUsed": true,
+        "output": "ARTIFACT"
+      }
+    ],
+    "recovery": [
+      {
+        "requestId": "29d6929c-158c-4ce8-b8ca-fa9b29373968",
+        "attemptId": "bea3dcc0fb6cc626fc4540bae37c5d9803f5da9a8b98b75f553fdc0843a422d3",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "IT",
+        "state": "FAILED",
+        "reason": "RECONCILED_NO_EFFECT",
+        "candidate": "",
+        "run": null,
+        "correctionUsed": false,
+        "output": "EMPTY"
+      },
+      {
+        "requestId": "35a98db1-86dd-4802-9901-41b5c8184608",
+        "attemptId": "dbe8b420f2bf2f8b6cc03ff84f8ebdd8b562c19e2fc728d8b0ac38ad471390c0",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "IT",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+        "run": "it-recovered",
+        "correctionUsed": false,
+        "output": "VERIFIER_PASS"
+      }
+    ],
+    "runReplay": [
+      {
+        "requestId": "c3a06d01-48fd-4c51-a898-c344c1a0b908",
+        "attemptId": "ac89784c14dba20546f70fddf8ac00d8ce173c0bbaf05ac70c61f71af31babaf",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "Q2",
+        "state": "FAILED",
+        "reason": "VERIFIER_RUN_REUSED",
+        "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+        "run": null,
+        "correctionUsed": false,
+        "output": "EMPTY"
+      },
+      {
+        "requestId": "e2061cee-fdf4-439f-90fa-1126e93b6ba8",
+        "attemptId": "44e0aa76d0327786e59ad1f23e8721e3e2eff2f8e9c38d0e23ab28fb462201d4",
+        "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+        "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+        "task": "Q2",
+        "state": "CHANGED",
+        "reason": null,
+        "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+        "run": "q2-new",
+        "correctionUsed": false,
+        "output": "VERIFIER_PASS"
+      }
+    ],
+    "independentQa": {
+      "requestId": "6ecb7a79-cfab-46ed-9c30-ff464b3cf530",
+      "attemptId": "0eb9e1588b9cba2616a99a2afa752259bcd5575ed6e9e8ec56759f5dcb14ab84",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "QA",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+      "run": null,
+      "correctionUsed": false,
+      "output": "QA_RECEIPT",
+      "qaActor": "r3-reviewer-id"
+    },
+    "pageAfterRecovery": "Previously queued request blocked as NEW_CHECKPOINT_REQUIRED; a newly completed checkpoint accepted an independent run.",
+    "pageAfterQa": "QA CHANGED with null reason and the same candidate as IT/Q2/Q3."
+  },
+  "refusalMatrix": {
+    "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+    "cases": [
+      {
+        "name": "wrong-attempt",
+        "result": "RECONCILIATION_REFUSED",
+        "unchanged": true,
+        "before": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        },
+        "after": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        }
+      },
+      {
+        "name": "wrong-version",
+        "result": "RECONCILIATION_REFUSED",
+        "unchanged": true,
+        "before": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        },
+        "after": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        }
+      },
+      {
+        "name": "owner-self-review",
+        "result": "RECONCILIATION_REFUSED",
+        "unchanged": true,
+        "before": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        },
+        "after": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        }
+      },
+      {
+        "name": "wrong-evidence-digest",
+        "result": "RECONCILIATION_REFUSED",
+        "unchanged": true,
+        "before": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        },
+        "after": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        }
+      },
+      {
+        "name": "trusted-callback-refused",
+        "result": "RECONCILIATION_REFUSED",
+        "unchanged": true,
+        "before": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        },
+        "after": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        }
+      },
+      {
+        "name": "independent-no-effect",
+        "result": "RECONCILED_NO_EFFECT",
+        "unchanged": false,
+        "before": {
+          "state": "UNKNOWN",
+          "reason": "ADAPTER_ERROR",
+          "bodyDigest": "5606788b77e7721a74b3861443f112465f1a30d9149241e35d4ac387bbf51e9a",
+          "noEffectRows": 1
+        },
+        "after": {
+          "state": "FAILED",
+          "reason": "RECONCILED_NO_EFFECT",
+          "bodyDigest": "1be743e68e232093d2fb54f3b62390ea5bcb386ae89abc8a3b6c9522d9ae2e85",
+          "noEffectRows": 2
+        }
+      },
+      {
+        "name": "repeat-reconciliation",
+        "result": "RECONCILIATION_REFUSED",
+        "unchanged": true,
+        "before": {
+          "state": "FAILED",
+          "reason": "RECONCILED_NO_EFFECT",
+          "bodyDigest": "1be743e68e232093d2fb54f3b62390ea5bcb386ae89abc8a3b6c9522d9ae2e85",
+          "noEffectRows": 2
+        },
+        "after": {
+          "state": "FAILED",
+          "reason": "RECONCILED_NO_EFFECT",
+          "bodyDigest": "1be743e68e232093d2fb54f3b62390ea5bcb386ae89abc8a3b6c9522d9ae2e85",
+          "noEffectRows": 2
+        }
+      }
+    ],
+    "pageAfterRecovery": "FAILED / RECONCILED_NO_EFFECT; execution disabled and a new task-session checkpoint required.",
+    "fixtureNote": "The first matrix-version IT replayed a prior run and was refused. After a controlled cold restart, a new checkpoint produced the intended UNKNOWN before any external effect."
+  },
+  "noEffectAudit": [
+    {
+      "requestId": "29d6929c-158c-4ce8-b8ca-fa9b29373968",
+      "attemptId": "bea3dcc0fb6cc626fc4540bae37c5d9803f5da9a8b98b75f553fdc0843a422d3",
+      "reviewer": "r3-reviewer-id",
+      "evidenceDigest": "4a3edbaf615329c62f04528d90b7a646714164f0c817545693183a6a0581b681",
+      "originalState": "UNKNOWN",
+      "originalReason": "ADAPTER_ERROR",
+      "originalOutput": "EMPTY",
+      "throughRow": 6
+    },
+    {
+      "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+      "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+      "reviewer": "r3-reviewer-id",
+      "evidenceDigest": "5bd66aefb5eac7299625f306d36aaf497c652e775d28916d8dedb2ff9b8fdd9e",
+      "originalState": "UNKNOWN",
+      "originalReason": "ADAPTER_ERROR",
+      "originalOutput": "EMPTY",
+      "throughRow": 18
+    }
+  ],
+  "modelCalls": {
+    "count": 8,
+    "calls": [
+      {
+        "sequence": 1,
+        "task": "PRD",
+        "projectSequence": 1,
+        "requestId": null
+      },
+      {
+        "sequence": 2,
+        "task": "PRD",
+        "projectSequence": 2,
+        "requestId": null
+      },
+      {
+        "sequence": 3,
+        "task": "ARCH",
+        "projectSequence": 1,
+        "requestId": null
+      },
+      {
+        "sequence": 4,
+        "task": "D1",
+        "projectSequence": 1,
+        "requestId": null
+      },
+      {
+        "sequence": 5,
+        "task": "Q1",
+        "projectSequence": 1,
+        "requestId": null
+      },
+      {
+        "sequence": 6,
+        "task": "PRD",
+        "projectSequence": 3,
+        "requestId": null
+      },
+      {
+        "sequence": 7,
+        "task": "ARCH",
+        "projectSequence": 2,
+        "requestId": null
+      },
+      {
+        "sequence": 8,
+        "task": "D1",
+        "projectSequence": 2,
+        "requestId": null
+      }
+    ]
+  },
+  "verifierCalls": {
+    "count": 7,
+    "calls": [
+      {
+        "task": "IT",
+        "sequence": 1,
+        "requestId": null,
+        "attemptId": null,
+        "beforeExternalEffect": true,
+        "resultRun": null,
+        "passed": null
+      },
+      {
+        "task": "IT",
+        "sequence": 2,
+        "requestId": null,
+        "attemptId": null,
+        "beforeExternalEffect": false,
+        "resultRun": "it-recovered",
+        "passed": true
+      },
+      {
+        "task": "Q2",
+        "sequence": 1,
+        "requestId": null,
+        "attemptId": null,
+        "beforeExternalEffect": false,
+        "resultRun": "it-recovered",
+        "passed": true
+      },
+      {
+        "task": "Q2",
+        "sequence": 2,
+        "requestId": null,
+        "attemptId": null,
+        "beforeExternalEffect": false,
+        "resultRun": "q2-new",
+        "passed": true
+      },
+      {
+        "task": "Q3",
+        "sequence": 1,
+        "requestId": null,
+        "attemptId": null,
+        "beforeExternalEffect": false,
+        "resultRun": "q3-new",
+        "passed": true
+      },
+      {
+        "task": "IT",
+        "sequence": 3,
+        "requestId": null,
+        "attemptId": null,
+        "beforeExternalEffect": false,
+        "resultRun": "it-recovered",
+        "passed": true
+      },
+      {
+        "task": "IT",
+        "sequence": 1,
+        "requestId": null,
+        "attemptId": null,
+        "beforeExternalEffect": true,
+        "resultRun": null,
+        "passed": null
+      }
+    ]
+  },
+  "dispatches": [
+    {
+      "requestId": "37030113-2c09-4824-83e7-03e99b64e6ad",
+      "attemptId": "b1f20ab7397cee0d03605105929b8a70b27bbfd868f1c38fdd86a4892bf15f72",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "PRD",
+      "state": "FAILED",
+      "reason": "INVALID_PROPOSAL",
+      "candidate": "b6754ae5ce9f88db79595130b9f8b69724d3e46e5b8f1298ec6f34139da83b29",
+      "run": null,
+      "correctionUsed": false,
+      "output": "INVALID_PROPOSAL"
+    },
+    {
+      "requestId": "55e7373d-891f-4c61-b0e3-cb0da880c1fc",
+      "attemptId": "1504b379c10aaf776579318c497b13275b3a2955767bb5d2fc6ff4dc81b79b2f",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "PRD",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "24808c640016e674d43c18dab3b4f07f7b6e1a717f8b194d47a979d7eed7b44c",
+      "run": null,
+      "correctionUsed": true,
+      "output": "ARTIFACT"
+    },
+    {
+      "requestId": "3b6401eb-a6fe-4af7-9580-634eeba86fd6",
+      "attemptId": "262f7491e2d9da9e372548d62692def876ba469a3769f3ea40962aa6f2b59d2c",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "ARCH",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a2f1ad26a45ba6d7bd699b68522c429e365ffbf9022ebc98402a55b4410e403c",
+      "run": null,
+      "correctionUsed": false,
+      "output": "ARTIFACT"
+    },
+    {
+      "requestId": "bfad04b7-e233-4ee8-8ba0-59db0a1b055e",
+      "attemptId": "cfcf5afe7af9a0f9cb2c253e161d700643a72b12e325f3200e5252e6c94bd907",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "D1",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+      "run": null,
+      "correctionUsed": false,
+      "output": "ARTIFACT"
+    },
+    {
+      "requestId": "29d6929c-158c-4ce8-b8ca-fa9b29373968",
+      "attemptId": "bea3dcc0fb6cc626fc4540bae37c5d9803f5da9a8b98b75f553fdc0843a422d3",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "IT",
+      "state": "FAILED",
+      "reason": "RECONCILED_NO_EFFECT",
+      "candidate": "",
+      "run": null,
+      "correctionUsed": false,
+      "output": "EMPTY"
+    },
+    {
+      "requestId": "35a98db1-86dd-4802-9901-41b5c8184608",
+      "attemptId": "dbe8b420f2bf2f8b6cc03ff84f8ebdd8b562c19e2fc728d8b0ac38ad471390c0",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "IT",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+      "run": "it-recovered",
+      "correctionUsed": false,
+      "output": "VERIFIER_PASS"
+    },
+    {
+      "requestId": "26b331d1-18b6-4dbc-b6ef-caab49bef9dd",
+      "attemptId": "6db5b544b17f89c1e5e8d42c433e85dab3787ca79ad562f916a23da674577e42",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "Q1",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+      "run": null,
+      "correctionUsed": false,
+      "output": "ARTIFACT"
+    },
+    {
+      "requestId": "c3a06d01-48fd-4c51-a898-c344c1a0b908",
+      "attemptId": "ac89784c14dba20546f70fddf8ac00d8ce173c0bbaf05ac70c61f71af31babaf",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "Q2",
+      "state": "FAILED",
+      "reason": "VERIFIER_RUN_REUSED",
+      "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+      "run": null,
+      "correctionUsed": false,
+      "output": "EMPTY"
+    },
+    {
+      "requestId": "e2061cee-fdf4-439f-90fa-1126e93b6ba8",
+      "attemptId": "44e0aa76d0327786e59ad1f23e8721e3e2eff2f8e9c38d0e23ab28fb462201d4",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "Q2",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+      "run": "q2-new",
+      "correctionUsed": false,
+      "output": "VERIFIER_PASS"
+    },
+    {
+      "requestId": "b0866257-0500-4adf-81ca-83ee2f80969b",
+      "attemptId": "f8520ff111303512d8ac411289df71c1f634899e715b25e39bcbcc41bc680919",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "Q3",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+      "run": "q3-new",
+      "correctionUsed": false,
+      "output": "VERIFIER_PASS"
+    },
+    {
+      "requestId": "3776a595-cee9-4450-b912-fd0b88bd6ace",
+      "attemptId": "8803ea492c3200c2c8b3a8345c6c39b470bd8ea9a4efd078f3c6aba43dbe250d",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "QA",
+      "state": "FAILED",
+      "reason": "QA_REQUIRED",
+      "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+      "run": null,
+      "correctionUsed": false,
+      "output": "EMPTY",
+      "qaActor": null
+    },
+    {
+      "requestId": "6ecb7a79-cfab-46ed-9c30-ff464b3cf530",
+      "attemptId": "0eb9e1588b9cba2616a99a2afa752259bcd5575ed6e9e8ec56759f5dcb14ab84",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+      "task": "QA",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+      "run": null,
+      "correctionUsed": false,
+      "output": "QA_RECEIPT",
+      "qaActor": "r3-reviewer-id"
+    },
+    {
+      "requestId": "3a20fbfc-346b-4319-8c91-421462d5da8a",
+      "attemptId": "c3d24d4a0e253b06c99ad507e85162391c6544b7109210bef246ea104b4cba50",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+      "task": "PRD",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "ee43932425a7397c1e92a84be5ae5c5e9cd7b0cd0ff586ef3bb5b48ea921e198",
+      "run": null,
+      "correctionUsed": false,
+      "output": "ARTIFACT"
+    },
+    {
+      "requestId": "d4d3db6a-8273-4b67-815c-6408e76ace77",
+      "attemptId": "9a86caacf92fd2fd7a62115bb3f98b4d6eb045f118c50d4fe210f468f13310d9",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+      "task": "ARCH",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "da193e31a61f82c7d23797ac3f97ec0c60af96fc05940e8e619664ef24fb7d4a",
+      "run": null,
+      "correctionUsed": false,
+      "output": "ARTIFACT"
+    },
+    {
+      "requestId": "0d4f9a5f-90fc-4a32-a374-434deda5c56d",
+      "attemptId": "c26b7341344f97218f8509c89246da38242af653563f516b38bfe3f0d8f85912",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+      "task": "D1",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "44a7b4777f18199305b0cf27366093237d898446932b3e9dd1a82e611f60b0e3",
+      "run": null,
+      "correctionUsed": false,
+      "output": "ARTIFACT"
+    },
+    {
+      "requestId": "daa13357-9eb3-45bd-89dd-fbb1ee622222",
+      "attemptId": "8b67ca7f9f948282e9a8c7d478f490e75b7ff52efa84b7c3c5957497ddf789f7",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+      "task": "IT",
+      "state": "FAILED",
+      "reason": "VERIFIER_RUN_REUSED",
+      "candidate": "44a7b4777f18199305b0cf27366093237d898446932b3e9dd1a82e611f60b0e3",
+      "run": null,
+      "correctionUsed": false,
+      "output": "EMPTY"
+    },
+    {
+      "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+      "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+      "projectId": "2c91bd20-471d-41a3-b6da-83a5eddc1adc",
+      "versionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+      "task": "IT",
+      "state": "FAILED",
+      "reason": "RECONCILED_NO_EFFECT",
+      "candidate": "",
+      "run": null,
+      "correctionUsed": false,
+      "output": "EMPTY"
+    }
+  ]
+}

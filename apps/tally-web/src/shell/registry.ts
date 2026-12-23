@@ -520,7 +520,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     return h('section',null,
      model.engineering&&!model.engineering.hasVerifier&&['implementation','testing'].includes(page)?
       h('p',{role:'status'},message('当前宿主没有接入验证器。可以生成候选，集成和验收必须等到独立检查接入。','No host verifier. Integration and acceptance require independent checks.')):null,
-     model.engineering&&page==='testing'?h('p',null,message('独立复核人核对两份报告后，在 QA 任务会话中输入并完成','After checking both reports, the independent reviewer completes the QA task with '),
+     model.engineering&&page==='testing'?h('p',null,message('独立复核人核对两份报告后，在 QA 任务会话的自由输入框逐字提交以下指令并完成，不要填入目标字段。','After checking both reports, the independent reviewer enters this exact command in the QA free-text box and completes the task. Leave the goal field empty. '),
       h('code',null,'ACCEPT '+model.engineering.candidate)):null,
      model.reviewed&&!model.engineering?btn(message('核对 GitHub','Check GitHub'),()=>open('publication',model.digest)):null,h(StageView,{...model,lang,open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
      action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause')&&key?states[key.taskId]?.requestId:undefined}),

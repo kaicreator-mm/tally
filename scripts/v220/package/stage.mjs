@@ -1,17 +1,25 @@
 import {fileURLToPath} from 'node:url'
 import {resolve,join,sep} from 'node:path'
-import {mkdirSync,realpathSync,lstatSync,readFileSync,readdirSync,writeFileSync,copyFileSync,constants} from 'node:fs'
+import {mkdirSync,mkdtempSync,rmSync,realpathSync,lstatSync,readFileSync,readdirSync,writeFileSync,copyFileSync,constants} from 'node:fs'
+import {buildWeb} from './build.mjs'
 import {gate} from '../runtime-gate.mjs'
 import {hash,inventory,verify} from './integrity.mjs'
 const source=realpathSync.native(fileURLToPath(new URL('../../../',import.meta.url)))
 if(!process.argv[2]||process.argv.length!==3||process.versions.node.split('.')[0]!=='24')throw Error('NEED_NODE_24_AND_NEW_OUTPUT_DIRECTORY')
 const out=resolve(process.argv[2]),parent=realpathSync.native(resolve(out,'..'))
 if(parent===source||parent.startsWith(source+sep)||parent!==resolve(out,'..'))throw Error('CHOOSE_SEPARATE_OUTPUT')
-await import('./build.mjs')
-const web=join(source,'apps/tally-web/dist')
-const result=gate(source,{webDist:web})
-if(result.findings.length)throw Error('RUNTIME_GATE')
-mkdirSync(out,{mode:0o700})
+// Build, inspect and copy the exact same private bundle. Another stage or a Web build
+// may replace apps/tally-web/dist at any time, including after the feature check.
+const web=mkdtempSync(join(parent,'.tally-stage-'))
+try{
+ await buildWeb(web)
+ const result=gate(source,{webDist:web})
+ if(result.findings.length)throw Error('RUNTIME_GATE')
+ mkdirSync(out,{mode:0o700})
+ copy(web,join(out,'web'),f=>/\.(html|css|js|svg)$/.test(f))
+}finally{
+ rmSync(web,{recursive:true,force:true,maxRetries:5,retryDelay:100})
+}
 function copy(from,to,keep=()=>true){
  const stat=lstatSync(from)
  if(stat.isSymbolicLink())throw Error('ALIAS')
@@ -45,7 +53,6 @@ for(const name of expected){
  if(actual.name!==name||actual.version!==packages[key]?.version)throw Error('INSTALL_DRIFT')
  copy(join(host,key),join(out,key))
 }
-copy(web,join(out,'web'),f=>/\.(html|css|js|svg)$/.test(f))
 const codeDir=join(out,'scripts/v220/package')
 mkdirSync(codeDir,{recursive:true})
 for(const name of ['start.mjs','integrity.mjs','local-host.mjs','start-local.ps1','status-local.ps1','stop-local.ps1','restart-local.ps1'])copy(join(source,'scripts/v220/package',name),join(codeDir,name))

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "platform": "win32",
+  "node": "v24.21.0",
+  "samples": [
+    {
+      "n": 1000,
+      "samples": 31,
+      "platform": "win32",
+      "node": "v24.21.0",
+      "writes": 68,
+      "repeat": {
+        "p50ms": 25.242,
+        "p95ms": 37.827
+      },
+      "fresh": {
+        "p50ms": 25.163,
+        "p95ms": 32.247
+      }
+    },
+    {
+      "n": 10000,
+      "samples": 31,
+      "platform": "win32",
+      "node": "v24.21.0",
+      "writes": 68,
+      "repeat": {
+        "p50ms": 25.587,
+        "p95ms": 31.258
+      },
+      "fresh": {
+        "p50ms": 25.593,
+        "p95ms": 34.104
+      }
+    },
+    {
+      "n": 50000,
+      "samples": 31,
+      "platform": "win32",
+      "node": "v24.21.0",
+      "writes": 68,
+      "repeat": {
+        "p50ms": 25.33,
+        "p95ms": 36.32
+      },
+      "fresh": {
+        "p50ms": 25.347,
+        "p95ms": 28.836
+      }
+    }
+  ],
+  "assertions": {
+    "constantWriteCount": true,
+    "repeat50kMedianRatio": 1.003,
+    "fresh50kMedianRatio": 1.007
+  },
+  "limitations": [
+    "Synthetic local ledger only; not a production throughput target.",
+    "Initial index construction, upgrade, backup and restore time are not measured.",
+    "Absolute Windows timings are not comparable with the Linux candidate figures."
+  ]
+}

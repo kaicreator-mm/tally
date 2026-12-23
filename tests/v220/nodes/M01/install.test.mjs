@@ -61,7 +61,22 @@ test('a relocated installation accepts trusted planning ports and never reads gr
    return {phase,rules:()=>({exit:'PRD'}),planner:[()=>facts,source,{start(){writes++;throw Error('unexpected external write')}}]}
   }}
  }
+ // A wrong pin must not leave an R2 database with a partially upgraded schema.
+ const load=path=>import(pathToFileURL(join(out,'apps/tally-host/src',path)))
+ const {createNew,openKnown}=await load('storage/index.ts')
+ const {withCutover}=await load('routes/index.ts')
+ const {initialize,CUTOVER}=await load('cutover/index.ts')
+ const legacy=join(dir,'legacy')
+ const legacyOptions={namespace:'tally',directory:legacy,evidenceDirectory:legacy+'.continuity',migrations:withCutover(CUTOVER).slice(0,-1)}
+ const old=createNew(legacyOptions).store
+ initialize(old,'1'.repeat(64))
+ old.close()
+ await assert.rejects(startInstalled({...options,mode:'open',location:legacy}),/FENCED/)
+ const untouched=openKnown(legacyOptions)
+ assert.equal(untouched.kind,'opened')
+ untouched.store.close()
  const server=await startInstalled(options,provide)
+ assert.equal(server.reconcileVerifierNoEffect,undefined)
  current=server
  await assert.rejects(startInstalled({...options,mode:'open'},provide),{code:'EEXIST'})
  assert.equal(calls,1)
@@ -124,6 +139,10 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  assert.equal(restored.digest,p.digest)
  assert.equal(restored.reviewed,false)
  assert.deepEqual(restored.gaps,['RUN_AUTHORITY'])
+ await current.stop()
+ current=await startInstalled(open,()=>({verifyEngineering:async()=>{},confirmVerifierNoEffect:()=>false}))
+ assert.equal(typeof current.reconcileVerifierNoEffect,'function')
+ assert.equal(current.reconcileVerifierNoEffect({}),'RECONCILIATION_REFUSED')
  await current.stop()
  current=await startInstalled(open,()=>({}))
  assert.equal((await (await read()).json()).kind,'local-only')
@@ -216,4 +235,28 @@ try{
  assert.deepEqual([local,save,bind,publish],[409,409,409,409])
  assert.equal(cut.readState(db).mode,'ISOLATED')
 }finally{db?.close();await app?.stop();rmSync(dir,{recursive:true,force:true,maxRetries:50,retryDelay:50})}
+})
+
+test('concurrent staging produces identical independent packages and removes private bundles',{timeout:120000},async t=>{
+ const {execFile}=await import('node:child_process')
+ const {promisify}=await import('node:util')
+ const {readdirSync}=await import('node:fs')
+ const {verify}=await import('../../../../scripts/v220/package/integrity.mjs')
+ const root=realpathSync.native(mkdtempSync(join(tmpdir(),'tally-parallel-')))
+ t.after(()=>rmSync(root,{recursive:true,force:true,maxRetries:10,retryDelay:100}))
+ const stage=fileURLToPath(new URL('../../../../scripts/v220/package/stage.mjs',import.meta.url))
+ const pack=async name=>{
+  const dir=join(root,name)
+  const {stdout}=await promisify(execFile)(process.execPath,[stage,dir],{cwd:root,timeout:90000})
+  const record=JSON.parse(stdout.trim().split('\n').at(-1))
+  verify(dir,record.pin)
+  return record
+ }
+ const results=await Promise.allSettled(['a','b'].map(pack))
+ for(const item of results)if(item.status==='rejected')throw item.reason
+ assert.deepEqual(results[0].value,results[1].value)
+ assert.deepEqual(readdirSync(root).sort(),['a','b'])
+ await assert.rejects(pack('a'),e=>e.stderr.includes('EEXIST'))
+ assert.deepEqual(readdirSync(root).sort(),['a','b'])
+ verify(join(root,'a'),results[0].value.pin)
 })

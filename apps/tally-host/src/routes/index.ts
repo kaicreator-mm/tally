@@ -27,6 +27,7 @@ import {EXECUTOR} from '../executor/index.ts'
 import {SETTINGS,PREFERENCES_NEXT,profileSettings,cliInventory} from '../integrations/index.ts'
 import type {Tool as CliTool} from '../integrations/index.ts'
 import {COMPONENTS,createComponents} from '../components/index.ts'
+import {VERIFIER_RUNS} from '../dispatch/verifier-runs.ts'
 import {DISPATCH} from '../dispatch/index.ts'
 import {VERIFICATION} from '../verifier/index.ts'
 import {PATCHES,workspaceFiles} from '../workspace-files/index.ts'
@@ -51,7 +52,7 @@ const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE,
 const AFTER_CUTOVER_IDS=new Set(AFTER_CUTOVER.map(item=>item.id))
 // The direct LLM facts land after the cutover fence, so a fresh install and an upgraded one store
 // the same columns; the key value itself is never among them.
-const AFTER_CUTOVER_LAST=[DIRECT_LLM]
+const AFTER_CUTOVER_LAST=[DIRECT_LLM,VERIFIER_RUNS]
 const AFTER_CUTOVER_LAST_IDS=new Set(AFTER_CUTOVER_LAST.map(item=>item.id))
 
 export function registerMigrations(){

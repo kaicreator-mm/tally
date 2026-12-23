@@ -1,3 +1,4 @@
+import {ledgerWrite,verificationBarrier} from '../dispatch/verifier-runs.ts'
 import {latestProof,type RunProof} from './receipts.ts'
 import {dispatcher} from '../dispatch/index.ts'
 import {createPlanner} from '../planning/index.ts'
@@ -22,7 +23,8 @@ type Job={taskId:string,goal:string,instruction:string,actor:string,plan:string,
 export type ProjectExecutor={
  stale:boolean,candidate:string,hasVerifier:boolean,
  handles:(task:string)=>boolean,
- prepare:(job:Job)=>{inputDigest:string,blocked?:string,execute:()=>Promise<SimNodeOutcome>}
+ prepare:(job:Job)=>{inputDigest:string,baseInputDigest?:string,correctionUsed?:boolean,
+  blocked?:string,execute:(requestId:string)=>Promise<SimNodeOutcome>}
 }
 type Services={
  project?:ProjectExecutor,
@@ -244,6 +246,9 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    }
    return true
   }
+  const jobFor=(node:Graph['nodes'][number],cp:Checkpoint,plan:Plan):Job=>({
+   taskId:node.key.taskId,goal:node.goal,instruction:cp.executionText??cp.summary.text,
+   actor:c.actor,plan:plan.digest,reviewer:plan.review!.actor})
   function preview(){
    const plan=planner?.read()
    if(!plan)return null
@@ -269,10 +274,23 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
      const current=rowOf(id)
      if(current){
       if(settled(current.state))return entry(current.state,false,current.reason?[current.reason]:[],id)
+      if(project&&current.state==='UNKNOWN'&&node.executor.mode==='ci'){
+       const code=current.reason==='LEDGER_BUSY'||current.reason==='LEDGER_REFUSED'?current.reason:'RECONCILE_REQUIRED'
+       return entry('UNKNOWN',false,[code],id,true)
+      }
       if(current.state==='PENDING')return entry('PENDING',false,['INTERRUPTED'],id)
       return entry(current.state,false,['OBSERVE_ONLY'],id,true)
      }
+     if(project&&node.executor.mode==='ci'){
+      const barrier=verificationBarrier({get:(sql,params)=>db.select(sql,params,1)[0]},node.key,id)
+      if(barrier)return blocked(barrier)
+     }
      if(!dependenciesTerminal(plan,node))return blocked('DEPENDENCIES')
+     // prepare is read-only. Never offer a retry that dispatch would decline.
+     if(project&&node.executor.mode==='agent'){
+      const reason=project.prepare(jobFor(node,cp,plan)).blocked
+      if(reason)return blocked(reason)
+     }
      return entry('READY',true,[],id)
     }catch{return blocked('UNAVAILABLE')}
    }))
@@ -293,8 +311,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    // A terminal or in-flight row is the whole answer: no second external effect, no auto replay.
    if(current)return {id,state:current.state,reason:current.reason,attemptId:current.attempt,requestId:id}
    if(!dependenciesTerminal(plan,node))throw deny()
-   const job={taskId:node.key.taskId,goal:node.goal,instruction:cp.executionText??cp.summary.text,
-    actor:c.actor,plan:plan.digest,reviewer:plan.review.actor}
+   const job=jobFor(node,cp,plan)
    const prepared=project?.prepare(job)
    if(prepared?.blocked)return {id,state:'WAITING',reason:prepared.blocked,requestId:id}
    const kind=project?'engineering':'simulation'
@@ -302,23 +319,28 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    const binding=digest({kind,revision:plan.graph.revision,graph:pin,node:digest(node)})
    const insert=db.transact(db.snapshot().revision,tx=>{
     if(tx.get('SELECT id FROM dispatch_requests WHERE id=?',[id]))return false
-    if((project||sim)&&tx.get(`SELECT r.id FROM dispatch_requests r JOIN chat_outbox o ON r.id=o.request
+    if(project&&node.executor.mode==='ci'){
+     const barrier=verificationBarrier(tx,target.key,id)
+     if(barrier)return barrier
+    }else if((project||sim)&&tx.get(`SELECT r.id FROM dispatch_requests r JOIN chat_outbox o ON r.id=o.request
       JOIN chat_thread t ON o.thread=t.id WHERE t.target_key=? AND
       json_extract(r.body,'$.state') IN ('PENDING','RESERVED','UNKNOWN') LIMIT 1`,[targetKey(target)]))return false
     tx.run('INSERT INTO dispatch_requests VALUES(?,?,?,?,?)',[id,attempt,operation,1,
      JSON.stringify({id,target,attempt,operation,source:digest(cp),binding,rev:1,state:'PENDING',reason:null})])
     return true
    })
+   if(insert.kind==='applied'&&typeof insert.value==='string')return {id,state:'WAITING',reason:insert.value,requestId:id}
    if(insert.kind!=='applied'||!insert.value)return {id,state:rowOf(id)?.state??'UNKNOWN',reason:'CONCURRENT',requestId:id}
    let proof:Omit<RunProof,'state'|'requestId'>|undefined
-   const advance=(state:string,reason:string|null)=>{
+   const advance=(state:string,reason:string|null,unconfirmedRun?:string|number|boolean)=>{
     const row=rowOf(id)
     if(!row)return false
-    const out=db.transact(db.snapshot().revision,tx=>{
+    const out=ledgerWrite(db,tx=>{
      const rev=tx.get<{rev:number}>('SELECT rev FROM dispatch_requests WHERE id=?',[id])
      if(!rev||rev.rev!==row.rev)return false
      tx.run('UPDATE dispatch_requests SET rev=?,body=? WHERE id=?',[row.rev+1,
-      JSON.stringify({...row,rev:row.rev+1,state,reason,proof}),id])
+      JSON.stringify({...row,rev:row.rev+1,state,reason,proof,
+       ...(typeof unconfirmedRun==='string'?{verifierRun:unconfirmedRun}:{})}),id])
      return true
     })
     return out.kind==='applied'&&out.value===true
@@ -340,7 +362,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
     return {id,state:'UNKNOWN',reason:'ATTEMPT_REFUSED',attemptId:attempt,requestId:id}
    }
    let outcome:SimNodeOutcome
-   try{outcome=prepared?await prepared.execute():await adapter!.run(job)}
+   try{outcome=prepared?await prepared.execute(id):await adapter!.run(job)}
    catch{outcome={ok:false,state:'FAILED',op:node.key.taskId,reasons:['ADAPTER_ERROR'],evidence:[],detail:{unknown:true}}}
    const outputs:unknown[]=[];let archiveError:string|null=null
    for(const item of outcome.evidence){
@@ -354,22 +376,23 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
         digest:digestOf(body as Buffer),mediaType:item.mediaType as Id,origin:kind as Id}}
      await archive.appendResource(c.actor as Id,ref,body)
      outputs.push(ref)
-    }catch(err){archiveError='EVIDENCE_REFUSED:'+String(err instanceof Error?err.message:err).slice(0,160);break}
+    }catch{archiveError='EVIDENCE_REFUSED';break}
    }
    // The run ends only when everything it declares is archived in the content it declares.
    try{await archive.recordAttempt(c.actor as Id,{...identity,endedAt:new Date().toISOString(),
     exitCode:outcome.ok?0:1,outputs})}
    catch{archiveError=archiveError??'ATTEMPT_FINISH_REFUSED'}
    proof={task:job.taskId,actor:c.actor,plan:plan.digest,instruction:job.instruction,
+    ...(prepared?.baseInputDigest?{baseInputDigest:prepared.baseInputDigest,correctionUsed:!!prepared.correctionUsed}:{}),
     inputDigest:String(outcome.detail.inputDigest??identity.inputDigest),
     output:String(outcome.detail.output??''),candidate:String(outcome.detail.candidate??''),
     report:digest(outputs)}
    const state=archiveError!==null||outcome.detail.unknown===true?'UNKNOWN':!outcome.ok?'FAILED':'CHANGED'
-   const reason=state==='CHANGED'?null:String(outcome.reasons[0]??archiveError??'FAILED').slice(0,200)
+   const reason=state==='CHANGED'?null:String(archiveError??outcome.reasons[0]??'FAILED').slice(0,200)
    // The caller may only hear a terminal answer the ledger actually recorded.
-   if(!advance(state,reason))return {id,state:'UNKNOWN',reason:'LEDGER_REFUSED',attemptId:attempt,requestId:id}
+   if(!advance(state,reason,outcome.detail.unconfirmedRun))return {id,state:'UNKNOWN',reason:'LEDGER_REFUSED',attemptId:attempt,requestId:id}
    return {id,state,attemptId:attempt,op:outcome.op,reasons:outcome.reasons,
-    ...(state==='CHANGED'?{}:{reason:String(outcome.reasons[0]??archiveError??'FAILED').slice(0,200)})}
+    ...(state==='CHANGED'?{}:{reason})}
   }
   return {preview,run,report:()=>adapter?.describe()}
  }

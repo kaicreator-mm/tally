@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "report": "Tally v2.2.0 Architecture R3 native acceptance",
+  "date": "2026-12-23",
+  "status": "PASS_WITH_LIMITATIONS",
+  "firstFailedAcceptanceCommand": null,
+  "source": {
+    "baselineCommit": "4a68d2745409b152a7fccc18ce9dac111f5db232",
+    "selectedPatch": "from-R1.patch",
+    "targetTree": "0a7ba4e8ac9e92e69f5c9c9918c3dec29c3f19b0",
+    "stagedFiles": 15,
+    "insertions": 623,
+    "deletions": 79,
+    "unstagedDiffExitCode": 0,
+    "productSourceModifiedByValidator": false,
+    "assertionsOrGatesModifiedByValidator": false,
+    "applicationLedgerManuallyModified": false
+  },
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.21.0",
+    "powerShell": "5.1",
+    "sdk": "0.11.11",
+    "sdkArchiveSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+    "browser": "ZCode built-in browser",
+    "artifactPin": "64ba14839abb737eafb0f3f2c02fede654679df6a11df52c41d11a06ed224579",
+    "artifactFiles": 824
+  },
+  "automated": {
+    "typecheck": {
+      "status": "PASS",
+      "packages": ["apps/tally-host", "packages/tally-engineering-business", "packages/tally-contracts", "apps/tally-web"]
+    },
+    "business": {"status": "PASS", "tests": 196, "pass": 196, "fail": 0, "skipped": 0},
+    "web": {"status": "PASS", "tests": 167, "pass": 167, "fail": 0, "skipped": 0},
+    "nodes": {"status": "PASS", "tests": 1079, "pass": 1079, "fail": 0, "skipped": 0},
+    "journeys": {"status": "PASS", "journeys": 8, "records": 46, "liveAcceptance": "NOT_RUN"},
+    "engineeringAndMigrations": {"status": "PASS", "tests": 15, "pass": 15, "fail": 0, "skipped": 0, "engineeringCases": 11},
+    "install": {
+      "status": "PASS",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "restored": true,
+      "driftRefused": true,
+      "concurrentStagingIndependent": true,
+      "coldReopenReplayRefused": true,
+      "installedLibraryIntake": true
+    },
+    "conflictRetry": {
+      "status": "PASS",
+      "coverage": ["two revision conflicts followed by successful ledger-only registration", "four conflicts return LEDGER_BUSY", "competing connections cannot reserve the same run", "retry does not repeat model, verifier or archive calls"]
+    },
+    "diagnosticIsolation": {
+      "status": "PASS",
+      "coverage": ["malformed history exposes HISTORY_INVALID", "unrecognized exceptions expose INPUT_REJECTED", "sensitive markers and raw exception text do not reach the UI or next model input"]
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "project": "LibraryLoans",
+    "mainVersionId": "33b8c9a0-a79d-4734-beb2-2365f8a48ec5",
+    "matrixVersionId": "65ca2d4a-f61c-4521-9bed-10ca77c1a541",
+    "mainFinal": {
+      "PRD": {"state": "CHANGED", "reason": null, "correctionUsed": true},
+      "ARCH": {"state": "CHANGED", "reason": null},
+      "D1": {"state": "CHANGED", "reason": null},
+      "IT": {"state": "CHANGED", "reason": null, "run": "it-recovered"},
+      "Q1": {"state": "CHANGED", "reason": null},
+      "Q2": {"state": "CHANGED", "reason": null, "run": "q2-new"},
+      "Q3": {"state": "CHANGED", "reason": null, "run": "q3-new"},
+      "QA": {"state": "CHANGED", "reason": null, "actor": "r3-reviewer-id"}
+    },
+    "candidate": "de227177b8197b5ff37ce1f056ccfb91aa374716918c6438c913f77aeba91a36",
+    "correction": {
+      "status": "PASS",
+      "initial": "FAILED / INVALID_PROPOSAL",
+      "corrected": "CHANGED with correctionUsed=true"
+    },
+    "runDeduplication": {
+      "status": "PASS",
+      "reusedQ2Run": "FAILED / VERIFIER_RUN_REUSED",
+      "newQ2Run": "CHANGED with q2-new",
+      "matrixVersionInitialReplay": "FAILED / VERIFIER_RUN_REUSED"
+    },
+    "unknownRecovery": {
+      "status": "PASS",
+      "requestId": "29d6929c-158c-4ce8-b8ca-fa9b29373968",
+      "attemptId": "bea3dcc0fb6cc626fc4540bae37c5d9803f5da9a8b98b75f553fdc0843a422d3",
+      "evidenceDigest": "4a3edbaf615329c62f04528d90b7a646714164f0c817545693183a6a0581b681",
+      "initial": "UNKNOWN / ADAPTER_ERROR before any external effect",
+      "reconciled": "RECONCILED_NO_EFFECT",
+      "originalDispatchAfter": "FAILED / RECONCILED_NO_EFFECT",
+      "originalUnknownRetained": true,
+      "passEvidenceCreatedByReconciliation": false,
+      "previouslyQueuedRequest": "NEW_CHECKPOINT_REQUIRED",
+      "newCheckpoint": "CHANGED with independent it-recovered run"
+    },
+    "independentQa": {
+      "status": "PASS",
+      "builderAndReviewerDistinct": true,
+      "freeformAcceptRequired": true,
+      "finalReason": null,
+      "candidateMatchesItQ2Q3": true
+    }
+  },
+  "reconciliationRefusalMatrix": {
+    "status": "PASS",
+    "requestId": "14f52314-635e-4d9d-873b-86dc863f86e9",
+    "attemptId": "ddcafbd0f97aa7536bb15189961b104115743af8bb2380650dbc15047ae54788",
+    "cases": [
+      {"name": "wrong-attempt", "result": "RECONCILIATION_REFUSED", "originalUnknownUnchanged": true},
+      {"name": "wrong-version", "result": "RECONCILIATION_REFUSED", "originalUnknownUnchanged": true},
+      {"name": "owner-self-review", "result": "RECONCILIATION_REFUSED", "originalUnknownUnchanged": true},
+      {"name": "wrong-evidence-digest", "result": "RECONCILIATION_REFUSED", "originalUnknownUnchanged": true},
+      {"name": "trusted-callback-refused", "result": "RECONCILIATION_REFUSED", "originalUnknownUnchanged": true},
+      {"name": "independent-no-effect", "result": "RECONCILED_NO_EFFECT", "originalDispatchAfter": "FAILED / RECONCILED_NO_EFFECT", "auditRowsDelta": 1},
+      {"name": "repeat-reconciliation", "result": "RECONCILIATION_REFUSED", "terminalRecordUnchanged": true}
+    ],
+    "originalUnknownRetainedInAudit": true,
+    "pageRequiresNewCheckpoint": true
+  },
+  "multiGenerationFence": {
+    "status": "PASS",
+    "fixture": "official storage API; two registered migrations behind; ACTIVE generation names an older build",
+    "startInstalledResult": "FENCED",
+    "directLlmMigrationRolledBack": true,
+    "verifierRunsMigrationAbsent": true,
+    "partialSchemaObjects": 0,
+    "revisionUnchanged": true,
+    "generationUnchanged": true,
+    "writerLockReleased": true
+  },
+  "performance": {
+    "status": "PASS",
+    "samplesPerLevel": 31,
+    "constantWriteCount": 68,
+    "repeat50kMedianRatioTo1k": 1.003,
+    "fresh50kMedianRatioTo1k": 1.007,
+    "evidence": "R3-PERFORMANCE.json"
+  },
+  "harnessNotes": [
+    "The main version completed positive recovery first. A separate v1.0.1 was used for the refusal matrix after restricting the fixture control-file write timing; product code, assertions and the application ledger were not edited.",
+    "The first matrix-version IT reused it-recovered and was correctly refused. A controlled cold restart reset only the verifier fixture sequence; a new checkpoint then produced UNKNOWN before external effects.",
+    "The first multi-generation harness check captured revision before official initialize and therefore had an incorrect baseline. The corrected fixture captured revision after initialize and passed without any product change."
+  ],
+  "duringAcceptanceNotRun": {
+    "realModelProvider": "NOT_RUN",
+    "externalCi": "NOT_RUN",
+    "modelQualityComparison": "NOT_RUN",
+    "productionDeployment": "NOT_RUN",
+    "realUserDatabaseMigration": "NOT_RUN",
+    "originalTaskDagApplyOrResume": "NOT_RUN",
+    "playwrightRunner": "NOT_RUN",
+    "commitPushPrMergeRelease": "NOT_RUN"
+  },
+  "limitations": [
+    "Model and verifier calls were controlled local fixtures; they are not supplier or external-CI receipts.",
+    "Performance is a synthetic single-machine Windows ledger benchmark, not a production throughput target; index-build, upgrade, backup and restore times are excluded.",
+    "The trust boundary still depends on the embedding host authenticating the independent reviewer and validating the exact no-effect observation."
+  ],
+  "cleanup": {
+    "temporaryHostStopped": true,
+    "loopbackListeners4192And4193": 0,
+    "writerLocksPresent": 0,
+    "worktreeRetained": true,
+    "r2WorktreeTouched": false
+  },
+  "evidence": [
+    "R3-BROWSER-EVIDENCE.json",
+    "R3-RECONCILE-MATRIX.json",
+    "R3-MIGRATION-MULTIGEN.json",
+    "R3-PERFORMANCE.json"
+  ]
+}

@@ -15,7 +15,7 @@ function services(provide,context){
  const ports={}
  for(const key of Reflect.ownKeys(result)){
   const value=Object.getOwnPropertyDescriptor(result,key)?.value
-  if(['verifyEngineering','workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository','proposePatch','decideEvidence'].includes(key)){
+  if(['verifyEngineering','confirmVerifierNoEffect','workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository','proposePatch','decideEvidence'].includes(key)){
    if(typeof value!=='function')throw Error('INVALID_PORTS')
   }else if(key==='profiles'){
    const fields=['read','probe','save']
@@ -62,7 +62,19 @@ export async function startInstalled({mode,location,port,pin,rehearsal=false},pr
   try{store?.close()}finally{closeSync(fd);unlinkSync(lock)}
  }
  try{
-  const result=(mode==='init'?createNew:openKnown)({directory,evidenceDirectory,namespace:'tally',migrations:withCutover(CUTOVER)})
+  const migrations=withCutover(CUTOVER)
+  // A stale installed build must not upgrade a database before the active pin is checked.
+  if(mode==='open'){
+   const upgrade=migrations.find(m=>m.id==='verifier-runs/1')
+   const guarded={...upgrade,apply(tx){
+    const last=tx.get('SELECT body FROM generation_history ORDER BY seq DESC LIMIT 1',[])
+    const state=last&&JSON.parse(last.body)
+    if(state?.mode!=='ACTIVE'||state.build!==pin)throw Error('FENCED')
+    upgrade.apply(tx)
+   }}
+   migrations[migrations.indexOf(upgrade)]=guarded
+  }
+  const result=(mode==='init'?createNew:openKnown)({directory,evidenceDirectory,namespace:'tally',migrations})
   if(result.kind!=='opened')throw Error(result.reason==='UNREGISTERED_MIGRATION'?'FENCED':result.reason)
   store=result.store
   const generation=mode==='init'?initialize(store,pin):readState(store)
@@ -70,7 +82,13 @@ export async function startInstalled({mode,location,port,pin,rehearsal=false},pr
   const origin='http://127.0.0.1:'+port
   const info={origin,pin,generation:generation.generation}
   const ports=services(provide,{...info})
-  const host=registerRoutes(writer(store,generation),{...ports,origin,installedGeneration:generation.generation,
+  const writable=writer(store,generation)
+  const recovery={}
+  if(ports.verifyEngineering&&ports.confirmVerifierNoEffect&&!ports.workflows){
+   const {reconcileVerifierNoEffect}=await import('../../../apps/tally-host/src/dispatch/verifier-runs.ts')
+   recovery.reconcileVerifierNoEffect=input=>reconcileVerifierNoEffect(writable,input,ports.confirmVerifierNoEffect)
+  }
+  const host=registerRoutes(writable,{...ports,origin,installedGeneration:generation.generation,
    ...(provide===undefined&&rehearsal===true?{simulateProject:true}:
      provide===undefined||ports.verifyEngineering?{projectMode:true}:{})})
   const server=serveWeb(host,join(root,'web'))
@@ -87,7 +105,7 @@ export async function startInstalled({mode,location,port,pin,rehearsal=false},pr
    }))}catch(e){failure??=e}
    if(failure)throw failure
   })()
-  return Object.freeze({...info,stop,directLlm:host.directLlm,simulation:host.simulation})
+  return Object.freeze({...info,...recovery,stop,directLlm:host.directLlm,simulation:host.simulation})
  }catch(e){finish();throw e}
 }
 

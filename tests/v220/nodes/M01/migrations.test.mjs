@@ -15,7 +15,7 @@ test('project-name uniqueness backfills after cutover and survives another cold 
  t.after(()=>rmSync(directory,{recursive:true,force:true,maxRetries:50,retryDelay:50}))
  const location=join(directory,'installed'),migrations=withCutover(CUTOVER)
  assert.ok(migrations.findIndex(item=>item.id==='host-core/2')>migrations.findIndex(item=>item.id==='cutover/1'))
- const previous=migrations.filter(item=>!['host-core/2','direct-llm/1'].includes(item.id))
+ const previous=migrations.filter(item=>!['host-core/2','direct-llm/1','verifier-runs/1'].includes(item.id))
  const created=createNew(options(location,previous))
  assert.equal(created.kind,'opened')
  const inserted=created.store.transact(created.store.snapshot().revision,tx=>{
@@ -79,4 +79,50 @@ test('ordered additive migrations open while unknown or reordered histories stay
  const reordered=openKnown(options(join(directory,'base'),[b,x,a]))
  assert.equal(reordered.kind,'isolated')
  assert.equal(reordered.reason,'UNREGISTERED_MIGRATION')
+})
+
+import {reserveVerifierRun,RUN_LOOKUP} from '../../../../apps/tally-host/src/dispatch/verifier-runs.ts'
+test('R1 and R2 runs are indexed during upgrade, including duplicates, after two cold opens',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'tally-runs-upgrade-'))
+ const migrations=withCutover(CUTOVER)
+ assert.equal(migrations.at(-1).id,'verifier-runs/1')
+ const previous=options(dir,migrations.slice(0,-1))
+ let db=createNew(previous).store
+ t.after(()=>{db?.close();rmSync(dir,{recursive:true,force:true,maxRetries:50,retryDelay:50})})
+ db.transact(db.snapshot().revision,tx=>{
+  const put=(id,proof)=>tx.run('INSERT INTO dispatch_requests VALUES(?,?,?,?,?)',[id,id,id,1,JSON.stringify({id,rev:1,...proof})])
+  for(const id of ['old','duplicate'])put(id,{state:'FAILED',proof:{task:'IT',output:JSON.stringify({run:' old '})}})
+  put('incomplete',{state:'FAILED',proof:{task:'Q3',output:'bad json'}})
+  put('pending',{state:'UNKNOWN',verifierRun:'reserved'})
+  put('fresh',{state:'RESERVED'})
+  put('another',{state:'RESERVED'})
+ })
+ db.close()
+ for(let round=0;round<2;round++){
+  const opened=openKnown(options(dir,migrations))
+  assert.equal(opened.kind,'opened')
+  db=opened.store
+  db.transact(db.snapshot().revision,tx=>{
+   const plan=tx.get('EXPLAIN QUERY PLAN '+RUN_LOOKUP,['absent'])
+   assert.match(plan.detail,/SEARCH .*dispatch_verifier_run/)
+  })
+  for(const run of ['old',' reserved '])assert.equal(reserveVerifierRun(db,'fresh',run),'VERIFIER_RUN_REUSED')
+  db.close()
+ }
+ db=openKnown(options(dir,migrations)).store
+ const second=openKnown(options(dir,migrations)).store
+ try{
+  let attempts=0
+  const competing={...db,transact(revision,work){
+   if(!attempts++)assert.equal(reserveVerifierRun(second,'another','race'),null)
+   return db.transact(revision,work)
+  }}
+  assert.equal(reserveVerifierRun(competing,'fresh','race'),'VERIFIER_RUN_REUSED')
+  assert.equal(attempts,2)
+  assert.equal(reserveVerifierRun(db,'fresh','new'),null)
+  let refusals=0
+  const isolated={...db,transact(){refusals++;return {kind:'refused',reason:'ISOLATED'}}}
+  assert.equal(reserveVerifierRun(isolated,'fresh','no'),'LEDGER_REFUSED')
+  assert.equal(refusals,1)
+ }finally{second.close()}
 })

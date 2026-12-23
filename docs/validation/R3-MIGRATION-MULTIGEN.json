@@ -1,0 +1,97 @@
+{
+  "fixture": "two registered migrations behind; ACTIVE generation names an older build",
+  "officialFixtureCreation": true,
+  "expected": "FENCED with the whole migration transaction rolled back",
+  "error": {
+    "name": "Error",
+    "message": "FENCED"
+  },
+  "before": {
+    "schema": [
+      "store/1",
+      "host-core/1",
+      "models/1",
+      "model-policy/1",
+      "claims/1",
+      "attempts/1",
+      "chat/1",
+      "designs/1",
+      "planning/1",
+      "preferences/1",
+      "components/1",
+      "components/2",
+      "executor/1",
+      "dispatch/1",
+      "verification/1",
+      "workspace-patches/1",
+      "operations-runtime/1",
+      "project-detail/1",
+      "cutover/1",
+      "planning/2",
+      "preferences/2",
+      "version-acceptance/1",
+      "host-core/2"
+    ],
+    "revision": 1,
+    "generation": {
+      "seq": 1,
+      "generation": 1,
+      "build": "1111111111111111111111111111111111111111111111111111111111111111",
+      "previous": null,
+      "mode": "ACTIVE",
+      "operation": "initialize",
+      "reason": "new",
+      "proof": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  },
+  "after": {
+    "schema": [
+      "store/1",
+      "host-core/1",
+      "models/1",
+      "model-policy/1",
+      "claims/1",
+      "attempts/1",
+      "chat/1",
+      "designs/1",
+      "planning/1",
+      "preferences/1",
+      "components/1",
+      "components/2",
+      "executor/1",
+      "dispatch/1",
+      "verification/1",
+      "workspace-patches/1",
+      "operations-runtime/1",
+      "project-detail/1",
+      "cutover/1",
+      "planning/2",
+      "preferences/2",
+      "version-acceptance/1",
+      "host-core/2"
+    ],
+    "revision": 1,
+    "generation": {
+      "seq": 1,
+      "generation": 1,
+      "build": "1111111111111111111111111111111111111111111111111111111111111111",
+      "previous": null,
+      "mode": "ACTIVE",
+      "operation": "initialize",
+      "reason": "new",
+      "proof": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "objects": [],
+    "writerLock": false
+  },
+  "checks": {
+    "fenced": true,
+    "directLlmRolledBack": true,
+    "verifierRunsAbsent": true,
+    "noPartialObjects": true,
+    "generationUnchanged": true,
+    "revisionUnchanged": true,
+    "lockReleased": true
+  },
+  "pass": true
+}

@@ -32,7 +32,8 @@ test('A/B intake changes plan and delivered inputs. Uncovered and ambiguous outp
  assert.doesNotMatch(inputs[1],/借书|orders-csv/)
 })
 
-test('project graph binds receipts across actual dispatch, retry, independent QA and operations',async t=>{
+function projectFixture(t,{answer,runId}={}){
+ const outcomes=[]
  const dir=scratchHere()
  const {store}=createNew({directory:dir.directory,namespace:'project',migrations:registerMigrations()})
  t.after(()=>{store.close();dir.remove()})
@@ -54,13 +55,15 @@ test('project graph binds receipts across actual dispatch, retry, independent QA
  const llm={async complete({input}){
   const req=JSON.parse(input)
   calls.push(req)
+  const custom=answer?.(req,calls.length)
+  if(custom!==undefined)return {content:custom}
   return {content:JSON.stringify({deliverable:'candidate '+calls.length,coverage:req.engineering.node.criteria,
    checks:req.engineering.node.criteria.map(id=>({id,...Object.fromEntries(req.schema.fields.slice(1).map(f=>[f,'evidence '+f]))})),
    risks:[],questions:[],passed:true})}
  }}
  const provider=projectWorkflows(store,llm,async request=>{
   checks.push(request)
-  return {candidate:request.candidate,task:request.task,run:'check-'+checks.length,
+  return {candidate:request.candidate,task:request.task,run:runId?.(request,checks.length)??'check-'+checks.length,
     summary:checks.length===1?'returned a file despite prohibition':'checked',
     passed:checks.length>1,failed:checks.length===1?['unexpected export']:[],reproduction:'return a book'}
  })
@@ -84,11 +87,22 @@ test('project graph binds receipts across actual dispatch, retry, independent QA
    const key={...scope,phase,taskId}
    const cp=complete(actor,{kind:'TASK',key},text)
    const active=bind(actor).w
+   if(expect==='WAITING'){
+    const status=active.preview(active.planner.read().graph,true)[taskId]
+    assert.equal(status.ready,false)
+    assert.deepEqual(status.gaps,['NO_PROGRESS'])
+   }
    const result=await active.run(cp.request.requestId)
+   outcomes.push(result)
    assert.equal(result.state,expect,taskId+' '+JSON.stringify(result))
    return latestProof(store,key)
   }
  }
+ return {stage,complete,context,provider,store,archive,calls,checks,outcomes,scope}
+}
+
+test('project graph binds receipts across actual dispatch, retry, independent QA and operations',async t=>{
+ const {stage,complete,context,provider,store,archive,calls,checks,outcomes,scope}=projectFixture(t)
  const req=stage('requirements')
  await req('PRD')
  assert.match(calls[0].requirements[0],/图书/)
@@ -113,9 +127,20 @@ test('project graph binds receipts across actual dispatch, retry, independent QA
  await qa('QA','FAILED','bob','ACCEPT '+a.candidate)
  assert.equal(provider(context('operations')),null)
  await qa('QA','CHANGED','bob','ACCEPT '+b.candidate)
+ assert.deepEqual(outcomes.at(-1).reasons,[])
+ assert.equal(outcomes.at(-1).reason,undefined)
+ const [saved]=store.select('SELECT body FROM dispatch_requests WHERE id=?',[outcomes.at(-1).id],1)
+ assert.equal(JSON.parse(saved.body).reason,null)
  assert.ok(provider(context('operations')))
  assert.equal(checks.length,4)
+ const before=provider(context('testing','bob'))
+ const pending=before.project.prepare({taskId:'QA',actor:'bob',reviewer:'bob',instruction:'ACCEPT '+b.candidate,
+  goal:'recheck',plan:latestProof(store,{...scope,phase:'testing',taskId:'QA'}).plan})
  complete('alice',{kind:'DAG',...scope,phase:'requirements'},'新增到期提醒')
+ const stale=await pending.execute('unused')
+ assert.deepEqual(stale.reasons,['STALE_CONTEXT'])
+ assert.equal(stale.ok,false)
+ assert.equal(stale.detail.output,'')
  const ctx=context('requirements'),updated=provider(ctx)
  assert.equal(updated.project.stale,true)
  assert.equal(provider(context('architecture')),null)
@@ -212,4 +237,189 @@ test('paired measurement excludes unknown first outputs and refuses mismatched o
  for(const patch of [{model:'other'},{builder:'B'},{receipt:'r2'},{contract:'other'}])
   assert.throws(()=>compare({...sample,rows:[{...sample.rows[0],...patch},sample.rows[1]]}))
  assert.throws(()=>compare({...sample,rows:sample.rows.slice(1)}))
+})
+
+test('one evidence-backed correction per unchanged instruction, including PRD, ARCH and Q1',async t=>{
+ const seen=new Set()
+ const {stage,calls,outcomes}=projectFixture(t,{answer(req){
+  const task=req.engineering.node.key.taskId
+  if(['PRD','ARCH','Q1'].includes(task)&&!seen.has(task)){
+   seen.add(task)
+   return 'malformed private response MUST_NOT_ECHO'
+  }
+ }})
+ const correct=async(run,task)=>{
+  const failed=await run(task,'FAILED')
+  assert.equal(outcomes.at(-1).reason,'INVALID_PROPOSAL')
+  const repaired=await run(task)
+  const prompt=calls.at(-1)
+  assert.equal(prompt.correction.diagnostic,'INVALID_JSON')
+  assert.equal(prompt.correction.report,failed.report)
+  assert.equal(prompt.correction.previousInput,failed.inputDigest)
+  assert.doesNotMatch(JSON.stringify(prompt),/MUST_NOT_ECHO/)
+  assert.notEqual(repaired.inputDigest,failed.inputDigest)
+  const count=calls.length
+  await run(task,'WAITING')
+  assert.equal(outcomes.at(-1).reason,'NO_PROGRESS')
+  assert.equal(calls.length,count)
+ }
+ await correct(stage('requirements'),'PRD')
+ await correct(stage('architecture'),'ARCH')
+ const build=stage('implementation')
+ await build('D1');await build('IT','FAILED');await build('D1');await build('IT')
+ await correct(stage('testing'),'Q1')
+})
+
+test('failed correction cannot mint its own retry budget, clarification needs human input',async t=>{
+ const {stage,calls,outcomes}=projectFixture(t,{answer(req,n){
+  if(n<=2)return JSON.stringify({questions:[],deliverable:'x',risks:[],coverage:req.engineering.node.criteria,
+   checks:req.engineering.node.criteria.map(()=>({id:'wrong'}))})
+  if(n===3)return JSON.stringify({questions:['Which campus?']})
+ }})
+ const run=stage('requirements')
+ await run('PRD','FAILED');await run('PRD','FAILED')
+ assert.equal(calls[1].correction.diagnostic,'MISSING_ARTIFACT')
+ await run('PRD','WAITING')
+ assert.equal(outcomes.at(-1).reason,'NO_PROGRESS')
+ assert.equal(calls.length,2)
+ await run('PRD','FAILED','alice','clarify scope')
+ await run('PRD','WAITING','alice','clarify scope')
+ assert.equal(calls.length,3)
+ await run('PRD','CHANGED','alice','north campus')
+ assert.equal(calls.at(-1).correction,undefined)
+})
+
+test('verification run identifiers cannot cross failed or superseded candidates, stages or historical receipts',async t=>{
+ const ids=['it-failed','it-valid','it-failed','it-valid','q2-old','q2-new','q2-old','q3-new']
+ const {stage,outcomes,store,context,provider}=projectFixture(t,{runId:(_,n)=>ids[n-1]})
+ await stage('requirements')('PRD');await stage('architecture')('ARCH')
+ const build=stage('implementation')
+ await build('D1');await build('IT','FAILED');const b=await build('D1');await build('IT')
+ // R1 rows only had proof.output. Remove the new marker to exercise an upgraded store.
+ const oldId=outcomes.at(-1).id
+ store.transact(store.snapshot().revision,tx=>{
+  tx.run("UPDATE dispatch_requests SET body=json_remove(body,'$.verifierRun') WHERE id=?",[oldId])
+ })
+ const testStage=stage('testing')
+ await testStage('Q1')
+ for(const id of ids.slice(2,4)){
+  await testStage('Q2','FAILED')
+  assert.equal(outcomes.at(-1).reason,'VERIFIER_RUN_REUSED',id)
+ }
+ await testStage('Q2');await testStage('Q2','CHANGED','alice','again')
+ await testStage('Q3','FAILED')
+ assert.equal(outcomes.at(-1).reason,'VERIFIER_RUN_REUSED')
+ assert.equal(provider(context('operations')),null)
+ await testStage('Q3');await testStage('QA','CHANGED','bob','ACCEPT '+b.candidate)
+ assert.ok(provider(context('operations')))
+})
+
+test('a malformed D1 repair retains the failed build and IT evidence for the correction',async t=>{
+ let builds=0
+ const {stage,calls}=projectFixture(t,{answer(req){
+  if(req.engineering.node.key.taskId==='D1'&&++builds===2)return 'not JSON'
+ }})
+ await stage('requirements')('PRD');await stage('architecture')('ARCH')
+ const run=stage('implementation')
+ const original=await run('D1')
+ await run('IT','FAILED')
+ const bad=await run('D1','FAILED')
+ const retry=await run('D1')
+ assert.equal(calls.at(-1).repair?.previousCandidate,original.candidate)
+ assert.equal(calls.at(-1).correction.report,bad.report)
+ assert.deepEqual(calls.at(-1).repair.failed,['unexpected export'])
+ assert.ok(calls.at(-1).upstream.includes(original.output))
+ assert.notEqual(retry.candidate,original.candidate)
+ await run('IT')
+})
+
+import {reconcileVerifierNoEffect} from '../../../../apps/tally-host/src/dispatch/verifier-runs.ts'
+import {engineeringBlockCode} from '../../../../packages/tally-engineering-business/v220.ts'
+
+test('malformed history and arbitrary exceptions cannot become public blocked codes',async t=>{
+ const secret='sensitive diagnostic text from another component'
+ assert.equal(engineeringBlockCode(Error(secret)),'INPUT_REJECTED')
+ assert.equal(engineeringBlockCode(Error('NO_PROGRESS')),'INPUT_REJECTED')
+ const {stage,scope,store,provider,context,complete,archive,calls}=projectFixture(t,{answer:()=>'{bad'})
+ const req=stage('requirements')
+ const prior=await req('PRD','FAILED')
+ store.transact(store.snapshot().revision,tx=>{
+  tx.run("UPDATE dispatch_requests SET body=json_set(body,'$.proof.output',?) WHERE id=?",[secret,prior.requestId])
+ })
+ const phase='requirements',key={...scope,phase,taskId:'PRD'},ctx=context(phase)
+ const id=complete('alice',{kind:'TASK',key},'请执行').request.requestId
+ const binding=bindWorkflow(store,archive,ctx,provider(ctx))
+ const preview=binding.preview(binding.planner.read().graph,true)
+ const response=await binding.run(id)
+ assert.deepEqual(preview.PRD.gaps,['HISTORY_INVALID'])
+ assert.equal(response.reason,'HISTORY_INVALID')
+ assert.equal(JSON.stringify([response,preview]).includes(secret),false)
+ assert.equal(calls.length,1)
+})
+
+test('UNKNOWN verifier cannot restart until independently confirmed no-effect and a new checkpoint',async t=>{
+ const f=projectFixture(t,{runId:(_,n)=>{if(n===1)throw Error('fixture secret');return 'verified-run'}})
+ const {stage,store,scope,context,provider,complete,archive,checks,outcomes}=f
+ await stage('requirements')('PRD');await stage('architecture')('ARCH')
+ const build=stage('implementation')
+ await build('D1')
+ await build('IT','UNKNOWN')
+ const first=outcomes.at(-1)
+ assert.equal(first.reason,'ADAPTER_ERROR')
+ const task='IT',ctx=context('implementation'),key={...scope,phase:ctx.phase,taskId:task}
+ const active=()=>bindWorkflow(store,archive,ctx,provider(ctx))
+ const start=()=>complete('alice',{kind:'TASK',key},'new check').request.requestId
+ const queued=start()
+ const blocked=async reason=>{
+  const w=active()
+  assert.deepEqual(w.preview(w.planner.read().graph,true).IT.gaps,[reason])
+  assert.equal((await w.run(queued)).reason,reason)
+  assert.equal(checks.length,1)
+ }
+ await blocked('RECONCILE_REQUIRED')
+ const receipt={...scope,task,requestId:first.id,attemptId:first.attemptId,
+  reviewer:'bob',outcome:'NO_EFFECT',evidenceDigest:digest('independent audit record')}
+ const confirm=record=>Object.isFrozen(record)&&record.evidenceDigest===receipt.evidenceDigest
+ for(const override of [{attemptId:'wrong'},{versionId:'v2'},{reviewer:'alice'},{reviewer:'third'},{outcome:'PASS'},{task:'QA'}]){
+  assert.equal(reconcileVerifierNoEffect(store,{...receipt,...override},confirm),'RECONCILIATION_REFUSED')
+ }
+ assert.equal(reconcileVerifierNoEffect(store,receipt,()=>false),'RECONCILIATION_REFUSED')
+ await blocked('RECONCILE_REQUIRED')
+ assert.equal(reconcileVerifierNoEffect(store,receipt,confirm),'RECONCILED_NO_EFFECT')
+ assert.equal(reconcileVerifierNoEffect(store,receipt,confirm),'RECONCILIATION_REFUSED')
+ await blocked('NEW_CHECKPOINT_REQUIRED')
+ const [e]=store.select('SELECT original FROM verifier_no_effect WHERE request=?',[first.id],1)
+ assert.equal(JSON.parse(e.original).state,'UNKNOWN')
+ assert.equal(JSON.parse(e.original).reason,'ADAPTER_ERROR')
+ assert.equal(provider(context('testing')),null)
+ const fresh=start()
+ assert.equal((await active().run(fresh)).state,'CHANGED')
+ assert.equal((await active().run(fresh)).state,'CHANGED')
+ assert.equal(checks.length,2)
+ assert.ok(provider(context('testing')))
+})
+
+test('verifier revision conflicts retry the ledger alone and exhaustion keeps the run reserved',async t=>{
+ let collisions=0
+ const f=projectFixture(t,{runId:(_,n)=>{collisions=n===1?2:4;return 'verified-'+n}})
+ const {store,stage,checks,outcomes}=f
+ await stage('requirements')('PRD');await stage('architecture')('ARCH')
+ const build=stage('implementation')
+ await build('D1')
+ const original=store.transact
+ const wrapper=(rev,work)=>{
+  if(collisions>0){collisions--;original(rev,()=>{})}
+  return original(rev,work)
+ }
+ store.transact=wrapper
+ try{
+  await build('IT','FAILED')
+  assert.equal(outcomes.at(-1).reason,'VERIFICATION_FAILED')
+  assert.equal(checks.length,1)
+  await build('D1');await build('IT','UNKNOWN')
+  assert.equal(checks.length,2)
+  assert.equal(outcomes.at(-1).reason,'LEDGER_BUSY')
+  const row=store.select('SELECT body FROM dispatch_requests WHERE id=?',[outcomes.at(-1).id],1)[0]
+  assert.equal(JSON.parse(row.body).verifierRun,'verified-2')
+ }finally{store.transact=original}
 })
