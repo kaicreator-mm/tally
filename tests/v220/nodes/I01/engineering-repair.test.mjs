@@ -32,7 +32,7 @@ test('A/B intake changes plan and delivered inputs. Uncovered and ambiguous outp
  assert.doesNotMatch(inputs[1],/借书|orders-csv/)
 })
 
-function projectFixture(t,{answer,runId}={}){
+function projectFixture(t,{answer,runId,verifier,requirement}={}){
  const outcomes=[]
  const dir=scratchHere()
  const {store}=createNew({directory:dir.directory,namespace:'project',migrations:registerMigrations()})
@@ -63,13 +63,14 @@ function projectFixture(t,{answer,runId}={}){
  }}
  const provider=projectWorkflows(store,llm,async request=>{
   checks.push(request)
+  if(verifier)return verifier(request)
   return {candidate:request.candidate,task:request.task,run:runId?.(request,checks.length)??'check-'+checks.length,
     summary:checks.length===1?'returned a file despite prohibition':'checked',
     passed:checks.length>1,failed:checks.length===1?['unexpected export']:[],reproduction:'return a book'}
  })
  const context=(phase,actor='alice')=>({...scope,phase,actor})
  assert.equal(provider(context('requirements')),null)
- complete('alice',{kind:'DAG',...scope,phase:'requirements'},'完成图书借阅。禁止导出文件')
+ complete('alice',{kind:'DAG',...scope,phase:'requirements'},requirement??'完成图书借阅。禁止导出文件')
  const stage=phase=>{
   const bind=actor=>{
    const ctx=context(phase,actor),services=provider(ctx)
@@ -422,4 +423,34 @@ test('verifier revision conflicts retry the ledger alone and exhaustion keeps th
   const row=store.select('SELECT body FROM dispatch_requests WHERE id=?',[outcomes.at(-1).id],1)[0]
   assert.equal(JSON.parse(row.body).verifierRun,'verified-2')
  }finally{store.transact=original}
+})
+
+import {fixtureCaseVerifier} from '../../../../scripts/v220/experiment/verify.mjs'
+import {fixture} from '../../../../scripts/v220/experiment/run.mjs'
+import {cases as experimentCases} from '../../../../scripts/v220/experiment/cases.mjs'
+import {join as experimentPath} from 'node:path'
+test('D1 commit, failed IT, repaired commit and independent verification runs bind to the approved candidate',async t=>{
+ const dir=scratchHere()
+ t.after(()=>dir.remove())
+ const verifier=fixtureCaseVerifier({root:experimentPath(dir.directory,'runs'),projectId:'books',versionId:'v1',caseId:'stock'})
+ const {stage,checks,provider,context}=projectFixture(t,{verifier,requirement:experimentCases[1].spec,
+  answer:req=>req.engineering.node.key.taskId==='D1'?fixture(JSON.stringify(req)).content:undefined})
+ await stage('requirements')('PRD');await stage('architecture')('ARCH')
+ const build=stage('implementation')
+ await build('D1')
+ const first=JSON.parse((await build('IT','FAILED')).output)
+ assert.ok(first.failed.length)
+ await assert.rejects(verifier({...checks[0],proposal:'{}'}),/CANDIDATE_DRIFT/)
+ const repaired=await build('D1')
+ const it=JSON.parse((await build('IT')).output)
+ assert.notEqual(JSON.parse(first.summary).tree,JSON.parse(it.summary).tree)
+ const qa=stage('testing')
+ await qa('Q1')
+ const q2=JSON.parse((await qa('Q2')).output),q3=JSON.parse((await qa('Q3')).output)
+ const reports=[it,q2,q3]
+ assert.equal(new Set(reports.map(x=>x.run)).size,3)
+ assert.equal(new Set(reports.map(x=>JSON.parse(x.summary).tree)).size,1)
+ assert.ok(reports.every(x=>x.candidate===repaired.candidate))
+ await qa('QA','CHANGED','bob','ACCEPT '+repaired.candidate)
+ assert.ok(provider(context('operations')))
 })

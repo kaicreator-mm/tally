@@ -11,7 +11,7 @@ import type {SimNodeOutcome} from '../simulation-project/adapter.ts'
 import type {ProjectExecutor,Workflows} from './workflow.ts'
 import {lastBuildForRepair,latestProof,reserveVerifierRun,type RunProof} from './receipts.ts'
 
-type Verification={projectId:string,versionId:string,task:string,candidate:string,proposal:string,inputs:string[]}
+type Verification={projectId:string,versionId:string,task:string,candidate:string,inputDigest:string,buildInputDigest?:string,taskInputDigest?:string,candidateDigest?:string,proposal:string,inputs:string[]}
 export type VerifyEngineering=(request:Verification)=>Promise<{
  candidate:string,task:string,run:string,summary:string,passed:boolean,failed:string[],reproduction:string
 }>
@@ -128,7 +128,7 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
        }
       }
      }
-     const base={action,requirements,instruction:job.instruction,upstream:inputs,...(failure?{failure}:{})}
+     const base={compact:true,action,requirements,instruction:job.instruction,upstream:inputs,...(failure?{failure}:{})}
      let request:Parameters<typeof generation.prepare>[0]=base
      let inputDigest,baseInputDigest
      try{
@@ -178,7 +178,7 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
     return {inputDigest:stamp,execute:async requestId=>{
      const fail=(code:string)=>result(task,false,code,'',build.candidate,stamp)
      if(!current())return fail('STALE_CONTEXT')
-     const r=await verify({projectId,versionId,task,candidate:build.candidate,proposal:build.output,inputs})
+     const r=await verify({projectId,versionId,task,candidate:build.candidate,inputDigest:build.inputDigest,buildInputDigest:build.inputDigest,taskInputDigest:stamp,candidateDigest:build.candidate,proposal:build.output,inputs})
      if(!r||r.candidate!==build.candidate||r.task!==task||typeof r.run!=='string'||!r.run.trim()||
       typeof r.summary!=='string'||!r.summary.trim()||!Array.isArray(r.failed)||
       !r.failed.every(s=>typeof s==='string'&&s.trim())||typeof r.passed!=='boolean'||
@@ -197,7 +197,8 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
      }
      if(!current())return fail('STALE_CONTEXT')
      return result(task,receipt.passed&&!receipt.failed.length,'VERIFICATION_FAILED',
-      JSON.stringify(receipt),build.candidate,stamp)
+      JSON.stringify({...receipt,evidenceVersion:2,buildInputDigest:build.inputDigest,
+       taskInputDigest:stamp,candidateDigest:build.candidate,verificationOutputDigest:digest(receipt)}),build.candidate,stamp)
     }}
    }
   }
