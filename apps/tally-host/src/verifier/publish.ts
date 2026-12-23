@@ -1,6 +1,6 @@
 import type {Store} from '../storage/store.ts'
 import type {Seal,createVerifier} from './index.ts'
-import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/v220.ts'
 import {order} from '../adapters/candidate/index.ts'
 import type {Action} from '../adapters/candidate/index.ts'
 type Authority={authorized:boolean,seal:string,reviewer:string,approved:boolean,owner:boolean}

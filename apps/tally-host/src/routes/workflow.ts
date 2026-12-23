@@ -1,3 +1,4 @@
+import {latestProof,type RunProof} from './receipts.ts'
 import {dispatcher} from '../dispatch/index.ts'
 import {createPlanner} from '../planning/index.ts'
 import {runCli} from '../agent-adapters/index.ts'
@@ -5,24 +6,31 @@ import type {Store} from '../storage/index.ts'
 import {digestOf,type Attempts} from '../attempts/index.ts'
 import type {Checkpoint} from '../conversations/index.ts'
 import type {SimulationAdapter,SimNodeOutcome} from '../simulation-project/adapter.ts'
-import {proposePhase} from '../../../../packages/tally-engineering-business/src/phase-plans/index.ts'
-import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {proposePhase} from '../../../../packages/tally-engineering-business/v220.ts'
+import {digest} from '../../../../packages/tally-engineering-business/v220.ts'
 import {Refusal} from '../ports/index.ts'
 import type {Id} from '../ports/index.ts'
 import {targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Graph,Patch,TaskKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
-import {graphDigest} from '../../../../packages/tally-engineering-business/src/impact/index.ts'
-import {checkInput} from '../../../../packages/tally-engineering-business/src/workflows/index.ts'
+import {graphDigest} from '../../../../packages/tally-engineering-business/v220.ts'
+import {checkInput} from '../../../../packages/tally-engineering-business/v220.ts'
 type Flow=Parameters<typeof dispatcher>[1]
 type Cli=Parameters<typeof runCli>
 type Source=Parameters<typeof createPlanner>
 type SimRow={id:string,attempt:string,operation:string,rev:number,state:string,reason:string|null}
+type Job={taskId:string,goal:string,instruction:string,actor:string,plan:string,reviewer:string}
+export type ProjectExecutor={
+ stale:boolean,candidate:string,hasVerifier:boolean,
+ handles:(task:string)=>boolean,
+ prepare:(job:Job)=>{inputDigest:string,blocked?:string,execute:()=>Promise<SimNodeOutcome>}
+}
 type Services={
+ project?:ProjectExecutor,
  rules?:()=>Parameters<ReturnType<typeof createPlanner>["draftGraph"]>[1],phase:()=>Parameters<typeof proposePhase>,planner?:[Source[1],Source[2],Source[3]],
  specs?:(change:Patch)=>Graph['nodes'],
  pause?:(command:Readonly<{requestId:string,attempt:string,operation:string,claim:string,revision:number}>,fence:Readonly<{id:string,generation:number}>)=>Promise<{requestId:string,attempt:string,state:'PAUSE_REQUESTED'|'PAUSED'}>
  dispatch?:Omit<Flow,'outbox'|'start'> & {cli:(id:string)=>[Cli[2],Omit<Cli[3],'archive'>]},
- // The optional rehearsal branch: the executor is the injected simulation adapter, never the CLI.
+ // Explicit rehearsal uses its own host adapter. Never infer this mode from a project name.
  simulate?:{adapter:SimulationAdapter}
 }
 export type Context={actor:string,projectId:string,versionId:string,phase:string}
@@ -41,6 +49,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
  function propose(){
   const draft=proposePhase(...s.phase())
   if(draft.graph)check(draft.graph)
+  if(draft.graph&&s.project)draft.graph.revision=draft.graph.nodes[0]!.rev
   return draft
  }
  const [facts,sources,port]=s.planner??[]
@@ -63,6 +72,17 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   return db.select<{id:string}>('SELECT o.request AS id FROM chat_thread t JOIN chat_outbox o ON o.thread=t.id AND o.round=t.round WHERE t.actor=? AND t.target_key=? AND t.last=t.checkpoint',
    [c.actor,targetKey({kind:'TASK',key})],1)[0]?.id
  }
+ // A draft never grants a new dispatch. An in-flight request retains its own control identity.
+ function controlled(key:TaskKey){
+  check(key)
+  const rows=db.select<{id:string}>(`SELECT o.request AS id FROM chat_thread t
+   JOIN chat_outbox o ON o.thread=t.id JOIN dispatch_requests r ON r.id=o.request
+   WHERE t.actor=? AND t.target_key=? AND json_extract(r.body,'$.state') IN
+    ('RESERVED','UNKNOWN','RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED')
+   ORDER BY o.round DESC LIMIT 2`,[c.actor,targetKey({kind:'TASK',key})],2)
+  if(rows.length>1)throw deny()
+  return rows[0]?.id??latest(key)
+ }
  const pins=new Map<string,{revision:number,graph:string,node:string,observe:boolean,facts?:string}>()
  const inFlight=new Set(['RESERVED','UNKNOWN','RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED'])
  // Preview has no reservation or write side effects. Dispatch repeats all authorization checks.
@@ -71,7 +91,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   pins.clear()
   const pin=graphDigest(graph)
   return Object.fromEntries(graph.nodes.map(node=>{
-   const id=latest(node.key),d=s.dispatch
+   const id=controlled(node.key),d=s.dispatch
    const blocked=(reason:string,state='BLOCKED')=>[node.key.taskId,{state,ready:false,reviewed,gaps:[reason]}] as const
    if(!id||!d||!reviewed)return blocked(!reviewed?'REVIEW':!d?'RUN_AUTHORITY':'NO_REQUEST')
    try{
@@ -102,14 +122,14 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
  async function run(id:string){
   const d=s.dispatch
   const cp=source(id),target=cp?.request?.target
-  if(!d||!cp||!eligible(cp)||target?.kind!=='TASK'||latest(target.key)!==id)throw deny()
+  if(!d||!cp||!eligible(cp)||target?.kind!=='TASK'||controlled(target.key)!==id)throw deny()
   const seal=pins.get(id)
   if(planner&&!seal)throw deny()
   const checked=(request:string)=>{
    const f=structuredClone(d.facts(request))
    if(!seal)return f
    const current=planner?.read()
-   if(!seal.observe&&(!eligible(cp)||digest(f)!==seal.facts)||request!==id||latest(target.key)!==id||f.revision!==seal.revision||f.graphDigest!==seal.graph||
+   if(!seal.observe&&(!eligible(cp)||digest(f)!==seal.facts)||request!==id||controlled(target.key)!==id||f.revision!==seal.revision||f.graphDigest!==seal.graph||
       digest(f.proposal.node)!==seal.node||planner&&(!current?.frozen||!current.review||!current.approval||
       graphDigest(current.graph)!==seal.graph))throw deny()
    return f
@@ -184,7 +204,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
  }
  function pauseCommand(id:string){
   const d=s.dispatch,pin=pins.get(id),cp=source(id)
-  if(!pin?.observe||!d||!s.pause||cp?.request?.target.kind!=='TASK'||latest(cp.request.target.key)!==id)throw deny()
+  if(!pin?.observe||!d||!s.pause||cp?.request?.target.kind!=='TASK'||controlled(cp.request.target.key)!==id)throw deny()
   const raw=db.select<{body:string}>('SELECT body FROM dispatch_requests WHERE id=?',[id],1)[0]
   if(!raw)throw deny()
   const row=JSON.parse(raw.body),facts=d.facts(id)
@@ -194,16 +214,18 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
      graph:facts.graphDigest,previous:facts.previous}))throw deny()
   return Object.freeze({requestId:id,attempt:String(row.attempt),operation:String(row.operation),claim:facts.claim,revision:pin.revision})
  }
- // ---- the optional simulate branch: the rehearsal executor. Independent of the dispatcher —
+ // Shared reservation and archive path for host-managed execution. Independent of the dispatcher —
  // the CLI path above stays exactly as it is — but the same dispatch_requests ledger holds the
  // reservation, so one request is one external effect: PENDING and RESERVED are written before the
  // adapter runs, and only a real outcome becomes CHANGED/FAILED/UNKNOWN. A terminal row is the
  // final answer (never a second side effect), and a PENDING row from an interrupted run is never
  // auto-replayed. Every node archives its real evidence through Attempts before the state lands.
- function simulateBranch(){
+ function hostExecution(){
   const sim=s.simulate
-  if(!sim)return null
-  const adapter=sim.adapter
+  const project=s.project
+  if(!sim&&!project)return null
+  const adapter=sim?.adapter
+  const handles=(task:string)=>project?project.handles(task):adapter!.handles(task)
   type Plan=NonNullable<ReturnType<NonNullable<typeof planner>['read']>>
   const rowOf=(id:string):SimRow|null=>{
    const raw=db.select<{body:string}>('SELECT body FROM dispatch_requests WHERE id=?',[id],1)[0]
@@ -212,6 +234,11 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   const settled=(state:string)=>['CHANGED','NO_CHANGE','INVALID_TREE','TIMEOUT','FAILED'].includes(state)
   const dependenciesTerminal=(plan:Plan,node:Graph['nodes'][number])=>{
    for(const dep of node.dependsOn){
+    if(project||node.key.taskId==='QA'){
+     const proof=latestProof(db,dep)
+     if(proof?.plan!==plan.digest||proof.state!=='CHANGED')return false
+     continue
+    }
     const depId=latest(dep),depRow=depId?rowOf(depId):null
     if(!depRow||depRow.state!=='CHANGED')return false
    }
@@ -228,16 +255,20 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
     try{
      check(node.key)
      if(!frozen)return blocked(!plan.frozen?'FROZEN':'REVIEW')
-     if(!adapter.handles(node.key.taskId))return blocked('UNSUPPORTED_NODE')
+     if(!handles(node.key.taskId))return blocked(project?'HOST_AUTHORITY_REQUIRED':'UNSUPPORTED_NODE')
      const id=latest(node.key)
-     if(!id)return blocked('NO_REQUEST')
+     if(!id){
+      const issued=project?latestProof(db,node.key):null
+      if(issued?.plan===plan.digest)return entry(issued.state,false,[])
+      return blocked('NO_REQUEST')
+     }
      const cp=source(id)
      if(!cp||!eligible(cp)||cp.targetRevision!==plan.graph.revision)return blocked('STALE')
      const edit=db.select<{body:string}>('SELECT body FROM dispatch_changes WHERE id=?',[id],1)[0]
      if(edit&&graphDigest(JSON.parse(edit.body).next)!==pin)return blocked('STALE')
      const current=rowOf(id)
      if(current){
-      if(settled(current.state))return entry(current.state,false,[],id)
+      if(settled(current.state))return entry(current.state,false,current.reason?[current.reason]:[],id)
       if(current.state==='PENDING')return entry('PENDING',false,['INTERRUPTED'],id)
       return entry(current.state,false,['OBSERVE_ONLY'],id,true)
      }
@@ -251,26 +282,35 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    if(!cp||!request||target?.kind!=='TASK'||latest(target.key)!==id||!eligible(cp))throw deny()
    check(target.key)
    const plan=planner?.read()
-   if(!planner||!plan||!plan.review||!plan.approval||!plan.frozen)throw deny()
+   if(project?.stale||!planner||!plan||!plan.review||!plan.approval||!plan.frozen)throw deny()
    if(cp.targetRevision!==plan.graph.revision)throw deny()
    const pin=graphDigest(plan.graph)
    const edit=db.select<{body:string}>('SELECT body FROM dispatch_changes WHERE id=?',[id],1)[0]
    if(edit&&graphDigest(JSON.parse(edit.body).next)!==pin)throw deny()
    const node=plan.graph.nodes.find(n=>digest(n.key)===digest(target.key))
-   if(!node||!adapter.handles(node.key.taskId))throw deny()
+   if(!node||!handles(node.key.taskId))throw deny()
    const current=rowOf(id)
    // A terminal or in-flight row is the whole answer: no second external effect, no auto replay.
    if(current)return {id,state:current.state,reason:current.reason,attemptId:current.attempt,requestId:id}
    if(!dependenciesTerminal(plan,node))throw deny()
+   const job={taskId:node.key.taskId,goal:node.goal,instruction:cp.executionText??cp.summary.text,
+    actor:c.actor,plan:plan.digest,reviewer:plan.review.actor}
+   const prepared=project?.prepare(job)
+   if(prepared?.blocked)return {id,state:'WAITING',reason:prepared.blocked,requestId:id}
+   const kind=project?'engineering':'simulation'
    const attempt=digest({id,target}),operation=digest({attempt,kind:request.kind})
-   const binding=digest({kind:'simulate',revision:plan.graph.revision,graph:pin,node:digest(node)})
+   const binding=digest({kind,revision:plan.graph.revision,graph:pin,node:digest(node)})
    const insert=db.transact(db.snapshot().revision,tx=>{
     if(tx.get('SELECT id FROM dispatch_requests WHERE id=?',[id]))return false
+    if((project||sim)&&tx.get(`SELECT r.id FROM dispatch_requests r JOIN chat_outbox o ON r.id=o.request
+      JOIN chat_thread t ON o.thread=t.id WHERE t.target_key=? AND
+      json_extract(r.body,'$.state') IN ('PENDING','RESERVED','UNKNOWN') LIMIT 1`,[targetKey(target)]))return false
     tx.run('INSERT INTO dispatch_requests VALUES(?,?,?,?,?)',[id,attempt,operation,1,
      JSON.stringify({id,target,attempt,operation,source:digest(cp),binding,rev:1,state:'PENDING',reason:null})])
     return true
    })
    if(insert.kind!=='applied'||!insert.value)return {id,state:rowOf(id)?.state??'UNKNOWN',reason:'CONCURRENT',requestId:id}
+   let proof:Omit<RunProof,'state'|'requestId'>|undefined
    const advance=(state:string,reason:string|null)=>{
     const row=rowOf(id)
     if(!row)return false
@@ -278,20 +318,20 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
      const rev=tx.get<{rev:number}>('SELECT rev FROM dispatch_requests WHERE id=?',[id])
      if(!rev||rev.rev!==row.rev)return false
      tx.run('UPDATE dispatch_requests SET rev=?,body=? WHERE id=?',[row.rev+1,
-      JSON.stringify({...row,rev:row.rev+1,state,reason}),id])
+      JSON.stringify({...row,rev:row.rev+1,state,reason,proof}),id])
      return true
     })
     return out.kind==='applied'&&out.value===true
    }
    if(!advance('RESERVED',null))return {id,state:rowOf(id)?.state??'UNKNOWN',reason:'CONCURRENT',requestId:id}
-   // The run is recorded before any external effect; evidence lands through Attempts only.
+   // The run is recorded before any external effect. Archive bytes before committing a proof.
    const startedAt=new Date().toISOString()
    const identity={schemaVersion:1,attemptId:attempt as Id,requestId:id as Id,attemptNo:1,
     claim:('sim-'+operation.slice(0,60)) as Id,target,
-    executor:{mode:'ci' as const,adapterId:'simulation' as Id,
+    executor:project?node.executor:{mode:'ci' as const,adapterId:'simulation' as Id,
      capabilities:['code','unit','integration','startup','staging','cutover','health'] as Id[],writeSet:[] as string[]},
-    profileId:'simulation' as Id,profileRevision:1,policyRevision:1,inputDigest:digest(node),
-    workspace:('sim-'+digest(['simulation',adapter.describe().runDir]).slice(0,32)) as Id,
+    profileId:kind as Id,profileRevision:node.executor.profileRevision??1,policyRevision:plan.graph.policyRevision,inputDigest:prepared?.inputDigest??digest({node,job}),
+    workspace:('sim-'+digest([kind,adapter?.describe().runDir??c.projectId,c.versionId]).slice(0,32)) as Id,
     startedAt,exitCode:null,outputs:[] as unknown[]}
    try{await archive.recordAttempt(c.actor as Id,identity)}
    catch{
@@ -300,8 +340,8 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
     return {id,state:'UNKNOWN',reason:'ATTEMPT_REFUSED',attemptId:attempt,requestId:id}
    }
    let outcome:SimNodeOutcome
-   try{outcome=await adapter.run({taskId:node.key.taskId,goal:node.goal})}
-   catch{outcome={ok:false,state:'FAILED',op:node.key.taskId,reasons:['ADAPTER_ERROR'],evidence:[],detail:{}}}
+   try{outcome=prepared?await prepared.execute():await adapter!.run(job)}
+   catch{outcome={ok:false,state:'FAILED',op:node.key.taskId,reasons:['ADAPTER_ERROR'],evidence:[],detail:{unknown:true}}}
    const outputs:unknown[]=[];let archiveError:string|null=null
    for(const item of outcome.evidence){
     try{
@@ -311,7 +351,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
       :{schemaVersion:1,attemptId:attempt as Id,kind:item.kind==='log'?'log' as const:'artifact' as const,
        ...(item.kind==='log'?{stream:item.stream as Id,seq:item.seq}:{}),
        ref:{kind:item.kind==='log'?'text' as const:'report' as const,refId:item.refId as Id,label:item.label as Id,
-        digest:digestOf(body as Buffer),mediaType:item.mediaType as Id,origin:'simulation' as Id}}
+        digest:digestOf(body as Buffer),mediaType:item.mediaType as Id,origin:kind as Id}}
      await archive.appendResource(c.actor as Id,ref,body)
      outputs.push(ref)
     }catch(err){archiveError='EVIDENCE_REFUSED:'+String(err instanceof Error?err.message:err).slice(0,160);break}
@@ -320,18 +360,21 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    try{await archive.recordAttempt(c.actor as Id,{...identity,endedAt:new Date().toISOString(),
     exitCode:outcome.ok?0:1,outputs})}
    catch{archiveError=archiveError??'ATTEMPT_FINISH_REFUSED'}
-   const state=!outcome.ok?'FAILED':archiveError!==null?'UNKNOWN':'CHANGED'
+   proof={task:job.taskId,actor:c.actor,plan:plan.digest,instruction:job.instruction,
+    inputDigest:String(outcome.detail.inputDigest??identity.inputDigest),
+    output:String(outcome.detail.output??''),candidate:String(outcome.detail.candidate??''),
+    report:digest(outputs)}
+   const state=archiveError!==null||outcome.detail.unknown===true?'UNKNOWN':!outcome.ok?'FAILED':'CHANGED'
    const reason=state==='CHANGED'?null:String(outcome.reasons[0]??archiveError??'FAILED').slice(0,200)
    // The caller may only hear a terminal answer the ledger actually recorded.
    if(!advance(state,reason))return {id,state:'UNKNOWN',reason:'LEDGER_REFUSED',attemptId:attempt,requestId:id}
    return {id,state,attemptId:attempt,op:outcome.op,reasons:outcome.reasons,
     ...(state==='CHANGED'?{}:{reason:String(outcome.reasons[0]??archiveError??'FAILED').slice(0,200)})}
   }
-  return {preview,run,report:()=>adapter.describe()}
+  return {preview,run,report:()=>adapter?.describe()}
  }
- const simulate=simulateBranch()
- // The Stage binds one run/preview pair. When the host provisioned a rehearsal adapter the simulate
- // branch is the executor of that pair; the CLI dispatcher path stays exactly as it was otherwise.
+ const simulate=hostExecution()
+ // Preserve the existing CLI path for externally provisioned workflows.
  const previewOf=simulate
   ?(graph:Graph,reviewed:boolean)=>simulate.preview()??preview(graph,reviewed)
   :preview

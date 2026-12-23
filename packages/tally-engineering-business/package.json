@@ -8,6 +8,7 @@
   },
   "exports": {
     ".": "./src/index.mjs",
+    "./v220": "./v220.ts",
     "./knowledge/import": "./src/knowledge/import/index.ts"
   },
   "scripts": {

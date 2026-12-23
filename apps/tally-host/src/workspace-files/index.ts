@@ -4,7 +4,7 @@ import {createHash,randomUUID} from 'node:crypto'
 import {migration} from '../storage/index.ts'
 import type {Store} from '../storage/index.ts'
 import type {TaskKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
-import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/v220.ts'
 export const PATCHES=[migration('workspace-patches/1',tx=>{
  tx.run('CREATE TABLE workspace_patches(command TEXT PRIMARY KEY,seal TEXT NOT NULL,receipt TEXT)',[])
 })]

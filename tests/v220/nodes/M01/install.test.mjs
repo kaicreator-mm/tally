@@ -65,7 +65,13 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  current=server
  await assert.rejects(startInstalled({...options,mode:'open'},provide),{code:'EEXIST'})
  assert.equal(calls,1)
- const {proposePhase}=await import(pathToFileURL(join(out,'packages/tally-engineering-business/src/phase-plans/index.ts')).href)
+ const apiCheck=spawnSync(process.execPath,['--input-type=module','-e',`
+  import {EngineeringWorkflowElement} from '@kaicreator/tally-engineering-business/v220'
+  import {WorkflowElement} from '@kaicreator/domain-harness'
+  if(!(EngineeringWorkflowElement.prototype instanceof WorkflowElement))throw Error('ABI')
+ `],{cwd:join(out,'packages/tally-engineering-business'),encoding:'utf8'})
+ assert.equal(apiCheck.status,0,apiCheck.stderr)
+ const {proposePhase}=await import(pathToFileURL(join(out,'packages/tally-engineering-business/v220.ts')).href)
  const api=server.origin+'/api/v1/'
  const session=await fetch(api+'session',{method:'POST',headers:{origin:server.origin,'content-type':'application/json'},
   body:JSON.stringify({name:'local',password:randomUUID(),firstRun:true})})

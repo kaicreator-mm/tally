@@ -1,9 +1,9 @@
 import {execFileSync} from 'node:child_process'
 import {migration} from '../storage/migrations.ts'
 import type {Store} from '../storage/store.ts'
-import {classifyEvidence} from '../../../../packages/tally-engineering-business/src/quality/index.ts'
-import type {Candidate,Required,Observations} from '../../../../packages/tally-engineering-business/src/quality/index.ts'
-import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {classifyEvidence} from '../../../../packages/tally-engineering-business/v220.ts'
+import type {Candidate,Required,Observations} from '../../../../packages/tally-engineering-business/v220.ts'
+import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/v220.ts'
 export const VERIFICATION=[migration('verification/1',tx=>{
  tx.run('CREATE TABLE verification_reports(seq INTEGER PRIMARY KEY,series TEXT NOT NULL,run TEXT UNIQUE NOT NULL,body TEXT NOT NULL)',[])
  tx.run('CREATE TABLE candidate_actions(id TEXT PRIMARY KEY,receipt TEXT)',[])

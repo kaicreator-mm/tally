@@ -4,7 +4,7 @@ import {Refusal} from '../ports/index.ts'
 import {llmModel,llmUrlShape} from '../direct-llm/index.ts'
 import type {LlmProfile,SecretInput} from '../direct-llm/index.ts'
 import {parseTarget} from '../../../../packages/tally-contracts/src/teams/index.ts'
-import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {digest} from '../../../../packages/tally-engineering-business/v220.ts'
 
 type Fence=Readonly<{id:string,generation:number}>
 type Project=Readonly<{actor:string,projectId:string}>

@@ -39,12 +39,13 @@ async function scenario(t,{replies,versionId='v1'}={}){
   const chat=createConversations(store,{now:()=>1000,access:()=>({allowedFields:[],revision:revision.value,
     graphExists:true,blocked:false,deleted:false,frozen:false,notesOnly:false})})
   const makeRequest=(node,taskId,targetRevision)=>{
-    const fresh=chat.read('alice',chat.getOrCreate('alice',{kind:'TASK',key:node.key}).id)
+    const actor=taskId==='QA'?'bob':'alice'
+    const fresh=chat.read(actor,chat.getOrCreate(actor,{kind:'TASK',key:node.key}).id)
     const through=fresh.last+1
     revision.value=targetRevision
-    chat.append('alice',fresh.id,fresh.last,{schemaVersion:1,clientMessageId:'line-'+taskId+'-'+through,
-      event:{kind:'text',text:'run '+taskId}})
-    const c=chat.complete('alice',fresh.id,{commandId:'done-'+taskId+'-'+through,
+    chat.append(actor,fresh.id,fresh.last,{schemaVersion:1,clientMessageId:'line-'+taskId+'-'+through,
+      event:{kind:'text',text:taskId==='QA'?'ACCEPT '+describe().build.digest:'run '+taskId}})
+    const c=chat.complete(actor,fresh.id,{commandId:'done-'+taskId+'-'+through,
       expectedRevision:fresh.revision+1,expectedCheckpoint:fresh.checkpoint,throughSeq:through,
       formPatch:{},targetRevision:revision.value})
     revision.value=targetRevision
@@ -77,7 +78,9 @@ async function scenario(t,{replies,versionId='v1'}={}){
       return makeRequest(node,taskId,graph.revision)
     }
     const runId=async(taskId,id,expect='CHANGED')=>{
-      const out=await owner.run(id)
+      const reviewer={...ctx,actor:'bob'}
+      const runner=taskId==='QA'?bindWorkflow(store,archive,reviewer,composition.workflows(reviewer)):owner
+      const out=await runner.run(id)
       assert.equal(out.state,expect,
         taskId+' expected '+expect+' got '+out.state+': '+(out.reasons??[]).join(','))
       return out
@@ -103,7 +106,7 @@ const allSwitches=store=>store.select('SELECT pin,action FROM switches',[],10)
 const lastHealth=(store,pin)=>store.select(
   'SELECT state FROM health_log WHERE pin=? ORDER BY seq DESC LIMIT 1',[pin],1)[0]?.state
 const FIVE=[['requirements',['PRD']],['architecture',['ARCH']],
-  ['implementation',['D1','IT']],['testing',['Q1']]]
+  ['implementation',['D1','IT']],['testing',['Q1','Q2','Q3','QA']]]
 
 test('five rehearsal stages and the operations chain run through the composition to a free port',
 async t=>{
@@ -118,12 +121,12 @@ async t=>{
   await s.stage('architecture').run(['ARCH'])
   assert.equal(describe().phase,'BUILD')
   assert.equal(describe().modelCalls,1)
-  // Implementation: D1 spends the second and last model call; IT reports the honest gap.
-  await s.stage('implementation').run(['D1','IT'],{IT:'FAILED'})
+  // D1 spends the second model call. IT verifies the actual built modules.
+  await s.stage('implementation').run(['D1','IT'])
   assert.equal(describe().phase,'TEST')
   assert.equal(describe().modelCalls,2)
   // Testing: one real `node --test` process decides Q1; the verify nodes read the same evidence.
-  await s.stage('testing').run(['Q1'])
+  await s.stage('testing').run(['Q1','Q2','Q3','QA'])
   assert.equal(describe().phase,'DEPLOY')
   assert.equal(describe().test.ok,true)
   assert.equal(describe().test.exitCode,0)
@@ -181,7 +184,7 @@ test('without an OP dispatch there is no switch: the ledger is the only authorit
   const s=await scenario(t,{replies:[specEnvelopeText(),implEnvelopeText(validFiles())]})
   const {composition,describe}=s
   for(const [phase,tasks,expectations] of [
-    ...FIVE.map(([p,ts])=>[p,ts,p==='implementation'?{IT:'FAILED'}:{}]),
+    ...FIVE.map(([p,ts])=>[p,ts,{}]),
     ['operations',['O1','O2','O3'],{}],
   ])await s.stage(phase).run(tasks,expectations)
   // The plan gates the chain: with the requests minted but unrun, OP is ready while the whole
@@ -245,7 +248,7 @@ test('a real test failure leaves no deployment and no operations plan',async t=>
   const s=await scenario(t,{replies:[specEnvelopeText(),implEnvelopeText(validFiles({'csv.js':broken}))]})
   const {composition,describe}=s
   for(const [phase,tasks,expectations] of [
-    ...FIVE.map(([p,ts])=>[p,ts,p==='implementation'?{IT:'FAILED'}:p==='testing'?{Q1:'FAILED'}:{}]),
+    ...FIVE.map(([p,ts])=>[p,p==='testing'?['Q1']:ts,p==='testing'?{Q1:'FAILED'}:{}]),
   ])await s.stage(phase).run(tasks,expectations)
   // Q1 runs the real process; the exit code alone decides, and it decides against.
   const test=describe().test
@@ -258,7 +261,7 @@ test('a real test failure leaves no deployment and no operations plan',async t=>
   // The adapter refuses the deploy node for the same reason, with reasons rather than a fake pass.
   const op=await composition.adapter(s.scope).run({taskId:'OP',goal:'deploy'})
   assert.equal(op.state,'FAILED')
-  assert.ok(op.reasons.includes('PHASE_EXPECTED:DEPLOY'),op.reasons.join(','))
+  assert.ok(op.reasons.includes('NOT_ACCEPTED'),op.reasons.join(','))
   // No deployment binding, no pin, and the runtime read model says so honestly.
   assert.equal(describe().deployedPin,null)
   assert.equal(composition.deployment('alice',s.scope),null)
@@ -287,7 +290,7 @@ async t=>{
   const s=await scenario(t,{replies:[specEnvelopeText(),implEnvelopeText(validFiles())]})
   const {composition,describe}=s
   for(const [phase,tasks,expectations] of [
-    ...FIVE.map(([p,ts])=>[p,ts,p==='implementation'?{IT:'FAILED'}:{}]),
+    ...FIVE.map(([p,ts])=>[p,ts,{}]),
     ['operations',['O1','O2','O3','OP'],{}],
   ])await s.stage(phase).run(tasks,expectations)
   const pin=describe().deployedPin
@@ -340,4 +343,54 @@ async t=>{
   const refused=hardened.describe(s.scope)[0]
   assert.equal(refused.available,false)
   assert.ok(refused.reasons.some(r=>r.startsWith('DEPLOYMENT_UNVERIFIABLE')),refused.reasons.join(','))
+})
+
+test('neither missing IT nor Q1 alone nor an edited workspace unlocks a deployment',async t=>{
+ const s=await scenario(t,{replies:[specEnvelopeText(),implEnvelopeText(validFiles())]})
+ const ready=phase=>s.composition.workflows({actor:'alice',...s.scope,phase})
+ await s.stage('requirements').run(['PRD'])
+ await s.stage('architecture').run(['ARCH'])
+ const impl=s.stage('implementation')
+ await impl.run(['D1'])
+ assert.equal(ready('testing'),null)
+ await impl.run(['IT'])
+ const qa=s.stage('testing')
+ await qa.run(['Q1'])
+ assert.equal(ready('operations'),null)
+ const status=async()=>(await s.composition.runtime({...s.scope,actor:'alice',phase:'operations'})).value.release
+ assert.equal((await status()).independent,false)
+ await qa.run(['Q2','Q3'])
+ assert.equal(ready('operations'),null)
+ await qa.run(['QA'])
+ const ops=s.stage('operations')
+ await ops.run(['O1','O2','O3'])
+ const file=join(s.describe().build.workspace,'styles.css')
+ writeFileSync(file,readFileSync(file,'utf8')+'\n/* untested edit */\n')
+ await ops.run(['OP'],{OP:'FAILED'})
+ assert.equal((await status()).eligible,false)
+ assert.equal(s.describe().deployedPin,null)
+})
+
+test('retry receives actual failed checks and keeps first evidence attached to first candidate',async t=>{
+ const calls=[]
+ const broken="export function ordersToCsv(rows){return 'wrong'}"
+ const s=await scenario(t,{replies:[specEnvelopeText(),q=>{calls.push(q);return implEnvelopeText(validFiles({'csv.js':broken}))},
+  q=>{calls.push(q);return implEnvelopeText(validFiles())}]})
+ await s.stage('requirements').run(['PRD'])
+ await s.stage('architecture').run(['ARCH'])
+ const impl=s.stage('implementation')
+ await impl.run(['D1','IT'])
+ const qa=s.stage('testing')
+ await qa.run(['Q1'],{Q1:'FAILED'})
+ const b=s.describe().build
+ await impl.run(['D1'])
+ assert.notDeepEqual(calls[0],calls[1])
+ assert.match(calls[1].user,/SIM-01 BOM/)
+ assert.ok(calls[1].user.includes(b.digest))
+ assert.ok(calls[1].user.includes(s.describe().test.tapSha256))
+ const rows=(await s.composition.evidence({actor:'alice',...s.scope,phase:'testing'})).value
+ assert.equal(rows[0].candidate,b.digest)
+ assert.notEqual(rows[0].candidate,s.describe().build.digest)
+ assert.equal(rows[0].state,'failed')
+ assert.equal(s.composition.workflows({actor:'alice',...s.scope,phase:'testing'}),null)
 })

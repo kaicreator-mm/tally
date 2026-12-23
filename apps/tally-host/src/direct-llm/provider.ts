@@ -11,7 +11,7 @@ import type {Secrets} from './secrets.ts'
 import {ALLOWED_HOSTS,llmKey,llmModel,llmName,llmUrl,parseCompletion,parseModels} from './values.ts'
 import type {KeySource,LlmProfile} from './values.ts'
 import type {DirectLlmRecord} from './schema.ts'
-import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {digest} from '../../../../packages/tally-engineering-business/v220.ts'
 
 // What the generic settings flow may hand to probe/save besides the profile itself. The key and
 // the removal wish exist only here: they are never a profile field, never echoed and never stored.

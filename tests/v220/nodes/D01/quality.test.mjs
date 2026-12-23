@@ -1,3 +1,4 @@
+import {digest} from '../../../../packages/tally-engineering-business/v220.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {quality,diagnose} from '../../../../apps/tally-host/src/quality/index.ts'
@@ -5,11 +6,13 @@ import {required,passing,failed,observations,CANDIDATE} from '../B03/fixtures.mj
 const spec={id:'TS-04',task:'D2',input:'cancel after 600',expected:'no further writes'}
 function fixture(){
  const f={required:required(),observations:passing(),cases:['TS-04'],checks:['unit','it'],actor:'qa',builder:'builder-1',independent:true}
- const q=quality([],()=>f)
- q.registerCase(spec)
+ const q=quality([],()=>({...f,pipelines:ci(),proofs:[{id:spec.id,spec:digest(spec),actual:'stopped',
+   evidence:'c'.repeat(64),observation:'rec-1',atom:'rows'}]}))
+
  const report=(ok=true)=>q.bindReport({id:spec.id,candidate:f.required.candidate,actual:ok?'stopped':'wrote 601',ok,
-  evidence:'e'.repeat(64),trace:ok?[]:['revoke','write','read-denied']})
+  evidence:'c'.repeat(64),trace:ok?[]:['revoke','write','read-denied']})
  const ci=()=>f.checks.map(name=>({name,...f.required.candidate,passed:true,pipeline:'run-'+name}))
+ q.registerCase(spec)
  const accept=(pin=q.pin(),checks=ci())=>q.decideAcceptance(pin,checks,'verified')
  return {q,f,report,ci,accept}
 }
@@ -77,4 +80,16 @@ test('neither tester nor approver can be an alias of the builder',()=>{
  assert.throws(()=>accept(),/NOT_APPROVED/)
  for(const o of f.observations.held)o.by='BUILDER-1'
  assert.throws(()=>report(),/STALE/)
+})
+
+test('a candidate-wide PASS cannot vouch for an unrelated observation, outcome or pipeline',()=>{
+ const {q,f,accept,ci,report}=fixture()
+ for(const [actual,evidence] of [['wrote 601','c'],['stopped','0']]){
+  const r=q.bindReport({id:spec.id,candidate:f.required.candidate,actual,ok:true,evidence:evidence.repeat(64),trace:[]})
+  assert.equal(r.disposition,'NEED_EVIDENCE')
+  assert.throws(()=>accept())
+ }
+ report()
+ assert.throws(()=>accept(undefined,ci().map(r=>({...r,pipeline:'invented'}))),/CI/)
+ assert.equal(accept().decision,'ACCEPTED')
 })

@@ -15,7 +15,7 @@ function services(provide,context){
  const ports={}
  for(const key of Reflect.ownKeys(result)){
   const value=Object.getOwnPropertyDescriptor(result,key)?.value
-  if(['workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository','proposePatch','decideEvidence'].includes(key)){
+  if(['verifyEngineering','workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository','proposePatch','decideEvidence'].includes(key)){
    if(typeof value!=='function')throw Error('INVALID_PORTS')
   }else if(key==='profiles'){
    const fields=['read','probe','save']
@@ -35,7 +35,7 @@ function services(provide,context){
 }
 
 export const separateContinuity=true
-export async function startInstalled({mode,location,port,pin},provide){
+export async function startInstalled({mode,location,port,pin,rehearsal=false},provide){
  if(process.versions.node.split('.')[0]!=='24'||!['init','open'].includes(mode)||typeof location!=='string'||!location||
     typeof port!=='string'||!/^[1-9]\d{3,4}$/.test(port)||+port<1024||+port>65535||typeof pin!=='string')throw Error('USAGE')
  verify(root,pin)
@@ -71,7 +71,8 @@ export async function startInstalled({mode,location,port,pin},provide){
   const info={origin,pin,generation:generation.generation}
   const ports=services(provide,{...info})
   const host=registerRoutes(writer(store,generation),{...ports,origin,installedGeneration:generation.generation,
-   ...(provide===undefined?{simulateProject:true}:{})})
+   ...(provide===undefined&&rehearsal===true?{simulateProject:true}:
+     provide===undefined||ports.verifyEngineering?{projectMode:true}:{})})
   const server=serveWeb(host,join(root,'web'))
   server.listen(Number(port),'127.0.0.1')
   await once(server,'listening')

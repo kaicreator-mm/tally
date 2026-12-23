@@ -1,6 +1,6 @@
 import type {Checkpoint} from '../conversations/index.ts'
-import {applyPatch} from '../../../../packages/tally-engineering-business/src/impact/index.ts'
-import {digest,requireFact as check} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {applyPatch} from '../../../../packages/tally-engineering-business/v220.ts'
+import {digest,requireFact as check} from '../../../../packages/tally-engineering-business/v220.ts'
 import type {Graph,Patch} from '../../../../packages/tally-contracts/src/teams/index.ts'
 export function applyRevision(c:Checkpoint,graph:Graph,patch:Patch,guard:Parameters<typeof applyPatch>[2]){
  const r=c.request

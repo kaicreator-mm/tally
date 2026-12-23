@@ -5,11 +5,11 @@ import {allowed,createDesigns} from '../designs/index.ts'
 import type {Context,Document} from '../designs/index.ts'
 import {compare,edge,identify,tickets} from './native.ts'
 import type {Port,Publication,Repository,Ticket} from './native.ts'
-import {applyPatch,graphDigest,validateFlow} from '../../../../packages/tally-engineering-business/src/impact/index.ts'
-import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
-import {resolveBlueprint} from '../../../../packages/tally-engineering-business/src/blueprint/index.ts'
-import type {Manifest,Selection} from '../../../../packages/tally-engineering-business/src/blueprint/index.ts'
-import type {ActionProposal} from '../../../../packages/tally-engineering-business/src/workflows/index.ts'
+import {applyPatch,graphDigest,validateFlow} from '../../../../packages/tally-engineering-business/v220.ts'
+import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/v220.ts'
+import {resolveBlueprint} from '../../../../packages/tally-engineering-business/v220.ts'
+import type {Manifest,Selection} from '../../../../packages/tally-engineering-business/v220.ts'
+import type {ActionProposal} from '../../../../packages/tally-engineering-business/v220.ts'
 import {parseRef} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Graph,Patch,Phase,Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
 
@@ -187,6 +187,13 @@ export function createPlanner(store:Store,context:()=>Facts,sources:()=>Sources,
     check(!skipAt(c),'SKIP_EXISTS')
     return stage(c,validateFlow(graph,rules),rules,1,null)
   }
+  // Explicit re-planning after a changed project brief/upstream. Preserve previous approval records.
+  function replaceStale(expected:string,graph:Graph,rules:Rules){
+    const c=gate('draft'),old=read()
+    check(old&&old.digest===expected&&old.author===c.actor&&old.graph.revision+1===graph.revision,'STALE')
+    check(pin(c)!==old.context&&!pending(c)&&!c.later.length,'UNCHANGED_OR_ACTIVE')
+    return stage(c,validateFlow(graph,rules),rules,old.seq+1,null)
+  }
   function current(c:Facts,expected:string){
     const p=read()
     check(p&&expected===p.digest&&pin(c)===p.context&&inputs(p.graph)===p.inputs,'STALE')
@@ -344,7 +351,7 @@ export function createPlanner(store:Store,context:()=>Facts,sources:()=>Sources,
     }
     return after
   }
-  return {docs,read,readHistory,readSkip,recordSkip,reconfirmSkip,draftGraph,adjust,review,approve,freezeGraph,readDiff,
+  return {docs,read,readHistory,readSkip,recordSkip,reconfirmSkip,draftGraph,replaceStale,adjust,review,approve,freezeGraph,readDiff,
     publishTask:(expected:string,name:string)=>send(expected,name),
     addDependency:(expected:string,from:string,to:string)=>send(expected,edge(from,to),[from,to])}
 }

@@ -215,3 +215,15 @@ test('dependency wait clears only with live policy, facts and the same request',
  await assert.rejects(w.run(id))
  assert.equal(d.get(id),null)
 })
+
+test('new draft does not revoke management of an existing in-flight attempt',async t=>{
+ const {bindWorkflow}=await import('../../../../apps/tally-host/src/routes/workflow.ts')
+ const {store,chat,c,id,facts,io,d}=await example(t)
+ const w=bindWorkflow(store,null,{actor:'alice',...context},{dispatch:io,pause:()=>{}})
+ await d.dispatchOne(id)
+ chat.append('alice',c.request.conversationId,1,{schemaVersion:1,clientMessageId:'draft',event:{kind:'text',text:'draft'}})
+ assert.equal(w.preview(graph,true).D2.canPause,true)
+ assert.equal(w.pauseCommand(id).requestId,id)
+ facts.live=false
+ assert.throws(()=>w.pauseCommand(id))
+})

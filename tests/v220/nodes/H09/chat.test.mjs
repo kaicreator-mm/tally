@@ -119,3 +119,13 @@ test('notes-only rounds cover disjoint intervals without leaving an unexecutable
  assert.equal(s.history('alice',id,0,10).length,2)
  assert.equal(s.pending('alice').length,0)
 })
+
+test('long window retains tail in display and entire input for execution',t=>{
+ const s=fixture(t).service(),{id}=s.getOrCreate('alice',task)
+ s.append('alice',id,0,text(1,'a'.repeat(7999)))
+ s.append('alice',id,1,text(2,'DO_NOT_DELETE_RECORDS'))
+ const c=s.complete('alice',id,finish(s.read('alice',id),'long',{rows:42}))
+ assert.ok(c.summary.text.includes('DO_NOT_DELETE_RECORDS'))
+ assert.ok(c.executionText.includes('a'.repeat(7999)+' · DO_NOT_DELETE_RECORDS'))
+ assert.equal(s.pending('alice')[0].executionText,c.executionText)
+})

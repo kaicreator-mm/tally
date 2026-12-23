@@ -22,7 +22,7 @@ type Thread=Omit<Row,'target'>&{target:Target}
 type Proposal={text?:string,intervalDigest?:string,patch?:unknown}
 type Entry={seq:number,message:Message}
 type List={projectId?:string,versionId?:string,taskId?:string,phase?:string,since?:number,until?:number,limit?:number,after?:{updated:number,id:string}}
-export type Checkpoint={summary:Summary,form:FormPatch,intervalDigest:string,targetRevision:number,
+export type Checkpoint={executionText?:string,summary:Summary,form:FormPatch,intervalDigest:string,targetRevision:number,
   state:'NOT_EXECUTED'|'WAITING'|'REQUESTED',reason:'DELETED'|'NOTES_ONLY'|'APPROVAL'|'DEPENDENCY'|null,request:RunRequest|null}
 function get<T>(r:{ok:true,value:T}|{ok:false},code='INVALID'):T{if(!r.ok)throw Error(code);return r.value}
 const hash=(v:unknown)=>createHash('sha256').update(canonicalJson(v)).digest('hex')
@@ -103,7 +103,7 @@ export function createConversations(db:Store,ports:Ports){
     Object.assign(form,cmd.formPatch)
     if(Object.keys(form).length)notes.push(canonicalJson(form))
     const intervalDigest=hash({who,id,cmd,items,form})
-    return {fromExclusive,toInclusive,items,form,intervalDigest,text:notes.join(' · ').slice(0,8000)}
+    return {fromExclusive,toInclusive,items,form,intervalDigest,text:notes.join(' · ')}
   }
   type Propose=(window:ReturnType<typeof interval>,revision:number)=>unknown
   function complete(who:string,id:string,input:unknown,proposal:Proposal={},propose?:Propose):Checkpoint{
@@ -126,8 +126,12 @@ export function createConversations(db:Store,ports:Ports){
     }
     if((proposal.text!==undefined||proposal.intervalDigest!==undefined)&&proposal.intervalDigest!==w.intervalDigest)throw Error('STALE_SUMMARY')
     const requestId=randomUUID(),round=x.round+1
+    // The display projection can be abbreviated. Execution always uses the whole window.
+    const display=w.text.length<=8000?w.text:
+      w.text.slice(0,3960).replace(/[\uD800-\uDBFF]$/u,'')+' … [完整记录已保存] … '+
+      w.text.slice(-3960).replace(/^[\uDC00-\uDFFF]/u,'')
     const summary=get(parseSummary({round,fromExclusive:w.fromExclusive,toInclusive:w.toInclusive,
-      formDigest:hash(w.form),requestId,text:proposal.text??w.text}))
+      formDigest:hash(w.form),requestId,text:proposal.text??display}))
     const target=x.target,kind=target.kind==='TASK'?'runTask':x.round||p.graphExists?'applyPatch':'generateGraph'
     const request={schemaVersion:1,requestId,conversationId:id,round,target,kind}
     if(kind!=='applyPatch'&&proposal.patch!==undefined)throw Error('PATCH')
@@ -138,7 +142,7 @@ export function createConversations(db:Store,ports:Ports){
       if(patch.key.projectId!==target.projectId||patch.key.versionId!==target.versionId||patch.key.phase!==target.phase)throw Error('PATCH')
       Object.assign(request,{patch})
     }
-    const record:Checkpoint={summary,form:w.form,intervalDigest:w.intervalDigest,targetRevision:cmd.targetRevision,
+    const record:Checkpoint={summary,...(display!==w.text||proposal.text!==undefined?{executionText:w.text}:{}),form:w.form,intervalDigest:w.intervalDigest,targetRevision:cmd.targetRevision,
       state:p.deleted||notes?'NOT_EXECUTED':p.frozen||p.blocked?'WAITING':'REQUESTED',
       reason:p.deleted?'DELETED':notes?'NOTES_ONLY':p.frozen?'APPROVAL':p.blocked?'DEPENDENCY':null,
       request:p.deleted||notes?null:get(parseRunRequest(request))}

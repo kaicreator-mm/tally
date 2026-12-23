@@ -43,5 +43,6 @@ test('the requirements module judges by the contracts\' public roots, breaks no 
 
 test('the business manifest still has no export for the requirements: B01 owns only its directory',()=>{
   const manifest=JSON.parse(readFileSync(join(pkg,'package.json'),'utf8'))
-  assert.deepEqual(Object.keys(manifest.exports),['.','./knowledge/import'])
+  assert.equal(manifest.exports['./v220'],'./v220.ts')
+  assert.deepEqual(Object.keys(manifest.exports),['.','./v220','./knowledge/import'])
 })

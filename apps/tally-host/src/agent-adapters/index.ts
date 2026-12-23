@@ -5,8 +5,8 @@ import {probeCli} from '../integrations/index.ts'
 import {driverOf,envelope} from '../executor/index.ts'
 import type {Permit,createExecutor,ProcessReceipt} from '../executor/index.ts'
 import type {Attempts} from '../attempts/index.ts'
-import {checkInput} from '../../../../packages/tally-engineering-business/src/workflows/index.ts'
-import {digest,requireFact as check} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {checkInput} from '../../../../packages/tally-engineering-business/v220.ts'
+import {digest,requireFact as check} from '../../../../packages/tally-engineering-business/v220.ts'
 
 type Driver='codex'|'zcode'
 type Approval={adapter:Driver,version:string,binary:string,help:string,stdin:boolean,argv:string[]}

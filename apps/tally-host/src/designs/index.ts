@@ -1,6 +1,6 @@
 import type {Store} from '../storage/store.ts'
 import {migration} from '../storage/migrations.ts'
-import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/v220.ts'
 
 export const DESIGNS=[migration('designs/1',tx=>{
   tx.run('CREATE TABLE design_events(scope TEXT, seq INTEGER, record TEXT NOT NULL, PRIMARY KEY(scope,seq))',[])

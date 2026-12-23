@@ -1,9 +1,9 @@
-import {classifyEvidence} from '../../../../packages/tally-engineering-business/src/quality/index.ts'
-import type {Required,Observations,Candidate,Verdict} from '../../../../packages/tally-engineering-business/src/quality/index.ts'
-import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {EvidenceBindingElement,type CaseProof,classifyEvidence} from '../../../../packages/tally-engineering-business/v220.ts'
+import type {Required,Observations,Candidate,Verdict} from '../../../../packages/tally-engineering-business/v220.ts'
+import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/v220.ts'
 type Case={id:string,task:string,input:string,expected:string}
 type Result={id:string,candidate:Candidate,actual:string,ok:boolean,evidence:string,trace:string[]}
-type Facts={required:Required,observations:Observations,cases:string[],checks:string[],actor:string,builder:string,independent:boolean}
+type Facts={proofs?:CaseProof[],pipelines?:CI[],required:Required,observations:Observations,cases:string[],checks:string[],actor:string,builder:string,independent:boolean}
 type CI=Candidate&{name:string,passed:boolean,pipeline:string}
 type Row=({kind:'case'}&Case|{kind:'result',verdict:string,passed:boolean,disposition:'PASS'|'NEED_EVIDENCE'|'DEFECT',matrix:Verdict['matrix'],blocking:Verdict['blocking']}&Result|
  {kind:'defect',task:string,report:string,diagnosis:ReturnType<typeof diagnose>}|
@@ -41,7 +41,9 @@ export function quality(initial:Row[],read:()=>Facts,persist:(r:Row,expected:num
   const f=read(),v=evidence(f)
   check(find(r.id)&&valid(r.actual)&&typeof r.ok==='boolean'&&/^[a-f0-9]{64}$/.test(r.evidence)&&
    digest(v.candidate)===digest(r.candidate),'REPORT')
-  const disposition=!r.ok||v.failures.length?'DEFECT':v.outcome==='PASS'?'PASS':'NEED_EVIDENCE'
+  const spec=find(r.id)!
+  const bound=new EvidenceBindingElement(f).covers({id:spec.id,task:spec.task,input:spec.input,expected:spec.expected},r)
+  const disposition=!r.ok||v.failures.length?'DEFECT':v.outcome==='PASS'&&bound?'PASS':'NEED_EVIDENCE'
   return add({...r,kind:'result' as const,verdict:v.digest,passed:disposition==='PASS',disposition,matrix:v.matrix,blocking:v.blocking})
  }
  function returnDefect(report:string){
@@ -51,16 +53,21 @@ export function quality(initial:Row[],read:()=>Facts,persist:(r:Row,expected:num
   check(spec,'UNKNOWN_CASE')
   return add({kind:'defect' as const,task:spec.task,report,diagnosis:diagnose(old.trace)})
  }
- const seal=(f:ReturnType<typeof read>)=>digest([f.actor,f.builder,f.independent,f.required,f.observations,f.cases,f.checks,log.map(x=>x.digest)])
+ const seal=(f:ReturnType<typeof read>)=>digest([f.actor,f.builder,f.independent,f.required,f.observations,f.cases,f.checks,f.proofs??[],f.pipelines??[],log.map(x=>x.digest)])
  const pin=()=>seal(read())
  function decideAcceptance(expected:string,checks:CI[],reason:string){
   const f=read(),v=evidence(f),c=v.candidate
   check(seal(f)===expected&&v.outcome==='PASS'&&valid(reason)&&valid(f.actor)&&f.independent===true&&
    f.actor.trim().toLowerCase()!==f.builder.trim().toLowerCase(),'NOT_APPROVED')
   const results=log.filter((r):r is Extract<Row,{kind:'result'}>=>r.kind==='result'&&digest(r.candidate)===digest(c))
-  check(f.cases.length&&f.cases.every(id=>results.some(r=>r.id===id&&r.verdict===v.digest&&r.passed))&&
+  const authority=new EvidenceBindingElement(f)
+  check(f.cases.length&&new Set(f.cases).size===f.cases.length&&f.cases.every(id=>{
+    const c=find(id)
+    return c&&results.some(r=>r.id===id&&r.verdict===v.digest&&r.passed&&
+      authority.covers({id:c.id,task:c.task,input:c.input,expected:c.expected},r))
+   })&&
    results.every(r=>r.passed||r.disposition==='NEED_EVIDENCE'),'RETEST')
-  check(f.checks.length&&new Set(f.checks).size===f.checks.length&&checks.length===f.checks.length&&
+  check(authority.measured(checks)&&f.checks.length&&new Set(f.checks).size===f.checks.length&&checks.length===f.checks.length&&
    f.checks.every(name=>checks.some(x=>x.name===name&&valid(x.pipeline)&&x.passed===true&&
     x.repoId===c.repoId&&x.commit===c.commit&&x.tree===c.tree)),'CI')
   check(pin()===expected,'NOT_APPROVED')

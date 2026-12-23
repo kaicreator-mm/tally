@@ -1,6 +1,6 @@
 import {migration} from '../storage/index.ts'
 import type {Store} from '../storage/index.ts'
-import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {digest,requireFact as check,valid} from '../../../../packages/tally-engineering-business/v220.ts'
 export const OPERATIONS_RUNTIME=[migration('operations-runtime/1',tx=>{
  tx.run('CREATE TABLE switches(pin TEXT NOT NULL,action TEXT NOT NULL,command TEXT NOT NULL,result TEXT,PRIMARY KEY(pin,action))',[])
  tx.run('CREATE TABLE health_log(seq INTEGER PRIMARY KEY,pin TEXT NOT NULL,report TEXT NOT NULL,state TEXT NOT NULL)',[])

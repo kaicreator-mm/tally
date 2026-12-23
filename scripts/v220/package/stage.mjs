@@ -27,6 +27,13 @@ for(const pkg of ['apps/tally-host','packages/tally-engineering-business','packa
  copy(join(source,path),join(out,path),f=>f===simulationAcceptance||!f.endsWith('.test.ts')&&(f.endsWith('.ts')||
   (f.startsWith(join(source,'packages/tally-engineering-business/src/knowledge/import/sources')+sep)&&/\.(json|tsv)$/.test(f))))
 }
+const business='packages/tally-engineering-business/'
+copy(join(source,business,'v220.ts'),join(out,business,'v220.ts'))
+// Relocated consumers use the same v2.2 entry. The legacy ABI is source-only.
+writeFileSync(join(out,business,'package.json'),JSON.stringify({
+ name:'@kaicreator/tally-engineering-business',private:true,type:'module',
+ exports:{'.':'./v220.ts','./v220':'./v220.ts','./knowledge/import':'./src/knowledge/import/index.ts'}
+}))
 // Copy the already verified, platform-local production closure only. No npm scripts in the staged installation.
 const host=join(source,'apps/tally-host')
 const packages=JSON.parse(readFileSync(join(host,'package-lock.json'),'utf8')).packages

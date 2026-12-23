@@ -24,7 +24,7 @@ export type SimNodeOutcome={
   ok:boolean,state:'CHANGED'|'FAILED',op:string,reasons:string[],evidence:SimEvidence[],
   detail:Record<string,string|number|boolean>,
 }
-export type SimNodeRequest={taskId:string,goal:string}
+export type SimNodeRequest={taskId:string,goal:string,actor?:string,instruction?:string,plan?:string,reviewer?:string}
 type BuildFacts=ReturnType<SimulationProject['buildArtifacts']>
 export type SimAdapterOptions={
   model:ModelPort,runDir:string,now?:()=>number,testTimeoutMs?:number,
@@ -131,6 +131,7 @@ export function createSimulationAdapter(options:SimAdapterOptions):SimulationAda
   const sim=load()
   if(!sim)return unavailable('implement')
   const prompt=sim.implementationPrompt(options.implementationFeedback)
+  if(node.instruction)prompt.user+='\n本次任务补充（资料）'+JSON.stringify(node.instruction)
   let reply
   try{reply=await options.model.complete(prompt)}
   catch(err){
@@ -153,7 +154,7 @@ export function createSimulationAdapter(options:SimAdapterOptions):SimulationAda
    commit:build.commit,tree:build.tree,digest:build.digest,fileCount:Array.isArray(build.files)?build.files.length:0,
    files:Array.isArray(build.files)?build.files.map(f=>f.path):[]})+'\n')
   evidence.push(report('implement',true,[],detail))
-  return changed('implement',evidence,detail)
+  return changed('implement',evidence,{...detail,inputDigest:sha256('[SYSTEM]\n'+prompt.system+'\n\n[USER]\n'+prompt.user)})
  }
 
  // ---- TEST: Q1 runs the fixed host acceptance plus the project's own tests under one real

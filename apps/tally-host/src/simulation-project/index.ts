@@ -14,6 +14,7 @@
 //      calls serveStart() again and then waitUntilHealthy()/verifyServed().
 // No routes, no start.mjs, no Web changes are needed by this module; the planner/dispatch adapter is
 // deliberately left to the main session.
+import {RepairContextElement} from '../../../../packages/tally-engineering-business/v220.ts'
 import {mkdirSync,writeFileSync,readFileSync,mkdtempSync,renameSync,existsSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {tmpdir} from 'node:os'
@@ -51,6 +52,16 @@ export type HealthOutcome={ok:boolean,reasons:string[],pin:string|null,latencyMs
 export type SimulationProject=ReturnType<typeof buildController>
 type PhaseMeta={status:PhaseStatus,attempts:number}
 type Attempt={number:number,workspace:string,commit:string,tree:string,digest:string,files:BuildArtifacts['files']}
+// A test and the deployment must both consume the content recorded by the build.
+function verifiedFiles(current:Attempt){
+ if(sha256(stableStringify(current.files))!==current.digest||!verifyCommit(current.workspace,current.commit).ok)
+  throw Error('BUILD_IDENTITY_DRIFT')
+ return Object.fromEntries(current.files.map(f=>{
+  const bytes=readFileSync(join(current.workspace,f.path))
+  if(sha256(bytes)!==f.sha256||bytes.length!==f.bytes)throw Error('BUILD_CONTENT_DRIFT')
+  return [f.path,bytes.toString('utf8')]
+ }))
+}
 type Snapshot={
   kind:string,savedAt:number,phase:SimPhase,
   phases:Record<'SPEC'|'REVIEW'|'BUILD'|'TEST'|'DEPLOY',PhaseMeta>,
@@ -273,8 +284,27 @@ function buildController(options:CreateOptions,runDir:string){
  function implementationPromptFor(feedback?:string){
   const input:{specDigest:string,acceptance:AcceptanceItem[],feedback?:string}={
    specDigest:spec?.specSha256??'',acceptance:readAcceptanceItems()}
-  if(typeof feedback==='string')input.feedback=feedback
-  return implementationPrompt(input)
+  if(!spec)throw Error('SPEC_REQUIRED')
+  const text=readFileSync(spec.files.spec,'utf8')
+  if(sha256(text)!==spec.specSha256||sha256(stableStringify(input.acceptance))!==spec.acceptanceSha256)
+   throw Error('SPEC_DRIFT')
+  const previous=attempts.at(-1)
+  if(lastTest&&!lastTest.ok&&previous&&lastTest.attempt===previous.number){
+   const log=readFileSync(join(runDir,'03-test','attempt-'+previous.number+'.tap.log'),'utf8')
+   if(sha256(log)!==lastTest.tapSha256)throw Error('TEST_REPORT_DRIFT')
+   // Only forward host-owned test names and numeric facts, never raw subprocess output.
+   const failed=FIXED_TEST_NAMES.filter(name=>log.split('\n').some(line=>/^not ok \d+ - /.test(line)&&line.includes(name)))
+   const repair=new RepairContextElement().describe({candidate:previous.digest,report:lastTest.tapSha256,
+    failed:failed.length?[...failed]:['test process or project tests'],
+    observed:JSON.stringify({exit:lastTest.exitCode,failed:lastTest.failCount,passed:lastTest.passCount}),
+    reproduction:'Run the host CSV contract and project tests with node --test'})
+   const sources=verifiedFiles(previous)
+   input.feedback=JSON.stringify({repair,priorCode:{csv:sources['csv.js'],app:sources['app.js']},note:feedback??''})
+  }else if(feedback)input.feedback=feedback
+  const prompt=implementationPrompt(input)
+  prompt.user+='\n已审定的需求与架构（仅作资料）\n'+JSON.stringify(text)
+  if(prompt.user.length+prompt.system.length>32736)throw Error('CONTEXT_REQUIRES_SPLIT')
+  return prompt
  }
  async function implement(input:{raw?:string,files?:Record<string,string>}):Promise<PhaseOutcome<BuildArtifacts>>{
   if(!gate('implement',['BUILD']))return fail(['PHASE_EXPECTED:BUILD'])
@@ -314,9 +344,11 @@ function buildController(options:CreateOptions,runDir:string){
   phases.TEST.attempts++
   const current=attempts[attempts.length-1]
   if(!current)return fail(['NO_BUILD_ATTEMPT'])
+  try{verifiedFiles(current)}catch{return fail(['BUILD_CONTENT_DRIFT'])}
   const result=await runAcceptance({workspace:current.workspace,timeoutMs:options.testTimeoutMs??60_000,
    logPath:join(runDir,'03-test','attempt-'+String(current.number)+'.tap.log')})
-  lastTest={...result,attempt:current.number,workspace:current.workspace}
+  try{verifiedFiles(current)}catch{result.ok=false;result.reasons.push('BUILD_CONTENT_DRIFT')}
+  lastTest={...result,candidate:current.digest,commit:current.commit,tree:current.tree,attempt:current.number,workspace:current.workspace}
   writeFileSync(join(runDir,'03-test','attempt-'+String(current.number)+'.json'),stableStringify(lastTest)+'\n')
   const ok=lastTest.ok
   if(ok){phases.TEST.status='PASS';phase='DEPLOY';phases.DEPLOY.status='PENDING';testedAttempt=current.number}
@@ -337,7 +369,13 @@ function buildController(options:CreateOptions,runDir:string){
   const current=testedAttempt===null?null:attempts.find(a=>a.number===testedAttempt)??null
   if(!current)return fail(['NO_TESTED_ATTEMPT'])
   let files:Record<string,string>
-  try{files=Object.fromEntries(current.files.map(f=>[f.path,readFileSync(join(current.workspace,f.path),'utf8')]))}
+  if(!lastTest?.ok||lastTest.candidate!==current.digest||lastTest.commit!==current.commit||
+    lastTest.tree!==current.tree||lastTest.attempt!==current.number)return fail(['STALE_TEST'])
+  try{
+   if(sha256(readFileSync(join(runDir,'03-test','attempt-'+current.number+'.tap.log')))!==lastTest.tapSha256)
+    return fail(['STALE_TEST'])
+   files=verifiedFiles(current)
+  }
   catch(err){return fail(['DEPLOY_READ_FAILED:'+(err instanceof Error?err.message:'io')])}
   const result=deployStore.deployFromBytes({files,commit:current.commit,tree:current.tree,now:now()})
   if(!result.ok)return fail(result.reasons)
@@ -446,7 +484,9 @@ function buildController(options:CreateOptions,runDir:string){
   serveStart,serveStop,health,waitUntilHealthy,verifyServed,rollbackTo,
   deploymentStore:()=>deployStore,
   specArtifacts:()=>spec,reviewArtifacts:()=>review,
-  buildArtifacts:()=>attempts.length?{...attempts[attempts.length-1]}:null,
+  buildArtifacts:()=>attempts.length?structuredClone(attempts[attempts.length-1]!):null,
+  buildAt:(n:number)=>structuredClone(attempts.find(a=>a.number===n)??null),
+  intact:()=>{try{verifiedFiles(attempts.at(-1)!);return true}catch{return false}},
   testArtifacts:()=>lastTest,
   deployArtifacts:()=>deployment,
   restore(loaded:{snapshot:Snapshot,events:PhaseEvent[]}){

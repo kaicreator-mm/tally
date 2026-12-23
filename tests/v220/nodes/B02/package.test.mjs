@@ -47,5 +47,6 @@ test('the decision module takes B01 by its module root and the contracts by thei
 
 test('the business manifest still has no export for the decision module: B02 owns only its directory',()=>{
   const manifest=JSON.parse(readFileSync(join(pkg,'package.json'),'utf8'))
-  assert.deepEqual(Object.keys(manifest.exports),['.','./knowledge/import'])
+  assert.equal(manifest.exports['./v220'],'./v220.ts')
+  assert.deepEqual(Object.keys(manifest.exports),['.','./v220','./knowledge/import'])
 })

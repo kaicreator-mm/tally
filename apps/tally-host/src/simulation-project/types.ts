@@ -37,6 +37,7 @@ export type BuildArtifacts={
 // TEST: fixed host acceptance (host-owned file, digest pinned around the run) plus the model's own
 // csv.test.mjs, both under one `node --test` process; the exit code alone decides.
 export type TestArtifacts={
+  candidate?:string,commit?:string,tree?:string,
   attempt:number,workspace:string,exitCode:number|null,ok:boolean,at:number,durationMs:number,
   fixedSha256Before:string,fixedSha256After:string,fixedIntact:boolean,
   fixedNamesFound:string[],missingFixedNames:string[],

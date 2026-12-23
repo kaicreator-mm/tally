@@ -19,6 +19,7 @@ with sync_playwright() as p:
   a.fill('#w01-name','local')
   a.fill('#w01-password',secrets.token_hex(16))
   a.locator('button[type=submit]').first.click()
+  a.locator('a[href="#/project-new"]').click()
   a.fill('input[name=repository]','team/orders')
   a.fill('input[name=name]','Orders')
   a.locator('form:has(input[name=repository]) button').click()
@@ -49,6 +50,17 @@ with sync_playwright() as p:
   saved('2–2')
   assert a.locator('summary').count()==2
   assert a.get_by_role('button',name=re.compile('^完成$|^Finish$')).is_disabled()
+  if os.getenv('TALLY_TEST_SERVICES')!='1':
+   # In a normal installation, the confirmed project and conversation replace the rehearsal goal.
+   a.reload()
+   with a.expect_response(lambda r:r.url.endswith('/api/v1/plan') and r.request.method=='POST') as draft:
+    click('生成草案|Generate draft')
+   assert draft.value.status==200
+   node=draft.value.json()['graph']['nodes'][0]
+   assert 'Export 1248' in node['goal'] and node['executor']['adapterId']=='direct-llm'
+   assert not any(x.startswith('acc-sim-') for x in node['criteria'])
+   a.get_by_text(re.compile('PRD.*Export 1248')).first.wait_for()
+   print('PROJECT_INTAKE_DRAFT_OK')
   if os.getenv('TALLY_TEST_SERVICES')=='1':
    requirements=a.url
    assert '#/requirements?' in requirements

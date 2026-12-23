@@ -1,6 +1,6 @@
 import {migration} from '../storage/index.ts'
 import type {Store} from '../storage/index.ts'
-import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {digest} from '../../../../packages/tally-engineering-business/v220.ts'
 
 // The names on the left are audit keys only, never module paths or commands.
 export const intents=[

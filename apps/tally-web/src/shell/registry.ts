@@ -31,7 +31,7 @@ import type {TaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 type Chat=Parameters<typeof ConversationPage>[0]['initial']
 type Task=Parameters<typeof TaskPage>[0]
 type Stage=Parameters<typeof StageView>[0]
-type StageGraph=Pick<Stage,'graph'|'status'|'reviewed'|'gaps'|'diff'>&{digest:string,kind?:'graph'}
+type StageGraph=Pick<Stage,'graph'|'status'|'reviewed'|'gaps'|'diff'>&{digest:string,kind?:'graph',engineering?:{candidate:string,hasVerifier:boolean,reviewer:string|null}}
 type Row=Parameters<Task['open']>[0]
 type Version={canonicalVersion:string,versionId:string}
 type Detail={version:string,content:string,acceptance?:string|null}
@@ -498,7 +498,10 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    page==='testing'?btn(message('测试证据','Test evidence'),()=>go('quality')):null,
    page==='operations'?btn(message('交付与运行','Release and runtime'),()=>go('delivery')):null,
    load(async()=>{
-    const model=await request<StageGraph|SkipStageModel|null>('stage'+query(phase))
+    const model=await request<StageGraph|SkipStageModel|{kind:'stale',digest:string}|null>('stage'+query(phase))
+    if(model?.kind==='stale')return h('section',null,
+     h('p',null,message('需求或上游产物已变化，原审批已失效。请由原作者重新生成并送审。','Inputs changed. The author must regenerate the plan for a new review.')),
+     btn(message('重新生成草案','Regenerate draft'),()=>{request('plan',{...phase,digest:model.digest}).then(()=>go(''),()=>fail(true))}))
     if(isLocal(model))return local(model)
     if(!model)return btn(message('生成草案','Generate draft'),()=>{request('plan',phase).then(()=>go(''),()=>fail(true))})
     if(model.kind==='skip'){
@@ -514,7 +517,12 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     }
     if(model.graph.projectId!==p||model.graph.versionId!==v||model.graph.phase!==page)throw Error('SCOPE')
     const states=model.status as Record<string,{requestId?:string}>
-    return h('section',null,model.reviewed?btn(message('核对 GitHub','Check GitHub'),()=>open('publication',model.digest)):null,h(StageView,{...model,lang,open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
+    return h('section',null,
+     model.engineering&&!model.engineering.hasVerifier&&['implementation','testing'].includes(page)?
+      h('p',{role:'status'},message('当前宿主没有接入验证器。可以生成候选，集成和验收必须等到独立检查接入。','No host verifier. Integration and acceptance require independent checks.')):null,
+     model.engineering&&page==='testing'?h('p',null,message('独立复核人核对两份报告后，在 QA 任务会话中输入并完成','After checking both reports, the independent reviewer completes the QA task with '),
+      h('code',null,'ACCEPT '+model.engineering.candidate)):null,
+     model.reviewed&&!model.engineering?btn(message('核对 GitHub','Check GitHub'),()=>open('publication',model.digest)):null,h(StageView,{...model,lang,open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
      action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause')&&key?states[key.taskId]?.requestId:undefined}),
      reload:async()=>go('')}))
    }))

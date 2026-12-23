@@ -5,8 +5,8 @@ import type {Store} from '../storage/store.ts'
 import type {Snapshot} from '../model-policy/index.ts'
 import type {ClaimRef} from '../claims/index.ts'
 import {normalizePath,resourceKey} from '../claims/resources.ts'
-import type {ActionProposal} from '../../../../packages/tally-engineering-business/src/workflows/index.ts'
-import {digest,requireFact as check} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import type {ActionProposal} from '../../../../packages/tally-engineering-business/v220.ts'
+import {digest,requireFact as check} from '../../../../packages/tally-engineering-business/v220.ts'
 import {parseNodeSpec} from '../../../../packages/tally-contracts/src/teams/index.ts'
 
 export const EXECUTOR=[migration('executor/1',tx=>{

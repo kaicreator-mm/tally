@@ -2,7 +2,7 @@ import type {Github} from '../adapters/github/index.ts'
 import {loop} from '../claims/index.ts'
 import type {EdgeView} from '../claims/index.ts'
 import type {Command} from '../operations/index.ts'
-import {digest,requireFact as check} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {digest,requireFact as check} from '../../../../packages/tally-engineering-business/v220.ts'
 export type Repository={repo:string,repoId:number}
 export type Ticket={id:number,number:number,key:string,repoId:number,title:string,body:string,state:'open'|'closed'}
 export type Publication=Repository&({kind:'issue',key:string,title:string,body:string}|

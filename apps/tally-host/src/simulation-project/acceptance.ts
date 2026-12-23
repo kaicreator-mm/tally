@@ -30,7 +30,7 @@ function childEnv(projectDir:string):Record<string,string>{
  env.SIM_PROJECT_DIR=projectDir
  return env
 }
-export type RunTestsOptions={workspace:string,timeoutMs?:number,logPath:string}
+export type RunTestsOptions={hostOnly?:boolean,workspace:string,timeoutMs?:number,logPath:string}
 
 export async function runAcceptance(opts:RunTestsOptions):Promise<TestArtifacts>{
  const started=Date.now()
@@ -45,7 +45,7 @@ export async function runAcceptance(opts:RunTestsOptions):Promise<TestArtifacts>
  catch(err){return blank(opts,started,['FIXED_ACCEPTANCE_UNREADABLE:'+(err instanceof Error?err.message:'io')])}
  // Self-check: the fixed file must still declare the tests it promises to the verdict logic.
  for(const name of FIXED_TEST_NAMES)if(!fixedContent.includes(name))reasons.push('FIXED_TESTS_DRIFT')
- const args=['--test','--test-reporter','tap',fixedPath,join(opts.workspace,PROJECT_TEST_FILE)]
+ const args=['--test','--test-reporter','tap',fixedPath,...(opts.hostOnly?[]:[join(opts.workspace,PROJECT_TEST_FILE)])]
  const exitCode=await new Promise<{code:number|null,signal:string|null,stdout:Buffer,stderr:Buffer,timeout:boolean}>(
   resolve=>{
    const child=spawn(process.execPath,args,{cwd:opts.workspace,env:childEnv(opts.workspace),shell:false})
@@ -58,7 +58,7 @@ export async function runAcceptance(opts:RunTestsOptions):Promise<TestArtifacts>
   })
  const logBytes=Buffer.concat([exitCode.stdout,Buffer.from(`\n--stderr--\n`),exitCode.stderr])
  try{writeFileSync(opts.logPath,logBytes)}
- catch{/* log write is best-effort; verdict never depends on it */}
+ catch{reasons.push('TEST_LOG_UNAVAILABLE')}
  const tap=exitCode.stdout.toString('utf8')
  const fixedAfter=sha256(readFileSync(fixedPath))
  const fixedIntact=fixedAfter===fixedBefore
@@ -69,7 +69,8 @@ export async function runAcceptance(opts:RunTestsOptions):Promise<TestArtifacts>
  const found=FIXED_TEST_NAMES.filter(name=>tap.includes(name))
  const missing=FIXED_TEST_NAMES.filter(name=>!found.includes(name))
  if(missing.length>0)reasons.push('FIXED_TESTS_NOT_RUN:'+missing.join(','))
- // The verdict is the exit code, and nothing else.
+ if(!passCount||Number(passCount)<FIXED_TEST_NAMES.length||failCount!=='0'||/^# (?:skipped|todo|cancelled) [1-9]/m.test(tap))
+  reasons.push('TEST_COUNTS_INCOMPLETE')
  if(exitCode.code!==0)reasons.push('EXIT_CODE_'+String(exitCode.code))
  return {
   attempt:0,workspace:opts.workspace,exitCode:exitCode.code,ok:reasons.length===0,

@@ -34,5 +34,6 @@ test('the query module composes the SDK from its public root only and breaks non
 
 test('the business manifest still has no export for the query: K02 owns only its directory',()=>{
   const manifest=JSON.parse(readFileSync(join(pkg,'package.json'),'utf8'))
-  assert.deepEqual(Object.keys(manifest.exports),['.','./knowledge/import'])
+  assert.equal(manifest.exports['./v220'],'./v220.ts')
+  assert.deepEqual(Object.keys(manifest.exports),['.','./v220','./knowledge/import'])
 })

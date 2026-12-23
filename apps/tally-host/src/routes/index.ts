@@ -1,3 +1,4 @@
+import {projectWorkflows,type VerifyEngineering} from './project.ts'
 import {serviceRoutes} from './services.ts'
 import {AsyncLocalStorage} from 'node:async_hooks'
 import type {Services} from './services.ts'
@@ -34,7 +35,7 @@ import {DIRECT_LLM,createDirectLlm} from '../direct-llm/index.ts'
 import type {DirectLlm} from '../direct-llm/index.ts'
 import {createSimulationComposition} from '../simulation-project/composition.ts'
 import type {SimulationComposition} from '../simulation-project/composition.ts'
-import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {digest} from '../../../../packages/tally-engineering-business/v220.ts'
 import {PHASES,parseRef,parseTaskKey,parseTarget,targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Phase,Graph,Target,Attempt,RunRequest,Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {bindWorkflow} from './workflow.ts'
@@ -77,7 +78,7 @@ type Options=Services&{origin:string,installedGeneration?:number,
  // Test seams for the default direct LLM provider; the shipped composition uses the real network
  // and the real environment.
  directFetch?:typeof globalThis.fetch,directEnv?:NodeJS.ProcessEnv,
- simulateProject?:boolean,simulation?:SimulationComposition}
+ projectMode?:boolean,verifyEngineering?:VerifyEngineering,simulateProject?:boolean,simulation?:SimulationComposition}
 const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,string>}).query??{}
 type PlanState='DRAFT'|'REVIEWED'|'APPROVED'|'FROZEN'
 type VersionSnapshot={phase:Phase,seq:number,revision:number,digest:string,state:PlanState,tasks:number,
@@ -119,7 +120,9 @@ export function registerRoutes(store:Store,opts:Options){
  const hasher=scryptHasher(),account=profileSettings(store,hasher)
  const attempts=createAttempts({...ports,store,objects:createFileObjects(dirname(store.path))})
  const simulation=opts.simulation??(opts.simulateProject&&direct?createSimulationComposition({store,attempts,directLlm:direct,
-  runRoot:join(dirname(store.path),'simulations'),serve:{host:'0.0.0.0',port:200}}):null)
+  runRoot:join(dirname(store.path),'simulations'),serve:{host:'127.0.0.1',port:0}}):null)
+ const engineering=!!opts.projectMode&&!!direct&&!simulation&&!opts.workflows
+ if(engineering&&direct)opts={...opts,workflows:projectWorkflows(store,direct,opts.verifyEngineering)}
  if(simulation)opts={...opts,workflows:simulation.workflows,specifications:simulation.specifications,decideSpec:simulation.decideSpec,
   evidence:simulation.evidence,decideEvidence:simulation.decideEvidence,runtime:simulation.runtime,deployment:simulation.deployment,
   inspect:simulation.inspect}
@@ -232,7 +235,7 @@ export function registerRoutes(store:Store,opts:Options){
   if(!v)return null
   if(opts.policy)return opts.policy(actor,t)
   let workflow:null|ReturnType<Workflows>=null,graphExists=false,planRevision:number|null=null
-  if(t.kind==='DAG'&&opts.workflows){
+  if((t.kind==='DAG'||engineering)&&opts.workflows){
    const context={projectId:k.projectId,versionId:k.versionId,phase:k.phase}
    const current=plannerFor(actor,context)
    workflow=current.workflow
@@ -242,9 +245,9 @@ export function registerRoutes(store:Store,opts:Options){
   const adjustable=t.kind==='DAG'&&!!opts.proposePatch&&!!workflow
   const allowedFields=adjustable?DAG_CHAT_FIELDS:BASE_CHAT_FIELDS
   return {revision:planRevision??Number(JSON.parse(v.record).revision),allowedFields,deleted:false,
-   blocked:t.kind==='DAG'?!adjustable:simulation?false:!adjustable,
-   frozen:t.kind==='DAG'?!adjustable:simulation?false:!adjustable,
-   graphExists:adjustable&&graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined&&!simulation}
+   blocked:t.kind==='DAG'?!adjustable:simulation||engineering?false:!adjustable,
+   frozen:t.kind==='DAG'?!adjustable:simulation||engineering?false:!adjustable,
+   graphExists:adjustable&&graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined&&!simulation&&!engineering}
  }
  const chat=createConversations(store,{access,now:Date.now})
  // Real catalog and planner names for threads, when those sources answer for this actor. A missing
@@ -657,13 +660,15 @@ export function registerRoutes(store:Store,opts:Options){
        const d=String(input.digest),reason=String(input.reason??'')
        if(path==='stage'){
         const p=planner.read()
+        if(p&&ports.project?.stale)return {kind:'stale',digest:p.digest,author:p.author}
         if(!p){
          const skip=planner.readSkip()
          return skip?skipView(skip):null
         }
         const reviewed=!!p.review&&!!p.approval&&p.frozen
         const proposal=patch(p)
-        return {graph:p.graph,digest:p.digest,reviewed,...(proposal?{diff:proposal.diff}:{}),status:preview(p.graph,reviewed),gaps:ports.dispatch||ports.simulate?[]:['RUN_AUTHORITY']}
+        return {graph:p.graph,digest:p.digest,reviewed,
+         ...(ports.project?{engineering:{candidate:ports.project.candidate,hasVerifier:ports.project.hasVerifier,reviewer:p.review?.actor??null}}:{}),...(proposal?{diff:proposal.diff}:{}),status:preview(p.graph,reviewed),gaps:ports.dispatch||ports.simulate||ports.project?[]:['RUN_AUTHORITY']}
        }
        if(path==='publication'){
         const {absent,gaps,missing,extra,pending,complete}=await planner.readDiff(d)
@@ -684,6 +689,7 @@ export function registerRoutes(store:Store,opts:Options){
         const draft=propose()
         if(draft.skip)return planner.recordSkip(draft.skip)
         if(!draft.graph||!ports.rules)throw Error('INPUT')
+        if(ports.project?.stale)return planner.replaceStale(String(input.digest),draft.graph,ports.rules())
         return planner.draftGraph(draft.graph,ports.rules())
        }
        if(path==='review'){

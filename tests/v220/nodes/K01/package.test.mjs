@@ -23,7 +23,8 @@ test('the knowledge import surface is exactly this snapshot (types are erased at
 
 test('the subpath resolves by the package name, next to the untouched legacy entry',()=>{
   const manifest=JSON.parse(readFileSync(join(pkg,'package.json'),'utf8'))
-  assert.deepEqual(Object.keys(manifest.exports),['.','./knowledge/import'])
+  assert.equal(manifest.exports['./v220'],'./v220.ts')
+  assert.deepEqual(Object.keys(manifest.exports),['.','./v220','./knowledge/import'])
   assert.deepEqual([manifest.exports['.'],manifest.exports['./knowledge/import']],['./src/index.mjs','./src/knowledge/import/index.ts'])
   assert.deepEqual([manifest.dependencies,manifest.peerDependencies,manifest.optionalDependencies],
     [{[SDK]:SDK_RANGE,ajv:'8.17.1'},undefined,undefined])
@@ -90,4 +91,17 @@ test('loadPinnedSources hands over the fifteen vendored files, and nothing else 
   assert.deepEqual(sources.map(s=>s.id),PINNED_SOURCES.map(s=>s.id))
   assert.equal(sources.every(s=>s.bytes instanceof Uint8Array&&s.bytes.byteLength>0),true)
   assert.deepEqual(readdirSync(join(dir,'sources')).sort(),PINNED_SOURCES.map(s=>s.id).sort())
+})
+
+test('the root retains the old ABI and exposes the same business elements as v220',()=>{
+ const result=spawnSync(process.execPath,['--input-type=module','-e',`
+  import assert from 'node:assert/strict'
+  import * as root from '@kaicreator/tally-engineering-business'
+  import * as current from '@kaicreator/tally-engineering-business/v220'
+  import {WorkflowElement} from '@kaicreator/domain-harness'
+  assert.equal(root.PACKAGE_KIND,'business')
+  assert.ok(current.EngineeringWorkflowElement.prototype instanceof WorkflowElement)
+  for(const key of Object.keys(current))assert.equal(root[key],current[key],key)
+ `],{cwd:pkg,encoding:'utf8'})
+ assert.equal(result.status,0,result.stderr)
 })

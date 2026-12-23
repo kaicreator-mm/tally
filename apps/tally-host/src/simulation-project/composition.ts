@@ -10,6 +10,10 @@
 // node was dispatched CHANGED. The model speaks only through the injected channel (direct LLM in
 // production, an injected ModelPort in tests) and only while a node actually executes. No route,
 // start.mjs or Web change lives here; the main session binds the returned providers.
+import {spawnSync} from 'node:child_process'
+import {latestProof} from '../routes/receipts.ts'
+import {StageExitElement} from '../../../../packages/tally-engineering-business/v220.ts'
+import {runAcceptance} from './acceptance.ts'
 import {readFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {createSimulationAdapter} from './adapter.ts'
@@ -25,11 +29,11 @@ import type {Attempts} from '../attempts/index.ts'
 import type {Id} from '../ports/index.ts'
 import {createPlanner} from '../planning/index.ts'
 import type {Facts as PlanFacts,Sources} from '../planning/index.ts'
-import {proposePhase} from '../../../../packages/tally-engineering-business/src/phase-plans/index.ts'
-import {deriveCriteria} from '../../../../packages/tally-engineering-business/src/requirements/index.ts'
-import type {CriteriaDraft} from '../../../../packages/tally-engineering-business/src/requirements/index.ts'
-import {DIMENSIONS} from '../../../../packages/tally-engineering-business/src/decision/options.ts'
-import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
+import {proposePhase} from '../../../../packages/tally-engineering-business/v220.ts'
+import {deriveCriteria} from '../../../../packages/tally-engineering-business/v220.ts'
+import type {CriteriaDraft} from '../../../../packages/tally-engineering-business/v220.ts'
+import {DIMENSIONS} from '../../../../packages/tally-engineering-business/v220.ts'
+import {digest} from '../../../../packages/tally-engineering-business/v220.ts'
 import {targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Phase,Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
 
@@ -226,6 +230,25 @@ export function createSimulationComposition(options:SimulationCompositionOptions
  const refOf=(refId:string,label:string,bytes:Buffer,mediaType:string):Ref=>
   ({kind:'file',refId:asId(refId),label:asId(label),digest:sha256(bytes),
    mediaType:asId(mediaType),origin:asId('simulation')})
+ // Read immutable plan identities directly. Reading an exit must not recursively plan another phase.
+ function proofFor(entry:Entry,phase:Phase,task:string){
+  return latestProof(store,{projectId:asId(entry.projectId),versionId:asId(entry.versionId),phase,taskId:asId(task)})
+ }
+ function identity(b:NarrowBuild){return digest([b.digest,b.number,b.commit,b.tree])}
+ function prior(entry:Entry,phase:Phase,tasks:string[],build:NarrowBuild){
+  const scope=digest([entry.repoId,entry.projectId,entry.versionId,phase])
+  const row=store.select<{record:string}>('SELECT record FROM plan_events WHERE scope=? ORDER BY seq DESC LIMIT 1',[scope],1)[0]
+  const p:SimPlan|null=row?JSON.parse(row.record):null
+  if(!p?.frozen||!p.review||!p.approval)return false
+  const rows=tasks.flatMap(task=>proofFor(entry,phase,task)??[])
+  return new StageExitElement(identity(build)).accepts(rows,tasks,p.digest)
+ }
+ function accepted(entry:Entry,build:NarrowBuild){
+  const builder=proofFor(entry,'implementation','D1'),qa=proofFor(entry,'testing','QA')
+  return !!builder&&!!qa&&new StageExitElement(identity(build)).independent(builder.actor,qa.actor)&&
+   prior(entry,'implementation',['D1','IT'],build)&&prior(entry,'testing',['Q1','Q2','Q3','QA'],build)&&
+   entry.qa.get(String(build.number))!=='returned'
+ }
  function upstreamFor(entry:Entry,phase:string):
    {kind:string,verified:boolean,ref:Ref}[]|null{
   const sim=projectOf(entry)
@@ -246,14 +269,15 @@ export function createSimulationComposition(options:SimulationCompositionOptions
   }
   if(phase==='testing'){
    const build=narrowBuild(sim?.buildArtifacts()??null)
-   if(!build||!verifyCommit(build.workspace,build.commit).ok)return null
+   if(!build||!sim?.intact()||!prior(entry,'implementation',['D1','IT'],build))return null
    const bytes=readBytes(join(entry.runDir,'02-build','attempt-'+String(build.number)+'.json'))
    if(!bytes)return null
    return [{kind:'runnable',verified:true,ref:refOf('sim-build-json','rehearsal build attempt',bytes,'application/json')}]
   }
   if(phase==='operations'){
    const test=sim?.testArtifacts()
-   if(!test||test.ok!==true)return null
+   const build=narrowBuild(sim?.buildArtifacts()??null)
+   if(!test||!build||!accepted(entry,build)||test.candidate!==build.digest||!testOk(entry,test))return null
    const bytes=readBytes(join(entry.runDir,'03-test','attempt-'+String(test.attempt)+'.tap.log'))
    if(!bytes||sha256(bytes)!==test.tapSha256)return null
    return [{kind:'accepted',verified:true,ref:refOf('sim-test-tap','rehearsal acceptance tap log',bytes,'text/plain')}]
@@ -338,6 +362,8 @@ export function createSimulationComposition(options:SimulationCompositionOptions
   }catch{return null}
  }
  function testOk(entry:Entry,test:TestArtifacts):boolean{
+  if(test.fixedSha256Before!==acceptanceRef().digest||test.fixedSha256After!==test.fixedSha256Before||
+    !Array.isArray(test.fixedNamesFound)||!FIXED_TEST_NAMES.every(name=>test.fixedNamesFound.includes(name)))return false
   if(test.ok!==true||test.exitCode!==0||test.fixedIntact!==true||(test.failCount??1)!==0)return false
   const bytes=readBytes(join(entry.runDir,'03-test','attempt-'+String(test.attempt)+'.tap.log'))
   return bytes!==null&&sha256(bytes)===test.tapSha256
@@ -349,7 +375,8 @@ export function createSimulationComposition(options:SimulationCompositionOptions
   const test=sim.testArtifacts() as TestArtifacts|null
   const dep=sim.deployArtifacts() as DeployArtifacts|null
   if(!build||!test||!dep)return null
-  const okTest=testOk(entry,test)
+  const okTest=accepted(entry,build)&&testOk(entry,test)&&test.candidate===build.digest&&test.attempt===build.number&&
+    test.commit===build.commit&&test.tree===build.tree
   const manifest=manifestOf(entry,dep,dep.pin)
   const compatible=manifest!==null&&manifest.manifestSha256===dep.manifestSha256
   const previous=dep.previous?.pin??null
@@ -414,6 +441,7 @@ export function createSimulationComposition(options:SimulationCompositionOptions
   const plan=planOf(entry,'operations')
   const frozen=!!(plan&&plan.frozen===true&&plan.review&&plan.approval)
   const opChanged=opChangedIds(entry).length>0
+  if(!staged.testOk)return ['NOT_ACCEPTED']
   if(!frozen||!opChanged){
    return ['SWITCH_NOT_AUTHORIZED',...(frozen?[]:['PLAN_NOT_FROZEN']),...(opChanged?[]:['OP_NOT_CHANGED'])]
   }
@@ -480,7 +508,52 @@ export function createSimulationComposition(options:SimulationCompositionOptions
   return {
    kind:base.kind,
    handles:(taskId:string)=>base.handles(taskId),
-   run:async(node)=>node.taskId==='SWITCH'?dagSwitch():node.taskId==='HEALTH'?dagHealth():base.run(node),
+   async run(node){
+    const task=node.taskId,sim=base.project()
+    const before=narrowBuild(sim?.buildArtifacts()??null)
+    const reject=(reason:string)=>outcome(task,false,[reason],{},[])
+    if(task==='SWITCH')return dagSwitch()
+    if(task==='HEALTH')return dagHealth()
+    if(task==='IT'||task==='Q2'||task==='Q3'||task==='QA'){
+     if(!before||!sim?.intact())return reject('BUILD_CONTENT_DRIFT')
+     const candidate=identity(before)
+     let proof=''
+     if(task==='IT'){
+      // Integration starts before system testing. Validate linkage and syntax without granting
+      // the generated application any deployment permissions.
+      const html=readFileSync(join(before.workspace,'index.html'),'utf8')
+      if(!html.includes('app.js')||!['csv.js','app.js','csv.test.mjs'].every(f=>
+        spawnSync(process.execPath,['--check',join(before.workspace,f)],{timeout:10000}).status===0))
+       return reject('INTEGRATION_FAILED')
+      proof=digest([candidate,'module-load-check',before.files])
+     }else{
+      const test=sim.testArtifacts()
+      if(!test||test.candidate!==before.digest||!testOk(entry,test)||!prior(entry,'testing',['Q1'],before))
+       return reject('NO_CURRENT_TEST')
+      if(task==='QA'){
+       const builder=proofFor(entry,'implementation','D1')
+       if(!builder||!node.actor||node.actor!==node.reviewer||
+        !new StageExitElement(candidate).independent(builder.actor,node.actor)||
+        !prior(entry,'testing',['Q2','Q3'],before)||node.instruction!=='ACCEPT '+before.digest)
+        return reject('INDEPENDENT_QA_REQUIRED')
+       proof=digest([node.actor,candidate,node.instruction,test.tapSha256,
+        proofFor(entry,'testing','Q2')?.report,proofFor(entry,'testing','Q3')?.report])
+      }else{
+       const result=await runAcceptance({workspace:before.workspace,hostOnly:task==='Q3',timeoutMs:testTimeoutMs,
+        logPath:join(entry.runDir,'03-test',task+'-'+before.number+'.tap.log')})
+       if(!result.ok||!sim.intact())return reject('RECHECK_FAILED')
+       proof=result.tapSha256
+      }
+     }
+     const detail={candidate,proof}
+     return outcome(task,true,[],detail,[report(task,true,[],detail)])
+    }
+    if(task==='OP'&&(!before||!accepted(entry,before)||!sim?.intact()))return reject('NOT_ACCEPTED')
+    const result=await base.run(node)
+    const build=narrowBuild(sim?.buildArtifacts()??null)
+    if(build)result.detail.candidate=identity(build)
+    return result
+   },
    describe:()=>base.describe(),
    project:()=>base.project(),
   }
@@ -552,7 +625,6 @@ export function createSimulationComposition(options:SimulationCompositionOptions
    report:string,candidate:string,qa:string}
  function evidenceRows(entry:Entry):{attempt:number,row:EvidenceRow}[]{
   const sim=projectOf(entry)
-  const build=sim?narrowBuild(sim.buildArtifacts()):null
   const rows:{attempt:number,row:EvidenceRow}[]=[]
   if(!sim)return rows
   for(let attempt=1;attempt<=(sim.state().attempts??0);attempt++){
@@ -560,18 +632,20 @@ export function createSimulationComposition(options:SimulationCompositionOptions
    if(!bytes)continue
    let j:Record<string,unknown>
    try{j=JSON.parse(bytes.toString('utf8')) as Record<string,unknown>}catch{continue}
-   const passed=j.ok===true&&j.exitCode===0
+   const build=sim.buildAt(attempt)
+   const passed=!!build&&j.attempt===attempt&&j.candidate===build.digest&&j.commit===build.commit&&
+    j.tree===build.tree&&testOk(entry,j as TestArtifacts)
    rows.push({
     attempt,
     row:{
      caseId:'SIM-acceptance-'+String(attempt),task:'Q1',
-     expected:'node --test 退出码 0,8 项固定验收全部执行且未被改动',
+     expected:'node --test 退出码 0,9 项固定验收全部执行且未被改动',
      actual:'exitCode='+String(j.exitCode)+' pass='+String(j.passCount)+' fail='+String(j.failCount)+
       ' fixedIntact='+String(j.fixedIntact),
      state:passed?'passed':'failed',
      report:String(j.tapSha256??''),
      candidate:build===null?'':build.digest,
-     qa:entry.qa.get(String(attempt))??'pending',
+     qa:build&&accepted(entry,build)?'accepted':entry.qa.get(String(attempt))??'pending',
     },
    })
   }
@@ -624,7 +698,7 @@ export function createSimulationComposition(options:SimulationCompositionOptions
     report:staged!==null&&staged.testOk&&test!==null?test.tapSha256:'',
     target:entry.target,baseline:build===null?'':build.digest,
     eligible:staged!==null&&staged.testOk&&staged.compatible&&st!==undefined&&st.phase==='DONE',
-    independent:test!==null?test.exitCode!==null&&test.fixedIntact===true:false,
+    independent:!!build&&accepted(entry,build),
     staged:staged!==null&&staged.compatible,
     conflict:effects.includes('pending'),
     unknown:test===null||dep===null||staged===null||!staged.compatible,
