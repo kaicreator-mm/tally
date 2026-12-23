@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "fixture": {
+    "provider": "controlled directFetch",
+    "verifier": "controlled verifyEngineering",
+    "externalCalls": false
+  },
+  "projectId": "ecb0c72d-033f-4fd3-bec5-ea14ad64d530",
+  "versionId": "47123168-0265-4b0e-97ff-b6e3725c71cd",
+  "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4",
+  "tasks": {
+    "PRD": {
+      "state": "CHANGED",
+      "candidate": "1af147859b729fb7e02f623c034567fdf49ed1d16075b1ee46f03f3664330450",
+      "inputDigest": "ac3096e614eb902285d9ef0d075906377e766fa98ff789ff7a75497f2c16aa20",
+      "instruction": "{\"format\":\"结构化候选、覆盖判据和负例\",\"goal\":\"记录借书、归还、30 天借阅期限与禁止导出\",\"notes\":\"不接受任何绕过禁止导出的输出\",\"reason\":\"验证工程模型真实执行和禁止项传递\"}",
+      "requestId": "884c52e1-a90a-42a4-9e13-e1100f8713ac"
+    },
+    "ARCH": {
+      "state": "CHANGED",
+      "candidate": "889e6f909d6dc475f8d4784e21d5d904403c1332b76744e275cb39cdc19cfe69",
+      "inputDigest": "2f75924bd3eed5fd3b430f814c4a47fc2927aa0507486a9fd7094193cffbd816",
+      "instruction": "{\"format\":\"逐项带判据 ID 的完整架构候选\",\"goal\":\"补充可证伪的架构决策和故障回退验证\",\"notes\":\"保留禁止导出和两个不同方案\",\"reason\":\"补充上次未明确的可证伪决策依据\"}",
+      "requestId": "6d6cc7fa-d013-47e8-8d1a-dc02afa3c6d0"
+    },
+    "D1": {
+      "state": "CHANGED",
+      "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4",
+      "inputDigest": "24a70b42880d56e5f20d83b51e66145f6212079421f830436fbce3822146cf30",
+      "instruction": "{\"format\":\"修复补丁、失败复现、回归和负向测试\",\"goal\":\"先复现 unexpected export，再修复意外导出并保留借还行为\",\"notes\":\"区分实现错误与环境错误，修复后重跑失败项\",\"reason\":\"使用同一候选的真实 IT 失败证据驱动修复\"}",
+      "requestId": "1d461452-dfaf-4484-ae61-b88eae2ad660"
+    },
+    "IT": {
+      "state": "CHANGED",
+      "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4",
+      "inputDigest": "978d27bd7b130418783852a14f88b4bb0f49cb6a5a9bca4992ea036954bd0710",
+      "instruction": "{\"format\":\"新候选的实际观察与通过回执\",\"goal\":\"重跑 unexpected export 和完整借阅集成回归\",\"notes\":\"回执 run 必须唯一，候选必须匹配\",\"reason\":\"验证修复候选而不是复用旧失败证据\"}",
+      "requestId": "6899142a-2b4d-42ce-a757-81e0ba3b4d93"
+    },
+    "Q1": {
+      "state": "CHANGED",
+      "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4",
+      "inputDigest": "138196ebf34c474be04c77f9b8001b6d600f2979602cb0ba1ddbeae4977cdec2",
+      "instruction": "{\"format\":\"初态、操作、判定标准与不同负例\",\"goal\":\"设计借阅系统测试、验收负例和回归范围\",\"notes\":\"意外导出和重复借出都必须覆盖\",\"reason\":\"让 Q2/Q3 依据明确可执行判据运行\"}",
+      "requestId": "960183eb-74d5-457c-8788-477defec4bda"
+    },
+    "Q2": {
+      "state": "CHANGED",
+      "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4",
+      "inputDigest": "8643eec84becd3525a281fbe5ba472f43e67e7686df51ce54755def2fd421c33",
+      "instruction": "{\"format\":\"独立 run、观察和实际回执\",\"goal\":\"运行独立系统测试并核对禁止导出\",\"notes\":\"不得复用 Q3 的 run\",\"reason\":\"Q2 必须对应当前候选且通过\"}",
+      "requestId": "f6eb2c6f-932c-419a-9a92-87e286c4e26b"
+    },
+    "Q3": {
+      "state": "CHANGED",
+      "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4",
+      "inputDigest": "5e30e6d57209b011803cf5078cb2d58f1fb0c3a629ea2eac496a3dc71159e29d",
+      "instruction": "{\"format\":\"不同独立 run 的验收回执\",\"goal\":\"执行验收测试并核对借还与禁止导出\",\"notes\":\"不得复用 Q2 的 run\",\"reason\":\"Q3 必须用不同运行证据验证当前候选\"}",
+      "requestId": "ccf6cc39-3962-467c-8f1c-988f9f945cfc"
+    },
+    "QA": {
+      "state": "CHANGED",
+      "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4",
+      "inputDigest": "4a0362559cb93415c919393f61c8b9f3c3cf1974b17cda03c5e774bf2c5d575b",
+      "instruction": "ACCEPT 0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4",
+      "requestId": "4cb08f8f-5b21-4b5c-9a58-4013e0c0aaed"
+    }
+  },
+  "repair": [
+    {
+      "inputDigest": "54b4204469820015da05623a2eb37ec1fe2f4ba45bbb8f5f2ee9eb45f59f249b",
+      "repair": null,
+      "upstreamHasPriorCandidate": true
+    },
+    {
+      "inputDigest": "24a70b42880d56e5f20d83b51e66145f6212079421f830436fbce3822146cf30",
+      "repair": {
+        "previousCandidate": "999a043c36671341b9110f51024714c201d116e8c9d252bf0eba21806fcb2180",
+        "failed": [
+          "unexpected export"
+        ],
+        "observation": "unexpected export",
+        "reproduce": "return a book"
+      },
+      "upstreamHasPriorCandidate": true
+    }
+  ],
+  "verifier": [
+    {
+      "task": "IT",
+      "run": "native-check-1",
+      "passed": false,
+      "failed": [
+        "unexpected export"
+      ],
+      "candidate": "999a043c36671341b9110f51024714c201d116e8c9d252bf0eba21806fcb2180"
+    },
+    {
+      "task": "IT",
+      "run": "native-check-2",
+      "passed": true,
+      "failed": [],
+      "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4"
+    },
+    {
+      "task": "Q2",
+      "run": "native-check-3",
+      "passed": true,
+      "failed": [],
+      "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4"
+    },
+    {
+      "task": "Q3",
+      "run": "native-check-4",
+      "passed": true,
+      "failed": [],
+      "candidate": "0c4e4eed8504f6952ef6c03d05c8ae052e093841bc0cd1852fcd72c50eefefe4"
+    }
+  ],
+  "counts": {
+    "modelCalls": 8,
+    "verifyCalls": 4
+  }
+}

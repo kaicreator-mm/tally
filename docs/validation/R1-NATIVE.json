@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-23",
+  "status": "PASS_WITH_LIMITATIONS",
+  "baselineCommit": "eb911038602ee023e32d1e014c76a2e514afeef5",
+  "baselineTree": "52c29602241b34c23deeb0cd0afa83231dceaa67",
+  "r1Commit": "e3af1a509862e9fb2db2e4d6cf71ea78b646c9ee",
+  "targetTree": "5fc50f835b41452d3a20f8ef72fa4543826845eb",
+  "patchSha256": "193328177dbb8a3f47f949ec985cc8de84c6a3918d5a0d1f29223f000afcfe41",
+  "environment": {
+    "platform": "win32",
+    "node": "v24.21.0",
+    "sdk": "0.11.11",
+    "sdkSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3"
+  },
+  "checks": {
+    "typechecks": { "passed": 4, "failed": 0, "skipped": 0 },
+    "business": { "passed": 196, "failed": 0, "skipped": 0 },
+    "web": { "passed": 167, "failed": 0, "skipped": 0 },
+    "nodes": { "passed": 1070, "failed": 0, "skipped": 0 },
+    "crossStageRecords": { "passed": 46, "failed": 0, "skipped": 0, "liveAcceptance": "NOT_RUN" },
+    "failureEvidenceOverlap": { "passed": 39, "failed": 0, "skipped": 0 },
+    "windowsLifecycleOverlap": { "passed": 6, "failed": 0, "skipped": 0 }
+  },
+  "installation": {
+    "status": "PASS",
+    "files": 823,
+    "pin": "f54d307467bc578f96ea8f6961f93999bcbaa0a6252eb540cd0ab0a783ed02b5",
+    "restored": true,
+    "driftRefused": true,
+    "libraryIntake": "INSTALLED_LIBRARY_INTAKE_OK"
+  },
+  "browser": {
+    "status": "PASS_CONTROLLED",
+    "driver": "ZCode IAB",
+    "provider": "controlled directFetch",
+    "verifier": "controlled verifyEngineering",
+    "externalCalls": false,
+    "evidence": "R1-BROWSER-EVIDENCE.json"
+  },
+  "notRun": {
+    "playwrightSuite": "BLOCKED_BY_USER_CONSTRAINT",
+    "externalProviderAndCi": "NOT_RUN",
+    "compareGeneration": "NOT_RUN",
+    "productionDeploymentApplyResume": "NOT_RUN"
+  },
+  "issues": [
+    {
+      "id": "R1-ISSUE-01",
+      "severity": "medium",
+      "summary": "Non-D1 failures can hit NO_PROGRESS without a general evidence-based retry path."
+    },
+    {
+      "id": "R1-ISSUE-02",
+      "severity": "low",
+      "summary": "Successful QA uses STALE_CONTEXT as its reason label."
+    },
+    {
+      "id": "R1-ISSUE-03",
+      "severity": "low",
+      "summary": "Verifier run uniqueness should be enforced across the whole candidate evidence chain."
+    }
+  ],
+  "sourceChangedForAcceptance": false,
+  "assertionsChangedForAcceptance": false,
+  "locksChangedForAcceptance": false
+}
