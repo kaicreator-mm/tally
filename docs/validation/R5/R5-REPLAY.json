@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "fixture": {
+    "trajectories": 24,
+    "controlledResponses": 64,
+    "verificationRuns": 96,
+    "status": "NOT_LIVE"
+  },
+  "dockerOracle": {
+    "tasks": 12,
+    "verificationRuns": 24,
+    "referencesPassed": true,
+    "faultsDetected": true
+  },
+  "host": {
+    "verificationRuns": 4,
+    "replayMatched": true,
+    "remoteFree": true
+  },
+  "livePilot": {
+    "status": "NOT_RUN",
+    "calls": 0
+  }
+}

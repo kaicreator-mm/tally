@@ -1,0 +1,171 @@
+{
+  "schema": 5,
+  "stage": "pilot",
+  "mode": "live",
+  "parent": null,
+  "scripts": {
+    "../../../apps/tally-host/src/routes/engineering-agent.ts": "5198fc9bbcc18616ed6437fe91caa59b03a8a47ee3a26ed3122e1b119265c7f5",
+    "../../../packages/tally-engineering-business/src/engineering.ts": "526895230c8fc8967a17b4cff476c5bf14d8e149b573f914e75855a95bc6191b",
+    "../../../packages/tally-engineering-business/src/quality-run.ts": "986b308e5500be140fc128c667b9484e4727bfba07b536897dacfeed50cda0ce",
+    "../experiment/agent.mjs": "e97e2874f2fb29d0673c8460e9ac2f4b68048627673208d3870e8ccc986c1e85",
+    "analysis.mjs": "41ff38622e696a366838a79501cb3be092146192215fa3c00e645cd5bff52d2b",
+    "bank.mjs": "65efea98623dcb0c1eec2e7d3c24fd7d35125610f5ad342db3dc37cba70450b5",
+    "host.mjs": "edf1edcca406ef64e299a672b909a5ec39ebb80f7e73a304481f03ba6ace90ca",
+    "repository.mjs": "5e52f74d1aa95e00333a1c8f84d2adbfd1764d42b6578479c05ee6c14fe857b0",
+    "study.mjs": "3d59155b8e157cd4de47ac456693de7b70109915923fbac0141a08330015eba2",
+    "trajectory.mjs": "22133eab1f8dab80e921a086647e2bb4e48d220ba1ff0fa4345f500707bead4b"
+  },
+  "model": "deepseek-chat",
+  "actual": "deepseek-flash",
+  "image": "sha256:e78155017c96eb5e3427cde6346b0a739c792f1a689a8fdfb0f8a7661f2dd2c4",
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "seed": "tally-5",
+  "node": "24.21.0",
+  "cases": "98819800af4f618af17854e1c0d261081acc682fc7275c40178b35a1639bba15",
+  "arms": [
+    "A",
+    "F"
+  ],
+  "jobs": [
+    {
+      "id": "state-0",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "state-0",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "state-1",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "state-1",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "privacy-1",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "privacy-1",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "modules-0",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "modules-0",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "privacy-0",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "privacy-0",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "clarification-0",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "clarification-0",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "business-0",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "business-0",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "modules-1",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "modules-1",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "clarification-1",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "clarification-1",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "regression-1",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "regression-1",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "business-1",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "business-1",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "regression-0",
+      "round": 0,
+      "arm": "F"
+    },
+    {
+      "id": "regression-0",
+      "round": 0,
+      "arm": "A"
+    }
+  ],
+  "budget": {
+    "calls": 6,
+    "input": 48000,
+    "output": 12288,
+    "ms": 900000,
+    "checks": 12
+  },
+  "maxCalls": 144,
+  "maxInput": 1152000,
+  "maxOutput": 294912,
+  "approval": {
+    "stage": "pilot",
+    "approvedPlanDigest": "53852aa9d3542abeaaa15ca3aadd39f64163c0f1ed3a67c715eaccfc5d231a15",
+    "approvedJobs": 24,
+    "approvedMaxCalls": 144,
+    "approvedMaxInput": 1152000,
+    "approvedMaxOutput": 294912,
+    "configurationMatchedExactly": true,
+    "ablationFormalRepairExecuted": false
+  }
+}

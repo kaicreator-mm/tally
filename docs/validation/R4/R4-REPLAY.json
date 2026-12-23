@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "fixture": {
+    "pairs": 6,
+    "commits": 24,
+    "remoteFree": true
+  },
+  "live": {
+    "pairs": 6,
+    "commits": 12,
+    "remoteFree": true
+  },
+  "host": {
+    "commits": 4,
+    "remoteFree": true,
+    "exactByteReplay": true
+  }
+}

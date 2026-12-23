@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "status": "NOT_RUN",
+  "reason": "R5-specific model, exact route, expected actual model, approved plan digest and a newly authorized budget were not provided.",
+  "oldR4AuthorizationUsed": false,
+  "oldDeepSeekKeyUsed": false,
+  "livePlanCreated": false,
+  "supplierCalls": 0,
+  "cash": "UNKNOWN",
+  "requiredBeforeRun": [
+    "TALLY_R5_URL",
+    "TALLY_R5_MODEL",
+    "TALLY_R5_ACTUAL",
+    "TALLY_R5_IMAGE",
+    "TALLY_R5_APPROVED_PLAN",
+    "new explicit budget approval"
+  ],
+  "nextStage": "Review the frozen pilot plan and authorize it separately before any supplier call. Ablation and formal remain NOT_RUN."
+}

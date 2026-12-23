@@ -1,0 +1,71 @@
+{
+  "mode": "fixture",
+  "status": "NOT_LIVE",
+  "stage": "pilot",
+  "taskFamilies": 2,
+  "withinBank": null,
+  "cash": "UNKNOWN",
+  "formalQualification": "REQUIRES_REVIEW",
+  "sensitivity": [
+    {
+      "familySD": 0.1,
+      "families": 8
+    },
+    {
+      "familySD": 0.2,
+      "families": 32
+    },
+    {
+      "familySD": 0.3,
+      "families": 71
+    },
+    {
+      "familySD": 0.4,
+      "families": 126
+    },
+    {
+      "familySD": 0.5,
+      "families": 197
+    }
+  ],
+  "observedPlanningEstimate": null,
+  "limitations": "Normal approximation, 80% power and two-sided 5% alpha. Few families and shared modules. Confirm with independent tasks before inference.",
+  "scenarios": [
+    {
+      "rho": 0.05,
+      "discordance": 0.2,
+      "clusters": 20,
+      "approximatePower": 0.907
+    },
+    {
+      "rho": 0.05,
+      "discordance": 0.5,
+      "clusters": 20,
+      "approximatePower": 0.534
+    },
+    {
+      "rho": 0.25,
+      "discordance": 0.2,
+      "clusters": 20,
+      "approximatePower": 0.5295
+    },
+    {
+      "rho": 0.25,
+      "discordance": 0.5,
+      "clusters": 20,
+      "approximatePower": 0.235
+    },
+    {
+      "rho": 0.75,
+      "discordance": 0.2,
+      "clusters": 20,
+      "approximatePower": 0.2305
+    },
+    {
+      "rho": 0.75,
+      "discordance": 0.5,
+      "clusters": 20,
+      "approximatePower": 0.129
+    }
+  ]
+}

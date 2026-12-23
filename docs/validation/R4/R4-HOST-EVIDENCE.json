@@ -1,0 +1,298 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "mode": "controlled model + real Git + isolated Docker",
+  "browser": "ZCode built-in browser",
+  "playwrightRunner": "NOT_RUN",
+  "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+  "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+  "tree": "ec605e721e685da514375e2dd62c6120a888ae4b",
+  "firstIt": {
+    "task": "IT",
+    "candidate": "ee62e982fcf5017cf622c933b8e4d191a2956bd8653f04eb75d24bee53465135",
+    "inputDigest": "84b9302fef410e5ef46742e07d03b6ed66e9aca4e99e0acdd16642a48a5a1f3a",
+    "commit": "6f2baee3b02598d9d5c0654cd81459fc27056328",
+    "tree": "f53cc477c16e10a462d69414059bc5ba29ae0a12",
+    "source": "21c8a674e86386a5da0d7d25f3699d91e47c174efb94e4d8b5c215bd5d67cb6a",
+    "run": "84678c09-377c-4128-986d-138868f1b47f",
+    "passed": false,
+    "failed": [
+      "example-1",
+      "example-2",
+      "hidden-1",
+      "hidden-2",
+      "hidden-3",
+      "hidden-4"
+    ],
+    "outputDigest": "f7bc108db893cba9927ce8ec01212f37be180563a2a1ff9157a9a001aa4135f6",
+    "replayMatched": true,
+    "remoteFree": true
+  },
+  "successfulRuns": [
+    {
+      "task": "IT",
+      "run": "cdf9fc20-521f-4bea-9174-18ef73b8646a",
+      "commit": "f736af2cdb2c9a7f4c33ec5b0a9e2ecfffb2f911",
+      "tree": "ec605e721e685da514375e2dd62c6120a888ae4b",
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+      "outputDigest": "eca2441c617b6f21e273ce83d15a2d7f5f89f2292ca5f25fe3267eaac6f7d3e5"
+    },
+    {
+      "task": "Q2",
+      "run": "336df43f-4b4c-4da2-a15c-6f3cda7b2610",
+      "commit": "a09580ce04463ce92b3b08b61903c0a3efe00511",
+      "tree": "ec605e721e685da514375e2dd62c6120a888ae4b",
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+      "outputDigest": "eca2441c617b6f21e273ce83d15a2d7f5f89f2292ca5f25fe3267eaac6f7d3e5"
+    },
+    {
+      "task": "Q3",
+      "run": "84210569-b485-49a1-8541-09f8af5e4cd0",
+      "commit": "9b2ea1725d190d92671759ce1bc6b0bdf6369864",
+      "tree": "ec605e721e685da514375e2dd62c6120a888ae4b",
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+      "outputDigest": "eca2441c617b6f21e273ce83d15a2d7f5f89f2292ca5f25fe3267eaac6f7d3e5"
+    }
+  ],
+  "uniqueRuns": 4,
+  "sameTreeAcrossItQ2Q3": true,
+  "sameCandidateAcrossItQ2Q3": true,
+  "sameOutputDigestAcrossItQ2Q3": true,
+  "builderSelfReview": "FAILED / QA_REQUIRED",
+  "independentQa": "CHANGED / reason=null",
+  "repairFeedback": {
+    "previousBuildCandidate": "ee62e982fcf5017cf622c933b8e4d191a2956bd8653f04eb75d24bee53465135",
+    "failedItCandidate": "ee62e982fcf5017cf622c933b8e4d191a2956bd8653f04eb75d24bee53465135",
+    "failedChecks": [
+      "example-1",
+      "example-2",
+      "hidden-1",
+      "hidden-2",
+      "hidden-3",
+      "hidden-4"
+    ],
+    "inputDigestChanged": true,
+    "mechanism": "Archived IT failure facts and previous build were supplied to D1 repair; this was not a format correction, so correctionUsed remains false."
+  },
+  "finalTasks": [
+    {
+      "requestId": "f75b23af-13d9-4c60-a200-8445bff3b1b8",
+      "attemptId": "8063257a1a596844cf6fc373ba9ad02ce2f0bb8de751284347506d6061312260",
+      "task": "PRD",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "b6c53359ce8049cf11b69eedb94e763a56355ecfb9d7e8034c5e5533cefa5517",
+      "inputDigest": "62855cd0c40bf853a3f70d46c6c43dbd2fb79d53bb04ef1efce3d7fba2ae4533",
+      "run": null,
+      "correctionUsed": false
+    },
+    {
+      "requestId": "b4fee7c4-9331-4c8e-8e05-79f9c78c53b9",
+      "attemptId": "42506d23723c5e7ed3d330f6be71e595e3358950f9ee7f210d9bcf12c742ac60",
+      "task": "ARCH",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "cf3f01afc5a4b4633f1190536b774574f22498f09d0dbb695dd353ee5309ec4f",
+      "inputDigest": "d5a714d7b19e5643fd348f8b885038e88b14a7c6637c37987cb7ae825e440d95",
+      "run": null,
+      "correctionUsed": false
+    },
+    {
+      "requestId": "4944988d-532f-4e0d-94d3-5977107d5231",
+      "attemptId": "8ee0dffa66eb229e7f4fada17a6786c8d79b2f83aa3b8f3f8ddc265a3a5937f1",
+      "task": "D1",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+      "run": null,
+      "correctionUsed": false
+    },
+    {
+      "requestId": "022cad83-488a-43a4-a081-d6119de8e78a",
+      "attemptId": "04cf4ee6ba4eea1388b0f7a2fb211f58773412d5aa92b2ecbe94e9ffa4dbbbf2",
+      "task": "IT",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "d0379be32b06c89e62785af42bec38d01a19b55e4a199687bf1f41c558a9bb17",
+      "run": "cdf9fc20-521f-4bea-9174-18ef73b8646a",
+      "correctionUsed": false
+    },
+    {
+      "requestId": "5121506e-44f2-4f5a-8611-1f397e174402",
+      "attemptId": "ce237532ad5e31bcaaa3455f5713dee344a4c64ecf985091f35114338af64b80",
+      "task": "Q1",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "85f77b7b3b88364684ffd67cd604e1019b38fbba0aefaa8b02c33c066ecaca17",
+      "run": null,
+      "correctionUsed": false
+    },
+    {
+      "requestId": "126f16fa-49df-464a-ac29-e2c33712b859",
+      "attemptId": "94fd08147c4bfeae76749fffb150a5e77ca6c080b2dc29b53c9150744e5c87eb",
+      "task": "Q2",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "77562cf2a7b362692726445e6c502e587e93251b2aa14aedc61a4f514c481052",
+      "run": "336df43f-4b4c-4da2-a15c-6f3cda7b2610",
+      "correctionUsed": false
+    },
+    {
+      "requestId": "d6e54768-452c-4ba9-85c1-61e55fa71403",
+      "attemptId": "49a0bc856ace20dfba359357d33475b05e7886f595ad297f7ece88da9d77ee57",
+      "task": "Q3",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "2ff76a8414f6ad6e39cb2e9d5eb4801e692c80efc7812bca5aafda028016617c",
+      "run": "84210569-b485-49a1-8541-09f8af5e4cd0",
+      "correctionUsed": false
+    },
+    {
+      "requestId": "ed85e9de-2b6f-4961-b34a-c1c929988c1c",
+      "attemptId": "2a276854a4fa97204a29207175d74dd4298f252a32a90ab90cc82de8e95c61d9",
+      "task": "QA",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "83cfec5170f4b0f81feace7aa3f0461636626711bc2225adb7006b287d4ebd94",
+      "run": null,
+      "correctionUsed": false,
+      "actorRole": "independent-reviewer"
+    }
+  ],
+  "d1": [
+    {
+      "requestId": "ab862bde-d00e-49dc-90a5-d0f020cbea4f",
+      "attemptId": "26a5fd787cf7bf3c508225a2c64b69a4d20eeeb534609313a7680ec9702688ac",
+      "task": "D1",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "ee62e982fcf5017cf622c933b8e4d191a2956bd8653f04eb75d24bee53465135",
+      "inputDigest": "84b9302fef410e5ef46742e07d03b6ed66e9aca4e99e0acdd16642a48a5a1f3a",
+      "run": null,
+      "correctionUsed": false
+    },
+    {
+      "requestId": "4944988d-532f-4e0d-94d3-5977107d5231",
+      "attemptId": "8ee0dffa66eb229e7f4fada17a6786c8d79b2f83aa3b8f3f8ddc265a3a5937f1",
+      "task": "D1",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+      "run": null,
+      "correctionUsed": false
+    }
+  ],
+  "qa": [
+    {
+      "requestId": "4db4ad30-3d0b-483e-aaa3-08da1308d2fc",
+      "attemptId": "bf74161c56dfdd20df3e5d08213df5cb4fa10df6950e560b2079a3d9cf95768d",
+      "task": "QA",
+      "state": "FAILED",
+      "reason": "QA_REQUIRED",
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "5fe9311740c93857418466487f1ce18259ff96481b81f67f3f8a548dbf0f6659",
+      "run": null,
+      "correctionUsed": false,
+      "actorRole": "builder"
+    },
+    {
+      "requestId": "ed85e9de-2b6f-4961-b34a-c1c929988c1c",
+      "attemptId": "2a276854a4fa97204a29207175d74dd4298f252a32a90ab90cc82de8e95c61d9",
+      "task": "QA",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "83cfec5170f4b0f81feace7aa3f0461636626711bc2225adb7006b287d4ebd94",
+      "run": null,
+      "correctionUsed": false,
+      "actorRole": "independent-reviewer"
+    }
+  ],
+  "replays": [
+    {
+      "task": "IT",
+      "candidate": "ee62e982fcf5017cf622c933b8e4d191a2956bd8653f04eb75d24bee53465135",
+      "inputDigest": "84b9302fef410e5ef46742e07d03b6ed66e9aca4e99e0acdd16642a48a5a1f3a",
+      "commit": "6f2baee3b02598d9d5c0654cd81459fc27056328",
+      "tree": "f53cc477c16e10a462d69414059bc5ba29ae0a12",
+      "source": "21c8a674e86386a5da0d7d25f3699d91e47c174efb94e4d8b5c215bd5d67cb6a",
+      "run": "84678c09-377c-4128-986d-138868f1b47f",
+      "passed": false,
+      "failed": [
+        "example-1",
+        "example-2",
+        "hidden-1",
+        "hidden-2",
+        "hidden-3",
+        "hidden-4"
+      ],
+      "outputDigest": "f7bc108db893cba9927ce8ec01212f37be180563a2a1ff9157a9a001aa4135f6",
+      "replayMatched": true,
+      "remoteFree": true
+    },
+    {
+      "task": "IT",
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+      "commit": "f736af2cdb2c9a7f4c33ec5b0a9e2ecfffb2f911",
+      "tree": "ec605e721e685da514375e2dd62c6120a888ae4b",
+      "source": "ba3230db688bff571917f3268a24005aeb652f5968ec876417ce12bbd07da61d",
+      "run": "cdf9fc20-521f-4bea-9174-18ef73b8646a",
+      "passed": true,
+      "failed": [],
+      "outputDigest": "eca2441c617b6f21e273ce83d15a2d7f5f89f2292ca5f25fe3267eaac6f7d3e5",
+      "replayMatched": true,
+      "remoteFree": true
+    },
+    {
+      "task": "Q2",
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+      "commit": "a09580ce04463ce92b3b08b61903c0a3efe00511",
+      "tree": "ec605e721e685da514375e2dd62c6120a888ae4b",
+      "source": "ba3230db688bff571917f3268a24005aeb652f5968ec876417ce12bbd07da61d",
+      "run": "336df43f-4b4c-4da2-a15c-6f3cda7b2610",
+      "passed": true,
+      "failed": [],
+      "outputDigest": "eca2441c617b6f21e273ce83d15a2d7f5f89f2292ca5f25fe3267eaac6f7d3e5",
+      "replayMatched": true,
+      "remoteFree": true
+    },
+    {
+      "task": "Q3",
+      "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+      "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+      "commit": "9b2ea1725d190d92671759ce1bc6b0bdf6369864",
+      "tree": "ec605e721e685da514375e2dd62c6120a888ae4b",
+      "source": "ba3230db688bff571917f3268a24005aeb652f5968ec876417ce12bbd07da61d",
+      "run": "84210569-b485-49a1-8541-09f8af5e4cd0",
+      "passed": true,
+      "failed": [],
+      "outputDigest": "eca2441c617b6f21e273ce83d15a2d7f5f89f2292ca5f25fe3267eaac6f7d3e5",
+      "replayMatched": true,
+      "remoteFree": true
+    }
+  ],
+  "modelCalls": {
+    "count": 5,
+    "realSupplier": false
+  },
+  "assertions": {
+    "candidateBindingRecomputedForEveryD1": true,
+    "exactCommitBytesReplayed": true,
+    "allVerificationRepositoriesRemoteFree": true,
+    "singleCandidateFilePerRepository": true,
+    "allFourRunsUnique": true,
+    "builderAndReviewerDistinct": true
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "mode": "live",
+  "status": "EXPLORATORY",
+  "stage": "pilot",
+  "taskFamilies": 2,
+  "withinBank": {
+    "delta": -0.4166666666666667,
+    "wins": 1,
+    "losses": 6,
+    "ties": 5,
+    "families": 2,
+    "interval95": [
+      -0.5,
+      -0.3333333333333333
+    ]
+  },
+  "cash": "UNKNOWN",
+  "formalQualification": "REQUIRES_REVIEW",
+  "sensitivity": [
+    {
+      "familySD": 0.1,
+      "families": 8
+    },
+    {
+      "familySD": 0.2,
+      "families": 32
+    },
+    {
+      "familySD": 0.3,
+      "families": 71
+    },
+    {
+      "familySD": 0.4,
+      "families": 126
+    },
+    {
+      "familySD": 0.5,
+      "families": 197
+    }
+  ],
+  "observedPlanningEstimate": null,
+  "limitations": "Normal approximation, 80% power and two-sided 5% alpha. Few families and shared modules. Confirm with independent tasks before inference.",
+  "scenarios": [
+    {
+      "rho": 0.05,
+      "discordance": 0.2,
+      "clusters": 20,
+      "approximatePower": 0.907
+    },
+    {
+      "rho": 0.05,
+      "discordance": 0.5,
+      "clusters": 20,
+      "approximatePower": 0.534
+    },
+    {
+      "rho": 0.25,
+      "discordance": 0.2,
+      "clusters": 20,
+      "approximatePower": 0.5295
+    },
+    {
+      "rho": 0.25,
+      "discordance": 0.5,
+      "clusters": 20,
+      "approximatePower": 0.235
+    },
+    {
+      "rho": 0.75,
+      "discordance": 0.2,
+      "clusters": 20,
+      "approximatePower": 0.2305
+    },
+    {
+      "rho": 0.75,
+      "discordance": 0.5,
+      "clusters": 20,
+      "approximatePower": 0.129
+    }
+  ],
+  "completionByBudget": {
+    "A": [
+      {
+        "fraction": 0.25,
+        "rate": 0.6666666666666666
+      },
+      {
+        "fraction": 0.5,
+        "rate": 0.6666666666666666
+      },
+      {
+        "fraction": 0.75,
+        "rate": 0.6666666666666666
+      },
+      {
+        "fraction": 1,
+        "rate": 0.6666666666666666
+      }
+    ],
+    "F": [
+      {
+        "fraction": 0.25,
+        "rate": 0
+      },
+      {
+        "fraction": 0.5,
+        "rate": 0.25
+      },
+      {
+        "fraction": 0.75,
+        "rate": 0.25
+      },
+      {
+        "fraction": 1,
+        "rate": 0.25
+      }
+    ]
+  },
+  "budgetNote": "Observed successful completions within simultaneous caps. No counterfactual restarts or blind candidate selection."
+}

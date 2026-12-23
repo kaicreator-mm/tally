@@ -1,0 +1,396 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "mode": "trusted reference and fault implementations + real bare Git + isolated Docker",
+  "image": "sha256:e78155017c96eb5e3427cde6346b0a739c792f1a689a8fdfb0f8a7661f2dd2c4",
+  "tasks": 12,
+  "verificationRuns": 24,
+  "allReferencesPassed": true,
+  "allInitialFaultsDetected": true,
+  "rows": [
+    {
+      "id": "business-0",
+      "initialCommit": "b921dd3afabc79eab36f2054af2b15b5e266c4a0",
+      "candidateCommit": "ee8b263da5c8f326fffd6531f414dc9557be0887",
+      "tree": "7c6c24e5d26e98cda2a3331ef90c2c0bf1991c66",
+      "candidateDigest": "e156b5eeb7db723ce0cb126579c179663afc7e735d81f7ee885c3753967afec0",
+      "reference": {
+        "passed": true,
+        "run": "e0d477ce-f483-4e48-9d36-a13f0aea5458",
+        "outputDigest": "a8bc2988259847111c8f8d6ddd446d87fc7d86fc0a0adc48eff1c5617b38671a"
+      },
+      "fault": {
+        "passed": false,
+        "run": "303bd9ed-2c41-4d1f-ad83-21116ae1364e",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "business-1",
+      "initialCommit": "8342c50750538c299a32c2df48631f58cb73ddf6",
+      "candidateCommit": "50488f6da72425e0010193e864eb3e04872e9dd0",
+      "tree": "f4a693253973af79fe6c4cffce7428acdc8b0200",
+      "candidateDigest": "4564914498905dbf491f7a2dc0db5eed93ab4ddeec8de5ff8f257a20df417e45",
+      "reference": {
+        "passed": true,
+        "run": "a9e7acc9-0f8f-413e-9b6d-c75de1d183f0",
+        "outputDigest": "cec5f40290088f686eaff8cb60edbc25ba1d0f87c8961e9878706311ede31d0a"
+      },
+      "fault": {
+        "passed": false,
+        "run": "7e3f3275-64cb-4d01-8d1b-50a09439bc77",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "modules-0",
+      "initialCommit": "a6b775a1c371d6a84fccdfe70eccf5d4762f9582",
+      "candidateCommit": "25f4d52ffa4d66ef8799562131d2d6a20bc3830e",
+      "tree": "873586d2bd164fcdfd303e20144986e98c8a5b2e",
+      "candidateDigest": "b01b125d2a4d60f9acaf3ed7dd7557c561e55364bfb93fd5d6fac8a0612dbf95",
+      "reference": {
+        "passed": true,
+        "run": "affb9f1a-86ee-4691-a06a-888d79a2369a",
+        "outputDigest": "7fe3d90706d3b4ef6166e2247511ef35eebe4d455840c858e9d6c0714d5bccb0"
+      },
+      "fault": {
+        "passed": false,
+        "run": "9e57f2b9-206f-499f-a5c3-ba8a558dabe8",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "modules-1",
+      "initialCommit": "1122420acc76ac4330fa21d40399186303107077",
+      "candidateCommit": "386bbd72742c2e3de30ac1ad293f03b3ddd08a53",
+      "tree": "5d564f4c4f88d0a1bb48f22ec6322c6277f7f0aa",
+      "candidateDigest": "0f1ab766818fd8e08efcf73e0a4c773608da14b02b04dbbb6211cb5ed9c834c4",
+      "reference": {
+        "passed": true,
+        "run": "ca3258fd-dbc8-4072-93b6-a7e8f1ba6114",
+        "outputDigest": "a5d3042daf25153961035842a2755242158f9e10e9077901ee374e083c97450d"
+      },
+      "fault": {
+        "passed": false,
+        "run": "209c1f63-9751-47ce-a984-3d9dbcca0e34",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "clarification-0",
+      "initialCommit": "6f7a19cd907693b294c2f179213591a61141baee",
+      "candidateCommit": "c586c74414d623c98eee51ad95df14130de8eca4",
+      "tree": "b3219a1fde970db86cfef4c722cf89240f6c4bb3",
+      "candidateDigest": "e99a238f14163c8c767831fcec9b7c3293a6d5b01d797e7fb3c352e6a2ef21a0",
+      "reference": {
+        "passed": true,
+        "run": "0223ee9b-5608-4f1a-9534-a26dc77db645",
+        "outputDigest": "680f8edc78b7eb58ee861534289c31fd9d4ef8fe5e5489b3938acccbe35cb7fc"
+      },
+      "fault": {
+        "passed": false,
+        "run": "fa32295f-ac61-4f27-8410-e1d70569df58",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "clarification-1",
+      "initialCommit": "a3b29c187dfee60fd9aff45ecc7d1946377235f1",
+      "candidateCommit": "f28593a9c1e76acedc967808df28e40a5b0cdc28",
+      "tree": "e866d4131f138ba75ce4d7e0b8f246cf9511d323",
+      "candidateDigest": "87934d439de5f963272f5cf9d95797a28fc34a6719d57e9744bafb4f4647df32",
+      "reference": {
+        "passed": true,
+        "run": "f002225e-f864-4886-9aa4-414c55cae215",
+        "outputDigest": "d6298483889961bcf828d11d935ce2e9384245bf7246e910503c99e4855f43a5"
+      },
+      "fault": {
+        "passed": false,
+        "run": "a609e960-40a6-46cc-adce-bd1971ef4fa2",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "regression-0",
+      "initialCommit": "f81913c3187c099861ee7c1275278328230ec775",
+      "candidateCommit": "435351ab76e4f5fded6f98f6646afe835daecb96",
+      "tree": "0a8f425a0266666e8a50c6fd8774481a067f7bda",
+      "candidateDigest": "50396642eb0247457074a61fbee621946665d1d3cc21b65bb3e79fac2df64c7a",
+      "reference": {
+        "passed": true,
+        "run": "4abb540b-f972-45c5-89a5-6875885cc9be",
+        "outputDigest": "e75a80d6a4191318f57077df1356db3ba604ba013bc47754a30c326e21e3ebfb"
+      },
+      "fault": {
+        "passed": false,
+        "run": "0325c7a1-fd2b-4850-9977-1b9e8df7b9e0",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "01f4bf96ea0ff7f3b968ecf3edf43a101302835543b88ab6d85e5ededea6da40"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "regression-1",
+      "initialCommit": "6401922aa43ac09b338d2e60e90fe8b5f8502156",
+      "candidateCommit": "a2a1583c3ac8b0b2f2552a4d7368a77b00cb7fac",
+      "tree": "d5d324cbfa1997c2b3b9b887eee4e50536114639",
+      "candidateDigest": "540f4ac710cc6638bd77367f63fe722cb6e44dcdc4a611c056bb36be45a38193",
+      "reference": {
+        "passed": true,
+        "run": "ba56aa12-0f35-48c1-9e07-aec0feeeec42",
+        "outputDigest": "cd0d4cd76366c6df039013a0875181b3d0aea9abf67edcecef4ac15fd6a4f425"
+      },
+      "fault": {
+        "passed": false,
+        "run": "6d3be961-5655-434c-b91b-543a1aee5818",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "633a0b1f0f3cf7f87e099a8993bd62226390500c2f85d8b074610f5f79457efb"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "state-0",
+      "initialCommit": "310efb8da6d9f1514decf64ccb25859b9ecde268",
+      "candidateCommit": "061e95f772dcf527e067c967c05e485ccd2a446d",
+      "tree": "19ca67d0abaffb01cdb714ac0a84d6cf93a0f421",
+      "candidateDigest": "386b645e54ea8b47a957f38d0eade672868ff5e5168f632b8b1babf51187fba3",
+      "reference": {
+        "passed": true,
+        "run": "2e13e813-5ae9-4c02-abc1-b8a0216f0103",
+        "outputDigest": "2aef670db6263a72ed532a17e392fc2d20b0fb8eae65c3d1f35b2cb50ee3e529"
+      },
+      "fault": {
+        "passed": false,
+        "run": "9c955825-066e-4b1a-86ab-4ac4116acd1b",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "state-1",
+      "initialCommit": "42a9c3648f99a5878d83d45f3cb29e4cacd43894",
+      "candidateCommit": "31b875e93fe6c12dffc92ca2bce1058eb00577db",
+      "tree": "b6175d346a3810e2bf3b2b8382a358f567ad0c04",
+      "candidateDigest": "0c1fb686eab3ce57dc0f0142e763bda3241538c5d2b65cf1497e943e7e9b4a8c",
+      "reference": {
+        "passed": true,
+        "run": "4e727ed5-b94f-4395-97dc-50e5ed5ac7fe",
+        "outputDigest": "0ac079168518df0071d53ca955ac8fc1643543ddbae2991b2c5c88fcb6fe9680"
+      },
+      "fault": {
+        "passed": false,
+        "run": "67171b19-48df-4af4-9eca-5ee2b3c46a0b",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "privacy-0",
+      "initialCommit": "81727a5521f2e78c134127abf4e9b96001c6f8c7",
+      "candidateCommit": "b460b475bd84f7280cc85e3e6840e250f5af4e46",
+      "tree": "ce7fce7414d6a09c87d955f4e1f97e2ea9316301",
+      "candidateDigest": "ea3317818f8776a13f470d7d84ce5efdd4a63ebdd7aef2afdf842022238bdc9d",
+      "reference": {
+        "passed": true,
+        "run": "bb4f72d5-aa69-4d34-a12c-e4b21b4be4d1",
+        "outputDigest": "2d14895dba67de413df4be90b61012f89f1e4d87f01e4a52903af9c347327e9f"
+      },
+      "fault": {
+        "passed": false,
+        "run": "c333ab19-2dfc-4454-818d-293516a97d1c",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    },
+    {
+      "id": "privacy-1",
+      "initialCommit": "65c13f59cc56ff72511c8a2c40881c1879d65eb0",
+      "candidateCommit": "4ff07f92de706e9a598cdc56bc34657053464642",
+      "tree": "e63a7d8a6b0cfdd88d07d2b58eb6d594726dcda7",
+      "candidateDigest": "edd12ab83e1b96fef36d7100636dfc72b79add26fe223e32c222aeb9dff69b2c",
+      "reference": {
+        "passed": true,
+        "run": "11ea7b8b-cbda-49b1-9ea8-0c34602100df",
+        "outputDigest": "ffb92d4e317edda90639825b1362c3d558809915607f8090da4662b21dede1aa"
+      },
+      "fault": {
+        "passed": false,
+        "run": "8857e53a-b3e4-4cd9-881a-be5a73285b76",
+        "failed": [
+          "check-0",
+          "check-1",
+          "check-2",
+          "check-3",
+          "check-4",
+          "check-5",
+          "check-6",
+          "check-7",
+          "check-8",
+          "check-9",
+          "check-10",
+          "check-11"
+        ],
+        "outputDigest": "d5d8399e20bb81fd462d029725d51005122da8e1d3564acc76f5afb5362cdb6a"
+      },
+      "remoteFree": true
+    }
+  ]
+}

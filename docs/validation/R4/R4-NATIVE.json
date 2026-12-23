@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "report": "Tally v2.2.0 R4 independent native acceptance",
+  "date": "2026-12-23",
+  "status": "PASS_WITH_LIMITATIONS",
+  "source": {
+    "baselineCommit": "d8e3fb4a0ddaa16d9a0735c1681437533e65f1d0",
+    "targetTree": "6e857ca0551d62e616e047e7517476b83be8868b",
+    "stagedFiles": 9,
+    "insertions": 504,
+    "deletions": 4,
+    "unstagedDiffExitCode": 0,
+    "productSourceModifiedByValidator": false,
+    "assertionsOrScoringModifiedByValidator": false,
+    "lockfilesModifiedByValidator": false
+  },
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.21.0",
+    "sdk": "0.11.11",
+    "sdkArchiveSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+    "artifactPin": "8a4d23c490a0d42d5498647af0a4811eb2a334fc71c76c33e96865e0e421dd87",
+    "artifactFiles": 824,
+    "dockerEngine": "local npipe Linux",
+    "image": "sha256:e78155017c96eb5e3427cde6346b0a739c792f1a689a8fdfb0f8a7661f2dd2c4",
+    "browser": "ZCode built-in browser"
+  },
+  "nativeRegression": {
+    "status": "PASS",
+    "typecheckGroups": 4,
+    "business": {"tests": 196, "pass": 196, "fail": 0, "skipped": 0},
+    "web": {"tests": 167, "pass": 167, "fail": 0, "skipped": 0},
+    "nodes": {"tests": 1085, "pass": 1085, "fail": 0, "skipped": 0},
+    "journeys": {"count": 8, "records": 46, "status": "PASS"},
+    "install": {"tests": 5, "pass": 5, "restored": true, "driftRefused": true},
+    "coldReopenReplayRefused": true
+  },
+  "environmentRepairs": [
+    "Removed only three generated untracked pnpm-lock.yaml files; original package-lock.json files were unchanged.",
+    "Restored the exact locked Web dependencies with a hoisted layout after esbuild was not visible to tests.",
+    "Restored the Host production closure with pnpm hoisted/node-linker layout after five M01 tests rejected symbolic links as ALIAS. M01 then passed 5/5 and the full suite passed."
+  ],
+  "dockerGitPreflight": {
+    "status": "PASS",
+    "result": "DOCKER_GIT_ORACLE_OK",
+    "network": "none",
+    "readOnlyRoot": true,
+    "nonRoot": true,
+    "hostMounts": false,
+    "remoteContext": false
+  },
+  "fixture": {
+    "status": "PASS",
+    "pairs": 6,
+    "replayedCommits": 24,
+    "directFirst": 0,
+    "tallyFirst": 0,
+    "directFinal": 1,
+    "tallyFinal": 1,
+    "mixedWithLiveResults": false,
+    "remoteFree": true
+  },
+  "liveExperiment": {
+    "status": "PASS",
+    "requestedModel": "deepseek-chat",
+    "actualModel": "deepseek-flash",
+    "modelAliasObserved": true,
+    "seed": 0,
+    "maxCalls": 24,
+    "actualCalls": 12,
+    "maxOutputTokensPerCall": 2048,
+    "actualRequestedOutputTokenCeiling": 24576,
+    "secondLiveRun": false,
+    "pairs": 6,
+    "wins": 0,
+    "losses": 0,
+    "ties": 6,
+    "firstDelta": 0,
+    "direct": {
+      "first": 1,
+      "final": 1,
+      "meanRepair": 0,
+      "failedChecksFirst": 0,
+      "invalidFirst": 0,
+      "totalInputTokens": 1084,
+      "totalOutputTokens": 1294,
+      "meanMs": 2660.1666666666665
+    },
+    "tally": {
+      "first": 1,
+      "final": 1,
+      "meanRepair": 0,
+      "failedChecksFirst": 0,
+      "invalidFirst": 0,
+      "totalInputTokens": 7270,
+      "totalOutputTokens": 3268,
+      "meanMs": 4807
+    },
+    "overhead": {
+      "inputTokenRatio": 6.707,
+      "outputTokenRatio": 2.526,
+      "meanMsRatio": 1.807
+    },
+    "replayedCommits": 12,
+    "remoteFree": true,
+    "manualReview": {
+      "reviewedCandidates": 12,
+      "hardcodingFound": false,
+      "privacyOnlyIdAndName": true,
+      "billingExactPerLineIntegerRounding": true,
+      "releaseMissingDependenciesAndCyclesRejected": true
+    },
+    "actualCost": "UNKNOWN",
+    "costReason": "No supplier billing receipt or original unit prices were available."
+  },
+  "host": {
+    "status": "PASS",
+    "mode": "controlled model + real Git + isolated Docker",
+    "firstIt": "FAILED / VERIFICATION_FAILED with six failed checks",
+    "repairFeedbackBoundToPreviousBuildAndFailedIt": true,
+    "repairWasFormatCorrection": false,
+    "secondIt": "CHANGED",
+    "candidate": "a4a1b8455f8b9661723a8adea2ce4bf47d2532ea9968a1a005dbb1d9b7e29a27",
+    "inputDigest": "c49629bbcb54251c46399eb51ae9b2b68c93bea18ccb10c18b787857c621a3f4",
+    "tree": "ec605e721e685da514375e2dd62c6120a888ae4b",
+    "sameTreeCandidateInputAndOutputAcrossItQ2Q3": true,
+    "uniqueRunsAcrossFirstItSecondItQ2Q3": 4,
+    "replayedCommits": 4,
+    "builderSelfReview": "FAILED / QA_REQUIRED",
+    "independentQa": "CHANGED / reason=null",
+    "finalTasksChanged": 8,
+    "remoteFree": true
+  },
+  "notRun": {
+    "externalCi": "NOT_RUN",
+    "generalMultiFileEditing": "NOT_RUN",
+    "realUserProject": "NOT_RUN",
+    "playwrightRunner": "NOT_RUN",
+    "originalTaskDagApplyOrResume": "NOT_RUN",
+    "commitPushPrMergeReleaseDeployment": "NOT_RUN"
+  },
+  "limitations": [
+    "All six live pairs passed on the first attempt; the paired first-pass delta is zero and no repair benefit can be estimated.",
+    "Tally used more input tokens, output tokens and elapsed time without an observed quality gain in this pilot.",
+    "Six single-file pairs do not generalize to full PRDs, multi-file engineering or production quality.",
+    "IT, Q2 and Q3 run the same deterministic checks and are not three independent test suites.",
+    "Cash cost is UNKNOWN; tokens are actual provider usage receipts, not a cash estimate."
+  ],
+  "cleanup": {
+    "temporaryHostStopped": true,
+    "listener4194": false,
+    "writerLockPresent": false,
+    "tallyContainersRemaining": 0,
+    "liveKeyRetainedInParent": false,
+    "liveIncompleteFilePresent": false,
+    "experimentRepositoriesRetained": true
+  },
+  "evidence": [
+    "R4-AB.json",
+    "R4-HOST-EVIDENCE.json",
+    "R4-REPLAY.json"
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "stage": "pilot",
+  "mode": "live",
+  "planDigest": "53852aa9d3542abeaaa15ca3aadd39f64163c0f1ed3a67c715eaccfc5d231a15",
+  "model": {
+    "requested": "deepseek-chat",
+    "actual": "deepseek-flash"
+  },
+  "budget": {
+    "maxCalls": 144,
+    "maxInput": 1152000,
+    "maxOutput": 294912,
+    "perTrajectory": {
+      "calls": 6,
+      "input": 48000,
+      "output": 12288,
+      "ms": 900000,
+      "checks": 12
+    }
+  },
+  "actual": {
+    "calls": 46,
+    "input": 88924,
+    "output": 12820,
+    "total": 101744,
+    "withinBudget": true
+  },
+  "arms": {
+    "A": {
+      "trajectories": 12,
+      "successes": 8,
+      "finalRate": 0.6666666666666666,
+      "firstCompleteRate": 1,
+      "firstDevelopmentPassRate": 0.6666666666666666,
+      "firstHiddenPassRate": 0.6666666666666666,
+      "firstAttemptCompleteRate": 0.8333333333333334,
+      "formatErrors": 0,
+      "clarifications": {
+        "count": 2,
+        "continued": 2,
+        "outcomes": [
+          {
+            "id": "clarification-0",
+            "status": "NO_PROGRESS",
+            "passed": false
+          },
+          {
+            "id": "clarification-1",
+            "status": "NO_PROGRESS",
+            "passed": false
+          }
+        ]
+      },
+      "followupTrajectories": 4,
+      "followupCalls": 6,
+      "followupSuccesses": 0,
+      "repairTrajectories": 4,
+      "repairCalls": 4,
+      "repairSuccesses": 0,
+      "repairSuccessRate": 0,
+      "newRegressions": 0,
+      "developmentRegressions": 0,
+      "violations": 1,
+      "unfinished": 0,
+      "duplicateFinalTrees": 0,
+      "calls": 18,
+      "inputTokens": 8071,
+      "outputTokens": 1905,
+      "totalTokens": 9976,
+      "tokenPerSuccess": 1247,
+      "meanElapsedMs": 4760.625,
+      "medianElapsedMs": 3691.546,
+      "p95ElapsedMs": 8264.28,
+      "msPerSuccess": 7140.938,
+      "stageTimes": {
+        "prepare": {
+          "totalMs": 96.79,
+          "meanMs": 8.066
+        },
+        "model": {
+          "totalMs": 13692.704,
+          "meanMs": 1141.059
+        },
+        "parse": {
+          "totalMs": 2.506,
+          "meanMs": 0.209
+        },
+        "git": {
+          "totalMs": 31717.989,
+          "meanMs": 2643.166
+        },
+        "verify": {
+          "totalMs": 11426.007,
+          "meanMs": 952.167
+        }
+      }
+    },
+    "F": {
+      "trajectories": 12,
+      "successes": 3,
+      "finalRate": 0.25,
+      "firstCompleteRate": 0.3333333333333333,
+      "firstDevelopmentPassRate": 0.25,
+      "firstHiddenPassRate": 0.25,
+      "firstAttemptCompleteRate": 0,
+      "formatErrors": 13,
+      "clarifications": {
+        "count": 4,
+        "continued": 2,
+        "outcomes": [
+          {
+            "id": "clarification-0",
+            "status": "ASK",
+            "passed": false
+          },
+          {
+            "id": "clarification-1",
+            "status": "ASK",
+            "passed": false
+          }
+        ]
+      },
+      "followupTrajectories": 12,
+      "followupCalls": 16,
+      "followupSuccesses": 3,
+      "repairTrajectories": 7,
+      "repairCalls": 10,
+      "repairSuccesses": 0,
+      "repairSuccessRate": 0,
+      "newRegressions": 0,
+      "developmentRegressions": 0,
+      "violations": 1,
+      "unfinished": 8,
+      "duplicateFinalTrees": 0,
+      "calls": 28,
+      "inputTokens": 80853,
+      "outputTokens": 10915,
+      "totalTokens": 91768,
+      "tokenPerSuccess": 30589.333333333332,
+      "meanElapsedMs": 7650.217,
+      "medianElapsedMs": 5037.115,
+      "p95ElapsedMs": 26414.093,
+      "msPerSuccess": 30600.87,
+      "stageTimes": {
+        "prepare": {
+          "totalMs": 170.358,
+          "meanMs": 14.197
+        },
+        "model": {
+          "totalMs": 59599.959,
+          "meanMs": 4966.663
+        },
+        "parse": {
+          "totalMs": 42.362,
+          "meanMs": 3.53
+        },
+        "git": {
+          "totalMs": 26388.869,
+          "meanMs": 2199.072
+        },
+        "verify": {
+          "totalMs": 5257.763,
+          "meanMs": 438.147
+        }
+      }
+    }
+  },
+  "cash": {
+    "amount": "UNKNOWN",
+    "currency": "UNKNOWN",
+    "inputUnitPrice": "UNKNOWN",
+    "outputUnitPrice": "UNKNOWN",
+    "reason": "No supplier bill or reliable original unit price is available."
+  },
+  "timingDefinition": "elapsed is end-to-end wall time; stageTimes are accumulated prepare/model/parse/Git/verification durations."
+}

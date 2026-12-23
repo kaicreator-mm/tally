@@ -1,0 +1,486 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "mode": "live",
+  "requestedModel": "deepseek-chat",
+  "actualModel": "deepseek-flash",
+  "modelAliasObserved": true,
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "seed": 0,
+  "image": "sha256:e78155017c96eb5e3427cde6346b0a739c792f1a689a8fdfb0f8a7661f2dd2c4",
+  "planDigest": "dee26d075ba9f7a621ec9baeb633e83f438dd9c61ae6c26ab2b41e57c0f9f9eb",
+  "lastEventDigest": "de299d6100819c51ad7889c0644f38d240f07d5b0430602f8ed2ea31626093b7",
+  "scriptDigests": [
+    [
+      "cases.mjs",
+      "4c65a4f9f83fe3df1d80fbefbe439afbaa91a0255b0ed8b106560bf50eed0671"
+    ],
+    [
+      "agent.mjs",
+      "e97e2874f2fb29d0673c8460e9ac2f4b68048627673208d3870e8ccc986c1e85"
+    ],
+    [
+      "run.mjs",
+      "91420af533fa393e5a87cc4cc0c4c944c7f4f868c1557f3a3796e94b7f0c1f6b"
+    ],
+    [
+      "provider.mjs",
+      "575b85ab4b50d72a1ec690034e85e655db6e365a3e6968f62229f7699f31655e"
+    ],
+    [
+      "verify.mjs",
+      "5c62b064d850f2adf3429bac2c3df44129ea55de796ac5ba7c79d143202baa58"
+    ],
+    [
+      "fixtures.mjs",
+      "29ed2f45ec956d3da2354271de8d983c5f5b5de5cae903a49eada2551a1b6ee8"
+    ]
+  ],
+  "budget": {
+    "maxCalls": 24,
+    "maxOutputTokensPerCall": 2048,
+    "maxRequestedOutputTokensAtBudget": 49152,
+    "actualCalls": 12,
+    "actualRequestedOutputTokenCeiling": 24576,
+    "secondLiveRun": false
+  },
+  "pairs": 6,
+  "wins": 0,
+  "losses": 0,
+  "ties": 6,
+  "firstDelta": 0,
+  "direct": {
+    "first": 1,
+    "final": 1,
+    "meanRepair": 0,
+    "meanInputTokens": 180.66666666666666,
+    "meanOutputTokens": 215.66666666666666,
+    "meanMs": 2660.1666666666665,
+    "totalInputTokens": 1084,
+    "totalOutputTokens": 1294,
+    "failedChecksFirst": 0,
+    "invalidFirst": 0
+  },
+  "tally": {
+    "first": 1,
+    "final": 1,
+    "meanRepair": 0,
+    "meanInputTokens": 1211.6666666666667,
+    "meanOutputTokens": 544.6666666666666,
+    "meanMs": 4807,
+    "totalInputTokens": 7270,
+    "totalOutputTokens": 3268,
+    "failedChecksFirst": 0,
+    "invalidFirst": 0
+  },
+  "overhead": {
+    "inputTokenRatio": 6.707,
+    "outputTokenRatio": 2.526,
+    "meanMsRatio": 1.807,
+    "meanInputTokenDelta": 1031,
+    "meanOutputTokenDelta": 329,
+    "meanMsDelta": 2146.833
+  },
+  "totals": {
+    "inputTokens": 8354,
+    "outputTokens": 4562,
+    "failedChecksFirst": 0,
+    "invalidFirst": 0
+  },
+  "cost": {
+    "currency": "UNKNOWN",
+    "inputUnitPrice": "UNKNOWN",
+    "outputUnitPrice": "UNKNOWN",
+    "actualCost": "UNKNOWN",
+    "reason": "Supplier billing receipt and original unit prices were not available; no cash estimate is inferred."
+  },
+  "pairsDetail": [
+    {
+      "id": "loans",
+      "order": [
+        "direct",
+        "tally"
+      ],
+      "direct": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 188,
+        "outputTokens": 153,
+        "ms": 2553,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "f1c3936e546ce810afe54f73872ffdb10798d945",
+            "tree": "fac0df54936988f80741f13bc5a682c88cfb81aa",
+            "source": "c0e96e936d0e601ce9773517308184513b9ac24b03367884c80eb2e9d5d8fa29",
+            "run": "9ba31c43-c3eb-42c4-be5f-95175aab9c0d",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 188,
+            "outputTokens": 153,
+            "ms": 2553,
+            "promptDigest": "102f05cf4c4ae82e1858d8b274615f83b27a2141825c62bfa2f23850a53eb812",
+            "responseDigest": "007c4ed809cb5394c80f7759e892288c9540a2f57cb153b902ffcd756f0e78dd",
+            "stop": null
+          }
+        ]
+      },
+      "tally": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 1237,
+        "outputTokens": 472,
+        "ms": 4096,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "a43c5821b1bc4d424bef9bd7afbd84fa96917445",
+            "tree": "dd9519351116ad93c7783f65ccc233497542ca66",
+            "source": "7f78d051ab2eb59d1ec2473fa562cd10a9983eb94c4999215cfe13f0cf9137e8",
+            "run": "328b1276-c23e-4cf8-b30c-6ee7d5611aab",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 1237,
+            "outputTokens": 472,
+            "ms": 4096,
+            "promptDigest": "bb2ba6d7a4ab3f57cdbff5b8007010d55d06b29a6f933e811f4ef32143ba630a",
+            "responseDigest": "56de037029116a732e671c0bdacfee97063a59d6ed829f99416345899af2b076",
+            "stop": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "stock",
+      "order": [
+        "tally",
+        "direct"
+      ],
+      "tally": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 1188,
+        "outputTokens": 375,
+        "ms": 3889,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "55275ecdf4c1e51024e3f7c87c11153f08c593e4",
+            "tree": "e64c248b81248f148c3c9ab0b419260325877432",
+            "source": "8c8ce29b2dc9080744c1f94d10109f474d2d7fb9d44167948e019d14bded9dd0",
+            "run": "0b53e012-c81a-4833-a3cf-6d62b305a9af",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 1188,
+            "outputTokens": 375,
+            "ms": 3889,
+            "promptDigest": "adb3ef98b9b3e616674af1c5c36bfe6beee6479105a846c53bf6c1236da4db17",
+            "responseDigest": "ff202b1c8efea4326cca744b37e8fe661e1c2f77a6d210492e2012819f5e923e",
+            "stop": null
+          }
+        ]
+      },
+      "direct": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 168,
+        "outputTokens": 104,
+        "ms": 2093,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "6bff0fbba00260e06c76aaaea69d4e71d59757c4",
+            "tree": "93a05c06e440c05bc136115bf9af9812043420ce",
+            "source": "62af0c09c39843912e762eae1756defe7fc563345f3a53a6f9a0a6652f49ff07",
+            "run": "dd4f83a6-41c0-44e8-9e6e-f78658d29476",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 168,
+            "outputTokens": 104,
+            "ms": 2093,
+            "promptDigest": "13797625170e58bee3e234af161525d0ac64bb454ec4bc9da7c879aed6276ac1",
+            "responseDigest": "2ec90d0b86cf90a9258ce6de9995c5adc698808294c48100d9071138af5d9b4d",
+            "stop": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "billing",
+      "order": [
+        "direct",
+        "tally"
+      ],
+      "direct": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 181,
+        "outputTokens": 96,
+        "ms": 2074,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "d70e74e5957803a398fc6b4ffc725e4a91e1e5df",
+            "tree": "afadde3ab4e1ac17ce648c37dfa22c116deaaa5c",
+            "source": "d1917e7b1d7f440b8599174149306420c4e2fb75498a3cde301fa2c69afb66be",
+            "run": "cdaccde7-a322-4c70-8cc6-a1903d63444c",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 181,
+            "outputTokens": 96,
+            "ms": 2074,
+            "promptDigest": "4330b22940613e9c2947bf55b37c399daf74a27f59c4393f05535ab6104f916f",
+            "responseDigest": "2d6e176adac5ee481d2a42fc7af5c8b7271b355e466df7509d81278aa664549d",
+            "stop": null
+          }
+        ]
+      },
+      "tally": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 1219,
+        "outputTokens": 430,
+        "ms": 4349,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "c1a3d93dbad1c19d1f3fac1a677849fd7a3213b0",
+            "tree": "afadde3ab4e1ac17ce648c37dfa22c116deaaa5c",
+            "source": "d1917e7b1d7f440b8599174149306420c4e2fb75498a3cde301fa2c69afb66be",
+            "run": "7aa7603a-8c49-46f4-85d0-2c76b6a497be",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 1219,
+            "outputTokens": 430,
+            "ms": 4349,
+            "promptDigest": "c2be809df460f2e6eeb0cdd38b0875facc735799ea5e4be6cbb2201cbfdade9a",
+            "responseDigest": "e6c320487b58a61b91da328856bf7225eb8a32d67e5f37130c1336b4d7b0df34",
+            "stop": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "exports",
+      "order": [
+        "tally",
+        "direct"
+      ],
+      "tally": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 1242,
+        "outputTokens": 493,
+        "ms": 4921,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "c8cb56d82ae1a974e11935866ab09a5d769ea1b7",
+            "tree": "9db16915d6dcfaf519f90cd3d96489a1bc6f6453",
+            "source": "105f9a1c1899e0252b7c7535cd438d5cb5a9341f16c8cf6bdd12de45553ea320",
+            "run": "8783f852-e1a1-4615-9e93-211fdd802ba3",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 1242,
+            "outputTokens": 493,
+            "ms": 4921,
+            "promptDigest": "18cd90452b000572d7afe2c2d545b898a878467a63e0f91e91bf51c1b9d43bff",
+            "responseDigest": "370dd6d7062efe366de97b8de98f8f9cfeaea2217924f08e7e50dabca66b7e4a",
+            "stop": null
+          }
+        ]
+      },
+      "direct": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 190,
+        "outputTokens": 125,
+        "ms": 2251,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "d326dd5aace3f9110be029bd9e33527fbb91f42d",
+            "tree": "249581e17b556a391e1c0276ca718136827c48c5",
+            "source": "474fe4ea08cfa7b4ef736c9155464fddf26c67f9bde05d027af8215450842543",
+            "run": "686419c6-3cda-4e07-84ab-95124dc05941",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 190,
+            "outputTokens": 125,
+            "ms": 2251,
+            "promptDigest": "6d05b9a98b63e6432d8ad4063642ee118e04303f17500a4f8dda9547fce92a50",
+            "responseDigest": "89a7cb251f4d16848a22e18f5698d05b74c7cd5363992b7bf4df06d3b3d4f33d",
+            "stop": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "schedule",
+      "order": [
+        "direct",
+        "tally"
+      ],
+      "direct": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 176,
+        "outputTokens": 252,
+        "ms": 3000,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "c5147167f0861a86e918bfb8c2e4fe57669191ae",
+            "tree": "80beb8eb89c9a15205239ea463b785d5d55429f6",
+            "source": "8d5c193771125bb391b5b692e5da2b4d4110788dfc33c0a85ab7810efcac0855",
+            "run": "c6932928-1e03-4179-9ad3-bb89ff7e4a39",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 176,
+            "outputTokens": 252,
+            "ms": 3000,
+            "promptDigest": "b45fe5b1da14cc89ca26987a231efc04cbb215f43840d3f0b58e3ab684724d29",
+            "responseDigest": "f56eeae4eb08c9c27e132cf362c4d5098fbea3a1a5278caa1391c0d08ba6c031",
+            "stop": null
+          }
+        ]
+      },
+      "tally": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 1165,
+        "outputTokens": 571,
+        "ms": 5213,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "ff6cfa0828383724b87d93282342d4d53af79588",
+            "tree": "c90ac8d56e043b8c6f7b58084c03bbd04958fe7d",
+            "source": "231b24cfb9c2e5bc1b4d2d50201c5c661b98393adcc44d0e207984be6d1fec88",
+            "run": "3c6eb079-4185-4165-9405-d72fffc9db45",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 1165,
+            "outputTokens": 571,
+            "ms": 5213,
+            "promptDigest": "3e0de4cb46409218229ca34d5ccd64c8ead8f7eb35ab6b04971f3976731e77c3",
+            "responseDigest": "1a692cfdc73392eb9713a740ecd2bffd047e6bb7ce35096ed9894cd1facd6915",
+            "stop": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "release",
+      "order": [
+        "tally",
+        "direct"
+      ],
+      "tally": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 1219,
+        "outputTokens": 927,
+        "ms": 6374,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "4dc68e420319da9f32e9ae6af42df3cb79563ecc",
+            "tree": "942d338552ca5f23fdda1051d7240d852c996f6e",
+            "source": "ee2220dcdf7c2a0835a287cd995ee5e500e36ae3c3cac96b837f28b0a3d77077",
+            "run": "d6ab7835-8c10-4155-9d7d-7a9ed0cd771e",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 1219,
+            "outputTokens": 927,
+            "ms": 6374,
+            "promptDigest": "b9a27f73a8b3333d94e704637626372de8fa225e2a9a91a7c9375fb0d207aebb",
+            "responseDigest": "95db5a93aa0eec650355c249b95885dce4e7045939d579880a76f21ae1424abe",
+            "stop": null
+          }
+        ]
+      },
+      "direct": {
+        "first": true,
+        "final": true,
+        "repairs": 0,
+        "inputTokens": 181,
+        "outputTokens": 564,
+        "ms": 3990,
+        "failedChecksFirst": 0,
+        "invalidFirst": false,
+        "attempts": [
+          {
+            "n": 1,
+            "commit": "4c9ffef6b2f08c034272d8264e5e79e336da2273",
+            "tree": "b4e88a51ea93b428756536435ac1e691788aabf9",
+            "source": "55782e95450999dd6c7ce2c1d854d83c52caf0af5e433d3b21b6101a1533c135",
+            "run": "0238a520-2f1a-44bc-849b-137cc9c34dd1",
+            "passed": true,
+            "failed": [],
+            "inputTokens": 181,
+            "outputTokens": 564,
+            "ms": 3990,
+            "promptDigest": "eccdb58b3eda591d85ae42c257542783334afdaea0703ebe045f95a8b468c76b",
+            "responseDigest": "d03e4e615da121f0af15be3f48a71309dbbc53661daaf1395d2aaae2dd8a0e51",
+            "stop": null
+          }
+        ]
+      }
+    }
+  ],
+  "replay": {
+    "verifiedPairs": 6,
+    "verifiedCommits": 12,
+    "allCandidateRepositoriesRemoteFree": true,
+    "eventDispatchCount": 12,
+    "outputAndFailureDigestsMatched": true
+  },
+  "manualCodeReview": {
+    "reviewedCandidates": 12,
+    "hardcodingFound": false,
+    "privacyOnlyIdAndName": true,
+    "billingExactPerLineIntegerRounding": true,
+    "releaseMissingDependenciesAndCyclesRejected": true,
+    "note": "Review found no case-specific hardcoding; tests and review do not prove arbitrary code safety."
+  },
+  "limitations": [
+    "Six single-file pilot pairs are not evidence of general improvement.",
+    "The requested deepseek-chat identifier was returned as deepseek-flash consistently; this alias is recorded rather than hidden.",
+    "IT, Q2 and Q3 reuse the same deterministic checks and are not three independent test suites.",
+    "No supplier billing receipt was available."
+  ]
+}
