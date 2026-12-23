@@ -3,6 +3,8 @@ import type {Thread} from './index.ts'
 import {history,completion,fieldLabel,fieldOptions,actionLabel,hintsFor,insertHintText,sessionFilters,sessionProjects,sessionVersions,sessionTitle,syncDraftContext} from './index.ts'
 import type {DraftContext} from './index.ts'
 import {copy} from '../../../i18n/v220/W06/index.ts'
+import {ListPage,DataTable} from '../list/index.ts'
+import type {Column} from '../list/index.ts'
 type Lang=keyof typeof copy
 type Field={name:string,label:string,options?:string[]}
 type View=Omit<Thread,'rounds'>&{messages:{seq:number,text:string,clientMessageId?:string}[],fields:Field[],rounds:{requestId:string,fromExclusive:number,toInclusive:number,text:string,reason?:string}[]}
@@ -17,6 +19,11 @@ export function HistorySearch({rows,subject,open,lang='zh'}:{rows:Thread[],subje
   if(row.canonicalVersion&&!versionNames.has(row.versionId))versionNames.set(row.versionId,row.canonicalVersion)
  }
  const all=history(rows,subject,{}),found=history(rows,subject,sessionFilters(f))
+ const columns:Column<Thread>[]=[
+  {key:'session',header:t[2],wrap:true,cell:r=><button type="button" onClick={()=>open(r.id)}>{sessionTitle(r)}</button>},
+  {key:'rounds',header:t[18],cell:r=>typeof r.rounds==='number'&&r.rounds>=0?r.rounds+' '+t[18]:'—'},
+  {key:'updated',header:t[23],cell:r=>new Date(r.updated).toLocaleString()},
+ ]
  function update(field:string,value:string){
   filter(prev=>{
    if(field==='projectId'){
@@ -27,7 +34,7 @@ export function HistorySearch({rows,subject,open,lang='zh'}:{rows:Thread[],subje
    return {...prev,[field]:value}
   })
  }
- return <section className="session-search"><h2>{t[2]}</h2>
+ return <ListPage title={t[2]}>
   <div className="session-filters">
    <label>{t[3]}<select value={f.projectId??''} onChange={e=>update('projectId',e.target.value)}>
     <option value="">{t[21]}</option>{projects.map(p=><option key={p} value={p}>{projectNames.get(p)??p}</option>)}</select></label>
@@ -39,11 +46,8 @@ export function HistorySearch({rows,subject,open,lang='zh'}:{rows:Thread[],subje
    <button type="button" onClick={()=>filter({})}>{t[15]}</button>
   </div>
   <p role="status">{found.length+' / '+all.length+' '+t[14]}</p>
-  {!found.length?<p>{t[16]}</p>:<ul>{found.map(r=><li key={r.id}>
-   <button type="button" onClick={()=>open(r.id)}>{sessionTitle(r)}</button>
-   {typeof r.rounds==='number'&&r.rounds>=0?<>{' · '+r.rounds+' '+t[18]}</>:null}
-   {' · '+new Date(r.updated).toLocaleString()}</li>)}</ul>}
- </section>
+  <DataTable rows={found} columns={columns} rowKey={r=>r.id} empty={t[16]}/>
+ </ListPage>
 }
 export function DynamicForm({fields,busy,submit,lang,values,update}:{values?:Record<string,string>,update?:(k:string,v:string)=>void,fields:Field[],busy:boolean,submit:(v:Record<string,string>)=>void,lang:Lang}){
  if(!fields.length)return null

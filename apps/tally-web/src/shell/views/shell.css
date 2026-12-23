@@ -327,6 +327,7 @@ html[data-background="dark"] .w01-shell { color-scheme: dark; }
 .w01-menu:hover { background: var(--t-button-hover); }
 .w01-scope {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -338,9 +339,11 @@ html[data-background="dark"] .w01-shell { color-scheme: dark; }
   font-family: var(--t-mono);
   font-size: 12px;
 }
+/* The prototype sizes the two pickers by their content, capped at a quarter of the viewport;
+   the tool area of the top bar stays on one line. */
 .w01-scope select {
-  width: clamp(120px, 20vw, 220px);
-  max-width: 220px;
+  width: auto;
+  max-width: 25vw;
   min-width: 0;
   min-height: 34px;
   padding: 5px 26px 5px 9px;
@@ -1023,6 +1026,96 @@ html[data-background="dark"] .w01-main { color-scheme: dark; }
   -webkit-overflow-scrolling: touch;
 }
 
+/* ---------- shared v2.2 list page: panel head with actions, and a table that scrolls in place ---------- */
+.w01-main .list-page { min-width: 0; }
+.w01-main .list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin: 0 0 6px;
+}
+.w01-main .list-head h2 { margin: 0; }
+.w01-main .list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* The action of the heading reads as a control, not as running text. */
+.w01-main .list-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--t-line-strong);
+  border-radius: var(--t-radius-sm);
+  background: var(--t-button);
+  color: var(--t-ink);
+  font-family: var(--t-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+}
+.w01-main .list-actions a:hover {
+  background: var(--t-button-hover);
+  border-color: var(--t-ink-muted);
+  color: var(--t-ink);
+  text-decoration: none;
+}
+.w01-main .list-hint {
+  margin: 4px 0 0;
+  color: var(--t-ink-muted);
+  font-family: var(--t-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.w01-main .list-scroll {
+  max-width: 100%;
+  margin: 12px 0 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--t-line-2);
+  border-radius: 8px;
+  background: var(--t-panel);
+}
+.w01-main .list-scroll table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+.w01-main .list-scroll th {
+  padding: 10px 12px 8px;
+  background: var(--t-panel-2);
+  border-bottom: 1px solid var(--t-line);
+}
+.w01-main .list-scroll td { padding: 10px 12px; }
+.w01-main .list-scroll th:first-child,
+.w01-main .list-scroll td:first-child { padding-left: 14px; }
+.w01-main .list-scroll th:last-child,
+.w01-main .list-scroll td:last-child { padding-right: 14px; }
+/* Prose columns opt back into wrapping; short data columns keep the one-line default. */
+.w01-main .list-scroll td.list-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 150px;
+}
+.w01-main .list-empty {
+  margin: 12px 0 0;
+  padding: 14px;
+  border: 1px dashed var(--t-line);
+  border-radius: 8px;
+  background: var(--t-panel-2);
+  color: var(--t-ink-2);
+  overflow-wrap: anywhere;
+}
+.w01-main .list-empty:empty { display: none; }
+
 /* ---------- status, alert, note, hint ---------- */
 .w01-main :is(p, div, span)[role="status"] {
   margin: 10px 0;
@@ -1283,19 +1376,32 @@ html[data-background="dark"] .w01-main { color-scheme: dark; }
 
 /* ---------- workbench (task board) ---------- */
 .w01-main .task-board { min-width: 0; }
+/* The six filters and the reset/refresh pair share one tool row on the desktop; the pair travels
+   as one group and is never split across lines. Below 900px the row wraps explicitly. */
 .w01-main .task-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
-  align-items: end;
-  gap: 12px;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 10px;
   margin: 0 0 14px;
   padding: 14px;
   background: var(--t-panel-2);
   border: 1px solid var(--t-line-2);
   border-radius: 8px;
 }
-.w01-main .task-filters > * { min-width: 0; max-width: 100%; }
-.w01-main .task-filters button { justify-self: stretch; }
+.w01-main .task-filters > label { flex: 1 1 0; min-width: 0; max-width: 100%; }
+.w01-main .task-filters > .task-tools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-end;
+  gap: 8px;
+}
+.w01-main .task-filters button { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 899px) {
+  .w01-main .task-filters { flex-wrap: wrap; }
+  .w01-main .task-filters > label { flex: 1 1 150px; }
+  .w01-main .task-filters > .task-tools { flex: 1 1 auto; justify-content: flex-end; }
+}
 .w01-main .task-board > p:not([role]) {
   margin: 7px 0;
   color: var(--t-ink-muted);
@@ -1900,9 +2006,9 @@ html[data-background="dark"] .w01-main { color-scheme: dark; }
     gap: 6px;
   }
   .w01-scope select {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     width: auto;
-    max-width: none;
+    max-width: 25vw;
     padding: 5px 22px 5px 8px;
     font-size: 11.5px;
   }
@@ -1946,10 +2052,8 @@ html[data-background="dark"] .w01-main { color-scheme: dark; }
     margin-right: 12px;
   }
   .w01-main .task-filters,
-  .w01-main .session-filters {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 12px;
-  }
+  .w01-main .session-filters { padding: 12px; }
+  .w01-main .task-filters > label { flex: 1 1 100%; }
   .w01-main .session-filters { flex-direction: column; align-items: stretch; }
   .w01-main .session-filters > *,
   .w01-main .session-filters > button {
@@ -1981,6 +2085,8 @@ html[data-background="dark"] .w01-main { color-scheme: dark; }
     display: table;
     min-width: 860px;
   }
+  /* A shared list table scrolls in its own frame; the frame, not the table, is the scroll box. */
+  .w01-main .list-scroll table { display: table; }
   /* Short data columns stay on one line; prose columns opt back into wrapping below. */
   .w01-main td {
     white-space: nowrap;
@@ -2015,7 +2121,6 @@ html[data-background="dark"] .w01-main { color-scheme: dark; }
   }
   .w01-main .attempt-meta dt,
   .w01-main .account-identity dt { margin-top: 0; }
-  .w01-main .task-filters { grid-template-columns: minmax(0, 1fr); }
   .w01-main .conversation > textarea + button {
     justify-self: stretch;
     width: 100%;

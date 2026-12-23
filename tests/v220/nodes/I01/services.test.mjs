@@ -26,21 +26,22 @@ test('profile probe is tied to login, exact settings, revision and one use, with
  let config,probes=0,saves=0,drop=false
  const profiles={
   read:scope=>reply(scope,[config]),
-  probe:(scope,x)=>{probes++;return reply(scope,x.address==='model.example')},
-  save:(scope,x)=>{saves++;if(!drop)config={...x,revision:x.revision+1};return reply(scope,true)}
+  probe:(scope,x)=>{probes++;return reply(scope,x.url==='https://api.deepseek.com')},
+  save:(scope,x)=>{saves++;if(!drop)config={...x,revision:x.revision+1,hasKey:false,keySource:null};return reply(scope,true)}
  }
  const {projectId,post,get}=await setup(t,{profiles})
- config={projectId,kind:'LLM',address:'model.example',alias:'local',port:443,credential:'host',revision:1,policy:'PIN'}
+ config={projectId,kind:'LLM',alias:'local',url:'https://api.deepseek.com',model:'deepseek-flash',
+  revision:1,hasKey:false,keySource:null}
  assert.deepEqual((await get('settings',{projectId})).body.items,[config])
  assert.equal((await post('check',{...config,secret:'disallowed'})).status,422)
  assert.equal((await post('check',{...config,projectId:'elsewhere'})).status,403)
- const denied=await post('check',{...config,address:'other.example'})
+ const denied=await post('check',{...config,url:'https://other.example'})
  assert.equal(denied.body.passed,false)
  const proof=(await post('check',config)).body
  assert.equal(probes,2)
  assert.equal(proof.passed,true)
  const input={...config,checkId:proof.checkId}
- assert.equal((await post('settings',{...input,port:80})).status,409)
+ assert.equal((await post('settings',{...input,model:'deepseek-v4-pro'})).status,409)
  assert.equal(saves,0)
  const checked={...config,checkId:(await post('check',config)).body.checkId}
  const replies=await Promise.all([post('settings',checked),post('settings',checked)])
@@ -49,7 +50,7 @@ test('profile probe is tied to login, exact settings, revision and one use, with
  assert.equal(saves,1)
  assert.equal((await post('settings',input)).status,409)
  drop=true
- assert.equal((await post('settings',{...config,policy:'OFF',checkId:null})).status,409)
+ assert.equal((await post('settings',{...config,checkId:null})).status,409)
  config={...config,token:'not-for-client'}
  const invalid=await get('settings',{projectId})
  assert.notEqual(invalid.status,200)

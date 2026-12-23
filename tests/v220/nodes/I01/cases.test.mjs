@@ -83,15 +83,21 @@ test('installed reads distinguish unavailable services from empty evidence and k
  await post(path+'/messages',{after:0,message:{schemaVersion:1,clientMessageId:'a',event:{kind:'text',text:goal}}})
  const done=await post(path+'/complete',{commandId:'done',expectedRevision:1,expectedCheckpoint:0,throughSeq:1,formPatch:{},targetRevision:thread.targetRevision})
  assert.equal(done.body.rounds[0].reason,'NOTES_ONLY')
- for(const page of ['stage','specifications','runtime','components','evidence','settings']){
+ for(const page of ['stage','specifications','runtime','components','evidence']){
   const phase=page==='runtime'?'operations':page==='evidence'?'testing':'requirements'
   const x=await get(page,{...scope,phase})
   assert.equal(x.status,200)
   assert.equal(x.body.kind,'local-only')
-  if(page!=='settings')assert.equal(x.body.goal,goal)
+  assert.equal(x.body.goal,goal)
   if(page==='stage')assert.equal(x.body.rounds,1)
   assert.equal((await get(page,{...scope,projectId:'elsewhere',phase})).status,403)
  }
+ // The direct LLM provider is the host's own, so settings reads as a profile list — empty until a
+ // first save — and stays project-scoped like every other read.
+ const settings=await get('settings',{...scope,phase:'requirements'})
+ assert.equal(settings.status,200)
+ assert.deepEqual(settings.body.items,[])
+ assert.equal((await get('settings',{...scope,projectId:'elsewhere',phase:'requirements'})).status,403)
  assert.equal((await get('stage',{...scope,phase:'unknown'})).status,422)
  assert.equal((await get('stage',{...scope,versionId:'other',phase:'operations'})).status,404)
  assert.equal((await post('dispatch',scope)).status,503)

@@ -2,7 +2,9 @@ import {useState,useEffect,useLayoutEffect,useRef} from 'react'
 import type {Http} from '../../../client/http.ts'
 import {messages} from '../../../i18n/v220/W03/index.ts'
 import {taskHref,change,initial,loadTasks,countTasks,completedAtFor,taskStatusText} from './index.ts'
-import type {Filter,Project,Query} from './index.ts'
+import type {Filter,Project,Query,Row} from './index.ts'
+import {DataTable} from '../list/index.ts'
+import type {Column} from '../list/index.ts'
 import './workbench.css'
 
 export type WorkbenchProps={locale?:keyof typeof messages,subject:string,projects:Project[],http:Http,timeZone:string}
@@ -25,21 +27,22 @@ type ResultsProps={page:Page,query:Query,locale?:keyof typeof messages,timeZone:
 export function TaskResults({page,query,locale='zh-CN',timeZone,total,overall,tableRef,onOpen,onSwap}:ResultsProps){
   const t=messages[locale]
   const fmt=new Intl.DateTimeFormat(locale,{timeZone,dateStyle:'short',timeStyle:'medium',hour12:false})
+  const columns:Column<Row>[]=[
+    {key:'project',header:t.columns[0]!,cell:row=>row.projectName},
+    {key:'version',header:t.columns[1]!,cell:row=>row.canonicalVersion},
+    {key:'phase',header:t.columns[2]!,cell:row=>t.phases[row.key.phase as keyof typeof t.phases]},
+    {key:'task',header:t.columns[3]!,wrap:true,cell:row=>{
+      const href=taskHref(row.key)
+      return <a href={href} onClick={()=>onOpen?.(href)}>{row.name?row.key.taskId+' · '+row.name:row.key.taskId}</a>}},
+    {key:'status',header:t.columns[4]!,cell:row=>
+      <span className={'task-status task-status-'+row.status.toLowerCase()}>{taskStatusText(row,locale)}</span>},
+    {key:'started',header:t.columns[5]!,cell:row=>row.startedAt?fmt.format(new Date(row.startedAt)):'—'},
+    {key:'completed',header:t.columns[6]!,cell:row=>{const done=completedAtFor(row);return done?fmt.format(new Date(done)):'—'}},
+  ]
   return <>
     <p className="task-count" role="status">{t.count(total,overall===undefined?total:overall)}</p>
-    <div className="task-grid"><table ref={tableRef}><thead><tr>{t.columns.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead>
-      <tbody>{page.data.map(row=>{
-        const href=taskHref(row.key),done=completedAtFor(row)
-        return <tr key={href}>
-          <td>{row.projectName}</td><td>{row.canonicalVersion}</td>
-          <td>{t.phases[row.key.phase as keyof typeof t.phases]}</td>
-          <td><a href={href} onClick={()=>onOpen?.(href)}>{row.name?row.key.taskId+' · '+row.name:row.key.taskId}</a></td>
-          <td><span className={'task-status task-status-'+row.status.toLowerCase()}>{taskStatusText(row,locale)}</span></td>
-          <td>{row.startedAt?fmt.format(new Date(row.startedAt)):'—'}</td>
-          <td>{done?fmt.format(new Date(done)):'—'}</td>
-        </tr>
-      })}</tbody></table></div>
-    {page.data.length===0&&page.completeness.status==='complete'&&<p>{t.empty}</p>}
+    <DataTable rows={page.data} columns={columns} rowKey={row=>taskHref(row.key)} className="task-grid" tableRef={tableRef}
+      empty={page.completeness.status==='complete'?t.empty:undefined}/>
     <nav aria-label={t.pages}>
       <button type="button" disabled={!query.back.length} onClick={()=>onSwap?.({
         ...query,cursor:query.back.at(-1)??'',back:query.back.slice(0,-1),focus:'',scroll:0
@@ -132,8 +135,10 @@ function Board({subject,projects,http,timeZone,locale='zh-CN'}:WorkbenchProps){
       {select('phase',columns[2]!,phases)}{select('status',t.status,statuses)}
       <label>{t.from}<input type="date" value={query.from} onChange={e=>swap(change(query,'from',e.target.value))}/></label>
       <label>{t.until}<input type="date" value={query.until} onChange={e=>swap(change(query,'until',e.target.value))}/></label>
-      <button type="button" onClick={()=>swap(initial())}>{t.reset}</button>
-      <button type="button" onClick={()=>retry(n=>n+1)}>{t.refresh}</button>
+      <div className="task-tools">
+        <button type="button" onClick={()=>swap(initial())}>{t.reset}</button>
+        <button type="button" onClick={()=>retry(n=>n+1)}>{t.refresh}</button>
+      </div>
     </div>
     <p>{t.info} {timeZone}</p>
     {!current&&<p role="status">{t.busy}</p>}

@@ -70,17 +70,23 @@ export async function startInstalled({mode,location,port,pin},provide){
   const origin='http://127.0.0.1:'+port
   const info={origin,pin,generation:generation.generation}
   const ports=services(provide,{...info})
-  const host=registerRoutes(writer(store,generation),{...ports,origin,installedGeneration:generation.generation})
+  const host=registerRoutes(writer(store,generation),{...ports,origin,installedGeneration:generation.generation,
+   ...(provide===undefined?{simulateProject:true}:{})})
   const server=serveWeb(host,join(root,'web'))
   server.listen(Number(port),'127.0.0.1')
   await once(server,'listening')
   let closing
-  const stop=()=>closing??=new Promise((resolve,reject)=>server.close(err=>{
-   try{finish()}catch(e){reject(e);return}
-   if(err)reject(err)
-   else resolve()
-  }))
-  return Object.freeze({...info,stop})
+  const stop=()=>closing??=(async()=>{
+   let failure
+   try{await host.simulation?.stop()}catch(e){failure=e}
+   try{await new Promise((resolve,reject)=>server.close(err=>{
+    try{finish()}catch(e){reject(e);return}
+    if(err)reject(err)
+    else resolve()
+   }))}catch(e){failure??=e}
+   if(failure)throw failure
+  })()
+  return Object.freeze({...info,stop,directLlm:host.directLlm,simulation:host.simulation})
  }catch(e){finish();throw e}
 }
 

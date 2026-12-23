@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from 'react'
 import {labels} from '../../../i18n/v220/W02/index.ts'
 import type {Lang} from '../../../i18n/v220/W02/index.ts'
-import {kinds,concurrencyRange,saveConfig,validate,checked,validateAgentConcurrency,normalizeCli,ciState,validRepository,sdkInfo,projectLinks} from './index.ts'
+import {kinds,concurrencyRange,saveConfig,validate,checked,validateAgentConcurrency,normalizeCli,ciState,validRepository,sdkInfo,projectLinks,validLlmUrl,validLlmModel,fieldsOf} from './index.ts'
+import {DataTable} from '../list/index.ts'
+import type {Column} from '../list/index.ts'
 import type {Config,Probe,CliStatus} from './index.ts'
 export type Ports={
  probe:(value:Config)=>Promise<Probe>,save:(value:ReturnType<typeof saveConfig>)=>Promise<Config>,
@@ -46,12 +48,15 @@ export function Settings(p:Props){
 function CliList({rows,lang,failed,notLoaded,ids}:{rows:CliStatus[],lang:Lang,failed:boolean,notLoaded:boolean,ids?:readonly string[]}){
  const en=lang==='en'
  const shown=ids?rows.filter(row=>ids.includes(row.id)):rows
+ const columns:Column<CliStatus>[]=[
+  {key:'id',header:'CLI',cell:row=>row.id},
+  {key:'status',header:en?'Status':'状态',cell:row=>row.available?(en?'Available':'可用'):'CLI_UNAVAILABLE'},
+  {key:'version',header:en?'Version':'版本',cell:row=>row.available?row.version:'—'},
+ ]
  return <section><h4>{en?'Local CLI inventory':'本地 CLI 清单'}</h4>
   {failed?<p role="alert">{en?'CLI status could not be read. Refresh to retry.':'CLI 状态读取失败，请刷新重试。'}</p>
    :notLoaded?<p role="note">{en?'CLI status has not been loaded yet.':'CLI 状态尚未读取。'}</p>:null}
-  <table><thead><tr><th>CLI</th><th>{en?'Status':'状态'}</th><th>{en?'Version':'版本'}</th></tr></thead>
-  <tbody>{shown.map(row=><tr key={row.id}><td>{row.id}</td>
-   <td>{row.available?(en?'Available':'可用'):'CLI_UNAVAILABLE'}</td><td>{row.available?row.version:'—'}</td></tr>)}</tbody></table>
+  <DataTable rows={shown} columns={columns} rowKey={row=>row.id}/>
   <p>{en?'Only fixed host-approved executable paths are probed; paths are never shown or accepted from the browser.':'仅探测 Host 固定的白名单可执行路径；不显示路径，也不接受浏览器传入路径。'}</p></section>
 }
 function Panel({projectId,subject,lang,profiles,ports,background='system',agentConcurrency:initialConcurrency=3,
@@ -64,26 +69,42 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
  const [backgroundValue,setBackgroundValue]=useState(background)
  useEffect(()=>{setConcurrency(initialConcurrency);setBackgroundValue(background)},[initialConcurrency,background])
  const [boundRepo,setBoundRepo]=useState(project?.repository??''),[bindStatus,setBindStatus]=useState(''),[bindBusy,setBindBusy]=useState(false)
+ // The write-only key lives in component state only: it is sent with check and save, never read
+ // back, and dropped once the save is confirmed or the section changes.
+ const [llmKey,setLlmKey]=useState(''),[removeKey,setRemoveKey]=useState(false)
  const current=useRef(0)
  const hasProject=!!projectId
- const a=kind==='System'||!hasProject?undefined:data.find(x=>x.kind===kind&&x.projectId===projectId)
+ // The LLM kind is configurable from nothing: with no stored row the form starts from the
+ // implicit revision-0 draft the host also accepts. Every other kind stays honestly disabled.
+ const draft:Config={projectId,kind:'LLM',alias:'',url:'',model:'',revision:0}
+ const a=kind==='System'||!hasProject?undefined:
+  (data.find(x=>x.kind===kind&&x.projectId===projectId)??(kind==='LLM'?draft:undefined))
  const view:Config=a??{projectId,kind:(kind as Config['kind']),alias:'',address:'',port:443,credential:'host',policy:'OFF',revision:0}
  const cliRows=normalizeCli(cli),notLoaded=cli===undefined&&cliFailed!==true
  const links=projectLinks(projectId)
  function invalidate(){current.current++;setProbe(null);set('')}
- function edit(change:Partial<Config>){invalidate();update(data.map(x=>x===a?{...x,...change}:x))}
- async function submit(save:boolean){
+ function edit(change:Partial<Config>){
+  invalidate()
+  if(!a)return
+  update(data.some(x=>x===a)?data.map(x=>x===a?{...x,...change}:x):[...data,{...a,...change} as Config])
+ }
+ async function submit(save:boolean,wish?:{key?:string,removeKey?:boolean}){
   if(!a||busy)return
   const rev=++current.current
   lock(true);set('')
   try{
    if(save){
-    const r=await ports.save(saveConfig(a,probe))
+    const r=await ports.save(saveConfig(a,probe,wish??{}))
     if(rev!==current.current)return
-    if(validate(r).revision!==a.revision+1||Object.keys(a).some(k=>k!=='revision'&&r[k as keyof Config]!==a[k as keyof Config]))throw Error()
-    update(data.map(x=>x===a?r:x));setProbe(null);set(t[14])
+    const fields=fieldsOf(a.kind)
+    if(validate(r).revision!==a.revision+1||fields.filter(k=>k!=='revision').some(k=>r[k as keyof Config]!==a[k as keyof Config]))throw Error()
+    update(data.some(x=>x===a)?data.map(x=>x===a?r:x):[...data,r])
+    setProbe(null)
+    if(a.kind==='LLM'){setLlmKey('');setRemoveKey(false)}
+    set(t[14])
    }else{
-    const p=await ports.probe({...validate(a)})
+    const clean=validate(a)
+    const p=await ports.probe(a.kind==='LLM'?{...clean,...(llmKey?{key:llmKey}:{})}:clean)
     if(rev!==current.current)return
     if(!checked(a,p))throw Error()
     setProbe(p);set(t[13])
@@ -114,15 +135,42 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
    :en?'No project profile was returned for this section. Check the project configuration service and retry.':'未返回该分组的项目配置，请检查项目配置服务后重试。'}</p>:null}
   {status===t[15]?<p role="alert">{en?'The change was not confirmed. Check the session, revision and connection, then retry.':'操作未确认，请核对登录、版本和连接后重试。'}</p>:null}
  </fieldset>
+ // The direct LLM form: name, full URL, write-only key and model id. Availability is stated, a
+ // value is never shown, and every save is bound to the fresh check it followed.
+ const llmReady=kind==='LLM'&&hasProject&&/^[\p{L}\p{N}._ -]{1,64}$/u.test(view.alias)&&!!view.alias.trim()&&
+  validLlmUrl(view.url??'')&&validLlmModel(view.model??'')
+ const keyState=a?.kind==='LLM'?(en
+  ?a.keySource==='user'?'A key is stored on this host.':a.keySource==='environment'?'The host environment provides DEEPSEEK_API_KEY.':'No key configured.'
+  :a.keySource==='user'?'密钥已保存在本机。':a.keySource==='environment'?'Host 环境变量 DEEPSEEK_API_KEY 可用。':'未配置密钥。'):''
+ const llmForm=kind==='LLM'?<fieldset disabled={busy||!a}>
+  <legend>{`${kind} · ${!hasProject?(en?'select a project':'请先选择项目'):`r${view.revision}`}`}</legend>
+  <label>{t[5]}<input value={view.alias} disabled={!a} onChange={e=>a&&edit({alias:e.target.value})}/></label>
+  <label>{en?'Full URL':'完整 URL'}<input value={view.url??''} placeholder="https://api.deepseek.com" disabled={!a}
+   onChange={e=>a&&edit({url:e.target.value})}/></label>
+  <label>{en?'Model ID':'模型 ID'}<input value={view.model??''} placeholder="deepseek-flash" disabled={!a}
+   onChange={e=>a&&edit({model:e.target.value})}/></label>
+  <label>{en?'API key (write-only)':'API 密钥（仅写入）'}<input type="password" value={llmKey} autoComplete="new-password" disabled={!a}
+   placeholder={en?'Type to replace; leave empty to keep':'输入即替换；留空保留'} onChange={e=>{invalidate();setLlmKey(e.target.value)}}/></label>
+  <label><input type="checkbox" checked={removeKey} disabled={!a} onChange={e=>{invalidate();setRemoveKey(e.target.checked)}}/>
+   {en?'Remove the stored key after save':'保存时移除本机密钥'}</label>
+  <button type="button" disabled={busy||!llmReady}
+   onClick={()=>submit(false,{...(llmKey?{key:llmKey}:{}),...(removeKey?{removeKey:true}:{})})}>{t[10]}</button>
+  <button type="button" disabled={busy||!llmReady||!checked(view,probe)} onClick={()=>submit(true,{...(llmKey?{key:llmKey}:{}),...(removeKey?{removeKey:true}:{})})}>{t[11]}</button>
+  <p role="status">{status||(a?keyState:(en?'Select a project first.':'请先选择项目。'))}</p>
+  {a&&!llmReady?<p role="note">{en?'Enter a name, an https URL on the provider host and a model id to enable check and save.':'填写名称、服务主机上的 https 完整 URL 与模型 ID 后，才能检查或保存。'}</p>:null}
+  {!a?<p role="note">{!hasProject?en?'Select a project to read or save this project-scoped profile. CLI inventory, SDK information and System account remain available.':'请先选择项目后再读取或保存该项目配置。CLI 清单、SDK 信息与系统账户仍可使用。'
+   :en?'The direct provider did not return a profile for this project.':'直连服务未返回该项目的配置。'}</p>:null}
+  {status===t[15]?<p role="alert">{en?'The change was not confirmed. Check the session, revision and connection, then retry.':'操作未确认，请核对登录、版本和连接后重试。'}</p>:null}
+ </fieldset>:null
  return <section><h2>{hasProject?`${t[21]} · ${projectId}`:t[21]}</h2><nav aria-label={en?'Settings sections':'设置分组'}>{tabs.map(k=>
-  <button type="button" key={k} aria-pressed={kind===k} disabled={busy} onClick={()=>{invalidate();choose(k)}}>{k==='System'?t[4]:k}</button>)}</nav>
+  <button type="button" key={k} aria-pressed={kind===k} disabled={busy} onClick={()=>{invalidate();setLlmKey('');setRemoveKey(false);choose(k)}}>{k==='System'?t[4]:k}</button>)}</nav>
  {!hasProject?<p role="status">{en?'No project selected. Project-scoped profile fields stay disabled until you choose a project; CLI inventory, SDK information, CI/GitHub guidance and System account remain available.':'未选择项目。项目配置字段在选择项目前不可用；仍可查看 CLI 清单、SDK 信息、CI/GitHub 指引与系统账户。'}</p>:null}
- {localOnly?<p role="status">{en?'Project profile service is not connected (local-only). Project sections stay available for inspection and repair; account preferences can still be saved.':'项目配置服务未连接（local-only）。项目分组仍可查看与排查，账户偏好仍可保存。'}</p>:null}
+  {localOnly&&kind!=='LLM'?<p role="status">{en?'Project profile service is not connected (local-only). Project sections stay available for inspection and repair; account preferences can still be saved.':'项目配置服务未连接（local-only）。项目分组仍可查看与排查，账户偏好仍可保存。'}</p>:null}
  {kind==='System'?<section><h3>{en?'System account':'系统账户'}</h3>
   <dl><div><dt>{en?'Account':'账号'}</dt><dd>{accountName??subject}</dd></div><div><dt>{en?'Account ID':'账户标识'}</dt><dd>{subject}</dd></div></dl>
   <Account ports={ports} lang={lang} background={backgroundValue} agentConcurrency={concurrency} onPreferences={(nextBackground,nextConcurrency)=>{setBackgroundValue(nextBackground);setConcurrency(nextConcurrency)}}/></section>
  :<>
-  {kind==='LLM'?<section><h3>LLM {en?'gateway':'网关'}</h3><p>{en?'Model requests are forwarded through the gateway. Tally stores connection information and model aliases only; credentials stay on the host and are never collected or displayed here.':'模型请求由网关统一转发。Tally 仅保存连接信息与模型别名，不收集或展示密钥。'}</p></section>:null}
+  {kind==='LLM'?<section><h3>LLM {en?'direct connection':'直连'}</h3><p>{en?'Model requests go straight from this host to the configured provider. The key is written once, kept only on the host and never displayed again; each check verifies the model id against the provider’s live model list.':'模型请求由本机直连所配置的服务。密钥仅写入一次，只保存在 Host 上，之后不再显示；每次检查都会用服务的模型列表核对模型 ID。'}</p></section>:null}
   {kind==='Agent'?<section><h3>Agent CLI</h3>
    <form onSubmit={async e=>{
     e.preventDefault();const raw=new FormData(e.currentTarget).get('agentConcurrency')
@@ -176,7 +224,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
    <div><dt>{en?'Lock integrity':'锁完整性'}</dt><dd><code>{sdkInfo.integrity}</code></dd></div></dl>
    <p>{en?'The SDK is managed as an independent project and supports the same five engineering phases.':'SDK 以独立项目管理，支持相同的五个工程环节。'}</p>
    <nav aria-label={en?'SDK links':'SDK 链接'}><a href={links.projects}>{en?'Open projects':'进入项目'}</a>{' · '}<a href={links.components}>{en?'Open components':'进入组件库'}</a></nav></section>:null}
-  {profileForm}
+  {kind==='LLM'?llmForm:profileForm}
  </>}
  <footer>{ports.reload?<button type="button" disabled={busy} onClick={()=>ports.reload?.()}>{en?'Refresh':'刷新'}</button>:null}
   <button type="button" disabled={busy||!ports.back} onClick={()=>ports.back?.()}>{t[17]}</button></footer></section>

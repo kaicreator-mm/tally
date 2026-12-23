@@ -2,6 +2,8 @@ import {useEffect,useState} from 'react'
 import {messages} from '../../../i18n/v220/W10/index.ts'
 import {catalog,checkedLock,confirm,locations,preview,samePin} from './index.ts'
 import type {Change,Lock,Ports,Preview,Release,Scope,Snapshot} from './index.ts'
+import {ListPage,DataTable} from '../list/index.ts'
+import type {Column} from '../list/index.ts'
 
 type Props={subject:string,scope:Scope,ports:Ports,locale?:keyof typeof messages}
 type Page=Props&{name:string,version:string,v:Snapshot,t:typeof messages[keyof typeof messages],refresh:()=>void}
@@ -41,14 +43,19 @@ function Loader(props:Props&{route:string}){
   const p={...props,v:answer,t,name,version,refresh}
   if(version&&name)return <VersionPicker {...p}/>
   if(name)return <ComponentDetail {...p}/>
-  return <section><h2>{t.title} · {scope.projectId} / {scope.versionId}</h2>
-    {!answer.entries.length?<p>{t.empty}</p>:<table><thead><tr><th>{t.name}</th><th>{t.version}</th><th>{t.current}</th></tr></thead>
-    <tbody>{Array.from(new Set(answer.entries.map(e=>e.name)),id=>{
-      const available=answer.entries.filter(e=>e.name===id)
-      return <tr key={id}><td><a href={locations(scope,id)}>{id}</a></td><td>{available.length}</td>
-        <td>{available.find(e=>selected(answer,e))?.version??'—'}</td></tr>
-    })}</tbody></table>}
-    <button onClick={refresh}>{t.refresh}</button></section>
+  const rows=Array.from(new Set(answer.entries.map(e=>e.name)),id=>{
+    const available=answer.entries.filter(e=>e.name===id)
+    return {id,available,current:available.find(e=>selected(answer,e))?.version??'—'}
+  })
+  const columns:Column<typeof rows[number]>[]=[
+    {key:'name',header:t.name,cell:row=><a href={locations(scope,row.id)}>{row.id}</a>},
+    {key:'releases',header:t.version,cell:row=>row.available.length},
+    {key:'current',header:t.current,cell:row=>row.current},
+  ]
+  return <ListPage title={<>{t.title} · {scope.projectId} / {scope.versionId}</>}
+    actions={<button onClick={refresh}>{t.refresh}</button>}>
+    <DataTable rows={rows} columns={columns} rowKey={row=>row.id} empty={t.empty}/>
+  </ListPage>
 }
 
 export function ComponentDetail({scope,ports,v,t,name}:Page){
@@ -62,15 +69,20 @@ export function ComponentDetail({scope,ports,v,t,name}:Page){
       show(prev)
     }catch{show(null)}
   }
-  return <section><a href={locations(scope)}>{t.title}</a><h2>{name}</h2>
-    <table><thead><tr><th>{t.version}</th><th>{t.source}</th><th>SHA-256</th><th>{t.deps}</th><th>{t.pick}</th></tr></thead>
-    <tbody>{v.entries.filter(e=>e.name===name).map(e=><tr key={e.version}>
-      <td>{e.version} {selected(v,e)&&t.current}</td><td>{e.source}</td><td><code>{e.digest}</code></td>
-      <td>{e.dependencies.map(d=>d.name+'@'+d.version).join(', ')||t.none}</td>
-      <td>{e.compatible?<a href={locations(scope,name,e.version)}>{t.pick} {e.version}</a>:t.no}</td></tr>)}</tbody></table>
+  const rows=v.entries.filter(e=>e.name===name)
+  const columns:Column<typeof rows[number]>[]=[
+    {key:'version',header:t.version,cell:e=><>{e.version} {selected(v,e)&&t.current}</>},
+    {key:'source',header:t.source,cell:e=>e.source},
+    {key:'digest',header:'SHA-256',cell:e=><code>{e.digest}</code>},
+    {key:'deps',header:t.deps,wrap:true,cell:e=>e.dependencies.map(d=>d.name+'@'+d.version).join(', ')||t.none},
+    {key:'pick',header:t.pick,cell:e=>e.compatible?<a href={locations(scope,name,e.version)}>{t.pick} {e.version}</a>:t.no},
+  ]
+  return <ListPage title={name} actions={<a href={locations(scope)}>{t.title}</a>}>
+    <DataTable rows={rows} columns={columns} rowKey={e=>e.version}/>
     {history===null&&<p role="alert">{t.failure}</p>}
     {history&&<p>#{history.revision} · {history.pins.map(x=>x.name+'@'+x.version+' '+x.digest).join(' · ')}</p>}
-    {lock?.previous&&<button onClick={older}>{t.history}</button>}</section>
+    {lock?.previous&&<button onClick={older}>{t.history}</button>}
+  </ListPage>
 }
 
 export function VersionPicker({scope,v,t,ports,name,version,refresh}:Page){

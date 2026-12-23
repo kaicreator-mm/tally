@@ -2,11 +2,13 @@ import {dispatcher} from '../dispatch/index.ts'
 import {createPlanner} from '../planning/index.ts'
 import {runCli} from '../agent-adapters/index.ts'
 import type {Store} from '../storage/index.ts'
-import type {Attempts} from '../attempts/index.ts'
+import {digestOf,type Attempts} from '../attempts/index.ts'
 import type {Checkpoint} from '../conversations/index.ts'
+import type {SimulationAdapter,SimNodeOutcome} from '../simulation-project/adapter.ts'
 import {proposePhase} from '../../../../packages/tally-engineering-business/src/phase-plans/index.ts'
 import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
 import {Refusal} from '../ports/index.ts'
+import type {Id} from '../ports/index.ts'
 import {targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Graph,Patch,TaskKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {graphDigest} from '../../../../packages/tally-engineering-business/src/impact/index.ts'
@@ -14,11 +16,14 @@ import {checkInput} from '../../../../packages/tally-engineering-business/src/wo
 type Flow=Parameters<typeof dispatcher>[1]
 type Cli=Parameters<typeof runCli>
 type Source=Parameters<typeof createPlanner>
+type SimRow={id:string,attempt:string,operation:string,rev:number,state:string,reason:string|null}
 type Services={
  rules?:()=>Parameters<ReturnType<typeof createPlanner>["draftGraph"]>[1],phase:()=>Parameters<typeof proposePhase>,planner?:[Source[1],Source[2],Source[3]],
  specs?:(change:Patch)=>Graph['nodes'],
  pause?:(command:Readonly<{requestId:string,attempt:string,operation:string,claim:string,revision:number}>,fence:Readonly<{id:string,generation:number}>)=>Promise<{requestId:string,attempt:string,state:'PAUSE_REQUESTED'|'PAUSED'}>
- dispatch?:Omit<Flow,'outbox'|'start'> & {cli:(id:string)=>[Cli[2],Omit<Cli[3],'archive'>]}
+ dispatch?:Omit<Flow,'outbox'|'start'> & {cli:(id:string)=>[Cli[2],Omit<Cli[3],'archive'>]},
+ // The optional rehearsal branch: the executor is the injected simulation adapter, never the CLI.
+ simulate?:{adapter:SimulationAdapter}
 }
 export type Context={actor:string,projectId:string,versionId:string,phase:string}
 export type Workflows=(c:Context)=>Services|null
@@ -189,5 +194,147 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
      graph:facts.graphDigest,previous:facts.previous}))throw deny()
   return Object.freeze({requestId:id,attempt:String(row.attempt),operation:String(row.operation),claim:facts.claim,revision:pin.revision})
  }
- return {propose,planner,run,preview,patch,pauseCommand}
+ // ---- the optional simulate branch: the rehearsal executor. Independent of the dispatcher —
+ // the CLI path above stays exactly as it is — but the same dispatch_requests ledger holds the
+ // reservation, so one request is one external effect: PENDING and RESERVED are written before the
+ // adapter runs, and only a real outcome becomes CHANGED/FAILED/UNKNOWN. A terminal row is the
+ // final answer (never a second side effect), and a PENDING row from an interrupted run is never
+ // auto-replayed. Every node archives its real evidence through Attempts before the state lands.
+ function simulateBranch(){
+  const sim=s.simulate
+  if(!sim)return null
+  const adapter=sim.adapter
+  type Plan=NonNullable<ReturnType<NonNullable<typeof planner>['read']>>
+  const rowOf=(id:string):SimRow|null=>{
+   const raw=db.select<{body:string}>('SELECT body FROM dispatch_requests WHERE id=?',[id],1)[0]
+   return raw?JSON.parse(raw.body) as SimRow:null
+  }
+  const settled=(state:string)=>['CHANGED','NO_CHANGE','INVALID_TREE','TIMEOUT','FAILED'].includes(state)
+  const dependenciesTerminal=(plan:Plan,node:Graph['nodes'][number])=>{
+   for(const dep of node.dependsOn){
+    const depId=latest(dep),depRow=depId?rowOf(depId):null
+    if(!depRow||depRow.state!=='CHANGED')return false
+   }
+   return true
+  }
+  function preview(){
+   const plan=planner?.read()
+   if(!plan)return null
+   const frozen=!!plan.review&&!!plan.approval&&plan.frozen,pin=graphDigest(plan.graph)
+   return Object.fromEntries(plan.graph.nodes.map(node=>{
+    const entry=(state:string,ready:boolean,gaps:string[],requestId?:string,observe?:boolean)=>
+     [node.key.taskId,{state,ready,reviewed:frozen,gaps,requestId,...(observe?{observe:true}:{})}] as const
+    const blocked=(reason:string,state='BLOCKED')=>entry(state,false,[reason])
+    try{
+     check(node.key)
+     if(!frozen)return blocked(!plan.frozen?'FROZEN':'REVIEW')
+     if(!adapter.handles(node.key.taskId))return blocked('UNSUPPORTED_NODE')
+     const id=latest(node.key)
+     if(!id)return blocked('NO_REQUEST')
+     const cp=source(id)
+     if(!cp||!eligible(cp)||cp.targetRevision!==plan.graph.revision)return blocked('STALE')
+     const edit=db.select<{body:string}>('SELECT body FROM dispatch_changes WHERE id=?',[id],1)[0]
+     if(edit&&graphDigest(JSON.parse(edit.body).next)!==pin)return blocked('STALE')
+     const current=rowOf(id)
+     if(current){
+      if(settled(current.state))return entry(current.state,false,[],id)
+      if(current.state==='PENDING')return entry('PENDING',false,['INTERRUPTED'],id)
+      return entry(current.state,false,['OBSERVE_ONLY'],id,true)
+     }
+     if(!dependenciesTerminal(plan,node))return blocked('DEPENDENCIES')
+     return entry('READY',true,[],id)
+    }catch{return blocked('UNAVAILABLE')}
+   }))
+  }
+  async function run(id:string){
+   const cp=source(id),request=cp?.request,target=request?.target
+   if(!cp||!request||target?.kind!=='TASK'||latest(target.key)!==id||!eligible(cp))throw deny()
+   check(target.key)
+   const plan=planner?.read()
+   if(!planner||!plan||!plan.review||!plan.approval||!plan.frozen)throw deny()
+   if(cp.targetRevision!==plan.graph.revision)throw deny()
+   const pin=graphDigest(plan.graph)
+   const edit=db.select<{body:string}>('SELECT body FROM dispatch_changes WHERE id=?',[id],1)[0]
+   if(edit&&graphDigest(JSON.parse(edit.body).next)!==pin)throw deny()
+   const node=plan.graph.nodes.find(n=>digest(n.key)===digest(target.key))
+   if(!node||!adapter.handles(node.key.taskId))throw deny()
+   const current=rowOf(id)
+   // A terminal or in-flight row is the whole answer: no second external effect, no auto replay.
+   if(current)return {id,state:current.state,reason:current.reason,attemptId:current.attempt,requestId:id}
+   if(!dependenciesTerminal(plan,node))throw deny()
+   const attempt=digest({id,target}),operation=digest({attempt,kind:request.kind})
+   const binding=digest({kind:'simulate',revision:plan.graph.revision,graph:pin,node:digest(node)})
+   const insert=db.transact(db.snapshot().revision,tx=>{
+    if(tx.get('SELECT id FROM dispatch_requests WHERE id=?',[id]))return false
+    tx.run('INSERT INTO dispatch_requests VALUES(?,?,?,?,?)',[id,attempt,operation,1,
+     JSON.stringify({id,target,attempt,operation,source:digest(cp),binding,rev:1,state:'PENDING',reason:null})])
+    return true
+   })
+   if(insert.kind!=='applied'||!insert.value)return {id,state:rowOf(id)?.state??'UNKNOWN',reason:'CONCURRENT',requestId:id}
+   const advance=(state:string,reason:string|null)=>{
+    const row=rowOf(id)
+    if(!row)return false
+    const out=db.transact(db.snapshot().revision,tx=>{
+     const rev=tx.get<{rev:number}>('SELECT rev FROM dispatch_requests WHERE id=?',[id])
+     if(!rev||rev.rev!==row.rev)return false
+     tx.run('UPDATE dispatch_requests SET rev=?,body=? WHERE id=?',[row.rev+1,
+      JSON.stringify({...row,rev:row.rev+1,state,reason}),id])
+     return true
+    })
+    return out.kind==='applied'&&out.value===true
+   }
+   if(!advance('RESERVED',null))return {id,state:rowOf(id)?.state??'UNKNOWN',reason:'CONCURRENT',requestId:id}
+   // The run is recorded before any external effect; evidence lands through Attempts only.
+   const startedAt=new Date().toISOString()
+   const identity={schemaVersion:1,attemptId:attempt as Id,requestId:id as Id,attemptNo:1,
+    claim:('sim-'+operation.slice(0,60)) as Id,target,
+    executor:{mode:'ci' as const,adapterId:'simulation' as Id,
+     capabilities:['code','unit','integration','startup','staging','cutover','health'] as Id[],writeSet:[] as string[]},
+    profileId:'simulation' as Id,profileRevision:1,policyRevision:1,inputDigest:digest(node),
+    workspace:('sim-'+digest(['simulation',adapter.describe().runDir]).slice(0,32)) as Id,
+    startedAt,exitCode:null,outputs:[] as unknown[]}
+   try{await archive.recordAttempt(c.actor as Id,identity)}
+   catch{
+    if(!advance('UNKNOWN','ATTEMPT_REFUSED'))return {id,state:rowOf(id)?.state??'UNKNOWN',
+     reason:'ATTEMPT_REFUSED',attemptId:attempt,requestId:id}
+    return {id,state:'UNKNOWN',reason:'ATTEMPT_REFUSED',attemptId:attempt,requestId:id}
+   }
+   let outcome:SimNodeOutcome
+   try{outcome=await adapter.run({taskId:node.key.taskId,goal:node.goal})}
+   catch{outcome={ok:false,state:'FAILED',op:node.key.taskId,reasons:['ADAPTER_ERROR'],evidence:[],detail:{}}}
+   const outputs:unknown[]=[];let archiveError:string|null=null
+   for(const item of outcome.evidence){
+    try{
+     const body=item.kind==='commit'?undefined:Buffer.from(item.text,'utf8')
+     const ref=item.kind==='commit'
+      ?{schemaVersion:1,attemptId:attempt as Id,kind:'commit' as const,repoId:item.repoId as Id,commit:item.commit}
+      :{schemaVersion:1,attemptId:attempt as Id,kind:item.kind==='log'?'log' as const:'artifact' as const,
+       ...(item.kind==='log'?{stream:item.stream as Id,seq:item.seq}:{}),
+       ref:{kind:item.kind==='log'?'text' as const:'report' as const,refId:item.refId as Id,label:item.label as Id,
+        digest:digestOf(body as Buffer),mediaType:item.mediaType as Id,origin:'simulation' as Id}}
+     await archive.appendResource(c.actor as Id,ref,body)
+     outputs.push(ref)
+    }catch(err){archiveError='EVIDENCE_REFUSED:'+String(err instanceof Error?err.message:err).slice(0,160);break}
+   }
+   // The run ends only when everything it declares is archived in the content it declares.
+   try{await archive.recordAttempt(c.actor as Id,{...identity,endedAt:new Date().toISOString(),
+    exitCode:outcome.ok?0:1,outputs})}
+   catch{archiveError=archiveError??'ATTEMPT_FINISH_REFUSED'}
+   const state=!outcome.ok?'FAILED':archiveError!==null?'UNKNOWN':'CHANGED'
+   const reason=state==='CHANGED'?null:String(outcome.reasons[0]??archiveError??'FAILED').slice(0,200)
+   // The caller may only hear a terminal answer the ledger actually recorded.
+   if(!advance(state,reason))return {id,state:'UNKNOWN',reason:'LEDGER_REFUSED',attemptId:attempt,requestId:id}
+   return {id,state,attemptId:attempt,op:outcome.op,reasons:outcome.reasons,
+    ...(state==='CHANGED'?{}:{reason:String(outcome.reasons[0]??archiveError??'FAILED').slice(0,200)})}
+  }
+  return {preview,run,report:()=>adapter.describe()}
+ }
+ const simulate=simulateBranch()
+ // The Stage binds one run/preview pair. When the host provisioned a rehearsal adapter the simulate
+ // branch is the executor of that pair; the CLI dispatcher path stays exactly as it was otherwise.
+ const previewOf=simulate
+  ?(graph:Graph,reviewed:boolean)=>simulate.preview()??preview(graph,reviewed)
+  :preview
+ return {propose,planner,run:simulate?((id:string)=>simulate.run(id)):run,preview:previewOf,
+  patch,pauseCommand,simulate}
 }

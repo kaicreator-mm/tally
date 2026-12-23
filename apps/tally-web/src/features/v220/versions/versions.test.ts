@@ -114,7 +114,7 @@ test('version record shows a skip source with digest, reason, verified evidence 
         previous: null, state: 'APPROVED', context},
       chat: row.chat} : row)};
   const html = await render({data, lang: 'zh'});
-  assert.match(html, /需求<\/td><td>跳过<\/td><td>沿用已冻结产品文档<\/td><td>已批准<\/td>/);
+  assert.match(html, /需求<\/td><td>跳过<\/td><td[^>]*>沿用已冻结产品文档<\/td><td>已批准<\/td>/);
   assert.match(html, /已跳过流程/);
   assert.match(html, new RegExp(skipDigest));
   assert.match(html, /跳过依据<\/dt><dd>沿用已冻结产品文档/);

@@ -101,3 +101,24 @@ test('rendered task results show N / M count, waiting taxonomy and completedAt s
   assert.match(html, /D2 · Build/);
   assert.equal((html.match(/—/g) ?? []).length >= 2, true, 'failed completedAt and missing startedAt render as dash');
 });
+
+test('the tool row keeps the six filters and the reset/refresh pair on one line', {skip}, async () => {
+  const {readFileSync} = await import('node:fs');
+  (globalThis as {history?: unknown}).history = {state: null};
+  const catalog = [{projectId: 'P', name: 'P', versions: [{versionId: 'v1', canonicalVersion: '2.2.0'}]}];
+  const html = await render('Workbench', {
+    subject: 'reader', projects: catalog,
+    http: {read: async () => { throw Error('not needed on the server'); }} as never,
+    timeZone: 'Asia/Yangon', locale: 'zh-CN'
+  });
+  assert.equal((html.match(/<label>/g) ?? []).length, 6, 'project, version, phase, status and the two dates');
+  assert.match(html, /<div class="task-tools"><button type="button"[^>]*>重置<\/button><button type="button"[^>]*>刷新<\/button><\/div>/);
+  assert.equal((html.match(/<button/g) ?? []).length, 2, 'the pair renders as one group, nothing else on the row');
+  // The one-line layout is owned by the stylesheet: nowrap on the desktop, an explicit breakpoint
+  // below it, and the pair never split from itself.
+  const css = readFileSync(join(root, 'src/shell/views/shell.css'), 'utf8');
+  assert.match(css, /\.w01-main \.task-filters \{[^}]*flex-wrap: nowrap;/);
+  assert.match(css, /\.w01-main \.task-filters > \.task-tools \{[^}]*flex: 0 0 auto;/);
+  const narrow = css.slice(css.indexOf('@media (max-width: 899px)'));
+  assert.match(narrow, /\.w01-main \.task-filters \{ flex-wrap: wrap; \}/);
+});

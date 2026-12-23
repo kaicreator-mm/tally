@@ -26,9 +26,10 @@ async function render(props){
 }
 
 const projectId='orders'
-const profiles=['LLM','Agent','CI','GitHub','SDK'].map(kind=>({projectId,kind,
- alias:kind==='CI'?'.woodpecker.yml':'local',address:kind==='CI'?'ci.example.test':'localhost',
- port:kind==='CI'?8443:8100,policy:'PIN',credential:'host',revision:2}))
+const profiles=['LLM','Agent','CI','GitHub','SDK'].map(kind=>kind==='LLM'
+ ?{projectId,kind,alias:'deepseek',url:'https://api.deepseek.com',model:'deepseek-flash',revision:2,hasKey:true,keySource:'user'}
+ :{projectId,kind,alias:kind==='CI'?'.woodpecker.yml':'local',address:kind==='CI'?'ci.example.test':'localhost',
+  port:kind==='CI'?8443:8100,policy:'PIN',credential:'host',revision:2})
 const cli=[
  {id:'git',available:true,version:'2.52.0'},
  {id:'gh',available:true,version:'2.100.0'},
@@ -41,16 +42,20 @@ const base={projectId,subject:'account-1',lang:'zh-CN',profiles,ports,background
 
 test('settings renders meaningful LLM, Agent, CI, GitHub, SDK and System sections',{skip},async()=>{
  const llm=await render({...base,initialKind:'LLM'})
- assert.match(llm,/LLM 网关/)
- assert.match(llm,/模型请求由网关统一转发/)
+ assert.match(llm,/LLM 直连/)
+ assert.match(llm,/模型请求由本机直连/)
  assert.match(llm,/<legend>LLM · r2<\/legend>/)
  assert.match(llm,/<label>名称<input/)
- assert.match(llm,/<label>主机<input/)
- assert.match(llm,/<label>端口<input/)
- assert.match(llm,/凭据来源/)
- assert.match(llm,/默认策略/)
+ assert.match(llm,/完整 URL<input/)
+ assert.match(llm,/模型 ID<input/)
+ assert.match(llm,/API 密钥（仅写入）<input type="password"/)
+ assert.equal(llm.includes('>主机<'),false)
+ assert.equal(llm.includes('>端口<'),false)
+ assert.equal(llm.includes('凭据来源'),false)
+ assert.equal(llm.includes('默认策略'),false)
  assert.match(llm,/>检查连接<\/button>/)
  assert.match(llm,/>保存<\/button>/)
+ assert.match(llm,/密钥已保存在本机。/)
 
  const agent=await render({...base,initialKind:'Agent'})
  assert.match(agent,/Agent CLI/)
@@ -116,7 +121,14 @@ test('settings renders meaningful LLM, Agent, CI, GitHub, SDK and System section
 
 test('local-only and no-project settings keep every section visible with honest repair states',{skip},async()=>{
  const localOnly={...base,profiles:[],localOnly:true}
- for(const kind of ['LLM','Agent','CI','GitHub','SDK']){
+ // The LLM section is the host's own provider: even a local-only composition keeps it configurable
+ // from the revision-0 draft, while the other kinds stay honestly unconfigured.
+ const localLlm=await render({...localOnly,initialKind:'LLM'})
+ assert.match(localLlm,/<fieldset><legend>LLM · r0<\/legend>/)
+ assert.match(localLlm,/未配置密钥。/)
+ assert.match(localLlm,/填写名称、服务主机上的 https 完整 URL 与模型 ID 后，才能检查或保存。/)
+ assert.equal(localLlm.includes('本分组无法读取或保存配置'),false)
+ for(const kind of ['Agent','CI','GitHub','SDK']){
   const html=await render({...localOnly,initialKind:kind})
   assert.match(html,/项目配置服务未连接（local-only）/)
   assert.match(html,new RegExp(`<fieldset disabled=""><legend>${kind} · 未配置<\\/legend>`))

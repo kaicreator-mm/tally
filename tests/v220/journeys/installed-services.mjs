@@ -23,10 +23,10 @@ let saved,probe=0,saves=0,decisions=0,external=0
 function provide(){
  return {
   profiles:{
-   read:scope=>reply(scope,[saved??{projectId:scope.projectId,kind:'LLM',address:'model.example',alias:'test',port:443,
-    credential:'host',revision:1,policy:'PIN'}]),
-   probe:(scope,x)=>{probe++;return reply(scope,x.address==='model.example')},
-   save:(scope,x)=>{saves++;saved={...x,revision:x.revision+1};return reply(scope,true)}
+   read:scope=>reply(scope,[saved??{projectId:scope.projectId,kind:'LLM',alias:'test',
+    url:'https://api.deepseek.com',model:'deepseek-flash',revision:1,hasKey:false,keySource:null}]),
+   probe:(scope,x)=>{probe++;return reply(scope,x.url==='https://api.deepseek.com')},
+   save:(scope,x)=>{saves++;saved={...x,revision:x.revision+1,hasKey:false,keySource:null};return reply(scope,true)}
   },
   evidence:scope=>reply(scope,[{caseId:'case-123',task:'test',expected:'2',actual:'1',state:'failed',report:'r',candidate:'v2',qa:'qa'}]),
   runtime:scope=>reply(scope,{runtime:{live:'fixture-v1',checks:[{id:'api',healthy:false}]},history:[],

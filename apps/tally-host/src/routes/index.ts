@@ -2,7 +2,7 @@ import {serviceRoutes} from './services.ts'
 import {AsyncLocalStorage} from 'node:async_hooks'
 import type {Services} from './services.ts'
 import {randomUUID} from 'node:crypto'
-import {dirname} from 'node:path'
+import {dirname,join} from 'node:path'
 import {createHost} from '../entry.ts'
 import {migration,HOST_CORE,sqlitePorts} from '../storage/index.ts'
 import {HOST_CORE_NEXT} from '../storage/schema.ts'
@@ -30,6 +30,10 @@ import {DISPATCH} from '../dispatch/index.ts'
 import {VERIFICATION} from '../verifier/index.ts'
 import {PATCHES,workspaceFiles} from '../workspace-files/index.ts'
 import {OPERATIONS_RUNTIME,operations} from '../operations-runtime/index.ts'
+import {DIRECT_LLM,createDirectLlm} from '../direct-llm/index.ts'
+import type {DirectLlm} from '../direct-llm/index.ts'
+import {createSimulationComposition} from '../simulation-project/composition.ts'
+import type {SimulationComposition} from '../simulation-project/composition.ts'
 import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
 import {PHASES,parseRef,parseTaskKey,parseTarget,targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Phase,Graph,Target,Attempt,RunRequest,Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
@@ -44,15 +48,20 @@ const VERSION_ACCEPTANCE=[migration('version-acceptance/1',tx=>{
 })]
 const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE,...HOST_CORE_NEXT]
 const AFTER_CUTOVER_IDS=new Set(AFTER_CUTOVER.map(item=>item.id))
+// The direct LLM facts land after the cutover fence, so a fresh install and an upgraded one store
+// the same columns; the key value itself is never among them.
+const AFTER_CUTOVER_LAST=[DIRECT_LLM]
+const AFTER_CUTOVER_LAST_IDS=new Set(AFTER_CUTOVER_LAST.map(item=>item.id))
 
 export function registerMigrations(){
  return [...HOST_CORE.filter(item=>item.id!=='host-core/2'),...MODELS,...MODEL_POLICY,...CLAIMS,...ATTEMPTS,...CONVERSATIONS,...DESIGNS,...PLANNING.filter(item=>item.id!=='planning/2'),
   ...SETTINGS.filter(item=>item.id!=='preferences/2'),...COMPONENTS,...EXECUTOR,...DISPATCH,...VERIFICATION,...PATCHES,...OPERATIONS_RUNTIME,
   migration('project-detail/1',tx=>{tx.run('CREATE TABLE project_detail (project TEXT,version TEXT,content TEXT NOT NULL,PRIMARY KEY(project,version))',[])}),
-  ...AFTER_CUTOVER]
+  ...AFTER_CUTOVER,...AFTER_CUTOVER_LAST]
 }
 export function withCutover(cutover:readonly Migration[]){
- return [...registerMigrations().filter(item=>!AFTER_CUTOVER_IDS.has(item.id)),...cutover,...AFTER_CUTOVER]
+ return [...registerMigrations().filter(item=>!AFTER_CUTOVER_IDS.has(item.id)&&!AFTER_CUTOVER_LAST_IDS.has(item.id)),
+  ...cutover,...AFTER_CUTOVER,...AFTER_CUTOVER_LAST]
 }
 type Policy=NonNullable<ReturnType<Parameters<typeof createConversations>[1]['access']>>
 type Options=Services&{origin:string,installedGeneration?:number,
@@ -64,7 +73,11 @@ type Options=Services&{origin:string,installedGeneration?:number,
   {port:Parameters<typeof operations>[1],pin:string,snapshot:unknown}|null,
  workflows?:Workflows,catalog?:Parameters<typeof createComponents>[1],credentials?:CredentialRefs,gateway?:Gateway,policy?:(actor:string,t:Target)=>Policy|null,
  cli?:Partial<Record<CliTool,string>>,
- log?:(v:Record<string,unknown>)=>void,extend?:(context:{actor:string,path:string,write:boolean,input:unknown})=>Promise<unknown>}
+ log?:(v:Record<string,unknown>)=>void,extend?:(context:{actor:string,path:string,write:boolean,input:unknown})=>Promise<unknown>,
+ // Test seams for the default direct LLM provider; the shipped composition uses the real network
+ // and the real environment.
+ directFetch?:typeof globalThis.fetch,directEnv?:NodeJS.ProcessEnv,
+ simulateProject?:boolean,simulation?:SimulationComposition}
 const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,string>}).query??{}
 type PlanState='DRAFT'|'REVIEWED'|'APPROVED'|'FROZEN'
 type VersionSnapshot={phase:Phase,seq:number,revision:number,digest:string,state:PlanState,tasks:number,
@@ -94,11 +107,23 @@ const skipSummary=(s:SkipRecord):SkipSummary=>({phase:s.phase,seq:s.seq,digest:s
  context:s.context})
 const skipView=(s:SkipRecord)=>({kind:'skip' as const,projectId:s.projectId,versionId:s.versionId,...skipSummary(s)})
 export function registerRoutes(store:Store,opts:Options){
- const services=serviceRoutes(opts,store,opts.installedGeneration)
+ // Without an external profiles provider the host itself answers for the LLM kind: the direct
+ // provider reads and writes its own store rows and the secrets directory. Every other kind stays
+ // honestly unconfigured in that composition.
+ const direct:DirectLlm|null=opts.profiles?null:createDirectLlm({store,dataDir:dirname(store.path),
+  ...(opts.directEnv?{env:opts.directEnv}:{env:process.env}),...(opts.log?{log:opts.log}:{}),
+  ...(opts.directFetch?{fetch:opts.directFetch}:{})})
+ const profiles=opts.profiles??direct?.profiles
  const ports={...sqlitePorts(store),clock:{now:()=>new Date().toISOString()},ids:{next:()=>asId(randomUUID())!},
   log:{write:(row:Record<string,unknown>)=>opts.log?.(row)}}
  const hasher=scryptHasher(),account=profileSettings(store,hasher)
  const attempts=createAttempts({...ports,store,objects:createFileObjects(dirname(store.path))})
+ const simulation=opts.simulation??(opts.simulateProject&&direct?createSimulationComposition({store,attempts,directLlm:direct,
+  runRoot:join(dirname(store.path),'simulations'),serve:{host:'0.0.0.0',port:200}}):null)
+ if(simulation)opts={...opts,workflows:simulation.workflows,specifications:simulation.specifications,decideSpec:simulation.decideSpec,
+  evidence:simulation.evidence,decideEvidence:simulation.decideEvidence,runtime:simulation.runtime,deployment:simulation.deployment,
+  inspect:simulation.inspect}
+ const services=serviceRoutes(profiles?{...opts,profiles}:opts,store,opts.installedGeneration)
  const requestPlans=new AsyncLocalStorage<Map<string,unknown>>()
  type ExposedSkip=SkipSummary
  // Downstream providers see the current skip basis when it exists. Skip records stay phase-scoped;
@@ -217,7 +242,9 @@ export function registerRoutes(store:Store,opts:Options){
   const adjustable=t.kind==='DAG'&&!!opts.proposePatch&&!!workflow
   const allowedFields=adjustable?DAG_CHAT_FIELDS:BASE_CHAT_FIELDS
   return {revision:planRevision??Number(JSON.parse(v.record).revision),allowedFields,deleted:false,
-   blocked:!adjustable,frozen:!adjustable,graphExists:adjustable&&graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined}
+   blocked:t.kind==='DAG'?!adjustable:simulation?false:!adjustable,
+   frozen:t.kind==='DAG'?!adjustable:simulation?false:!adjustable,
+   graphExists:adjustable&&graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined&&!simulation}
  }
  const chat=createConversations(store,{access,now:Date.now})
  // Real catalog and planner names for threads, when those sources answer for this actor. A missing
@@ -483,7 +510,7 @@ export function registerRoutes(store:Store,opts:Options){
     }
     if(path==='settings'&&method==='POST'&&input.action==='bind'&&opts.bindRepository)
      return services.settings(actor,pid,input,'bind',recheck)
-    if((path==='settings'||path==='check')&&opts.profiles)
+    if((path==='settings'||path==='check')&&profiles)
      return services.settings(actor,pid,input,method==='GET'?'read':path==='check'?'check':'save',recheck)
     if((path==='specifications'||path==='spec-action')&&opts.specifications||
       (path==='evidence'||path==='qa-action')&&opts.evidence||path==='runtime'&&(opts.runtime||input.inspect!==undefined&&opts.inspect)){
@@ -581,11 +608,12 @@ export function registerRoutes(store:Store,opts:Options){
      }
      if(path==='switch'){
       if(digest(input.snapshot)!==digest(snapshot))throw Error('CONFLICT')
-      return engine.requestSwitch(pin)
+      return simulation?simulation.switchOn(actor,{actor,projectId:pid,versionId}):engine.requestSwitch(pin)
      }
-     const reason=String(input.reason??'').trim()
-     if(!reason||input.digest!==pin)throw Error('CONFLICT')
-     return path==='recover'?engine.recover(pin,reason):engine.rollback(pin,reason)
+    const reason=String(input.reason??'').trim()
+    if(!reason||input.digest!==pin)throw Error('CONFLICT')
+    if(path==='recover'&&simulation)return simulation.resume({actor,projectId:pid,versionId})
+    return path==='recover'?engine.recover(pin,reason):engine.rollback(pin,reason)
     }
     if(versionId&&opts.catalog&&['components','component-preview','component-lock'].includes(path)){
      const catalog=createComponents(store,opts.catalog),scope={projectId:pid,versionId}
@@ -635,7 +663,7 @@ export function registerRoutes(store:Store,opts:Options){
         }
         const reviewed=!!p.review&&!!p.approval&&p.frozen
         const proposal=patch(p)
-        return {graph:p.graph,digest:p.digest,reviewed,...(proposal?{diff:proposal.diff}:{}),status:preview(p.graph,reviewed),gaps:ports.dispatch?[]:['RUN_AUTHORITY']}
+        return {graph:p.graph,digest:p.digest,reviewed,...(proposal?{diff:proposal.diff}:{}),status:preview(p.graph,reviewed),gaps:ports.dispatch||ports.simulate?[]:['RUN_AUTHORITY']}
        }
        if(path==='publication'){
         const {absent,gaps,missing,extra,pending,complete}=await planner.readDiff(d)
@@ -716,5 +744,6 @@ export function registerRoutes(store:Store,opts:Options){
   }
   return routes
  }})
- return {routes:host.routes,handle:(request:Request)=>requestPlans.run(new Map(),()=>host.handle(request))}
+ return {routes:host.routes,handle:(request:Request)=>requestPlans.run(new Map(),()=>host.handle(request)),
+  ...(direct?{directLlm:direct}:{}),...(simulation?{simulation}:{})}
 }

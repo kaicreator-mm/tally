@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {checked,saveConfig,projectTarget,validateAgentConcurrency,concurrencyRange,normalizeCli,ciState,validRepository,projectLinks} from '../../../../apps/tally-web/src/features/v220/settings/index.ts'
+import {checked,saveConfig,validate,projectTarget,validateAgentConcurrency,concurrencyRange,normalizeCli,ciState,validRepository,projectLinks,validLlmUrl,validLlmModel,fieldsOf} from '../../../../apps/tally-web/src/features/v220/settings/index.ts'
 const a={projectId:'a',kind:'Agent',alias:'builder',address:'localhost',port:5001,credential:'device',policy:'PIN',revision:2}
 const receipt={...a,passed:true,checkId:'ref1',expires:90}
 test('any edit invalidates the probe, even when a different project has the same name',()=>{
@@ -9,10 +9,36 @@ test('any edit invalidates the probe, even when a different project has the same
  assert.equal(checked(a,receipt,90),false);assert.equal(checked(a,receipt,1),true)
 })
 test('disabled configurations need no probe and cannot carry its identity',()=>{
- assert.equal(saveConfig({...a,policy:'OFF'},receipt,10).checkId,null)
- assert.throws(()=>saveConfig(a,null,1))
+ assert.equal(saveConfig({...a,policy:'OFF'},receipt,{},10).checkId,null)
+ assert.throws(()=>saveConfig(a,null))
  for(const bad of [{port:0},{address:'token@host'},{alias:'x',secret:'x'},{policy:'unknown'}])
-  assert.throws(()=>saveConfig({...a,...bad,policy:bad.policy??'OFF'},null,1))
+  assert.throws(()=>saveConfig({...a,...bad,policy:bad.policy??'OFF'},null))
+})
+const llm={projectId:'a',kind:'LLM',alias:'deepseek',url:'https://api.deepseek.com',model:'deepseek-flash',revision:0}
+const llmReceipt={...llm,passed:true,checkId:'llm1',expires:90}
+test('the LLM kind carries name, full URL, model id and derived availability, never a key value',()=>{
+ assert.deepEqual(fieldsOf('LLM'),['projectId','kind','alias','url','model','revision'])
+ assert.deepEqual(validate(llm),llm)
+ assert.deepEqual(validate({...llm,hasKey:true,keySource:'user'}),llm)
+ assert.throws(()=>validate({...llm,key:'sk-test-12345678'}))
+ assert.throws(()=>validate({...llm,credential:'host'}))
+ for(const bad of [{alias:''},{url:'http://api.deepseek.com'},{url:'https://evil.example'},
+   {url:'https://user@api.deepseek.com'},{url:'https://api.deepseek.com/x?y=1'},{url:'https://api.deepseek.com/#z'},
+   {url:'https://api.deepseek.com:8443'},{model:'deepseek-chat/..'},{model:''},{revision:-1},{projectId:''}])
+  assert.throws(()=>validate({...llm,...bad}),JSON.stringify(bad))
+ assert.equal(validLlmUrl('https://api.deepseek.com/v1'),true)
+ assert.equal(validLlmModel('deepseek-v4-pro'),true)
+})
+test('an LLM save is bound to its fresh probe and the write-only key rides along once',()=>{
+ const payload=saveConfig(llm,llmReceipt,{key:'sk-test-12345678'},10)
+ assert.deepEqual(payload,{...llm,key:'sk-test-12345678',checkId:'llm1'})
+ assert.deepEqual(saveConfig(llm,llmReceipt,{},10),{...llm,checkId:'llm1'})
+ assert.deepEqual(saveConfig(llm,llmReceipt,{removeKey:true},10),{...llm,removeKey:true,checkId:'llm1'})
+ assert.throws(()=>saveConfig(llm,null))
+ assert.throws(()=>saveConfig(llm,llmReceipt,{},90))
+ const checkedRow=checked(llm,llmReceipt,10)
+ assert.equal(checkedRow,true)
+ assert.equal(checked({...llm,model:'deepseek-v4-pro'},llmReceipt,10),false)
 })
 test('version names are unique per project, selection requires the exact binding',()=>{
  const p={projectId:'a',versions:[{name:'v1',versionId:'one'}]}

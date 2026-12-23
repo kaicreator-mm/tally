@@ -1,6 +1,8 @@
 import {createHash,randomUUID} from 'node:crypto'
 import type {Store} from '../storage/index.ts'
 import {Refusal} from '../ports/index.ts'
+import {llmModel,llmUrlShape} from '../direct-llm/index.ts'
+import type {LlmProfile,SecretInput} from '../direct-llm/index.ts'
 import {parseTarget} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {digest} from '../../../../packages/tally-engineering-business/src/tasks/index.ts'
 
@@ -9,8 +11,9 @@ type Project=Readonly<{actor:string,projectId:string}>
 type Scope=Project&Readonly<{versionId:string,phase:string}>
 type Reply<S,T>={scope:S,value:T}
 type Port<S,T,A extends unknown[]=[]>=(scope:S,...args:A)=>Reply<S,T>|Promise<Reply<S,T>>
-type Profile={projectId:string,kind:'LLM'|'Agent'|'GitHub'|'CI'|'SDK',alias:string,address:string,port:number,
+type Profile={projectId:string,kind:'Agent'|'GitHub'|'CI'|'SDK',alias:string,address:string,port:number,
  credential:'host'|'none'|'device',policy:'OFF'|'INHERIT'|'PIN',revision:number}
+type AnyProfile=Profile|LlmProfile
 type Pin={path:string,hash:string}
 type Document=Pin&{approved:boolean,review:string|null,content:string,sources:string[],tasks:string[],counterexamples:string[]}
 type Design={scope:string,revision:string,selected:string[],list:Document[],frozen:boolean}
@@ -22,8 +25,8 @@ type Report={runtime:{live:string,checks:{id:string,healthy:boolean}[]},
  release:Snapshot&{eligible:boolean,independent:boolean,staged:boolean,conflict:boolean,unknown:boolean,
  permit:null|Snapshot&{expires:number},effects:string[]}}
 export type Services={
- profiles?:{read:Port<Project,Profile[]>,probe:Port<Project,boolean,[Readonly<Profile>]>,
-  save:Port<Project,boolean,[Readonly<Profile>,Fence]>},
+ profiles?:{read:Port<Project,AnyProfile[]>,probe:Port<Project,boolean,[Readonly<AnyProfile>,SecretInput?]>,
+  save:Port<Project,boolean,[Readonly<AnyProfile>,Fence,SecretInput?]>},
  bindRepository?:Port<Project,boolean,[string,Fence]>,
  specifications?:Port<Scope,Design>,decideSpec?:Port<Scope,boolean,[Decision,Fence]>,
  evidence?:Port<Scope,Evidence[]>,decideEvidence?:Port<Scope,boolean,[{row:Evidence,action:'return'|'requestAcceptance',reason:string},Fence]>,runtime?:Port<Scope,Report>,
@@ -50,9 +53,26 @@ async function read<S,T,A extends unknown[]>(scope:S,port:Port<S,T,A>,...args:A)
  if(!result?.scope||digest(result.scope)!==digest(scope))throw conflict()
  return result.value
 }
-function profile(projectId:string,x:Profile){
+// A client proposes the exact fields of one kind. The LLM kind is the host's own direct provider:
+// name, full URL and model id, plus — on read rows only — the derived key availability. A key
+// value, a policy selector, a host/port pair or a credential kind are not LLM fields.
+function profile(projectId:string,x:AnyProfile){
+ if(x.kind==='LLM'){
+  const y=x as LlmProfile&{hasKey?:unknown,keySource?:unknown}
+  const base=['projectId','kind','alias','url','model','revision'] as const
+  requireValue(y&&typeof y==='object'&&!Array.isArray(y)&&
+   Object.keys(y).every(k=>(base as readonly string[]).includes(k)||k==='hasKey'||k==='keySource')&&
+   base.every(k=>Object.hasOwn(y,k)))
+  requireValue(y.projectId===projectId&&text(y.alias)&&/^[\p{L}\p{N}._ -]{1,64}$/u.test(y.alias)&&y.alias.trim()&&
+   text(y.url)&&llmUrlShape(y.url)&&text(y.model)&&llmModel(y.model)&&
+   Number.isSafeInteger(y.revision)&&y.revision>=0&&
+   (y.hasKey===undefined||typeof y.hasKey==='boolean')&&
+   (y.keySource===undefined||y.keySource===null||y.keySource==='user'||y.keySource==='environment')&&
+   (y.hasKey===undefined)===(y.keySource===undefined))
+  return Object.freeze({...y}) as Readonly<LlmProfile>
+ }
  only(x,'projectId kind alias address port credential policy revision')
- requireValue(x.projectId===projectId&&['LLM','Agent','GitHub','CI','SDK'].includes(x.kind)&&
+ requireValue(x.projectId===projectId&&['Agent','GitHub','CI','SDK'].includes(x.kind)&&
   ['host','none','device'].includes(x.credential)&&['OFF','INHERIT','PIN'].includes(x.policy)&&
   Number.isSafeInteger(x.revision)&&x.revision>=0&&Number.isSafeInteger(x.port)&&x.port>=1&&x.port<=65535&&
   text(x.address)&&/^[a-z0-9][a-z0-9.-]{0,252}$/i.test(x.address)&&
@@ -149,18 +169,35 @@ export function serviceRoutes(ports:Services,store:Store,generation=0){
    return rows.map(x=>profile(projectId,x))
   }
   if(op==='read')return list()
-  const {checkId,...body}=input
+  const {checkId,...rest}=input
   requireValue((op==='save')===Object.hasOwn(input,'checkId'))
-  const x=profile(projectId,body as Profile),key=digest([scope,x.kind])
+  // The write-only key exists only as probe/save input. It is lifted out before the profile is
+  // judged, never becomes a profile field, and is answered by no read, response, log or record.
+  const llm=text(rest.kind)&&rest.kind==='LLM'
+  let body:Record<string,unknown>
+  const secret:SecretInput={}
+  if(llm){
+   const {key,removeKey,...fields}=rest
+   body=fields
+   if(key!==undefined){requireValue(text(key)&&(key===''||/^[\x21-\x7e]{8,256}$/.test(key)))
+    if(key!=='')secret.key=key}
+   if(removeKey!==undefined){requireValue(removeKey===true);secret.removeKey=true}
+   requireValue(!secret.key||!secret.removeKey)
+  }else body=rest
+  const x=profile(projectId,body as AnyProfile),key=digest([scope,x.kind])
   const current=async()=>(await list()).find(row=>row.kind===x.kind)
-  const old=await current()
+  const stored=await current()
+  // The LLM kind starts from an implicit unconfigured row at revision 0, so a first save has a
+  // basis; every other kind still requires a row the provider actually returned.
+  const old=stored??(llm?
+   {projectId,kind:'LLM' as const,alias:'',url:'',model:'',revision:0,hasKey:false,keySource:null} as LlmProfile:null)
   if(!old||old.revision!==x.revision)throw conflict()
-  const pin=digest([await recheck(),old,x])
+  const pin=digest([await recheck(),old,x,...(llm?[digest([secret.key??null,secret.removeKey===true])]:[])])
   if(op==='check'){
-   requireValue(x.policy!=='OFF')
+   requireValue(x.kind==='LLM'||x.policy!=='OFF')
    checks.delete(key)
    if(store.transact(store.snapshot().revision,()=>true).kind!=='applied')throw conflict()
-   const passed=await read(scope,port.probe,x)===true
+   const passed=await read(scope,port.probe,x,...(llm?[secret]:[]))===true
    const proof={id:randomUUID(),expires:Date.now()+60000,pin}
    if(passed){
     for(const [k,p] of checks)if(p.expires<=Date.now())checks.delete(k)
@@ -170,12 +207,22 @@ export function serviceRoutes(ports:Services,store:Store,generation=0){
    return {...x,passed,expires:proof.expires,checkId:passed?proof.id:''}
   }
   const check=checks.get(key)
-  if(x.policy==='OFF'?checkId!==null:!check||check.id!==checkId||check.expires<=Date.now()||check.pin!==pin)throw conflict()
+  if(x.kind==='LLM'||x.policy!=='OFF'){
+   if(!check||check.id!==checkId||check.expires<=Date.now()||check.pin!==pin)throw conflict()
+  }else if(checkId!==null)throw conflict()
   checks.delete(key)
+  // The provider records which check the save was bound to; the receipt carries no key material.
+  if(llm&&check)secret.check={id:check.id,expires:check.expires}
   const result=await effect(scope,'profile',x,async f=>{
-   if(await read(scope,port.save,x,f)!==true)return false
+   if(await read(scope,port.save,x,f,...(llm?[secret]:[]))!==true)return false
    const saved=await current()
-   if(!saved||digest(saved)!==digest({...x,revision:x.revision+1}))throw conflict()
+   if(!saved)throw conflict()
+   if(x.kind==='LLM'){
+    const y=saved as LlmProfile
+    // Availability is the provider's live answer; the proposed fields and the revision must match.
+    requireValue(y.alias===x.alias&&y.url===x.url&&y.model===x.model&&y.revision===x.revision+1&&
+     typeof y.hasKey==='boolean'&&(y.hasKey?(y.keySource==='user'||y.keySource==='environment'):y.keySource===null))
+   }else if(digest(saved)!==digest({...x,revision:x.revision+1}))throw conflict()
    return saved
   })
   if(!result)throw conflict()

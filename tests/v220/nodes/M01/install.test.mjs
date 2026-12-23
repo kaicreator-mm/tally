@@ -119,7 +119,7 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  assert.equal(restored.reviewed,false)
  assert.deepEqual(restored.gaps,['RUN_AUTHORITY'])
  await current.stop()
- current=await startInstalled(open)
+ current=await startInstalled(open,()=>({}))
  assert.equal((await (await read()).json()).kind,'local-only')
  assert.equal((await post('plan',{...scope,workflows:true})).status,503)
 })
@@ -195,7 +195,7 @@ try{
  }
  const projectId=await create('projects','createProject',{kind:'GLOBAL'},{name:'Orders'})
  const versionId=await create('projects/'+projectId+'/versions','createVersion',{kind:'PROJECT',projectId,versionId:null},{canonicalVersion:'2.2'})
- config={projectId,kind:'LLM',address:'model.example',alias:'local',port:443,credential:'host',revision:1,policy:'PIN'}
+ config={projectId,kind:'Agent',address:'model.example',alias:'local',port:443,credential:'host',revision:1,policy:'PIN'}
  const checked=await (await post('check',config)).json()
  assert.equal(checked.passed,true)
  db=openKnown({directory:location,evidenceDirectory:location+'.continuity',namespace:'tally',migrations:withCutover(cut.CUTOVER)}).store

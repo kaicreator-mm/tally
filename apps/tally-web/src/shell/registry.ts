@@ -5,6 +5,7 @@ import {Workbench} from '../features/v220/workbench/Workbench.tsx'
 import {loadTasks,initial as initialTaskQuery} from '../features/v220/workbench/index.ts'
 import {MePage} from '../features/v220/account/Me.tsx'
 import {ProjectList} from '../features/v220/projects/index.tsx'
+import {ProjectCreateForm} from '../features/v220/projects/ProjectCreateForm.tsx'
 import type {Project} from '../features/v220/projects/index.tsx'
 import {Settings} from '../features/v220/settings/Settings.tsx'
 import type {Ports} from '../features/v220/settings/Settings.tsx'
@@ -179,6 +180,14 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   }
   const headers=async()=> (await request<{data:Header[]}>('projects')).data
   const get=async(id:string)=>{const x=(await headers()).find(x=>x.projectId===id);if(!x)throw Error('PROJECT');return project(x)}
+  // Creating a project: the name goes through the same NFKC dedup and optional repository as before;
+  // the repository, when given, is registered for the new project alone.
+  const createProject=async(name:string,repository:string):Promise<Project>=>{
+   if(repository.length>4096)throw Error('REPOSITORY')
+   const projectId=await command('projects','createProject',null,{name})
+   if(repository.trim())await request('project-detail',{projectId,content:repository})
+   return get(projectId)
+  }
   const command=async(path:string,action:string,id:string|null,payload:object,expectedRevision=0)=>{
    const scope=id?{kind:'PROJECT',projectId:id,versionId:null}:{kind:'GLOBAL'}
    return (await request<{evidenceRefs:string[]}>(path,{schemaVersion:1,action,payload,scope,expectedRevision,commandId:crypto.randomUUID()})).evidenceRefs[0]
@@ -193,18 +202,20 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     return h(VersionRecord,{data,lang:language==='en'?'en':'zh'})
    }))
   }
+  if(page==='project-new'){
+   return load(async()=>{
+    const list=await headers()
+    return h(ProjectCreateForm,{projects:list.map(x=>({projectId:x.projectId,name:x.name})),lang:language,ports:{
+     create:createProject,
+     done:projectId=>{cache.project={projectId,version:''};location.hash=formatLocation({page:'projects',projectId})},
+    }})
+   })
+  }
   if(page==='projects'){
    return load(async()=>{
     const list=await headers(),initial=await Promise.all(list.map(project))
    return h('section',null,h('p',null,message('仓库名仅作登记，执行需单独授权。运行和交付状态请到运维页核验。','Repository names require separate authorization. Verify deployments under Operations.')),
-    h('ul',null,...list.map(x=>h('li',{key:x.projectId},x.name+' · '+(x.binding?x.binding.repoId:message('待绑定','Unbound'))))),
     h(ProjectList,{initial,restore:cache.project,lang:language,ports:{
-     create:async(name,repository)=>{
-      if(repository.length>4096)throw Error('REPOSITORY')
-      const projectId=await command('projects','createProject',null,{name})
-      if(repository.trim())await request('project-detail',{projectId,content:repository})
-      return get(projectId)
-     },
      completeGoal:async(id,versionId,goal)=>{
       await request('project-detail',{projectId:id,versionId,content:goal})
       return get(id)

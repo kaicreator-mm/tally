@@ -15,7 +15,7 @@ test('project-name uniqueness backfills after cutover and survives another cold 
  t.after(()=>rmSync(directory,{recursive:true,force:true,maxRetries:50,retryDelay:50}))
  const location=join(directory,'installed'),migrations=withCutover(CUTOVER)
  assert.ok(migrations.findIndex(item=>item.id==='host-core/2')>migrations.findIndex(item=>item.id==='cutover/1'))
- const previous=migrations.filter(item=>item.id!=='host-core/2')
+ const previous=migrations.filter(item=>!['host-core/2','direct-llm/1'].includes(item.id))
  const created=createNew(options(location,previous))
  assert.equal(created.kind,'opened')
  const inserted=created.store.transact(created.store.snapshot().revision,tx=>{

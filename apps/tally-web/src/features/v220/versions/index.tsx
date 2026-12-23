@@ -1,7 +1,10 @@
 import {PHASE_LABELS,SKIP_STATE_LABELS,STATE_LABELS,versionRecordFilename,versionRecordJson} from './model.ts'
 import type {VersionRecordData} from './model.ts'
 export type {VersionRecordData} from './model.ts'
+import {DataTable} from '../list/index.ts'
+import type {Column} from '../list/index.ts'
 export type VersionRecordLang='zh'|'en'
+type HistoryRow=Extract<NonNullable<VersionRecordData['runtime']>,{available:true}>['history'][number]
 const copy={
  zh:{
   goal:'版本目标',missingGoal:'未填写版本目标',acceptance:'验收条件',missingAcceptance:'未填写验收条件',
@@ -48,6 +51,19 @@ export function downloadVersionRecord(data:VersionRecordData,onExport?:ExportVer
 }
 export function VersionRecord({data,lang='zh',onExport}:{data:VersionRecordData,lang?:VersionRecordLang,onExport?:ExportVersionRecord}){
  const t=copy[lang],skipped=data.phases.filter(row=>row.source==='skip'&&row.skip)
+ const progressColumns:Column<VersionRecordData['phases'][number]>[]=[
+  {key:'phase',header:t.phase,cell:row=>PHASE_LABELS[row.phase][lang]},
+  {key:'source',header:t.source,cell:row=>row.source==='plan'?t.sourcePlan:row.source==='skip'?t.sourceSkip:t.sourceChat},
+  {key:'progress',header:t.progressValue,wrap:true,cell:row=>row.source==='skip'&&row.skip?row.skip.reason:row.source==='plan'&&row.plan?row.plan.tasks+' '+t.planTasks
+   :t.sourceChat+' '+row.chat.rounds+' '+t.rounds+' · '+row.chat.messages+' '+t.messages},
+  {key:'planState',header:t.planState,cell:row=>row.source==='skip'&&row.skip?SKIP_STATE_LABELS[row.skip.state][lang]:row.source==='plan'&&row.plan?STATE_LABELS[row.plan.state][lang]:'—'},
+ ]
+ const historyColumns:Column<HistoryRow>[]=[
+  {key:'time',header:t.time,cell:row=>row.time},
+  {key:'source',header:t.sourceLabel,cell:row=>row.source},
+  {key:'decision',header:t.decision,cell:row=>row.decision},
+  {key:'actor',header:t.actor,cell:row=>row.actor},
+ ]
  return <section className="version-record">
   <h2>{data.project} · {data.version}</h2>
   <p>{t.goal} · {data.goal??t.missingGoal}</p>
@@ -55,16 +71,7 @@ export function VersionRecord({data,lang='zh',onExport}:{data:VersionRecordData,
   <button type="button" onClick={()=>downloadVersionRecord(data,onExport)}>{t.export}</button>
   <p>{t.exportHint}</p>
   <h3>{t.progress}</h3>
-  <table>
-   <thead><tr><th>{t.phase}</th><th>{t.source}</th><th>{t.progressValue}</th><th>{t.planState}</th></tr></thead>
-   <tbody>{data.phases.map(row=><tr key={row.phase}>
-    <td>{PHASE_LABELS[row.phase][lang]}</td>
-    <td>{row.source==='plan'?t.sourcePlan:row.source==='skip'?t.sourceSkip:t.sourceChat}</td>
-    <td>{row.source==='skip'&&row.skip?row.skip.reason:row.source==='plan'&&row.plan?row.plan.tasks+' '+t.planTasks
-     :t.sourceChat+' '+row.chat.rounds+' '+t.rounds+' · '+row.chat.messages+' '+t.messages}</td>
-    <td>{row.source==='skip'&&row.skip?SKIP_STATE_LABELS[row.skip.state][lang]:row.source==='plan'&&row.plan?STATE_LABELS[row.plan.state][lang]:'—'}</td>
-   </tr>)}</tbody>
-  </table>
+  <DataTable rows={data.phases} columns={progressColumns} rowKey={row=>row.phase}/>
   {skipped.length>0&&<section aria-label={t.skippedPhases}>
    <h3>{t.skippedPhases}</h3>
    <ul>{skipped.map(row=>{const skip=row.skip!;return <li key={row.phase}><article>
@@ -95,12 +102,8 @@ export function VersionRecord({data,lang='zh',onExport}:{data:VersionRecordData,
   {data.snapshots.truncated?<p role="status">{t.truncated} ({t.limit} {data.snapshots.perPhaseLimit})</p>:null}
   <h3>{t.releases}</h3>
   {data.runtime===null?<p>{t.noRuntime}</p>:data.runtime.available===false?<p role="status">{t.runtimeDown}</p>:<>
-   {data.runtime.history.length===0?<p>{t.noReleases}</p>:<table>
-    <thead><tr><th>{t.time}</th><th>{t.sourceLabel}</th><th>{t.decision}</th><th>{t.actor}</th></tr></thead>
-    <tbody>{data.runtime.history.map((row,index)=><tr key={index}>
-     <td>{row.time}</td><td>{row.source}</td><td>{row.decision}</td><td>{row.actor}</td>
-    </tr>)}</tbody>
-   </table>}
+   {data.runtime.history.length===0?<p>{t.noReleases}</p>:<DataTable rows={data.runtime.history} columns={historyColumns}
+    rowKey={(_row,index)=>String(index)}/>}
    <details>
     <summary>{t.release} · {data.runtime.release.candidate??data.runtime.release.baseline}</summary>
     <p>{t.target} {data.runtime.release.target} · {t.baseline} {data.runtime.release.baseline} · {t.candidate} {data.runtime.release.candidate??'—'}</p>

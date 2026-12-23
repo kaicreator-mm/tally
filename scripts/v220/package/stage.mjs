@@ -21,9 +21,10 @@ function copy(from,to,keep=()=>true){
  }else if(!stat.isFile())throw Error('NOT_FILE')
  else if(keep(from))copyFileSync(from,to,constants.COPYFILE_EXCL)
 }
+const simulationAcceptance=join(source,'apps','tally-host','src','simulation-project','host-acceptance','orders-csv.test.mjs')
 for(const pkg of ['apps/tally-host','packages/tally-engineering-business','packages/tally-contracts']){
  const path=pkg+'/src'
- copy(join(source,path),join(out,path),f=>!f.endsWith('.test.ts')&&(f.endsWith('.ts')||
+ copy(join(source,path),join(out,path),f=>f===simulationAcceptance||!f.endsWith('.test.ts')&&(f.endsWith('.ts')||
   (f.startsWith(join(source,'packages/tally-engineering-business/src/knowledge/import/sources')+sep)&&/\.(json|tsv)$/.test(f))))
 }
 // Copy the already verified, platform-local production closure only. No npm scripts in the staged installation.
