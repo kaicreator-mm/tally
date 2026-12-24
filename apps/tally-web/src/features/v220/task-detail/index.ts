@@ -33,3 +33,6 @@ export function safeRef(row:Pick<Row,'attemptId'|'refId'|'digest'>,p:Preview,now
   /^[a-f0-9]{64}$/.test(p.digest)&&row.digest===p.digest&&p.value.length<=1048576&&
   (['text','file'].includes(p.kind)||p.kind==='link'&&/^https:\/\/[^\s@/]+(?:\/|$)/i.test(p.value))
 }
+
+// R8.1 C04 pure handoff model/ports (kept in .ts so Node strip-types consumers never import .tsx here).
+export * from './handoff.ts'

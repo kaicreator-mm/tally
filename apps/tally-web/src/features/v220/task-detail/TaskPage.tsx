@@ -2,19 +2,23 @@ import {useEffect,useId,useRef,useState} from 'react'
 import {copy} from '../../../i18n/v220/W07/index.ts'
 import {readPage,safeRef,numberAttempts} from './index.ts'
 import type {Group,Preview,Row} from './index.ts'
+import {TaskHandoff} from './TaskHandoff.tsx'
+import type {TaskHandoffOptions} from './TaskHandoff.tsx'
 import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 type Lang=keyof typeof copy
 type Attempt={attemptId:string,status:string,startedAt:string,exitCode:number|null,adapter?:string,
   attemptNo?:number,endedAt?:string|null,executor?:{adapterId?:string}}
-type Props={extensions?:React.ReactNode,target:TaskKey,status:string,attempts:Attempt[],lang?:Lang,chat:(key:TaskKey)=>void,edit:(key:TaskKey)=>void,
- load:(id:string,group:Group,cursor:string|null)=>Promise<{rows:Row[],next:string|null}>,open:(row:Row)=>Promise<Preview>}
+export type TaskPageProps={extensions?:React.ReactNode,target:TaskKey,status:string,attempts:Attempt[],lang?:Lang,chat:(key:TaskKey)=>void,edit:(key:TaskKey)=>void,
+ load:(id:string,group:Group,cursor:string|null)=>Promise<{rows:Row[],next:string|null}>,open:(row:Row)=>Promise<Preview>,handoff?:TaskHandoffOptions}
+type Props=TaskPageProps
 const groups:Group[]=['logs','commits','context','artifacts']
 export function TaskPage(p:Props){
  const t=copy[p.lang??'zh'],k=p.target
  return <article><h2>{k.projectId} / {k.versionId} / {k.phase} / {k.taskId} · {p.status}</h2>
  <button type="button" onClick={()=>p.chat(k)}>{t[5]}</button><button type="button" onClick={()=>p.edit(k)}>{t[6]}</button>
  {p.extensions}
- <AttemptGroup key={JSON.stringify([k,p.attempts.map(x=>x.attemptId)])} {...p}/></article>
+ <AttemptGroup key={JSON.stringify([k,p.attempts.map(x=>x.attemptId)])} {...p}/>
+ <TaskHandoff target={k} lang={p.lang??'zh'} {...(p.handoff?{options:p.handoff}:{})}/></article>
 }
 export function AttemptGroup({attempts,lang='zh',load,open}:Props){
  const t=copy[lang]
