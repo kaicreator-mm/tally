@@ -26,3 +26,82 @@ export type Github={
   // The commit a ref points at right now, as a full object id.
   head(repo:string,ref:string):Promise<Sourced<string>>
 }
+
+// R8.1 C02 independent read-only extension port. Raw file text, issue/PR/comment bodies and
+// transport bodies/headers never cross this boundary: content is represented by sha256 digests,
+// byte lengths and secret-redacted single-line summaries, and commits carry full object ids.
+
+export type GithubCommit={
+  sha:string
+  treeSha:string
+  parentShas:string[]
+  messageDigest:string
+  messageSummary:string
+  committedAt:string|null
+}
+export type GithubComparisonFile={path:string,status:string,previousPath:string|null}
+export type GithubComparison={
+  status:'ahead'|'behind'|'diverged'|'identical'
+  aheadBy:number
+  behindBy:number
+  mergeBaseSha:string|null
+  commits:GithubCommit[]
+  files:GithubComparisonFile[]
+  totalCommits:number
+  // True when the API cut the commits or files array short (e.g. >300 files or >250 commits without pages).
+  truncated:boolean
+}
+export type GithubPull={
+  number:number
+  repo:string
+  state:'open'|'closed'
+  draft:boolean
+  headSha:string
+  headRef:string
+  baseRef:string
+  mergeCommitSha:string|null
+  mergedAt:string|null
+  updatedAt:string|null
+  title:string
+}
+export type GithubIssueDetail={
+  number:number
+  repo:string
+  state:'open'|'closed'
+  stateReason:Id|null
+  title:string
+  labels:string[]
+  createdAt:string|null
+  updatedAt:string|null
+  closedAt:string|null
+  bodyDigest:string
+  bodyLength:number
+}
+export type GithubComment={
+  id:number
+  repo:string
+  issueNumber:number|null
+  createdAt:string|null
+  updatedAt:string|null
+  bodyDigest:string
+  bodyLength:number
+  author:string|null
+}
+export type GithubListOptions={
+  state?:'open'|'closed'|'all'
+  since?:string|null
+  sort?:'updated'|'created'
+  direction?:'asc'|'desc'
+  perPage?:number
+}
+export type GithubReadPort = Github & {
+  commit(repo:string,sha:string):Promise<Sourced<GithubCommit>>
+  compare(repo:string,base:string,head:string):Promise<Sourced<GithubComparison>>
+  pull(repo:string,number:number):Promise<Sourced<GithubPull>>
+  pulls(repo:string,options?:GithubListOptions):Promise<Sourced<Page<GithubPull>>>
+  issueDetail(repo:string,number:number):Promise<Sourced<GithubIssueDetail>>
+  issues(repo:string,options?:GithubListOptions):Promise<Sourced<Page<GithubIssueDetail>>>
+  issueComments(repo:string,number:number,options?:{since?:string|null,perPage?:number}):Promise<Sourced<Page<GithubComment>>>
+  comments(repo:string,options?:{since?:string|null,perPage?:number}):Promise<Sourced<Page<GithubComment>>>
+  comment(repo:string,commentId:number):Promise<Sourced<GithubComment>>
+}
