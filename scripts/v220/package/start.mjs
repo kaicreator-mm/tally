@@ -5,6 +5,40 @@ import {once} from 'node:events'
 import {verify} from './integrity.mjs'
 const root=realpathSync.native(fileURLToPath(new URL('../../../',import.meta.url)))
 
+// Snapshot the resolved two-module job. No callbacks, accessors or repair
+// evidence may enter through the initial context.
+function compactPort(value){
+ function requirePort(ok){if(!ok)throw Error('INVALID_PORTS')}
+ function copy(x,depth=0){
+  requirePort(depth<=16)
+  if(x===null||typeof x==='boolean'||typeof x==='string'||Number.isFinite(x))return x
+  const array=Array.isArray(x)
+  requirePort(array||(x&&Object.getPrototypeOf(x)===Object.prototype))
+  const keys=Reflect.ownKeys(x)
+  if(array)requirePort(keys.length===x.length+1)
+  const out=array?[]:{}
+  for(const key of keys){
+   if(array&&key==='length')continue
+   const desc=Object.getOwnPropertyDescriptor(x,key)
+   requirePort(typeof key==='string'&&key!=='__proto__'&&desc?.enumerable&&'value' in desc)
+   if(array)requirePort(key===String(out.length))
+   out[key]=copy(desc.value,depth+1)
+  }
+  return Object.freeze(out)
+ }
+ const exact=(x,keys)=>x&&Object.getPrototypeOf(x)===Object.prototype&&
+  Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k))
+ const text=x=>typeof x==='string'&&x.trim().length>0&&!x.includes('\0')
+ const agent=copy(value)
+ requirePort(exact(agent,['projectId','versionId','initial'])&&text(agent.projectId)&&text(agent.versionId))
+ const job=agent.initial
+ requirePort(exact(job,['requirement','contract','files','examples'])&&text(job.requirement)&&
+  text(job.contract)&&Array.isArray(job.examples))
+ const paths=['candidate/src/policy.mjs','candidate/src/service.mjs']
+ requirePort(exact(job.files,paths)&&paths.every(k=>text(job.files[k])&&job.files[k].length<=16384))
+ return agent
+}
+
 // Only the trusted embedding process can supply ports. No dynamic imports, credentials,
 // grant objects or service selectors are accepted from argv, files or HTTP.
 function services(provide,context){
@@ -17,6 +51,9 @@ function services(provide,context){
   const value=Object.getOwnPropertyDescriptor(result,key)?.value
   if(['verifyEngineering','confirmVerifierNoEffect','workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository','proposePatch','decideEvidence'].includes(key)){
    if(typeof value!=='function')throw Error('INVALID_PORTS')
+  }else if(key==='compactAgent'){
+   ports.compactAgent=compactPort(value)
+   continue
   }else if(key==='profiles'){
    const fields=['read','probe','save']
    if(!value||Object.getPrototypeOf(value)!==Object.prototype||Reflect.ownKeys(value).length!==fields.length||
@@ -31,6 +68,7 @@ function services(provide,context){
   }else throw Error('INVALID_PORTS')
   ports[key]=value
  }
+ if(ports.compactAgent&&(!ports.verifyEngineering||ports.workflows||ports.profiles))throw Error('INVALID_PORTS')
  return ports
 }
 

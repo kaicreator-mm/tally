@@ -15,3 +15,5 @@ export {digest,requireFact,valid} from './tasks/index.ts'
 export * from './engineering.ts'
 export * from './project-plan.ts'
 export * from './quality-run.ts'
+
+export * from './compact-agent.ts'

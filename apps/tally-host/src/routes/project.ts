@@ -1,6 +1,6 @@
 // Default local composition. Model outputs are archived proposals, never approved project writes.
 // A verifier may be supplied only by the trusted host. The UI never gets an executable port.
-import {EngineeringWorkflowElement,ProjectPlanElement,StageExitElement,digest,proposePhase,engineeringBlockCode,requireFact,
+import {CompactAgentElement,type Evidence,type CompactJob,EngineeringWorkflowElement,ProjectPlanElement,StageExitElement,digest,proposePhase,engineeringBlockCode,requireFact,
  type FailureFacts} from '../../../../packages/tally-engineering-business/v220.ts'
 import {targetKey,type Phase,type TaskKey,type Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Id} from '../ports/index.ts'
@@ -13,7 +13,7 @@ import {lastBuildForRepair,latestProof,reserveVerifierRun,type RunProof} from '.
 
 type Verification={projectId:string,versionId:string,task:string,candidate:string,inputDigest:string,buildInputDigest?:string,taskInputDigest?:string,candidateDigest?:string,proposal:string,inputs:string[]}
 export type VerifyEngineering=(request:Verification)=>Promise<{
- candidate:string,task:string,run:string,summary:string,passed:boolean,failed:string[],reproduction:string
+ candidate:string,task:string,run:string,summary:string,development?:Evidence,passed:boolean,failed:string[],reproduction:string
 }>
 const denied=async()=>{throw Error('EXTERNAL_WRITE_DISABLED')}
 const publication={github:{blocking:denied,blockedBy:denied},list:denied,start:denied}
@@ -30,7 +30,8 @@ function result(task:string,ok:boolean,code:string,output:string,candidate:strin
   evidence:[{kind:'artifact',refId:'result-'+inputDigest.slice(0,30),label:task+' result',mediaType:'application/json',
     text:output||JSON.stringify({code})}]}
 }
-export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,verify?:VerifyEngineering):Workflows{
+export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,verify?:VerifyEngineering,
+ compact?:{projectId:string,versionId:string,initial:CompactJob}):Workflows{
  return c=>{
   const {projectId,versionId,actor}=c,phase=c.phase as Phase,at=phases.indexOf(phase)
   if(at<0)return null
@@ -109,7 +110,7 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
     const rejected=(code:string,blocked?:string)=>({inputDigest:stamp,...(blocked?{blocked}:{}),execute:async()=>result(task,false,code,'',candidate,stamp)})
     if(action.node.executor.mode==='agent'){
      const generation=new EngineeringWorkflowElement(async input=>(await llm.complete({projectId,phase,input})).content)
-     let failure:FailureFacts|undefined
+     let failure:FailureFacts|undefined,development:Evidence|undefined
      const previousBuild=task==='D1'&&prior?.plan===job.plan
       ?(prior.state==='CHANGED'?prior:lastBuildForRepair(store,action.node.key,job.plan)):null
      if(previousBuild){
@@ -122,11 +123,46 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
        if(!observation||typeof observation.passed!=='boolean'||!Array.isArray(observation.failed))
         return rejected('HISTORY_INVALID','HISTORY_INVALID')
        if(observation.passed===false&&observation.failed.length){
+        development=observation.development
         failure={candidate:failed.candidate,report:failed.report,failed:observation.failed,
          observed:observation.summary,reproduction:observation.reproduction}
         inputs.push(previousBuild.output)
        }
       }
+     }
+     if(task==='D1'&&compact?.projectId===projectId&&compact.versionId===versionId){
+      if(!verify)return rejected('NO_VERIFIER','NO_VERIFIER')
+      const agent=new CompactAgentElement(async input=>(await llm.complete({projectId,phase,input})).content)
+      try{
+       const files=failure&&previousBuild?JSON.parse(JSON.parse(previousBuild.output).deliverable):compact.initial.files
+       if(failure&&(!development||!previousBuild||digest([previousBuild.inputDigest,previousBuild.output])!==failure.candidate))
+        return rejected('HISTORY_INVALID','HISTORY_INVALID')
+       const request:CompactJob={...compact.initial,files,
+        requirement:JSON.stringify({requirements,instruction:job.instruction,design:inputs.slice(0,failure?-1:undefined)}),
+        ...(development?{evidence:development}:{})}
+       const baseInputDigest=agent.prepare(request).inputDigest
+       if(prior?.plan===job.plan&&(prior.baseInputDigest??prior.inputDigest)===baseInputDigest){
+        const err=prior.state==='FAILED'&&prior.output?JSON.parse(prior.output):null
+        if(prior.correctionUsed||err?.code!=='INVALID_PROPOSAL')return rejected('NO_PROGRESS','NO_PROGRESS')
+        request.correction=err.message
+       }
+       const {inputDigest}=agent.prepare(request)
+       return {inputDigest,baseInputDigest,correctionUsed:!!request.correction,execute:async()=>{
+        if(!current())return result(task,false,'STALE_CONTEXT','',candidate,inputDigest)
+        const r=await agent.run(request)
+        if(r.status!=='COMPLETE'){
+         const reason=r.status==='FAILED'?{code:'INVALID_PROPOSAL',message:r.reason.code}:r.reason
+         const out=result(task,false,reason.code,JSON.stringify(reason),candidate,inputDigest)
+         out.detail.workflowStatus=r.status;out.detail.unknown=r.status==='UNKNOWN'
+         return out
+        }
+        if(!current())return result(task,false,'STALE_CONTEXT','',candidate,inputDigest)
+        if(development&&digest(r.value.files)===development.candidateDigest)
+         return result(task,false,'NO_PROGRESS','',candidate,inputDigest)
+        const content=JSON.stringify({deliverable:JSON.stringify(r.value.files),criteria:action.node.criteria,scope:r.value.scope})
+        return result(task,true,'',content,digest([inputDigest,content]),inputDigest)
+       }}
+      }catch{return rejected('INVALID_CONTEXT','INVALID_CONTEXT')}
      }
      const base={compact:true,action,requirements,instruction:job.instruction,upstream:inputs,...(failure?{failure}:{})}
      let request:Parameters<typeof generation.prepare>[0]=base
@@ -185,6 +221,11 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
       typeof r.reproduction!=='string'||!r.reproduction.trim())return fail('INVALID_RECEIPT')
      const receipt:VerifyResult={candidate:r.candidate,task,run:r.run.trim(),summary:r.summary,
       passed:r.passed,failed:[...r.failed],reproduction:r.reproduction}
+     if(r.development){
+      if(r.development.run!==receipt.run||r.development.kind!=='dev'||digest(r.development.failed)!==digest(receipt.failed))
+       return fail('INVALID_RECEIPT')
+      receipt.development=r.development
+     }
      const conflict=reserveVerifierRun(store,requestId,receipt.run)
      if(conflict){
       const denied=fail(conflict)

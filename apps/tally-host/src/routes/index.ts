@@ -79,7 +79,7 @@ type Options=Services&{origin:string,installedGeneration?:number,
  // Test seams for the default direct LLM provider; the shipped composition uses the real network
  // and the real environment.
  directFetch?:typeof globalThis.fetch,directEnv?:NodeJS.ProcessEnv,
- projectMode?:boolean,verifyEngineering?:VerifyEngineering,simulateProject?:boolean,simulation?:SimulationComposition}
+ projectMode?:boolean,verifyEngineering?:VerifyEngineering,compactAgent?:Parameters<typeof projectWorkflows>[3],simulateProject?:boolean,simulation?:SimulationComposition}
 const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,string>}).query??{}
 type PlanState='DRAFT'|'REVIEWED'|'APPROVED'|'FROZEN'
 type VersionSnapshot={phase:Phase,seq:number,revision:number,digest:string,state:PlanState,tasks:number,
@@ -123,7 +123,7 @@ export function registerRoutes(store:Store,opts:Options){
  const simulation=opts.simulation??(opts.simulateProject&&direct?createSimulationComposition({store,attempts,directLlm:direct,
   runRoot:join(dirname(store.path),'simulations'),serve:{host:'127.0.0.1',port:0}}):null)
  const engineering=!!opts.projectMode&&!!direct&&!simulation&&!opts.workflows
- if(engineering&&direct)opts={...opts,workflows:projectWorkflows(store,direct,opts.verifyEngineering)}
+ if(engineering&&direct)opts={...opts,workflows:projectWorkflows(store,direct,opts.verifyEngineering,opts.compactAgent)}
  if(simulation)opts={...opts,workflows:simulation.workflows,specifications:simulation.specifications,decideSpec:simulation.decideSpec,
   evidence:simulation.evidence,decideEvidence:simulation.decideEvidence,runtime:simulation.runtime,deployment:simulation.deployment,
   inspect:simulation.inspect}

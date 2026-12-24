@@ -131,6 +131,24 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  await assert.rejects(startInstalled(open,()=>({evidence:{}})),/INVALID_PORTS/)
  await assert.rejects(startInstalled(open,()=>({cli:'relative/tool'})),/INVALID_PORTS/)
  await assert.rejects(startInstalled(open,()=>({cli:{unknown:'/absolute/tool'}})),/INVALID_PORTS/)
+ // Exercise the actual relocated entrypoint, including rejection and lock release.
+ const {compactOptions}=await import('../../../../scripts/v220/r6/host.mjs')
+ const compact=compactOptions({...scope,caseId:'business-0',root:join(dir,'runs'),mode:'fixture'})
+ const agent=compact.compactAgent
+ const startCompact=()=>startInstalled(open,()=>compact)
+ current=await startCompact()
+ assert.equal((await fetch('http://127.0.0.1:'+port+'/')).status,200)
+ await current.stop()
+ for(const bad of [
+  {compactAgent:agent}, {...compact,workflows(){}}, {...compact,profiles:{read(){},probe(){},save(){}}},
+  {...compact,verifyEngineering:true}, {...compact,compactAgent:null},
+  ...[{projectId:''},{versionId:42},{extra:true},{initial:{...agent.initial,evidence:{}}},
+      {initial:{...agent.initial,files:{...agent.initial.files,'../extra':'bad'}}},
+      {initial:{...agent.initial,examples:[()=>{}]}}].map(change=>({...compact,compactAgent:{...agent,...change}}))
+ ])await assert.rejects(startInstalled(open,()=>bad),/INVALID_PORTS/)
+ await assert.rejects(startInstalled(open,()=>({...compact,get compactAgent(){throw Error('getter invoked')}})),/INVALID_PORTS/)
+ current=await startCompact()
+ await current.stop()
  current=await startInstalled(open,meta=>({...provide(meta),evidence:scope=>({scope,value:[]})}))
  const evidence=await fetch(api+'evidence?'+new URLSearchParams({...scope,phase:'testing'}),{headers})
  assert.deepEqual(await evidence.json(),{items:[]})

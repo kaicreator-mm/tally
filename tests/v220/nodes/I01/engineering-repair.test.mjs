@@ -32,7 +32,7 @@ test('A/B intake changes plan and delivered inputs. Uncovered and ambiguous outp
  assert.doesNotMatch(inputs[1],/借书|orders-csv/)
 })
 
-function projectFixture(t,{answer,runId,verifier,requirement}={}){
+function projectFixture(t,{answer,runId,verifier,requirement,compactAgent}={}){
  const outcomes=[]
  const dir=scratchHere()
  const {store}=createNew({directory:dir.directory,namespace:'project',migrations:registerMigrations()})
@@ -67,7 +67,7 @@ function projectFixture(t,{answer,runId,verifier,requirement}={}){
   return {candidate:request.candidate,task:request.task,run:runId?.(request,checks.length)??'check-'+checks.length,
     summary:checks.length===1?'returned a file despite prohibition':'checked',
     passed:checks.length>1,failed:checks.length===1?['unexpected export']:[],reproduction:'return a book'}
- })
+ },compactAgent)
  const context=(phase,actor='alice')=>({...scope,phase,actor})
  assert.equal(provider(context('requirements')),null)
  complete('alice',{kind:'DAG',...scope,phase:'requirements'},requirement??'完成图书借阅。禁止导出文件')
@@ -453,4 +453,36 @@ test('D1 commit, failed IT, repaired commit and independent verification runs bi
  assert.ok(reports.every(x=>x.candidate===repaired.candidate))
  await qa('QA','CHANGED','bob','ACCEPT '+repaired.candidate)
  assert.ok(provider(context('operations')))
+})
+
+import {compactOptions} from '../../../../scripts/v220/r6/host.mjs'
+import {bank as compactBank,paths as compactPaths} from '../../../../scripts/v220/r5/bank.mjs'
+test('R6 compact D1, failed IT, scoped repair, QA and real Git receipt',async t=>{
+ const dir=scratchHere()
+ t.after(()=>dir.remove())
+ const task=compactBank('pilot')[0]
+ const opts=compactOptions({projectId:'books',versionId:'v1',caseId:task.id,mode:'fixture',root:experimentPath(dir.directory,'runs')})
+ const requests=[]
+ const {stage}=projectFixture(t,{compactAgent:opts.compactAgent,verifier:opts.verifyEngineering,requirement:task.spec,
+  answer:req=>{
+   if(!req.current)return
+   requests.push(req)
+   const files=req.repair?task.reference:task.initial
+   return JSON.stringify(Object.fromEntries(Object.keys(req.output).map(k=>[k,files[compactPaths[k==='policy'?0:1]]])))
+  }})
+ await stage('requirements')('PRD')
+ await stage('architecture')('ARCH')
+ const build=stage('implementation')
+ await build('D1')
+ await build('IT','FAILED')
+ await build('D1')
+ assert.deepEqual(Object.keys(requests[1].output),['policy'])
+ await build('IT','FAILED')
+ const repaired=await build('D1')
+ assert.deepEqual(Object.keys(requests[2].output),['service'])
+ assert.ok(requests[1].repair.example)
+ await build('IT')
+ const qa=stage('testing')
+ for(const task of ['Q1','Q2','Q3'])await qa(task)
+ await qa('QA','CHANGED','bob','ACCEPT '+repaired.candidate)
 })
