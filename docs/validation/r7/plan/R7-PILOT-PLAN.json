@@ -1,0 +1,320 @@
+{
+  "schema": 7,
+  "stage": "pilot",
+  "mode": "live",
+  "source": null,
+  "parent": null,
+  "scripts": {
+    "../../../apps/tally-host/src/routes/engineering-agent.ts": "5198fc9bbcc18616ed6437fe91caa59b03a8a47ee3a26ed3122e1b119265c7f5",
+    "../../../packages/tally-engineering-business/src/compact-agent.ts": "9d36a8d11c48c9e3db0618f6e49b19e63bfa877a5dcc88cbc4db20915c199826",
+    "../../../packages/tally-engineering-business/src/engineering.ts": "526895230c8fc8967a17b4cff476c5bf14d8e149b573f914e75855a95bc6191b",
+    "../../../packages/tally-engineering-business/src/quality-run.ts": "986b308e5500be140fc128c667b9484e4727bfba07b536897dacfeed50cda0ce",
+    "../../../packages/tally-engineering-business/src/semantic.ts": "9884677f21a125f2084496efe7531a99fc5e248335d6e2ba334cd69936ae6383",
+    "../experiment/agent.mjs": "e97e2874f2fb29d0673c8460e9ac2f4b68048627673208d3870e8ccc986c1e85",
+    "../r5/bank.mjs": "65efea98623dcb0c1eec2e7d3c24fd7d35125610f5ad342db3dc37cba70450b5",
+    "../r5/repository.mjs": "5e52f74d1aa95e00333a1c8f84d2adbfd1764d42b6578479c05ee6c14fe857b0",
+    "../r5/trajectory.mjs": "22133eab1f8dab80e921a086647e2bb4e48d220ba1ff0fa4345f500707bead4b",
+    "../r6/development.mjs": "470d86d1a167ab3ac885a978691c2d48e99ea033a4570a609eb640d70ae383a0",
+    "analysis.mjs": "7a91be3fe5e023b81a3ab50bb9cadda4763b28b15966a60c5be8ea10b0c0a7b5",
+    "bank.mjs": "f04aae63b8f2a3bf847e87b8f5d17fb35d80d8df91e8a12208045269d5645a1b",
+    "cache.mjs": "de931488c2e2ad8c7093d875acfea4532973f085c1a52611795864bf971047f9",
+    "development.mjs": "7581b067b62ca4067361947e66a9d2c88d402174e5379a3da15dc3e4b39dfefd",
+    "host.mjs": "65fd830cc175a5eb8a6a5251f83697a9ba1a5d5b42d464e2c1c506ef3872b7c2",
+    "metrics.mjs": "13ac1737b404e0d982e4a9d9480ecc5f7f38baa2c93b19bfaca38325af15f2dc",
+    "study.mjs": "cba120ef9c9272a68610584619e12b17df9a26944c2eef4a62aa979253cb877a",
+    "trajectory.mjs": "f2fe49d3d77a2bcd91e9fd141a198f89a7daf576e3d3332b635f566bd3c61b8a"
+  },
+  "model": "deepseek-chat",
+  "actual": "deepseek-flash",
+  "image": "sha256:e78155017c96eb5e3427cde6346b0a739c792f1a689a8fdfb0f8a7661f2dd2c4",
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "seed": "tally-7",
+  "node": "24.21.0",
+  "cases": "4695c39dd98738f1f40338aabf1d0e30dfb9b999d377af0e5e6a7bd2ba2af7b0",
+  "arms": [
+    "A",
+    "G",
+    "H"
+  ],
+  "jobs": [
+    {
+      "id": "queue-4",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "queue-4",
+      "round": 0,
+      "arm": "G"
+    },
+    {
+      "id": "queue-4",
+      "round": 0,
+      "arm": "H"
+    },
+    {
+      "id": "refund-2",
+      "round": 0,
+      "arm": "G"
+    },
+    {
+      "id": "refund-2",
+      "round": 0,
+      "arm": "H"
+    },
+    {
+      "id": "refund-2",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "reserve-0",
+      "round": 0,
+      "arm": "H"
+    },
+    {
+      "id": "reserve-0",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "reserve-0",
+      "round": 0,
+      "arm": "G"
+    },
+    {
+      "id": "waive-6",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "waive-6",
+      "round": 0,
+      "arm": "G"
+    },
+    {
+      "id": "waive-6",
+      "round": 0,
+      "arm": "H"
+    },
+    {
+      "id": "route-3",
+      "round": 0,
+      "arm": "G"
+    },
+    {
+      "id": "route-3",
+      "round": 0,
+      "arm": "H"
+    },
+    {
+      "id": "route-3",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "renew-7",
+      "round": 0,
+      "arm": "H"
+    },
+    {
+      "id": "renew-7",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "renew-7",
+      "round": 0,
+      "arm": "G"
+    },
+    {
+      "id": "permit-1",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "permit-1",
+      "round": 0,
+      "arm": "G"
+    },
+    {
+      "id": "permit-1",
+      "round": 0,
+      "arm": "H"
+    },
+    {
+      "id": "flag-5",
+      "round": 0,
+      "arm": "G"
+    },
+    {
+      "id": "flag-5",
+      "round": 0,
+      "arm": "H"
+    },
+    {
+      "id": "flag-5",
+      "round": 0,
+      "arm": "A"
+    },
+    {
+      "id": "queue-4",
+      "round": 1,
+      "arm": "G"
+    },
+    {
+      "id": "queue-4",
+      "round": 1,
+      "arm": "H"
+    },
+    {
+      "id": "queue-4",
+      "round": 1,
+      "arm": "A"
+    },
+    {
+      "id": "refund-2",
+      "round": 1,
+      "arm": "H"
+    },
+    {
+      "id": "refund-2",
+      "round": 1,
+      "arm": "A"
+    },
+    {
+      "id": "refund-2",
+      "round": 1,
+      "arm": "G"
+    },
+    {
+      "id": "reserve-0",
+      "round": 1,
+      "arm": "A"
+    },
+    {
+      "id": "reserve-0",
+      "round": 1,
+      "arm": "G"
+    },
+    {
+      "id": "reserve-0",
+      "round": 1,
+      "arm": "H"
+    },
+    {
+      "id": "waive-6",
+      "round": 1,
+      "arm": "G"
+    },
+    {
+      "id": "waive-6",
+      "round": 1,
+      "arm": "H"
+    },
+    {
+      "id": "waive-6",
+      "round": 1,
+      "arm": "A"
+    },
+    {
+      "id": "route-3",
+      "round": 1,
+      "arm": "H"
+    },
+    {
+      "id": "route-3",
+      "round": 1,
+      "arm": "A"
+    },
+    {
+      "id": "route-3",
+      "round": 1,
+      "arm": "G"
+    },
+    {
+      "id": "renew-7",
+      "round": 1,
+      "arm": "A"
+    },
+    {
+      "id": "renew-7",
+      "round": 1,
+      "arm": "G"
+    },
+    {
+      "id": "renew-7",
+      "round": 1,
+      "arm": "H"
+    },
+    {
+      "id": "permit-1",
+      "round": 1,
+      "arm": "G"
+    },
+    {
+      "id": "permit-1",
+      "round": 1,
+      "arm": "H"
+    },
+    {
+      "id": "permit-1",
+      "round": 1,
+      "arm": "A"
+    },
+    {
+      "id": "flag-5",
+      "round": 1,
+      "arm": "H"
+    },
+    {
+      "id": "flag-5",
+      "round": 1,
+      "arm": "A"
+    },
+    {
+      "id": "flag-5",
+      "round": 1,
+      "arm": "G"
+    }
+  ],
+  "budget": {
+    "calls": 6,
+    "input": 48000,
+    "output": 12288,
+    "ms": 900000,
+    "checks": 12
+  },
+  "maxCalls": 288,
+  "maxInput": 2304000,
+  "maxOutput": 589824,
+  "frozenPlanDigest": "112260dac5b7819ce52c78b31c8b330f5e7702bc7464f21ec4ba8f59edc11d4a",
+  "preflight": {
+    "status": "PASS",
+    "result": "PREFLIGHT_OK 8",
+    "mode": "live",
+    "image": "sha256:e78155017c96eb5e3427cde6346b0a739c792f1a689a8fdfb0f8a7661f2dd2c4",
+    "isolation": {
+      "network": "none",
+      "readOnlyRoot": true,
+      "capabilities": "ALL dropped",
+      "noNewPrivileges": true,
+      "user": "65534:65534",
+      "hostMounts": 0,
+      "memory": "128m",
+      "cpus": 1,
+      "pidsLimit": 32,
+      "pull": "never"
+    }
+  },
+  "approval": {
+    "status": "NOT_RUN",
+    "approvedPlanDigest": null,
+    "reason": "No R7 real-model or paid-ablation approval was granted.",
+    "r6ApprovalUsed": false,
+    "supplierCalls": 0,
+    "runExecuted": false,
+    "paidAblationExecuted": false,
+    "cash": "UNKNOWN"
+  }
+}

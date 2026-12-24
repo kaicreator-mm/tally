@@ -1,0 +1,397 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "date": "2026-12-24",
+  "scope": "R7 independent native Windows acceptance; all free checks complete",
+  "environment": {
+    "platform": "win32",
+    "os": "Windows 10.0.26300 x64",
+    "node": "24.21.0",
+    "sdk": "0.11.11",
+    "dockerEngine": {
+      "os": "linux",
+      "version": "29.6.1"
+    }
+  },
+  "r61Baseline": {
+    "productCommit": "0865551b23be560c736daafdcf7f8cba96f80f19",
+    "evidenceCommit": "91a75b1375589aed997c168a798624c11b29b866",
+    "productTree": "0942e64ff180010eaf390b9397ab0e742462943b",
+    "evidenceTree": "98aade540f437dfd1e593678787159ec6f7b51cf",
+    "remoteBranch": "task/tally-i724-native-r6-1-k3",
+    "remoteVerified": true,
+    "liveZipSha256": "b303f12a69da3046fd4ce3ad69ad8a68cb2da973d27bfecd825ed7b7925ad0c8",
+    "statisticsErrataIncluded": true
+  },
+  "integrity": {
+    "candidateZipSha256": "c8638172d74f389ce9a50ece8ca1ec3e426789e89a0164f07ba572e71055de2b",
+    "candidateZipMatched": true,
+    "packageChecksumEntries": 17,
+    "packageChecksumsMatched": true,
+    "sdkArchiveSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+    "baseCommit": "0865551b23be560c736daafdcf7f8cba96f80f19",
+    "baseTree": "0942e64ff180010eaf390b9397ab0e742462943b",
+    "targetTree": "4775db25eda199bbb4304576701fbb8d7302355c",
+    "actualTree": "4775db25eda199bbb4304576701fbb8d7302355c",
+    "patch": {
+      "files": 16,
+      "insertions": 1013,
+      "deletions": 4
+    },
+    "stagedFiles": 16,
+    "unstagedSourceChanges": 0,
+    "headUnchanged": true,
+    "r7CommitCreated": false,
+    "r7Pushed": false
+  },
+  "typechecks": [
+    {
+      "package": "apps/tally-host",
+      "status": "PASS"
+    },
+    {
+      "package": "packages/tally-engineering-business",
+      "status": "PASS"
+    },
+    {
+      "package": "packages/tally-contracts",
+      "status": "PASS"
+    },
+    {
+      "package": "apps/tally-web",
+      "status": "PASS"
+    }
+  ],
+  "regression": {
+    "business": {
+      "tests": 196,
+      "pass": 196,
+      "fail": 0,
+      "skipped": 0
+    },
+    "web": {
+      "tests": 167,
+      "pass": 167,
+      "fail": 0,
+      "skipped": 0
+    },
+    "nodes": {
+      "tests": 1112,
+      "pass": 1112,
+      "fail": 0,
+      "skipped": 0
+    },
+    "journeys": {
+      "files": 8,
+      "records": 46,
+      "pass": 46,
+      "liveAcceptance": "NOT_RUN"
+    },
+    "cloudOnly": [
+      "real Linux tree: pause A and its child while B progresses, then resume A"
+    ],
+    "localOnly": [],
+    "platformDifference": "One Linux-only test is omitted from the Windows node run; native Windows has zero skips.",
+    "focused": {
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "skipped": 0,
+      "includes": [
+        "I01/r7.test.mjs",
+        "I01/engineering-repair.test.mjs",
+        "M01/install.test.mjs"
+      ]
+    },
+    "sdkConsumer": {
+      "version": "0.11.11",
+      "status": "SDK_CONSUMER_CHECKED",
+      "digest": "aec24a4120dc8bb1ffc41b9f7cef0948a9a323ab363b17795ab6543fe0529461"
+    }
+  },
+  "installation": {
+    "pin": "ec333b37e4b8d0adff9599fc1c614cdbbc8c3172fff616ddd78a1020ce9e008d",
+    "files": 828,
+    "restored": true,
+    "driftRefused": true,
+    "coldReopenChecked": true,
+    "installedLibraryIntake": true,
+    "r6CompactEntry": true,
+    "r7SemanticEntry": true,
+    "invalidConfigurationRefused": true,
+    "browser": "separate ZCode check completed"
+  },
+  "fixtures": {
+    "schema": 1,
+    "status": "PASS",
+    "mode": "NOT_LIVE",
+    "realSupplierCalls": 0,
+    "stages": {
+      "pilot": {
+        "arms": [
+          "A",
+          "G",
+          "H"
+        ],
+        "trajectories": 48,
+        "controlledResponses": 108,
+        "uniqueRuns": 192,
+        "planDigest": "1b8691b17940173638d76dd7bea9e49e515a71fcebaa18bcce3ca5421a0be99a",
+        "rowsDigest": "dbb0d69853ba8d8fa5814a0887ddd9e36e65d3b53465094307ea2084cd914fd2",
+        "eventChainDigest": "44a7d751f2db9a6ee5bb60ca8413d75a7af50f964544bbb63f2e964dc4d7f7a8",
+        "replay": "REPLAY_OK fixture 192",
+        "secondRunRefused": true,
+        "unreplayedExportRefused": true,
+        "suppliedOriginal": {
+          "planDigest": "099a3609d25116cd24ff19d599d206843088d379c621cc6f4e92b6bf8e2b62c7",
+          "rowsDigest": "2ed963cc7e671eb8469ffd755c91369105a198a626f1a73578b62687bb7258bf",
+          "eventChainDigest": "9cb6490a32e0437adeafde6c6faca674ad8acc53441746ecb675b4e1f057e02c",
+          "replayCount": 192,
+          "node": "24.24.0",
+          "planMatchesFresh": false,
+          "normalizedPlanMatchesFresh": true
+        },
+        "freshNode": "24.21.0",
+        "planDigestDifferenceReason": "Node version is part of the frozen plan; cloud used 24.24.0 and native validation uses 24.21.0.",
+        "crossRunWholeSummaryHashComparable": false,
+        "blindFeedbackUsed": false,
+        "qualityComparisonValid": false
+      },
+      "ablation": {
+        "arms": [
+          "G",
+          "B",
+          "H"
+        ],
+        "trajectories": 48,
+        "controlledResponses": 108,
+        "uniqueRuns": 192,
+        "planDigest": "b81f7167eb88d948e92589781e475b6ea9f26b3e6d1ff263876f400d1a0182a2",
+        "rowsDigest": "21da9501ae3b5212562c9cdb7b6127fcbef68ef9674270f5d15457968f41a695",
+        "eventChainDigest": "fb070afc296f07a1a1bf5efd9b467e68d2991f6ef08dbd28f8cc2d11a829c55c",
+        "replay": "REPLAY_OK fixture 192",
+        "secondRunRefused": true,
+        "unreplayedExportRefused": true,
+        "suppliedOriginal": {
+          "planDigest": "7650eae88012e803ddbbccf7d8dd14f56243df531e92b7bd7d57c8bc1d2e0d27",
+          "rowsDigest": "fbec2db79f8e8ed3e6b130f392c41d1c10d75a59b0b320e100de33e5f4177921",
+          "eventChainDigest": "dc9abddb7150ada63012965cabb72110d851e183f622f4b7cd9ec339a3f938ce",
+          "replayCount": 192,
+          "node": "24.24.0",
+          "planMatchesFresh": false,
+          "normalizedPlanMatchesFresh": true
+        },
+        "freshNode": "24.21.0",
+        "planDigestDifferenceReason": "Node version is part of the frozen plan; cloud used 24.24.0 and native validation uses 24.21.0.",
+        "crossRunWholeSummaryHashComparable": false,
+        "blindFeedbackUsed": false,
+        "qualityComparisonValid": false
+      }
+    }
+  },
+  "host": {
+    "status": "PASS",
+    "mode": "real startInstalled + controlled model + real bare Git + isolated Docker",
+    "browser": "ZCode built-in browser",
+    "playwrightRunner": "NOT_RUN",
+    "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+    "tree": "d911ea3a6afc2a96f3c0a40e0170784d0b7367a3",
+    "artifactPin": "ec333b37e4b8d0adff9599fc1c614cdbbc8c3172fff616ddd78a1020ce9e008d",
+    "startRecords": 5,
+    "allHomeStatus200": true,
+    "repairSequence": [
+      "D1 initial (boundaries) -> IT FAILED",
+      "policy-only D1 (EXTRA_RESTRICTION diagnosis) -> IT FAILED",
+      "service-only D1 -> IT CHANGED",
+      "Q2 CHANGED",
+      "Q3 CHANGED"
+    ],
+    "scopedD1": [
+      {
+        "scope": "both",
+        "candidate": "54ee51f21118414a3cade4b6923a66e0584bcbdf84c765fa1f4130b4d8a820c7",
+        "inputDigest": "f7a9dbd4c328fe1fe923866613790227b69fd0b19513c8b19a496a343be9e9c8",
+        "untouchedModulePreserved": true
+      },
+      {
+        "scope": "policy",
+        "candidate": "420dd98c987685e985c0b4779a2b14584311f7d647d57cf877475e7d1508c242",
+        "inputDigest": "c7923e87607971395cdfeeff1cc11581f0ebb205c3a549da249575bd22bdd323",
+        "untouchedModulePreserved": true
+      },
+      {
+        "scope": "service",
+        "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+        "inputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+        "untouchedModulePreserved": true
+      }
+    ],
+    "builderSelfReview": "FAILED / QA_REQUIRED",
+    "independentQa": "CHANGED / reason=null",
+    "uniqueVerifierRuns": 5,
+    "replaysMatched": true,
+    "successfulTasks": [
+      "IT",
+      "Q2",
+      "Q3"
+    ],
+    "finalTaskCount": 8,
+    "realSupplierCalls": 0,
+    "controlledFinalProjectModelCalls": 6,
+    "evidenceSemantics": {
+      "evidenceVersion": 2,
+      "buildInputMatchesD1": true,
+      "taskInputDistinctPerTask": true,
+      "candidateMatchesApprovedProposal": true,
+      "revisionCandidateIsFileCollectionDigest": true,
+      "digestLayersDistinct": true,
+      "outerVerificationDigestRecomputed": true,
+      "q2Q3AreDevelopmentSubsets": true
+    }
+  },
+  "semanticResourceProbes": {
+    "schema": 1,
+    "status": "PASS",
+    "probes": {
+      "numericSixDigitLimit": true,
+      "branchAndComparisonLimits": true,
+      "table4096Limit": true,
+      "compactContextLimit": true,
+      "semanticContextLimit": true,
+      "malformedWitnessFailsClosedBeforeDispatch": true
+    },
+    "notes": [
+      "Resource guards were probed externally without changing product tests or bank files.",
+      "Malformed witness maps to generic INVALID_CONTEXT; this is fail-closed but reduces diagnostic specificity."
+    ]
+  },
+  "codeReview": {
+    "status": "PASS_WITH_LIMITATIONS",
+    "blockingFindings": 0,
+    "decimalOutsideBankRejected": "NEEDS_RULE_REVIEW",
+    "robustnessNotes": [
+      "Enhanced observer JSON.parse is currently protected indirectly by policy-scope ordering.",
+      "Boundaries mode can emit an empty pair set outside the frozen bank."
+    ]
+  },
+  "dockerIsolation": {
+    "schema": 1,
+    "status": "PASS",
+    "image": "sha256:e78155017c96eb5e3427cde6346b0a739c792f1a689a8fdfb0f8a7661f2dd2c4",
+    "engine": {
+      "os": "linux",
+      "version": "29.6.1"
+    },
+    "actualInspect": {
+      "networkMode": "none",
+      "readOnlyRootfs": true,
+      "capDrop": [
+        "ALL"
+      ],
+      "securityOpt": [
+        "no-new-privileges"
+      ],
+      "user": "65534:65534",
+      "memoryBytes": 134217728,
+      "nanoCpus": 1000000000,
+      "pidsLimit": 32,
+      "mounts": 0,
+      "binds": 0
+    },
+    "pull": "never",
+    "containerRemoved": true
+  },
+  "pilotPlan": {
+    "frozenPlanDigest": "112260dac5b7819ce52c78b31c8b330f5e7702bc7464f21ec4ba8f59edc11d4a",
+    "stage": "pilot",
+    "mode": "live",
+    "trajectories": 48,
+    "maxCalls": 288,
+    "maxInput": 2304000,
+    "maxOutput": 589824,
+    "perTrajectory": {
+      "calls": 6,
+      "input": 48000,
+      "output": 12288,
+      "ms": 900000,
+      "checks": 12
+    },
+    "preflight": {
+      "status": "PASS",
+      "result": "PREFLIGHT_OK 8",
+      "mode": "live",
+      "image": "sha256:e78155017c96eb5e3427cde6346b0a739c792f1a689a8fdfb0f8a7661f2dd2c4",
+      "isolation": {
+        "network": "none",
+        "readOnlyRoot": true,
+        "capabilities": "ALL dropped",
+        "noNewPrivileges": true,
+        "user": "65534:65534",
+        "hostMounts": 0,
+        "memory": "128m",
+        "cpus": 1,
+        "pidsLimit": 32,
+        "pull": "never"
+      }
+    },
+    "approval": {
+      "status": "NOT_RUN",
+      "approvedPlanDigest": null,
+      "reason": "No R7 real-model or paid-ablation approval was granted.",
+      "r6ApprovalUsed": false,
+      "supplierCalls": 0,
+      "runExecuted": false,
+      "paidAblationExecuted": false,
+      "cash": "UNKNOWN"
+    }
+  },
+  "r6Accounting": {
+    "status": "PASS",
+    "perRequestTokens": {
+      "A": {
+        "clarification": 966,
+        "firstGeneration": 6507,
+        "semanticRepair": 2471,
+        "formatCorrection": 0
+      },
+      "G": {
+        "clarification": 807,
+        "firstGeneration": 5353,
+        "semanticRepair": 2558,
+        "formatCorrection": 0
+      }
+    },
+    "totals": {
+      "A": 9944,
+      "G": 8718,
+      "combined": 18662
+    },
+    "erratum": "The former G value 3198 was whole-trajectory consumption for two clarification tasks, not clarification-only consumption. Total tokens and scores are unchanged."
+  },
+  "constraints": {
+    "productSourceAssertionsScoresBankAndLocksUnmodifiedBeyondStagedCandidate": true,
+    "playwrightInstalledByAcceptance": false,
+    "playwrightRunnerUsed": false,
+    "realCredentialsInjected": false,
+    "r6AuthorizationReused": false,
+    "realSupplierCalls": 0,
+    "liveRunExecuted": false,
+    "paidAblationExecuted": false,
+    "r7CommitPushMergeReleaseDeploy": false,
+    "historicalExperimentScenesPreserved": true
+  },
+  "cleanup": {
+    "hostStopped": true,
+    "port4198Listeners": 0,
+    "controlledApiSecretFiles": 0,
+    "writerLockAbsent": true,
+    "tallyContainers": 0,
+    "experimentObjectsAndOriginalFailuresPreserved": true
+  },
+  "limitations": [
+    "Fixture matrices are controlled NOT_LIVE behavior and are not model-quality comparisons.",
+    "Q2/Q3 use development subsets, not an external blind evaluation.",
+    "No real DeepSeek request, live run or paid ablation was authorized or executed; cash remains UNKNOWN.",
+    "Review-level diagnostics and generality limitations are recorded in R7-CODE-REVIEW.md."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "image": "sha256:e78155017c96eb5e3427cde6346b0a739c792f1a689a8fdfb0f8a7661f2dd2c4",
+  "engine": {
+    "os": "linux",
+    "version": "29.6.1"
+  },
+  "actualInspect": {
+    "networkMode": "none",
+    "readOnlyRootfs": true,
+    "capDrop": [
+      "ALL"
+    ],
+    "securityOpt": [
+      "no-new-privileges"
+    ],
+    "user": "65534:65534",
+    "memoryBytes": 134217728,
+    "nanoCpus": 1000000000,
+    "pidsLimit": 32,
+    "mounts": 0,
+    "binds": 0
+  },
+  "pull": "never",
+  "containerRemoved": true
+}

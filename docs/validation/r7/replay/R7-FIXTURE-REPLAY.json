@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "mode": "NOT_LIVE",
+  "realSupplierCalls": 0,
+  "stages": {
+    "pilot": {
+      "arms": [
+        "A",
+        "G",
+        "H"
+      ],
+      "trajectories": 48,
+      "controlledResponses": 108,
+      "uniqueRuns": 192,
+      "planDigest": "1b8691b17940173638d76dd7bea9e49e515a71fcebaa18bcce3ca5421a0be99a",
+      "rowsDigest": "dbb0d69853ba8d8fa5814a0887ddd9e36e65d3b53465094307ea2084cd914fd2",
+      "eventChainDigest": "44a7d751f2db9a6ee5bb60ca8413d75a7af50f964544bbb63f2e964dc4d7f7a8",
+      "replay": "REPLAY_OK fixture 192",
+      "secondRunRefused": true,
+      "unreplayedExportRefused": true,
+      "suppliedOriginal": {
+        "planDigest": "099a3609d25116cd24ff19d599d206843088d379c621cc6f4e92b6bf8e2b62c7",
+        "rowsDigest": "2ed963cc7e671eb8469ffd755c91369105a198a626f1a73578b62687bb7258bf",
+        "eventChainDigest": "9cb6490a32e0437adeafde6c6faca674ad8acc53441746ecb675b4e1f057e02c",
+        "replayCount": 192,
+        "node": "24.24.0",
+        "planMatchesFresh": false,
+        "normalizedPlanMatchesFresh": true
+      },
+      "freshNode": "24.21.0",
+      "planDigestDifferenceReason": "Node version is part of the frozen plan; cloud used 24.24.0 and native validation uses 24.21.0.",
+      "crossRunWholeSummaryHashComparable": false,
+      "blindFeedbackUsed": false,
+      "qualityComparisonValid": false
+    },
+    "ablation": {
+      "arms": [
+        "G",
+        "B",
+        "H"
+      ],
+      "trajectories": 48,
+      "controlledResponses": 108,
+      "uniqueRuns": 192,
+      "planDigest": "b81f7167eb88d948e92589781e475b6ea9f26b3e6d1ff263876f400d1a0182a2",
+      "rowsDigest": "21da9501ae3b5212562c9cdb7b6127fcbef68ef9674270f5d15457968f41a695",
+      "eventChainDigest": "fb070afc296f07a1a1bf5efd9b467e68d2991f6ef08dbd28f8cc2d11a829c55c",
+      "replay": "REPLAY_OK fixture 192",
+      "secondRunRefused": true,
+      "unreplayedExportRefused": true,
+      "suppliedOriginal": {
+        "planDigest": "7650eae88012e803ddbbccf7d8dd14f56243df531e92b7bd7d57c8bc1d2e0d27",
+        "rowsDigest": "fbec2db79f8e8ed3e6b130f392c41d1c10d75a59b0b320e100de33e5f4177921",
+        "eventChainDigest": "dc9abddb7150ada63012965cabb72110d851e183f622f4b7cd9ec339a3f938ce",
+        "replayCount": 192,
+        "node": "24.24.0",
+        "planMatchesFresh": false,
+        "normalizedPlanMatchesFresh": true
+      },
+      "freshNode": "24.21.0",
+      "planDigestDifferenceReason": "Node version is part of the frozen plan; cloud used 24.24.0 and native validation uses 24.21.0.",
+      "crossRunWholeSummaryHashComparable": false,
+      "blindFeedbackUsed": false,
+      "qualityComparisonValid": false
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "method": "scripts/v220/r7/metrics.mjs over the original R6 row-level summary",
+  "matchesSuppliedAccounting": true,
+  "classes": [
+    "clarification",
+    "firstGeneration",
+    "semanticRepair",
+    "formatCorrection"
+  ],
+  "classesAreMutuallyExclusive": true,
+  "perRequestTokens": {
+    "A": {
+      "clarification": 966,
+      "firstGeneration": 6507,
+      "semanticRepair": 2471,
+      "formatCorrection": 0
+    },
+    "G": {
+      "clarification": 807,
+      "firstGeneration": 5353,
+      "semanticRepair": 2558,
+      "formatCorrection": 0
+    }
+  },
+  "totals": {
+    "A": 9944,
+    "G": 8718,
+    "combined": 18662
+  },
+  "erratum": "The former G value 3198 was whole-trajectory consumption for two clarification tasks, not clarification-only consumption. Total tokens and scores are unchanged.",
+  "metrics": {
+    "A": {
+      "tokens": {
+        "ask": 966,
+        "draft": 6507,
+        "repair": 2471,
+        "correction": 0
+      },
+      "calls": {
+        "ask": 2,
+        "draft": 12,
+        "repair": 4,
+        "correction": 0
+      },
+      "opportunities": 4,
+      "retried": 4,
+      "recovered": 0,
+      "rate": 0,
+      "sameTree": 4,
+      "changed": 0,
+      "unsubmitted": 0,
+      "timing": {
+        "prepare": 99.02999999996155,
+        "model": 16048.105800000023,
+        "parse": 2.3486000000270906,
+        "git": 27491.197399999983,
+        "verify": 10538.24910000002
+      },
+      "duplicateStops": 0
+    },
+    "G": {
+      "tokens": {
+        "ask": 807,
+        "draft": 5353,
+        "repair": 2558,
+        "correction": 0
+      },
+      "calls": {
+        "ask": 2,
+        "draft": 12,
+        "repair": 7,
+        "correction": 0
+      },
+      "opportunities": 4,
+      "retried": 4,
+      "recovered": 1,
+      "rate": 0.25,
+      "sameTree": 0,
+      "changed": 4,
+      "unsubmitted": 0,
+      "timing": {
+        "prepare": 5490.617500000009,
+        "model": 14739.59790000004,
+        "parse": 204.73769999994147,
+        "git": 27547.85000000002,
+        "verify": 10513.7403
+      },
+      "duplicateStops": 3
+    }
+  }
+}

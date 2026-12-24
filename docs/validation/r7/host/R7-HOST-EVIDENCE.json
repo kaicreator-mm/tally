@@ -1,0 +1,545 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "mode": "real startInstalled + controlled model + real bare Git + isolated Docker",
+  "browser": "ZCode built-in browser",
+  "playwrightRunner": "NOT_RUN",
+  "artifactPin": "ec333b37e4b8d0adff9599fc1c614cdbbc8c3172fff616ddd78a1020ce9e008d",
+  "starts": [
+    {
+      "mode": "init",
+      "origin": "http://127.0.0.1:4198",
+      "pin": "ec333b37e4b8d0adff9599fc1c614cdbbc8c3172fff616ddd78a1020ce9e008d",
+      "generation": 1,
+      "homeStatus": 200,
+      "semanticAgent": false,
+      "verifyEngineering": false,
+      "rehearsal": false
+    },
+    {
+      "mode": "open",
+      "origin": "http://127.0.0.1:4198",
+      "pin": "ec333b37e4b8d0adff9599fc1c614cdbbc8c3172fff616ddd78a1020ce9e008d",
+      "generation": 1,
+      "homeStatus": 200,
+      "semanticAgent": true,
+      "verifyEngineering": true,
+      "rehearsal": false
+    },
+    {
+      "mode": "open",
+      "origin": "http://127.0.0.1:4198",
+      "pin": "ec333b37e4b8d0adff9599fc1c614cdbbc8c3172fff616ddd78a1020ce9e008d",
+      "generation": 1,
+      "homeStatus": 200,
+      "semanticAgent": true,
+      "verifyEngineering": true,
+      "rehearsal": false
+    },
+    {
+      "mode": "open",
+      "origin": "http://127.0.0.1:4198",
+      "pin": "ec333b37e4b8d0adff9599fc1c614cdbbc8c3172fff616ddd78a1020ce9e008d",
+      "generation": 1,
+      "homeStatus": 200,
+      "semanticAgent": true,
+      "verifyEngineering": true,
+      "rehearsal": false
+    },
+    {
+      "mode": "open",
+      "origin": "http://127.0.0.1:4198",
+      "pin": "ec333b37e4b8d0adff9599fc1c614cdbbc8c3172fff616ddd78a1020ce9e008d",
+      "generation": 1,
+      "homeStatus": 200,
+      "semanticAgent": true,
+      "verifyEngineering": true,
+      "rehearsal": false
+    }
+  ],
+  "caseId": "reserve-0",
+  "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+  "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+  "tree": "d911ea3a6afc2a96f3c0a40e0170784d0b7367a3",
+  "revisionCandidateDigest": "41c6de2fc3b81576435ba8c17c99bebdb748421b1c0bc061b3fc684e87f44de8",
+  "taskInputDigests": {
+    "IT": "7639930f7b158bea8d35eb7fc9e8457c4c8f0ab77739f83e6f86915da94ef557",
+    "Q2": "384e0a5d9929951e2fd8df47a1917650b7c155598cf82419c52cb50ce4dddf7f",
+    "Q3": "8b40503d7cf2d832aa8ed549260994d70e2e7c98ab40b38d2fd87331147b630f"
+  },
+  "scopedD1": [
+    {
+      "scope": "both",
+      "candidate": "54ee51f21118414a3cade4b6923a66e0584bcbdf84c765fa1f4130b4d8a820c7",
+      "inputDigest": "f7a9dbd4c328fe1fe923866613790227b69fd0b19513c8b19a496a343be9e9c8",
+      "untouchedModulePreserved": true
+    },
+    {
+      "scope": "policy",
+      "candidate": "420dd98c987685e985c0b4779a2b14584311f7d647d57cf877475e7d1508c242",
+      "inputDigest": "c7923e87607971395cdfeeff1cc11581f0ebb205c3a549da249575bd22bdd323",
+      "untouchedModulePreserved": true
+    },
+    {
+      "scope": "service",
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "inputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "untouchedModulePreserved": true
+    }
+  ],
+  "repairSequence": [
+    "D1 initial (boundaries) -> IT FAILED",
+    "policy-only D1 (EXTRA_RESTRICTION diagnosis) -> IT FAILED",
+    "service-only D1 -> IT CHANGED",
+    "Q2 CHANGED",
+    "Q3 CHANGED"
+  ],
+  "firstIt": {
+    "task": "IT",
+    "candidate": "54ee51f21118414a3cade4b6923a66e0584bcbdf84c765fa1f4130b4d8a820c7",
+    "buildInputDigest": "f7a9dbd4c328fe1fe923866613790227b69fd0b19513c8b19a496a343be9e9c8",
+    "taskInputDigest": "e1560f2973fe83b97970501e0a19a8cb7f27f8917aa581b241a38d9b75379029",
+    "commit": "6993e6bc993bf4acfbfbeca3c5494d8e854321dc",
+    "tree": "6c7ba74a371ae6c21e026611391d961f5efac0d8",
+    "revisionCandidateDigest": "36436372c3246f5c0b3f385c6f889ad2133307fa47cbd10782cffc00f11cd9f3",
+    "run": "93b3e5e9-daac-4824-9396-cd09c381c456",
+    "passed": false,
+    "failed": [
+      "dev-0",
+      "dev-1",
+      "dev-2",
+      "dev-3"
+    ],
+    "scope": "policy",
+    "suiteDigest": "d9d4d99a5b001e8eced040faae09014a002a7ab245111ea662ee032ca83a3c06",
+    "verificationOutputDigest": "f083192b01b2ec2d0f2564b40772527c19b3cec7fd4ba4a64f07c706fab76360",
+    "replayMatched": true,
+    "remoteFree": true
+  },
+  "policyRepairIt": {
+    "task": "IT",
+    "candidate": "420dd98c987685e985c0b4779a2b14584311f7d647d57cf877475e7d1508c242",
+    "buildInputDigest": "c7923e87607971395cdfeeff1cc11581f0ebb205c3a549da249575bd22bdd323",
+    "taskInputDigest": "8b6b404e9a0c354df3fd54114159030de1abbf8ab5c623ea108addaed28bc715",
+    "commit": "6bf76e4377f09f742b396e1867cc854e385e53e0",
+    "tree": "f9496710a8c6d0d88595c59efb0e81ea542deb59",
+    "revisionCandidateDigest": "8d1d7833ccde0789052b120d8526e26a3c8151162452e03a0d9046c94b3e2400",
+    "run": "b79d9f5c-55b3-4671-86fe-17256fd0a949",
+    "passed": false,
+    "failed": [
+      "dev-0",
+      "dev-1",
+      "dev-2",
+      "dev-3"
+    ],
+    "scope": "service",
+    "suiteDigest": "d9d4d99a5b001e8eced040faae09014a002a7ab245111ea662ee032ca83a3c06",
+    "verificationOutputDigest": "29de9cffdca445af926389849182c211d5ee141b223c4f8985c8e5ce2d5d7c5c",
+    "replayMatched": true,
+    "remoteFree": true
+  },
+  "successfulRuns": [
+    {
+      "task": "IT",
+      "run": "d2b8556d-af13-4313-9500-9354ad0fbe5f",
+      "commit": "fbf7789ad9801938c363913b68407539f1ab8536",
+      "tree": "d911ea3a6afc2a96f3c0a40e0170784d0b7367a3",
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "taskInputDigest": "7639930f7b158bea8d35eb7fc9e8457c4c8f0ab77739f83e6f86915da94ef557",
+      "revisionCandidateDigest": "41c6de2fc3b81576435ba8c17c99bebdb748421b1c0bc061b3fc684e87f44de8",
+      "suiteDigest": "d9d4d99a5b001e8eced040faae09014a002a7ab245111ea662ee032ca83a3c06",
+      "verificationOutputDigest": "b7b3dbc48e0f4d54da56f2feb3a35a317efdfc5efac5423a55c6a88e5f8dae1e"
+    },
+    {
+      "task": "Q2",
+      "run": "02936e18-73fa-4a3f-ba4e-1587f8e1af70",
+      "commit": "2deead056be62dd478e66a8af481c9d1de1ad89a",
+      "tree": "d911ea3a6afc2a96f3c0a40e0170784d0b7367a3",
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "taskInputDigest": "384e0a5d9929951e2fd8df47a1917650b7c155598cf82419c52cb50ce4dddf7f",
+      "revisionCandidateDigest": "41c6de2fc3b81576435ba8c17c99bebdb748421b1c0bc061b3fc684e87f44de8",
+      "suiteDigest": "ed5598e40bc2e773ff981aded58f3f25b01771ca57c747387388ad202c16490c",
+      "verificationOutputDigest": "1bc8230552b7ca1b3ba5a211bb135cf15ee8dbd7ccb47ed130a5de3827086a28"
+    },
+    {
+      "task": "Q3",
+      "run": "e0a3dc60-d17a-48cb-91ba-449a619b011b",
+      "commit": "eff1496f8a092de5c043a4aa933427bb85333eee",
+      "tree": "d911ea3a6afc2a96f3c0a40e0170784d0b7367a3",
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "taskInputDigest": "8b40503d7cf2d832aa8ed549260994d70e2e7c98ab40b38d2fd87331147b630f",
+      "revisionCandidateDigest": "41c6de2fc3b81576435ba8c17c99bebdb748421b1c0bc061b3fc684e87f44de8",
+      "suiteDigest": "32db682715323557f1ef1f3c60d9ca37073c9398c483a0cad99e411a52f4958c",
+      "verificationOutputDigest": "8a1cc7815a2b96cf3024db08b47be4790c147f972fe6d63679de35d602ba121f"
+    }
+  ],
+  "evidenceSemantics": {
+    "evidenceVersion": 2,
+    "buildInputMatchesD1": true,
+    "taskInputDistinctPerTask": true,
+    "candidateMatchesApprovedProposal": true,
+    "revisionCandidateIsFileCollectionDigest": true,
+    "digestLayersDistinct": true,
+    "outerVerificationDigestRecomputed": true,
+    "q2Q3AreDevelopmentSubsets": true
+  },
+  "builderSelfReview": "FAILED / QA_REQUIRED",
+  "independentQa": "CHANGED / reason=null",
+  "finalTasks": [
+    {
+      "requestId": "90fd4eff-35c2-4fe6-ba0f-fe2bdb4c48f9",
+      "attemptId": "09d7af3c77bf5e908b716e9fe6e3069cc52b392291a009002e13334a29937d55",
+      "task": "PRD",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "64745d9e3d29055b14e83ce8eba9e2f5c140009cdda88f1a7ae668e370a1d593",
+      "inputDigest": "ae1168af030eff8df5fe224ac84c8f7d1fb7f42623cde8fc8b070c5065c163f1",
+      "run": null,
+      "correctionUsed": false,
+      "scope": null,
+      "evidenceVersion": null,
+      "buildInputDigest": null,
+      "taskInputDigest": null,
+      "candidateDigest": null,
+      "verificationOutputDigest": null
+    },
+    {
+      "requestId": "b1e11253-2b23-409d-bbc2-6327772d4846",
+      "attemptId": "c6eb62d2f70c178703a0b5e1649f0166f803274845f67c4c8ed2977a4ddf32c5",
+      "task": "ARCH",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "67bedb58a0e3bc10ad21e3d5f48e3f5012b61941d4fa8131510f18e488ca898f",
+      "inputDigest": "c231817368270eea5c8083e6351df19cde6b8fcc60db555ceab6a3f397c5cd1f",
+      "run": null,
+      "correctionUsed": false,
+      "scope": null,
+      "evidenceVersion": null,
+      "buildInputDigest": null,
+      "taskInputDigest": null,
+      "candidateDigest": null,
+      "verificationOutputDigest": null
+    },
+    {
+      "requestId": "8cf283ef-c6b4-4467-b1cf-8e64cd73d3a5",
+      "attemptId": "e324259a7204d60f538aa72debcb52a53e8718760d2db7c514edb6348226b44c",
+      "task": "D1",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "inputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "run": null,
+      "correctionUsed": false,
+      "scope": "service",
+      "evidenceVersion": null,
+      "buildInputDigest": null,
+      "taskInputDigest": null,
+      "candidateDigest": null,
+      "verificationOutputDigest": null
+    },
+    {
+      "requestId": "1cdee9da-f070-4472-ace1-67589b9783a1",
+      "attemptId": "0dac647461736e38604db61277d527fd03a05bafae128e90a50358911532ecb6",
+      "task": "IT",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "inputDigest": "7639930f7b158bea8d35eb7fc9e8457c4c8f0ab77739f83e6f86915da94ef557",
+      "run": "d2b8556d-af13-4313-9500-9354ad0fbe5f",
+      "correctionUsed": false,
+      "scope": null,
+      "evidenceVersion": 2,
+      "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "taskInputDigest": "7639930f7b158bea8d35eb7fc9e8457c4c8f0ab77739f83e6f86915da94ef557",
+      "candidateDigest": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "verificationOutputDigest": "b114d0bda929a6b561dfaa328aeb3a94fa7ae8befc00aaf073ccd502eddf7374"
+    },
+    {
+      "requestId": "f1d91707-e627-4352-8437-93755056a5d4",
+      "attemptId": "7269ffd648be8fe0b3e58f671595b241fd1402b7b5b9418069d8d9a5980e812b",
+      "task": "Q1",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "inputDigest": "3d95efbd251ec371ca95deda1be437d317098128feee7e35c651af2699dd26a6",
+      "run": null,
+      "correctionUsed": false,
+      "scope": null,
+      "evidenceVersion": null,
+      "buildInputDigest": null,
+      "taskInputDigest": null,
+      "candidateDigest": null,
+      "verificationOutputDigest": null
+    },
+    {
+      "requestId": "ca493ca2-136a-4596-abda-c7212990a889",
+      "attemptId": "08f6d5a99f7ce4470d6ff5f99b38bb1aac1a4ab6c95cc7b23eff9a6ac1d38f55",
+      "task": "Q2",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "inputDigest": "384e0a5d9929951e2fd8df47a1917650b7c155598cf82419c52cb50ce4dddf7f",
+      "run": "02936e18-73fa-4a3f-ba4e-1587f8e1af70",
+      "correctionUsed": false,
+      "scope": null,
+      "evidenceVersion": 2,
+      "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "taskInputDigest": "384e0a5d9929951e2fd8df47a1917650b7c155598cf82419c52cb50ce4dddf7f",
+      "candidateDigest": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "verificationOutputDigest": "ccf12eab7868fc24b07da9d64b59c5b10e35c473f5a20ebcfaf9de13bda8cf82"
+    },
+    {
+      "requestId": "9e9d95d4-1a15-470e-b9f2-2f0d2c83861d",
+      "attemptId": "2d0c354391a4b4e01f809bac6bdd04c04fba0e91f45c5b39d735ca92781eb54b",
+      "task": "Q3",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "inputDigest": "8b40503d7cf2d832aa8ed549260994d70e2e7c98ab40b38d2fd87331147b630f",
+      "run": "e0a3dc60-d17a-48cb-91ba-449a619b011b",
+      "correctionUsed": false,
+      "scope": null,
+      "evidenceVersion": 2,
+      "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "taskInputDigest": "8b40503d7cf2d832aa8ed549260994d70e2e7c98ab40b38d2fd87331147b630f",
+      "candidateDigest": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "verificationOutputDigest": "e91f4c40f774f7a4ad4fdaf96f112a098b7f016fb12bd876fd5579501ea2c9e1"
+    },
+    {
+      "requestId": "6c08173e-4148-4038-b30c-cba503164019",
+      "attemptId": "7f1047e5a5854922f5758d0593462a28c54ecc45f0e3e294980a070b27515948",
+      "task": "QA",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "inputDigest": "e0f94b4d842845e7417863ab0e7decf8425224f6ae3aaaeb2dd0816ebfd6db75",
+      "run": null,
+      "correctionUsed": false,
+      "scope": null,
+      "evidenceVersion": null,
+      "buildInputDigest": null,
+      "taskInputDigest": null,
+      "candidateDigest": null,
+      "verificationOutputDigest": null,
+      "actorRole": "independent-reviewer"
+    }
+  ],
+  "qa": [
+    {
+      "requestId": "8951791e-ea42-4822-99fe-bcc13be42696",
+      "attemptId": "756ac2aa236989af0be87ff1539d7a58787b53388ce2a70e88e7056705c319b6",
+      "task": "QA",
+      "state": "FAILED",
+      "reason": "QA_REQUIRED",
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "inputDigest": "9d01b4db0a74fa3ffaee2c27f59293e1b6cf8fe27813ed21f9ba6f58fdd39383",
+      "run": null,
+      "correctionUsed": false,
+      "scope": null,
+      "evidenceVersion": null,
+      "buildInputDigest": null,
+      "taskInputDigest": null,
+      "candidateDigest": null,
+      "verificationOutputDigest": null,
+      "actorRole": "builder"
+    },
+    {
+      "requestId": "6c08173e-4148-4038-b30c-cba503164019",
+      "attemptId": "7f1047e5a5854922f5758d0593462a28c54ecc45f0e3e294980a070b27515948",
+      "task": "QA",
+      "state": "CHANGED",
+      "reason": null,
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "inputDigest": "e0f94b4d842845e7417863ab0e7decf8425224f6ae3aaaeb2dd0816ebfd6db75",
+      "run": null,
+      "correctionUsed": false,
+      "scope": null,
+      "evidenceVersion": null,
+      "buildInputDigest": null,
+      "taskInputDigest": null,
+      "candidateDigest": null,
+      "verificationOutputDigest": null,
+      "actorRole": "independent-reviewer"
+    }
+  ],
+  "replays": [
+    {
+      "task": "IT",
+      "candidate": "54ee51f21118414a3cade4b6923a66e0584bcbdf84c765fa1f4130b4d8a820c7",
+      "buildInputDigest": "f7a9dbd4c328fe1fe923866613790227b69fd0b19513c8b19a496a343be9e9c8",
+      "taskInputDigest": "e1560f2973fe83b97970501e0a19a8cb7f27f8917aa581b241a38d9b75379029",
+      "commit": "6993e6bc993bf4acfbfbeca3c5494d8e854321dc",
+      "tree": "6c7ba74a371ae6c21e026611391d961f5efac0d8",
+      "revisionCandidateDigest": "36436372c3246f5c0b3f385c6f889ad2133307fa47cbd10782cffc00f11cd9f3",
+      "run": "93b3e5e9-daac-4824-9396-cd09c381c456",
+      "passed": false,
+      "failed": [
+        "dev-0",
+        "dev-1",
+        "dev-2",
+        "dev-3"
+      ],
+      "scope": "policy",
+      "suiteDigest": "d9d4d99a5b001e8eced040faae09014a002a7ab245111ea662ee032ca83a3c06",
+      "verificationOutputDigest": "f083192b01b2ec2d0f2564b40772527c19b3cec7fd4ba4a64f07c706fab76360",
+      "replayMatched": true,
+      "remoteFree": true
+    },
+    {
+      "task": "IT",
+      "candidate": "420dd98c987685e985c0b4779a2b14584311f7d647d57cf877475e7d1508c242",
+      "buildInputDigest": "c7923e87607971395cdfeeff1cc11581f0ebb205c3a549da249575bd22bdd323",
+      "taskInputDigest": "8b6b404e9a0c354df3fd54114159030de1abbf8ab5c623ea108addaed28bc715",
+      "commit": "6bf76e4377f09f742b396e1867cc854e385e53e0",
+      "tree": "f9496710a8c6d0d88595c59efb0e81ea542deb59",
+      "revisionCandidateDigest": "8d1d7833ccde0789052b120d8526e26a3c8151162452e03a0d9046c94b3e2400",
+      "run": "b79d9f5c-55b3-4671-86fe-17256fd0a949",
+      "passed": false,
+      "failed": [
+        "dev-0",
+        "dev-1",
+        "dev-2",
+        "dev-3"
+      ],
+      "scope": "service",
+      "suiteDigest": "d9d4d99a5b001e8eced040faae09014a002a7ab245111ea662ee032ca83a3c06",
+      "verificationOutputDigest": "29de9cffdca445af926389849182c211d5ee141b223c4f8985c8e5ce2d5d7c5c",
+      "replayMatched": true,
+      "remoteFree": true
+    },
+    {
+      "task": "IT",
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "taskInputDigest": "7639930f7b158bea8d35eb7fc9e8457c4c8f0ab77739f83e6f86915da94ef557",
+      "commit": "fbf7789ad9801938c363913b68407539f1ab8536",
+      "tree": "d911ea3a6afc2a96f3c0a40e0170784d0b7367a3",
+      "revisionCandidateDigest": "41c6de2fc3b81576435ba8c17c99bebdb748421b1c0bc061b3fc684e87f44de8",
+      "run": "d2b8556d-af13-4313-9500-9354ad0fbe5f",
+      "passed": true,
+      "failed": [],
+      "scope": null,
+      "suiteDigest": "d9d4d99a5b001e8eced040faae09014a002a7ab245111ea662ee032ca83a3c06",
+      "verificationOutputDigest": "b7b3dbc48e0f4d54da56f2feb3a35a317efdfc5efac5423a55c6a88e5f8dae1e",
+      "replayMatched": true,
+      "remoteFree": true
+    },
+    {
+      "task": "Q2",
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "taskInputDigest": "384e0a5d9929951e2fd8df47a1917650b7c155598cf82419c52cb50ce4dddf7f",
+      "commit": "2deead056be62dd478e66a8af481c9d1de1ad89a",
+      "tree": "d911ea3a6afc2a96f3c0a40e0170784d0b7367a3",
+      "revisionCandidateDigest": "41c6de2fc3b81576435ba8c17c99bebdb748421b1c0bc061b3fc684e87f44de8",
+      "run": "02936e18-73fa-4a3f-ba4e-1587f8e1af70",
+      "passed": true,
+      "failed": [],
+      "scope": null,
+      "suiteDigest": "ed5598e40bc2e773ff981aded58f3f25b01771ca57c747387388ad202c16490c",
+      "verificationOutputDigest": "1bc8230552b7ca1b3ba5a211bb135cf15ee8dbd7ccb47ed130a5de3827086a28",
+      "replayMatched": true,
+      "remoteFree": true
+    },
+    {
+      "task": "Q3",
+      "candidate": "a2ba932ba1ef49d8c90ef3490829980c5f481a1cd8ea90997fde650855a5e789",
+      "buildInputDigest": "b83400e14cd62fafa18a3a1c1cc68e21bf7fcadcade09e64487aa8bacc50c0ff",
+      "taskInputDigest": "8b40503d7cf2d832aa8ed549260994d70e2e7c98ab40b38d2fd87331147b630f",
+      "commit": "eff1496f8a092de5c043a4aa933427bb85333eee",
+      "tree": "d911ea3a6afc2a96f3c0a40e0170784d0b7367a3",
+      "revisionCandidateDigest": "41c6de2fc3b81576435ba8c17c99bebdb748421b1c0bc061b3fc684e87f44de8",
+      "run": "e0a3dc60-d17a-48cb-91ba-449a619b011b",
+      "passed": true,
+      "failed": [],
+      "scope": null,
+      "suiteDigest": "32db682715323557f1ef1f3c60d9ca37073c9398c483a0cad99e411a52f4958c",
+      "verificationOutputDigest": "8a1cc7815a2b96cf3024db08b47be4790c147f972fe6d63679de35d602ba121f",
+      "replayMatched": true,
+      "remoteFree": true
+    }
+  ],
+  "modelCalls": {
+    "count": 6,
+    "realSupplier": false,
+    "calls": [
+      {
+        "sequence": 1,
+        "task": "PRD",
+        "projectSequence": 1,
+        "requestDigest": "a64a969619afa1e5e236c0201ae2a0dd11d3c0efe34a756469ef121b43bf36f7"
+      },
+      {
+        "sequence": 2,
+        "task": "ARCH",
+        "projectSequence": 1,
+        "requestDigest": "a56c859d1df530fafdc1f628d84b7c902e2337a1ad7f087ee2f4b375d8333dd3"
+      },
+      {
+        "sequence": 3,
+        "task": "D1",
+        "projectSequence": 1,
+        "scope": [
+          "policy",
+          "service"
+        ],
+        "semanticMode": "boundaries",
+        "repairOnly": null,
+        "repairIssues": [],
+        "hasRepair": false,
+        "requestDigest": "e204b31c0123fc2ddae83bc1d34d31f75d0699a39a09efb04607e5dd1d641065"
+      },
+      {
+        "sequence": 4,
+        "task": "D1",
+        "projectSequence": 2,
+        "scope": [
+          "policy"
+        ],
+        "semanticMode": "diagnose",
+        "repairOnly": "policy",
+        "repairIssues": [
+          "EXTRA_RESTRICTION",
+          "EXTRA_RESTRICTION",
+          "EXTRA_RESTRICTION"
+        ],
+        "hasRepair": true,
+        "requestDigest": "0f7589428e98c35e9561af9940e5b6ae38a9ee6239593201acbbf7a432d26823"
+      },
+      {
+        "sequence": 5,
+        "task": "D1",
+        "projectSequence": 3,
+        "scope": [
+          "service"
+        ],
+        "semanticMode": "diagnose",
+        "repairOnly": "service",
+        "repairIssues": [],
+        "hasRepair": true,
+        "requestDigest": "5124b948ad8eac66e12ffc9fd5ca6ae35d58a40f60f95a9b1045c45a34dc0f2b"
+      },
+      {
+        "sequence": 6,
+        "task": "Q1",
+        "projectSequence": 1,
+        "requestDigest": "55b6cea444dbfc9697e81f830c79e4c8ed0785412051bb6415feb0a7c39f5948"
+      }
+    ]
+  },
+  "assertions": {
+    "candidateBindingRecomputedForEveryD1": true,
+    "evidenceVersion2VerifiedForEveryRun": true,
+    "exactCommitBytesReplayed": true,
+    "allVerificationRepositoriesBareAndRemoteFree": true,
+    "allFiveRunsUnique": true,
+    "builderAndReviewerDistinct": true,
+    "untouchedModuleBytesVerified": true,
+    "noProfilesWorkflowsOrDirectFetchProvided": true,
+    "unknownExternalRequestsAndRealCredentialsBlocked": true,
+    "semanticBoundariesAndScopedDiagnosisVerified": true
+  }
+}

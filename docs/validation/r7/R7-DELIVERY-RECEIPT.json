@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "ZIP_VERIFY_OK",
+  "archive": "Tally-v2.2.0-R7-Native-Acceptance.zip",
+  "sha256": "520680a446f7ead0b4db00cfa4d1f74976f15ae36c005c8818cf1e9edfd256f8",
+  "files": 14,
+  "checksumEntries": 13,
+  "internalChecksumsVerified": true,
+  "archiveCommitted": false,
+  "fixtureMatrices": "Both pilot and ablation are controlled NOT_LIVE fixtures.",
+  "realSupplierCalls": 0,
+  "frozenPilotPlanExecuted": false,
+  "codeReview": "PASS_WITH_LIMITATIONS",
+  "blockingReviewFindings": 0,
+  "sanitization": {
+    "credentials": false,
+    "temporaryAccountNames": false,
+    "privateAbsolutePaths": false,
+    "rawPromptsOrResponses": false,
+    "requestHeaders": false,
+    "databasesOrLedgers": false,
+    "experimentalGitObjects": false,
+    "serviceControlScripts": false,
+    "localRunLogs": false
+  }
+}

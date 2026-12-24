@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "probes": {
+    "numericSixDigitLimit": true,
+    "branchAndComparisonLimits": true,
+    "table4096Limit": true,
+    "compactContextLimit": true,
+    "semanticContextLimit": true,
+    "malformedWitnessFailsClosedBeforeDispatch": true
+  },
+  "notes": [
+    "Resource guards were probed externally without changing product tests or bank files.",
+    "Malformed witness maps to generic INVALID_CONTEXT; this is fail-closed but reduces diagnostic specificity."
+  ]
+}
