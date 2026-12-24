@@ -486,3 +486,38 @@ test('R6 compact D1, failed IT, scoped repair, QA and real Git receipt',async t=
  for(const task of ['Q1','Q2','Q3'])await qa(task)
  await qa('QA','CHANGED','bob','ACCEPT '+repaired.candidate)
 })
+
+import {semanticOptions} from '../../../../scripts/v220/r7/host.mjs'
+import {bank as semanticBank,paths as semanticPaths} from '../../../../scripts/v220/r7/bank.mjs'
+test('R7 semantic D1, failed IT, scoped repair, QA and real Git receipt',async t=>{
+ const dir=scratchHere()
+ t.after(()=>dir.remove())
+ const task=semanticBank('pilot')[0]
+ const opts=semanticOptions({projectId:'books',versionId:'v1',caseId:task.id,mode:'fixture',root:experimentPath(dir.directory,'runs')})
+ const requests=[]
+ const {stage}=projectFixture(t,{compactAgent:opts.compactAgent,verifier:opts.verifyEngineering,requirement:task.spec,
+  answer:req=>{
+   if(!req.current)return
+   requests.push(req)
+   const files=req.repair?task.reference:task.initial
+   return JSON.stringify(Object.fromEntries(Object.keys(req.output).map(k=>[k,files[semanticPaths[k==='policy'?0:1]]])))
+  }})
+ await stage('requirements')('PRD')
+ await stage('architecture')('ARCH')
+ const build=stage('implementation')
+ await build('D1')
+ await build('IT','FAILED')
+ await build('D1')
+ assert.deepEqual(Object.keys(requests[1].output),['policy'])
+ await build('IT','FAILED')
+ const repaired=await build('D1')
+ assert.deepEqual(Object.keys(requests[2].output),['service'])
+ assert.equal(requests[0].semantic.mode,'boundaries')
+ assert.equal(requests[1].semantic.plan.only,'policy')
+ assert.equal(requests[1].repair.example[0].issue,'EXTRA_RESTRICTION')
+ assert.equal(requests[2].semantic.plan.only,'service')
+ await build('IT')
+ const qa=stage('testing')
+ for(const task of ['Q1','Q2','Q3'])await qa(task)
+ await qa('QA','CHANGED','bob','ACCEPT '+repaired.candidate)
+})

@@ -17,3 +17,4 @@ export * from './project-plan.ts'
 export * from './quality-run.ts'
 
 export * from './compact-agent.ts'
+export * from './semantic.ts'

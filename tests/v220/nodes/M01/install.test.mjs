@@ -134,6 +134,12 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  // Exercise the actual relocated entrypoint, including rejection and lock release.
  const {compactOptions}=await import('../../../../scripts/v220/r6/host.mjs')
  const compact=compactOptions({...scope,caseId:'business-0',root:join(dir,'runs'),mode:'fixture'})
+ const {semanticOptions}=await import('../../../../scripts/v220/r7/host.mjs')
+ const semantic=semanticOptions({...scope,caseId:'reserve-0',root:join(dir,'r7'),mode:'fixture'})
+ current=await startInstalled(open,()=>semantic)
+ assert.equal((await fetch('http://127.0.0.1:'+port+'/')).status,200)
+ await current.stop()
+ await assert.rejects(startInstalled(open,()=>({...semantic,compactAgent:{...semantic.compactAgent,semantic:'on'}})),/INVALID_PORTS/)
  const agent=compact.compactAgent
  const startCompact=()=>startInstalled(open,()=>compact)
  current=await startCompact()

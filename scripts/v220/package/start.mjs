@@ -30,7 +30,7 @@ function compactPort(value){
   Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k))
  const text=x=>typeof x==='string'&&x.trim().length>0&&!x.includes('\0')
  const agent=copy(value)
- requirePort(exact(agent,['projectId','versionId','initial'])&&text(agent.projectId)&&text(agent.versionId))
+ requirePort(exact(agent,['projectId','versionId','initial',...(agent?.semantic===true?['semantic']:[])])&&text(agent.projectId)&&text(agent.versionId))
  const job=agent.initial
  requirePort(exact(job,['requirement','contract','files','examples'])&&text(job.requirement)&&
   text(job.contract)&&Array.isArray(job.examples))

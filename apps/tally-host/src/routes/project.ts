@@ -1,6 +1,6 @@
 // Default local composition. Model outputs are archived proposals, never approved project writes.
 // A verifier may be supplied only by the trusted host. The UI never gets an executable port.
-import {CompactAgentElement,type Evidence,type CompactJob,EngineeringWorkflowElement,ProjectPlanElement,StageExitElement,digest,proposePhase,engineeringBlockCode,requireFact,
+import {SemanticAgentElement,CompactAgentElement,type Evidence,type CompactJob,EngineeringWorkflowElement,ProjectPlanElement,StageExitElement,digest,proposePhase,engineeringBlockCode,requireFact,
  type FailureFacts} from '../../../../packages/tally-engineering-business/v220.ts'
 import {targetKey,type Phase,type TaskKey,type Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import type {Id} from '../ports/index.ts'
@@ -31,7 +31,7 @@ function result(task:string,ok:boolean,code:string,output:string,candidate:strin
     text:output||JSON.stringify({code})}]}
 }
 export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,verify?:VerifyEngineering,
- compact?:{projectId:string,versionId:string,initial:CompactJob}):Workflows{
+ compact?:{projectId:string,versionId:string,initial:CompactJob,semantic?:true}):Workflows{
  return c=>{
   const {projectId,versionId,actor}=c,phase=c.phase as Phase,at=phases.indexOf(phase)
   if(at<0)return null
@@ -132,7 +132,10 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
      }
      if(task==='D1'&&compact?.projectId===projectId&&compact.versionId===versionId){
       if(!verify)return rejected('NO_VERIFIER','NO_VERIFIER')
-      const agent=new CompactAgentElement(async input=>(await llm.complete({projectId,phase,input})).content)
+      if(compact.semantic&&!requirements.some(text=>text.includes(compact.initial.requirement)))
+       return rejected('STALE_CONTEXT','STALE_CONTEXT')
+      const complete=async (input:string)=>(await llm.complete({projectId,phase,input})).content
+      const agent=compact.semantic?new SemanticAgentElement(complete,compact.initial.requirement):new CompactAgentElement(complete)
       try{
        const files=failure&&previousBuild?JSON.parse(JSON.parse(previousBuild.output).deliverable):compact.initial.files
        if(failure&&(!development||!previousBuild||digest([previousBuild.inputDigest,previousBuild.output])!==failure.candidate))
