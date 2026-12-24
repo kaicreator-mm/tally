@@ -1,0 +1,341 @@
+[
+  {
+    "id": "agent.context.window",
+    "package": "@kaicreator/de-agent",
+    "version": "0.1.0-alpha.4",
+    "symbol": "fitHistory",
+    "summary": "上下文预算 整轮保留 / Context window budget",
+    "terms": [
+      "上下文",
+      "历史裁剪",
+      "token",
+      "budget",
+      "history"
+    ],
+    "capabilities": [
+      "context-window"
+    ],
+    "inputContract": "history-budget-v1",
+    "outputContract": "recent-turns-v1",
+    "avoid": "Estimating tokenizer costs or trimming system instructions",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-agent/SKILL.md"
+  },
+  {
+    "id": "agent.llm.fields",
+    "package": "@kaicreator/de-agent",
+    "version": "0.1.0-alpha.4",
+    "symbol": "parseReply",
+    "summary": "模型输出解析 / Strict JSON reply fields",
+    "terms": [
+      "输出解析",
+      "结构化输出",
+      "回答解析",
+      "reply",
+      "parse"
+    ],
+    "capabilities": [
+      "llm-fields"
+    ],
+    "inputContract": "reply-v1",
+    "outputContract": "string-fields-v1",
+    "avoid": "Nested fields, tool execution, partial streaming",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-agent/SKILL.md"
+  },
+  {
+    "id": "agent.llm.route",
+    "package": "@kaicreator/de-agent",
+    "version": "0.1.0-alpha.4",
+    "symbol": "selectModel",
+    "summary": "模型选择 / LLM capability routing",
+    "terms": [
+      "路由",
+      "模型选择",
+      "选模型",
+      "policy",
+      "routing",
+      "llm"
+    ],
+    "capabilities": [
+      "llm-route"
+    ],
+    "inputContract": "policy-v1",
+    "outputContract": "selection-v1",
+    "avoid": "Host authorization, automatic requests or silent pin fallback",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-agent/SKILL.md"
+  },
+  {
+    "id": "core.draft.sync",
+    "package": "@kaicreator/de-core",
+    "version": "0.1.0-alpha.4",
+    "symbol": "reconcileDraft",
+    "summary": "草稿字段同步 / Reconcile draft after schema change",
+    "terms": [
+      "草稿",
+      "字段同步",
+      "draft",
+      "reconcile"
+    ],
+    "capabilities": [
+      "draft-sync"
+    ],
+    "inputContract": "draft-v1",
+    "outputContract": "draft-sync-v1",
+    "avoid": "Persisting form data",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-core/SKILL.md"
+  },
+  {
+    "id": "core.json.canonical",
+    "package": "@kaicreator/de-core",
+    "version": "0.1.0-alpha.4",
+    "symbol": "canonicalRowJson",
+    "summary": "扁平记录稳定序列化 / Canonical flat JSON",
+    "terms": [
+      "序列化",
+      "规范化记录",
+      "canonical",
+      "serialize"
+    ],
+    "capabilities": [
+      "json-canonical"
+    ],
+    "inputContract": "flat-row-v1",
+    "outputContract": "string-v1",
+    "avoid": "Nested JSON, signatures or numeric fractions",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-core/SKILL.md"
+  },
+  {
+    "id": "data.pairs.dedup",
+    "package": "@kaicreator/de-data",
+    "version": "0.1.0-alpha.2",
+    "symbol": "deduplicatePairs",
+    "summary": "Exact sentence-pair deduplication / 双语句对精确去重，保留一对多、多对一与首次出现顺序",
+    "terms": [
+      "pairs",
+      "paired",
+      "parallel",
+      "bilingual",
+      "句对",
+      "句对去重",
+      "平行语料",
+      "双语"
+    ],
+    "capabilities": [
+      "parallel-pairs",
+      "exact-deduplication"
+    ],
+    "inputContract": "parallel-pairs-v1",
+    "outputContract": "parallel-pairs-v1",
+    "avoid": "Splitting paired corpora into independent text lines, or semantic similarity",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-data/SKILL.md"
+  },
+  {
+    "id": "data.text.dedup",
+    "package": "@kaicreator/de-data",
+    "version": "0.1.0-alpha.2",
+    "symbol": "deduplicate",
+    "summary": "Stable exact text deduplication / 文本精确去重，保留首次出现顺序",
+    "terms": [
+      "deduplication",
+      "duplicates",
+      "deduplicate",
+      "unique",
+      "去重",
+      "重复行",
+      "去掉重复",
+      "文本清洗"
+    ],
+    "capabilities": [
+      "text-lines",
+      "exact-deduplication"
+    ],
+    "inputContract": "text-lines-v1",
+    "outputContract": "text-lines-v1",
+    "avoid": "Semantic similarity, fuzzy matching, paired or structured records",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-data/SKILL.md"
+  },
+  {
+    "id": "data.text.nonempty",
+    "package": "@kaicreator/de-data",
+    "version": "0.1.0-alpha.2",
+    "symbol": "nonempty",
+    "summary": "Remove blank lines / 移除空行，保留非空行原文",
+    "terms": [
+      "empty",
+      "filter",
+      "blank",
+      "删除空行",
+      "过滤空白",
+      "文本清洗"
+    ],
+    "capabilities": [
+      "text-lines",
+      "blank-filtering"
+    ],
+    "inputContract": "text-lines-v1",
+    "outputContract": "text-lines-v1",
+    "avoid": "Records aligned by line number or significant blank rows",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-data/SKILL.md"
+  },
+  {
+    "id": "data.text.normalize",
+    "package": "@kaicreator/de-data",
+    "version": "0.1.0-alpha.2",
+    "symbol": "normalize",
+    "summary": "Unicode NFC and edge trim / 文本规范化，去除首尾空白",
+    "terms": [
+      "normalization",
+      "trim",
+      "unicode",
+      "normalize",
+      "文本清洗",
+      "去空格",
+      "标准化"
+    ],
+    "capabilities": [
+      "text-lines",
+      "unicode-normalization"
+    ],
+    "inputContract": "text-lines-v1",
+    "outputContract": "text-lines-v1",
+    "avoid": "Exact byte preservation or significant indentation",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-data/SKILL.md"
+  },
+  {
+    "id": "engineering.testing.boundaries",
+    "package": "@kaicreator/de-engineering",
+    "version": "0.1.0-alpha.2",
+    "symbol": "selectBoundaries",
+    "summary": "Select first decision boundary pairs / 决策边界选择，逐字段保留首个翻转样例对",
+    "terms": [
+      "boundaries",
+      "decision table",
+      "boundary cases",
+      "边界",
+      "边界样例",
+      "决策表"
+    ],
+    "capabilities": [
+      "testing",
+      "boundary-selection"
+    ],
+    "inputContract": "decisions-v1",
+    "outputContract": "boundary-pairs-v1",
+    "avoid": "Rule strings, unevaluated predicates, nested rows or inconsistent columns",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-engineering/SKILL.md"
+  },
+  {
+    "id": "engineering.testing.counterexamples",
+    "package": "@kaicreator/de-engineering",
+    "version": "0.1.0-alpha.2",
+    "symbol": "selectCounterexamples",
+    "summary": "Select diverse counterexamples / 反例选择，类别首例优先并保留原始顺序",
+    "terms": [
+      "counterexamples",
+      "testing",
+      "failures",
+      "反例",
+      "反例选择",
+      "测试"
+    ],
+    "capabilities": [
+      "testing",
+      "counterexample-selection"
+    ],
+    "inputContract": "observations-v1",
+    "outputContract": "observations-v1",
+    "avoid": "Rule compilation, unevaluated inputs, scoring or host-specific projections",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-engineering/SKILL.md"
+  },
+  {
+    "id": "ui.chat.page",
+    "package": "@kaicreator/de-ui",
+    "version": "0.1.0-alpha.4",
+    "symbol": "chatPage",
+    "browser": {
+      "entry": "@kaicreator/de-ui/browser",
+      "symbol": "mountChat"
+    },
+    "summary": "对话页面 消息检索 / Chat conversation page",
+    "terms": [
+      "聊天",
+      "对话",
+      "聊天窗口",
+      "chat",
+      "conversation",
+      "messages"
+    ],
+    "capabilities": [
+      "chat-page"
+    ],
+    "inputContract": "chat-query-v1",
+    "outputContract": "chat-view-v1",
+    "avoid": "Host transport or durable history",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-ui/SKILL.md"
+  },
+  {
+    "id": "ui.dag.page",
+    "package": "@kaicreator/de-ui",
+    "version": "0.1.0-alpha.4",
+    "symbol": "dagPage",
+    "browser": {
+      "entry": "@kaicreator/de-ui/browser",
+      "symbol": "mountDag"
+    },
+    "summary": "任务依赖图 分层与就绪 / Task DAG page",
+    "terms": [
+      "任务图",
+      "任务依赖",
+      "任务编排",
+      "dag",
+      "graph",
+      "dependencies"
+    ],
+    "capabilities": [
+      "dag-page"
+    ],
+    "inputContract": "task-graph-v1",
+    "outputContract": "dag-view-v1",
+    "avoid": "Workflow execution, cycles or unknown dependencies",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-ui/SKILL.md"
+  },
+  {
+    "id": "ui.list.page",
+    "package": "@kaicreator/de-ui",
+    "version": "0.1.0-alpha.4",
+    "symbol": "listPage",
+    "browser": {
+      "entry": "@kaicreator/de-ui/browser",
+      "symbol": "mountList"
+    },
+    "summary": "列表页面 数据表格 / List page with filters and pagination",
+    "terms": [
+      "列表",
+      "表格",
+      "分页",
+      "list",
+      "table",
+      "pagination"
+    ],
+    "capabilities": [
+      "list-page"
+    ],
+    "inputContract": "list-query-v1",
+    "outputContract": "list-view-v1",
+    "avoid": "Remote queries or nested records",
+    "maturity": "experimental",
+    "skill": "@kaicreator/de-ui/SKILL.md"
+  }
+]

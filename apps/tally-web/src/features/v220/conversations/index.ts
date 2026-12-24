@@ -1,3 +1,4 @@
+import {reconcileDraft} from '../../../elements/r3/core.mjs'
 export type Thread={id:string,subject:string,projectId:string,versionId:string,phase?:string,taskId:string,updated:number,
  last:number,checkpoint:number,revision:number,targetRevision:number,rounds?:number,hints?:string[],
  projectName?:string,canonicalVersion?:string,taskName?:string}
@@ -15,9 +16,18 @@ export type DraftState={text:string,form:Record<string,string>,context?:DraftCon
 // fields that are still present, prune only the fields that disappeared, and leave text alone.
 export function syncDraftContext<D extends DraftState>(draft:D,view:{targetRevision:number,fields:readonly {name:string}[]}):
  {draft:D,updated:boolean,pruned:string[]}{
- const names=view.fields.map(field=>field.name),allowed=new Set(names)
- const pruned=Object.keys(draft.form).filter(key=>!allowed.has(key))
- const form=Object.fromEntries(Object.entries(draft.form).filter(([key])=>allowed.has(key)))
+ const names=view.fields.map(field=>field.name)
+ let form:Record<string,string>,pruned:string[]
+ try{
+  const result=reconcileDraft({text:draft.text,form:draft.form,fields:names,revision:view.targetRevision})
+  form=result.form;pruned=result.pruned
+ }catch(error){
+  // Older hosts can supply larger forms than R3 supports.
+  if(!(error instanceof TypeError)||error.message!=='INVALID_DRAFT')throw error
+  const allowed=new Set(names)
+  pruned=Object.keys(draft.form).filter(key=>!allowed.has(key))
+  form=Object.fromEntries(Object.entries(draft.form).filter(([key])=>allowed.has(key)))
+ }
  const prior=draft.context,context:DraftContext={targetRevision:view.targetRevision,fields:names}
  const changed=!!prior&&(prior.targetRevision!==context.targetRevision||prior.fields.length!==names.length||
   prior.fields.some((name,at)=>name!==names[at]))

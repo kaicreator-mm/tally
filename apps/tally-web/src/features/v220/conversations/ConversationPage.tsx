@@ -1,4 +1,6 @@
-import {useEffect,useState,useRef} from 'react'
+import {matching} from '../../../elements/views.ts'
+import {useList} from '../list/useList.tsx'
+import {useEffect,useState,useRef,useMemo} from 'react'
 import type {Thread} from './index.ts'
 import {history,completion,fieldLabel,fieldOptions,actionLabel,hintsFor,insertHintText,sessionFilters,sessionProjects,sessionVersions,sessionTitle,syncDraftContext} from './index.ts'
 import type {DraftContext} from './index.ts'
@@ -19,6 +21,9 @@ export function HistorySearch({rows,subject,open,lang='zh'}:{rows:Thread[],subje
   if(row.canonicalVersion&&!versionNames.has(row.versionId))versionNames.set(row.versionId,row.canonicalVersion)
  }
  const all=history(rows,subject,{}),found=history(rows,subject,sessionFilters(f))
+ const list=useList(found,{en:lang==='en',scope:JSON.stringify([subject,f]),
+  sorts:{session:t[2],updated:t[23],rounds:t[18]},
+  project:r=>({session:sessionTitle(r),updated:r.updated,rounds:r.rounds??0})})
  const columns:Column<Thread>[]=[
   {key:'session',header:t[2],wrap:true,cell:r=><button type="button" onClick={()=>open(r.id)}>{sessionTitle(r)}</button>},
   {key:'rounds',header:t[18],cell:r=>typeof r.rounds==='number'&&r.rounds>=0?r.rounds+' '+t[18]:'—'},
@@ -46,7 +51,8 @@ export function HistorySearch({rows,subject,open,lang='zh'}:{rows:Thread[],subje
    <button type="button" onClick={()=>filter({})}>{t[15]}</button>
   </div>
   <p role="status">{found.length+' / '+all.length+' '+t[14]}</p>
-  <DataTable rows={found} columns={columns} rowKey={r=>r.id} empty={t[16]}/>
+  {list.toolbar}
+  <DataTable rows={list.items} columns={columns} rowKey={r=>r.id} empty={t[16]}/>
  </ListPage>
 }
 export function DynamicForm({fields,busy,submit,lang,values,update}:{values?:Record<string,string>,update?:(k:string,v:string)=>void,fields:Field[],busy:boolean,submit:(v:Record<string,string>)=>void,lang:Lang}){
@@ -95,6 +101,22 @@ function Chat({initial,ports,lang='zh',drafts}:Props){
   show(prev=>({...prev,fields:initial.fields,targetRevision:initial.targetRevision}))
   remember()
  },[contextKey])
+ const [query,search]=useState('')
+ const log=useRef<HTMLOListElement>(null)
+ const en=lang==='en',needle=query.trim()
+ const messages=useMemo(()=>matching(v.messages,needle),[v.messages,needle])
+ const rounds=useMemo(()=>matching(v.rounds,needle),[v.rounds,needle])
+ const checkpoints=useMemo(()=>{
+  const byEnd=new Map<number,View['rounds']>()
+  for(const round of v.rounds){
+   const group=byEnd.get(round.toInclusive)??[]
+   group.push(round);byEnd.set(round.toInclusive,group)
+  }
+  return byEnd
+ },[v.rounds])
+ useEffect(()=>{
+  if(log.current)log.current.scrollTop=needle?0:log.current.scrollHeight
+ },[needle,v.last])
  const hints=hintsFor(v,lang)
  function addHint(hint:string){
   if(busy)return
@@ -114,7 +136,7 @@ function Chat({initial,ports,lang='zh',drafts}:Props){
    if(['id','subject','phase','taskId','versionId','projectId'].some(k=>next[k as keyof View]!==v[k as keyof View])||
     next.revision<=v.revision||(event?next.last<=v.last:next.checkpoint!==v.last))throw Error()
    if(drafts&&drafts.get(key)!==draft)return
-   show(next);pending.current=null;delete draft.pending
+   search('');show(next);pending.current=null;delete draft.pending
    if(event?.kind==='text'){draft.text='';edit('')}
    if(event?.kind==='form')draft.form={}
    remember()
@@ -123,15 +145,28 @@ function Chat({initial,ports,lang='zh',drafts}:Props){
  return <section className="conversation"><header className="chat-header"><h2>{sessionTitle(v)}</h2>
   <button type="button" disabled={busy||!!text||!!Object.keys(draft.form).length||v.last<=v.checkpoint} onClick={()=>send(null)}>{t[0]}</button></header>
  {updated&&<p role="status">{t[22]}</p>}
- <ol className="chat-messages">{v.messages.map(m=>{
-  const points=v.rounds.filter(r=>r.toInclusive===m.seq)
+ <div className="element-tools">
+  <input type="search" aria-label={en?'Search messages and summaries':'搜索消息和摘要'}
+   placeholder={en?'Search messages and summaries':'搜索消息和摘要'} value={query} onChange={e=>search(e.target.value)}/>
+  <span role="status">{en?messages.length+' messages · '+rounds.length+' summaries':messages.length+' 条消息 · '+rounds.length+' 个摘要'}</span>
+  {query&&<button type="button" onClick={()=>search('')}>{en?'Clear search':'清除搜索'}</button>}
+ </div>
+ {!messages.length&&!rounds.length&&<p className="list-hint">{needle?(en?'No matches':'没有匹配的内容'):(en?'Write a message or use a suggestion below.':'输入消息或选择下方提示，开始对话。')}</p>}
+ <ol className="chat-messages" ref={log}>{messages.map(m=>{
+  const points=checkpoints.get(m.seq)??[]
   return <li key={m.seq}>{m.text}{points.map(r=><span key={r.requestId} className="chat-checkpoint">{' · '+t[17]+' '+(r.fromExclusive+1)+'–'+r.toInclusive}</span>)}</li>
  })}</ol>
- {v.rounds.map(r=><details key={r.requestId}><summary>{t[12]} {r.fromExclusive+1}–{r.toInclusive} · {r.reason==='NOTES_ONLY'?(lang==='en'?'Notes saved · no execution':'摘要已保存 · 未执行'):r.reason??r.requestId}</summary>{r.text}</details>)}
+ {rounds.map(r=><details key={r.requestId} open={needle?true:undefined}><summary>{t[12]} {r.fromExclusive+1}–{r.toInclusive} · {r.reason==='NOTES_ONLY'?(lang==='en'?'Notes saved · no execution':'摘要已保存 · 未执行'):r.reason??r.requestId}</summary>{r.text}</details>)}
  <DynamicForm values={draft.form} update={(k,value)=>{if(draft.pending?.kind==='form')delete draft.pending;draft.form={...draft.form,[k]:value};if(!value)delete draft.form[k];remember();show({...v})}} key={v.last} fields={v.fields} busy={busy} lang={lang} submit={formPatch=>send({kind:'form',formPatch})}/>
  {hints.length>0&&<div className="chat-hints" role="group" aria-label={t[19]}>{hints.map((hint,i)=>
-  <button key={i} type="button" disabled={busy} onClick={()=>addHint(hint)}>{hint}</button>)}</div>}
- <textarea ref={box} aria-label={t[10]} value={text} disabled={busy} maxLength={8000} onChange={e=>{if(draft.pending?.kind==='text')delete draft.pending;draft.text=e.target.value;remember();edit(draft.text)}}/>
+  <button key={i} type="button" disabled={busy||insertHintText(text,hint).length>8000} onClick={()=>addHint(hint)}>{hint}</button>)}</div>}
+ <div className="compose-help"><span>{en?'Ctrl / ⌘ + Enter to send · Enter for a new line':'Ctrl / ⌘ + Enter 发送 · Enter 换行'}</span><span>{text.length} / 8000</span></div>
+ <textarea ref={box} onKeyDown={e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){
+   e.preventDefault()
+   if(!e.repeat&&text.trim()&&!busy)void send({kind:'text',text})
+  }
+ }} aria-label={t[10]} value={text} disabled={busy} maxLength={8000} onChange={e=>{if(draft.pending?.kind==='text')delete draft.pending;draft.text=e.target.value;remember();edit(draft.text)}}/>
  <button type="button" disabled={busy||!text.trim()} onClick={()=>send({kind:'text',text})}>{t[1]}</button>
  <p role="status">{busy?t[9]:error?t[8]:''}</p></section>
 }

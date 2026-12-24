@@ -8,10 +8,19 @@ root = Path('apps/tally-web').resolve()
 source = """
 import {createRoot} from 'react-dom/client'
 import {ProjectList} from './src/features/v220/projects/index.tsx'
-const rows=[]
-let nextId=0
-const ports={create:async(name,repository)=>({projectId:'p'+(++nextId),name,repository,live:null,versions:[]})}
-createRoot(document.getElementById('root')).render(<ProjectList initial={rows} ports={ports} lang="zh-CN"/>)
+import {ProjectCreateForm} from './src/features/v220/projects/ProjectCreateForm.tsx'
+import {useState} from 'react'
+function Journey(){
+ const [rows,update]=useState([]),[current,open]=useState('')
+ const ports={create:async(name,repository)=>{
+  const project={projectId:'p'+(rows.length+1),name,repository,live:null,versions:[]}
+  update([...rows,project])
+  return project
+ },done:open}
+ return current?<div onClick={e=>{if(e.target.closest('a[href="#/project-new"]')){e.preventDefault();open('')}}}><ProjectList initial={rows} restore={{projectId:current}} ports={ports} lang="zh-CN"/></div>:
+  <ProjectCreateForm projects={rows} ports={ports} lang="zh-CN"/>
+}
+createRoot(document.getElementById('root')).render(<Journey/>)
 """
 with TemporaryDirectory() as d, sync_playwright() as pw:
     js = Path(d, 'app.js')
@@ -30,6 +39,7 @@ with TemporaryDirectory() as d, sync_playwright() as pw:
     print('EMPTY_REPOSITORY_CREATE_PASS')
 
     button('项目').click()
+    p.get_by_role('link',name='新建项目').click()
     p.get_by_label('名称').fill('No Repo')
     button('新建项目').click()
     expect(p.get_by_text('已存在同名项目，请在该项目内新建版本。')).to_be_visible()

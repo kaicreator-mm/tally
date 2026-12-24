@@ -1,3 +1,4 @@
+import {useList} from '../list/useList.tsx'
 import {useState} from 'react'
 import {projectTarget} from '../settings/index.ts'
 import {labels} from '../../../i18n/v220/W02/index.ts'
@@ -14,6 +15,9 @@ const repo=(s:string)=>s.length===0||s.length<=4096&&/^[a-z\d_-][a-z\d._-]*\/[a-
 // in the actions of the heading and stays the place where a version is chosen.
 export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:string,version:string},initial:Project[],lang:Lang,ports:Actions}){
  const t=labels[lang],[rows,replace]=useState(initial),[id,open]=useState(restore?.projectId??'')
+ const en=lang==='en'
+ const list=useList(rows,{en,search:en?'Find project or repository':'搜索项目或仓库',sorts:{name:t[5],versions:t[20]},
+  project:r=>({name:r.name,repository:r.repository??'',live:r.live??'',versions:r.versions.length})})
  const p=rows.find(x=>x.projectId===id)
  if(p)return <><button onClick={()=>open('')}>{t[0]}</button>
  <VersionList restored={restore?.projectId===id?restore.version:undefined} key={id} p={p} ports={ports} lang={lang} replace={r=>replace(rows.map(x=>x===p?r:x))}/></>
@@ -24,12 +28,18 @@ export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:st
   {key:'repository',header:t[26],cell:r=>r.repository,wrap:true},
  ]
  return <ListPage title={t[0]} actions={<a href="#/project-new">{t[1]}</a>}>
-  <DataTable rows={rows} columns={columns} rowKey={r=>r.projectId}
-   empty={lang==='en'?'No projects yet. Create one to begin.':'还没有项目，先新建一个。'}/>
+  {list.toolbar}
+  <DataTable rows={list.items} columns={columns} rowKey={r=>r.projectId}
+   empty={rows.length?(en?'No matches':'没有匹配的项目'):lang==='en'?'No projects yet. Create one to begin.':'还没有项目，先新建一个。'}/>
  </ListPage>
 }
 export function VersionList({p,lang,ports,replace,restored}:{restored?:string,p:Project,lang:Lang,ports:Actions,replace:(p:Project)=>void}){
  const t=labels[lang],[error,set]=useState(''),[busy,lock]=useState(false),[version,pick]=useState(p.versions.find(x=>x.versionId===restored)?.versionId??'')
+ const en=lang==='en'
+ const list=useList(p.versions,{en,search:en?'Find version, goal or phase':'搜索版本、目标或流程',
+  sorts:{name:t[20],phase:en?'Phase':'流程'},project:v=>({name:v.name,goal:v.goal??'',phase:v.phase??''})})
+ const [goalDrafts,saveGoal]=useState(new Map<string,string>())
+ const selected=p.versions.find(v=>v.versionId===version)
  const id=p.projectId
  async function action(data?:FormData){
   lock(true);set('')
@@ -46,6 +56,7 @@ export function VersionList({p,lang,ports,replace,restored}:{restored?:string,p:
     if(!ports.completeGoal||!p.versions.some(x=>x.versionId===vid&&!x.goal)||!goal||goal.length>4096)throw Error()
     const r=await ports.completeGoal(id,vid,goal)
     if(r.projectId!==id||!r.versions.some(x=>x.versionId===vid&&x.goal===goal))throw Error()
+    saveGoal(prev=>{const next=new Map(prev);next.delete(vid);return next})
     replace(r)
    }else if(data.has('repository')){
     if(!repo(repository))throw Error()
@@ -74,7 +85,8 @@ export function VersionList({p,lang,ports,replace,restored}:{restored?:string,p:
    onChange={()=>pick(v.versionId)}/>{v.name}</label>{ports.record?<button type="button"
    onClick={()=>ports.record?.(p.projectId,v.versionId)}>{lang==='en'?'Version record':'版本记录'}</button>:null}</>},
   {key:'goal',header:t[3],wrap:true,cell:v=><>{v.goal}{!v.goal&&ports.completeGoal?<form onSubmit={form}>
-   <input type="hidden" name="missingGoal" value={v.versionId}/><input name="goal" required aria-label={t[3]}/>
+   <input type="hidden" name="missingGoal" value={v.versionId}/><input name="goal" required aria-label={t[3]} maxLength={4096} value={goalDrafts.get(v.versionId)??''}
+    onChange={e=>{const value=e.target.value;saveGoal(prev=>new Map(prev).set(v.versionId,value))}}/>
    <button>{lang==='en'?'Complete goal':'补填目标'}</button></form>:null}
    {v.acceptance?<small>{lang==='en'?'Acceptance: ':'验收条件：'}{v.acceptance}</small>:null}</>},
   {key:'phase',header:lang==='en'?'Phase':'流程',cell:v=>v.phase},
@@ -84,9 +96,11 @@ export function VersionList({p,lang,ports,replace,restored}:{restored?:string,p:
  return <fieldset disabled={busy}><legend>{p.name} · {t[22]} {p.live??t[23]}</legend>
  <button onClick={()=>ports.settings(id,version)}>{t[21]}</button>
  <form onSubmit={form}><input aria-label={t[26]} required name="repository" defaultValue={p.repository}/><button>{t[11]}</button></form>
- <DataTable rows={p.versions} columns={columns} rowKey={v=>v.versionId} className="version-rows"
-  empty={lang==='en'?'No versions yet.':'暂无版本。'}/>
- <button disabled={!version} onClick={()=>action()}>{t[25]}</button>
+ {list.toolbar}
+ <DataTable rows={list.items} columns={columns} rowKey={v=>v.versionId} className="version-rows"
+  empty={p.versions.length?(en?'No matches':'没有匹配的版本'):lang==='en'?'No versions yet.':'暂无版本。'}/>
+ {selected&&<p className="list-hint">{en?'Selected: ':'已选版本：'}{selected.name}</p>}
+ <button disabled={!selected} onClick={()=>action()}>{t[25]}</button>
  <form onSubmit={form}><label>{t[20]}<input name="version" required/></label><label>{t[3]}<input name="goal" required/></label>
  <label>{lang==='en'?'Acceptance criteria':'验收条件'}<input name="acceptance" required maxLength={4096}/></label>
  <button>{t[2]}</button></form><p role="status">{error}</p></fieldset>

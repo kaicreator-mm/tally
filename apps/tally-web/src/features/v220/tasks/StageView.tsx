@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {parseTaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 import type {Graph,NodeSpec,Status} from './index.ts'
 import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
-import {canRun,completion,dependents,layout} from './index.ts'
+import {canRun,completion,isCompleted,layout} from './index.ts'
 import {labels} from '../../../i18n/v220/W04/index.ts'
 type Props={graph:Graph,status:Record<string,Status>,gaps:string[],reviewed:boolean,
  diff?:{digest:string,changes:string[],approved:boolean},lang?:keyof typeof labels,
@@ -45,21 +45,24 @@ const text={
 export function SerialList({rows,item,label}:Nodes){return <ol>{rows.flat().map(n=><li key={n.key.taskId} aria-label={label?.(n)}>{item(n)}</li>)}</ol>}
 export function DagCanvas({rows,item,label}:Nodes){
  const points=new Map<string,{x:number,y:number}>()
- const cardH=132,height=Math.max(1,...rows.map(r=>r.length))*154
- rows.forEach((row,i)=>row.forEach((n,j)=>points.set(n.key.taskId,{x:10+i*264,y:height*(j+.5)/row.length-cardH/2})))
- return <div style={{overflow:'auto'}}><div style={{width:rows.length*264,height,position:'relative'}}>
+ const cardH=210,height=Math.max(1,...rows.map(r=>r.length))*238
+ rows.forEach((row,i)=>row.forEach((n,j)=>points.set(n.key.taskId,{x:10+i*312,y:height*(j+.5)/row.length-cardH/2})))
+ return <div className="task-canvas" tabIndex={0} style={{overflow:'auto'}}><div style={{width:rows.length*312,height,position:'relative'}}>
  <svg aria-hidden="true" width="100%" height={height}>{rows.flat().map(n=>{
   const b=points.get(n.key.taskId)!
   return n.dependsOn.map(k=>{const a=points.get(k.taskId)!
-   return <path key={JSON.stringify([k.taskId,n.key.taskId])} d={'M'+(a.x+202)+' '+(a.y+cardH/2)+' H'+(b.x-26)+' V'+(b.y+cardH/2)+' H'+b.x+' l-7 -4 m7 4 l-7 4'} stroke="currentColor" fill="none"/>})
+   return <path key={JSON.stringify([k.taskId,n.key.taskId])} d={'M'+(a.x+266)+' '+(a.y+cardH/2)+' H'+(b.x-26)+' V'+(b.y+cardH/2)+' H'+b.x+' l-7 -4 m7 4 l-7 4'} stroke="currentColor" fill="none"/>})
  })}</svg>{rows.flat().map(n=>{const a=points.get(n.key.taskId)!
- return <article key={n.key.taskId} aria-label={label?.(n)} style={{position:'absolute',left:a.x,top:a.y,border:'1px solid currentColor',padding:8,width:202,height:cardH,overflow:'auto',boxSizing:'border-box'}}>{item(n)}</article>})}
+ return <article key={n.key.taskId} aria-label={label?.(n)} style={{position:'absolute',left:a.x,top:a.y,padding:12,width:266,height:cardH,overflow:'auto',boxSizing:'border-box'}}>{item(n)}</article>})}
  </div></div>
 }
 export function GraphDiff({changes}:{changes:string[]}){return <ul>{changes.map((c,i)=><li key={i}>{c}</li>)}</ul>}
 export function StageView(p:Props){
  const [busy,set]=useState(false),[error,fail]=useState(false)
  const lang:Lang=p.lang??'zh',t=labels[lang],cx=text[lang]
+ const [query,search]=useState(''),[filter,choose]=useState('all')
+ const [display,switchView]=useState<'dag'|'list'|null>(null)
+ const en=lang==='en'
  const g=p.graph,ready=p.reviewed&&!p.gaps.length
  const valid=(k:TaskKey)=>parseTaskKey(k).ok&&k.projectId===g.projectId&&k.versionId===g.versionId&&k.phase===g.phase
  if(!g.nodes.every(n=>valid(n.key)&&n.dependsOn.every(valid)))return <p role="alert">{t[8]}</p>
@@ -71,12 +74,27 @@ export function StageView(p:Props){
  const gapHint=(gap:string)=>cx.gapHints[gap]??cx.gapHints[gap.trim().toUpperCase()]
  const gapList=(gaps:string[])=><ul aria-label={cx.gapList}>{gaps.map(gap=><li key={gap}><code>{gap}</code>{gapHint(gap)?' · '+gapHint(gap):''}</li>)}</ul>
  const depsText=(n:NodeSpec)=>n.dependsOn.length?n.dependsOn.map(k=>k.taskId).join(' + '):cx.none
- const nextText=(n:NodeSpec)=>dependents(g.nodes,n.key).join(', ')||cx.none
+ const children=new Map<string,string[]>()
+ for(const n of g.nodes)for(const dep of n.dependsOn){
+  const ids=children.get(dep.taskId)??[]
+  ids.push(n.key.taskId);children.set(dep.taskId,ids)
+ }
+ const nextText=(n:NodeSpec)=>children.get(n.key.taskId)?.join(', ')||cx.none
  const executorText=(n:NodeSpec)=>n.executor?.adapterId?n.executor.adapterId+(n.executor.mode?' · '+n.executor.mode:''):n.executor?.mode??'—'
  const cardLabel=(n:NodeSpec)=>{
   const s=p.status[n.key.taskId],hint=stateHint(s)
   return `${n.key.taskId} · ${n.goal} · ${stateText(s)}${hint?' · '+hint:''} · ${cx.executor} ${executorText(n)} · ${cx.dependencies} ${depsText(n)} · ${cx.dependents} ${nextText(n)}`
  }
+ const needle=query.trim().toLowerCase()
+ const filtered=!!needle||filter!=='all'
+ const showGraph=!filtered&&(display??mode)==='dag'
+ const matches=filtered?rows.flat().filter(n=>{
+  const s=p.status[n.key.taskId]
+  const include=filter==='all'||(filter==='ready'&&ready&&s&&canRun(s)&&!s.observe)||
+   (filter==='blocked'&&!isCompleted(s)&&!!(s?.gaps.length||s?.state==='BLOCKED'||s?.state==='FAILED'))||
+   (filter==='done'&&isCompleted(s))
+  return include&&[n.key.taskId,n.goal,executorText(n),...(s?.gaps??[])].join(' ').toLowerCase().includes(needle)
+ }):[]
  async function send(name:'patch'|'run'|'pause'|'observe',key?:TaskKey){
   if(busy||error)return
   set(true)
@@ -95,7 +113,7 @@ export function StageView(p:Props){
    {s?.state==='RUNNING'&&(!s.observe||s.canPause)?<button disabled={busy||error} onClick={()=>send('pause',n.key)}>{t[6]}</button>:
     !s?.observe&&<button disabled={busy||error||!ready||!s||!canRun(s)} onClick={()=>send('run',n.key)}>{t[5]}</button>}</>
  }
- return <section><h2>{g.phase} · r{g.revision}</h2><button onClick={p.chat}>{t[mode==='empty'?0:1]}</button>
+ return <section className="task-stage"><h2>{g.phase} · r{g.revision}</h2><button onClick={p.chat}>{t[mode==='empty'?0:1]}</button>
  {!p.reviewed&&<button onClick={p.review}>{t[3]}</button>}
  {!p.reviewed&&<p role="status">{cx.reviewHint}</p>}
  {p.reviewed&&<p>{cx.reviewed}</p>}
@@ -105,5 +123,18 @@ export function StageView(p:Props){
  {p.diff&&<details><summary>{t[2]}</summary><GraphDiff changes={p.diff.changes}/>
  <button disabled={!p.diff.approved||!p.diff.digest||busy||error} onClick={()=>send('patch')}>{t[4]}</button></details>}
  {error&&<p role="alert">{t[10]}</p>}
- {mode==='dag'?<DagCanvas rows={rows} item={item} label={cardLabel}/>:<SerialList rows={rows} item={item} label={cardLabel}/>}</section>
+ {!!total&&<div className="element-tools">
+  <input type="search" placeholder={en?'Task, executor or gap':'搜索任务、执行者或缺口'} aria-label={en?'Find tasks':'搜索任务'} value={query} onChange={e=>search(e.target.value)}/>
+  <select aria-label={en?'Task status':'任务状态'} value={filter} onChange={e=>choose(e.target.value)}>
+   <option value="all">{en?'All tasks':'全部任务'}</option>
+   <option value="ready">{en?'Runnable':'可执行'}</option>
+   <option value="blocked">{en?'Gaps or failures':'有缺口或失败'}</option>
+   <option value="done">{en?'Completed':'已完成'}</option>
+  </select>
+  {filtered?<><span role="status">{matches.length} / {total}</span>
+   <button onClick={()=>{choose('all');search('')}}>{en?'Clear filters':'清除筛选'}</button></>:<>
+   <button aria-pressed={showGraph} onClick={()=>switchView('dag')}>{en?'Graph':'依赖图'}</button>
+   <button aria-pressed={!showGraph} onClick={()=>switchView('list')}>{en?'List':'列表'}</button></>}
+ </div>}
+ {filtered&&!matches.length?<p>{en?'No matching tasks':'没有匹配的任务'}</p>:showGraph?<DagCanvas rows={rows} item={item} label={cardLabel}/>:<SerialList rows={filtered?[matches]:rows} item={item} label={cardLabel}/>}</section>
 }

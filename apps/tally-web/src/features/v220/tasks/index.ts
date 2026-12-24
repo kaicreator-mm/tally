@@ -1,11 +1,18 @@
+import {dagPage} from '../../../elements/r3/ui.mjs'
 import type {TaskKey} from "../../../../../../packages/tally-contracts/src/index.ts"
 export type Executor={mode?:string,adapterId?:string,profileRevision?:number,capabilities?:string[],writeSet?:string[]}
 export type NodeSpec={key:TaskKey,goal:string,dependsOn:TaskKey[],rev?:number,inputs?:unknown[],expected?:unknown[],criteria?:unknown[],executor?:Executor}
 export type Graph=Omit<TaskKey,"taskId">&{revision:number,nodes:NodeSpec[]}
 export function layout(nodes:NodeSpec[]){
- const pending=new Map(nodes.map(n=>[n.key.taskId,n])),seen=new Set<string>(),rows:NodeSpec[][]=[]
+ const pending=new Map<string,NodeSpec>(nodes.map(n=>[n.key.taskId,n])),seen=new Set<string>(),rows:NodeSpec[][]=[]
  if(pending.size!==nodes.length)throw Error('DUPLICATE')
- while(pending.size){
+ // Use the shared topology only. Readiness and authorization remain Host facts.
+ if(nodes.length<=1000&&nodes.every(n=>n.dependsOn.length<=128)){
+  const {layers}=dagPage(nodes.map(n=>({id:n.key.taskId,label:n.goal??n.key.taskId,
+   status:'pending',dependsOn:n.dependsOn.map(k=>k.taskId)})))
+  const order=new Map<string,number>(nodes.map((n,i)=>[n.key.taskId,i]))
+  for(const layer of layers)rows.push(layer.sort((a,b)=>order.get(a)!-order.get(b)!).map(id=>pending.get(id)!))
+ }else while(pending.size){
   const row=[...pending.values()].filter(n=>n.dependsOn.every(p=>seen.has(p.taskId)))
   if(!row.length)throw Error('INCOMPLETE')
   rows.push(row)

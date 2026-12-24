@@ -2149,3 +2149,59 @@ html[data-background="dark"] .w01-main { color-scheme: dark; }
     animation-duration: 0.01ms !important;
   }
 }
+
+/* R8 shared tools inherit the existing palette and dark-mode tokens. */
+.w01-main .element-tools,
+.w01-main .compose-help {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 10px 0;
+  color: var(--t-ink-muted);
+  font: 12px/1.5 var(--t-sans);
+}
+.w01-main .element-tools input[type="search"] { flex: 1 1 215px; }
+.w01-main .element-tools select { width: auto; flex: 0 1 auto; }
+.w01-main .element-tools span { font-variant-numeric: tabular-nums; }
+.w01-main .element-tools button[aria-pressed="true"] {
+  background: var(--t-accent);
+  color: var(--t-accent-ink);
+}
+.w01-main .compose-help { justify-content: space-between; margin: 4px 0 0; }
+.w01-main .conversation { grid-template-columns: minmax(0,1fr); }
+.w01-main .conversation .chat-messages {
+  max-height: min(48vh, 560px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+}
+.w01-main .chat-messages > li { flex-shrink: 0; }
+.w01-main .task-canvas {
+  border: 1px solid var(--t-line);
+  border-radius: 10px;
+  background: radial-gradient(var(--t-line) 0.8px,transparent 1px) 0 0/16px 16px;
+  max-height: 65vh;
+  max-width: 100%;
+  min-width: 0;
+}
+.w01-main .task-canvas svg { color: var(--t-ink-muted); }
+.w01-main .task-canvas article {
+  border: 1px solid var(--t-line-strong);
+  border-top: 3px solid var(--t-accent);
+  border-radius: 10px;
+  background: var(--t-panel);
+  box-shadow: var(--t-shadow-sm);
+  overflow-wrap: anywhere;
+}
+.w01-main .task-canvas article small { display:block; margin: 3px 0; }
+.w01-main .task-canvas article button:first-child { text-align: left; max-width:100%; white-space:normal; }
+.w01-main .task-canvas article:focus-within { outline: 2px solid var(--t-accent); }
+@media(max-width:600px) {
+  .w01-main .element-tools input[type="search"] { flex-basis: 100%; }
+  .w01-main .task-canvas { max-height: 55vh; }
+}
+.w01-main .element-finder { margin-top: 18px; overflow-wrap: anywhere; }
+.w01-main .element-finder summary { cursor: pointer; }
+.w01-main .element-finder details { padding: 8px 0; border-top: 1px solid var(--t-line); }

@@ -1,3 +1,4 @@
+import {ElementFinder} from '../features/v220/components/ElementFinder.tsx'
 import {rememberLocale,detectLocale} from '../i18n/index.ts'
 import type {Registry,Shell,Http,Locale} from './views/index.tsx'
 import {PAGES,formatLocation} from './route-port.ts'
@@ -349,7 +350,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   if(!p||!v)return page==='components'?h('p',null,message('请先选择项目和版本。','Select project and version.')):null
   if(page==='components')return load(async()=>{
    const first=await request<Local|Awaited<ReturnType<Parameters<typeof Catalog>[0]['ports']['load']>>>('components'+query(scope))
-   if(isLocal(first))return local(first)
+   if(isLocal(first))return h('section',{},local(first),h(ElementFinder,{en:language==='en'}))
    let initial=true
    return h(Catalog,{scope,subject,locale:language,ports:{load:async s=>{if(initial){initial=false;return first}return request('components'+query(s))},previewPin:b=>request('component-preview',b),
    lockComponent:(b,digest)=>request('component-lock',{...b,digest}),readLock:(s,revision)=>request('component-lock'+query({...s,revision}))}})

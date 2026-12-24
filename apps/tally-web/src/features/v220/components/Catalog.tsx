@@ -1,3 +1,4 @@
+import {ElementFinder} from './ElementFinder.tsx'
 import {useEffect,useState} from 'react'
 import {messages} from '../../../i18n/v220/W10/index.ts'
 import {catalog,checkedLock,confirm,locations,preview,samePin} from './index.ts'
@@ -55,6 +56,7 @@ function Loader(props:Props&{route:string}){
   return <ListPage title={<>{t.title} · {scope.projectId} / {scope.versionId}</>}
     actions={<button onClick={refresh}>{t.refresh}</button>}>
     <DataTable rows={rows} columns={columns} rowKey={row=>row.id} empty={t.empty}/>
+    <ElementFinder en={locale==='en'}/>
   </ListPage>
 }
 
