@@ -38,3 +38,32 @@ export {
 export type {
   ImpactTaskNode,ContinuityImpactInput,ContinuityImpactResult,ImpactDetail,
 } from './continuity/impact.ts'
+
+// R8.1 C04/C06 continuity handoff package pure domain exports (via the original Business entry).
+export {
+  HANDOFF_RETURN_FORMAT,HANDOFF_MODES,HANDOFF_GAP_CODES,
+  containsHandoffSecret,normalizeHandoffLang,handoffPlanDigest,redactHandoffText,
+  handoffTaskKeyString,sameHandoffTaskKey,normalizeHandoffWriteSet,
+  buildHandoff,tryBuildHandoff,buildReceiptTemplate,buildHandoffReturnInstructions,
+  renderHandoffPrompt,buildHandoffContextMarkdown,renderHandoffPackageFromContext,buildHandoffPackage,
+} from './continuity/handoff.ts'
+export type {
+  HandoffMode,HandoffLang,HandoffCriterionInput,HandoffTaskInput,HandoffAttemptInput,
+  HandoffSourceRefInput,HandoffFailureInput,HandoffEvidenceInput,HandoffEvidenceSummary,
+  HandoffRenderContext,BuildHandoffInput,HandoffPackage,
+} from './continuity/handoff.ts'
+
+// R8.1 C05/C06 external return, decision normalization and pure preview projection exports.
+export {
+  REPORT_POLICY_VERSION,DECISION_ACTIONS,PREVIEW_ITEM_CATEGORIES,CLAIM_CONFLICT_CODE,REPORT_GAP_CODES,
+  ExternalInputError,reportTaskKeyString,extractGitHubLink,normalizeSafeRepoPath,extractReport,
+  normalizeExternalReceipt,normalizeDecisionInputs,normalizeExternalMaterials,tryNormalizeExternalMaterials,
+  buildExternalPreviewView,projectPreviewDecisions,previewUiLang,previewCopy,categoryLabel,unwrapReceiptPreview,
+} from './continuity/report.ts'
+export type {
+  DecisionAction,PreviewItemCategory,ReportCheckClaim,ReportExtraction,ReportExtractOptions,
+  TrustedLinkOptions,VerifiableLink,UnverifiedLink,GitHubLinkResult,NormalizeReceiptOptions,
+  NormalizedReceiptValue,NormalizeReceiptResult,PreviewDecision,DecisionErrorCode,NormalizeDecisionsResult,
+  ReceiptPreviewItem,PendingClue,ClaimConflict,MaterialMeta,MaterialBundle,ExternalMaterialInput,
+  NormalizeMaterialsOptions,ReconcileViewLike,BuildExternalPreviewViewInput,ExternalPreviewView,PreviewUiLang,
+} from './continuity/report.ts'

@@ -20,7 +20,7 @@ export type Host={
 
 const SESSION_TTL=12*60*60
 const RETRY='retry' as Id
-type Step={method:Method,path:string,pattern:RegExp,run:(ctx:Context,arg:string)=>Promise<Reply>}
+export type Step={method:Method,path:string,pattern:RegExp,run:(ctx:Context,arg:string)=>Promise<Reply>}
 
 function steps(projects:ProjectService,sessions:SessionService):Step[] {
   const part='([^/]+)',project=`^/api/v1/projects/${part}`

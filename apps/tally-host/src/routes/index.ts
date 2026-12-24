@@ -41,6 +41,15 @@ import {PHASES,parseRef,parseTaskKey,parseTarget,targetKey} from '../../../../pa
 import type {Phase,Graph,Target,Attempt,RunRequest,Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {bindWorkflow} from './workflow.ts'
 import type {Workflows} from './workflow.ts'
+import {CONTINUITY_MIGRATIONS} from '../continuity/store.ts'
+import {createFetchTransport} from '../adapters/github/transport.ts'
+import type {Transport} from '../adapters/github/ports.ts'
+import {createContinuitySources} from '../continuity/sources/index.ts'
+import {createContinuityService} from '../continuity/service.ts'
+import type {ContinuityServicePorts} from '../continuity/service.ts'
+import {continuityRoutes} from '../continuity/routes.ts'
+import type {Scope as ContinuityScope,Evidence as ContinuityEvidence} from '../../../../packages/tally-contracts/src/continuity/index.ts'
+import type {ContinuityTaskSpec} from '../../../../packages/tally-engineering-business/src/index.ts'
 export {bindWorkflow} from './workflow.ts'
 export {serveWeb} from './http.ts'
 
@@ -48,7 +57,7 @@ const VERSION_ACCEPTANCE=[migration('version-acceptance/1',tx=>{
  tx.run('CREATE TABLE version_acceptance(project TEXT NOT NULL,version TEXT NOT NULL,acceptance TEXT NOT NULL,'
   +'PRIMARY KEY(project,version))',[])
 })]
-const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE,...HOST_CORE_NEXT]
+const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE,...CONTINUITY_MIGRATIONS,...HOST_CORE_NEXT]
 const AFTER_CUTOVER_IDS=new Set(AFTER_CUTOVER.map(item=>item.id))
 // The direct LLM facts land after the cutover fence, so a fresh install and an upgraded one store
 // the same columns; the key value itself is never among them.
@@ -79,7 +88,12 @@ type Options=Services&{origin:string,installedGeneration?:number,
  // Test seams for the default direct LLM provider; the shipped composition uses the real network
  // and the real environment.
  directFetch?:typeof globalThis.fetch,directEnv?:NodeJS.ProcessEnv,
- projectMode?:boolean,verifyEngineering?:VerifyEngineering,compactAgent?:Parameters<typeof projectWorkflows>[3],simulateProject?:boolean,simulation?:SimulationComposition}
+ projectMode?:boolean,verifyEngineering?:VerifyEngineering,compactAgent?:Parameters<typeof projectWorkflows>[3],simulateProject?:boolean,simulation?:SimulationComposition,
+ // R8.1 C06 trusted composition ports for continuity sources (never accepted from HTTP bodies).
+ workspacePath?:(repoId:Id,rootRef:string)=>string|null|undefined,
+ githubTransport?:Transport,
+ githubAuthorization?:()=>Promise<string|null>|string|null,
+ continuityEvidence?:(subject:Id,scope:ContinuityScope)=>Promise<readonly ContinuityEvidence[]>}
 const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,string>}).query??{}
 type PlanState='DRAFT'|'REVIEWED'|'APPROVED'|'FROZEN'
 type VersionSnapshot={phase:Phase,seq:number,revision:number,digest:string,state:PlanState,tasks:number,
@@ -749,6 +763,64 @@ export function registerRoutes(store:Store,opts:Options){
     return opts.extend({actor,path,write:method!=='GET',input})
    })
   }
+  // R8.1 C06 production continuity composition: real C02 GitHub (createFetchTransport) and native
+  // read-only local Git sources, real TaskIndex/Attempts/planner, Store-backed C04/C05 staging and
+  // C06 transaction ledger on the cutover-fenced Store. Trusted ports enter only via composition.
+  const continuityWorkspacePath=(repoId:Id,rootRef:string):string|null|undefined=>{
+   if(!opts.workspacePath)return null
+   try{return opts.workspacePath(repoId,rootRef)??null}catch{return null}
+  }
+  const continuitySources=createContinuitySources({
+   githubTransport:opts.githubTransport??createFetchTransport({
+    authorization:async()=>{
+     const raw=opts.githubAuthorization?await opts.githubAuthorization():(process.env.GITHUB_TOKEN??process.env.GH_TOKEN??null)
+     if(typeof raw!=='string'||!raw.trim())return null
+     return /^bearer\s/i.test(raw)?raw:'Bearer '+raw
+    },
+   }),
+   localGit:{workspacePath:(repoId,rootRef)=>continuityWorkspacePath(repoId,String(rootRef))},
+  })
+  const resolveContinuityTasks=async(subject:Id,scope:ContinuityScope):Promise<ContinuityTaskSpec[]>=>{
+   const byKey=new Map<string,ContinuityTaskSpec>()
+   const put=(spec:ContinuityTaskSpec)=>{
+    const k=spec.taskKey,key=JSON.stringify([k.projectId,k.versionId,k.phase,k.taskId])
+    if(!byKey.has(key))byKey.set(key,spec)
+   }
+   if(opts.workflows){
+    for(const phase of PHASES){
+     try{
+      const {plan}=plannerFor(String(subject),{actor:String(subject),projectId:scope.projectId,versionId:scope.versionId,phase})
+      if(!plan)continue
+      for(const node of plan.graph.nodes){
+       put({taskKey:node.key,title:String(node.goal),goal:String(node.goal),criteria:node.criteria.map(String),
+        expected:node.expected.map(String),writeSet:[...node.executor.writeSet],dependsOn:node.dependsOn,rev:node.rev})
+      }
+     }catch{/* A planner refusing this phase leaves its tasks absent rather than inventing them. */}
+    }
+   }
+   if(byKey.size===0){
+    let cursor:string|null=null
+    for(let p=0;p<20;p++){
+     try{
+      const page=await index.scanTasks(subject,{projectId:scope.projectId,versionId:scope.versionId,limit:200,...(cursor?{cursor}:{})} as Parameters<typeof index.scanTasks>[1])
+      for(const row of page.data)put({taskKey:row.key,...(row.name?{title:row.name,goal:row.name}:{})})
+      const next=page.nextCursor===undefined||page.nextCursor===null?null:String(page.nextCursor)
+      if(!next||next===cursor)break
+      cursor=next
+     }catch{break}
+    }
+   }
+   return [...byKey.values()]
+  }
+  const continuityServicePorts:ContinuityServicePorts={
+   store,sessions,projects:ports.projects,repositories:ports.repositories,approvedRoots:ports.approvedRoots,
+   github:continuitySources.github,local:continuitySources.local,taskIndex:index,attempts,
+   resolveTasks:resolveContinuityTasks,
+   ...(opts.continuityEvidence?{listEvidence:(subject,scope)=>opts.continuityEvidence!(subject,scope)}:{}),
+   clock:()=>ports.clock.now(),
+  }
+  const continuityService=createContinuityService(continuityServicePorts,{origin:opts.origin})
+  routes.push(...continuityRoutes({service:continuityService}))
   return routes
  }})
  return {routes:host.routes,handle:(request:Request)=>requestPlans.run(new Map(),()=>host.handle(request)),

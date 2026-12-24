@@ -49,7 +49,7 @@ function services(provide,context){
  const ports={}
  for(const key of Reflect.ownKeys(result)){
   const value=Object.getOwnPropertyDescriptor(result,key)?.value
-  if(['verifyEngineering','confirmVerifierNoEffect','workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository','proposePatch','decideEvidence'].includes(key)){
+  if(['verifyEngineering','confirmVerifierNoEffect','workflows','policy','catalog','workspace','deployment','log','evidence','runtime','inspect','specifications','decideSpec','bindRepository','proposePatch','decideEvidence','workspacePath','githubTransport','githubAuthorization','continuityEvidence'].includes(key)){
    if(typeof value!=='function')throw Error('INVALID_PORTS')
   }else if(key==='compactAgent'){
    ports.compactAgent=compactPort(value)
