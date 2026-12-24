@@ -154,35 +154,179 @@ test('withCutover standalone: custom cutover migration order, no duplicate post-
   db.close()
 })
 
-test('pre-C06 database with all legacy migrations applied (including host-core/2 and verifier-runs/1) upgrades in one transaction preserving all history',t=>{
+function writeMarkerCommand(store,tag){
+  const out=store.transact(store.snapshot().revision,tx=>{
+    tx.run('INSERT INTO commands(actor_id,command_id,digest,receipt) VALUES(?,?,?,?)',['writer-'+tag,'cmd-'+tag,'e'.repeat(64),JSON.stringify({tag})])
+    return true
+  })
+  assert.equal(out.kind,'applied','store must remain writable on cold open '+tag+': '+JSON.stringify(out))
+}
+
+test('pre-C06 registerMigrations DB with all legacy migrations applied upgrades once and stays writable with all history across 4 cold opens',t=>{
   const dir=join(tempDir(t,'c06-full-c05-legacy-'),'data')
   const full=registerMigrations()
   const preC06=full.filter(m=>!m.id.startsWith('continuity/'))
+  const legacyIds=preC06.map(m=>m.id)
   const created=createNew({directory:dir,namespace:'tally',migrations:preC06})
   assert.equal(created.kind,'opened')
   const db=created.store
   const project={projectId:'c05-p',name:'C05 project',binding:null,revision:2,createdBy:'u-c05',createdAt:NOW}
   db.transact(db.snapshot().revision,tx=>{
     tx.run('INSERT INTO projects(project_id,source_id,record) VALUES(?,?,?)',['c05-p','local',JSON.stringify(project)])
+    tx.run('INSERT INTO commands(actor_id,command_id,digest,receipt) VALUES(?,?,?,?)',['u-c05','cmd-c05-keep','d'.repeat(64),JSON.stringify({kept:true})])
     return true
   })
   db.close()
 
-  const up=openKnown({directory:dir,namespace:'tally',migrations:full})
-  assert.equal(up.kind,'opened','first upgrade open must open cleanly')
-  assert.ok(up.store.snapshot().schema.includes('continuity/1'))
-  const row=up.store.select('SELECT record FROM projects WHERE project_id=?',['c05-p'],1)[0]
-  assert.equal(JSON.parse(String(row.record)).name,'C05 project')
-  assert.ok(up.store.select('SELECT name FROM sqlite_master WHERE name=?',['project_names'],1).length===1,'host-core/2 table preserved')
-  const migCount=Number(up.store.select('SELECT count(*) AS n FROM schema_migrations',[],1)[0].n)
-  assert.ok(migCount>=preC06.length+1,'all prior migration rows retained plus continuity/1')
-  up.store.close()
+  // First openKnown runs the additive upgrade; 3 further cold reopens must also open writable (4 total).
+  for(let round=1;round<=4;round++){
+    const opened=openKnown({directory:dir,namespace:'tally',migrations:full})
+    assert.equal(opened.kind,'opened','round '+round+' openKnown must open: '+JSON.stringify(opened))
+    assert.equal(opened.store.snapshot().status,'writable')
+    assert.ok(opened.store.snapshot().schema.includes('continuity/1'))
+    assert.equal(Number(opened.store.select("SELECT count(*) AS n FROM schema_migrations WHERE id<>'store/1'",[],1)[0].n),legacyIds.length+1,'no duplicate migration rows across reopens')
+    const row=opened.store.select('SELECT record FROM projects WHERE project_id=?',['c05-p'],1)[0]
+    assert.equal(JSON.parse(String(row.record)).name,'C05 project')
+    assert.equal(opened.store.select('SELECT command_id FROM commands WHERE command_id=?',['cmd-c05-keep'],1).length,1,'pre-upgrade command history preserved')
+    // All prior migrations remain recorded in their original relative order (subsequence check).
+    const applied=opened.store.select('SELECT id FROM schema_migrations ORDER BY rowid',[],1000).map(r=>String(r.id)).filter(id=>id!=='store/1')
+    let at=0
+    for(const id of legacyIds){const found=applied.indexOf(id,at);assert.ok(found>=0,'legacy migration order kept for '+id);at=found+1}
+    writeMarkerCommand(opened.store,'round-'+round)
+    opened.store.close()
+  }
+  const check=openKnown({directory:dir,namespace:'tally',migrations:full})
+  assert.equal(check.kind,'opened')
+  for(let round=1;round<=4;round++)assert.equal(check.store.select('SELECT count(*) AS n FROM commands WHERE command_id=?',['cmd-round-'+round],1)[0].n,1,'post-reopen write '+round+' persisted')
+  check.store.close()
+})
 
-  // Document exact unmodified Store behavior on a subsequent cold reopen (isPrefix rowid subsequence rule
-  // in storage/store.ts, outside C06 write set, versus verifier-runs/1 last tail required by K03/M01).
-  const second=openKnown({directory:dir,namespace:'tally',migrations:full})
-  t.diagnostic('Second cold openKnown on full C05-tail DB after mid-list additive migration: kind='+second.kind+(second.kind==='isolated'?' reason='+second.reason:'')+' (pre-existing Store isPrefix rowid semantics; storage/store.ts not in C06 write set).')
-  if(second.kind==='opened')second.store.close()
+test('pre-C06 withCutover(CUTOVER) full C05-tail DB upgrades once and reopens writable under cutover writer fence preserving generation history',t=>{
+  const dir=join(tempDir(t,'c06-full-cut-legacy-'),'data')
+  const full=withCutover(CUTOVER)
+  const preC06=full.filter(m=>!m.id.startsWith('continuity/'))
+  const created=createNew({directory:dir,namespace:'tally',migrations:preC06})
+  assert.equal(created.kind,'opened')
+  initialize(created.store,'f'.repeat(64))
+  seedProject(created.store,{projectId:'cut-full-p',versionId:'cut-full-v'})
+  const genBefore=readState(created.store)
+  const genRowsBefore=created.store.select('SELECT count(*) AS n FROM generation_history',[],1)[0].n
+  created.store.close()
+
+  for(let round=1;round<=4;round++){
+    const opened=openKnown({directory:dir,namespace:'tally',migrations:full})
+    assert.equal(opened.kind,'opened','cutover legacy round '+round+' openKnown: '+JSON.stringify(opened))
+    assert.equal(opened.store.snapshot().status,'writable')
+    assert.ok(opened.store.snapshot().schema.includes('continuity/1'))
+    assert.deepEqual(readState(opened.store),genBefore,'generation_history head identical')
+    assert.equal(Number(opened.store.select('SELECT count(*) AS n FROM generation_history',[],1)[0].n),genRowsBefore,'generation_history rows preserved')
+    // Write through the real cutover writer fence.
+    const w=writer(opened.store,readState(opened.store))
+    const out=w.transact(w.snapshot().revision,tx=>{
+      tx.run('INSERT INTO commands(actor_id,command_id,digest,receipt) VALUES(?,?,?,?)',['cut-u','cut-cmd-r'+round,'a'.repeat(64),JSON.stringify({round})])
+      return true
+    })
+    assert.equal(out.kind,'applied','cutover writer transact writable on round '+round)
+    opened.store.close()
+  }
+  const finalCheck=openKnown({directory:dir,namespace:'tally',migrations:full})
+  assert.equal(finalCheck.kind,'opened')
+  assert.equal(Number(finalCheck.store.select('SELECT count(*) AS n FROM commands WHERE actor_id=?',['cut-u'],1)[0].n),4)
+  finalCheck.store.close()
+})
+
+// Reorders physical rowids deterministically inside one Store transaction (negative fixtures for history order).
+function rewriteMigrationRowOrder(store,desiredIds){
+  const out=store.transact(store.snapshot().revision,tx=>{
+    tx.run('UPDATE schema_migrations SET rowid = -(abs(rowid) + 100000)',[])
+    tx.run("UPDATE schema_migrations SET rowid=1 WHERE id='store/1'",[])
+    for(let i=0;i<desiredIds.length;i++)tx.run('UPDATE schema_migrations SET rowid=? WHERE id=?',[i+1000,desiredIds[i]])
+    return true
+  })
+  assert.equal(out.kind,'applied')
+}
+const appliedOrder=store=>store.select('SELECT id FROM schema_migrations ORDER BY rowid',[],2000).map(r=>String(r.id)).filter(id=>id!=='store/1')
+
+test('isPrefix bridge never weakens refusal: wrong continuity position, swapped migrations, unknown rows, unregistered continuity and non-continuity late migration all isolate',t=>{
+  const full=registerMigrations()
+  const preC06=full.filter(m=>!m.id.startsWith('continuity/'))
+  const upgradeFullC05=(t,label)=>{
+    const dir=join(tempDir(t,label), 'data')
+    const c=createNew({directory:dir,namespace:'tally',migrations:preC06})
+    assert.equal(c.kind,'opened')
+    c.store.close()
+    const up=openKnown({directory:dir,namespace:'tally',migrations:full})
+    assert.equal(up.kind,'opened')
+    return {dir,store:up.store}
+  }
+  const expectUnregistered=(dir,migs,label)=>{
+    for(let attempt=0;attempt<2;attempt++){
+      const r=openKnown({directory:dir,namespace:'tally',migrations:migs})
+      assert.equal(r.kind,'isolated',label+' must isolate (attempt '+attempt+')')
+      assert.equal(r.reason,'UNREGISTERED_MIGRATION',label+' reason')
+      if(r.kind==='isolated')assert.ok(r.reason)
+    }
+  }
+
+  // 1. Unknown migration placed immediately BEFORE tail continuity/1 (so continuity IS last, but rest has unknown).
+  {
+    const {dir,store}=upgradeFullC05(t,'c06-neg-unk-before-cont-')
+    store.transact(store.snapshot().revision,tx=>{
+      tx.run('INSERT INTO schema_migrations(id,module,applied_at) VALUES(?,?,?)',['rogue/9','rogue',NOW])
+      return true
+    })
+    const rest=appliedOrder(store).filter(id=>id!=='continuity/1'&&id!=='rogue/9')
+    rewriteMigrationRowOrder(store,[...rest,'rogue/9','continuity/1'])
+    store.close()
+    expectUnregistered(dir,full,'unknown before tail continuity/1')
+  }
+
+  // 2. Swap two existing non-continuity migrations (host-core/2 and direct-llm/1) with continuity/1 last.
+  {
+    const {dir,store}=upgradeFullC05(t,'c06-neg-swap-')
+    const ids=appliedOrder(store).filter(id=>id!=='continuity/1')
+    const rest=[...ids]
+    const ia=rest.indexOf('host-core/2'),ib=rest.indexOf('direct-llm/1')
+    assert.ok(ia>=0&&ib>=0)
+    rest[ia]='direct-llm/1';rest[ib]='host-core/2'
+    rewriteMigrationRowOrder(store,[...rest,'continuity/1'])
+    store.close()
+    expectUnregistered(dir,full,'swapped host-core/2 and direct-llm/1')
+  }
+
+  // 3. continuity/1 moved to a wrong MIDDLE slot (neither registered position nor tail append) while all others stay in exact registered order.
+  {
+    const {dir,store}=upgradeFullC05(t,'c06-neg-middle-cont-')
+    const rest=appliedOrder(store).filter(id=>id!=='continuity/1')
+    rewriteMigrationRowOrder(store,['continuity/1',...rest])
+    store.close()
+    expectUnregistered(dir,full,'continuity/1 at head instead of registered position or tail')
+  }
+
+  // 4. Database has continuity/1 but opened with pre-C06 migrations list that does NOT register continuity/1.
+  {
+    const {dir,store}=upgradeFullC05(t,'c06-neg-unreg-cont-')
+    store.close()
+    expectUnregistered(dir,preC06,'unregistered continuity/1 in DB opened by old list')
+  }
+
+  // 5. Another additive migration registered before host-core/2 (like continuity) but physically appended at tail
+  //    does NOT get the bridge on a second open (not set membership, narrow continuity-only exception).
+  {
+    const dir=join(tempDir(t,'c06-neg-other-mid-mig-'),'data')
+    const lateOther=migration('zz-other-late/1',tx=>{tx.run('CREATE TABLE zz_other_late(v TEXT)',[])})
+    const hc=full.findIndex(m=>m.id==='host-core/2')
+    const regList=[...full.slice(0,hc),lateOther,...full.slice(hc)]
+    const c=createNew({directory:dir,namespace:'tally',migrations:full})
+    assert.equal(c.kind,'opened')
+    c.store.close()
+    const first=openKnown({directory:dir,namespace:'tally',migrations:regList})
+    assert.equal(first.kind,'opened')
+    first.store.close()
+    const second=openKnown({directory:dir,namespace:'tally',migrations:regList})
+    assert.equal(second.kind,'isolated','non-continuity mid-list appended migration still isolated on second open')
+    assert.equal(second.reason,'UNREGISTERED_MIGRATION')
+  }
 })
 
 test('changed C06 source files introduce zero runtime-gate scanSource findings',async()=>{

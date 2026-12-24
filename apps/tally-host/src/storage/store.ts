@@ -89,16 +89,27 @@ function appliedOf(db:SQLiteDatabaseElement):string[] {
   try{rows=db.select<Row>('SELECT id FROM schema_migrations ORDER BY rowid',[],MIGRATION_LIMIT)}catch{throw new Unreadable()}
   return rows.map(row=>String(row.id))
 }
-const isPrefix=(appliedIds:readonly string[],registered:readonly string[]):boolean=>{
+const isRegisteredSequence=(appliedIds:readonly string[],registered:readonly string[]):boolean=>{
   let at=0
-  // Additive migrations may land in different groups, but every already-applied migration must be
-  // registered and keep its relative order. Unknown or reordered histories stay isolated.
   for(const id of appliedIds){
     const index=registered.indexOf(id,at)
     if(index<0)return false
     at=index+1
   }
   return true
+}
+const isPrefix=(appliedIds:readonly string[],registered:readonly string[]):boolean=>{
+  // Additive migrations may land in different groups, but every already-applied migration must be
+  // registered and keep its relative order. Unknown or reordered histories stay isolated.
+  if(isRegisteredSequence(appliedIds,registered))return true
+  // Narrow late-append bridge for continuity/1 only. continuity/1 is registered before host-core/2, so
+  // a database that had already applied the full pre-C06 tail (host-core/2, direct-llm/1, verifier-runs/1)
+  // physically appends continuity/1 at the end of schema_migrations during its first upgrade. Accept only
+  // that exact shape: continuity/1 is registered here and is the last applied row, and every earlier
+  // applied row still satisfies the original ordered-subsequence rule. Never generalize to set membership.
+  if(appliedIds.length===0||appliedIds[appliedIds.length-1]!=='continuity/1')return false
+  if(!registered.includes('continuity/1'))return false
+  return isRegisteredSequence(appliedIds.slice(0,-1),registered)
 }
 const record=(tx:SQLiteTransaction,item:Migration):void=>{
   tx.run('INSERT INTO schema_migrations(id, module, applied_at) VALUES (?,?,?)',[item.id,item.module,new Date().toISOString()])
