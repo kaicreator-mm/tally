@@ -252,3 +252,12 @@ export function parseProfile(x:unknown):Result<Profile>{
     return profile
   })
 }
+
+// R8.1 C01 continuity v1 contract types. A02 locks the root runtime surface to the existing 14 keys
+// (see tests/v220/nodes/A02/package.test.mjs), so root re-exports types only; parsers and shared samples
+// are exported at runtime from ./continuity/index.ts (and relative continuity modules).
+export type {
+  Scope as ContinuityScope,Receipt as ContinuityReceipt,Anchor,ImportSource,ImportSourceKind,Coverage,Observation,
+  MatchBasis,Proposal,ProposalMatch,ProposalConflict,NextSuggestion,Evidence,EvidenceKind,EvidenceResult,Handoff,
+  ReceiptCheck,Snapshot,SnapshotTask,PendingDecision,WorkProgress,ReconciliationStatus,Ref,RefKind,
+} from './continuity/index.ts'

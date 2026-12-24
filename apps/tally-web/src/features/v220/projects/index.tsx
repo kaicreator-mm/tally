@@ -27,7 +27,7 @@ export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:st
   {key:'live',header:t[22],cell:r=>r.live??'—'},
   {key:'repository',header:t[26],cell:r=>r.repository,wrap:true},
  ]
- return <ListPage title={t[0]} actions={<a href="#/project-new">{t[1]}</a>}>
+ return <ListPage title={t[0]} actions={<><a href="#/project-new">{t[1]}</a> <a href="#/project-import">{en?'Import existing project':'导入已有项目'}</a></>}>
   {list.toolbar}
   <DataTable rows={list.items} columns={columns} rowKey={r=>r.projectId}
    empty={rows.length?(en?'No matches':'没有匹配的项目'):lang==='en'?'No projects yet. Create one to begin.':'还没有项目，先新建一个。'}/>
