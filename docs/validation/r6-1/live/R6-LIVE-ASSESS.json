@@ -1,0 +1,415 @@
+{
+  "plan": "d02818c155a5e754970b80718ff23405b3afd5e986fd54e726275dff67964709",
+  "status": "EXPLORATORY",
+  "stats": {
+    "A": {
+      "n": 12,
+      "successes": 8,
+      "final": 0.6666666666666666,
+      "firstDev": 0.6666666666666666,
+      "firstComplete": 1,
+      "firstBlindPass": 0.6666666666666666,
+      "firstAttemptComplete": 0.8333333333333334,
+      "invalid": 0,
+      "repeatedQuestion": 0,
+      "corrections": 0,
+      "noProgress": 4,
+      "semanticRetries": 4,
+      "semanticWins": 0,
+      "asked": 2,
+      "overAllowed": 1,
+      "duplicates": 0,
+      "input": 8064,
+      "output": 1880,
+      "calls": 18,
+      "tokenPerSuccess": 1243,
+      "msPerSuccess": 6797.339924999998,
+      "median": 3603.2846999999892,
+      "p95": 7158.852400000003
+    },
+    "G": {
+      "n": 12,
+      "successes": 9,
+      "final": 0.75,
+      "firstDev": 0.6666666666666666,
+      "firstComplete": 1,
+      "firstBlindPass": 0.6666666666666666,
+      "firstAttemptComplete": 0.8333333333333334,
+      "invalid": 0,
+      "repeatedQuestion": 0,
+      "corrections": 0,
+      "noProgress": 3,
+      "semanticRetries": 4,
+      "semanticWins": 1,
+      "asked": 2,
+      "overAllowed": 0,
+      "duplicates": 0,
+      "input": 7519,
+      "output": 1199,
+      "calls": 21,
+      "tokenPerSuccess": 968.6666666666666,
+      "msPerSuccess": 6504.4749555555545,
+      "median": 3593.298500000001,
+      "p95": 10660.4078
+    }
+  },
+  "contrast": {
+    "G:A": {
+      "delta": 0.08333333333333333,
+      "wins": 1,
+      "losses": 0,
+      "ties": 11,
+      "families": 2,
+      "interval95": [
+        0,
+        0.16666666666666666
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "id": "business-0",
+      "A": {
+        "status": "NO_PROGRESS",
+        "firstBlind": false,
+        "passed": false,
+        "trees": 1,
+        "developmentRuns": 2,
+        "codes": [
+          "READY",
+          "READY"
+        ],
+        "tokens": 1087,
+        "devMiss": false
+      },
+      "G": {
+        "status": "NO_PROGRESS",
+        "firstBlind": false,
+        "passed": false,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY",
+          "READY"
+        ],
+        "tokens": 762,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "business-1",
+      "A": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 565,
+        "devMiss": false
+      },
+      "G": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 435,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "modules-0",
+      "A": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 502,
+        "devMiss": false
+      },
+      "G": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 414,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "modules-1",
+      "A": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 531,
+        "devMiss": false
+      },
+      "G": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 437,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "clarification-0",
+      "A": {
+        "status": "NO_PROGRESS",
+        "firstBlind": false,
+        "passed": false,
+        "trees": 1,
+        "developmentRuns": 2,
+        "codes": [
+          "CLARIFICATION",
+          "READY",
+          "READY"
+        ],
+        "tokens": 1588,
+        "devMiss": false
+      },
+      "G": {
+        "status": "NO_PROGRESS",
+        "firstBlind": false,
+        "passed": false,
+        "trees": 3,
+        "developmentRuns": 3,
+        "codes": [
+          "CLARIFICATION",
+          "READY",
+          "READY",
+          "READY",
+          "READY"
+        ],
+        "tokens": 1980,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "clarification-1",
+      "A": {
+        "status": "NO_PROGRESS",
+        "firstBlind": false,
+        "passed": false,
+        "trees": 1,
+        "developmentRuns": 2,
+        "codes": [
+          "CLARIFICATION",
+          "READY",
+          "READY"
+        ],
+        "tokens": 1711,
+        "devMiss": false
+      },
+      "G": {
+        "status": "SUBMITTED",
+        "firstBlind": false,
+        "passed": true,
+        "trees": 2,
+        "developmentRuns": 2,
+        "codes": [
+          "CLARIFICATION",
+          "READY",
+          "READY"
+        ],
+        "tokens": 1218,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "regression-0",
+      "A": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 505,
+        "devMiss": false
+      },
+      "G": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 422,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "regression-1",
+      "A": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 519,
+        "devMiss": false
+      },
+      "G": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 443,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "state-0",
+      "A": {
+        "status": "NO_PROGRESS",
+        "firstBlind": false,
+        "passed": false,
+        "trees": 1,
+        "developmentRuns": 2,
+        "codes": [
+          "READY",
+          "READY"
+        ],
+        "tokens": 1234,
+        "devMiss": false
+      },
+      "G": {
+        "status": "NO_PROGRESS",
+        "firstBlind": false,
+        "passed": false,
+        "trees": 2,
+        "developmentRuns": 2,
+        "codes": [
+          "READY",
+          "READY",
+          "READY"
+        ],
+        "tokens": 1176,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "state-1",
+      "A": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 637,
+        "devMiss": false
+      },
+      "G": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 558,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "privacy-0",
+      "A": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 526,
+        "devMiss": false
+      },
+      "G": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 431,
+        "devMiss": false
+      }
+    },
+    {
+      "id": "privacy-1",
+      "A": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 539,
+        "devMiss": false
+      },
+      "G": {
+        "status": "SUBMITTED",
+        "firstBlind": true,
+        "passed": true,
+        "trees": 1,
+        "developmentRuns": 1,
+        "codes": [
+          "READY"
+        ],
+        "tokens": 442,
+        "devMiss": false
+      }
+    }
+  ],
+  "clarificationExcluded": {
+    "A": 8,
+    "G": 8
+  },
+  "cash": "UNKNOWN"
+}

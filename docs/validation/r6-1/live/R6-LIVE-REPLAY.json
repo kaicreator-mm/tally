@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "mode": "live",
+  "command": "scripts/v220/r6/study.mjs replay",
+  "result": "REPLAY_OK live 63",
+  "replayedReceipts": 63,
+  "uniqueRuns": 63,
+  "planDigest": "d02818c155a5e754970b80718ff23405b3afd5e986fd54e726275dff67964709",
+  "lastEventDigest": "f757bedeeb62864fec7fa904cd4cd1aa48a0bf6b27036e1b65845e61445b7e91",
+  "unconfirmedEvents": 0,
+  "checks": {
+    "eventChain": true,
+    "rowEventBidirectionalMatch": true,
+    "bareRemoteFreeRepositories": true,
+    "parentCommits": true,
+    "fileScopes": true,
+    "candidateTrees": true,
+    "buildAndTaskInputDigests": true,
+    "exactGitBytes": true,
+    "dockerSuiteOutputAndFailureDigests": true,
+    "violations": true,
+    "allRunsUnique": true
+  },
+  "note": "Replay re-executed development, first-blind and final-blind receipts against exact Git object bytes in the pinned isolated Docker image."
+}

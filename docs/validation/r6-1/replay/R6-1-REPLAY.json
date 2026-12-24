@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "fixture": {
+    "status": "NOT_LIVE",
+    "trajectories": 24,
+    "controlledResponses": 51,
+    "uniqueRuns": 94,
+    "planDigest": "d9759ca2bea8fb1df1c8c946c294aa4731794890c03718d55fb21e739bf4d964",
+    "regression1G": {
+      "developmentPassed": true,
+      "blindFailures": 7,
+      "blindFeedbackUsed": false
+    }
+  },
+  "r5History": {
+    "diagnosisRecomputed": true,
+    "matchesFrozenR5Diagnosis": true,
+    "calls": 46,
+    "scoringModified": false
+  },
+  "host": {
+    "status": "PASS",
+    "verificationRuns": 5,
+    "replayMatched": true,
+    "remoteFree": true,
+    "invalidPortsResolved": true
+  },
+  "pilotPlan": {
+    "status": "NOT_RUN",
+    "supplierCalls": 0,
+    "planDigest": "d02818c155a5e754970b80718ff23405b3afd5e986fd54e726275dff67964709",
+    "matchesOriginal": true
+  }
+}

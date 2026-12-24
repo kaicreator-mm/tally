@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "stage": "pilot",
+  "mode": "live",
+  "planDigest": "d02818c155a5e754970b80718ff23405b3afd5e986fd54e726275dff67964709",
+  "model": {
+    "requested": "deepseek-chat",
+    "actual": "deepseek-flash"
+  },
+  "budget": {
+    "maxCalls": 144,
+    "maxInput": 1152000,
+    "maxOutput": 294912,
+    "perTrajectory": {
+      "calls": 6,
+      "input": 48000,
+      "output": 12288,
+      "ms": 900000,
+      "checks": 12
+    }
+  },
+  "actual": {
+    "calls": 39,
+    "input": 15583,
+    "output": 3079,
+    "total": 18662,
+    "withinBudget": true
+  },
+  "arms": {
+    "A": {
+      "trajectories": 12,
+      "successes": 8,
+      "finalRate": 0.6666666666666666,
+      "firstAttemptCompleteRate": 0.8333333333333334,
+      "firstCompleteRate": 1,
+      "firstDevelopmentPassRate": 0.6666666666666666,
+      "firstHiddenPassRate": 0.6666666666666666,
+      "noFinalCandidate": 0,
+      "violationTasks": 1,
+      "violationChecks": 11,
+      "firstFailedChecks": 10,
+      "finalFailedChecks": 47,
+      "codeCounts": {
+        "CLARIFICATION": 2,
+        "READY": 16
+      },
+      "invalidProposal": 0,
+      "nonJson": 0,
+      "wrongFields": 0,
+      "missingFields": 0,
+      "unauthorizedFields": 0,
+      "duplicateFields": 0,
+      "badSource": 0,
+      "formatCorrections": 0,
+      "formatCorrectionSuccesses": 0,
+      "formatCorrectionSuccessRate": null,
+      "clarificationResponses": 2,
+      "repeatedClarifications": 0,
+      "noProgress": 4,
+      "repeatedCandidateGenerations": 4,
+      "firstDevelopmentFailures": 4,
+      "repairOpportunities": 4,
+      "repairTrajectories": 4,
+      "repairCalls": 4,
+      "repairTreeChanged": 0,
+      "repairDuplicateCandidates": 4,
+      "repairDevelopmentPasses": 0,
+      "repairFinalPasses": 0,
+      "policyRepairs": 0,
+      "serviceRepairs": 0,
+      "bothRepairs": 4,
+      "repairSuccessRate": 0,
+      "newRegressions": 0,
+      "developmentRegressions": 0,
+      "unauthorizedModuleModifications": 0,
+      "calls": 18,
+      "inputTokens": 8064,
+      "outputTokens": 1880,
+      "totalTokens": 9944,
+      "meanTokensPerTask": 828.667,
+      "tokenPerSuccess": 1243,
+      "firstGenerationTokens": 6377,
+      "formatCorrectionTokens": 0,
+      "semanticRepairTokens": 2471,
+      "clarificationTokens": 966,
+      "cacheHitTokens": 3840,
+      "cacheMissTokens": 4224,
+      "meanElapsedMs": 4531.56,
+      "medianElapsedMs": 3603.285,
+      "p95ElapsedMs": 7158.852,
+      "msPerSuccess": 6797.34,
+      "stageTimes": {
+        "prepare": {
+          "totalMs": 99.03,
+          "meanMs": 8.252
+        },
+        "model": {
+          "totalMs": 16048.106,
+          "meanMs": 1337.342
+        },
+        "parse": {
+          "totalMs": 2.349,
+          "meanMs": 0.196
+        },
+        "git": {
+          "totalMs": 27491.197,
+          "meanMs": 2290.933
+        },
+        "verify": {
+          "totalMs": 10538.249,
+          "meanMs": 878.187
+        }
+      }
+    },
+    "G": {
+      "trajectories": 12,
+      "successes": 9,
+      "finalRate": 0.75,
+      "firstAttemptCompleteRate": 0.8333333333333334,
+      "firstCompleteRate": 1,
+      "firstDevelopmentPassRate": 0.6666666666666666,
+      "firstHiddenPassRate": 0.6666666666666666,
+      "noFinalCandidate": 0,
+      "violationTasks": 0,
+      "violationChecks": 0,
+      "firstFailedChecks": 11,
+      "finalFailedChecks": 36,
+      "codeCounts": {
+        "CLARIFICATION": 2,
+        "READY": 19
+      },
+      "invalidProposal": 0,
+      "nonJson": 0,
+      "wrongFields": 0,
+      "missingFields": 0,
+      "unauthorizedFields": 0,
+      "duplicateFields": 0,
+      "badSource": 0,
+      "formatCorrections": 0,
+      "formatCorrectionSuccesses": 0,
+      "formatCorrectionSuccessRate": null,
+      "clarificationResponses": 2,
+      "repeatedClarifications": 0,
+      "noProgress": 3,
+      "repeatedCandidateGenerations": 3,
+      "firstDevelopmentFailures": 4,
+      "repairOpportunities": 4,
+      "repairTrajectories": 4,
+      "repairCalls": 7,
+      "repairTreeChanged": 4,
+      "repairDuplicateCandidates": 3,
+      "repairDevelopmentPasses": 1,
+      "repairFinalPasses": 1,
+      "policyRepairs": 7,
+      "serviceRepairs": 0,
+      "bothRepairs": 0,
+      "repairSuccessRate": 0.25,
+      "newRegressions": 0,
+      "developmentRegressions": 0,
+      "unauthorizedModuleModifications": 0,
+      "calls": 21,
+      "inputTokens": 7519,
+      "outputTokens": 1199,
+      "totalTokens": 8718,
+      "meanTokensPerTask": 726.5,
+      "tokenPerSuccess": 968.6666666666666,
+      "firstGenerationTokens": 5247,
+      "formatCorrectionTokens": 0,
+      "semanticRepairTokens": 2558,
+      "clarificationTokens": 3198,
+      "cacheHitTokens": 0,
+      "cacheMissTokens": 7519,
+      "meanElapsedMs": 4878.356,
+      "medianElapsedMs": 3593.299,
+      "p95ElapsedMs": 10660.408,
+      "msPerSuccess": 6504.475,
+      "stageTimes": {
+        "prepare": {
+          "totalMs": 5490.618,
+          "meanMs": 457.551
+        },
+        "model": {
+          "totalMs": 14739.598,
+          "meanMs": 1228.3
+        },
+        "parse": {
+          "totalMs": 204.738,
+          "meanMs": 17.061
+        },
+        "git": {
+          "totalMs": 27547.85,
+          "meanMs": 2295.654
+        },
+        "verify": {
+          "totalMs": 10513.74,
+          "meanMs": 876.145
+        }
+      }
+    }
+  },
+  "ratios": {
+    "calls": 1.167,
+    "inputTokens": 0.932,
+    "outputTokens": 0.638,
+    "totalTokens": 0.877,
+    "tokenPerSuccess": 0.779,
+    "meanElapsedMs": 1.077,
+    "msPerSuccess": 0.957
+  },
+  "cash": {
+    "amount": "UNKNOWN",
+    "currency": "UNKNOWN",
+    "reason": "No supplier bill or reliable original unit price is available."
+  },
+  "timingDefinition": "elapsed is end-to-end wall time; stageTimes are accumulated prepare/model/parse/Git/verification durations."
+}
