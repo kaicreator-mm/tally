@@ -502,7 +502,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
     }
   }
   const safeHref = (href: string | undefined, fallback: string) => (href && isSafeTargetHref(href) ? href : fallback)
-  // Internal links emitted by Host next cards carry only projectId/versionId; keep same-project links in scope.
+  // Keep explicit repoId/ref already carried by a specific card/material link; otherwise fill from current scope.
   const scopedHref = (href: string | undefined, fallback: string) => {
     const base = safeHref(href, fallback)
     if (!base.startsWith('#/')) return base
@@ -510,9 +510,11 @@ export function ContinuityResume(props: ContinuityResumeProps) {
     try { targetPid = new URLSearchParams(base.split('?')[1] ?? '').get('projectId') ?? '' } catch { targetPid = '' }
     if (targetPid && targetPid !== effProjectId) return base
     const explicit = parseContinuityHashScope(base)
+    const scopedRepoId = explicit.repoId || linkScope.repoId
+    const scopedRef = explicit.ref || linkScope.ref
     return appendScopeParams(base, {
-      ...(explicit.repoId || !linkScope.repoId ? {} : {repoId: linkScope.repoId}),
-      ...(explicit.ref || !linkScope.ref ? {} : {ref: linkScope.ref}),
+      ...(scopedRepoId ? {repoId: scopedRepoId} : {}),
+      ...(scopedRef ? {ref: scopedRef} : {}),
     })
   }
   const workbenchHref = scopedHref(`#/workbench${effProjectId ? '?projectId=' + encodeURIComponent(effProjectId) + (effVersionId ? '&versionId=' + encodeURIComponent(effVersionId) : '') : ''}`, '#/workbench')

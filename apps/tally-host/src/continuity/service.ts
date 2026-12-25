@@ -1068,7 +1068,8 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
         // Decisions on sources that had prior human decisions (from earlier previews of same material) are
         // also restricted to staged known sources.
         let projected:{proposal:Proposal,conflictsRemaining:Proposal['conflicts']}
-        if(staged.candidateMode===true){
+        const candidateDecisionProjection=staged.candidateMode===true||(staged.kind==='receipt'&&merged.length>0)
+        if(candidateDecisionProjection){
           for(const d of normD.decisions)if(!knownSources.has(String(d.sourceId)))throw new Refusal(422,'DECISION_SOURCE_UNKNOWN',{path:'decisions'})
           const proj=projectCandidateConfirmation({
             proposal:staged.proposal,observations:staged.observations,briefs:staged.candidateBriefs??[],
