@@ -8,7 +8,7 @@
 // the unbounded body itself.
 import {createHash} from 'node:crypto'
 import type {Id} from '../../../../../packages/tally-contracts/src/index.ts'
-import {smartBodyExcerpt} from '../../../../../packages/tally-engineering-business/src/continuity/material-brief.ts'
+import {smartBodyExcerpt} from './body-excerpt.ts'
 import type {
   Answer,GithubComparison,GithubCommit,GithubComparisonFile,GithubComment,GithubIssueDetail,
   GithubListOptions,GithubPull,GithubReadPort,NativeIssue,Page,Refusal,Sourced,Transport,
