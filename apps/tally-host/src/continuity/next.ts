@@ -631,24 +631,32 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
         }else{
           // First: exact C03/Snapshot suggestions (shared baseline with workbench — L2 rule 5 and J10).
           for(const s of snapshot.suggestions){
-            const sHref=s.href&&isSafeTargetHref(s.href)?s.href:workbenchHref
             const act=String(s.action)
+            const tk=s.taskKey
+            const genericHref=!s.href||s.href==='#/workbench'||s.href===workbenchHref
+            // Evidence-review suggestions for a specific check must navigate directly to that check's
+            // task route and identify the check id in card title/href (suggestion label preserved for J10/C07 parity).
+            const locTk=act==='review-evidence'&&tk&&genericHref?tk:null
+            const locId=locTk?String(locTk.taskId):''
+            const sHref=locTk?taskHref(locTk):(s.href&&isSafeTargetHref(s.href)?s.href:workbenchHref)
             const priority=act==='reconcile-sources'?0:act==='review-conflict'?1:act==='review-evidence'?2:3
             const sGaps=act==='reconcile-sources'
               ?['COVERAGE_OR_SOURCE_RECONCILE',...(snapshot.coverage.status!=='complete'?['COVERAGE_PARTIAL']:[])]
               :act==='review-conflict'?['MAPPING_CONFLICT']
               :act==='review-evidence'?['EVIDENCE_REVIEW_REQUIRED']:[] as string[]
-            const t=s.taskKey?snapTasks.find(x=>taskKeyId(x.taskKey)===taskKeyId(s.taskKey as TaskKey)):undefined
+            const t=tk?snapTasks.find(x=>taskKeyId(x.taskKey)===taskKeyId(tk as TaskKey)):undefined
             const reasons=[en?`From confirmed snapshot suggestions: ${cleanIntentText(s.label,120)}`:`来自已确认快照建议：${cleanIntentText(s.label,120)}`]
             if(act==='reconcile-sources')reasons.push(en?'External state may be partial or frozen; reconcile before starting work.':'外部状态可能不完整或已冻结，先核对来源再推进。')
             if(act==='review-evidence')reasons.push(en?'Evidence review precedes new execution; work progress is not authorization.':'证据核对优先于新执行；工作进度不等于授权或可运行。')
+            const titleText=locTk?(en?'Review evidence check for ':'核对检查证据 · ')+locId:s.label
             pushCard({
-              action:act,kind:'snapshot-suggestion',title:s.label,summary:en?'Shared suggestion from the confirmed C06 snapshot.':'来自已确认 C06 快照的共用建议。',
-              priority,ready:priority>=3,basis:['snapshot.suggestions','snapshot.revision='+snapshot.revision,...(s.taskKey?['taskKey='+taskKeyId(s.taskKey)]:[])],
+              action:act,kind:'snapshot-suggestion',title:titleText,summary:en?'Shared suggestion from the confirmed C06 snapshot.':'来自已确认 C06 快照的共用建议。',
+              priority,ready:locTk?false:priority>=3,basis:['snapshot.suggestions','snapshot.revision='+snapshot.revision,...(tk?['taskKey='+taskKeyId(tk)]:[])],
               reasons,evidenceRefs:t?t.evidenceIds.map(String):[],gaps:sGaps,href:sHref,
-              target:{kind:act==='review-evidence'&&s.taskKey?'task':'workbench',href:sHref,projectId:scope.projectId,versionId:scope.versionId,...(s.taskKey?{taskKey:{...s.taskKey}}:{})},
+              target:{kind:act==='review-evidence'&&tk?'task':'workbench',href:sHref,projectId:scope.projectId,versionId:scope.versionId,...(tk?{taskKey:{...tk}}:{})},
               c06Method:act==='reconcile-sources'?'POST':'GET',c06Path:act==='reconcile-sources'?'/api/v1/continuity/preview':'/api/v1/continuity/state',
-              ...(s.taskKey?{taskKey:{...s.taskKey}}:{}),nextLabel:s.label,nextSuggestionOverride:{...s,...(s.taskKey?{taskKey:{...s.taskKey}}:{})},
+              ...(tk?{taskKey:{...tk}}:{}),nextLabel:s.label,
+              nextSuggestionOverride:locTk?{...s,href:sHref,taskKey:{...locTk}}:{...s,...(tk?{taskKey:{...tk}}:{})},
             })
           }
 

@@ -814,13 +814,20 @@ export function registerRoutes(store:Store,opts:Options){
   }
   const continuityServicePorts:ContinuityServicePorts={
    store,sessions,projects:ports.projects,repositories:ports.repositories,approvedRoots:ports.approvedRoots,
+   workspacePath:continuityWorkspacePath,
    github:continuitySources.github,local:continuitySources.local,taskIndex:index,attempts,
    resolveTasks:resolveContinuityTasks,
    ...(opts.continuityEvidence?{listEvidence:(subject,scope)=>opts.continuityEvidence!(subject,scope)}:{}),
    clock:()=>ports.clock.now(),
   }
   const continuityService=createContinuityService(continuityServicePorts,{origin:opts.origin})
-  routes.push(...continuityRoutes({service:continuityService}))
+  // C12 (#780): pass the SAME Store/sessions/projects into feedback and nextPorts so feedback persists
+  // in Store across restarts and default next reads passive lease/resource facts; never a second Store.
+  routes.push(...continuityRoutes({
+   service:continuityService,store,sessions,projects:ports.projects,
+   nextPorts:{store,sessions,projects:ports.projects,clock:()=>ports.clock.now(),resolveTasks:resolveContinuityTasks,
+    ...(opts.continuityEvidence?{listEvidence:(subject,scope)=>opts.continuityEvidence!(subject,scope)}:{})},
+  }))
   return routes
  }})
  return {routes:host.routes,handle:(request:Request)=>requestPlans.run(new Map(),()=>host.handle(request)),

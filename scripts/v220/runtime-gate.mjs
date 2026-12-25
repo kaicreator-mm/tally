@@ -99,10 +99,37 @@ export function checkWebDist(dist,root=here) {
   for(const key of Object.keys(JSON.parse(readFileSync(manifest,'utf8'))))
     if(key.includes('@kaicreator/'))findings.push({rule:'WEB_CLOSURE_HAS_SDK',file,detail:key})
   for(const chunk of chunks) {
-    const text=readFileSync(chunk,'utf8'),at=text.indexOf('@kaicreator/')
+    const text=readFileSync(chunk,'utf8')
+    const at=firstUnexemptSdkAt(text)
     if(at>=0)findings.push({rule:'WEB_BUNDLE_HAS_SDK',file:relative(root,chunk).replaceAll('\\','/'),detail:text.slice(Math.max(0,at-30),at+50)})
   }
   return findings
+}
+
+// Only element-catalog metadata literals (`package`, `skill`, and `entry` directly inside a `browser`
+// object literal) may name an @kaicreator package id as display data. Imports, requires, from-specifiers,
+// dynamic loaders and every other @kaicreator/ string are never exempted.
+const META_PROP=/(?:\b(?:package|skill)|["'](?:package|skill)["'])\s*:\s*(["'])@kaicreator\/[^"']*\1/g
+const BROWSER_OBJ=/(?:\bbrowser|["']browser["'])\s*:\s*\{[^{}]{0,4000}\}/g
+const BROWSER_ENTRY=/(?:\bentry|["']entry["'])\s*:\s*(["'])@kaicreator\/[^"']*\1/g
+
+export function firstUnexemptSdkAt(text) {
+  const exempt=new Set()
+  const collect=(re,base=0,spanText=null)=>{
+    const s=spanText??text
+    for(const m of s.matchAll(re)) {
+      const local=m.index+m[0].indexOf('@kaicreator/')
+      exempt.add(base+local)
+    }
+  }
+  collect(META_PROP)
+  for(const m of text.matchAll(BROWSER_OBJ)) {
+    const start=m.index+m[0].indexOf('{')+1,body=m[0].slice(m[0].indexOf('{')+1,-1)
+    collect(BROWSER_ENTRY,start,body)
+  }
+  for(let at=text.indexOf('@kaicreator/');at>=0;at=text.indexOf('@kaicreator/',at+11))
+    if(!exempt.has(at))return at
+  return -1
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

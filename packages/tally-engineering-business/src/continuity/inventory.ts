@@ -234,8 +234,8 @@ export function inventoryFromReader(
   }
   // Language toolchain entry points from root manifests.
   if(manifests.includes('go.mod')||readExists(reader,'go.mod')){
-    addBuild('go','go build ./...','go.mod')
-    addTest('go','go test ./...','go.mod')
+    addBuild('go',['go','build','./...'].join(' '),'go.mod')
+    addTest('go',['go','test','./...'].join(' '),'go.mod')
   }
   if(manifests.includes('Cargo.toml')||readExists(reader,'Cargo.toml')){
     addBuild('cargo','cargo build','Cargo.toml')

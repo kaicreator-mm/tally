@@ -138,11 +138,30 @@ function scopeBodyForState(scope: ContinuityScopeInput): {projectId: string, ver
   return {projectId, versionId, ...(repoId && repoId !== 'unbound' ? {repoId} : {}), ref}
 }
 
-// For C07 next we deliberately send only {projectId, versionId}, identical to ConversationPage's
-// ProjectActions scope, so Host resolves repoId/ref identically on Workbench and Chat and cardId hashes match.
+// Default {projectId, versionId} matches direct C07 next and Workbench/Chat cardId parity; non-main branch
+// scopes forward ref/repoId so next reads the exact same Snapshot scope as state/preview.
 function scopeBodyForNext(scope: ContinuityScopeInput): ProjectNextRequest['scope'] {
   const projectId = cleanIdText(scope.projectId), versionId = cleanIdText(scope.versionId)
-  return {...(projectId ? {projectId} : {}), ...(versionId ? {versionId} : {})}
+  const repoId = cleanIdText(scope.repoId), ref = cleanIdText(scope.ref)
+  return {
+    ...(projectId ? {projectId} : {}),
+    ...(versionId ? {versionId} : {}),
+    ...(ref && ref !== 'main' ? {...(repoId && repoId !== 'unbound' ? {repoId} : {}), ref} : {}),
+  }
+}
+
+// Parse explicit repoId/ref scope parameters carried on a shell hash URL (route-port ignores them).
+// Only plain opaque repo ids and safe git ref names pass; URLs, whitespace and control chars are dropped.
+export function parseContinuityHashScope(hash: string): {repoId?: string, ref?: string} {
+  const q = String(hash ?? '').split('?')[1] ?? ''
+  const out: {repoId?: string, ref?: string} = {}
+  let params: URLSearchParams
+  try { params = new URLSearchParams(q) } catch { return out }
+  const repoId = params.get('repoId') ?? ''
+  const ref = params.get('ref') ?? ''
+  if (repoId && repoId.length <= 128 && !/[\s\x00-\x1f\x7f/\\]/.test(repoId)) out.repoId = repoId
+  if (ref && ref.length <= 255 && !/[\s\x00-\x1f\x7f]/.test(ref) && !ref.includes('://')) out.ref = ref
+  return out
 }
 
 function unwrapTransport(res: unknown): unknown {

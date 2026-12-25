@@ -30,6 +30,9 @@ import {parseTaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import type {TaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import {ContinuityResume} from '../features/v220/continuity/Resume.tsx'
 import type {ContinuityResumeProps, ResumeProjectOption} from '../features/v220/continuity/Resume.tsx'
+import {ContinuityImport} from '../features/v220/continuity/Import.tsx'
+import type {ImportProject} from '../features/v220/projects/import.ts'
+import {parseContinuityHashScope} from '../features/v220/continuity/client.ts'
 import {isSafeTargetHref} from '../../../../packages/tally-engineering-business/src/continuity/intent.ts'
 
 type Chat=Parameters<typeof ConversationPage>[0]['initial']
@@ -42,6 +45,12 @@ type Detail={version:string,content:string,acceptance?:string|null}
 type Local={kind:'local-only',name:string,page:string,projectId:string,versionId?:string,version?:string,goal?:string,
  access:string,repository:string|null,reason:string,rounds?:number,messages?:number,checkpoint?:number,lockRevision?:number|null}
 const isLocal=(x:unknown):x is Local=>!!x&&typeof x==='object'&&'kind' in x&&x.kind==='local-only'
+const appendScopeParams=(baseHash:string,params:{repoId?:string,ref?:string}):string=>{
+ const extra:string[]=[]
+ if(params.repoId)extra.push('repoId='+encodeURIComponent(params.repoId))
+ if(params.ref)extra.push('ref='+encodeURIComponent(params.ref))
+ return extra.length?baseHash+'&'+extra.join('&'):baseHash
+}
 type Preferences={language:Locale|null,background:'light'|'dark'|'system',agentConcurrency:number}
 // Old hosts and rows predate agentConcurrency: normalize to the bounded default instead of failing.
 function normalizePreferences(value:unknown):Preferences{
@@ -237,15 +246,41 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     }})
    })
   }
+  if(page==='project-import'){
+   return load(async()=>{
+    const list=await headers(),initial=await Promise.all(list.map(project))
+    const rootRefOf=(b:unknown):string=>b&&typeof b==='object'&&'rootRef' in b&&typeof (b as {rootRef:unknown}).rootRef==='string'?(b as {rootRef:string}).rootRef:''
+    const importProjects:ImportProject[]=list.map((hd,i)=>({projectId:hd.projectId,name:hd.name,
+     repository:hd.binding?String(hd.binding.repoId):(initial[i]?.repository??''),
+     versions:(initial[i]?.versions??[]).map(v=>({versionId:v.versionId,name:v.name})),
+     binding:hd.binding?{repoId:String(hd.binding.repoId),rootRef:rootRefOf(hd.binding)}:null}))
+    const contScope=parseContinuityHashScope(hash)
+    return h(ContinuityImport,{projects:importProjects,lang:language,
+     initialSelection:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(contScope.ref?{ref:contScope.ref}:{})},
+     ports:{
+      preview:async sel=>request('continuity/inventory',{projectId:sel.projectId,versionId:sel.versionId,repoId:sel.repoId,ref:sel.ref,...(sel.rootRef?{rootRef:sel.rootRef}:{})}),
+      bind:async input=>{
+       if(!input.rootRef)throw Error('ROOT_REF')
+       const rows=(await request<{data:{projectId:string,revision:number}[]}>('projects')).data
+       const row=rows.find(x=>x.projectId===input.projectId)
+       if(!row)throw Error('PROJECT')
+       await command('projects/'+enc(input.projectId)+'/bindings','bindProject',input.projectId,{repoId:input.repoId,rootRef:input.rootRef,executor:'local-codex',environment:'local'},row.revision)
+       return {projectId:input.projectId,repository:input.repoId}
+      },
+      done:(projectId:string,versionId:string)=>{location.hash=formatLocation({page:'projects',projectId,versionId})},
+     }})
+   })
+  }
   if(page==='projects'){
    return load(async()=>{
     const list=await headers(),initial=await Promise.all(list.map(project))
     const resumeProjects:ResumeProjectOption[]=list.map((hd,i)=>({projectId:hd.projectId,name:hd.name,repository:initial[i]?.repository??'',
      binding:hd.binding?{repoId:String(hd.binding.repoId)}:null,
      versions:(initial[i]?.versions??[]).map(v=>({versionId:v.versionId,name:v.name}))}))
-    const resume=h(ContinuityResume,{scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{})},projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,
+    const contScope=parseContinuityHashScope(hash)
+    const resume=h(ContinuityResume,{scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(contScope.repoId?{repoId:contScope.repoId}:{}),...(contScope.ref?{ref:contScope.ref}:{})},projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,
      autoLoad:Boolean(p),showActions:true,compact:true,draftStore:cache.messages,onOpenTarget:openHref,
-     onScopeChange:(projectId:string,versionId:string)=>{location.hash=formatLocation({page:'projects',...(projectId?{projectId}:{}),...(versionId?{versionId}:{})})}})
+     onScopeChange:(projectId:string,versionId:string)=>{location.hash=appendScopeParams(formatLocation({page:'projects',...(projectId?{projectId}:{}),...(versionId?{versionId}:{})}),contScope)}})
    return h('div',{className:'c08-projects-view'},h('section',null,h('p',null,message('仓库名仅作登记，执行需单独授权。运行和交付状态请到运维页核验。','Repository names require separate authorization. Verify deployments under Operations.')),
     h(ProjectList,{initial,restore:cache.project,lang:language,ports:{
      completeGoal:async(id,versionId,goal)=>{
@@ -293,11 +328,12 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     binding:x.binding?{repoId:String(x.binding.repoId)}:null,
     versions:x.versions.map(v=>({versionId:v.versionId,canonicalVersion:v.canonicalVersion,name:v.canonicalVersion}))}))
    const selectedRepo=p?projects.find(x=>x.projectId===p)?.binding?.repoId:undefined
+   const contScope=parseContinuityHashScope(hash)
    const continuity:ContinuityResumeProps={
-    scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(selectedRepo?{repoId:String(selectedRepo)}:{}),ref:'main'},
+    scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...((contScope.repoId||selectedRepo)?{repoId:contScope.repoId??String(selectedRepo)}:{}),ref:contScope.ref??'main'},
     projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,autoLoad:Boolean(p),showActions:true,
     draftStore:cache.messages,onOpenTarget:openHref,
-    onScopeChange:(projectId:string,versionId:string)=>{location.hash=formatLocation({page:'workbench',...(projectId?{projectId}:{}),...(versionId?{versionId}:{})})},
+    onScopeChange:(projectId:string,versionId:string)=>{location.hash=appendScopeParams(formatLocation({page:'workbench',...(projectId?{projectId}:{}),...(versionId?{versionId}:{})}),contScope)},
    }
    return h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,continuity})
   })

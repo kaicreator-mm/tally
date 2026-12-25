@@ -23,6 +23,8 @@ import {
 } from '../../../../packages/tally-engineering-business/src/index.ts'
 import type {PreviewDecision,ContinuityTaskSpec,TaskIndexTaskEntry} from '../../../../packages/tally-engineering-business/src/index.ts'
 import {buildContinuityPreview} from './preview.ts'
+import {resolveImportScope} from './scope.ts'
+import {inventoryDirectory,previewInventory} from '../../../../packages/tally-engineering-business/src/continuity/inventory.ts'
 import {createContinuityHandoffPackage,getContinuityHandoffPackage,createAttemptRefGuard} from './handoff.ts'
 import type {ContinuityHandoffPorts,HandoffTaskResolution} from './handoff.ts'
 import {previewContinuityReceipt,listContinuityReceiptClues} from './receipt.ts'
@@ -46,6 +48,7 @@ export type ContinuityServicePorts={
   projects:Pick<Projects,'find'|'versions'|'access'>
   repositories?:Pick<Repositories,'find'>
   approvedRoots?:Pick<ApprovedRoots,'find'>
+  workspacePath?:(repoId:Id,rootRef:string)=>string|null|undefined
   github?:SourcePort<GithubSourceInput>
   local?:SourcePort<LocalGitInput>
   taskIndex?:Pick<TaskIndex,'scanTasks'>&Partial<Pick<TaskIndex,'readTask'>>
@@ -96,6 +99,7 @@ export type ApplyReceiptView={
 
 export type ContinuityService={
   preview:(ctx:Context,input:unknown)=>Promise<Proposal>
+  inventory?:(ctx:Context,input:unknown)=>Promise<unknown>
   apply:(ctx:Context,input:unknown)=>Promise<Snapshot>
   state:(ctx:Context,query:unknown)=>Promise<Snapshot|ContinuityUninitializedState>
   handoff:(ctx:Context,input:unknown)=>Promise<import('../../../../packages/tally-engineering-business/src/index.ts').HandoffPackage>
@@ -771,6 +775,35 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
         }
         const saved=cs.putPreviewIfAbsent(staged)
         return saved.proposal
+      }catch(e){mapDomainError(e)}
+    },
+
+    // C12 (#780) read-only directory inventory over C01 resolveImportScope + bounded inventoryDirectory.
+    // Requires an approved rootRef alias mapped by trusted Host workspacePath; never accepts paths,
+    // never binds, never writes Store, never executes discovered commands and never leaks local paths.
+    async inventory(ctx,input){
+      try{
+        if(!isObj(input))throw invalid('$')
+        const repositories=ports.repositories,approvedRoots=ports.approvedRoots,sessions=ports.sessions
+        if(!repositories||!approvedRoots||!sessions)throw new Refusal(503,'INVENTORY_CAPABILITY_UNAVAILABLE')
+        const resolved=await resolveImportScope(
+          {projects:ports.projects,repositories,approvedRoots,sessions,
+           ...(ports.workspacePath?{workspacePath:ports.workspacePath}:{})},
+          {origin:options.origin??'',...(options.trustedOrigins?{trustedOrigins:options.trustedOrigins}:{})},
+          ctx,input,'preview',
+        )
+        if(!resolved.workspaceRoot)throw new Refusal(422,'ROOT_REF_REQUIRED',{path:'rootRef'})
+        let inv
+        try{
+          inv=inventoryDirectory(resolved.workspaceRoot,{
+            repoId:String(resolved.scope.repoId),rootAlias:resolved.workspace.label||String(resolved.rootRef??''),ref:resolved.scope.ref,
+          })
+        }catch(e){
+          throw new Refusal(422,String(e&&typeof e==='object'&&'message' in e?e.message:'')==='WORKSPACE_ROOT_REFUSED'?'WORKSPACE_ROOT_REFUSED':'INVENTORY_ROOT_UNAVAILABLE',{path:'rootRef'})
+        }
+        const pv=previewInventory({scope:resolved.scope,inventory:inv})
+        if(!pv.ok)throw new Refusal(422,pv.error.code,{path:pv.error.path})
+        return {...pv.value,bindingState:resolved.bindingState,rootRef:resolved.rootRef,guidance:resolved.guidance}
       }catch(e){mapDomainError(e)}
     },
 

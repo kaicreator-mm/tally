@@ -178,7 +178,12 @@ export function ContinuityResume(props: ContinuityResumeProps) {
   const scopeKeyRef = useRef(scopeKey)
   scopeKeyRef.current = scopeKey
 
-  const nextScope = useMemo(() => ({...(effProjectId ? {projectId: effProjectId} : {}), ...(effVersionId ? {versionId: effVersionId} : {})}), [effProjectId, effVersionId])
+  const nonDefaultRef = Boolean(effRef && effRef !== 'main')
+  const nextScope = useMemo(() => ({
+    ...(effProjectId ? {projectId: effProjectId} : {}),
+    ...(effVersionId ? {versionId: effVersionId} : {}),
+    ...(nonDefaultRef ? {...(effRepoId ? {repoId: effRepoId} : {}), ref: effRef} : {}),
+  }), [effProjectId, effVersionId, effRepoId, effRef, nonDefaultRef])
   const stateScope = useMemo(() => ({projectId: effProjectId, versionId: effVersionId, ...(effRepoId ? {repoId: effRepoId} : {}), ref: effRef}), [effProjectId, effVersionId, effRepoId, effRef])
 
   const candidateVersionStrings = useMemo(() => {

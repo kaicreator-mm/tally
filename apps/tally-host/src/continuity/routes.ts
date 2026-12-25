@@ -34,6 +34,7 @@ export type ContinuityRoutesDeps={
 
 export const CONTINUITY_ROUTE_PATHS=[
   '/api/v1/continuity/preview',
+  '/api/v1/continuity/inventory',
   '/api/v1/continuity/apply',
   '/api/v1/continuity/state',
   '/api/v1/continuity/handoff',
@@ -74,6 +75,10 @@ export function continuityRoutes(deps:ContinuityRoutesDeps):Step[]{
   return [
     exact('POST','/api/v1/continuity/next',async ctx=>({status:200,body:await runNext(ctx,ctx.request.body??{})})),
     exact('POST','/api/v1/continuity/preview',async ctx=>({status:200,body:await service.preview(ctx,ctx.request.body??{})})),
+    exact('POST','/api/v1/continuity/inventory',async ctx=>{
+      if(typeof service.inventory!=='function')throw new Refusal(503,'INVENTORY_PORT_UNAVAILABLE')
+      return {status:200,body:await service.inventory(ctx,ctx.request.body??{})}
+    }),
     exact('POST','/api/v1/continuity/apply',async ctx=>({status:200,body:await service.apply(ctx,ctx.request.body??{})})),
     exact('GET','/api/v1/continuity/state',async ctx=>({status:200,body:await service.state(ctx,queryOf(ctx))})),
     exact('POST','/api/v1/continuity/handoff',async ctx=>({status:200,body:await service.handoff(ctx,ctx.request.body??{})})),
