@@ -5,10 +5,16 @@ import {RcloneAdapterError} from '../../adapters/rclone/index.ts'
 import {ExchangeError} from './service.ts'
 import type {ExchangeService} from './service.ts'
 import type {ExchangeInboxService} from './inbox-service.ts'
+import {exchangeContextRoutes, EXCHANGE_CONTEXT_ROUTE_PATHS} from './context-routes.ts'
+import {createExchangeContextService} from './context-service.ts'
+import type {ExchangeContextService} from './context-service.ts'
+
+export {exchangeContextRoutes, EXCHANGE_CONTEXT_ROUTE_PATHS}
+export type {ExchangeContextService}
 
 // R8.2 exchange HTTP routes under /api/v1/continuity/exchange. T01 configuration/probe/bind plus
-// T02 inbox scan, selected private-staging download and explicit throttled polling. T03+ material
-// preview/takeover routes are deliberately absent.
+// T02 inbox scan, selected private-staging download and explicit throttled polling plus T04 GitHub
+// commit-bound context preview and pre-send verification. T05 upload/send routes are separate.
 
 export const EXCHANGE_ROUTE_PATHS = [
   'POST /api/v1/continuity/exchange/probe',
@@ -18,6 +24,7 @@ export const EXCHANGE_ROUTE_PATHS = [
   'POST /api/v1/continuity/exchange/scan',
   'POST /api/v1/continuity/exchange/download',
   'POST /api/v1/continuity/exchange/poll',
+  ...EXCHANGE_CONTEXT_ROUTE_PATHS,
 ] as const
 
 function queryOf(ctx: Context): Record<string, string> {
@@ -43,7 +50,7 @@ function problemBody(ctx: Context, e: ExchangeError): {status: number, body: unk
   return {status: e.status, body: {error}}
 }
 
-export function exchangeRoutes(deps: {service: ExchangeService, inbox?: ExchangeInboxService}): Step[] {
+export function exchangeRoutes(deps: {service: ExchangeService, inbox?: ExchangeInboxService, context?: ExchangeContextService}): Step[] {
   const {service} = deps
   const exact = (method: Step['method'], path: string, run: Step['run']): Step => ({
     method, path,
@@ -83,5 +90,15 @@ export function exchangeRoutes(deps: {service: ExchangeService, inbox?: Exchange
       exact('POST', '/api/v1/continuity/exchange/poll', async ctx => ({status: 200, body: await inbox.pollControl(ctx, ctx.request.body ?? {})})),
     )
   }
+  const contextService: ExchangeContextService | undefined = deps.context ?? (service.compositionPorts ? createExchangeContextService({
+    store: service.compositionPorts.store,
+    projects: service.compositionPorts.projects,
+    ...(service.compositionPorts.sessions ? {sessions: service.compositionPorts.sessions} : {}),
+    ...(service.compositionPorts.clock ? {clock: service.compositionPorts.clock} : {}),
+  }, {
+    ...(service.compositionPorts.origin !== undefined ? {origin: service.compositionPorts.origin} : {}),
+    enabled: true, // GitHub read-only context generation is independent of Drive rclone configuration.
+  }) : undefined)
+  if (contextService) list.push(...exchangeContextRoutes({service: contextService}))
   return list
 }

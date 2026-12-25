@@ -11,7 +11,7 @@ import type {Id} from '../../../../../packages/tally-contracts/src/index.ts'
 import {smartBodyExcerpt} from './body-excerpt.ts'
 import type {
   Answer,GithubComparison,GithubCommit,GithubComparisonFile,GithubComment,GithubIssueDetail,
-  GithubListOptions,GithubPull,GithubReadPort,NativeIssue,Page,Refusal,Sourced,Transport,
+  GithubListOptions,GithubPull,GithubReadPort,GithubTreeSummary,NativeIssue,Page,Refusal,Sourced,Transport,
 } from './ports.ts'
 
 export type GithubReadOptions={perPage?:number,timeoutMs?:number,maxPages?:number}
@@ -382,6 +382,26 @@ export function createGithubReadPort(transport:Transport,options:GithubReadOptio
       const parsed=commitOf(json(got.answer.body))
       if(!parsed.ok||parsed.value.sha!==target)return {ok:false,...refuse(malformedReason,true,200,1)}
       return {ok:true,value:parsed.value,pages:1}
+    },
+
+    // R8.2 T04 read-only git tree readback: GET /git/trees/{treeSha}, verifying returned sha matches
+    // the requested tree and reporting the real entry count from the tree array. Never invents counts.
+    async tree(input,treeShaInput):Promise<Sourced<GithubTreeSummary>>{
+      const repo=repoOf(input)
+      const target=typeof treeShaInput==='string'&&OBJECT_ID.test(treeShaInput)?treeShaInput.toLowerCase():null
+      if(repo===null||target===null)return {ok:false,...invalid()}
+      const got=await ask(`/repos/${repo}/git/trees/${target}`)
+      if(!got.ok)return {ok:false,...got.refusal}
+      const body=json(got.answer.body)
+      if(!isObj(body)||typeof body.sha!=='string'||body.sha.toLowerCase()!==target||!Array.isArray(body.tree))
+        return {ok:false,...refuse(malformedReason,true,200,1)}
+      if(body.truncated!==undefined&&typeof body.truncated!=='boolean')return {ok:false,...refuse(malformedReason,true,200,1)}
+      const entries:{path:string,type:string}[]=[]
+      for(const raw of body.tree.slice(0,200)){
+        if(!isObj(raw)||typeof raw.path!=='string')continue
+        entries.push({path:raw.path.slice(0,300),type:typeof raw.type==='string'?raw.type:'blob'})
+      }
+      return {ok:true,value:{sha:target,entryCount:body.tree.length,truncated:body.truncated===true,entries},pages:1}
     },
 
     async compare(input,baseInput,headInput){

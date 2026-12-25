@@ -41,6 +41,8 @@ export type GithubCommit={
   committedAt:string|null
 }
 export type GithubComparisonFile={path:string,status:string,previousPath:string|null}
+export type GithubTreeSummaryEntry={path:string,type:string}
+export type GithubTreeSummary={sha:string,entryCount:number,truncated:boolean,entries:GithubTreeSummaryEntry[]}
 export type GithubComparison={
   status:'ahead'|'behind'|'diverged'|'identical'
   aheadBy:number
@@ -100,6 +102,7 @@ export type GithubListOptions={
 export type GithubReadPort = Github & {
   commit(repo:string,sha:string):Promise<Sourced<GithubCommit>>
   compare(repo:string,base:string,head:string):Promise<Sourced<GithubComparison>>
+  tree(repo:string,treeSha:string):Promise<Sourced<GithubTreeSummary>>
   pull(repo:string,number:number):Promise<Sourced<GithubPull>>
   pulls(repo:string,options?:GithubListOptions):Promise<Sourced<Page<GithubPull>>>
   issueDetail(repo:string,number:number):Promise<Sourced<GithubIssueDetail>>

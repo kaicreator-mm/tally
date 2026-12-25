@@ -31,6 +31,14 @@ export type ExchangeServiceOptions = {
   enabled?: boolean | undefined
 }
 
+export type ExchangeCompositionPorts = {
+  store: Store
+  projects: Pick<Projects, 'find' | 'versions' | 'access'>
+  sessions?: Pick<SessionService, 'live' | 'writer'> | undefined
+  origin?: string | undefined
+  clock?: (() => string) | undefined
+}
+
 type ProblemOpts = {
   retryable?: boolean | undefined
   next?: string | undefined
@@ -399,7 +407,25 @@ export function createExchangeService(ports: ExchangeServicePorts, options: Exch
     return {enabled, items}
   }
 
-  return {probe, bind, listMappings, listOptions}
+  const api: {
+    probe: typeof probe
+    bind: typeof bind
+    listMappings: typeof listMappings
+    listOptions: typeof listOptions
+    compositionPorts?: ExchangeCompositionPorts | undefined
+  } = {probe, bind, listMappings, listOptions}
+  // Non-enumerable trusted composition ports let exchangeRoutes mount T04 context endpoints inside
+  // registerRoutes without editing routes/index.ts. Client JSON serialization never sees this.
+  Object.defineProperty(api, 'compositionPorts', {
+    enumerable: false,
+    value: {
+      store: ports.store, projects: ports.projects,
+      ...(ports.sessions ? {sessions: ports.sessions} : {}),
+      ...(options.origin !== undefined ? {origin: options.origin} : {}),
+      ...(ports.clock ? {clock: ports.clock} : {}),
+    } satisfies ExchangeCompositionPorts,
+  })
+  return api
 }
 
 export type ExchangeService = ReturnType<typeof createExchangeService>
