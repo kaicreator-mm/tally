@@ -28,6 +28,8 @@ import {
   UNMATCHED_MATERIAL_ACTION,UNMATCHED_GAP_CODE,ALL_CHECKED_LABEL_TEXT,
   candidateTitleFor,contentSummaryFor,externalGithubUrlOf,sourceHrefForScope,
   possibleTaskIdsFromText,materialReasonCodeFor,materialReasonCopy,materialNextStepCopy,
+  materialEvidenceFor,classifyMaterialTextEvidence,materialEvidenceReasonCopy,materialEvidenceMissingCopy,
+  nextEvidenceOrder,sortNextSuggestionsByEvidence,
 } from '../../../../packages/tally-engineering-business/src/continuity/material-brief.ts'
 import {
   scheduleCoordination,summarizeSchedule,encodeScheduleBasis,
@@ -532,6 +534,12 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
       const workbenchHref=hashHref('workbench',{projectId:scope.projectId,versionId:scope.versionId})
       const sourcesHref=hashHref('projects',{projectId:scope.projectId,versionId:scope.versionId})
       const taskHref=(k:TaskKey)=>hashHref(taskPageOf(k),{projectId:String(k.projectId),versionId:String(k.versionId),taskId:String(k.taskId)})
+      const nextTaskInfoFor=(s:NextSuggestion)=>{
+        const tk=s.taskKey
+        if(!tk)return undefined
+        const t=taskById.get(taskKeyId(tk))
+        return t?{progress:String(t.progress),reconciliation:String(t.reconciliation)}:undefined
+      }
 
       const uninitGaps=():string[]=>['CONTINUITY_UNINITIALIZED',...(uninit?.coverage.gaps??[]).map(String),...(uninit?.capabilityGaps??[]).map(String)]
       const specDepsUnverified=(spec:ContinuityTaskSpec|undefined):{unverified:TaskKey[],crossScope:TaskKey[]}=>{
@@ -654,11 +662,9 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
         let titleCore=s.label
         const lm=/^待核对材料 · (.*) · 需人工归类$/.exec(s.label)
         if(lm&&lm[1])titleCore=lm[1]
-        if(o)titleCore=candidateTitleFor(o,f)
+        else if(o)titleCore=candidateTitleFor(o,f)
         const titleText=(en?'Review unmatched source material · ':'核对未匹配材料 · ')+cleanIntentText(titleCore,140)
-        const summaryText=o?contentSummaryFor(o,f,220):(en
-          ?'Unmatched source material is not linked to a task yet; open source preview to review and classify manually.'
-          :'该来源材料尚未关联到任务；请打开来源预览核对摘要并人工归类。')
+        const summaryText=o?contentSummaryFor(o,f,220):(titleCore||s.label).slice(0,220)
         const sHref=s.href&&isSafeTargetHref(s.href)&&s.href.includes('sourceId=')?s.href:sourceHrefForScope(scope,sourceId||s.label)
         const externalUrl=o?externalGithubUrlOf({sourceKind:o.sourceKind,locator:o.locator,stableId:String(o.stableId),facts:f}):externalGithubUrlOf({stableId:sourceId})
         const allTaskIds=[...new Set([
@@ -681,10 +687,14 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
         const reasonCode=materialReasonCodeFor(possibleTaskIds.length,allTaskIds.length)
         const reasonText=materialReasonCopy(reasonCode,en,possibleTaskIds)
         const nextStepText=materialNextStepCopy(en)
+        const evCls=o?materialEvidenceFor(o,f,120).evidenceClass:classifyMaterialTextEvidence(s.label+' '+summaryText)
         const reasons=[
           reasonText,
+          (en?'Evidence priority reason: ':'证据优先级原因：')+materialEvidenceReasonCopy(evCls,en),
+          (en?'Missing evidence condition: ':'缺证条件：')+materialEvidenceMissingCopy(evCls,en),
           (en?'Next step: ':'下一步操作：')+nextStepText,
           (en?'Source link: ':'来源链接：')+(externalUrl??(o?o.locator:sHref)),
+          en?'Execution allowed: no (read-only recommendation; existing claim/dispatch authorization, dependency, resource and write-set gates still apply).':'是否允许执行：否（只读推荐，不自动执行或派发；执行仍须满足既有 claim/dispatch 授权、依赖、资源与写集门控）。',
         ]
         const basis=[
           'snapshot.suggestions','snapshot.revision='+snapshot.revision,
@@ -695,7 +705,7 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
         ]
         pushCard({
           action:UNMATCHED_MATERIAL_ACTION,kind:'unmatched-material',title:titleText,summary:summaryText,
-          priority:1,ready:false,basis,reasons,evidenceRefs:sourceId?[sourceId]:[],gaps:[UNMATCHED_GAP_CODE],
+          priority:nextEvidenceOrder(s).tier,ready:false,basis,reasons,evidenceRefs:sourceId?[sourceId]:[],gaps:[UNMATCHED_GAP_CODE],
           href:sHref,target:{kind:'workbench',href:sHref,projectId:scope.projectId,versionId:scope.versionId},
           c06Method:'POST',c06Path:'/api/v1/continuity/preview',
           links:[{kind:'internal',label:en?'Open source and classify preview':'打开来源与归类预览',href:sHref}],
@@ -724,36 +734,48 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
         }else{
           const snapshotHasUnresolvedSignals=snapshot.coverage.status!=='complete'||snapshot.coverage.truncated
             ||snapshot.coverage.gaps.length>0||snapshot.coverage.invisible.length>0
-            ||snapshot.suggestions.some(x=>String(x.action)===UNMATCHED_MATERIAL_ACTION)
+            ||snapshot.suggestions.some(x=>[UNMATCHED_MATERIAL_ACTION,'review-evidence','review-conflict','reconcile-sources','candidate-requirements'].includes(String(x.action)))
             ||snapshot.pendingDecisions.length>0
-          // First: exact C03/Snapshot suggestions (shared baseline with workbench — L2 rule 5 and J10).
-          for(const s of snapshot.suggestions){
+          // Shared C03/Snapshot suggestions ordered by the same pure evidence-priority comparator used
+          // by reconcile, so restore/restart or legacy stored suggestion order never changes priority.
+          for(const s of sortNextSuggestionsByEvidence(snapshot.suggestions,nextTaskInfoFor)){
             const act=String(s.action)
             if(act===UNMATCHED_MATERIAL_ACTION){pushMaterialCard(s);continue}
             if(act==='open-workbench'&&snapshotHasUnresolvedSignals&&s.label.includes(ALL_CHECKED_LABEL_TEXT))continue
             const tk=s.taskKey
             const genericHref=!s.href||s.href==='#/workbench'||s.href===workbenchHref
-            // Evidence-review suggestions for a specific check must navigate directly to that check's
-            // task route and identify the check id in card title/href (suggestion label preserved for J10/C07 parity).
+            // Legacy generic-href evidence review suggestions navigate directly to the task route;
+            // specific non-generic hrefs (taskId= / sourceId=) are preserved verbatim, never rewritten.
             const locTk=act==='review-evidence'&&tk&&genericHref?tk:null
             const locId=locTk?String(locTk.taskId):''
             const sHref=locTk?taskHref(locTk):(s.href&&isSafeTargetHref(s.href)?s.href:workbenchHref)
-            const priority=act==='reconcile-sources'?0:act==='review-conflict'?1:act==='review-evidence'?2:3
+            const evOrder=nextEvidenceOrder(s,nextTaskInfoFor(s))
+            const priority=act==='open-workbench'?3:evOrder.tier
             const sGaps=act==='reconcile-sources'
               ?['COVERAGE_OR_SOURCE_RECONCILE',...(snapshot.coverage.status!=='complete'?['COVERAGE_PARTIAL']:[])]
               :act==='review-conflict'?['MAPPING_CONFLICT']
               :act==='review-evidence'?['EVIDENCE_REVIEW_REQUIRED']:[] as string[]
             const t=tk?snapTasks.find(x=>taskKeyId(x.taskKey)===taskKeyId(tk as TaskKey)):undefined
+            const citedSourceId=sourceIdFromHrefLoose(sHref)
             const reasons=[en?`From confirmed snapshot suggestions: ${cleanIntentText(s.label,120)}`:`来自已确认快照建议：${cleanIntentText(s.label,120)}`]
             if(act==='reconcile-sources')reasons.push(en?'External state may be partial or frozen; reconcile before starting work.':'外部状态可能不完整或已冻结，先核对来源再推进。')
             if(act==='review-evidence')reasons.push(en?'Evidence review precedes new execution; work progress is not authorization.':'证据核对优先于新执行；工作进度不等于授权或可运行。')
+            if(act==='review-evidence'||act==='review-conflict'||act==='review-pending'){
+              reasons.push(en?'Missing evidence condition: independent current verification and source mapping confirmation are absent.':'缺证条件：缺当前独立验证通过证据或正式关联人工确认，需先补齐核对。')
+              reasons.push(en?'Execution allowed: no (read-only recommendation; existing claim/dispatch and dependency/resource gates remain required).':'是否允许执行：否（只读推荐；执行仍须走既有 claim/dispatch 授权及依赖/资源/写集门控）。')
+            }
             const titleText=locTk?(en?'Review evidence check for ':'核对检查证据 · ')+locId:s.label
-            const cardReady=locTk?false:(priority>=3&&!(act==='open-workbench'&&snapshotHasUnresolvedSignals))
+            const cardReady=act==='open-workbench'&&!snapshotHasUnresolvedSignals
+            const targetIsTask=act==='review-evidence'&&tk&&(locTk!==null||sHref.includes('taskId='))
+            const summaryText=act==='review-evidence'||act==='review-conflict'
+              ?cleanIntentText(s.label,240)
+              :(en?'Shared suggestion from the confirmed C06 snapshot.':'来自已确认 C06 快照的共用建议。')
             pushCard({
-              action:act,kind:'snapshot-suggestion',title:titleText,summary:en?'Shared suggestion from the confirmed C06 snapshot.':'来自已确认 C06 快照的共用建议。',
+              action:act,kind:'snapshot-suggestion',title:titleText,summary:summaryText,
               priority,ready:cardReady,basis:['snapshot.suggestions','snapshot.revision='+snapshot.revision,...(tk?['taskKey='+taskKeyId(tk)]:[])],
-              reasons,evidenceRefs:t?t.evidenceIds.map(String):[],gaps:sGaps,href:sHref,
-              target:{kind:act==='review-evidence'&&tk?'task':'workbench',href:sHref,projectId:scope.projectId,versionId:scope.versionId,...(tk?{taskKey:{...tk}}:{})},
+              reasons,evidenceRefs:[...new Set([...(t?t.evidenceIds.map(String):[]),...(citedSourceId?[citedSourceId]:[])])],gaps:sGaps,href:sHref,
+              target:{kind:targetIsTask?'task':'workbench',href:sHref,projectId:scope.projectId,versionId:scope.versionId,...(targetIsTask&&tk?{taskKey:{...tk}}:{})},
+              links:sHref?[{kind:'internal',label:en?'Open suggested review target':'打开建议核对入口',href:sHref}]:[],
               c06Method:act==='reconcile-sources'?'POST':'GET',c06Path:act==='reconcile-sources'?'/api/v1/continuity/preview':'/api/v1/continuity/state',
               ...(tk?{taskKey:{...tk}}:{}),nextLabel:s.label,
               nextSuggestionOverride:locTk?{...s,href:sHref,taskKey:{...locTk}}:{...s,...(tk?{taskKey:{...tk}}:{})},
@@ -923,7 +945,7 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
               c06Method:'GET',c06Path:'/api/v1/continuity/state',taskKey:{...t.taskKey},
             })
           }
-          for(const s of snapshot.suggestions)if(String(s.action)===UNMATCHED_MATERIAL_ACTION)pushMaterialCard(s)
+          for(const s of sortNextSuggestionsByEvidence(snapshot.suggestions.filter(s=>String(s.action)===UNMATCHED_MATERIAL_ACTION)))pushMaterialCard(s)
           if(snapshot.leaseRefs.length>0){
             pushCard({
               action:'review-active-leases',kind:'lease-blocker',title:en?'Active execution leases exist':'存在有效执行租约',

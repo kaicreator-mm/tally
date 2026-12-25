@@ -26,6 +26,7 @@ import type {PreviewDecision,ContinuityTaskSpec,TaskIndexTaskEntry,UnmatchedCand
 import {buildContinuityPreview} from './preview.ts'
 import {resolveImportScope} from './scope.ts'
 import {inventoryDirectory,previewInventory} from '../../../../packages/tally-engineering-business/src/continuity/inventory.ts'
+import {ALL_CHECKED_LABEL_TEXT,UNMATCHED_MATERIAL_ACTION} from '../../../../packages/tally-engineering-business/src/continuity/material-brief.ts'
 import {createContinuityHandoffPackage,getContinuityHandoffPackage,createAttemptRefGuard} from './handoff.ts'
 import type {ContinuityHandoffPorts,HandoffTaskResolution} from './handoff.ts'
 import {previewContinuityReceipt,listContinuityReceiptClues} from './receipt.ts'
@@ -399,8 +400,24 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
     for(const [sid,d] of bySource)if(d.action==='EXCLUDE')excludedSourceIds.add(sid)
 
     const unmatched=base.unmatched.filter(u=>!matchedSourceIds.has(String(u))&&!excludedSourceIds.has(String(u)))
+    const unmatchedSet=new Set(unmatched.map(String))
     const conflicts=base.conflicts.filter(c=>!bySource.has(String(c.sourceId)))
-    const candidate={...base,matches,unmatched,conflicts}
+    // Drop stale suggestions for decided/excluded sources so confirmed/excluded candidates cannot
+    // reappear via Snapshot.suggestions -> next cards; surviving items keep order, label and href.
+    const sourceIdOfHref=(href?:string):string=>{
+      if(!href)return ''
+      const at=href.indexOf('?')
+      if(at<0)return ''
+      try{return new URLSearchParams(href.slice(at+1)).get('sourceId')??''}catch{return ''}
+    }
+    const next=base.next.filter(s=>{
+      const sid=sourceIdOfHref(s.href)
+      if(String(s.action)===UNMATCHED_MATERIAL_ACTION&&sid)return unmatchedSet.has(sid)&&!bySource.has(sid)
+      if(sid&&bySource.has(sid))return false
+      if(String(s.action)==='open-workbench'&&s.label.includes(ALL_CHECKED_LABEL_TEXT)&&(unmatched.length>0||conflicts.length>0))return false
+      return true
+    })
+    const candidate={...base,matches,unmatched,conflicts,next}
     const parsed=parseProposal(candidate)
     if(!parsed.ok)throw new Refusal(422,'INVALID_PROPOSAL',{path:parsed.error.path})
     return {proposal:parsed.value,conflictsRemaining:parsed.value.conflicts}

@@ -130,6 +130,7 @@ function cleanDisplayTitle(value: unknown, max = 120): string {
   const noLinks = value
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/https?:\/\/[^\s)]+/g, ' ')
+    .replace(/\[[^\]]*\]\([^)]*$/g, '')
     .replace(/<\/?[A-Za-z][^>]*>/g, ' ')
     .replace(/[<>]/g, ' ')
     .replace(/^[#\s]+/, '')
@@ -437,4 +438,320 @@ export function materialBriefsFromProposal(
     })
   }
   return out
+}
+
+// R8.1 D02C generic, content-based evidence classification and priority ordering.
+// Pure and browser-safe: no task-number magnitude, project name, SHA or fixture-specific keyword drives rank.
+// Priority tiers (user delta order):
+//   0 source anomaly / conflict / unknown execution -> 1 explicit failed checks & missing acceptance evidence
+//   -> 2 unverified external completion claim -> 3 locatable partial implementation / unfinished
+//   -> 4 other pending candidates -> 5 ordinary unreviewed.
+export const EVIDENCE_PRIORITY_TIER = {
+  SOURCE_OR_CONFLICT: 0,
+  FAILURE_OR_MISSING: 1,
+  UNVERIFIED_CLAIM: 2,
+  PARTIAL_OR_UNFINISHED: 3,
+  PENDING_CANDIDATE: 4,
+  ORDINARY_UNREVIEWED: 5,
+} as const
+
+export const UNKNOWN_EXEC_TEXT_MARK = '执行状态未知'
+
+export type MaterialEvidenceClass =
+  | 'explicit-failure'
+  | 'missing-evidence'
+  | 'completion-claim'
+  | 'partial-work'
+  | 'unclassified'
+
+export type MaterialEvidenceBrief = {
+  evidenceClass: MaterialEvidenceClass
+  window: string
+  reason: string
+  missingCondition: string
+}
+
+export type NextEvidenceTaskInfo = {progress?: string, reconciliation?: string}
+export type NextEvidenceOrderKey = {tier: number, subRank: number, entryRank: number, tie: string}
+
+type NextEvidenceLike = {
+  action: string
+  label: string
+  taskKey?: {projectId: string, versionId: string, phase: string, taskId: string}
+  href?: string
+}
+
+const EV_FAIL_RE = /(?:\bFAIL(?:ED|URE)?\b|\bENOENT\b|\bAssertionError\b|\bnot ok\b|失败|未通过|不通过)/i
+const EV_FAIL_GLOBAL = /(?:\bFAIL(?:ED|URE)?\b|\bENOENT\b|\bAssertionError\b|\bnot ok\b|失败|未通过|不通过)/gi
+const EV_MISSING_RE = /(?:缺少|缺失|缺证|未找到|找不到|未提供|尚未提供)|\b(?:missing|outstanding|pending)\b(?:\s+[A-Za-z0-9_.-]+){0,4}\s+(?:verification|evidence|checks?|receipts?|artifacts?|archives?|validation)\b/i
+const EV_PARTIAL_RE = /(?:\[[ \t]\]|\bTODO\b|\bFIXME\b|未完成)/i
+const EV_CLAIM_RE = /(?:\bIMPLEMENTATION_READY\b|\bREADY_FOR_(?:REVIEW|MERGE)\b|外部完成声明|已交付|已完成|实现完成|开发完成|交付完成|测试通过|构建通过|全部通过|\bpassed\b)/i
+
+// Segment-level precedence favours failure over missing evidence over partial work over a bare claim;
+// material-level precedence follows the user tier order (failure/missing -> claim -> partial).
+const MATERIAL_CLASS_PRECEDENCE: readonly MaterialEvidenceClass[] = [
+  'explicit-failure', 'missing-evidence', 'completion-claim', 'partial-work',
+]
+
+type EvidenceSegment = {lineKey: string, index: number, text: string, cls: MaterialEvidenceClass, hits: number}
+
+function segmentEvidenceClass(text: string): {cls: MaterialEvidenceClass, hits: number} {
+  if (EV_FAIL_RE.test(text)) return {cls: 'explicit-failure', hits: text.match(EV_FAIL_GLOBAL)?.length ?? 1}
+  if (EV_MISSING_RE.test(text)) return {cls: 'missing-evidence', hits: 1}
+  if (EV_PARTIAL_RE.test(text)) return {cls: 'partial-work', hits: 1}
+  if (EV_CLAIM_RE.test(text)) return {cls: 'completion-claim', hits: 1}
+  return {cls: 'unclassified', hits: 0}
+}
+
+function cleanSegmentText(raw: string): string {
+  return oneLineRedacted(raw)
+    .replace(/^[#>\s]+/, '')
+    .replace(/^[-*]\s+/, '')
+    .trim()
+}
+
+function segmentsFromProse(rawTexts: readonly string[], maxSegments = 600): EvidenceSegment[] {
+  const out: EvidenceSegment[] = []
+  let seq = 0
+  const max = Math.max(10, Math.min(2000, Math.floor(maxSegments)))
+  const seenText = new Set<string>()
+  for (let fIdx = 0; fIdx < rawTexts.length && out.length < max; fIdx++) {
+    const raw = rawTexts[fIdx]
+    if (typeof raw !== 'string' || !raw.trim()) continue
+    const dedupeKey = raw.trim()
+    if (seenText.has(dedupeKey)) continue
+    seenText.add(dedupeKey)
+    const noLinks = raw
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/https?:\/\/[^\s)]+/g, ' ')
+      .replace(/<\/?[A-Za-z][^>]*>/g, ' ')
+    const lines = noLinks.split(/\r?\n+/).slice(0, 1000)
+    for (let l = 0; l < lines.length && out.length < max; l++) {
+      const lineClean = oneLineRedacted(lines[l] ?? '')
+      if (!lineClean) continue
+      const parts = lineClean.split(/(?<=[。！？!?；;])/).slice(0, 100)
+      for (const p of parts) {
+        if (out.length >= max) break
+        const text = cleanSegmentText(p)
+        if (!text) continue
+        const sc = segmentEvidenceClass(text)
+        out.push({lineKey: fIdx + ':' + l, index: seq++, text, cls: sc.cls, hits: sc.hits})
+      }
+    }
+  }
+  return out
+}
+
+function joinSentence(a: string, b: string): string {
+  return a + (/[。；;！？!?]$/.test(a) ? '' : ' ') + b
+}
+
+function windowForClass(segments: readonly EvidenceSegment[], cls: MaterialEvidenceClass, cap: number): string {
+  const candidates = segments
+    .filter(s => s.cls === cls)
+    .sort((a, b) => b.hits - a.hits || a.index - b.index)
+  const best = candidates[0]
+  if (!best) return ''
+  let bestText = best.text.slice(0, cap).trim()
+  // Never slice off the failing tail if a single segment exceeds the cap: keep both ends bounded.
+  if (best.text.length > cap) {
+    const m = EV_FAIL_RE.exec(best.text) ?? EV_MISSING_RE.exec(best.text) ?? EV_PARTIAL_RE.exec(best.text) ?? EV_CLAIM_RE.exec(best.text)
+    const pos = m ? m.index : 0
+    const start = Math.max(0, Math.min(pos - Math.floor(cap * 0.4), best.text.length - cap))
+    bestText = best.text.slice(start, start + cap).trim()
+  }
+  const idx = segments.indexOf(best)
+  let out = bestText
+  if (idx >= 0) {
+    const prev = idx > 0 && segments[idx - 1]!.lineKey === best.lineKey ? segments[idx - 1]!.text : ''
+    const next = idx + 1 < segments.length && segments[idx + 1]!.lineKey === best.lineKey ? segments[idx + 1]!.text : ''
+    if (next && joinSentence(out, next).length <= cap) out = joinSentence(out, next)
+    if (prev && joinSentence(prev, out).length <= cap) out = joinSentence(prev, out)
+  }
+  return out.slice(0, cap).trim()
+}
+
+export function materialEvidenceReasonCopy(cls: MaterialEvidenceClass, en: boolean): string {
+  if (cls === 'explicit-failure') return en
+    ? 'Source material records an explicit failed check; claims of completion do not override it.'
+    : '来源材料记录明确失败检查；完成声明不能覆盖失败事实。'
+  if (cls === 'missing-evidence') return en
+    ? 'Source material reports missing verification evidence/artifact or an outstanding verification item.'
+    : '来源材料指出验收证据/工件缺失或验证项尚未完成。'
+  if (cls === 'completion-claim') return en
+    ? 'External material states completion/ready/pass, but external claims are not independent acceptance evidence.'
+    : '外部来源给出完成/就绪/通过声明，但外部声明不等于独立验收证据。'
+  if (cls === 'partial-work') return en
+    ? 'Source material shows partial implementation or unfinished checklist items.'
+    : '来源材料显示部分实现或未完成清单事项。'
+  return en
+    ? 'Material has no explicit failure check or independent pass evidence bound to it.'
+    : '材料未给出可直接判定的明确失败检查，也未绑定独立通过证据。'
+}
+
+export function materialEvidenceMissingCopy(cls: MaterialEvidenceClass, en: boolean): string {
+  if (cls === 'explicit-failure') return en
+    ? 'Missing current independent pass receipt and re-verification of the failed check.'
+    : '缺当前候选的独立通过回执与失败项复验结果。'
+  if (cls === 'missing-evidence') return en
+    ? 'Missing the stated verification artifact/evidence, pending completion and independent check.'
+    : '缺材料所述验收工件/证据，需补齐并经独立核验。'
+  if (cls === 'completion-claim') return en
+    ? 'Missing independent verifier receipt bound to current commit+tree.'
+    : '缺绑定当前提交与树摘要的独立验证者回执。'
+  if (cls === 'partial-work') return en
+    ? 'Missing unfinished implementation results and matching independent acceptance evidence.'
+    : '缺未完成事项的实现结果与对应独立验收证据。'
+  return en
+    ? 'Missing reliable formal task link (where unmatched) and independent acceptance evidence.'
+    : '缺可靠正式任务关联（未匹配时）与独立验收证据核对。'
+}
+
+function briefForClass(cls: MaterialEvidenceClass, window: string): MaterialEvidenceBrief {
+  return {
+    evidenceClass: cls,
+    window,
+    reason: materialEvidenceReasonCopy(cls, false),
+    missingCondition: materialEvidenceMissingCopy(cls, false),
+  }
+}
+
+export function classifyMaterialTextEvidence(text: string): MaterialEvidenceClass {
+  if (typeof text !== 'string' || !text.trim()) return 'unclassified'
+  const segs = segmentsFromProse([text], 300)
+  for (const cls of MATERIAL_CLASS_PRECEDENCE) {
+    if (segs.some(s => s.cls === cls)) return cls
+  }
+  return 'unclassified'
+}
+
+export function materialEvidenceFor(
+  source: {sourceKind?: string, stableId?: string, locator?: string, changeSummary?: string},
+  f: Record<string, unknown> | null,
+  maxWindow = 110,
+): MaterialEvidenceBrief {
+  const cap = Math.max(40, Math.min(140, Math.floor(maxWindow)))
+  const texts: string[] = []
+  if (f) {
+    for (const k of ['excerpt', 'body', 'text', 'summary', 'description', 'message', 'messageSummary', 'title']) {
+      const v = f[k]
+      if (typeof v === 'string' && v.trim()) texts.push(v)
+    }
+  }
+  if (typeof source.changeSummary === 'string' && source.changeSummary.trim() && !source.changeSummary.trim().startsWith('{')) {
+    texts.push(source.changeSummary)
+  }
+  const segs = segmentsFromProse(texts)
+  for (const cls of MATERIAL_CLASS_PRECEDENCE) {
+    if (segs.some(s => s.cls === cls)) {
+      const window = windowForClass(segs, cls, cap)
+      if (window) return briefForClass(cls, window)
+    }
+  }
+  const fallback = contentSummaryFor(source, f, Math.max(60, Math.min(240, cap)))
+  return briefForClass('unclassified', sanitizeExcerptField(fallback, cap) || sanitizeExcerptField(source.stableId ?? '', 60))
+}
+
+// Anchor-aware window shortening for labels: keeps the failure/missing anchor and its following marker,
+// prefers sentence/closing-paren boundaries after the anchor and never cuts at a space before the anchor.
+export function fitMaterialWindow(text: string, maxChars: number): string {
+  const cap = Math.max(24, Math.min(200, Math.floor(maxChars)))
+  const clean = sanitizeExcerptField(text, 200)
+  if (clean.length <= cap) return clean
+  const m = EV_FAIL_RE.exec(clean) ?? EV_MISSING_RE.exec(clean) ?? EV_PARTIAL_RE.exec(clean) ?? EV_CLAIM_RE.exec(clean)
+  const anchorIdx = m ? m.index : 0
+  const anchorEnd = m ? m.index + m[0].length : 0
+  let start = Math.max(0, Math.min(anchorIdx - Math.floor(cap * 0.25), clean.length - cap))
+  while (start > 0 && start < anchorIdx - 2 && /[A-Za-z0-9_]/.test(clean[start] ?? '') && /[A-Za-z0-9_]/.test(clean[start - 1] ?? '')) start++
+  const slice = clean.slice(start, start + cap)
+  const anchorEndInSlice = Math.max(0, anchorEnd - start)
+  const minCut = Math.min(slice.length, Math.max(anchorEndInSlice, Math.floor(cap * 0.55)))
+  const finish = (s: string): string => s.replace(/[\uD800-\uDBFF]$/, '').trim()
+  const trimPartialToken = (s: string): string => {
+    const endAbs = start + s.length
+    if (endAbs < clean.length && /[A-Za-z0-9_.-]/.test(clean[endAbs - 1] ?? '') && /[A-Za-z0-9_.-]/.test(clean[endAbs] ?? '')) {
+      return s.replace(/[A-Za-z0-9_.-]+$/, '').replace(/[\s（(\[{:：,，;；]+$/, '')
+    }
+    return s
+  }
+  for (let i = slice.length - 1; i >= minCut; i--) {
+    const ch = slice[i]
+    if (ch === '。' || ch === '）' || ch === ')') return finish(slice.slice(0, i + 1))
+    if (ch === '；' || ch === ';' || ch === '，' || ch === ',') return finish(slice.slice(0, i))
+  }
+  return finish(trimPartialToken(slice))
+}
+
+// Proposal.next label for unmatched materials: keeps the shared 待核对材料 · ... · 需人工归类 frame so
+// D02A material-brief view models and Host material cards read the same channel, with the concrete gap
+// window placed first inside the core so neither 120/140/196 char display caps drop the gap details.
+export function materialEvidenceSuggestionLabel(
+  title: string,
+  evidence: MaterialEvidenceBrief,
+  possibleTaskIds: readonly string[] = [],
+): string {
+  if (evidence.evidenceClass === 'unclassified') return materialSuggestionLabel(title)
+  const hints = sortedUnique(possibleTaskIds.filter(s => typeof s === 'string' && s.trim().length > 0)).slice(0, 3).join(',')
+  const w = evidence.window
+  let core: string
+  if (evidence.evidenceClass === 'explicit-failure') {
+    core = fitMaterialWindow(w, 106) + ' · 缺独立通过证据' + (hints ? ' · 线索 ' + hints + ' 待确认' : ' · 来源待核对')
+  } else if (evidence.evidenceClass === 'missing-evidence') {
+    core = fitMaterialWindow(w, 110) + ' · 缺证待补验' + (hints ? ' · 线索 ' + hints + ' 待确认' : '')
+  } else if (evidence.evidenceClass === 'completion-claim') {
+    core = fitMaterialWindow(w, 112) + ' · 外部声明未核实'
+  } else {
+    core = fitMaterialWindow(w, 110) + ' · 未完成事项待核对'
+  }
+  return materialSuggestionLabel(core.slice(0, 168))
+}
+
+// Pure total-order key used identically by reconcileContinuity and Host next so a restored Snapshot
+// (even with legacy/stored suggestion ordering) yields the exact same recommendation order.
+export function nextEvidenceOrder(s: NextEvidenceLike, taskInfo?: NextEvidenceTaskInfo): NextEvidenceOrderKey {
+  const a = String(s.action)
+  const label = String(s.label ?? '')
+  const isMat = a === UNMATCHED_MATERIAL_ACTION
+  const entryRank = isMat ? 0 : 1
+  const tkTie = s.taskKey
+    ? [s.taskKey.projectId, s.taskKey.versionId, s.taskKey.phase, s.taskKey.taskId].map(String).join('/')
+    : ''
+  const tie = String(s.href ?? '') + '\u0000' + tkTie + '\u0000' + a + '\u0000' + label
+
+  if (a === 'reconcile-sources') return {tier: EVIDENCE_PRIORITY_TIER.SOURCE_OR_CONFLICT, subRank: 0, entryRank: 0, tie}
+  if (a === 'review-conflict') return {tier: EVIDENCE_PRIORITY_TIER.SOURCE_OR_CONFLICT, subRank: 1, entryRank: 0, tie}
+  if (taskInfo?.reconciliation === 'CONFLICT') return {tier: EVIDENCE_PRIORITY_TIER.SOURCE_OR_CONFLICT, subRank: 1, entryRank: 1, tie}
+  if (label.includes(UNKNOWN_EXEC_TEXT_MARK)) return {tier: EVIDENCE_PRIORITY_TIER.SOURCE_OR_CONFLICT, subRank: 2, entryRank, tie}
+
+  const cls = classifyMaterialTextEvidence(label)
+  if (cls === 'explicit-failure') return {tier: EVIDENCE_PRIORITY_TIER.FAILURE_OR_MISSING, subRank: 0, entryRank, tie}
+  if (cls === 'missing-evidence') return {tier: EVIDENCE_PRIORITY_TIER.FAILURE_OR_MISSING, subRank: 1, entryRank, tie}
+  if (cls === 'completion-claim') return {tier: EVIDENCE_PRIORITY_TIER.UNVERIFIED_CLAIM, subRank: 0, entryRank, tie}
+  if (cls === 'partial-work') return {tier: EVIDENCE_PRIORITY_TIER.PARTIAL_OR_UNFINISHED, subRank: 0, entryRank, tie}
+
+  if (taskInfo?.progress === 'CLAIMED_ONLY') return {tier: EVIDENCE_PRIORITY_TIER.UNVERIFIED_CLAIM, subRank: 0, entryRank: 1, tie}
+  if (taskInfo?.progress === 'PARTIAL' || taskInfo?.progress === 'IMPLEMENTED') return {tier: EVIDENCE_PRIORITY_TIER.PARTIAL_OR_UNFINISHED, subRank: 0, entryRank: 1, tie}
+  if (taskInfo?.reconciliation === 'STALE' || taskInfo?.reconciliation === 'INCOMPLETE') {
+    return {tier: EVIDENCE_PRIORITY_TIER.PENDING_CANDIDATE, subRank: 1, entryRank: 1, tie}
+  }
+  if (a === 'candidate-requirements') return {tier: EVIDENCE_PRIORITY_TIER.PENDING_CANDIDATE, subRank: 0, entryRank: 2, tie}
+  if (isMat) return {tier: EVIDENCE_PRIORITY_TIER.PENDING_CANDIDATE, subRank: 0, entryRank: 0, tie}
+  return {tier: EVIDENCE_PRIORITY_TIER.ORDINARY_UNREVIEWED, subRank: 0, entryRank: 0, tie}
+}
+
+export function compareNextSuggestions(
+  a: NextEvidenceLike,
+  b: NextEvidenceLike,
+  taskInfoFor: (s: NextEvidenceLike) => NextEvidenceTaskInfo | undefined = () => undefined,
+): number {
+  const ka = nextEvidenceOrder(a, taskInfoFor(a))
+  const kb = nextEvidenceOrder(b, taskInfoFor(b))
+  return ka.tier - kb.tier || ka.subRank - kb.subRank || ka.entryRank - kb.entryRank || cmpStr(ka.tie, kb.tie)
+}
+
+export function sortNextSuggestionsByEvidence<T extends NextEvidenceLike>(
+  items: readonly T[],
+  taskInfoFor: (item: T) => NextEvidenceTaskInfo | undefined = () => undefined,
+): T[] {
+  return [...items].sort((a, b) => compareNextSuggestions(a, b, taskInfoFor as (s: NextEvidenceLike) => NextEvidenceTaskInfo | undefined))
 }

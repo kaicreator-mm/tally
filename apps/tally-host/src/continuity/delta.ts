@@ -4,6 +4,7 @@
 import {createHash} from 'node:crypto'
 import {parseObservation} from '../../../../packages/tally-contracts/src/continuity/index.ts'
 import {id} from '../../../../packages/tally-contracts/src/values.ts'
+import {smartBodyExcerpt} from '../../../../packages/tally-engineering-business/src/continuity/material-brief.ts'
 import type {Coverage,ImportSourceKind,Observation,Scope} from '../../../../packages/tally-contracts/src/continuity/index.ts'
 
 export type HeadRelation='initial'|'unchanged'|'fast_forward'|'force_push'|'diverged'|'rewound'|'missing'|'unknown'
@@ -101,10 +102,15 @@ export function sanitizeText(text:string,max:number):string{
 }
 
 // Redact secret values inside structured facts before JSON.stringify so JSON structure stays valid
-// and refuseSecrets on changeSummary always passes. Strings and arrays are bounded.
+// and refuseSecrets on changeSummary always passes. Strings and arrays are bounded. Long prose strings
+// over 600 chars keep head context plus later explicit failure/gap windows instead of blind first-600 cut.
 export function cleanFactValue(value:unknown,depth=0):unknown{
   if(depth>8)return '[depth-limit]'
-  if(typeof value==='string')return sanitizeText(value,600)
+  if(typeof value==='string'){
+    if(value.length<=600)return sanitizeText(value,600)
+    const ex=smartBodyExcerpt(value,560)
+    return ex||sanitizeText(value,600)
+  }
   if(typeof value==='number'||typeof value==='boolean'||value===null)return value
   if(Array.isArray(value))return value.slice(0,300).map(v=>cleanFactValue(v,depth+1))
   if(typeof value==='object'){

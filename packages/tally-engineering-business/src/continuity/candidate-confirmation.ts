@@ -14,7 +14,8 @@ import {parseObservation, parseProposal} from '../../../tally-contracts/src/cont
 import {containsHandoffSecret, handoffPlanDigest, redactHandoffText} from './handoff.ts'
 import {
   ALL_CHECKED_LABEL_TEXT, UNMATCHED_GAP_CODE, UNMATCHED_MATERIAL_ACTION, UNMATCHED_NEXT_LIMIT,
-  candidateTitleFor, contentSummaryFor, externalGithubUrlOf, isSafeHashHref, materialSuggestionLabel,
+  candidateTitleFor, contentSummaryFor, externalGithubUrlOf, isSafeHashHref,
+  materialEvidenceFor, materialEvidenceSuggestionLabel, sortNextSuggestionsByEvidence,
   sanitizeExcerptField, sourceHrefForScope,
 } from './material-brief.ts'
 import type {PreviewDecision, PreviewItemCategory, ReceiptPreviewItem} from './report.ts'
@@ -300,15 +301,66 @@ export function projectCandidateConfirmation(input: ProjectCandidateConfirmation
     return titleForSource(sid)
   }
 
-  // Next suggestions: drop resolved review-candidates / candidate-requirements and rebuild deterministically.
-  const baseKept = baseProposal.next.filter(s => {
+  // Next suggestions: preserve surviving evidence-priority order, labels and specific hrefs from base.
+  // Never resurrect decided/confirmed/excluded candidates: review-candidates survives only for sources
+  // still in unmatched; non-candidate-requirements items referencing a decided sourceId are dropped.
+  const sourceIdOfHref = (href?: string): string => {
+    if (!href) return ''
+    const at = href.indexOf('?')
+    if (at < 0) return ''
+    try { return new URLSearchParams(href.slice(at + 1)).get('sourceId') ?? '' } catch { return '' }
+  }
+  const decidedSourceIds = new Set<string>(bySource.keys())
+  const kept: NextSuggestion[] = []
+  const coveredUnmatched = new Set<string>()
+  for (const s of baseProposal.next) {
     const a = String(s.action)
-    if (a === UNMATCHED_MATERIAL_ACTION || a === CANDIDATE_REQUIREMENTS_ACTION) return false
-    if (a === 'review-conflict' && conflicts.length === 0) return false
-    if (a === 'review-pending' && unmatched.length === 0) return false
-    if (a === 'open-workbench' && s.label.includes(ALL_CHECKED_LABEL_TEXT)) return false
-    return true
+    if (a === CANDIDATE_REQUIREMENTS_ACTION) continue
+    const sid = sourceIdOfHref(s.href)
+    if (a === UNMATCHED_MATERIAL_ACTION) {
+      if (!sid || !unmatchedSet.has(sid)) continue
+      if (coveredUnmatched.size >= UNMATCHED_NEXT_LIMIT || coveredUnmatched.has(sid)) continue
+      coveredUnmatched.add(sid)
+      kept.push(s)
+      continue
+    }
+    if (a === 'review-conflict' && conflicts.length === 0) continue
+    if (a === 'review-pending' && unmatched.length === 0) continue
+    if (a === 'open-workbench' && s.label.includes(ALL_CHECKED_LABEL_TEXT)) continue
+    if (sid && decidedSourceIds.has(sid)) continue
+    kept.push(s)
+  }
+
+  const missingUnmatched = unmatched.map(String).filter(sid => !coveredUnmatched.has(sid))
+  const missingMaterialItems = missingUnmatched.map(sid => {
+    const brief = briefBySource.get(sid)
+    const o = obsById.get(sid)
+    const title = titleForSource(sid)
+    const ev = o
+      ? materialEvidenceFor(o, observationFactsOfPure(o), 110)
+      : materialEvidenceFor({changeSummary: brief?.summary || title}, null, 110)
+    const item: NextSuggestion = {
+      action: UNMATCHED_MATERIAL_ACTION as Id,
+      label: materialEvidenceSuggestionLabel(title, ev, brief?.possibleTaskIds ?? []),
+      href: brief?.sourceHref ?? sourceHrefForScope(scopeClean, sid),
+    }
+    return item
   })
+  const orderedMissing = sortNextSuggestionsByEvidence(missingMaterialItems)
+  const chosenMissing = orderedMissing.slice(0, Math.max(0, UNMATCHED_NEXT_LIMIT - coveredUnmatched.size))
+  const emittedSourceCount = coveredUnmatched.size + chosenMissing.length
+
+  const unlinkedConfirmedIds = [...bySource.entries()]
+    .filter(([, d]) => d.action !== 'EXCLUDE' && d.taskKeys.length === 0)
+    .map(([sid]) => sid)
+    .sort(cmpStr)
+    .slice(0, 20)
+  const candidateReqItems: NextSuggestion[] = unlinkedConfirmedIds.map(sid => ({
+    action: CANDIDATE_REQUIREMENTS_ACTION as Id,
+    label: sanitizeExcerptField('候选已确认（未建正式任务） · ' + titleForSource(sid) + ' · 进入需求流程生成任务', 196),
+    href: requirementHrefForSource(scopeClean, sid),
+  }))
+
   const next: NextSuggestion[] = []
   const seenNext = new Set<string>()
   const pushNext = (item: NextSuggestion) => {
@@ -318,40 +370,16 @@ export function projectCandidateConfirmation(input: ProjectCandidateConfirmation
     seenNext.add(key)
     next.push(item)
   }
-  for (const s of baseKept.filter(s => String(s.action) === 'reconcile-sources')) pushNext(s)
-  for (const s of baseKept.filter(s => String(s.action) === 'review-conflict')) pushNext(s)
-  for (const sid of unmatched.map(String).slice(0, UNMATCHED_NEXT_LIMIT)) {
-    const brief = briefBySource.get(sid)
+  for (const s of kept) pushNext(s)
+  for (const s of chosenMissing) pushNext(s)
+  if (unmatched.length > emittedSourceCount) {
     pushNext({
       action: UNMATCHED_MATERIAL_ACTION as Id,
-      label: materialSuggestionLabel(titleForSource(sid)),
-      href: brief?.sourceHref ?? sourceHrefForScope(scopeClean, sid),
-    })
-  }
-  if (unmatched.length > UNMATCHED_NEXT_LIMIT) {
-    pushNext({
-      action: UNMATCHED_MATERIAL_ACTION as Id,
-      label: sanitizeExcerptField('另有 ' + (unmatched.length - UNMATCHED_NEXT_LIMIT) + ' 项未匹配材料待人工核对与归类', 196),
+      label: sanitizeExcerptField('另有 ' + (unmatched.length - emittedSourceCount) + ' 项未匹配材料待人工核对与归类', 196),
       href: '#/workbench?projectId=' + encodeURIComponent(String(scope.projectId)) + '&versionId=' + encodeURIComponent(String(scope.versionId)) + '&unmatchedMaterials=1',
     })
   }
-  const unlinkedConfirmedIds = [...bySource.entries()]
-    .filter(([, d]) => d.action !== 'EXCLUDE' && d.taskKeys.length === 0)
-    .map(([sid]) => sid)
-    .sort(cmpStr)
-    .slice(0, 20)
-  for (const sid of unlinkedConfirmedIds) {
-    pushNext({
-      action: CANDIDATE_REQUIREMENTS_ACTION as Id,
-      label: sanitizeExcerptField('候选已确认（未建正式任务） · ' + titleForSource(sid) + ' · 进入需求流程生成任务', 196),
-      href: requirementHrefForSource(scopeClean, sid),
-    })
-  }
-  for (const s of baseKept) {
-    const a = String(s.action)
-    if (a === 'reconcile-sources' || a === 'review-conflict') continue
-    pushNext(s)
-  }
+  for (const s of candidateReqItems) pushNext(s)
 
   const sourceDigest = handoffPlanDigest({
     v: 1, kind: 'd02b-candidate-confirmation',

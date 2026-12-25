@@ -36,8 +36,11 @@ import {
 import {
   UNMATCHED_MATERIAL_ACTION,UNMATCHED_GAP_CODE,UNMATCHED_NEXT_LIMIT,
   candidateTitleFor,contentSummaryFor,externalGithubUrlOf,sourceHrefForScope,
-  possibleTaskIdsFromText,materialReasonCodeFor,materialReasonCopy,materialNextStepCopy,materialSuggestionLabel,
+  possibleTaskIdsFromText,materialReasonCodeFor,materialReasonCopy,materialNextStepCopy,
+  isSafeHashHref,sanitizeExcerptField,materialEvidenceFor,materialEvidenceSuggestionLabel,fitMaterialWindow,
+  sortNextSuggestionsByEvidence,compareNextSuggestions,UNKNOWN_EXEC_TEXT_MARK,
 } from './material-brief.ts'
+import type {MaterialEvidenceBrief,MaterialEvidenceClass} from './material-brief.ts'
 
 export const CONFLICT_REASONS={
   SAME_TITLE:'AMBIGUOUS_SAME_TITLE',
@@ -1405,55 +1408,169 @@ export function reconcileContinuity(input:ReconcileInput):ReconcileResult{
     candidates:c.candidates.map(k=>({...k})),
   })).sort((a,b)=>cmpStr(a.decisionId,b.decisionId))
 
-  // Next suggestions: source read/baseline issues and conflicts first, then pending unmatched materials,
-  // then evidence review; the all-checked navigation card is emitted only when current scope has zero
-  // unmatched materials, zero candidates, no read gaps and no open/conflicted tasks.
-  type RankedNext={rank:number,item:NextSuggestion}
-  const rankedNext:RankedNext[]=[]
-  if(mappingFrozen)rankedNext.push({rank:0,item:{action:'reconcile-sources' as Id,label:'外部基线分叉/强推或分支消失，自动映射已冻结：请先核对基线',href:'#/continuity/sources'}})
-  if(!coverageCompleteForReady(coverage))rankedNext.push({rank:0,item:{action:'reconcile-sources' as Id,label:'外部来源读取不完整（截断/缺页/不可见），请先补全来源',href:'#/continuity/sources'}})
-  else if(hasSourceReadGap)rankedNext.push({rank:0,item:{action:'reconcile-sources' as Id,label:'存在重复来源版本冲突或来源读取失败缺口，请先核对来源读取',href:'#/continuity/sources'}})
-  for(const c of conflicts){
-    const tk=c.candidates.find(k=>k.projectId===scope.projectId&&k.versionId===scope.versionId)
-    rankedNext.push({rank:1,item:{
-      action:'review-conflict' as Id,label:'存在多解/同名/跨版本映射冲突，需人工选择目标',
-      ...(tk?{taskKey:{...tk}}:{}),href:'#/workbench',
-    }})
-  }
-  for(const b of unmatchedBriefList.slice(0,UNMATCHED_NEXT_LIMIT)){
-    rankedNext.push({rank:1,item:{
-      action:UNMATCHED_MATERIAL_ACTION as Id,
-      label:materialSuggestionLabel(b.title),
-      href:b.sourceHref,
-    }})
-  }
-  if(unmatchedBriefList.length>UNMATCHED_NEXT_LIMIT){
-    const href='#/workbench?projectId='+encodeURIComponent(String(scope.projectId))+'&versionId='+encodeURIComponent(String(scope.versionId))+'&unmatchedMaterials=1'
-    rankedNext.push({rank:1,item:{
-      action:UNMATCHED_MATERIAL_ACTION as Id,
-      label:cleanIdText('另有 '+(unmatchedBriefList.length-UNMATCHED_NEXT_LIMIT)+' 项未匹配材料待人工核对与归类',196),
-      href,
-    }})
-  }
-  for(const t of [...tasks].sort((a,b)=>compareTaskKeys(a.taskKey,b.taskKey))){
-    if(t.progress!=='VERIFIED'||t.reconciliation!=='CURRENT'){
-      rankedNext.push({rank:2,item:{
-        action:'review-evidence' as Id,label:'核对任务证据与验收条件（进度不等于授权或可运行）',
-        taskKey:{...t.taskKey},href:'#/workbench',
-      }})
+  // Next suggestions: evidence-priority order (source anomaly / unknown execution / conflict -> explicit
+  // failure checks & missing acceptance evidence -> unverified external claim -> partial/unfinished ->
+  // other pending candidates -> ordinary unreviewed), task number only inside final string tie-break.
+  // All suggestions are read-only review/confirmation entries; never claim/dispatch/run and never mark VERIFIED.
+  const taskInfoByKey=new Map<string,{progress:string,reconciliation:string}>()
+  for(const t of tasks)taskInfoByKey.set(taskKeyString(t.taskKey),{progress:t.progress,reconciliation:t.reconciliation})
+  const taskInfoForNext=(n:NextSuggestion)=>n.taskKey?taskInfoByKey.get(taskKeyString(n.taskKey)):undefined
+
+  const obsEvidenceById=new Map<string,MaterialEvidenceBrief>()
+  for(const o of inScopeObs)obsEvidenceById.set(String(o.stableId),materialEvidenceFor(o,observationFactsOf(o),110))
+
+  const evidenceClassRank=(c:MaterialEvidenceClass):number=>
+    c==='explicit-failure'?0:c==='missing-evidence'?1:c==='completion-claim'?2:c==='partial-work'?3:4
+
+  const unmatchedHintSourcesByTask=new Map<string,string[]>()
+  for(const b of unmatchedBriefList){
+    for(const tk of b.possibleTaskKeys){
+      const id=taskKeyString(tk)
+      const arr=unmatchedHintSourcesByTask.get(id)??[]
+      if(!arr.includes(b.sourceId))arr.push(b.sourceId)
+      unmatchedHintSourcesByTask.set(id,arr)
     }
   }
-  if(rankedNext.length===0&&unmatchedBriefList.length===0&&!hasSourceReadGap){
-    rankedNext.push({rank:3,item:{action:'open-workbench' as Id,label:'任务证据当前已核对；执行仍请走既有 claim/dispatch 入口',href:'#/workbench'}})
+  for(const arr of unmatchedHintSourcesByTask.values())arr.sort(cmpStr)
+
+  type TaskMatLink={sourceId:string,linkRank:number,evidence:MaterialEvidenceBrief}
+  const bestMaterialForTask=(t:TaskAssessment):TaskMatLink|null=>{
+    const id=taskKeyString(t.taskKey)
+    const rankBySource=new Map<string,number>()
+    for(const sid of t.confirmedSourceIds)rankBySource.set(sid,0)
+    for(const sid of t.suggestedSourceIds){const cur=rankBySource.get(sid);if(cur===undefined||1<cur)rankBySource.set(sid,1)}
+    for(const sid of unmatchedHintSourcesByTask.get(id)??[]){const cur=rankBySource.get(sid);if(cur===undefined||2<cur)rankBySource.set(sid,2)}
+    const out:TaskMatLink[]=[]
+    for(const [sourceId,linkRank] of rankBySource){
+      const ev=obsEvidenceById.get(sourceId)
+      if(ev&&ev.evidenceClass!=='unclassified')out.push({sourceId,linkRank,evidence:ev})
+    }
+    out.sort((a,b)=>evidenceClassRank(a.evidence.evidenceClass)-evidenceClassRank(b.evidence.evidenceClass)
+      ||a.linkRank-b.linkRank||cmpStr(a.sourceId,b.sourceId))
+    return out[0]??null
   }
-  rankedNext.sort((a,b)=>a.rank-b.rank)
+
+  const linkNoteOf=(linkRank:number):string=>linkRank===0?'已关联来源':linkRank===1?'建议关联线索未确认':'来源线索未确认关联'
+  const nextLabelOf=(s:string):string=>sanitizeExcerptField(s,196)||'核对任务证据'
+
+  const taskSuggestionHref=(tk:TaskKey,sourceId?:string):string=>{
+    const phasePage=['requirements','architecture','implementation','testing','operations'].includes(String(tk.phase))
+      ?String(tk.phase):'implementation'
+    const q:string[]=[]
+    const add=(k:string,v:string)=>q.push(encodeURIComponent(k)+'='+encodeURIComponent(v))
+    add('projectId',String(tk.projectId));add('versionId',String(tk.versionId))
+    if(scope.repoId&&String(scope.repoId)!=='unbound')add('repoId',String(scope.repoId))
+    if(scope.ref)add('ref',String(scope.ref))
+    add('taskId',String(tk.taskId))
+    if(sourceId)add('sourceId',sourceId)
+    const full='#/'+phasePage+'?'+q.join('&')
+    if(isSafeHashHref(full))return full
+    const min='#/implementation?projectId='+encodeURIComponent(String(tk.projectId))+'&versionId='+encodeURIComponent(String(tk.versionId))+'&taskId='+encodeURIComponent(String(tk.taskId))
+    return isSafeHashHref(min)?min:sourceHrefForScope(scope,sourceId??String(tk.taskId))
+  }
+
+  const taskReviewLabel=(t:TaskAssessment,mat:TaskMatLink|null):string=>{
+    const taskId=String(t.taskKey.taskId)
+    const failCriteria=sortedUnique(t.criteria.filter(c=>c.currentFail||c.state==='FAILED_CURRENT').map(c=>c.criterionId))
+    const hasTaskFail=failCriteria.length>0||t.codes.includes('RECEIPT_FAILURE_OVERRIDES')||t.execution.status==='FAILED'
+    const hasTaskMissing=t.codes.includes('INCOMPLETE_RECEIPT_PENDING_VERIFICATION')||t.codes.includes('OPEN_ITEMS_BLOCK_VERIFIED')
+    const linkNote=mat?linkNoteOf(mat.linkRank)+' · ':''
+    if(t.reconciliation==='CONFLICT'){
+      return nextLabelOf('映射/证据冲突待人工核对 · '+taskId+' · 冲突目标与证据结论需人工裁决 · 缺一致结论 · 只读核对不派发')
+    }
+    if(t.execution.status==='UNKNOWN'){
+      return nextLabelOf(UNKNOWN_EXEC_TEXT_MARK+' · '+taskId+' · 执行终态不明，先查外部执行/租约与回执 · 禁止盲目重发，只读核对不派发')
+    }
+    if(hasTaskFail||mat?.evidence.evidenceClass==='explicit-failure'){
+      const win=mat?fitMaterialWindow(mat.evidence.window,112):''
+      const failPart=failCriteria.length?'失败条件 '+failCriteria.slice(0,4).join(',')
+        :t.codes.includes('RECEIPT_FAILURE_OVERRIDES')?'验证者失败回执覆盖声明'
+          :t.execution.status==='FAILED'?'执行失败未验收':'材料明确失败检查'
+      const bodyPart=win?' · 源材料 '+win:' · '+failPart
+      return nextLabelOf('明确失败检查/缺证核对 · '+taskId+bodyPart+' · 缺当前通过回执 · '+linkNote+'只读不派发')
+    }
+    if(hasTaskMissing||mat?.evidence.evidenceClass==='missing-evidence'){
+      const win=mat&&mat.evidence.evidenceClass==='missing-evidence'?fitMaterialWindow(mat.evidence.window,96):''
+      const reasonPart=win?'源材料 '+win
+        :t.codes.includes('INCOMPLETE_RECEIPT_PENDING_VERIFICATION')?'回执不完整缺检查/提交信息':'回执存在未决事项'
+      return nextLabelOf('缺失验收证据待核对 · '+taskId+' · '+reasonPart+' · 缺证待补验 · '+linkNote+'只读不派发')
+    }
+    if(t.progress==='CLAIMED_ONLY'||mat?.evidence.evidenceClass==='completion-claim'){
+      const win=mat&&mat.evidence.evidenceClass==='completion-claim'?fitMaterialWindow(mat.evidence.window,88):''
+      return nextLabelOf('外部完成声明未核实 · '+taskId+' · '+(win?'源材料 '+win+' · ':'')+'缺独立验证者回执，声明不等于验收 · 只读核对不派发')
+    }
+    if(t.progress==='PARTIAL'||t.progress==='IMPLEMENTED'||mat?.evidence.evidenceClass==='partial-work'){
+      const win=mat&&mat.evidence.evidenceClass==='partial-work'?fitMaterialWindow(mat.evidence.window,90):''
+      return nextLabelOf('部分实现/未完成待核对 · '+taskId+' · '+(win?'源材料 '+win+' · ':'')+'已有部分进度信号，待补齐剩余实现与验收证据 · 只读不派发')
+    }
+    if(t.reconciliation==='STALE'||t.reconciliation==='INCOMPLETE'){
+      return nextLabelOf('核对状态待复核 · '+taskId+' · '+t.reconciliation+' · 基线/来源覆盖待一致核对 · 只读核对不派发')
+    }
+    return nextLabelOf('核对任务证据与验收条件 · '+taskId+' · 普通未核对（进度不等于授权或可运行，不派发）')
+  }
+
+  const allNextItems:NextSuggestion[]=[]
+  const sourcesPageHref=()=>{
+    const full='#/projects?projectId='+encodeURIComponent(String(scope.projectId))+'&versionId='+encodeURIComponent(String(scope.versionId))
+    return isSafeHashHref(full)?full:'#/projects'
+  }
+  if(mappingFrozen)allNextItems.push({action:'reconcile-sources' as Id,label:'外部基线分叉/强推或分支消失，自动映射已冻结：请先核对基线',href:sourcesPageHref()})
+  if(!coverageCompleteForReady(coverage))allNextItems.push({action:'reconcile-sources' as Id,label:'外部来源读取不完整（截断/缺页/不可见），请先补全来源',href:sourcesPageHref()})
+  else if(hasSourceReadGap)allNextItems.push({action:'reconcile-sources' as Id,label:'存在重复来源版本冲突或来源读取失败缺口，请先核对来源读取',href:sourcesPageHref()})
+
+  for(const c of conflicts){
+    const tk=c.candidates.find(k=>k.projectId===scope.projectId&&k.versionId===scope.versionId)
+    const candIds=sortedUnique(c.candidates.map(k=>String(k.taskId))).slice(0,5).join(',')
+    allNextItems.push({
+      action:'review-conflict' as Id,
+      label:nextLabelOf('存在多解/同名/跨版本映射冲突，需人工选择目标 · 候选 '+candIds+' · 只读核对不派发'),
+      ...(tk?{taskKey:{...tk}}:{}),
+      href:sourceHrefForScope(scope,c.sourceId),
+    })
+  }
+
+  // Sort unmatched material items by evidence priority BEFORE applying UNMATCHED_NEXT_LIMIT so later
+  // sourceIds never hide an explicit failure gap behind an arbitrary first-N slice.
+  const rankedUnmatched=unmatchedBriefList
+    .map(b=>({
+      item:{action:UNMATCHED_MATERIAL_ACTION as Id,label:materialEvidenceSuggestionLabel(b.title,obsEvidenceById.get(b.sourceId)??materialEvidenceFor({sourceKind:b.sourceKind,stableId:b.sourceId,locator:b.locator,changeSummary:b.summary},null,110),b.possibleTaskIds),href:b.sourceHref},
+    }))
+    .sort((a,b)=>compareNextSuggestions(a.item,b.item))
+  const emittedUnmatched=rankedUnmatched.slice(0,UNMATCHED_NEXT_LIMIT).map(r=>r.item)
+  allNextItems.push(...emittedUnmatched)
+  if(unmatchedBriefList.length>UNMATCHED_NEXT_LIMIT){
+    const emittedCount=emittedUnmatched.length
+    const href='#/workbench?projectId='+encodeURIComponent(String(scope.projectId))+'&versionId='+encodeURIComponent(String(scope.versionId))+'&unmatchedMaterials=1'
+    allNextItems.push({
+      action:UNMATCHED_MATERIAL_ACTION as Id,
+      label:cleanIdText('另有 '+(unmatchedBriefList.length-emittedCount)+' 项未匹配材料待人工核对与归类',196),
+      href,
+    })
+  }
+
+  for(const t of [...tasks].sort((a,b)=>compareTaskKeys(a.taskKey,b.taskKey))){
+    if(t.progress!=='VERIFIED'||t.reconciliation!=='CURRENT'){
+      const mat=bestMaterialForTask(t)
+      allNextItems.push({
+        action:'review-evidence' as Id,
+        label:taskReviewLabel(t,mat),
+        taskKey:{...t.taskKey},
+        href:taskSuggestionHref(t.taskKey,mat?.sourceId),
+      })
+    }
+  }
+  if(allNextItems.length===0&&unmatchedBriefList.length===0&&!hasSourceReadGap){
+    allNextItems.push({action:'open-workbench' as Id,label:'任务证据当前已核对；执行仍请走既有 claim/dispatch 入口',href:'#/workbench'})
+  }
+
+  const orderedNext=sortNextSuggestionsByEvidence(allNextItems,taskInfoForNext)
   const next:NextSuggestion[]=[]
   const seenNext=new Set<string>()
-  for(const r of rankedNext){
-    const key=JSON.stringify([r.item.action,r.item.taskKey?taskKeyString(r.item.taskKey):null,r.item.href??null,r.item.label])
+  for(const item of orderedNext){
+    const key=JSON.stringify([item.action,item.taskKey?taskKeyString(item.taskKey):null,item.href??null,item.label])
     if(seenNext.has(key))continue
     seenNext.add(key)
-    next.push(r.item)
+    next.push(item)
     if(next.length>=100)break
   }
 
