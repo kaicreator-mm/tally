@@ -41,7 +41,7 @@ import {PHASES,parseRef,parseTaskKey,parseTarget,targetKey} from '../../../../pa
 import type {Phase,Graph,Target,Attempt,RunRequest,Ref} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {bindWorkflow} from './workflow.ts'
 import type {Workflows} from './workflow.ts'
-import {CONTINUITY_MIGRATIONS} from '../continuity/store.ts'
+import {CONTINUITY_MIGRATIONS,createContinuityStore,scopeKeyOf} from '../continuity/store.ts'
 import {createFetchTransport} from '../adapters/github/transport.ts'
 import type {Transport} from '../adapters/github/ports.ts'
 import {createContinuitySources} from '../continuity/sources/index.ts'
@@ -821,11 +821,13 @@ export function registerRoutes(store:Store,opts:Options){
    clock:()=>ports.clock.now(),
   }
   const continuityService=createContinuityService(continuityServicePorts,{origin:opts.origin})
+  const continuityStoreForNext=createContinuityStore(store)
   // C12 (#780): pass the SAME Store/sessions/projects into feedback and nextPorts so feedback persists
   // in Store across restarts and default next reads passive lease/resource facts; never a second Store.
   routes.push(...continuityRoutes({
    service:continuityService,store,sessions,projects:ports.projects,
    nextPorts:{store,sessions,projects:ports.projects,clock:()=>ports.clock.now(),resolveTasks:resolveContinuityTasks,
+    listObservations:(_subject,sc)=>continuityStoreForNext.listObservations ? continuityStoreForNext.listObservations(scopeKeyOf(sc)) : [],
     ...(opts.continuityEvidence?{listEvidence:(subject,scope)=>opts.continuityEvidence!(subject,scope)}:{})},
   }))
   return routes

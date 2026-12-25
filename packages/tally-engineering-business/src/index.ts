@@ -38,6 +38,11 @@ export {
 export type {
   ImpactTaskNode,ContinuityImpactInput,ContinuityImpactResult,ImpactDetail,
 } from './continuity/impact.ts'
+export {
+  UNMATCHED_MATERIAL_ACTION,UNMATCHED_GAP_CODE,materialBriefFromCard,materialBriefsFromProposal,
+  smartBodyExcerpt,sanitizeExcerptField,sourceHrefForScope,externalGithubUrlOf,
+} from './continuity/material-brief.ts'
+export type {MaterialBriefView} from './continuity/material-brief.ts'
 
 // R8.1 C04/C06 continuity handoff package pure domain exports (via the original Business entry).
 export {

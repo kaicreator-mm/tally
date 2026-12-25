@@ -25,6 +25,11 @@ import type {
 } from '../../../../packages/tally-engineering-business/src/index.ts'
 import {observationFactsOf} from '../../../../packages/tally-engineering-business/src/continuity/reconcile.ts'
 import {
+  UNMATCHED_MATERIAL_ACTION,UNMATCHED_GAP_CODE,ALL_CHECKED_LABEL_TEXT,
+  candidateTitleFor,contentSummaryFor,externalGithubUrlOf,sourceHrefForScope,
+  possibleTaskIdsFromText,materialReasonCodeFor,materialReasonCopy,materialNextStepCopy,
+} from '../../../../packages/tally-engineering-business/src/continuity/material-brief.ts'
+import {
   scheduleCoordination,summarizeSchedule,encodeScheduleBasis,
 } from '../../../../packages/tally-engineering-business/src/continuity/schedule.ts'
 import type {SchedulePrerequisiteChange,ScheduleTaskDecision} from '../../../../packages/tally-engineering-business/src/continuity/schedule.ts'
@@ -112,6 +117,13 @@ function hashHref(page:string,params:Record<string,string|undefined>):string{
 
 function taskKeyId(k:TaskKey):string{
   return JSON.stringify([k.projectId,k.versionId,k.phase,k.taskId])
+}
+
+function sourceIdFromHrefLoose(href:unknown):string{
+  if(typeof href!=='string')return ''
+  const at=href.indexOf('?')
+  if(at<0)return ''
+  try{return new URLSearchParams(href.slice(at+1)).get('sourceId')??''}catch{return ''}
 }
 
 function taskPageOf(k:TaskKey):string{
@@ -610,6 +622,87 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
       }
       for(const g of coordExtraGaps)runtimeGaps.push(g)
 
+      // Optional read-only enrichment from persisted observations (never required for correctness:
+      // Snapshot.suggestions alone always yields non-ready, non-all-checked material cards).
+      const materialObsById=new Map<string,Observation>()
+      const wantsMaterialObs=(intentKind==='continue_next'||intentKind==='view_blockers')&&initialized&&snapshot
+        &&snapshot.suggestions.some(s=>String(s.action)===UNMATCHED_MATERIAL_ACTION)
+      if(wantsMaterialObs&&ports.listObservations){
+        try{
+          const listed=await ports.listObservations(subject,scope)
+          const rows=(listed??[]).filter((o):o is Observation=>!!o&&typeof o.stableId==='string'&&!!o.scope)
+            .slice().sort((a,b)=>{
+              const sa=String(a.stableId),sb=String(b.stableId)
+              if(sa!==sb)return sa<sb?-1:1
+              const ra=String(a.sourceRevision),rb=String(b.sourceRevision)
+              if(ra!==rb)return ra<rb?-1:1
+              const da=String(a.digest),db=String(b.digest)
+              return da<db?-1:da>db?1:0
+            })
+          for(const o of rows){
+            if(String(o.scope.projectId)!==String(scope.projectId)||String(o.scope.versionId)!==String(scope.versionId)||String(o.scope.repoId)!==String(scope.repoId))continue
+            if(String(o.scope.ref)!==String(scope.ref))continue
+            materialObsById.set(String(o.stableId),o)
+          }
+        }catch{runtimeGaps.push('SOURCE_OBSERVATIONS_READ_FAILED')}
+      }
+
+      const pushMaterialCard=(s:NextSuggestion)=>{if(!snapshot)return
+        const sourceId=sourceIdFromHrefLoose(s.href)
+        const o=sourceId?materialObsById.get(sourceId):undefined
+        const f=o?observationFactsOf(o):null
+        let titleCore=s.label
+        const lm=/^待核对材料 · (.*) · 需人工归类$/.exec(s.label)
+        if(lm&&lm[1])titleCore=lm[1]
+        if(o)titleCore=candidateTitleFor(o,f)
+        const titleText=(en?'Review unmatched source material · ':'核对未匹配材料 · ')+cleanIntentText(titleCore,140)
+        const summaryText=o?contentSummaryFor(o,f,220):(en
+          ?'Unmatched source material is not linked to a task yet; open source preview to review and classify manually.'
+          :'该来源材料尚未关联到任务；请打开来源预览核对摘要并人工归类。')
+        const sHref=s.href&&isSafeTargetHref(s.href)&&s.href.includes('sourceId=')?s.href:sourceHrefForScope(scope,sourceId||s.label)
+        const externalUrl=o?externalGithubUrlOf({sourceKind:o.sourceKind,locator:o.locator,stableId:String(o.stableId),facts:f}):externalGithubUrlOf({stableId:sourceId})
+        const allTaskIds=[...new Set([
+          ...snapTasks.map(t=>String(t.taskKey.taskId)),
+          ...specs.map(sp=>String(sp.taskKey.taskId)),
+        ])].sort()
+        let possibleTaskIds:string[]=[]
+        if(o){
+          const prose=[f?.title,f?.messageSummary,f?.excerpt,f?.text,f?.body]
+            .filter((x):x is string=>typeof x==='string').join('\n')
+          const set=new Set(possibleTaskIdsFromText(prose,allTaskIds))
+          const issueN=f&&typeof f.issueNumber==='number'&&Number.isSafeInteger(f.issueNumber)?f.issueNumber:null
+          if(issueN!==null&&o.sourceKind==='comment'){
+            for(const sp of specs)if((sp.issue??sp.issueNumber)===issueN)set.add(String(sp.taskKey.taskId))
+          }
+          possibleTaskIds=[...set].sort()
+        }else{
+          possibleTaskIds=possibleTaskIdsFromText(String(s.label),allTaskIds)
+        }
+        const reasonCode=materialReasonCodeFor(possibleTaskIds.length,allTaskIds.length)
+        const reasonText=materialReasonCopy(reasonCode,en,possibleTaskIds)
+        const nextStepText=materialNextStepCopy(en)
+        const reasons=[
+          reasonText,
+          (en?'Next step: ':'下一步操作：')+nextStepText,
+          (en?'Source link: ':'来源链接：')+(externalUrl??(o?o.locator:sHref)),
+        ]
+        const basis=[
+          'snapshot.suggestions','snapshot.revision='+snapshot.revision,
+          'sourceId='+sourceId.slice(0,240),'reasonCode='+reasonCode,
+          'possibleTasks='+possibleTaskIds.slice(0,20).join(',').slice(0,180),
+          ...(o?['locator='+o.locator.slice(0,240)]:[]),
+          ...(externalUrl?['sourceUrl='+externalUrl]:[]),
+        ]
+        pushCard({
+          action:UNMATCHED_MATERIAL_ACTION,kind:'unmatched-material',title:titleText,summary:summaryText,
+          priority:1,ready:false,basis,reasons,evidenceRefs:sourceId?[sourceId]:[],gaps:[UNMATCHED_GAP_CODE],
+          href:sHref,target:{kind:'workbench',href:sHref,projectId:scope.projectId,versionId:scope.versionId},
+          c06Method:'POST',c06Path:'/api/v1/continuity/preview',
+          links:[{kind:'internal',label:en?'Open source and classify preview':'打开来源与归类预览',href:sHref}],
+          nextLabel:s.label,nextSuggestionOverride:{...s,...(s.taskKey?{taskKey:{...s.taskKey}}:{})},
+        })
+      }
+
       if(intentKind==='continue_next'){
         if(!initialized||!snapshot){
           const baseG=uninitGaps()
@@ -629,9 +722,15 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
             c06Method:'GET',c06Path:'/api/v1/continuity/state',
           })
         }else{
+          const snapshotHasUnresolvedSignals=snapshot.coverage.status!=='complete'||snapshot.coverage.truncated
+            ||snapshot.coverage.gaps.length>0||snapshot.coverage.invisible.length>0
+            ||snapshot.suggestions.some(x=>String(x.action)===UNMATCHED_MATERIAL_ACTION)
+            ||snapshot.pendingDecisions.length>0
           // First: exact C03/Snapshot suggestions (shared baseline with workbench — L2 rule 5 and J10).
           for(const s of snapshot.suggestions){
             const act=String(s.action)
+            if(act===UNMATCHED_MATERIAL_ACTION){pushMaterialCard(s);continue}
+            if(act==='open-workbench'&&snapshotHasUnresolvedSignals&&s.label.includes(ALL_CHECKED_LABEL_TEXT))continue
             const tk=s.taskKey
             const genericHref=!s.href||s.href==='#/workbench'||s.href===workbenchHref
             // Evidence-review suggestions for a specific check must navigate directly to that check's
@@ -649,9 +748,10 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
             if(act==='reconcile-sources')reasons.push(en?'External state may be partial or frozen; reconcile before starting work.':'外部状态可能不完整或已冻结，先核对来源再推进。')
             if(act==='review-evidence')reasons.push(en?'Evidence review precedes new execution; work progress is not authorization.':'证据核对优先于新执行；工作进度不等于授权或可运行。')
             const titleText=locTk?(en?'Review evidence check for ':'核对检查证据 · ')+locId:s.label
+            const cardReady=locTk?false:(priority>=3&&!(act==='open-workbench'&&snapshotHasUnresolvedSignals))
             pushCard({
               action:act,kind:'snapshot-suggestion',title:titleText,summary:en?'Shared suggestion from the confirmed C06 snapshot.':'来自已确认 C06 快照的共用建议。',
-              priority,ready:locTk?false:priority>=3,basis:['snapshot.suggestions','snapshot.revision='+snapshot.revision,...(tk?['taskKey='+taskKeyId(tk)]:[])],
+              priority,ready:cardReady,basis:['snapshot.suggestions','snapshot.revision='+snapshot.revision,...(tk?['taskKey='+taskKeyId(tk)]:[])],
               reasons,evidenceRefs:t?t.evidenceIds.map(String):[],gaps:sGaps,href:sHref,
               target:{kind:act==='review-evidence'&&tk?'task':'workbench',href:sHref,projectId:scope.projectId,versionId:scope.versionId,...(tk?{taskKey:{...tk}}:{})},
               c06Method:act==='reconcile-sources'?'POST':'GET',c06Path:act==='reconcile-sources'?'/api/v1/continuity/preview':'/api/v1/continuity/state',
@@ -823,6 +923,7 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
               c06Method:'GET',c06Path:'/api/v1/continuity/state',taskKey:{...t.taskKey},
             })
           }
+          for(const s of snapshot.suggestions)if(String(s.action)===UNMATCHED_MATERIAL_ACTION)pushMaterialCard(s)
           if(snapshot.leaseRefs.length>0){
             pushCard({
               action:'review-active-leases',kind:'lease-blocker',title:en?'Active execution leases exist':'存在有效执行租约',
@@ -1023,6 +1124,7 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
         if(snapshot.coverage.status!=='complete'||snapshot.coverage.truncated||snapshot.coverage.gaps.length)overallGaps.add('COVERAGE_PARTIAL')
         for(const g of snapshot.coverage.gaps)overallGaps.add(String(g))
         if(snapshot.pendingDecisions.length)overallGaps.add('MAPPING_CONFLICT')
+        if(uniqueCards.some(c=>c.action===UNMATCHED_MATERIAL_ACTION))overallGaps.add(UNMATCHED_GAP_CODE)
         if(snapshot.leaseRefs.length)overallGaps.add('ACTIVE_LEASES_PRESENT')
       }
       if(requestedRevision!==null&&requestedRevision!==rev)overallGaps.add('REVISION_CHANGED')

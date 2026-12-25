@@ -29,7 +29,8 @@ export type Github={
 
 // R8.1 C02 independent read-only extension port. Raw file text, issue/PR/comment bodies and
 // transport bodies/headers never cross this boundary: content is represented by sha256 digests,
-// byte lengths and secret-redacted single-line summaries, and commits carry full object ids.
+// byte lengths and secret-redacted single-line summaries/excerpts (bounded excerpt <=520 chars),
+// and commits carry full object ids.
 
 export type GithubCommit={
   sha:string
@@ -76,6 +77,7 @@ export type GithubIssueDetail={
   closedAt:string|null
   bodyDigest:string
   bodyLength:number
+  excerpt?:string
 }
 export type GithubComment={
   id:number
@@ -86,6 +88,7 @@ export type GithubComment={
   bodyDigest:string
   bodyLength:number
   author:string|null
+  excerpt?:string
 }
 export type GithubListOptions={
   state?:'open'|'closed'|'all'

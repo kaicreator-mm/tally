@@ -7,7 +7,7 @@ import {migration} from '../storage/migrations.ts'
 import type {Migration} from '../storage/migrations.ts'
 import type {Store} from '../storage/store.ts'
 import type {Id} from '../../../../packages/tally-contracts/src/index.ts'
-import {parseSnapshot} from '../../../../packages/tally-contracts/src/continuity/index.ts'
+import {parseSnapshot,parseObservation} from '../../../../packages/tally-contracts/src/continuity/index.ts'
 import type {
   Scope,Anchor,Coverage,Snapshot,SnapshotTask,Handoff,Evidence,Observation,NextSuggestion,PendingDecision,Proposal,
 } from '../../../../packages/tally-contracts/src/continuity/index.ts'
@@ -202,6 +202,8 @@ export type ContinuityStore={
   listSnapshots:(scopeKey:string)=>Snapshot[]
   getReceipt:(requestKey:string)=>StoredContinuityReceipt|null
   getWatermark:(scopeKey:string,kind:string)=>WatermarkCandidate|null
+  listObservations?:(scopeKey:string)=>Observation[]
+  listAppliedDecisions?:(scopeKey:string)=>{sourceId:string,action:string}[]
   applyCommit:(args:ApplyCommitArgs)=>{snapshot:Snapshot,replayed:boolean}
   restoreCommit:(args:RestoreCommitArgs)=>{snapshot:Snapshot,replayed:boolean}
 }
@@ -363,6 +365,35 @@ export function createContinuityStore(store:Store):ContinuityStore{
     getWatermark(scopeKey,kind){
       const row=store.select<{body:string}>('SELECT body FROM continuity_watermarks WHERE scope_key=? AND kind=?',[scopeKey,kind],1)[0]
       return row?JSON.parse(row.body) as WatermarkCandidate:null
+    },
+    // Read-only Store observation projection for a single exact scope_key (project+version+repo+ref).
+    // Dedupes by stableId keeping the highest (source_revision, digest) deterministically.
+    listObservations(scopeKey){
+      const byStable=new Map<string,Observation>()
+      const rows=store.select<BodyRow>(
+        'SELECT body FROM continuity_observations WHERE scope_key=? ORDER BY stable_id ASC, source_revision ASC, digest ASC LIMIT 100000',
+        [String(scopeKey)],100000)
+      for(const r of rows){
+        try{
+          const p=parseObservation(JSON.parse(r.body))
+          if(p.ok)byStable.set(String(p.value.stableId),p.value)
+        }catch{/* skip unreadable historical row */}
+      }
+      return [...byStable.entries()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([,o])=>o)
+    },
+    listAppliedDecisions(scopeKey){
+      const out:{sourceId:string,action:string}[]=[]
+      const rows=store.select<BodyRow>('SELECT body FROM continuity_decisions WHERE scope_key=? ORDER BY seq ASC LIMIT 100000',[String(scopeKey)],100000)
+      for(const r of rows){
+        try{
+          const v:unknown=JSON.parse(r.body)
+          if(v&&typeof v==='object'){
+            const rec=v as {sourceId?:unknown,action?:unknown}
+            if(typeof rec.sourceId==='string'&&typeof rec.action==='string')out.push({sourceId:rec.sourceId,action:rec.action})
+          }
+        }catch{/* skip unreadable row */}
+      }
+      return out
     },
     applyCommit(args){
       return runTx(store,tx=>{

@@ -33,6 +33,11 @@ import type {ContinuityImpactResult,ImpactTaskNode} from './impact.ts'
 import {
   computeContinuityImpact,compareTaskKeys,taskKeyString,sameTaskKey,writeSetMatchesPath,normalizeRepoPath,
 } from './impact.ts'
+import {
+  UNMATCHED_MATERIAL_ACTION,UNMATCHED_GAP_CODE,UNMATCHED_NEXT_LIMIT,
+  candidateTitleFor,contentSummaryFor,externalGithubUrlOf,sourceHrefForScope,
+  possibleTaskIdsFromText,materialReasonCodeFor,materialReasonCopy,materialNextStepCopy,materialSuggestionLabel,
+} from './material-brief.ts'
 
 export const CONFLICT_REASONS={
   SAME_TITLE:'AMBIGUOUS_SAME_TITLE',
@@ -199,7 +204,18 @@ export type ConflictDetail={
 export type UnmatchedCandidate={
   candidateId:string
   sourceId:string
+  sourceKind:string
+  locator:string
   title:string
+  summary:string
+  sourceHref:string
+  externalUrl:string|null
+  possibleTaskIds:string[]
+  possibleTaskKeys:TaskKey[]
+  reasonCode:string
+  reason:string
+  nextStep:string
+  action:string
   taskKey:null
   executable:false
 }
@@ -847,8 +863,7 @@ export function reconcileContinuity(input:ReconcileInput):ReconcileResult{
   }
 
   function safeCandidateTitle(o:Observation,f:Record<string,unknown>|null):string{
-    const raw=f?(strOf(f.title)??strOf(f.messageSummary)):null
-    return cleanIdText(raw??o.stableId,120)
+    return candidateTitleFor(o,f)
   }
 
   // Materialize Proposal matches deterministically from linksIndex.
@@ -1334,11 +1349,53 @@ export function reconcileContinuity(input:ReconcileInput):ReconcileResult{
     }
   }
 
+  const sourceReadGapCodes=[...extraGaps].filter(g=>
+    g==='DUPLICATE_SOURCE_OBSERVATIONS'||g==='SOURCE_HEAD_UNAVAILABLE'||g.includes('SOURCE_READ_FAILED'))
+  const hasSourceReadGap=!coverageCompleteForReady(coverage)||sourceReadGapCodes.length>0
+  if(unmatched.length>0)extraGaps.add(UNMATCHED_GAP_CODE)
+
   if(!coverageCompleteForReady(coverage)||mappingFrozen)extraGaps.add(coverage.status==='partial'?'COVERAGE_PARTIAL':'COVERAGE_INCOMPLETE_FLAGS')
   if(input.ads&&input.ads.present===false)extraGaps.add('ADS_NOT_PRESENT')
   if(coverage.invisible.length>0)extraGaps.add('SOURCE_INVISIBLE_RESOURCES')
 
   const gaps=sortedUnique([...coverage.gaps,...extraGaps])
+
+  // Bounded, read-only material brief channel for unmatched sources (reused by candidates, next and D02B/C).
+  // Never changes proposal.matches/conflicts/unmatched partition and never proves completion or authorization.
+  const buildUnmatchedCandidate=(sourceId:string):UnmatchedCandidate=>{
+    const o=inScopeObs.find(x=>x.stableId===sourceId)!
+    const f=observationFactsOf(o)
+    const title=candidateTitleFor(o,f)
+    const summary=contentSummaryFor(o,f,220)
+    const sourceHref=sourceHrefForScope(scope,sourceId)
+    const externalUrl=externalGithubUrlOf({sourceKind:o.sourceKind,locator:o.locator,stableId:String(o.stableId),facts:f})
+    const prose=[f?.title,f?.messageSummary,f?.excerpt,f?.text,f?.body,!f?o.changeSummary:'']
+      .filter((s):s is string=>typeof s==='string').join('\n').slice(0,8000)
+    const issueN=f?numOf(f.issueNumber):null
+    const paths=observationPaths(f,o)
+    const hits:TaskKey[]=[]
+    for(const t of inScopeTasks){
+      const byText=possibleTaskIdsFromText(prose,[t.taskKey.taskId]).length>0
+      const byIssue=issueN!==null&&t.issueNumbers.includes(issueN)
+      const byPath=t.writeSet.length>0&&paths.some(p=>writeSetMatchesPath(t.writeSet,p))
+      if(byText||byIssue||byPath)hits.push({...t.taskKey})
+    }
+    const possibleTaskKeys=safeTaskKeyList(hits).slice(0,20)
+    const possibleTaskIds=sortedUnique(possibleTaskKeys.map(k=>String(k.taskId))).slice(0,20)
+    const reasonCode=materialReasonCodeFor(possibleTaskIds.length,inScopeTasks.length)
+    return {
+      candidateId:'cand-'+digest({repoId:scope.repoId,sourceId}).slice(0,24),
+      sourceId,sourceKind:o.sourceKind,locator:o.locator,
+      title,summary,sourceHref,externalUrl,
+      possibleTaskIds,possibleTaskKeys,
+      reasonCode,reason:materialReasonCopy(reasonCode,false,possibleTaskIds),
+      nextStep:materialNextStepCopy(false),
+      action:UNMATCHED_MATERIAL_ACTION,
+      taskKey:null,executable:false,
+    }
+  }
+  const unmatchedBriefList:UnmatchedCandidate[]=unmatched.map(u=>buildUnmatchedCandidate(String(u)))
+  const unmatchedBriefBySource=new Map<string,UnmatchedCandidate>(unmatchedBriefList.map(b=>[b.sourceId,b]))
 
   // Pending decisions for human confirmation of conflicts (deterministic IDs).
   const pendingDecisions:PendingDecision[]=conflicts.map(c=>({
@@ -1348,16 +1405,34 @@ export function reconcileContinuity(input:ReconcileInput):ReconcileResult{
     candidates:c.candidates.map(k=>({...k})),
   })).sort((a,b)=>cmpStr(a.decisionId,b.decisionId))
 
-  // Next suggestions: external unknown/conflict first, then evidence review, then read-only navigation.
+  // Next suggestions: source read/baseline issues and conflicts first, then pending unmatched materials,
+  // then evidence review; the all-checked navigation card is emitted only when current scope has zero
+  // unmatched materials, zero candidates, no read gaps and no open/conflicted tasks.
   type RankedNext={rank:number,item:NextSuggestion}
   const rankedNext:RankedNext[]=[]
   if(mappingFrozen)rankedNext.push({rank:0,item:{action:'reconcile-sources' as Id,label:'外部基线分叉/强推或分支消失，自动映射已冻结：请先核对基线',href:'#/continuity/sources'}})
   if(!coverageCompleteForReady(coverage))rankedNext.push({rank:0,item:{action:'reconcile-sources' as Id,label:'外部来源读取不完整（截断/缺页/不可见），请先补全来源',href:'#/continuity/sources'}})
+  else if(hasSourceReadGap)rankedNext.push({rank:0,item:{action:'reconcile-sources' as Id,label:'存在重复来源版本冲突或来源读取失败缺口，请先核对来源读取',href:'#/continuity/sources'}})
   for(const c of conflicts){
     const tk=c.candidates.find(k=>k.projectId===scope.projectId&&k.versionId===scope.versionId)
     rankedNext.push({rank:1,item:{
       action:'review-conflict' as Id,label:'存在多解/同名/跨版本映射冲突，需人工选择目标',
       ...(tk?{taskKey:{...tk}}:{}),href:'#/workbench',
+    }})
+  }
+  for(const b of unmatchedBriefList.slice(0,UNMATCHED_NEXT_LIMIT)){
+    rankedNext.push({rank:1,item:{
+      action:UNMATCHED_MATERIAL_ACTION as Id,
+      label:materialSuggestionLabel(b.title),
+      href:b.sourceHref,
+    }})
+  }
+  if(unmatchedBriefList.length>UNMATCHED_NEXT_LIMIT){
+    const href='#/workbench?projectId='+encodeURIComponent(String(scope.projectId))+'&versionId='+encodeURIComponent(String(scope.versionId))+'&unmatchedMaterials=1'
+    rankedNext.push({rank:1,item:{
+      action:UNMATCHED_MATERIAL_ACTION as Id,
+      label:cleanIdText('另有 '+(unmatchedBriefList.length-UNMATCHED_NEXT_LIMIT)+' 项未匹配材料待人工核对与归类',196),
+      href,
     }})
   }
   for(const t of [...tasks].sort((a,b)=>compareTaskKeys(a.taskKey,b.taskKey))){
@@ -1368,7 +1443,7 @@ export function reconcileContinuity(input:ReconcileInput):ReconcileResult{
       }})
     }
   }
-  if(rankedNext.length===0){
+  if(rankedNext.length===0&&unmatchedBriefList.length===0&&!hasSourceReadGap){
     rankedNext.push({rank:3,item:{action:'open-workbench' as Id,label:'任务证据当前已核对；执行仍请走既有 claim/dispatch 入口',href:'#/workbench'}})
   }
   rankedNext.sort((a,b)=>a.rank-b.rank)
@@ -1414,13 +1489,7 @@ export function reconcileContinuity(input:ReconcileInput):ReconcileResult{
     if(st.progress==='VERIFIED'&&st.evidenceIds.length===0)throw new Error('INVALID_SNAPSHOT_TASK:VERIFIED requires evidenceIds')
   }
 
-  const candidates:UnmatchedCandidate[]=candidateRecords
-    .sort((a,b)=>cmpStr(a.sourceId,b.sourceId))
-    .filter((c,i,arr)=>i===0||arr[i-1]!.sourceId!==c.sourceId)
-    .map(c=>({
-      candidateId:'cand-'+digest({repoId:scope.repoId,sourceId:c.sourceId}).slice(0,24),
-      sourceId:c.sourceId,title:c.title,taskKey:null,executable:false,
-    }))
+  const candidates:UnmatchedCandidate[]=unmatched.map(u=>unmatchedBriefBySource.get(String(u))!).filter(Boolean)
 
   const skippedUnique=new Map<string,SkippedSource>()
   for(const s of skippedSources)if(!skippedUnique.has(s.sourceId))skippedUnique.set(s.sourceId,s)

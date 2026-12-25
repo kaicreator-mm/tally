@@ -18,6 +18,7 @@ import {parseScope} from '../../../../../packages/tally-contracts/src/continuity
 import type {ImportSource,Observation,Scope} from '../../../../../packages/tally-contracts/src/continuity/index.ts'
 import type {GithubCommit,GithubIssueDetail,GithubPull,GithubReadPort} from '../../adapters/github/ports.ts'
 import {classifyHeadChange,emptyCoverage,locatorPath,locatorSegment,makeObservation} from '../delta.ts'
+import {sanitizeExcerptField} from '../../../../../packages/tally-engineering-business/src/continuity/material-brief.ts'
 import {buildSourceResult,safeMessage} from './common.ts'
 import type {PreviousWatermarkInput,SourceDiagnostic,SourceReadResult} from './types.ts'
 
@@ -128,14 +129,16 @@ export async function readGithubSource(
         baseRef:p.baseRef,mergeCommitSha:p.mergeCommitSha,mergedAt:p.mergedAt,updatedAt:p.updatedAt,title:p.title},
     })
   }
-  const commentObs=(c:{id:number,issueNumber:number|null,createdAt:string|null,updatedAt:string|null,bodyDigest:string,bodyLength:number,author:string|null}):Observation=>{
+  const commentObs=(c:{id:number,issueNumber:number|null,createdAt:string|null,updatedAt:string|null,bodyDigest:string,bodyLength:number,author:string|null,excerpt?:string}):Observation=>{
     seeTimestamp(c.updatedAt??c.createdAt)
+    const excerpt=typeof c.excerpt==='string'?sanitizeExcerptField(c.excerpt,560):''
     return makeObservation({
       sourceKind:'comment',stableId:commentStableId(c.id),
       sourceRevision:c.updatedAt??c.createdAt??String(c.id),
       observedAt,scope,locator:locatorPath(['repos',repo,'issues','comments',String(c.id)]),coverage:emptyCoverage(),
       facts:{kind:'comment',id:c.id,issueNumber:c.issueNumber,author:c.author,bodyDigest:c.bodyDigest,
-        bodyLength:c.bodyLength,createdAt:c.createdAt,updatedAt:c.updatedAt},
+        bodyLength:c.bodyLength,createdAt:c.createdAt,updatedAt:c.updatedAt,
+        ...(excerpt?{excerpt}:{})},
     })
   }
 
@@ -343,6 +346,7 @@ export async function readGithubSource(
     if(!i)continue
     seeTimestamp(i.updatedAt??i.createdAt)
     const d=depMap.get(n)
+    const excerpt=typeof i.excerpt==='string'?sanitizeExcerptField(i.excerpt,560):''
     observations.push(makeObservation({
       sourceKind:'issue',stableId:issueStableId(n),
       sourceRevision:i.updatedAt??i.createdAt??`state-${i.state}`,
@@ -350,6 +354,7 @@ export async function readGithubSource(
       facts:{
         kind:'issue',number:i.number,state:i.state,stateReason:i.stateReason,title:i.title,labels:i.labels,
         bodyDigest:i.bodyDigest,bodyLength:i.bodyLength,updatedAt:i.updatedAt,
+        ...(excerpt?{excerpt}:{}),
         dependencies:{blockedBy:d?.blockedBy??[],blocking:d?.blocking??[]},
         dependenciesComplete:includeDeps?(d?.complete??false):false,
       },

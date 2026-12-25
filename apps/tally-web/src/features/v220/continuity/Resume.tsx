@@ -466,9 +466,9 @@ export function ContinuityResume(props: ContinuityResumeProps) {
   }
 
   const model = useMemo(() => current?.state
-    ? buildResumeModel({state: current.state, nextResult: current.next, previewProposal, tasks: current.tasks})
+    ? buildResumeModel({state: current.state, nextResult: current.next, previewProposal, tasks: current.tasks, lang: locale})
     : null,
-    [current, previewProposal])
+    [current, previewProposal, locale])
 
   // DAG graph lazy read when user opens DAG view; guarded by scopeKey and live flag.
   useEffect(() => {
@@ -697,6 +697,55 @@ export function ContinuityResume(props: ContinuityResumeProps) {
           onConfirm={handlePreviewConfirm}
           onCancel={() => { setPreviewBox(cur => (cur && cur.scopeKey === scopeKey ? null : cur)); setPreviewError('') }}/>
       </div>}
+    </section>
+
+    <section
+      className="c08-section c08-unmatched-materials"
+      data-testid="resume-unmatched-materials"
+      data-count={model?.unmatchedMaterials.length ?? 0}
+      aria-label={enC10 ? 'Unmatched source materials' : '未匹配材料与待归类来源'}
+    >
+      <h3>{enC10 ? 'Unmatched source materials' : '未匹配材料与待归类来源'} ({model?.unmatchedMaterials.length ?? 0})</h3>
+      <p className="c08-hint">{enC10
+        ? 'Unmatched materials are listed for manual review only. Evidence, work progress and execution authorization stay separate; nothing auto-freezes, upgrades progress or dispatches.'
+        : '未匹配材料仅供人工核对归类：证据、工作进度与执行授权相互独立，不会自动冻结、升级进度或派发执行。'}</p>
+      {(model?.unmatchedMaterials.length ?? 0) > 0 ? <ul className="c08-unmatched-list">
+        {model!.unmatchedMaterials.map(m => <li key={m.sourceId} data-testid="unmatched-material-item" data-source-id={m.sourceId}>
+          <div><strong>{m.title}</strong> · <code>{m.sourceId}</code></div>
+          <p data-testid="material-summary">{enC10 ? 'Content summary: ' : '内容摘要：'}{m.summary}</p>
+          <p data-testid="material-related-work">{enC10 ? 'Possible related work: ' : '可能关联工作：'}
+            {m.possibleTaskIds.length ? m.possibleTaskIds.join(', ') : (enC10 ? 'none reliably identified' : '未识别到可靠候选任务')}</p>
+          <p data-testid="material-reason">{enC10 ? 'Why association is unconfirmed: ' : '无法确认原因：'}{m.reason}</p>
+          <p data-testid="material-next-action">{enC10 ? 'Next user action: ' : '用户下一步操作：'}{m.nextStep}</p>
+          <p>
+            <a data-testid="material-source-link" href={scopedHref(m.sourceHref, workbenchHref)} onClick={e => openLink(e, scopedHref(m.sourceHref, workbenchHref))}>
+              {enC10 ? 'Open source and classify entry' : '打开来源与归类入口'}
+            </a>
+            {m.externalUrl ? <> · <a data-testid="material-external-link" href={m.externalUrl} target="_blank" rel="noreferrer">{m.externalUrl}</a></> : null}
+            {m.locator ? <> · <code>{m.locator}</code></> : null}
+          </p>
+        </li>)}
+      </ul> : <p className="list-empty" data-testid="unmatched-material-empty">
+        {enC10 ? 'No unmatched materials in current confirmed snapshot suggestions.' : '当前已确认快照建议中无未匹配材料。'}
+      </p>}
+      {previewProposal && (model?.previewUnmatchedMaterials.length ?? 0) > 0 ? <div className="c08-preview-unmatched" data-testid="preview-unmatched-materials">
+        <h4>{enC10 ? 'Unmatched materials in unconfirmed preview' : '当前预览中的未匹配材料（未确认）'} ({model!.previewUnmatchedMaterials.length})</h4>
+        <ul>
+          {model!.previewUnmatchedMaterials.map(m => <li key={'pv:' + m.sourceId} data-testid="preview-unmatched-item" data-source-id={m.sourceId}>
+            <div><strong>{m.title}</strong> · <code>{m.sourceId}</code></div>
+            <p>{enC10 ? 'Summary: ' : '内容摘要：'}{m.summary}</p>
+            <p>{enC10 ? 'Possible related work: ' : '可能关联工作：'}{m.possibleTaskIds.length ? m.possibleTaskIds.join(', ') : (enC10 ? 'check preview candidates' : '请在预览候选中核对')}</p>
+            <p>{enC10 ? 'Why association is unconfirmed: ' : '无法确认原因：'}{m.reason}</p>
+            <p>{enC10 ? 'Next user action: ' : '用户下一步操作：'}{m.nextStep}</p>
+            <p>
+              <a href={scopedHref(m.sourceHref, workbenchHref)} onClick={e => openLink(e, scopedHref(m.sourceHref, workbenchHref))}>{enC10 ? 'Source target' : '来源定位链接'}</a>
+              {m.externalUrl ? <> · <a href={m.externalUrl} target="_blank" rel="noreferrer">{m.externalUrl}</a></> : null}
+            </p>
+          </li>)}
+        </ul>
+      </div> : null}
+      <p><button type="button" data-testid="material-preview-classify" disabled={previewBusy || !effProjectId || !effVersionId}
+        onClick={() => { void runPreview() }}>{enC10 ? 'Preview sources to classify manually' : '预览来源并人工归类'}</button></p>
     </section>
 
     <div className="c08-filter-panel">

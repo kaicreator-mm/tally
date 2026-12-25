@@ -13,7 +13,7 @@ import type {Attempts} from '../attempts/index.ts'
 import type {TaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import {parseTaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import type {
-  Scope,Anchor,Coverage,Snapshot,SnapshotTask,Handoff,Evidence,ImportSource,NextSuggestion,PendingDecision,Proposal,Ref,
+  Scope,Anchor,Coverage,Snapshot,SnapshotTask,Handoff,Evidence,ImportSource,NextSuggestion,PendingDecision,Proposal,Ref,Observation,
 } from '../../../../packages/tally-contracts/src/continuity/index.ts'
 import {
   parseScope,parseAnchor,parseProposal,parseImportSource,parseEvidence,
@@ -728,8 +728,25 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
           return typeof n==='number'&&Number.isSafeInteger(n)?[{taskKey:t.taskKey,issue:n,...(slug?{repository:slug}:{})}]:[]
         })
 
+        // Carry previously persisted undecided observations for this exact scope_key that incremental
+        // source reads (since cursor / head unchanged) did not return, so unresolved materials are neither
+        // silently dropped nor duplicated on repeated sync. Sources already human-decided in apply are skipped.
+        const freshObsIds=new Set(sourceReads.flatMap(r=>r.observations).map(o=>String(o.stableId)))
+        const carriedObservations:Observation[]=[]
+        if(cs.listObservations){
+          const decidedSourceIds=new Set<string>()
+          if(cs.listAppliedDecisions)for(const d of cs.listAppliedDecisions(scopeKey))decidedSourceIds.add(String(d.sourceId))
+          for(const o of cs.listObservations(scopeKey)){
+            const sid=String(o.stableId)
+            if(freshObsIds.has(sid)||decidedSourceIds.has(sid))continue
+            if(o.scope.projectId!==scope.projectId||o.scope.versionId!==scope.versionId||o.scope.repoId!==scope.repoId)continue
+            carriedObservations.push(o)
+          }
+        }
+
         const built=buildContinuityPreview({
           scope:scopeWithActor,anchor,
+          observations:carriedObservations,
           sourceReads,taskIndex:taskIndexRows,tasks:taskSpecs,evidence,
           handoffs:(await activeHandoffsForScope(scopeWithActor)),
           nativeIssues,
@@ -753,6 +770,7 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
           const known=new Set<string>([
             ...proposal.matches.map(m=>String(m.sourceId)),...proposal.unmatched.map(String),
             ...proposal.conflicts.map(c=>String(c.sourceId)),...sourceReads.flatMap(r=>r.observations.map(o=>String(o.stableId))),
+            ...carriedObservations.map(o=>String(o.stableId)),
           ])
           proposal=projectDecisions(proposal,normDec.decisions,known).proposal
         }

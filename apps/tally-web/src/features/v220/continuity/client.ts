@@ -11,10 +11,16 @@ import {createHttpReceiptPorts} from '../../../../../../packages/tally-engineeri
 import type {ReceiptClientPorts} from '../../../../../../packages/tally-engineering-business/src/continuity/report.ts'
 import {createHttpProjectActionPorts} from '../conversations/continuity.ts'
 import {createHttpHandoffPorts} from '../task-detail/handoff.ts'
+import {
+  UNMATCHED_MATERIAL_ACTION, materialBriefFromCard, materialBriefsFromProposal,
+} from '../../../../../../packages/tally-engineering-business/src/continuity/material-brief.ts'
+import type {MaterialBriefView} from '../../../../../../packages/tally-engineering-business/src/continuity/material-brief.ts'
 import type {FetchLike, HandoffClientPorts, HttpLike} from '../task-detail/handoff.ts'
 import type {NodeSpec, Status} from '../tasks/index.ts'
 
 export type {Proposal, Snapshot, SnapshotTask, TaskKey, ProjectNextRequest, ProjectNextResult, ProjectNextCard}
+export type {MaterialBriefView}
+export {UNMATCHED_MATERIAL_ACTION}
 
 export type ContinuityScopeInput = {
   projectId?: string
@@ -562,6 +568,8 @@ export type ResumeModel = {
   nextCards: ProjectNextCard[]
   primaryNext: ProjectNextCard | null
   suggestions: NextSuggestion[]
+  unmatchedMaterials: MaterialBriefView[]
+  previewUnmatchedMaterials: MaterialBriefView[]
 }
 
 export function buildResumeModel(input: {
@@ -569,6 +577,7 @@ export function buildResumeModel(input: {
   nextResult?: ProjectNextResult | null
   previewProposal?: Proposal | null
   tasks?: readonly ScopeTaskRow[]
+  lang?: string
 }): ResumeModel {
   const snap: Snapshot | null = isInitializedSnapshot(input.state) ? input.state : null
   const uninit: ContinuityUninitialized | null = snap ? null : (input.state as ContinuityUninitialized)
@@ -578,6 +587,34 @@ export function buildResumeModel(input: {
   const nextCards = nextResult && nextResult.status === 'ok' ? nextResult.cards : []
   const taskRows = input.tasks ?? []
   const blockedCards = nextCards.filter(c => !c.ready || c.action === 'review-conflict')
+  const unmatchedMaterials: MaterialBriefView[] = []
+  const seenUnmatched = new Set<string>()
+  for (const c of nextCards) {
+    const b = materialBriefFromCard(c, input.lang)
+    if (!b || seenUnmatched.has(b.sourceId)) continue
+    seenUnmatched.add(b.sourceId)
+    unmatchedMaterials.push(b)
+  }
+  if (!nextResult && snap) {
+    const matSugg = snap.suggestions.filter(s => s.action === UNMATCHED_MATERIAL_ACTION)
+    const ids: string[] = []
+    for (const s of matSugg) {
+      let sid = ''
+      try { sid = new URLSearchParams((s.href ?? '').split('?')[1] ?? '').get('sourceId') ?? '' } catch { sid = '' }
+      if (sid && !ids.includes(sid)) ids.push(sid)
+    }
+    const firstKey = snap.tasks[0]?.taskKey
+    const snapScope = {
+      projectId: String(firstKey?.projectId ?? ''), versionId: String(firstKey?.versionId ?? ''),
+      ...(snap.activeHandoffs[0]?.scope.repoId ? {repoId: String(snap.activeHandoffs[0].scope.repoId)} : {}),
+      ...(snap.activeHandoffs[0]?.scope.ref ? {ref: String(snap.activeHandoffs[0].scope.ref)} : {}),
+    }
+    for (const b of materialBriefsFromProposal({scope: snapScope, unmatched: ids, next: matSugg}, input.lang)) {
+      if (!seenUnmatched.has(b.sourceId)) { seenUnmatched.add(b.sourceId); unmatchedMaterials.push(b) }
+    }
+  }
+  const previewUnmatchedMaterials: MaterialBriefView[] = input.previewProposal
+    ? materialBriefsFromProposal(input.previewProposal, input.lang) : []
   return {
     initialized: snap !== null,
     baseline: snap ? {
@@ -610,6 +647,8 @@ export function buildResumeModel(input: {
     nextCards,
     primaryNext: nextCards[0] ?? null,
     suggestions: nextResult && nextResult.status === 'ok' ? nextResult.suggestions : [],
+    unmatchedMaterials,
+    previewUnmatchedMaterials,
   }
 }
 

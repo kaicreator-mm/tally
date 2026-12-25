@@ -3,9 +3,12 @@
 // and repository comments, and paginated lists with repeated-page detection. Like client.ts, a
 // cut-short list is never handed over as a whole list, and transport/header/body text never appears
 // in a refusal. Raw file, issue, PR or comment text is never stored on returned objects: only sha256
-// digests, byte lengths and secret-redacted single-line summaries leave this module.
+// and byte lengths and secret-redacted single-line summaries/excerpts leave this module. Excerpt is a
+// bounded (<=520 char) gap-preserving summary computed from the full body before serialization, never
+// the unbounded body itself.
 import {createHash} from 'node:crypto'
 import type {Id} from '../../../../../packages/tally-contracts/src/index.ts'
+import {smartBodyExcerpt} from '../../../../../packages/tally-engineering-business/src/continuity/material-brief.ts'
 import type {
   Answer,GithubComparison,GithubCommit,GithubComparisonFile,GithubComment,GithubIssueDetail,
   GithubListOptions,GithubPull,GithubReadPort,NativeIssue,Page,Refusal,Sourced,Transport,
@@ -278,11 +281,13 @@ export function createGithubReadPort(transport:Transport,options:GithubReadOptio
     const body=typeof value.body==='string'?value.body:''
     if(value.body!==undefined&&typeof value.body!=='string')return {ok:false,reason:malformedReason,retryable:true}
     const createdAt=isoOrNull(value.created_at),updatedAt=isoOrNull(value.updated_at)
+    const excerpt=smartBodyExcerpt(body,520)
     return {ok:true,key:String(value.number),item:{
       number:value.number,repo,state:value.state as 'open'|'closed',stateReason,
       title:cleanText(value.title,300),labels,
       createdAt,updatedAt:updatedAt??createdAt,closedAt:isoOrNull(value.closed_at),
       bodyDigest:sha256Hex(body),bodyLength:Buffer.byteLength(body,'utf8'),
+      ...(excerpt?{excerpt}:{}),
     }}
   }
 
@@ -296,10 +301,12 @@ export function createGithubReadPort(transport:Transport,options:GithubReadOptio
       if(m&&m[1]){const n=Number(m[1]);if(numberOk(n))issueNumber=n}
     }
     const author=isObj(value.user)&&typeof value.user.login==='string'?cleanText(value.user.login,100):null
+    const excerpt=smartBodyExcerpt(body,520)
     return {ok:true,key:String(value.id),item:{
       id:value.id,repo,issueNumber,
       createdAt:isoOrNull(value.created_at),updatedAt:isoOrNull(value.updated_at),
       bodyDigest:sha256Hex(body),bodyLength:Buffer.byteLength(body,'utf8'),author,
+      ...(excerpt?{excerpt}:{}),
     }}
   }
 
