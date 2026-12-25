@@ -1,0 +1,39 @@
+{
+  "verifiedVia": "gh api repos/kaicreator-mm/tally/... (read-only GET)",
+  "commitApiEndpoint": "repos/kaicreator-mm/tally/commits/6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+  "gitCommitApiEndpoint": "repos/kaicreator-mm/tally/git/commits/6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+  "branchRefEndpoint": "repos/kaicreator-mm/tally/git/ref/heads/task/tally-v220-r81-continuity",
+  "commitSha": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+  "treeSha": "8c0de0402a9294365aed6bbfe7cb32c4d7005bb7",
+  "parentShas": [
+    "e6343396ad44bc48dbea2366fb761d776255b39f"
+  ],
+  "branchRef": "refs/heads/task/tally-v220-r81-continuity",
+  "branchRefShaAtSourceReadback": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+  "commitAuthorDate": "2026-12-25T18:07:44Z",
+  "commitCommitterDate": "2026-12-25T18:07:44Z",
+  "changedFiles": [
+    {
+      "filename": "packages/tally-engineering-business/src/continuity/material-brief.ts",
+      "additions": 83,
+      "deletions": 9,
+      "status": "modified"
+    },
+    {
+      "filename": "tests/v220/nodes/R81/D02C/zero-failure.test.mjs",
+      "additions": 576,
+      "deletions": 0,
+      "status": "added"
+    }
+  ],
+  "committedBlobSha1": {
+    "packages/tally-engineering-business/src/continuity/material-brief.ts": "bab0eb2bf8d34bc6ccedb3d6cd7825a7262589da",
+    "tests/v220/nodes/R81/D02C/zero-failure.test.mjs": "ad9e4ac917077ace079074aa8f1f24b435d1e827"
+  },
+  "committedBlobSha256": {
+    "packages/tally-engineering-business/src/continuity/material-brief.ts": "dfec0d2c430067ef5e6c2a5744c4ac19ab8e9c4488c64b345cd8bf89d0b073c8",
+    "tests/v220/nodes/R81/D02C/zero-failure.test.mjs": "39e3a3a67551a0e2aea136b62ed8abbe1d0af77129404d68b63c7467fbcab46d"
+  },
+  "historicalPathsDiffEmptyBaseToSource": true,
+  "noForcePushNoAmend": true
+}

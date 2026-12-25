@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: all current criteria with independent verifier receipts -> VERIFIED + CURRENT + independentVerification.passed
+ok 1 - all current criteria with independent verifier receipts -> VERIFIED + CURRENT + independentVerification.passed
+  ---
+  duration_ms: 17.215
+  type: 'test'
+  ...
+# Subtest: CLAIM evidence and submitter receipt checks never substitute for verifier receipts (CLAIMED_ONLY)
+ok 2 - CLAIM evidence and submitter receipt checks never substitute for verifier receipts (CLAIMED_ONLY)
+  ---
+  duration_ms: 5.3984
+  type: 'test'
+  ...
+# Subtest: gold 关闭未验证: closed Issue, comments, merged PR, and prose test summaries never prove completion alone
+ok 3 - gold 关闭未验证: closed Issue, comments, merged PR, and prose test summaries never prove completion alone
+  ---
+  duration_ms: 15.5217
+  type: 'test'
+  ...
+# Subtest: gold 部分通过: some criteria verified by current receipts -> PARTIAL; retained verified parts survive across runs
+ok 4 - gold 部分通过: some criteria verified by current receipts -> PARTIAL; retained verified parts survive across runs
+  ---
+  duration_ms: 3.9076
+  type: 'test'
+  ...
+# Subtest: gold 失败覆盖成功: verifier FAIL overrides CLAIM PASS and stale PASS; contradictory receipts conflict
+ok 5 - gold 失败覆盖成功: verifier FAIL overrides CLAIM PASS and stale PASS; contradictory receipts conflict
+  ---
+  duration_ms: 2.1307
+  type: 'test'
+  ...
+# Subtest: classifyCriterionEvidence and isIndependentPassEvidence enforce binding, environment, command and kind
+ok 6 - classifyCriterionEvidence and isIndependentPassEvidence enforce binding, environment, command and kind
+  ---
+  duration_ms: 0.8266
+  type: 'test'
+  ...
+# Subtest: quality classifyEvidence contract and experiences integrate without conflating execution or logs with verification
+ok 7 - quality classifyEvidence contract and experiences integrate without conflating execution or logs with verification
+  ---
+  duration_ms: 4.7012
+  type: 'test'
+  ...
+# Subtest: three dimensions stay separate: TaskRow/Attempt SUCCEEDED is execution only, never progress VERIFIED or authorization
+ok 8 - three dimensions stay separate: TaskRow/Attempt SUCCEEDED is execution only, never progress VERIFIED or authorization
+  ---
+  duration_ms: 1.3114
+  type: 'test'
+  ...
+# Subtest: partial coverage, invisible resources and mappingFrozen block VERIFIED and advance no watermark
+ok 9 - partial coverage, invisible resources and mappingFrozen block VERIFIED and advance no watermark
+  ---
+  duration_ms: 2.4812
+  type: 'test'
+  ...
+# Subtest: empty required criteria never produce VERIFIED; experience records validated and never grant progress
+ok 10 - empty required criteria never produce VERIFIED; experience records validated and never grant progress
+  ---
+  duration_ms: 1.7144
+  type: 'test'
+  ...
+# Subtest: business root index exports C03 continuity entry points alongside existing contracts
+ok 11 - business root index exports C03 continuity entry points alongside existing contracts
+  ---
+  duration_ms: 1.4557
+  type: 'test'
+  ...
+# Subtest: explicit handoff receipt ID and same-domain TaskKey win over registered and suggested links
+ok 12 - explicit handoff receipt ID and same-domain TaskKey win over registered and suggested links
+  ---
+  duration_ms: 24.7627
+  type: 'test'
+  ...
+# Subtest: attempt commit outputs and handoff IDs provide explicit links; registered Issue/PR links are validated
+ok 13 - attempt commit outputs and handoff IDs provide explicit links; registered Issue/PR links are validated
+  ---
+  duration_ms: 3.5684
+  type: 'test'
+  ...
+# Subtest: ambiguous registered issue link and same-title suggestions go to conflicts, never auto-matched
+ok 14 - ambiguous registered issue link and same-title suggestions go to conflicts, never auto-matched
+  ---
+  duration_ms: 6.7352
+  type: 'test'
+  ...
+# Subtest: multi-version candidates never cross into scope matches; cross-version TaskKey becomes human conflict
+ok 15 - multi-version candidates never cross into scope matches; cross-version TaskKey becomes human conflict
+  ---
+  duration_ms: 2.3117
+  type: 'test'
+  ...
+# Subtest: suggested path/title/text matches are tagged SUGGESTED, require confirmation, and never inflate progress
+ok 16 - suggested path/title/text matches are tagged SUGGESTED, require confirmation, and never inflate progress
+  ---
+  duration_ms: 2.1682
+  type: 'test'
+  ...
+# Subtest: unmatched sources and no-ADS imports produce candidates without fabricating TaskKeys
+ok 17 - unmatched sources and no-ADS imports produce candidates without fabricating TaskKeys
+  ---
+  duration_ms: 3.4647
+  type: 'test'
+  ...
+# Subtest: deterministic recomputation: shuffled inputs, repeated runs, and observedAt jitter yield identical decisions
+ok 18 - deterministic recomputation: shuffled inputs, repeated runs, and observedAt jitter yield identical decisions
+  ---
+  duration_ms: 10.7234
+  type: 'test'
+  ...
+# Subtest: out-of-scope observations are quarantined with locatable gaps and never matched
+ok 19 - out-of-scope observations are quarantined with locatable gaps and never matched
+  ---
+  duration_ms: 2.0073
+  type: 'test'
+  ...
+# Subtest: tryReconcileContinuity reports invalid scope/anchor without throwing
+ok 20 - tryReconcileContinuity reports invalid scope/anchor without throwing
+  ---
+  duration_ms: 0.4662
+  type: 'test'
+  ...
+# Subtest: pure non-mutation: deeply frozen inputs reconcile cleanly and never map progress to execution rights
+ok 21 - pure non-mutation: deeply frozen inputs reconcile cleanly and never map progress to execution rights
+  ---
+  duration_ms: 1.5423
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 725.586

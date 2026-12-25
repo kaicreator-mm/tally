@@ -1,0 +1,734 @@
+{
+  "schemaVersion": 1,
+  "round": "TALLY_V220_R81_D02C_ZERO_FAILURE_DELTA",
+  "issue": 780,
+  "branch": "task/tally-v220-r81-continuity",
+  "acceptanceComment": "https://github.com/kaicreator-mm/tally/issues/780#issuecomment-8072227086",
+  "acceptanceVerdictInComment": "HOLD_D02C_ONLY (D01, D02A, D02B, D03 already accepted by independent reviewer; not reopened)",
+  "base": {
+    "sha": "e6343396ad44bc48dbea2366fb761d776255b39f",
+    "tree": "967d9e9845bf89fd5f76f6c0b6d49ee0a73cc4a5"
+  },
+  "sourceSha": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+  "sourceTree": "8c0de0402a9294365aed6bbfe7cb32c4d7005bb7",
+  "sourceParentSha": "e6343396ad44bc48dbea2366fb761d776255b39f",
+  "evidenceCommit": "Contained in the single follow-up evidence commit (whose tree includes this file); EVIDENCE_SHA/TREE and final REMOTE_HEAD are read back via GitHub API after push and reported to coordinator (cannot be self-embedded without changing tree).",
+  "generatedAt": "2026-12-25T18:13:25.858671+00:00",
+  "environment": "Windows win32 10.0.26300 x64, Node v24.21.0 (fnm default 24), Git Bash",
+  "statusSummary": {
+    "PASS": 14,
+    "FAIL": 0,
+    "NOT_RUN": 4,
+    "ENV_BLOCKED": 0,
+    "total": 18
+  },
+  "byStatus": {
+    "PASS": [
+      "zero-failure-new-file-green",
+      "d02c-all",
+      "d00-d02-counterexample",
+      "d02a",
+      "shared-c03-reconcile-evidence-progress",
+      "shared-c07-next-service",
+      "shared-scope-priority-coverage",
+      "tsc-contracts",
+      "tsc-business",
+      "tsc-host",
+      "tsc-web",
+      "task-check-workspace-script",
+      "source-github-api-readback",
+      "historical-and-scope-integrity"
+    ],
+    "FAIL": [],
+    "NOT_RUN": [
+      "NOT-RUN-d01-d02b-d03-node-suites",
+      "NOT-RUN-full-browser-and-historical-journeys",
+      "NOT-RUN-real-model-and-paid-apis",
+      "NOT-RUN-linux-and-web-npm-build"
+    ],
+    "ENV_BLOCKED": []
+  },
+  "testAggregate": {
+    "scopedPostFixSuitesPass": 61,
+    "scopedPostFixSuitesFail": 0,
+    "scopedPostFixSuitesBreakdown": "D02C 14 (6 legacy + 8 new) + D00 D02 8 + D02A 7 + C03 shared 21 + C07 next 7 + scope-priority 4 = 61",
+    "redPreFix": {
+      "tests": 8,
+      "pass": 1,
+      "fail": 7,
+      "exitCode": 1
+    },
+    "greenNewFile": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "exitCode": 0
+    },
+    "testFileSha256IdenticalRedAndGreen": "39e3a3a67551a0e2aea136b62ed8abbe1d0af77129404d68b63c7467fbcab46d"
+  },
+  "sourceBlobs": {
+    "packages/tally-engineering-business/src/continuity/material-brief.ts": {
+      "gitBlobSha1": "bab0eb2bf8d34bc6ccedb3d6cd7825a7262589da"
+    },
+    "tests/v220/nodes/R81/D02C/zero-failure.test.mjs": {
+      "gitBlobSha1": "ad9e4ac917077ace079074aa8f1f24b435d1e827",
+      "sha256": "39e3a3a67551a0e2aea136b62ed8abbe1d0af77129404d68b63c7467fbcab46d"
+    }
+  },
+  "historicalFailures": [
+    {
+      "id": "HIST-D02C-ZERO-FAILURE-PREFIX-RED-7OF8",
+      "phase": "PRE_FIX_RED",
+      "targetCommit": "e6343396ad44bc48dbea2366fb761d776255b39f",
+      "status": "FAIL",
+      "finalStatus": "PASS",
+      "resolutionType": "PRODUCT_FIX",
+      "fixedBySourceCommit": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+      "environment": "win32 x64, Node v24.21.0, product source verified byte-clean at baseline e6343396 during RED",
+      "sourceCategory": "pre-fix counterexample RED record (not final failure status)",
+      "inputSummary": "D00 SCOPE/ANCHOR/inScopeTask + C03 makeObs sample comments \"A01 Web 171/171 通过，0 失败\" and \"B02 导出模块测试失败\" (and 0 failed / 失败0项 / 无失败 variants), plus empty-task missing-evidence and local clause semantics",
+      "expected": "Zero-failure self-reports never classify as explicit-failure nor outrank real failure or missing evidence.",
+      "observed": {
+        "exitCode": 1,
+        "tap": {
+          "tests": 8,
+          "suites": 0,
+          "pass": 1,
+          "fail": 7,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "failingTests": [
+          "D02C-ZF-T01 zh/en zero-count and absence failure phrases classify as unverified completion claims",
+          "D02C-ZF-T02 non-zero failures, 未通过 and same-text real failures stay explicit-failure; pure negation is not failure",
+          "D02C-ZF-T03 D00 SCOPE/ANCHOR/inScopeTask + sample comments: B02 failure outranks A01 zero-failure in proposal and Host first card",
+          "D02C-ZF-T04 tasks=[] zero-failure materials never outrank real missing evidence or explicit failure",
+          "D02C-ZF-T05 swapping sourceIds, observation/task order and shuffle seeds preserves failure-first priority",
+          "D02C-ZF-T06 real Host preview/apply + SQLite restart: failure stays first in proposal, Snapshot, Host first card and after restart",
+          "D02C-ZF-T07 original W02 SDK gap counterexample and cross-project quarantine remain intact"
+        ],
+        "failureReasonsByTestId": {
+          "zh/en": "test",
+          "non-zero": "test",
+          "D00": "test",
+          "tasks=[]": "test",
+          "swapping": "test",
+          "real": "test",
+          "original": "test"
+        },
+        "productDiffBytesDuringRed": 0,
+        "testFileSha256": "39e3a3a67551a0e2aea136b62ed8abbe1d0af77129404d68b63c7467fbcab46d",
+        "sameTestFileBytesVerifiedInGreen": true
+      },
+      "rootCause": "EV_FAIL_RE matched failure words directly at segment granularity with no local zero-count/negation context (and plural failures was unmatched entirely). Zero-failure segments returned explicit-failure (tier 1 subRank 0) and fed taskReviewLabel explicit-failure branch; window anchors also preferred the first raw EV_FAIL_RE match.",
+      "fixOrResolution": "Minimal edit in packages/tally-engineering-business/src/continuity/material-brief.ts only: analyzeFailureMentions evaluates each failure token within its local clause; zero-count and negated mentions do not count as real failures; zero-failure-only claims classify as completion-claim; windowForClass and fitMaterialWindow prefer first real failure anchor. No changes to reconcile.ts, next.ts, candidate-confirmation.ts or D01/D02A/D02B/D03 files.",
+      "commands": [
+        "node --test --test-reporter=tap tests/v220/nodes/R81/D02C/zero-failure.test.mjs"
+      ],
+      "exitCodes": [
+        1
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 7,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/pre/zero-failure-red-baseline.tap",
+        "evidence/pre/red-pair-baseline-check.txt",
+        "evidence/pre/baseline-repro-exact.log"
+      ],
+      "reverifyEvidencePaths": [
+        "evidence/post/zero-failure-green-pair.tap",
+        "evidence/post/d02c-all.tap"
+      ]
+    },
+    {
+      "id": "HIST-D02C-ZERO-FAILURE-INTERMEDIATE-HARNESS-TYPO",
+      "phase": "INTERMEDIATE_DEV_ITERATION",
+      "targetCommit": "pre-commit working tree on e6343396 (product fixed, first test draft)",
+      "status": "FAIL",
+      "finalStatus": "PASS",
+      "resolutionType": "HARNESS_SCRIPT_FIX (test-only; product bytes unchanged)",
+      "fixedBySourceCommit": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+      "environment": "win32 x64, Node v24.21.0",
+      "sourceCategory": "intermediate harness assertion misuse record (not final status)",
+      "inputSummary": "First GREEN attempt of zero-failure.test.mjs after product fix (7 pass / 1 fail)",
+      "expected": "T06 downstream guardrail uses includes() for ALL_CHECKED_LABEL_TEXT (string constant).",
+      "observed": {
+        "exitCode": 1,
+        "pass": 7,
+        "fail": 1,
+        "onlyFailure": "T06 line 431 assert.doesNotMatch(nxBefore.cards[0].title, ALL_CHECKED_LABEL_TEXT) threw ERR_INVALID_ARG_TYPE because ALL_CHECKED_LABEL_TEXT is a string, after T06 product next[0] assertions had already passed"
+      },
+      "rootCause": "Test-side misuse of assert.doesNotMatch with string argument; product had already satisfied T06 Host preview assertions in that run.",
+      "fixOrResolution": "Changed that single test assertion to assert.ok(!title.includes(ALL_CHECKED_LABEL_TEXT)). Subsequently re-ran authoritative RED on baseline product and GREEN on clean SOURCE using identical final test bytes (SHA-256 39e3a3a6...): RED 1 pass/7 fail (all 7 product failures), GREEN 8/8.",
+      "commands": [
+        "node --test --test-reporter=tap tests/v220/nodes/R81/D02C/zero-failure.test.mjs"
+      ],
+      "exitCodes": [
+        1
+      ],
+      "passFailSkip": {
+        "pass": 7,
+        "fail": 1,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/pre/zero-failure-red-baseline.tap",
+        "evidence/post/zero-failure-green-pair.tap"
+      ],
+      "reverifyEvidencePaths": [
+        "evidence/post/d02c-all.tap"
+      ]
+    }
+  ],
+  "originalEvidenceUnchanged": {
+    "originalR81Results": "docs/validation/r8.1/results.json (99 items, SHA256SUMS 219/219 OK, git diff empty)",
+    "parentDeltaEvidence": "docs/validation/r8.1-delta/{REPORT.md,results.json,SHA256SUMS,experience.jsonl,evidence/} (git diff empty, parent SHA256SUMS 338/338 OK)"
+  },
+  "results": [
+    {
+      "id": "zero-failure-new-file-green",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "regression-green (RED->GREEN)",
+      "inputSummary": "New D02C zero-failure test file (8 tests) after fix; test file SHA-256 identical to RED run",
+      "expected": "8/8 PASS, exit 0",
+      "observed": {
+        "tap": {
+          "tests": 8,
+          "suites": 0,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "exitCode": 0,
+        "testFileSha256": "39e3a3a67551a0e2aea136b62ed8abbe1d0af77129404d68b63c7467fbcab46d",
+        "sameTestFileBytesAsRed": true,
+        "reverifiedOnCleanSourceVia": "d02c-all (includes zero-failure.test.mjs 8/8 on clean SOURCE)"
+      },
+      "commands": [
+        "node --test --test-reporter=tap tests/v220/nodes/R81/D02C/zero-failure.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 8,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/zero-failure-green-pair.tap",
+        "evidence/pre/zero-failure-red-baseline.tap"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "d02c-all",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "node-test-targeted",
+      "inputSummary": "D02C full directory (evidence-priority.test.mjs + new zero-failure.test.mjs)",
+      "expected": "14/14 PASS, 0 fail, exit 0",
+      "observed": {
+        "tap": {
+          "tests": 14,
+          "suites": 0,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "exitCode": 0,
+        "headShaAtRun": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+        "workingTreeCleanAtRun": true
+      },
+      "commands": [
+        "node --test --test-reporter=tap tests/v220/nodes/R81/D02C/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 14,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/d02c-all.tap",
+        "evidence/post/d02c-all.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "d00-d02-counterexample",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "node-test-targeted",
+      "inputSummary": "D00 D02 counterexample file d02-material-gap-priority.test.mjs (W02 original counterexamples; D01 file NOT_RUN by scope)",
+      "expected": "8/8 PASS, 0 fail, exit 0",
+      "observed": {
+        "tap": {
+          "tests": 8,
+          "suites": 0,
+          "pass": 8,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "exitCode": 0,
+        "headShaAtRun": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+        "workingTreeCleanAtRun": true
+      },
+      "commands": [
+        "node --test --test-reporter=tap tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 8,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/d00-d02-counterexample.tap",
+        "evidence/post/d00-d02-counterexample.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "d02a",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "node-test-targeted",
+      "inputSummary": "D02A full directory (unmatched-evidence.test.mjs)",
+      "expected": "7/7 PASS, 0 fail, exit 0",
+      "observed": {
+        "tap": {
+          "tests": 7,
+          "suites": 0,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "exitCode": 0,
+        "headShaAtRun": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+        "workingTreeCleanAtRun": true
+      },
+      "commands": [
+        "node --test --test-reporter=tap tests/v220/nodes/R81/D02A/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 7,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/d02a.tap",
+        "evidence/post/d02a.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "shared-c03-reconcile-evidence-progress",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "node-test-targeted",
+      "inputSummary": "Shared C03 reconcile-matching + evidence-progress tests",
+      "expected": "21/21 PASS, 0 fail, exit 0",
+      "observed": {
+        "tap": {
+          "tests": 21,
+          "suites": 0,
+          "pass": 21,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "exitCode": 0,
+        "headShaAtRun": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+        "workingTreeCleanAtRun": true
+      },
+      "commands": [
+        "node --test --test-reporter=tap tests/v220/nodes/R81/C03/reconcile-matching.test.mjs tests/v220/nodes/R81/C03/evidence-progress.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/shared-c03-reconcile-evidence-progress.tap",
+        "evidence/post/shared-c03-reconcile-evidence-progress.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "shared-c07-next-service",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "node-test-targeted",
+      "inputSummary": "Shared C07 next-service tests",
+      "expected": "7/7 PASS, 0 fail, exit 0",
+      "observed": {
+        "tap": {
+          "tests": 7,
+          "suites": 0,
+          "pass": 7,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "exitCode": 0,
+        "headShaAtRun": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+        "workingTreeCleanAtRun": true
+      },
+      "commands": [
+        "node --test --test-reporter=tap tests/v220/nodes/R81/C07/next-service.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 7,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/shared-c07-next-service.tap",
+        "evidence/post/shared-c07-next-service.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "shared-scope-priority-coverage",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "node-test-targeted",
+      "inputSummary": "Shared next priority / Snapshot order / coverage regression scope-priority-and-coverage.test.mjs",
+      "expected": "4/4 PASS, 0 fail, exit 0",
+      "observed": {
+        "tap": {
+          "tests": 4,
+          "suites": 0,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "exitCode": 0,
+        "headShaAtRun": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+        "workingTreeCleanAtRun": true
+      },
+      "commands": [
+        "node --test --test-reporter=tap tests/v220/journeys/r81-delta/scope-priority-and-coverage.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 4,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/shared-scope-priority-coverage.tap",
+        "evidence/post/shared-scope-priority-coverage.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "tsc-contracts",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "typecheck-tsc",
+      "inputSummary": "packages/tally-contracts/tsconfig.json",
+      "expected": "tsc --noEmit exit 0, empty output",
+      "observed": {
+        "exitCode": 0,
+        "stdoutStderrBytes": 0,
+        "tsc": "apps/tally-web/node_modules/typescript/bin/tsc"
+      },
+      "commands": [
+        "node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/tsc-contracts.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "tsc-business",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "typecheck-tsc",
+      "inputSummary": "packages/tally-engineering-business/tsconfig.json",
+      "expected": "tsc --noEmit exit 0, empty output",
+      "observed": {
+        "exitCode": 0,
+        "stdoutStderrBytes": 0,
+        "tsc": "apps/tally-web/node_modules/typescript/bin/tsc"
+      },
+      "commands": [
+        "node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p packages/tally-engineering-business/tsconfig.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/tsc-business.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "tsc-host",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "typecheck-tsc",
+      "inputSummary": "apps/tally-host/tsconfig.json",
+      "expected": "tsc --noEmit exit 0, empty output",
+      "observed": {
+        "exitCode": 0,
+        "stdoutStderrBytes": 0,
+        "tsc": "apps/tally-web/node_modules/typescript/bin/tsc"
+      },
+      "commands": [
+        "node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p apps/tally-host/tsconfig.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/tsc-host.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "tsc-web",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "typecheck-tsc",
+      "inputSummary": "apps/tally-web/tsconfig.json",
+      "expected": "tsc --noEmit exit 0, empty output",
+      "observed": {
+        "exitCode": 0,
+        "stdoutStderrBytes": 0,
+        "tsc": "apps/tally-web/node_modules/typescript/bin/tsc"
+      },
+      "commands": [
+        "node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p apps/tally-web/tsconfig.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/tsc-web.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "task-check-workspace-script",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "workspace-script-gate",
+      "inputSummary": "workspace tools/task-check.sh (root package.json scripts lookup)",
+      "expected": "exit 0 (lint/typecheck/test undefined in root package.json -> skipped by script design)",
+      "observed": {
+        "exitCode": 0,
+        "outputTail": "task-check: all green (Chinese output preserved in task-check.log)",
+        "lint": "skipped-undefined",
+        "typecheck": "skipped-undefined",
+        "test": "skipped-undefined",
+        "note": "Real quality gates are the explicit node --test and four-package tsc rows above."
+      },
+      "commands": [
+        "bash <workspace>/tools/task-check.sh ."
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/post/task-check.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "source-github-api-readback",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "github-delivery-verification",
+      "inputSummary": "GitHub API readback of pushed SOURCE commit and branch ref",
+      "expected": "Remote branch ref == SOURCE_SHA, commit SHA/tree match local, linear parent == BASE_SHA",
+      "observed": {
+        "commitSha": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+        "treeSha": "8c0de0402a9294365aed6bbfe7cb32c4d7005bb7",
+        "parentShas": [
+          "e6343396ad44bc48dbea2366fb761d776255b39f"
+        ],
+        "branchRefSha": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+        "matches": true
+      },
+      "commands": [
+        "gh api repos/kaicreator-mm/tally/git/commits/6ceebcb49a2263fa3a2aec42054e98ba31f3acf1"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/git/source-github-readback.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "historical-and-scope-integrity",
+      "environment": "win32 x64 native, Node v24.21.0, clean SOURCE working tree",
+      "sourceCategory": "scope-and-integrity-guard",
+      "inputSummary": "Original r8.1 (99 items) and parent delta evidence unchanged; D01/D02A/D02B/D03 files and legacy assertions unchanged",
+      "expected": "Historical SHA256SUMS 219/219 and 338/338 OK; git diff on unchanged paths empty",
+      "observed": {
+        "originalR81Sha256Ok": "219/219",
+        "originalR81ItemCount": 99,
+        "parentDeltaSha256Ok": "338/338",
+        "unchangedPathsGitDiffBytes": 0
+      },
+      "commands": [],
+      "exitCodes": [],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/integrity/scope-and-historical-integrity.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "NOT-RUN-d01-d02b-d03-node-suites",
+      "environment": "scope boundary (not executed)",
+      "sourceCategory": "scope boundary record (NOT_RUN item, explicitly separated from PASS)",
+      "inputSummary": "Explicitly excluded by task scope (no re-running D01/D02B/D03); D00 D02 ran via single file d02-material-gap-priority.test.mjs to avoid D01 file in D00 directory.",
+      "expected": "Explicitly recorded NOT_RUN; never counted as PASS.",
+      "observed": {
+        "status": "NOT_RUN",
+        "reason": "Explicitly excluded by task scope (no re-running D01/D02B/D03); D00 D02 ran via single file d02-material-gap-priority.test.mjs to avoid D01 file in D00 directory."
+      },
+      "commands": [],
+      "exitCodes": [],
+      "passFailSkip": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/integrity/not-run-and-boundary.json"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NOT-RUN-full-browser-and-historical-journeys",
+      "environment": "scope boundary (not executed)",
+      "sourceCategory": "scope boundary record (NOT_RUN item, explicitly separated from PASS)",
+      "inputSummary": "Explicitly forbidden/not requested (no full Chrome journeys, no staged install run-all, no historical A/B/C experiments).",
+      "expected": "Explicitly recorded NOT_RUN; never counted as PASS.",
+      "observed": {
+        "status": "NOT_RUN",
+        "reason": "Explicitly forbidden/not requested (no full Chrome journeys, no staged install run-all, no historical A/B/C experiments)."
+      },
+      "commands": [],
+      "exitCodes": [],
+      "passFailSkip": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/integrity/not-run-and-boundary.json"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NOT-RUN-real-model-and-paid-apis",
+      "environment": "scope boundary (not executed)",
+      "sourceCategory": "scope boundary record (NOT_RUN item, explicitly separated from PASS)",
+      "inputSummary": "Explicitly forbidden by task; zero real model or paid API calls made. GitHub network used only for gh api read-only readback and git push of authorized commits to task branch.",
+      "expected": "Explicitly recorded NOT_RUN; never counted as PASS.",
+      "observed": {
+        "status": "NOT_RUN",
+        "reason": "Explicitly forbidden by task; zero real model or paid API calls made. GitHub network used only for gh api read-only readback and git push of authorized commits to task branch."
+      },
+      "commands": [],
+      "exitCodes": [],
+      "passFailSkip": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/integrity/not-run-and-boundary.json"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "NOT-RUN-linux-and-web-npm-build",
+      "environment": "scope boundary (not executed)",
+      "sourceCategory": "scope boundary record (NOT_RUN item, explicitly separated from PASS)",
+      "inputSummary": "Not requested by delta scope; verification executed natively on Windows Node v24.21.0 with four-package tsc --noEmit (incl. web tsc).",
+      "expected": "Explicitly recorded NOT_RUN; never counted as PASS.",
+      "observed": {
+        "status": "NOT_RUN",
+        "reason": "Not requested by delta scope; verification executed natively on Windows Node v24.21.0 with four-package tsc --noEmit (incl. web tsc)."
+      },
+      "commands": [],
+      "exitCodes": [],
+      "passFailSkip": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/integrity/not-run-and-boundary.json"
+      ],
+      "status": "NOT_RUN"
+    }
+  ]
+}

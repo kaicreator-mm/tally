@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: D02C-T01 six-tier priority follows evidence tiers; lexical task id order never overrides evidence
+ok 1 - D02C-T01 six-tier priority follows evidence tiers; lexical task id order never overrides evidence
+  ---
+  duration_ms: 71.1588
+  type: 'test'
+  ...
+# D02C-T01 indices {"iUnkExec":0,"iFail":1,"iClaim":2,"iPart":3,"iHintCand":4,"iUnrel":5,"next":["执行状态未知 · Y-UNKEXEC-7 · 执行终态不明，先查外部执行/租约与回执 · 禁止盲目重发，只读核对不派发","明确失败检查/缺证核对 · Z-FAIL-99 · 失败条件 c1 · 缺当前通过回执 · 只读不派发","外部完成声明未核实 · A-CLAIM-01 · 缺独立验证者回执，声明不等于验收 · 只读核对不派发","部分实现/未完成待核对 · B-PART-02 · 已有部分进度信号，待补齐剩余实现与验收证据 · 只读不派发","待核对材料 · 评论 \#777 · 讨论备忘：界面说明可能涉及 B-PART-02 的背景信息，供人工核对归属 · 线索 B-PART-02 待确认 · 需人工归类","核对任务证据与验收条件 · A-ORD-00 · 普通未核对（进度不等于授权或可运行，不派发）"]}
+# Subtest: D02C-T02 failure material outranks unrelated tasks whether clue taskId sorts before or after them
+ok 2 - D02C-T02 failure material outranks unrelated tasks whether clue taskId sorts before or after them
+  ---
+  duration_ms: 7.0303
+  type: 'test'
+  ...
+# Subtest: D02C-T03 multiple same-class failure materials tie-break deterministically across all shuffles
+ok 3 - D02C-T03 multiple same-class failure materials tie-break deterministically across all shuffles
+  ---
+  duration_ms: 18.2556
+  type: 'test'
+  ...
+# Subtest: D02C-T04 makeObservation preserves >600-char failure window without secrets; next restores order & hrefs stably
+ok 4 - D02C-T04 makeObservation preserves >600-char failure window without secrets; next restores order & hrefs stably
+  ---
+  duration_ms: 8.6933
+  type: 'test'
+  ...
+# Subtest: D02C-T05 D02B manual confirm / EXCLUDE never revive candidates and keep surviving priority order & edited title
+ok 5 - D02C-T05 D02B manual confirm / EXCLUDE never revive candidates and keep surviving priority order & edited title
+  ---
+  duration_ms: 12.6915
+  type: 'test'
+  ...
+# Subtest: D02C-T06 real Host legacy apply EXCLUDE + SQLite restart keeps Snapshot suggestions and next cardIds stable
+ok 6 - D02C-T06 real Host legacy apply EXCLUDE + SQLite restart keeps Snapshot suggestions and next cardIds stable
+  ---
+  duration_ms: 2697.9938
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T01 zh/en zero-count and absence failure phrases classify as unverified completion claims
+ok 7 - D02C-ZF-T01 zh/en zero-count and absence failure phrases classify as unverified completion claims
+  ---
+  duration_ms: 12.5617
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T02 non-zero failures, 未通过 and same-text real failures stay explicit-failure; pure negation is not failure
+ok 8 - D02C-ZF-T02 non-zero failures, 未通过 and same-text real failures stay explicit-failure; pure negation is not failure
+  ---
+  duration_ms: 3.1686
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T03 D00 SCOPE/ANCHOR/inScopeTask + sample comments: B02 failure outranks A01 zero-failure in proposal and Host first card
+ok 9 - D02C-ZF-T03 D00 SCOPE/ANCHOR/inScopeTask + sample comments: B02 failure outranks A01 zero-failure in proposal and Host first card
+  ---
+  duration_ms: 95.4827
+  type: 'test'
+  ...
+# pair "A01 Web 171/171 通过，0 失败" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# pair "A01 Web 171/171 通过，0 failed" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# pair "A01 Tests passed, 0 failed" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# pair "A01 测试通过，失败0项" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# pair "A01 全部通过，无失败" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# Subtest: D02C-ZF-T04 tasks=[] zero-failure materials never outrank real missing evidence or explicit failure
+ok 10 - D02C-ZF-T04 tasks=[] zero-failure materials never outrank real missing evidence or explicit failure
+  ---
+  duration_ms: 8.5717
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T05 swapping sourceIds, observation/task order and shuffle seeds preserves failure-first priority
+ok 11 - D02C-ZF-T05 swapping sourceIds, observation/task order and shuffle seeds preserves failure-first priority
+  ---
+  duration_ms: 11.3506
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T06 real Host preview/apply + SQLite restart: failure stays first in proposal, Snapshot, Host first card and after restart
+ok 12 - D02C-ZF-T06 real Host preview/apply + SQLite restart: failure stays first in proposal, Snapshot, Host first card and after restart
+  ---
+  duration_ms: 1563.9226
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T07 original W02 SDK gap counterexample and cross-project quarantine remain intact
+ok 13 - D02C-ZF-T07 original W02 SDK gap counterexample and cross-project quarantine remain intact
+  ---
+  duration_ms: 22.5084
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T08 zero-failure self-report with SUCCEEDED taskIndex and partial receipts never auto-VERIFIED or dispatches
+ok 14 - D02C-ZF-T08 zero-failure self-report with SUCCEEDED taskIndex and partial receipts never auto-VERIFIED or dispatches
+  ---
+  duration_ms: 4.9577
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3930.0363

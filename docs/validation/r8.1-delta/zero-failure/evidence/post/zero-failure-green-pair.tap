@@ -1,0 +1,63 @@
+TAP version 13
+# Subtest: D02C-ZF-T01 zh/en zero-count and absence failure phrases classify as unverified completion claims
+ok 1 - D02C-ZF-T01 zh/en zero-count and absence failure phrases classify as unverified completion claims
+  ---
+  duration_ms: 10.0099
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T02 non-zero failures, 未通过 and same-text real failures stay explicit-failure; pure negation is not failure
+ok 2 - D02C-ZF-T02 non-zero failures, 未通过 and same-text real failures stay explicit-failure; pure negation is not failure
+  ---
+  duration_ms: 2.3492
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T03 D00 SCOPE/ANCHOR/inScopeTask + sample comments: B02 failure outranks A01 zero-failure in proposal and Host first card
+ok 3 - D02C-ZF-T03 D00 SCOPE/ANCHOR/inScopeTask + sample comments: B02 failure outranks A01 zero-failure in proposal and Host first card
+  ---
+  duration_ms: 84.1489
+  type: 'test'
+  ...
+# pair "A01 Web 171/171 通过，0 失败" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# pair "A01 Web 171/171 通过，0 failed" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# pair "A01 Tests passed, 0 failed" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# pair "A01 测试通过，失败0项" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# pair "A01 全部通过，无失败" next[0] {"action":"review-candidates","label":"待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A2"}
+# Subtest: D02C-ZF-T04 tasks=[] zero-failure materials never outrank real missing evidence or explicit failure
+ok 4 - D02C-ZF-T04 tasks=[] zero-failure materials never outrank real missing evidence or explicit failure
+  ---
+  duration_ms: 7.5647
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T05 swapping sourceIds, observation/task order and shuffle seeds preserves failure-first priority
+ok 5 - D02C-ZF-T05 swapping sourceIds, observation/task order and shuffle seeds preserves failure-first priority
+  ---
+  duration_ms: 9.9725
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T06 real Host preview/apply + SQLite restart: failure stays first in proposal, Snapshot, Host first card and after restart
+ok 6 - D02C-ZF-T06 real Host preview/apply + SQLite restart: failure stays first in proposal, Snapshot, Host first card and after restart
+  ---
+  duration_ms: 1395.6677
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T07 original W02 SDK gap counterexample and cross-project quarantine remain intact
+ok 7 - D02C-ZF-T07 original W02 SDK gap counterexample and cross-project quarantine remain intact
+  ---
+  duration_ms: 21.1083
+  type: 'test'
+  ...
+# Subtest: D02C-ZF-T08 zero-failure self-report with SUCCEEDED taskIndex and partial receipts never auto-VERIFIED or dispatches
+ok 8 - D02C-ZF-T08 zero-failure self-report with SUCCEEDED taskIndex and partial receipts never auto-VERIFIED or dispatches
+  ---
+  duration_ms: 4.8709
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2586.7204

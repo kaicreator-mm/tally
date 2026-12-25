@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: all five next intents read C06 Snapshot, return traceable cards and never write store or dispatch
+ok 1 - all five next intents read C06 Snapshot, return traceable cards and never write store or dispatch
+  ---
+  duration_ms: 2796.7153
+  type: 'test'
+  ...
+# Subtest: uninitialized snapshot reports explicit gaps and preview/state targets instead of fabricating state
+ok 2 - uninitialized snapshot reports explicit gaps and preview/state targets instead of fabricating state
+  ---
+  duration_ms: 1187.6694
+  type: 'test'
+  ...
+# Subtest: dependency and evidence blockers surface with basis while safe candidates stay distinguishable
+ok 3 - dependency and evidence blockers surface with basis while safe candidates stay distinguishable
+  ---
+  duration_ms: 2461.7235
+  type: 'test'
+  ...
+# Subtest: recent_prs uses injected read-only PR data safely and never fabricates PRs when unavailable
+ok 4 - recent_prs uses injected read-only PR data safely and never fabricates PRs when unavailable
+  ---
+  duration_ms: 4652.4061
+  type: 'test'
+  ...
+# Subtest: missing project, missing/multiple versions, stale input validation and cross-scope task keys behave per L2
+ok 5 - missing project, missing/multiple versions, stale input validation and cross-scope task keys behave per L2
+  ---
+  duration_ms: 2357.6258
+  type: 'test'
+  ...
+# Subtest: authentication, CSRF, origin and project membership refusals are enforced before any result
+ok 6 - authentication, CSRF, origin and project membership refusals are enforced before any result
+  ---
+  duration_ms: 977.5716
+  type: 'test'
+  ...
+# Subtest: unclear and ambiguous semantics clarify with selectable intent options; paste origin never auto-selects
+ok 7 - unclear and ambiguous semantics clarify with selectable intent options; paste origin never auto-selects
+  ---
+  duration_ms: 1047.679
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16636.5213

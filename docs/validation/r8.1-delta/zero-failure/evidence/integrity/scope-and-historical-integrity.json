@@ -1,0 +1,33 @@
+{
+  "baseSha": "e6343396ad44bc48dbea2366fb761d776255b39f",
+  "sourceSha": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
+  "unchangedPathsChecked": [
+    "docs/validation/r8.1 (entire original validation dir incl. 99-item results.json)",
+    "docs/validation/r8.1-delta/{REPORT.md,results.json,SHA256SUMS,experience.jsonl,evidence/}",
+    "tests/v220/nodes/R81/{D01,D02B,D03,D02A,D00/d02-material-gap-priority.test.mjs}",
+    "tests/v220/nodes/R81/D02C/evidence-priority.test.mjs (no legacy assertions modified)"
+  ],
+  "gitDiffBaseToSourceUnchangedPathsBytes": 0,
+  "originalR81ResultsItemCount": 99,
+  "originalR81Sha256Sums": {
+    "command": "sha256sum -c SHA256SUMS (cwd docs/validation/r8.1)",
+    "ok": 219,
+    "total": 219,
+    "exitCode": 0
+  },
+  "parentDeltaSha256Sums": {
+    "command": "sha256sum -c SHA256SUMS (cwd docs/validation/r8.1-delta)",
+    "ok": 338,
+    "total": 338,
+    "exitCode": 0
+  },
+  "onlySourceCommitPaths": [
+    "packages/tally-engineering-business/src/continuity/material-brief.ts",
+    "tests/v220/nodes/R81/D02C/zero-failure.test.mjs"
+  ],
+  "productSourceFilesModified": [
+    "packages/tally-engineering-business/src/continuity/material-brief.ts"
+  ],
+  "d01D02AD02BD03SourceTouched": false,
+  "note": "D02A product source untouched (shared helpers consumed via material-brief.ts exports only)."
+}

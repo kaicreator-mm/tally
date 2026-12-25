@@ -1,0 +1,16 @@
+{
+  "scannedFileCount": 32,
+  "excludedSelfReferentialFile": "SHA256SUMS (generated after this scan)",
+  "patternsChecked": [
+    "github_token_prefix",
+    "openai_like_key",
+    "private_key_block",
+    "credential_assignment",
+    "bearer_token",
+    "windows_user_home",
+    "posix_home_dir",
+    "lan_ip_192_168"
+  ],
+  "totalHits": 0,
+  "hits": []
+}

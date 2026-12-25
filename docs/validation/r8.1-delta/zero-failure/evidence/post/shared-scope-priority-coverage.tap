@@ -1,0 +1,39 @@
+TAP version 13
+# Subtest: normal unseeded scope recommendation puts ordinary task review ahead of unlinked unclassified materials in proposal, Snapshot suggestions and continue_next card[0]
+ok 1 - normal unseeded scope recommendation puts ordinary task review ahead of unlinked unclassified materials in proposal, Snapshot suggestions and continue_next card[0]
+  ---
+  duration_ms: 2803.9468
+  type: 'test'
+  ...
+# normal scope proposal.next[0] {"action":"review-evidence","label":"核对任务证据与验收条件 · T_ALPHA · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"p-d04-prio","versionId":"v1","phase":"implementation","taskId":"T_ALPHA"},"href":"\#/implementation?projectId=p-d04-prio&versionId=v1&repoId=r-d04-prio&ref=main&taskId=T_ALPHA"}
+# normal scope continue_next card[0] {"action":"review-evidence","title":"核对任务证据与验收条件 · T_ALPHA · 普通未核对（进度不等于授权或可运行，不派发）","href":"\#/implementation?projectId=p-d04-prio&versionId=v1&repoId=r-d04-prio&ref=main&taskId=T_ALPHA","taskKey":{"projectId":"p-d04-prio","versionId":"v1","phase":"implementation","taskId":"T_ALPHA"}}
+# Subtest: task-focused scope (Scope.taskKey) proposal.next[0] directly targets that focused task review ahead of same-tier unmatched material
+ok 2 - task-focused scope (Scope.taskKey) proposal.next[0] directly targets that focused task review ahead of same-tier unmatched material
+  ---
+  duration_ms: 1426.8886
+  type: 'test'
+  ...
+# focused proposal.next[0..3] [{"action":"review-evidence","label":"明确失败检查/缺证核对 · T_FOCUS · 失败条件 c-focus · 缺当前通过回执 · 只读不派发","taskKey":{"projectId":"p-d04-focus","versionId":"v1","phase":"implementation","taskId":"T_FOCUS"},"href":"\#/implementation?projectId=p-d04-focus&versionId=v1&repoId=r-d04-prio&ref=main&taskId=T_FOCUS"},{"action":"review-candidates","label":"待核对材料 · 网关环境原包校验因缺少签名依赖包失败 FAIL，需补环境凭证 · 缺独立通过证据 · 来源待核对 · 需人工归类","href":"\#/workbench?projectId=p-d04-focus&versionId=v1&repoId=r-d04-prio&ref=main&sourceId=github%3Acomment%3Aacme%2Fd04-prio%3A880099"}]
+# Subtest: carried historical 429 observation coverage never pollutes later local-only preview coverage or blocks VERIFIED, while active 429 read still blocks
+ok 3 - carried historical 429 observation coverage never pollutes later local-only preview coverage or blocks VERIFIED, while active 429 read still blocks
+  ---
+  duration_ms: 6620.7397
+  type: 'test'
+  ...
+# local-only baseline proposal.gaps ["UNMATCHED_MATERIALS_PENDING"]
+# local-only baseline T_ALPHA {"taskKey":{"projectId":"p-d04-cov","versionId":"v1","phase":"implementation","taskId":"T_ALPHA"},"evidenceIds":["ev-d04-cov-alpha-pass"],"progress":"VERIFIED","reconciliation":"CURRENT"}
+# Subtest: pure reconcileContinuity still honors observation-level coverage for bare callers that pass no coverage input
+ok 4 - pure reconcileContinuity still honors observation-level coverage for bare callers that pass no coverage input
+  ---
+  duration_ms: 1.415
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11848.9277

@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: D02C-ZF-T01 zh/en zero-count and absence failure phrases classify as unverified completion claims
+not ok 1 - D02C-ZF-T01 zh/en zero-count and absence failure phrases classify as unverified completion claims
+  ---
+  duration_ms: 3.1074
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02C\\zero-failure.test.mjs:125:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    expected completion-claim for "A01 Web 171/171 通过，0 失败", got explicit-failure
+    + actual - expected
+    
+    + 'explicit-failure'
+    - 'completion-claim'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'completion-claim'
+  actual: 'explicit-failure'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02C/zero-failure.test.mjs:164:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: D02C-ZF-T02 non-zero failures, 未通过 and same-text real failures stay explicit-failure; pure negation is not failure
+not ok 2 - D02C-ZF-T02 non-zero failures, 未通过 and same-text real failures stay explicit-failure; pure negation is not failure
+  ---
+  duration_ms: 1.4502
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02C\\zero-failure.test.mjs:174:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    expected explicit-failure for "3 failures"
+    + actual - expected
+    
+    + 'unclassified'
+    - 'explicit-failure'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'explicit-failure'
+  actual: 'unclassified'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02C/zero-failure.test.mjs:204:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: D02C-ZF-T03 D00 SCOPE/ANCHOR/inScopeTask + sample comments: B02 failure outranks A01 zero-failure in proposal and Host first card
+not ok 3 - D02C-ZF-T03 D00 SCOPE/ANCHOR/inScopeTask + sample comments: B02 failure outranks A01 zero-failure in proposal and Host first card
+  ---
+  duration_ms: 17.0191
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02C\\zero-failure.test.mjs:229:1'
+  failureType: 'testCodeFailure'
+  error: 'next[0] must not be the A01 zero-failure material: 待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02C/zero-failure.test.mjs:255:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# pair "A01 Web 171/171 通过，0 失败" next[0] {"action":"review-candidates","label":"待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Asample%2Fapp%3A1"}
+# Subtest: D02C-ZF-T04 tasks=[] zero-failure materials never outrank real missing evidence or explicit failure
+not ok 4 - D02C-ZF-T04 tasks=[] zero-failure materials never outrank real missing evidence or explicit failure
+  ---
+  duration_ms: 2.0535
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02C\\zero-failure.test.mjs:291:1'
+  failureType: 'testCodeFailure'
+  error: 'missing evidence must beat zero-failure claim on tasks=[]: 待核对材料 · Web 171/171 通过，0 失败 · 缺独立通过证据 · 来源待核对 · 需人工归类'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02C/zero-failure.test.mjs:306:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02C-ZF-T05 swapping sourceIds, observation/task order and shuffle seeds preserves failure-first priority
+not ok 5 - D02C-ZF-T05 swapping sourceIds, observation/task order and shuffle seeds preserves failure-first priority
+  ---
+  duration_ms: 9.5077
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02C\\zero-failure.test.mjs:336:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ordered action/taskKey/label sequence is invariant to sourceId assignment and task input order
+    + actual - expected
+    
+      [
+        [
+          'review-candidates',
+          null,
+    +     '待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类'
+    -     '待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类'
+        ],
+        [
+          'review-candidates',
+          null,
+    +     '待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类'
+    -     '待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类'
+        ],
+        [
+          'review-evidence',
+          'A01',
+          '明确失败检查/缺证核对 · A01 · 源材料 A01 Web 171/171 通过，0 失败 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'review-candidates'
+      1: ~
+      2: '待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类'
+    1:
+      0: 'review-candidates'
+      1: ~
+      2: '待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类'
+    2:
+      0: 'review-evidence'
+      1: 'A01'
+      2: '明确失败检查/缺证核对 · A01 · 源材料 A01 Web 171/171 通过，0 失败 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发'
+    3:
+      0: 'review-evidence'
+      1: 'B02'
+      2: '明确失败检查/缺证核对 · B02 · 源材料 B02 导出模块测试失败 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发'
+  actual:
+    0:
+      0: 'review-candidates'
+      1: ~
+      2: '待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类'
+    1:
+      0: 'review-candidates'
+      1: ~
+      2: '待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类'
+    2:
+      0: 'review-evidence'
+      1: 'A01'
+      2: '明确失败检查/缺证核对 · A01 · 源材料 A01 Web 171/171 通过，0 失败 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发'
+    3:
+      0: 'review-evidence'
+      1: 'B02'
+      2: '明确失败检查/缺证核对 · B02 · 源材料 B02 导出模块测试失败 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02C/zero-failure.test.mjs:355:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02C-ZF-T06 real Host preview/apply + SQLite restart: failure stays first in proposal, Snapshot, Host first card and after restart
+not ok 6 - D02C-ZF-T06 real Host preview/apply + SQLite restart: failure stays first in proposal, Snapshot, Host first card and after restart
+  ---
+  duration_ms: 1372.2107
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02C\\zero-failure.test.mjs:364:1'
+  failureType: 'testCodeFailure'
+  error: 'Host preview next[0] is not A01 zero-failure: {"action":"review-candidates","label":"待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类","href":"#/workbench?projectId=p-zf-host&versionId=v-zf-1&repoId=r-zf-1&ref=main&sourceId=github%3Acomment%3Asample%2Fapp%3A1"}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02C/zero-failure.test.mjs:417:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02C-ZF-T07 original W02 SDK gap counterexample and cross-project quarantine remain intact
+not ok 7 - D02C-ZF-T07 original W02 SDK gap counterexample and cross-project quarantine remain intact
+  ---
+  duration_ms: 59.9607
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02C\\zero-failure.test.mjs:502:1'
+  failureType: 'testCodeFailure'
+  error: 'in-scope real missing evidence leads: 待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02C/zero-failure.test.mjs:538:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02C-ZF-T08 zero-failure self-report with SUCCEEDED taskIndex and partial receipts never auto-VERIFIED or dispatches
+ok 8 - D02C-ZF-T08 zero-failure self-report with SUCCEEDED taskIndex and partial receipts never auto-VERIFIED or dispatches
+  ---
+  duration_ms: 7.1991
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 1
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2535.5989

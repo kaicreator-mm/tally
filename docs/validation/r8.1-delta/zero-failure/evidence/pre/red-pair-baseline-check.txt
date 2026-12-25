@@ -1,0 +1,2 @@
+baseline product diff empty during RED
+red-pair exit=1

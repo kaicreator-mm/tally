@@ -1,0 +1,34 @@
+{
+  "policy": "Only D02C (including D00 D02 counterexample), D02A, required shared next/reconcile display tests and four-package typecheck are executed. Everything else is explicitly NOT_RUN, never marked PASS.",
+  "notRunCategories": [
+    {
+      "id": "NOT-RUN-d01-d02b-d03-node-suites",
+      "reason": "Explicitly excluded by task scope (no re-running D01/D02B/D03); D00 D02 ran via single file d02-material-gap-priority.test.mjs to avoid D01 file in D00 directory."
+    },
+    {
+      "id": "NOT-RUN-full-browser-and-historical-journeys",
+      "reason": "Explicitly forbidden/not requested (no full Chrome journeys, no staged install run-all, no historical A/B/C experiments)."
+    },
+    {
+      "id": "NOT-RUN-real-model-and-paid-apis",
+      "reason": "Explicitly forbidden by task; zero real model or paid API calls made. GitHub network used only for gh api read-only readback and git push of authorized commits to task branch."
+    },
+    {
+      "id": "NOT-RUN-linux-and-web-npm-build",
+      "reason": "Not requested by delta scope; verification executed natively on Windows Node v24.21.0 with four-package tsc --noEmit (incl. web tsc)."
+    }
+  ],
+  "boundaries": {
+    "realModelCalls": 0,
+    "paidApiCalls": 0,
+    "externalDispatches": 0,
+    "browserLaunches": 0,
+    "issueCommentsPostedByThisTask": 0,
+    "merges": 0,
+    "releases": 0,
+    "deploys": 0,
+    "forcePushes": 0,
+    "amends": 0,
+    "autoVerifiedFromZeroFailureMaterial": 0
+  }
+}
