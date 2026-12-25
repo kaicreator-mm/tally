@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "round": "R8.2",
+  "version": "v2.2.0",
+  "repository": "kaicreator-mm/tally",
+  "issue": 781,
+  "baseline": "d1b8a9f7dd387fc7bfbaf1645c52f70ab8e5b00b",
+  "baselineTree": "f1e1a4029006a7e514017ae726106858e955211b",
+  "planBranch": "plan/tally-v220-r82-exchange",
+  "implementationBranch": "task/tally-v220-r82-exchange",
+  "nodes": [
+    {
+      "id": "E01",
+      "title": "storage.rclone · 有界操作",
+      "repository": "kaicreator-mm/domain-elements",
+      "priority": "P0",
+      "dependsOn": [],
+      "write": [
+        "packages/exchange/{package.json,index.mjs,rclone.mjs,SKILL.md,elements.json}",
+        "tests/exchange-E01.test.mjs",
+        "package-lock.json"
+      ],
+      "inputs": "R3 core envelope、cli/contracts.mjs、rclone lsjson/copyto 官方帮助",
+      "steps": "定义 probe/list/pull/put 的 typed request → argv 计划及 stdout→Result 解析。只收 logical remoteKey、相对路径、timeoutMs 和大小上限。Host 指定绝对可执行文件与本地 staging，shell=false。list 解析 ID、名称、类型、大小、修改时间及可用校验值。缺少 hash 不得伪造。",
+      "acceptance": "固定 fake runner 验证空格、中文、Windows、限时和取消。拒绝任意参数、越界路径、写只读目录、删除与同步。无 rclone 时 de search/check 可用。",
+      "evidence": "E01 runner 契约、合成 argv 快照和错误分类",
+      "test": "node --test tests/exchange-E01.test.mjs"
+    },
+    {
+      "id": "E02",
+      "title": "artifact.manifest · 清单与完整性",
+      "repository": "kaicreator-mm/domain-elements",
+      "priority": "P0",
+      "dependsOn": [],
+      "write": [
+        "packages/exchange/manifest.mjs",
+        "tests/exchange-E02.test.mjs"
+      ],
+      "inputs": "L2 v1 wire、Node crypto 与合成小文件",
+      "steps": "构建/解析 manifest，按相对路径 ASCII 字节序或 UTF-8 字节序固定排序，校验文件字节数及 SHA-256，清单外的控制文件不参与自引用。仅依赖注入字节流。",
+      "acceptance": "同输入乱序清单一致。修改一字节、漏文件、大小写碰撞、路径穿越、重复、符号链接与超限拒绝；空文件可验，单独验证 manifest 外部摘要。",
+      "evidence": "固定良例和坏例、独立摘要重算输出",
+      "test": "node --test tests/exchange-E02.test.mjs"
+    },
+    {
+      "id": "E03",
+      "title": "artifact.exchange · 收发与去重",
+      "repository": "kaicreator-mm/domain-elements",
+      "priority": "P0",
+      "dependsOn": [
+        "E01",
+        "E02"
+      ],
+      "write": [
+        "packages/exchange/exchange.mjs",
+        "tests/exchange-E03.test.mjs"
+      ],
+      "inputs": "E01 操作结果、E02 校验报告、L2 状态表",
+      "steps": "纯 reducer 接收前状态/event，输出 nextState 与下一项 effect。READY 最后，下载先暂存再校验。按身份和摘要区分重复、冲突、修订、部分写入及未知提交。",
+      "acceptance": "打断任一步重放只会形成一份有效包。模拟响应丢失、同名不同 ID、同 ID 异摘要、写完成标志前断网和损坏后重试。未知远端状态先查证。",
+      "evidence": "事件序列、effect 次数和可重放 fixture",
+      "test": "node --test tests/exchange-E03.test.mjs"
+    },
+    {
+      "id": "E04",
+      "title": "agent.handoff.package · 交接包",
+      "repository": "kaicreator-mm/domain-elements",
+      "priority": "P0",
+      "dependsOn": [
+        "E02",
+        "E03"
+      ],
+      "write": [
+        "packages/exchange/{handoff.mjs,index.mjs,elements.json,SKILL.md}",
+        "tests/exchange-E04.test.mjs",
+        "packages/cli/{contracts.mjs,bindings.mjs,registry.mjs,catalog.json,package.json}",
+        "package-lock.json",
+        ".agents/skills/domain-elements/SKILL.md",
+        "docs/r4/validation/"
+      ],
+      "inputs": "E02/E03、R3 agent 能力和 L2 样例",
+      "steps": "纯函数 render/inspect。输出人可读入口、任务说明、期望回交位置和 manifest 输入。支持纯文本附件，接收时不把内容提升成可信状态。注册四个 ID，生成目录，离线打包并验证真实安装入口。",
+      "acceptance": "中英文、缺上下文、未绑定来源、附件超限、提示内含命令。空缓存临时消费者实际 import 四个能力，npm run catalog 后 npm run check。校验所有 R3 原 ID 可用。",
+      "evidence": "E04 源码 SHA/tree、包版本、文件摘要、离线安装步骤与四条 describe 结果",
+      "test": "node --test tests/exchange-E04.test.mjs"
+    },
+    {
+      "id": "T01",
+      "title": "Drive 配置与 Host 接线",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "E04"
+      ],
+      "write": [
+        "apps/tally-host/src/{adapters/rclone,continuity/exchange,routes,storage}, packages/tally-contracts/src/continuity, apps/tally-web/src/features/v220/settings, scripts/v220/package",
+        "tests/v220/nodes/R82/T01/"
+      ],
+      "inputs": "E04 精确锁定版本、R81 Host ports、stage.mjs 和既有设置入口",
+      "steps": "用现有 Host 服务注入 runner、remoteKey→获准根目录及读写模式。接入测试连接与项目/版本映射、只读外部目录，持久化配置引用。启动时不依赖 rclone。安装包需从干净工位离线重建，不能依赖兄弟仓库路径。",
+      "acceptance": "真实 rclone 本地后端往返中文文件；缺程序、未配置、无权限、只读、映射错项目、取消、超时均有可操作反馈。核对安装版与开发版一致。",
+      "evidence": "版本与锁定清单、安装版 probe、配置恢复及脱敏错误样例",
+      "test": "node --test \"tests/v220/nodes/R82/T01/*.test.mjs\""
+    },
+    {
+      "id": "T02",
+      "title": "收件箱与外部变化",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "T01"
+      ],
+      "write": [
+        "apps/tally-host/src/{continuity/exchange,storage,routes}, apps/tally-web/src/features/v220/continuity, packages/tally-contracts/src/continuity",
+        "tests/v220/nodes/R82/T02/"
+      ],
+      "inputs": "T01 映射、E03、R81 scope、continuity/delta.ts",
+      "steps": "手动刷新及用户启用后的限频轮询共享单次扫描。列出新增、更新、已导入、冲突、未完成。选中后按需下载到私有暂存。支持无包的散件及 Docs 明确导出。只在完整读完后更新扫描位置。",
+      "acceptance": "空目录、缺页、离线、超大文件、重名不同 ID、版本切换、重复扫描和扫描中变更。未选文件不批量拉取，部分结果可见且可重试。",
+      "evidence": "扫描差异快照、重试后无重复及取消无业务写入记录",
+      "test": "node --test \"tests/v220/nodes/R82/T02/*.test.mjs\""
+    },
+    {
+      "id": "T03",
+      "title": "材料分类、预览与接管",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "T02"
+      ],
+      "write": [
+        "packages/tally-engineering-business/src/continuity, apps/tally-host/src/continuity, apps/tally-web/src/features/v220/continuity",
+        "tests/v220/nodes/R82/T03/"
+      ],
+      "inputs": "T02 verified bytes、R81 receipt/preview/apply 与 candidate-confirmation",
+      "steps": "文本走回交预览；文档和提示词生成可编辑候选；数据展示 schema/计数及问题样例；代码给基线、文件差异与测试建议。复用既有用户确认与 Snapshot。未识别材料可手工归类，保留来源和缺证。",
+      "acceptance": "普通中文、失败数为零、同条真实失败、损坏 JSONL、补丁基线不符、恶意压缩路径、二进制附件、取消与重复确认。任何预览不得执行材料或改工作树。",
+      "evidence": "分类表、差异、回执、确认前后 revision 和零派发断言",
+      "test": "node --test \"tests/v220/nodes/R82/T03/*.test.mjs\""
+    },
+    {
+      "id": "T04",
+      "title": "按 GitHub 实际提交生成上下文",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "T01"
+      ],
+      "write": [
+        "apps/tally-host/src/{adapters/github,continuity/exchange}, packages/tally-engineering-business/src/continuity, packages/tally-contracts/src/continuity",
+        "tests/v220/nodes/R82/T04/"
+      ],
+      "inputs": "R81 handoff.ts、GitHub read.ts、scope、TaskKey 和当前 revision",
+      "steps": "接收已有提交/推送成功回执或手动选择已推送提交。用 GitHub 只读回读 repo/ref/head/tree，再生成 handoff 和可预览 context。仅收录有证据的改动与测试，排除本地未提交或未推送内容。",
+      "acceptance": "非 main 分支、推送失败、远端缺提交、预览后移动、用户明确选历史提交、跨仓库与重试。默认不导出漂移结果，历史模式显著标记。",
+      "evidence": "实际 GET 记录、commit/tree、scope 和预览绑定证明",
+      "test": "node --test \"tests/v220/nodes/R82/T04/*.test.mjs\""
+    },
+    {
+      "id": "T05",
+      "title": "Gemini Web 发件与回交关联",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "T03",
+        "T04"
+      ],
+      "write": [
+        "apps/tally-host/src/continuity/exchange, packages/tally-engineering-business/src/continuity, apps/tally-web/src/features/v220/continuity",
+        "tests/v220/nodes/R82/T05/"
+      ],
+      "inputs": "E04、T03、T04、现有 Handoff/Receipt",
+      "steps": "生成最小上下文包、附件清单与短启动词。显示目标、体积、敏感字段检查及回交目录。确认后单向上传，回读校验后提供复制和下载。收到 replyTo 或手选对应交接，允许同任务多轮部分回交。",
+      "acceptance": "私有仓库访问不可假定；仅提供获准摘要或选择的文件。覆盖拒绝上传、剪贴板失败、回交缺 ID、旧基线、重复、冲突、普通文本与文档。",
+      "evidence": "发件预览、READY、重读摘要、回交关联和手工回退记录",
+      "test": "node --test \"tests/v220/nodes/R82/T05/*.test.mjs\""
+    },
+    {
+      "id": "T06",
+      "title": "工作台、Chat、DAG 共用交接操作",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "T05"
+      ],
+      "write": [
+        "apps/tally-web/src/{features/v220,shell,i18n}, packages/tally-engineering-business/src/continuity/intent.ts",
+        "tests/v220/nodes/R82/T06/"
+      ],
+      "inputs": "T02–T05 与 R8.1 Resume/Handoff/Receipt/Actions、现有任务和设置页",
+      "steps": "复用同一 service 与对话框。工作台显示收件、等回交和异常；任务/DAG 提供交给 Gemini、检查回交；Chat 支持检查更新、准备交接、核对回报。只读指令只打开预览。保留导出到文件与复制粘贴。",
+      "acceptance": "生产入口 390/1280、中英文、键盘与焦点、刷新/返回、切项目、保留草稿、无配置、空态和恢复。所有入口显示同一包、分支和下一步。",
+      "evidence": "浏览器操作及请求摘要，记录首次收发实际点击路径与卡点",
+      "test": "node --test \"tests/v220/nodes/R82/T06/*.test.mjs\""
+    },
+    {
+      "id": "T07",
+      "title": "并发、恢复和撤销",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P1",
+      "dependsOn": [
+        "T05"
+      ],
+      "write": [
+        "apps/tally-host/src/{storage,continuity/exchange}, packages/tally-engineering-business/src/continuity",
+        "tests/v220/nodes/R82/T07/"
+      ],
+      "inputs": "E03、R81 Store CAS、apply receipt、T05 状态",
+      "steps": "以短事务保存操作意图和结果；网络在事务外。实现同包单写、失败重试、重启重查、撤销未发送、停止轮询及已应用快照回退。远端保持追加。",
+      "acceptance": "两窗口并发、上传和回读间 kill、确认掉线、恢复后重复下载、跨用户、旧回复与项目切换。断言一次有效提交、旧历史不变、无重复派发。",
+      "evidence": "故障点矩阵、执行次数、重启前后 revision 与去重键",
+      "test": "node --test \"tests/v220/nodes/R82/T07/*.test.mjs\""
+    },
+    {
+      "id": "T08",
+      "title": "安装版与真实协作验收",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "T06",
+        "T07"
+      ],
+      "write": [
+        "tests/v220/journeys/r82, docs/validation/r8.2, docs/research/v2/OUTPUT_LEDGER.md",
+        "tests/v220/nodes/R82/T08/"
+      ],
+      "inputs": "两仓锁定提交、ACCEPTANCE.md、Windows 原生 Host + Chrome",
+      "steps": "执行离线、真实 rclone、真实 Drive、Gemini Web 人工交接分层旅程。对 Tally 当前已推送提交回读，用合成材料验证。MT-Pruning 仅在已指定只读目录抽查获准数据，否则独立列缺口。",
+      "acceptance": "逐项可重放，证据完整且脱敏。真实 Gemini 不可用时保留待用户启动的短词与包，不能以人工仿冒回交宣称端到端成功。",
+      "evidence": "两仓源码及证据 SHA/tree、结果清单、失败经验、限制和交接回执",
+      "test": "node --test \"tests/v220/nodes/R82/T08/*.test.mjs\""
+    }
+  ]
+}
