@@ -481,8 +481,9 @@ type NextEvidenceLike = {
   href?: string
 }
 
-const EV_FAIL_RE = /(?:\bFAIL(?:ED|URE)?\b|\bENOENT\b|\bAssertionError\b|\bnot ok\b|失败|未通过|不通过)/i
-const EV_FAIL_GLOBAL = /(?:\bFAIL(?:ED|URE)?\b|\bENOENT\b|\bAssertionError\b|\bnot ok\b|失败|未通过|不通过)/gi
+const EV_FAIL_SOURCE = '(?:\\bFAIL(?:ED|URES?)?\\b|\\bENOENT\\b|\\bAssertionError\\b|\\bnot ok\\b|失败|未通过|不通过)'
+const EV_FAIL_RE = new RegExp(EV_FAIL_SOURCE, 'i')
+const EV_FAIL_GLOBAL = new RegExp(EV_FAIL_SOURCE, 'gi')
 const EV_MISSING_RE = /(?:缺少|缺失|缺证|未找到|找不到|未提供|尚未提供)|\b(?:missing|outstanding|pending)\b(?:\s+[A-Za-z0-9_.-]+){0,4}\s+(?:verification|evidence|checks?|receipts?|artifacts?|archives?|validation)\b/i
 const EV_PARTIAL_RE = /(?:\[[ \t]\]|\bTODO\b|\bFIXME\b|未完成)/i
 const EV_CLAIM_RE = /(?:\bIMPLEMENTATION_READY\b|\bREADY_FOR_(?:REVIEW|MERGE)\b|外部完成声明|已交付|已完成|实现完成|开发完成|交付完成|测试通过|构建通过|全部通过|\bpassed\b)/i
@@ -495,11 +496,82 @@ const MATERIAL_CLASS_PRECEDENCE: readonly MaterialEvidenceClass[] = [
 
 type EvidenceSegment = {lineKey: string, index: number, text: string, cls: MaterialEvidenceClass, hits: number}
 
+// Local failure-mention analysis: each failure token is judged only by its immediate clause context.
+// Zero-count (0/零/zero/no/无/没有) and negated (不是/并非/not/without) failure mentions never count as
+// real failures, but never suppress a separate real failure later in the same sentence ("0失败，导出测试失败").
+const BEFORE_CLAUSE_DELIM_RE = /[，,。；;！？!?\n\r、：:]/
+const AFTER_CLAUSE_DELIM_RE = /[，,。；;！？!?\n\r、]/
+const BEFORE_UNIT_TAIL_RE = /(?:\s+|项|个|条|次|例|件|tests?|cases?|checks?)+$/i
+const NEG_UNIT_TAIL_RE = /(?:\s+|an?|any|项|个|条|次|例|件|tests?|cases?|checks?)+$/i
+// Postfix zero counts: 失败0项 / 失败 0 项 / 失败数为0 / failed: 0 / failures = 0 / fail 0.
+// (?![\d]|\.\d) rejects non-zero counts (10, 01) and decimals (0.5) while allowing trailing sentence dot.
+const AFTER_ZERO_COUNT_RE = /^\s*[（(]?\s*(?:(?:count|总数|数量|次数|数|项)\s*){0,2}(?:为|是|=|:|：|\bis\b)?\s*(?:0|零)(?![\d]|\.\d)/i
+
+function trailingZeroQuantifier(before: string): boolean {
+  const s = before.replace(BEFORE_UNIT_TAIL_RE, '').replace(/\s+$/, '')
+  if (!s) return false
+  if (s.endsWith('0')) {
+    // Reject 10/20/100 or identifier tails (A01/B0): preceding char must not be alphanumeric/dot.
+    return !/[A-Za-z0-9_.]/.test(s.charAt(s.length - 2))
+  }
+  if (s.endsWith('零')) {
+    const prev = s.charAt(s.length - 2)
+    return prev !== '非' && !/[0-9.]/.test(prev) // 非零失败 is a non-zero failure
+  }
+  if (/(?:^|[^A-Za-z0-9_-])(?:zero|no)$/i.test(s)) return true
+  if (/(?<!有)无$/.test(s)) return true // 无失败 (but not 有无失败)
+  if (/(?<!不)没有$/.test(s)) return true // 没有失败 (but not 不是没有失败)
+  return false
+}
+
+function isNegatedFailure(before: string): boolean {
+  const s = before.replace(NEG_UNIT_TAIL_RE, '').replace(/\s+$/, '')
+  if (!s) return false
+  // Only explicit negation of failure itself; never bare 不/未 prefixes that form 未通过/不通过 (those are tokens).
+  if (/(?:不是|并非|非|未|不算|不构成|不视为|未出现|未发生)$/.test(s)) return true
+  return /(?:^|[^A-Za-z0-9_-])(?:not|never|without)$/i.test(s)
+}
+
+type FailureMentionStats = {realCount: number, firstRealIndex: number, firstRealEnd: number, hasZeroClaim: boolean}
+
+function analyzeFailureMentions(text: string): FailureMentionStats {
+  const out: FailureMentionStats = {realCount: 0, firstRealIndex: -1, firstRealEnd: 0, hasZeroClaim: false}
+  if (!text) return out
+  // matchAll iterates a fresh internal RegExp clone and never mutates EV_FAIL_GLOBAL.lastIndex.
+  for (const m of text.matchAll(EV_FAIL_GLOBAL)) {
+    const tok = m[0] ?? ''
+    if (!tok) continue
+    const idx = m.index ?? 0
+    const beforeParts = text.slice(Math.max(0, idx - 60), idx).split(BEFORE_CLAUSE_DELIM_RE)
+    const before = beforeParts[beforeParts.length - 1] ?? ''
+    const afterParts = text.slice(idx + tok.length, Math.min(text.length, idx + tok.length + 60)).split(AFTER_CLAUSE_DELIM_RE)
+    const after = afterParts[0] ?? ''
+    if (trailingZeroQuantifier(before) || AFTER_ZERO_COUNT_RE.test(after)) {
+      out.hasZeroClaim = true
+      continue
+    }
+    if (isNegatedFailure(before)) continue
+    out.realCount++
+    if (out.firstRealIndex < 0) {
+      out.firstRealIndex = idx
+      out.firstRealEnd = idx + tok.length
+    }
+  }
+  return out
+}
+
+function firstExplicitFailureAnchor(text: string): {index: number, end: number} | null {
+  const s = analyzeFailureMentions(text)
+  return s.firstRealIndex >= 0 ? {index: s.firstRealIndex, end: s.firstRealEnd} : null
+}
+
 function segmentEvidenceClass(text: string): {cls: MaterialEvidenceClass, hits: number} {
-  if (EV_FAIL_RE.test(text)) return {cls: 'explicit-failure', hits: text.match(EV_FAIL_GLOBAL)?.length ?? 1}
+  const f = analyzeFailureMentions(text)
+  if (f.realCount > 0) return {cls: 'explicit-failure', hits: f.realCount}
   if (EV_MISSING_RE.test(text)) return {cls: 'missing-evidence', hits: 1}
   if (EV_PARTIAL_RE.test(text)) return {cls: 'partial-work', hits: 1}
-  if (EV_CLAIM_RE.test(text)) return {cls: 'completion-claim', hits: 1}
+  // Zero-failure self-reports ("0 失败", "失败0项", "no failures") are unverified claims, never independent pass proof.
+  if (EV_CLAIM_RE.test(text) || f.hasZeroClaim) return {cls: 'completion-claim', hits: 1}
   return {cls: 'unclassified', hits: 0}
 }
 
@@ -555,8 +627,9 @@ function windowForClass(segments: readonly EvidenceSegment[], cls: MaterialEvide
   let bestText = best.text.slice(0, cap).trim()
   // Never slice off the failing tail if a single segment exceeds the cap: keep both ends bounded.
   if (best.text.length > cap) {
-    const m = EV_FAIL_RE.exec(best.text) ?? EV_MISSING_RE.exec(best.text) ?? EV_PARTIAL_RE.exec(best.text) ?? EV_CLAIM_RE.exec(best.text)
-    const pos = m ? m.index : 0
+    const fa = firstExplicitFailureAnchor(best.text)
+    const m = fa ? null : (EV_FAIL_RE.exec(best.text) ?? EV_MISSING_RE.exec(best.text) ?? EV_PARTIAL_RE.exec(best.text) ?? EV_CLAIM_RE.exec(best.text))
+    const pos = fa ? fa.index : (m ? m.index : 0)
     const start = Math.max(0, Math.min(pos - Math.floor(cap * 0.4), best.text.length - cap))
     bestText = best.text.slice(start, start + cap).trim()
   }
@@ -658,9 +731,10 @@ export function fitMaterialWindow(text: string, maxChars: number): string {
   const cap = Math.max(24, Math.min(200, Math.floor(maxChars)))
   const clean = sanitizeExcerptField(text, 200)
   if (clean.length <= cap) return clean
-  const m = EV_FAIL_RE.exec(clean) ?? EV_MISSING_RE.exec(clean) ?? EV_PARTIAL_RE.exec(clean) ?? EV_CLAIM_RE.exec(clean)
-  const anchorIdx = m ? m.index : 0
-  const anchorEnd = m ? m.index + m[0].length : 0
+  const fa = firstExplicitFailureAnchor(clean)
+  const m = fa ? null : (EV_FAIL_RE.exec(clean) ?? EV_MISSING_RE.exec(clean) ?? EV_PARTIAL_RE.exec(clean) ?? EV_CLAIM_RE.exec(clean))
+  const anchorIdx = fa ? fa.index : (m ? m.index : 0)
+  const anchorEnd = fa ? fa.end : (m ? m.index + m[0].length : 0)
   let start = Math.max(0, Math.min(anchorIdx - Math.floor(cap * 0.25), clean.length - cap))
   while (start > 0 && start < anchorIdx - 2 && /[A-Za-z0-9_]/.test(clean[start] ?? '') && /[A-Za-z0-9_]/.test(clean[start - 1] ?? '')) start++
   const slice = clean.slice(start, start + cap)
