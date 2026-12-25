@@ -1,0 +1,40 @@
+{
+  "file": "j02-checks.json",
+  "total": 2,
+  "pass": 2,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "no_ads_dirty_preview_flags_uncommitted_paths_and_candidates_editable",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "dirty": true,
+        "committedFlag": false,
+        "staged": [],
+        "unstaged": [
+          "src/d.ts"
+        ],
+        "untracked": [
+          "untracked.txt"
+        ],
+        "unmatchedCount": 2,
+        "editedMatchBasis": "EXPLICIT",
+        "excludeRemoved": true
+      }
+    },
+    {
+      "name": "uncommitted_dirty_write_set_not_counted_as_verified_delivery_even_with_pass_receipt",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "applyStatus": 200,
+        "progress": "PARTIAL",
+        "reconciliation": "STALE",
+        "evidenceIds": [
+          "ev-j02-dirty-pass-attempt"
+        ]
+      }
+    }
+  ]
+}

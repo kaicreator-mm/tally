@@ -1,0 +1,23 @@
+{
+  "id": "B_STEP1_APPLIED_SNAPSHOT_CLAIMED_ONLY",
+  "expected": "applied Snapshot records FEATURE_GAMMA CLAIMED_ONLY linked to previous revision 1",
+  "pass": true,
+  "observed": {
+    "revision": 2,
+    "previousRevision": 1,
+    "gamma": {
+      "taskKey": {
+        "projectId": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+        "versionId": "95370adb-dd23-44b0-92d9-6a51af53a4d5",
+        "phase": "implementation",
+        "taskId": "FEATURE_GAMMA"
+      },
+      "evidenceIds": [
+        "ev-claim-gamma-a-pv-de673a0a28152c1d320caf42",
+        "ev-claim-gamma-b-pv-de673a0a28152c1d320caf42"
+      ],
+      "progress": "CLAIMED_ONLY",
+      "reconciliation": "CURRENT"
+    }
+  }
+}

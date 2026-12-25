@@ -1,0 +1,24 @@
+{
+  "id": "A-SYNC-IDEMPOTENCY-AND-DB-ZERO-EXTERNAL-DISPATCH",
+  "expected": "repeating identical sync adds 0 new distinct tasks, 0 duplicate evidence rows, 0 attempts/dispatches/claims; same requestId replay returns original snapshot and different body on same key refuses 409",
+  "status": "PASS",
+  "observed": {
+    "newValidTasksAdded": 0,
+    "taskCountBefore": 4,
+    "taskCountAfter": 4,
+    "revisionBefore": 3,
+    "revisionAfterRepeat": 4,
+    "duplicateEvidenceRowsAdded": 0,
+    "attemptsAdded": 0,
+    "dispatchRequestsAdded": 0,
+    "claimsAdded": 0,
+    "distinctObsIdsBefore": 7,
+    "distinctObsIdsAfter": 7,
+    "stateByteEqualAfterRestart": true,
+    "snapshotSuggestionCardsEqualAfterRestart": true,
+    "sameKeyReplayStatus": 200,
+    "sameKeyReplayReturnedOriginal": true,
+    "sameKeyDifferentBodyStatus": 409,
+    "finalRevision": 4
+  }
+}

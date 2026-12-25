@@ -1,0 +1,63 @@
+{
+  "file": "j12-checks.json",
+  "total": 2,
+  "pass": 2,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "default_staged_next_route_read_only_no_redispatch_no_store_execution_writes",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "cardsCount": 2,
+        "readOnly": true,
+        "dispatched": false,
+        "executed": false,
+        "allCardsNonExecutable": true,
+        "hasScheduleSummary": true,
+        "nextGaps": [],
+        "snapshotUnchanged": true
+      }
+    },
+    {
+      "name": "staged_store_and_schedule_coordination_leases_overlap_gpu_busy_cpu_continues",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "leaseState": "HELD",
+        "leaseStateKnown": true,
+        "parallelIds": [
+          "C_CPU_OK"
+        ],
+        "recommendedIds": [
+          "C_CPU_OK"
+        ],
+        "restricted": [
+          {
+            "id": "G_GPU",
+            "blockers": [
+              "RESOURCE_BUSY",
+              "GPU_BUSY"
+            ]
+          },
+          {
+            "id": "L_HELD",
+            "blockers": [
+              "ACTIVE_LEASE",
+              "LEASE_HELD"
+            ]
+          },
+          {
+            "id": "OVERLAP_LEASE",
+            "blockers": [
+              "WRITE_SET_CONFLICT",
+              "ACTIVE_LEASE",
+              "LEASE_HELD"
+            ]
+          }
+        ],
+        "storeAndClaimsUnchanged": true
+      }
+    }
+  ]
+}

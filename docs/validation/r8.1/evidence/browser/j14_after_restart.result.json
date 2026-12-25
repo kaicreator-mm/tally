@@ -1,0 +1,16 @@
+{
+  "scenario": "j14_after_restart",
+  "passed": 1,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "restart_open_same_db_session_and_baseline_survive",
+      "ok": true,
+      "detail": {
+        "revision": "8",
+        "cookieSurvivedPortChange": true
+      }
+    }
+  ],
+  "pageErrors": []
+}

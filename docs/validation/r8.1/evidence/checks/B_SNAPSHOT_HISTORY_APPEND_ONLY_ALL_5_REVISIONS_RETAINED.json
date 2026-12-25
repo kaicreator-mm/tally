@@ -1,0 +1,22 @@
+{
+  "id": "B_SNAPSHOT_HISTORY_APPEND_ONLY_ALL_5_REVISIONS_RETAINED",
+  "expected": "revisions 1..5 all retained unmodified in Store; zero attempts, zero dispatch_requests, zero claims created by continuity flow",
+  "pass": true,
+  "observed": {
+    "revisions": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "allSnapshotsByteEqual": true,
+    "counts": {
+      "continuity_snapshots": 5,
+      "continuity_handoffs": 1,
+      "attempts": 0,
+      "dispatch_requests": 0,
+      "claims": 0
+    }
+  }
+}

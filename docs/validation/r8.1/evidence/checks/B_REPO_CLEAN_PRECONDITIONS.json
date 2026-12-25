@@ -1,0 +1,12 @@
+{
+  "id": "B_REPO_CLEAN_PRECONDITIONS",
+  "expected": "no ADS, no git remote / Issue source, zero Tally identifiers in path or tracked contents",
+  "pass": true,
+  "observed": {
+    "hasAds": false,
+    "remotes": "",
+    "tallyHits": [],
+    "trackedCount": 7,
+    "pathHasTally": false
+  }
+}

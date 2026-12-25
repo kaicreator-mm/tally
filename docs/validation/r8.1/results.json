@@ -1,0 +1,4397 @@
+{
+  "schemaVersion": 1,
+  "round": "R8.1 C12",
+  "issue": 780,
+  "generatedAt": "2026-12-25T09:26:58.640Z",
+  "sourceSha": "9974942630f7569a92a6703b6081de46f3a8b91f",
+  "sourceTree": "4d99bbcff26b7977cca2696a25b3237d8d2ee24d",
+  "parentSourceSha": "5fab443005712f9a8b38a06920bac9ddb491411a",
+  "stage": {
+    "pin": "790fb2b652db5de50eae91fc171470379ee4627df2757ac785f6e2f69057406a",
+    "files": 863,
+    "platform": "win32",
+    "arch": "x64",
+    "realDirectoryPackages": {
+      "@kaicreator/domain-harness": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      },
+      "@photostructure/sqlite": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      },
+      "node-addon-api": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      },
+      "node-gyp-build": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      },
+      "yaml": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      }
+    },
+    "note": "stage.mjs built from exact SOURCE checkout; unmodified stage.mjs and runtime-gate safety checks intact"
+  },
+  "statusSummary": {
+    "PASS": 99,
+    "FAIL": 0,
+    "NOT_RUN": 0,
+    "ENV_BLOCKED": 0,
+    "total": 99
+  },
+  "byStatus": {
+    "PASS": [
+      "tsc-contracts",
+      "tsc-business",
+      "tsc-host",
+      "tsc-web",
+      "web-npm-test",
+      "web-npm-build",
+      "verify-W01",
+      "verify-W02",
+      "verify-W04",
+      "verify-W06",
+      "verify-W10",
+      "verify-R8-unregistered-contract",
+      "verify-C12-unregistered-contract",
+      "local-C01",
+      "local-C02",
+      "local-C03",
+      "local-C04",
+      "local-C05",
+      "local-C06",
+      "local-C07",
+      "local-C08",
+      "local-C09",
+      "local-C10",
+      "local-C11",
+      "local-C12",
+      "R8-node-tests",
+      "R8-W01-W02-W04-W06-W10-node-sum",
+      "reg-A02",
+      "reg-A01",
+      "reg-H04",
+      "reg-K03",
+      "reg-M01",
+      "reg-business-unit",
+      "cutover-smoke-real-stage",
+      "cutover-smoke-browser-real-stage",
+      "browser-W02-browser",
+      "browser-W02-project-create-browser",
+      "browser-W02-settings-preferences-browser",
+      "browser-W04-browser",
+      "browser-W06-browser",
+      "browser-W10-browser",
+      "browser-R8-browser",
+      "browser-R8-production",
+      "stage-mjs-final",
+      "A-W02-ORIGINAL-PACKAGE-AND-R8-SOURCE-CHECK",
+      "A-REAL-GITHUB-READ-ONLY-TRANSPORT-AND-CHAIN",
+      "A-LOCAL-GIT-READ-ONLY-CHECKOUT-CONSISTENT",
+      "A-REAL-GITHUB-MAIN-REF-SCOPE-BASELINE",
+      "A-R7-R8-SOURCE-AND-APPENDED-EVIDENCE-DISTINGUISHED",
+      "A-W02-FIRST-SUGGESTION-DIRECTLY-LOCATES-CHECK",
+      "A-R8-SELFTEST-REPORT-LOW-TRUST-AND-APPEND-PRESERVES-ORIGINAL",
+      "A-SYNC-IDEMPOTENCY-AND-DB-ZERO-EXTERNAL-DISPATCH",
+      "A-FIXED-COMMIT-HISTORICAL-REPLAY-NO-OVERWRITE",
+      "A-UNPARSED-MATERIAL-CLUES-AND-LOCATORS-PRESERVED",
+      "A-HUMAN-MAPPING-DECISION-TRACEABLE-AND-SERVER-ACTOR",
+      "A-REAL-CHROME-UI-SCENARIOS-EXECUTED",
+      "A-UI-PREVIEW-DID-NOT-MUTATE-CONFIRMED-SNAPSHOT",
+      "A-GITHUB-TRANSPORT-GET-ONLY-NO-EXTERNAL-WRITE",
+      "A-UI-ui_displays_real_github_main_baseline_head_and_tree",
+      "A-UI-ui_preview_cancel_no_progress_change",
+      "A-UI-ui_next_card_directly_locates_w02_check",
+      "A-UI-ui_receipt_issue_url_preview_and_openable_github_link",
+      "A-UI-element_finder_14_pool_candidates_not_auto_adopted",
+      "A-UI-ui_390_no_overflow",
+      "A-UI-SHELL-REF-SCOPE",
+      "REAL-A",
+      "B_REPO_CLEAN_PRECONDITIONS",
+      "B_STAGED_HOST_INIT_OPEN_LOGIN",
+      "B_HANDOFF_EXPORTED_NOT_SENT",
+      "B_INDEPENDENT_FEATURES_TESTS_PASS_AT_BASE",
+      "B_BASE_SNAPSHOT_A_B_VERIFIED_C_UNKNOWN",
+      "B_STEP1_PLAIN_TEXT_CLAIM_NOT_VERIFIED",
+      "B_STEP1_APPLIED_SNAPSHOT_CLAIMED_ONLY",
+      "B_STEP2_COMMIT_PARTIAL_TESTS_PARTIAL_PROGRESS",
+      "B_STEP3A_FAILING_EVIDENCE_BLOCKS_VERIFIED",
+      "B_STEP3B_SUCCESS_EVIDENCE_VERIFIED_CURRENT",
+      "B_DIRTY_UNCOMMITTED_NOT_DELIVERED_AND_REPO_UNTOUCHED",
+      "B_SNAPSHOT_HISTORY_APPEND_ONLY_ALL_5_REVISIONS_RETAINED",
+      "B_BARE_START_MJS_CHILD_REOPENS_DB_AND_READS_IDENTICAL_SNAPSHOT",
+      "REAL-B",
+      "J01",
+      "J01-SHELL-IMPORT-ROUTE",
+      "J02",
+      "J03",
+      "J04",
+      "J05",
+      "J06",
+      "J07",
+      "J08",
+      "J09",
+      "J10",
+      "J11",
+      "J12",
+      "J13",
+      "J13-DEFAULT-FEEDBACK-RESTART",
+      "J13-STORE-WIRED-FEEDBACK",
+      "J14",
+      "C12-CROSS-USER-ISOLATION",
+      "J15"
+    ],
+    "FAIL": [],
+    "NOT_RUN": [],
+    "ENV_BLOCKED": []
+  },
+  "j01to15Summary": {
+    "pass": 15,
+    "total": 15,
+    "byId": [
+      {
+        "id": "J01",
+        "status": "PASS"
+      },
+      {
+        "id": "J02",
+        "status": "PASS"
+      },
+      {
+        "id": "J03",
+        "status": "PASS"
+      },
+      {
+        "id": "J04",
+        "status": "PASS"
+      },
+      {
+        "id": "J05",
+        "status": "PASS"
+      },
+      {
+        "id": "J06",
+        "status": "PASS"
+      },
+      {
+        "id": "J07",
+        "status": "PASS"
+      },
+      {
+        "id": "J08",
+        "status": "PASS"
+      },
+      {
+        "id": "J09",
+        "status": "PASS"
+      },
+      {
+        "id": "J10",
+        "status": "PASS"
+      },
+      {
+        "id": "J11",
+        "status": "PASS"
+      },
+      {
+        "id": "J12",
+        "status": "PASS"
+      },
+      {
+        "id": "J13",
+        "status": "PASS"
+      },
+      {
+        "id": "J14",
+        "status": "PASS"
+      },
+      {
+        "id": "J15",
+        "status": "PASS"
+      }
+    ]
+  },
+  "experienceRecordsByFile": {
+    "BROWSER_ENV.jsonl": 1,
+    "C01.jsonl": 11,
+    "C02.jsonl": 6,
+    "C03.jsonl": 6,
+    "C04.jsonl": 6,
+    "C05.jsonl": 5,
+    "C06.jsonl": 10,
+    "C07.jsonl": 10,
+    "C08.jsonl": 10,
+    "C09.jsonl": 4,
+    "C10.jsonl": 5,
+    "C11.jsonl": 8,
+    "C12.jsonl": 14,
+    "ENV.jsonl": 2,
+    "W02.jsonl": 4
+  },
+  "results": [
+    {
+      "id": "tsc-contracts",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "typecheck-tsc",
+      "inputSummary": "packages/tally-contracts tsconfig.json",
+      "expected": "tsc --noEmit exit 0",
+      "observed": {
+        "lastStdoutLine": "",
+        "durationMs": 1582,
+        "stdoutBytes": 0,
+        "exitCode": 0
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\node_modules\\typescript\\bin\\tsc --noEmit -p D:\\xDev\\tally\\tally-i780-k3\\packages\\tally-contracts\\tsconfig.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/tsc-contracts.stdout.log",
+        "evidence/local-matrix/tsc-contracts.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "tsc-business",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "typecheck-tsc",
+      "inputSummary": "packages/tally-engineering-business tsconfig.json",
+      "expected": "tsc --noEmit exit 0",
+      "observed": {
+        "lastStdoutLine": "",
+        "durationMs": 5987,
+        "stdoutBytes": 0,
+        "exitCode": 0
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\node_modules\\typescript\\bin\\tsc --noEmit -p D:\\xDev\\tally\\tally-i780-k3\\packages\\tally-engineering-business\\tsconfig.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/tsc-business.stdout.log",
+        "evidence/local-matrix/tsc-business.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "tsc-host",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "typecheck-tsc",
+      "inputSummary": "apps/tally-host tsconfig.json",
+      "expected": "tsc --noEmit exit 0",
+      "observed": {
+        "lastStdoutLine": "",
+        "durationMs": 8001,
+        "stdoutBytes": 0,
+        "exitCode": 0
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\node_modules\\typescript\\bin\\tsc --noEmit -p D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-host\\tsconfig.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/tsc-host.stdout.log",
+        "evidence/local-matrix/tsc-host.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "tsc-web",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "typecheck-tsc",
+      "inputSummary": "apps/tally-web tsconfig.json",
+      "expected": "tsc --noEmit exit 0",
+      "observed": {
+        "lastStdoutLine": "",
+        "durationMs": 8718,
+        "stdoutBytes": 0,
+        "exitCode": 0
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\node_modules\\typescript\\bin\\tsc --noEmit -p D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\tsconfig.json"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/tsc-web.stdout.log",
+        "evidence/local-matrix/tsc-web.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "web-npm-test",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "web-unit-tests",
+      "inputSummary": "apps/tally-web npm run test",
+      "expected": "Web unit tests all pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 171,
+        "pass": 171,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 2374
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node_modules\\npm\\bin\\npm-cli.js run test"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 171,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/web-npm-test.stdout.log",
+        "evidence/local-matrix/web-npm-test.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "web-npm-build",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "web-production-build",
+      "inputSummary": "apps/tally-web npm run build (production registry build)",
+      "expected": "production build exit 0",
+      "observed": {
+        "lastStdoutLine": "\u001b[32m✓ built in 2.06s\u001b[39m",
+        "durationMs": 3217,
+        "stdoutBytes": 701,
+        "exitCode": 0
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node_modules\\npm\\bin\\npm-cli.js run build"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/web-npm-build.stdout.log",
+        "evidence/local-matrix/web-npm-build.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "verify-W01",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "verify.mjs-registered-target",
+      "inputSummary": "node scripts/v220/verify.mjs --task W01 (registered in targets.json)",
+      "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+      "observed": {
+        "verifyMode": "full",
+        "reason": "SOURCE_CHECKS_PASSED",
+        "discovered": 97,
+        "checks": [
+          {
+            "name": "node:test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web build",
+            "exit": 0
+          }
+        ]
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W01"
+      ],
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "passFailSkip": {
+        "pass": 97,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/verify-W01.stdout.log",
+        "evidence/local-matrix/verify-W01.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "verify-W02",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "verify.mjs-registered-target",
+      "inputSummary": "node scripts/v220/verify.mjs --task W02 (registered in targets.json)",
+      "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+      "observed": {
+        "verifyMode": "full",
+        "reason": "SOURCE_CHECKS_PASSED",
+        "discovered": 15,
+        "checks": [
+          {
+            "name": "node:test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web build",
+            "exit": 0
+          }
+        ]
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W02"
+      ],
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "passFailSkip": {
+        "pass": 15,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/verify-W02.stdout.log",
+        "evidence/local-matrix/verify-W02.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "verify-W04",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "verify.mjs-registered-target",
+      "inputSummary": "node scripts/v220/verify.mjs --task W04 (registered in targets.json)",
+      "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+      "observed": {
+        "verifyMode": "full",
+        "reason": "SOURCE_CHECKS_PASSED",
+        "discovered": 4,
+        "checks": [
+          {
+            "name": "node:test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web build",
+            "exit": 0
+          }
+        ]
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W04"
+      ],
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "passFailSkip": {
+        "pass": 4,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/verify-W04.stdout.log",
+        "evidence/local-matrix/verify-W04.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "verify-W06",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "verify.mjs-registered-target",
+      "inputSummary": "node scripts/v220/verify.mjs --task W06 (registered in targets.json)",
+      "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+      "observed": {
+        "verifyMode": "full",
+        "reason": "SOURCE_CHECKS_PASSED",
+        "discovered": 5,
+        "checks": [
+          {
+            "name": "node:test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web build",
+            "exit": 0
+          }
+        ]
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W06"
+      ],
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "passFailSkip": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/verify-W06.stdout.log",
+        "evidence/local-matrix/verify-W06.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "verify-W10",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "verify.mjs-registered-target",
+      "inputSummary": "node scripts/v220/verify.mjs --task W10 (registered in targets.json)",
+      "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+      "observed": {
+        "verifyMode": "full",
+        "reason": "SOURCE_CHECKS_PASSED",
+        "discovered": 3,
+        "checks": [
+          {
+            "name": "node:test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web test",
+            "exit": 0
+          },
+          {
+            "name": "apps/tally-web build",
+            "exit": 0
+          }
+        ]
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W10"
+      ],
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "passFailSkip": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/verify-W10.stdout.log",
+        "evidence/local-matrix/verify-W10.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "verify-R8-unregistered-contract",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "verify.mjs-boundary-check",
+      "inputSummary": "node scripts/v220/verify.mjs --task R8 (R8 not in targets.json)",
+      "expected": "exit 2 UNKNOWN_TASK; C12 runs R8 via direct node --test instead of impersonating an old ID",
+      "observed": {
+        "verifyMode": "full",
+        "reason": "UNKNOWN_TASK",
+        "discovered": 0,
+        "checks": [],
+        "exitCode": 2
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task R8"
+      ],
+      "exitCodes": [
+        2
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/verify-R8-unregistered-contract.stdout.log",
+        "evidence/local-matrix/verify-R8-unregistered-contract.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "verify-C12-unregistered-contract",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "verify.mjs-boundary-check",
+      "inputSummary": "node scripts/v220/verify.mjs --task C12 (Cxx not in targets.json)",
+      "expected": "exit 2 UNKNOWN_TASK; C12 never impersonates an old task ID",
+      "observed": {
+        "verifyMode": "full",
+        "reason": "UNKNOWN_TASK",
+        "discovered": 0,
+        "checks": [],
+        "exitCode": 2
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task C12"
+      ],
+      "exitCodes": [
+        2
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/verify-C12-unregistered-contract.stdout.log",
+        "evidence/local-matrix/verify-C12-unregistered-contract.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C01",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C01/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 35,
+        "pass": 35,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 3178
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C01/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 35,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C01.stdout.log",
+        "evidence/local-matrix/local-C01.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C02",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C02/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 9311
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C02/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 33,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C02.stdout.log",
+        "evidence/local-matrix/local-C02.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C03",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C03/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 35,
+        "pass": 35,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 2460
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C03/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 35,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C03.stdout.log",
+        "evidence/local-matrix/local-C03.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C04",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C04/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 3705
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C04/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 30,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C04.stdout.log",
+        "evidence/local-matrix/local-C04.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C05",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C05/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 25,
+        "pass": 25,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 4488
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C05/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 25,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C05.stdout.log",
+        "evidence/local-matrix/local-C05.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C06",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C06/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 30,
+        "pass": 30,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 81965
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C06/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 30,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C06.stdout.log",
+        "evidence/local-matrix/local-C06.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C07",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C07/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 13314
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C07/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 19,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C07.stdout.log",
+        "evidence/local-matrix/local-C07.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C08",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C08/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 29197
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C08/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 23,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C08.stdout.log",
+        "evidence/local-matrix/local-C08.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C09",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C09/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 20,
+        "pass": 20,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 32900
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C09/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 20,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C09.stdout.log",
+        "evidence/local-matrix/local-C09.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C10",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C10/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 23,
+        "pass": 23,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 11970
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C10/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 23,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C10.stdout.log",
+        "evidence/local-matrix/local-C10.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C11",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-local-node-test",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C11/*.test.mjs\" (L3 local command)",
+      "expected": "all tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 29,
+        "pass": 29,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 7408
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C11/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 29,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C11.stdout.log",
+        "evidence/local-matrix/local-C11.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "local-C12",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R81-C12-node-tests",
+      "inputSummary": "node --test \"tests/v220/nodes/R81/C12/*.test.mjs\" (C12 new tests incl. gate +/- tests, domain/Store checks, staged install/CLI/MCP/Chrome, acceptance fix regressions)",
+      "expected": "all C12 tests pass, 0 fail, 0 skip",
+      "observed": {
+        "tests": 28,
+        "pass": 28,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 84643
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R81/C12/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 28,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/local-C12.stdout.log",
+        "evidence/local-matrix/local-C12.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "R8-node-tests",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "R8-node-regression",
+      "inputSummary": "node --test \"tests/v220/nodes/R8/*.test.mjs\" (R8 direct, unregistered in targets.json)",
+      "expected": "R8 node tests 5/5 pass",
+      "observed": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 341
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/R8/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/R8-node-tests.stdout.log",
+        "evidence/local-matrix/R8-node-tests.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "R8-W01-W02-W04-W06-W10-node-sum",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "derived-aggregate",
+      "inputSummary": "Aggregate node test counts from verify probe results W01+W02+W04+W06+W10 plus R8 node tests",
+      "expected": "historical R8 128/129 missing-W02 package gap resolved on current tree with original SDK tgz; historical denominator recorded separately",
+      "observed": {
+        "lastStdoutLine": "aggregate derived from recorded probe results",
+        "durationMs": 101,
+        "stdoutBytes": 46,
+        "wProbePassed": 124,
+        "wProbeSum": "97+15+4+5+3",
+        "r8NodePassed": 5,
+        "totalPassed": 129,
+        "totalFail": 0,
+        "totalSkip": 0,
+        "historicalR8Reference": "128/129 node (missing W02 tgz on historical run), Web 167/167, browser scripts 8/8 — historical numbers preserved unchanged"
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --input-type=module -e console.log(\"aggregate derived from recorded probe results\")"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 129,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/R8-W01-W02-W04-W06-W10-node-sum.stdout.log",
+        "evidence/local-matrix/R8-W01-W02-W04-W06-W10-node-sum.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "reg-A02",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "affected-node-regression",
+      "inputSummary": "contracts A02 root surface",
+      "expected": "affected node regression passes",
+      "observed": {
+        "tests": 38,
+        "pass": 38,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 616
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/A02/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 38,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/reg-A02.stdout.log",
+        "evidence/local-matrix/reg-A02.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "reg-A01",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "affected-node-regression",
+      "inputSummary": "A01 runtime-gate contract tests",
+      "expected": "affected node regression passes",
+      "observed": {
+        "tests": 39,
+        "pass": 39,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 2959
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/A01/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 39,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/reg-A01.stdout.log",
+        "evidence/local-matrix/reg-A01.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "reg-H04",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "affected-node-regression",
+      "inputSummary": "H04 GitHub adapters",
+      "expected": "affected node regression passes",
+      "observed": {
+        "tests": 68,
+        "pass": 68,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 10500
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/H04/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 68,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/reg-H04.stdout.log",
+        "evidence/local-matrix/reg-H04.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "reg-K03",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "affected-node-regression",
+      "inputSummary": "K03 migrations tail order",
+      "expected": "affected node regression passes",
+      "observed": {
+        "tests": 12,
+        "pass": 12,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 3725
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/K03/*.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 12,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/reg-K03.stdout.log",
+        "evidence/local-matrix/reg-K03.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "reg-M01",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "affected-node-regression",
+      "inputSummary": "M01 migrations/install/launcher (cutover fence)",
+      "expected": "affected node regression passes",
+      "observed": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 77283
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test tests/v220/nodes/M01/migrations.test.mjs tests/v220/nodes/M01/install.test.mjs tests/v220/nodes/M01/local-launcher.test.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 15,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/reg-M01.stdout.log",
+        "evidence/local-matrix/reg-M01.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "reg-business-unit",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "business-unit-regression",
+      "inputSummary": "packages/tally-engineering-business npm test (unit test/*.test.mjs)",
+      "expected": "business unit tests all pass",
+      "observed": {
+        "tests": 196,
+        "pass": 196,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 1346
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node_modules\\npm\\bin\\npm-cli.js test"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 196,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/reg-business-unit.stdout.log",
+        "evidence/local-matrix/reg-business-unit.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "cutover-smoke-real-stage",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "cutover-smoke-real-stage",
+      "inputSummary": "node tests/v220/cutover/smoke.mjs (calls unmodified stage.mjs + staged start.mjs child)",
+      "expected": "real stage, integrity pin, init/open, drift refusal PASS",
+      "observed": {
+        "lastStdoutLine": "{\"pin\":\"790fb2b652db5de50eae91fc171470379ee4627df2757ac785f6e2f69057406a\",\"files\":863,\"browser\":false,\"restored\":true,\"driftRefused\":true}",
+        "durationMs": 14348,
+        "stdoutBytes": 139
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe tests/v220/cutover/smoke.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/cutover-smoke-real-stage.stdout.log",
+        "evidence/local-matrix/cutover-smoke-real-stage.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "cutover-smoke-browser-real-stage",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "cutover-smoke-real-stage-browser",
+      "inputSummary": "node tests/v220/cutover/smoke.mjs --browser (real stage + staged child + Chrome first-run journey; env shim only supplies Python user-site path stripped by isolatedEnv)",
+      "expected": "unmodified smoke.mjs --browser exit 0 with driftRefused and FIRST_RUN journey pass",
+      "observed": {
+        "lastStdoutLine": "{\"pin\":\"790fb2b652db5de50eae91fc171470379ee4627df2757ac785f6e2f69057406a\",\"files\":863,\"browser\":true,\"restored\":false,\"driftRefused\":true}",
+        "durationMs": 17456,
+        "stdoutBytes": 139,
+        "exitCode": 0,
+        "resultLine": "{\"pin\":\"790fb2b652db5de50eae91fc171470379ee4627df2757ac785f6e2f69057406a\",\"files\":863,\"browser\":true,\"restored\":false,\"driftRefused\":true}",
+        "envShimNote": "PATH python.exe copy with python._pth pointing to existing user-site Playwright only; isolatedEnv and smoke scripts unmodified"
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe tests/v220/cutover/smoke.mjs --browser"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/cutover-smoke-browser-real-stage.stdout.log",
+        "evidence/local-matrix/cutover-smoke-browser-real-stage.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "browser-W02-browser",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "browser-script-regression-real-chrome",
+      "inputSummary": "python tests/v220/nodes/W02/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+      "expected": "Chromium script exit 0 on real Chrome",
+      "observed": {
+        "lastStdoutLine": "W02 Chromium assertions passed",
+        "durationMs": 3067,
+        "stdoutBytes": 32,
+        "exitCode": 0
+      },
+      "commands": [
+        "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W02\\browser.py"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/browser-W02-browser.stdout.log",
+        "evidence/local-matrix/browser-W02-browser.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "browser-W02-project-create-browser",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "browser-script-regression-real-chrome",
+      "inputSummary": "python tests/v220/nodes/W02/project-create-browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+      "expected": "Chromium script exit 0 on real Chrome",
+      "observed": {
+        "lastStdoutLine": "VALID_REPOSITORY_CREATE_PASS",
+        "durationMs": 2963,
+        "stdoutBytes": 125,
+        "exitCode": 0
+      },
+      "commands": [
+        "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W02\\project-create-browser.py"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/browser-W02-project-create-browser.stdout.log",
+        "evidence/local-matrix/browser-W02-project-create-browser.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "browser-W02-settings-preferences-browser",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "browser-script-regression-real-chrome",
+      "inputSummary": "python tests/v220/nodes/W02/settings-preferences-browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+      "expected": "Chromium script exit 0 on real Chrome",
+      "observed": {
+        "lastStdoutLine": "SYSTEM_TO_AGENT_USES_LATEST_CONCURRENCY_PASS",
+        "durationMs": 2743,
+        "stdoutBytes": 179,
+        "exitCode": 0
+      },
+      "commands": [
+        "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W02\\settings-preferences-browser.py"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/browser-W02-settings-preferences-browser.stdout.log",
+        "evidence/local-matrix/browser-W02-settings-preferences-browser.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "browser-W04-browser",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "browser-script-regression-real-chrome",
+      "inputSummary": "python tests/v220/nodes/W04/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+      "expected": "Chromium script exit 0 on real Chrome",
+      "observed": {
+        "lastStdoutLine": "",
+        "durationMs": 2437,
+        "stdoutBytes": 0,
+        "exitCode": 0
+      },
+      "commands": [
+        "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W04\\browser.py"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/browser-W04-browser.stdout.log",
+        "evidence/local-matrix/browser-W04-browser.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "browser-W06-browser",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "browser-script-regression-real-chrome",
+      "inputSummary": "python tests/v220/nodes/W06/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+      "expected": "Chromium script exit 0 on real Chrome",
+      "observed": {
+        "lastStdoutLine": "",
+        "durationMs": 2791,
+        "stdoutBytes": 0,
+        "exitCode": 0
+      },
+      "commands": [
+        "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W06\\browser.py"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/browser-W06-browser.stdout.log",
+        "evidence/local-matrix/browser-W06-browser.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "browser-W10-browser",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "browser-script-regression-real-chrome",
+      "inputSummary": "python tests/v220/nodes/W10/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+      "expected": "Chromium script exit 0 on real Chrome",
+      "observed": {
+        "lastStdoutLine": "W10_BROWSER_PASS",
+        "durationMs": 3782,
+        "stdoutBytes": 18,
+        "exitCode": 0
+      },
+      "commands": [
+        "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W10\\browser.py"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/browser-W10-browser.stdout.log",
+        "evidence/local-matrix/browser-W10-browser.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "browser-R8-browser",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "browser-script-regression-real-chrome",
+      "inputSummary": "python tests/v220/nodes/R8/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+      "expected": "Chromium script exit 0 on real Chrome",
+      "observed": {
+        "lastStdoutLine": "390 PASS",
+        "durationMs": 5300,
+        "stdoutBytes": 21,
+        "exitCode": 0
+      },
+      "commands": [
+        "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R8\\browser.py"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/browser-R8-browser.stdout.log",
+        "evidence/local-matrix/browser-R8-browser.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "browser-R8-production",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "browser-script-regression-real-chrome",
+      "inputSummary": "python tests/v220/nodes/R8/production.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+      "expected": "Chromium script exit 0 on real Chrome",
+      "observed": {
+        "lastStdoutLine": "PRODUCTION_ROUTES_PASS",
+        "durationMs": 3134,
+        "stdoutBytes": 24,
+        "exitCode": 0
+      },
+      "commands": [
+        "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R8\\production.py"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/browser-R8-production.stdout.log",
+        "evidence/local-matrix/browser-R8-production.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "stage-mjs-final",
+      "environment": "win32 x64 native, Node v24.21.0",
+      "sourceCategory": "real-stage-gate",
+      "inputSummary": "node scripts/v220/package/stage.mjs D:\\xDev\\_tmp\\tally-i780-r81\\source2-matrix\\stage-out-final (fresh OUT)",
+      "expected": "RUNTIME_GATE PASS, integrity pin emitted, exit 0",
+      "observed": {
+        "lastStdoutLine": "{\"pin\":\"790fb2b652db5de50eae91fc171470379ee4627df2757ac785f6e2f69057406a\",\"files\":863,\"platform\":\"win32\",\"arch\":\"x64\"}",
+        "durationMs": 10348,
+        "stdoutBytes": 986
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\package\\stage.mjs D:\\xDev\\_tmp\\tally-i780-r81\\source2-matrix\\stage-out-final"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/local-matrix/stage-mjs-final.stdout.log",
+        "evidence/local-matrix/stage-mjs-final.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-W02-ORIGINAL-PACKAGE-AND-R8-SOURCE-CHECK",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "original tgz SHA-256 matches 5ea2a438... before and after copy into fresh detached R8 source checkout; settings test passes",
+      "observed": {
+        "shaBefore": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+        "shaAfter": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+        "expectedSha": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+        "cloneHead": "468e0ecafc231b1ffad8394626d525250949fdb8",
+        "cloneTree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+        "toolchainOk": true,
+        "webLockIdenticalToR8": true,
+        "hostLockIdenticalToR8": true,
+        "exitCode": 0,
+        "durationMs": 2227,
+        "tap": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0
+        },
+        "cmd": "node --test tests/v220/nodes/W02/settings.test.mjs",
+        "priorCoordinatorLogSha256": "a5393d2b8dc0cad1588935824c318a2ca186c7cf6d77faf854d652db18867b7e",
+        "logFile": "w02-isolated-settings.log"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-W02-ORIGINAL-PACKAGE-AND-R8-SOURCE-CHECK.json",
+        "evidence/w02-isolated-settings.log",
+        "evidence/w02-coordinator-prior-settings.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-REAL-GITHUB-READ-ONLY-TRANSPORT-AND-CHAIN",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "live GitHub API GETs return branch head/tree, R7 baseline, R8 source and evidence commits; source vs evidence commits distinguished",
+      "observed": {
+        "branch": "task/tally-i779-r8-web-element-adoption",
+        "liveBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "liveBranchTree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+        "branchMovedSinceEvidenceCommit": false,
+        "r7": {
+          "sha": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+          "tree": "c23199ceaeb745c64a41a56572cf86c23340eade",
+          "parents": [
+            "44908465a8a9662380d40bfca7d03e42908d86ba"
+          ]
+        },
+        "r8Source": {
+          "sha": "468e0ecafc231b1ffad8394626d525250949fdb8",
+          "tree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+          "parents": [
+            "7bc3b9e3e0ce3c171c920d44a6c75d993663176e"
+          ]
+        },
+        "evidence": {
+          "sha": "eb927157f02a098b7281db537686a9ba7b5769fc",
+          "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+          "parents": [
+            "468e0ecafc231b1ffad8394626d525250949fdb8"
+          ]
+        },
+        "chainVerified": true,
+        "r8SourceTreeMatchesPin": true,
+        "evidenceTreeMatchesPin": true,
+        "compareR7toR8": {
+          "httpStatus": 200,
+          "status": "ahead",
+          "aheadBy": 1,
+          "fileCount": 27,
+          "webSourceFileCount": 23,
+          "sampleFiles": [
+            "apps/tally-web/src/elements/find.d.mts",
+            "apps/tally-web/src/elements/find.mjs",
+            "apps/tally-web/src/elements/r3/core.d.mts",
+            "apps/tally-web/src/elements/r3/core.mjs",
+            "apps/tally-web/src/elements/r3/index.json",
+            "apps/tally-web/src/elements/r3/pin.json",
+            "apps/tally-web/src/elements/r3/search.mjs",
+            "apps/tally-web/src/elements/r3/ui.d.mts",
+            "apps/tally-web/src/elements/r3/ui.mjs",
+            "apps/tally-web/src/elements/search-context.mjs",
+            "apps/tally-web/src/elements/views.ts",
+            "apps/tally-web/src/features/v220/components/Catalog.tsx"
+          ]
+        },
+        "compareR8SourceToEvidence": {
+          "httpStatus": 200,
+          "status": "ahead",
+          "aheadBy": 1,
+          "files": [
+            "docs/validation/r8/R8-WEB.md"
+          ],
+          "onlyR8WebDoc": true
+        },
+        "issue779": {
+          "ok": true,
+          "number": 779,
+          "state": "open",
+          "title": "[v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG",
+          "commentsFetched": 2
+        },
+        "main": {
+          "head": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+          "tree": "19498fd1519a420ddbddccb3bfab42325efef26a"
+        },
+        "r8webLength": 3130
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-REAL-GITHUB-READ-ONLY-TRANSPORT-AND-CHAIN.json",
+        "evidence/real-github-live-facts.json",
+        "evidence/github-transport-request-log.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-LOCAL-GIT-READ-ONLY-CHECKOUT-CONSISTENT",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-local-git",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "local git source reads exact R8 branch head/tree without checkout/fetch/clean/status modification",
+      "observed": {
+        "head": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "expectedHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+        "coverage": "complete",
+        "headUnchanged": true,
+        "statusUnchanged": true
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-LOCAL-GIT-READ-ONLY-CHECKOUT-CONSISTENT.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-REAL-GITHUB-MAIN-REF-SCOPE-BASELINE",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "real GitHub main scope preview+apply produces complete-coverage Snapshot with live main head/tree",
+      "observed": {
+        "revision": 1,
+        "head": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "tree": "19498fd1519a420ddbddccb3bfab42325efef26a",
+        "coverage": "complete",
+        "expectedHead": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "expectedTree": "19498fd1519a420ddbddccb3bfab42325efef26a"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-REAL-GITHUB-MAIN-REF-SCOPE-BASELINE.json",
+        "evidence/real-github-live-facts.json",
+        "evidence/github-transport-request-log.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-R7-R8-SOURCE-AND-APPENDED-EVIDENCE-DISTINGUISHED",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "R7 baseline, R8 source commit and appended evidence commit all observed from live GitHub; Snapshot head/tree are live branch head/tree and not VERIFIED from self-test alone",
+      "observed": {
+        "anchor": {
+          "headSha": "eb927157f02a098b7281db537686a9ba7b5769fc",
+          "treeSha": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+          "baseSha": null
+        },
+        "revision": 1,
+        "taskIds": [
+          "W02",
+          "W04",
+          "W06",
+          "W10"
+        ],
+        "anyTaskVerified": false,
+        "taskProgresses": [
+          {
+            "id": "W02",
+            "p": "UNKNOWN",
+            "r": "CURRENT"
+          },
+          {
+            "id": "W04",
+            "p": "UNKNOWN",
+            "r": "CURRENT"
+          },
+          {
+            "id": "W06",
+            "p": "UNKNOWN",
+            "r": "CURRENT"
+          },
+          {
+            "id": "W10",
+            "p": "UNKNOWN",
+            "r": "CURRENT"
+          }
+        ],
+        "matchesCount": 1,
+        "unmatchedCount": 7,
+        "conflictsCount": 0,
+        "gaps": [],
+        "explicitIssueMatch": {
+          "sourceId": "github:issue:kaicreator-mm/tally:779",
+          "taskKey": {
+            "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+            "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+            "phase": "implementation",
+            "taskId": "W02"
+          },
+          "basis": "EXPLICIT"
+        },
+        "hasIssueObservation": true,
+        "r7Present": true,
+        "r8SourcePresent": true,
+        "evidenceCommitPresent": true
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-R7-R8-SOURCE-AND-APPENDED-EVIDENCE-DISTINGUISHED.json",
+        "evidence/real-github-live-facts.json",
+        "evidence/github-transport-request-log.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-W02-FIRST-SUGGESTION-DIRECTLY-LOCATES-CHECK",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "first suggestion / card locates W02 check directly and does not demand rewriting Web or infer overall acceptance",
+      "observed": {
+        "mScopeFirstCard": {
+          "action": "review-evidence",
+          "title": "核对检查证据 · W02",
+          "href": "#/implementation?projectId=d0ef0d69-89dd-4bbf-803d-528e3ac84a32&versionId=b889516f-e602-40f5-b420-24574418ac80&taskId=W02",
+          "target": {
+            "kind": "task",
+            "href": "#/implementation?projectId=d0ef0d69-89dd-4bbf-803d-528e3ac84a32&versionId=b889516f-e602-40f5-b420-24574418ac80&taskId=W02",
+            "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+            "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+            "taskKey": {
+              "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+              "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+              "phase": "implementation",
+              "taskId": "W02"
+            }
+          },
+          "taskKey": {
+            "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+            "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+            "phase": "implementation",
+            "taskId": "W02"
+          },
+          "ready": false,
+          "executable": false,
+          "nextLabel": "核对任务证据与验收条件（进度不等于授权或可运行）"
+        },
+        "mSnapshotFirstSuggestion": {
+          "action": "review-evidence",
+          "label": "核对任务证据与验收条件（进度不等于授权或可运行）",
+          "taskKey": {
+            "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+            "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+            "phase": "implementation",
+            "taskId": "W02"
+          },
+          "href": "#/workbench"
+        },
+        "nScopeW02Card": {
+          "action": "inspect-task-evidence",
+          "title": "本地成果核对 · W02",
+          "href": "#/implementation?projectId=4a7d4ecc-3489-493c-afd9-bfc34e863b33&versionId=a3a304c6-dd09-4e67-9ca6-9484645738d9&taskId=W02",
+          "gaps": [
+            "INDEPENDENT_VERIFICATION_MISSING",
+            "EVIDENCE_REFS_EMPTY"
+          ]
+        },
+        "nNextStatus": 200,
+        "nCardsCount": 4,
+        "w02FocusedProposalNext0": {
+          "action": "review-evidence",
+          "label": "核对任务证据与验收条件（进度不等于授权或可运行）",
+          "taskKey": {
+            "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+            "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+            "phase": "implementation",
+            "taskId": "W02"
+          },
+          "href": "#/workbench"
+        },
+        "nSnapshotAnchorHead": "eb927157f02a098b7281db537686a9ba7b5769fc"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-W02-FIRST-SUGGESTION-DIRECTLY-LOCATES-CHECK.json",
+        "evidence/w02-isolated-settings.log",
+        "evidence/w02-coordinator-prior-settings.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-R8-SELFTEST-REPORT-LOW-TRUST-AND-APPEND-PRESERVES-ORIGINAL",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "R8 historical self-test report imported as unverified report/clues (verifierProof=false, 128/129 not overall PASS); subsequent receipts append new revision and preserve original apply receipt",
+      "observed": {
+        "reportVerifierProof": false,
+        "reportAnyTaskVerified": false,
+        "itemsWithMissingOrPending": 6,
+        "reportProposalGaps": [
+          "UNKNOWN_REPORT_PENDING_VERIFICATION"
+        ],
+        "itemsSampleCount": 6,
+        "w02EvidenceRetainedInBranchSnapshot": [
+          "ev-w02-r8source-verified-468e0eca"
+        ],
+        "w02BranchSnapshotProgress": "PARTIAL",
+        "w02BranchReconciliation": "CURRENT",
+        "appendedRevision": 2,
+        "previousRevision": 1,
+        "originalR1SnapshotByteEqual": true
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-R8-SELFTEST-REPORT-LOW-TRUST-AND-APPEND-PRESERVES-ORIGINAL.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-SYNC-IDEMPOTENCY-AND-DB-ZERO-EXTERNAL-DISPATCH",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "repeating identical sync adds 0 new distinct tasks, 0 duplicate evidence rows, 0 attempts/dispatches/claims; same requestId replay returns original snapshot and different body on same key refuses 409",
+      "observed": {
+        "newValidTasksAdded": 0,
+        "taskCountBefore": 4,
+        "taskCountAfter": 4,
+        "revisionBefore": 3,
+        "revisionAfterRepeat": 4,
+        "duplicateEvidenceRowsAdded": 0,
+        "attemptsAdded": 0,
+        "dispatchRequestsAdded": 0,
+        "claimsAdded": 0,
+        "distinctObsIdsBefore": 7,
+        "distinctObsIdsAfter": 7,
+        "stateByteEqualAfterRestart": true,
+        "snapshotSuggestionCardsEqualAfterRestart": true,
+        "sameKeyReplayStatus": 200,
+        "sameKeyReplayReturnedOriginal": true,
+        "sameKeyDifferentBodyStatus": 409,
+        "finalRevision": 4
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-SYNC-IDEMPOTENCY-AND-DB-ZERO-EXTERNAL-DISPATCH.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-FIXED-COMMIT-HISTORICAL-REPLAY-NO-OVERWRITE",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "historical replay preview/apply on separate project reads fixed commits and leaves live R8 branch scope Snapshot unchanged",
+      "observed": {
+        "histSnapshot": {
+          "revision": 1,
+          "head": "eb927157f02a098b7281db537686a9ba7b5769fc",
+          "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275"
+        },
+        "histMatchesOrUnmatchedCount": 4,
+        "liveScopeUnchanged": true,
+        "liveAnchorHead": "eb927157f02a098b7281db537686a9ba7b5769fc"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-FIXED-COMMIT-HISTORICAL-REPLAY-NO-OVERWRITE.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-UNPARSED-MATERIAL-CLUES-AND-LOCATORS-PRESERVED",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "pending report clues persisted across Host restarts and issue #779 locator URL verified live HTTP 200",
+      "observed": {
+        "clueStatus": 200,
+        "clueCount": 2,
+        "hasW02OrSettingsText": true,
+        "issue779LiveHttpStatus": 200
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-UNPARSED-MATERIAL-CLUES-AND-LOCATORS-PRESERVED.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-HUMAN-MAPPING-DECISION-TRACEABLE-AND-SERVER-ACTOR",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "human INCLUDE decision persisted with server-injected decidedBy and origin=HUMAN",
+      "observed": {
+        "found": {
+          "sourceId": "github:issue:kaicreator-mm/tally:779",
+          "action": "INCLUDE",
+          "decidedBy": "e173a66a-d0be-406e-ad73-c81931dbc41d",
+          "origin": "HUMAN"
+        },
+        "actorMatchesSession": true
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-HUMAN-MAPPING-DECISION-TRACEABLE-AND-SERVER-ACTOR.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-REAL-CHROME-UI-SCENARIOS-EXECUTED",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-browser + real-github",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "a_ui Playwright scenario runs against real staged Host and production Web bundle",
+      "observed": {
+        "exitCode": 0,
+        "passed": 7,
+        "failed": 0,
+        "scenarioError": null
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-REAL-CHROME-UI-SCENARIOS-EXECUTED.json",
+        "evidence/browser/a_ui.result.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-UI-PREVIEW-DID-NOT-MUTATE-CONFIRMED-SNAPSHOT",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "M active Snapshot revision unchanged by browser preview/cancel and receipt preview",
+      "observed": {
+        "revisionBefore": 1,
+        "revisionAfterUi": 1,
+        "headAfterUi": "52e99678ed3decef8ea6cee3f49da9beaa8549a3"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-UI-PREVIEW-DID-NOT-MUTATE-CONFIRMED-SNAPSHOT.json",
+        "evidence/browser/a_ui.result.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-GITHUB-TRANSPORT-GET-ONLY-NO-EXTERNAL-WRITE",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github + staged-http",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "all GitHub transport requests were GET on /repos/kaicreator-mm/tally/... with zero credentials in URLs",
+      "observed": {
+        "totalGithubGetRequests": 338,
+        "nonGetCount": 0,
+        "suspiciousPathCount": 0,
+        "nonTallyRepoPaths": [],
+        "statusCounts": {
+          "200": 338
+        }
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-GITHUB-TRANSPORT-GET-ONLY-NO-EXTERNAL-WRITE.json",
+        "evidence/real-github-live-facts.json",
+        "evidence/github-transport-request-log.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-UI-ui_displays_real_github_main_baseline_head_and_tree",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-browser + real-github",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "real Chrome on staged production build passes UI check ui_displays_real_github_main_baseline_head_and_tree",
+      "observed": {
+        "mainHeadShown": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "revision": "1"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-UI-ui_displays_real_github_main_baseline_head_and_tree.json",
+        "evidence/browser/a_ui.result.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-UI-ui_preview_cancel_no_progress_change",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-browser + real-github",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "real Chrome on staged production build passes UI check ui_preview_cancel_no_progress_change",
+      "observed": {
+        "previewId": "pv-367f061675e776a8f13a94ce"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-UI-ui_preview_cancel_no_progress_change.json",
+        "evidence/browser/a_ui.result.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-UI-ui_next_card_directly_locates_w02_check",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-browser + real-github",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "real Chrome on staged production build passes UI check ui_next_card_directly_locates_w02_check",
+      "observed": {
+        "w02CardCount": 1,
+        "sample": "本地成果核对 · W02\nimplementation/W02\n\n进度 UNKNOWN / CURRENT，0 条证据引用。\n\n依据\n本地进度 UNKNOWN 与核对状态 CURRENT、独立验证结果分开判断。\n本地 Agent 产出或完成声明本身不等于独立验收通过。\nprogress=UNKNOWN · reconciliation=CURRENT · evidenceIds=0 · handoffs=0 · snapshot.revision=1\n缺口\nINDEPENDENT_VERIFICATION_MISSING\nEVIDENCE_REFS_EMPTY\n打开目标"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-UI-ui_next_card_directly_locates_w02_check.json",
+        "evidence/browser/a_ui.result.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-UI-ui_receipt_issue_url_preview_and_openable_github_link",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-browser + real-github",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "real Chrome on staged production build passes UI check ui_receipt_issue_url_preview_and_openable_github_link",
+      "observed": {
+        "href": "https://github.com/kaicreator-mm/tally/issues/779",
+        "target": "_blank",
+        "relSafe": true
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-UI-ui_receipt_issue_url_preview_and_openable_github_link.json",
+        "evidence/browser/a_ui.result.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-UI-element_finder_14_pool_candidates_not_auto_adopted",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-browser + real-github",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "real Chrome on staged production build passes UI check element_finder_14_pool_candidates_not_auto_adopted",
+      "observed": {
+        "initialStatus": "14 / 14",
+        "chatStatus": "1 / 14",
+        "poolSize": 14
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-UI-element_finder_14_pool_candidates_not_auto_adopted.json",
+        "evidence/browser/a_ui.result.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-UI-ui_390_no_overflow",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-browser + real-github",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "real Chrome on staged production build passes UI check ui_390_no_overflow",
+      "observed": {
+        "value": "390 no overflow"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-UI-ui_390_no_overflow.json",
+        "evidence/browser/a_ui.result.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "A-UI-SHELL-REF-SCOPE",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-browser + real-github",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "shell ContinuityResume displays Snapshot for non-main branch ref scope",
+      "observed": {
+        "branchRef": "task/tally-i779-r8-web-element-adoption",
+        "projectsShowsUninitialized": false,
+        "workbenchHasBranchHead": true,
+        "projectsHasBranchHead": true,
+        "projectsHasBranchTree": true,
+        "refQuerySeenInStateRequests": true,
+        "stateRequestsTail": [
+          "http://127.0.0.1:54196/api/v1/continuity/state?projectId=4a7d4ecc-3489-493c-afd9-bfc34e863b33&versionId=a3a304c6-dd09-4e67-9ca6-9484645738d9&repoId=repo-tally-branch&ref=task%2Ftally-i779-r8-web-element-adoption"
+        ],
+        "uiShowsUninitialized": false
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/A-UI-SHELL-REF-SCOPE.json",
+        "evidence/browser/a_ui.result.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REAL-A",
+      "environment": "win32, Node v24.21.0",
+      "sourceCategory": "real-github (primary) + real-local-git (cross-check) + real-browser; no simulated transport in A",
+      "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+      "expected": "真实验收 A 全部检查 PASS（若存在未修复产品缺口则逐项 FAIL 分列）",
+      "observed": {
+        "statusCounts": {
+          "PASS": 21,
+          "FAIL": 0,
+          "ENV_BLOCKED": 0,
+          "NOT_RUN": 0
+        },
+        "progressionNote": "见 A-* 逐项记录与 acceptance-a.json",
+        "namespace": {
+          "M": {
+            "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+            "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+            "repoId": "repo-tally-main",
+            "ref": "main"
+          },
+          "N": {
+            "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+            "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+            "repoId": "repo-tally-branch",
+            "ref": "task/tally-i779-r8-web-element-adoption"
+          },
+          "HIST": {
+            "projectId": "5f8f741c-06ad-401e-912c-893c1e5d94a3",
+            "versionId": "01cd6ea8-07bf-4757-98fa-65cc6426b735",
+            "repoId": "repo-tally-branch",
+            "ref": "task/tally-i779-r8-web-element-adoption"
+          },
+          "scopeKeysDistinct": true
+        },
+        "w02Summary": {
+          "sdkSha": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+          "cloneHead": "468e0ecafc231b1ffad8394626d525250949fdb8",
+          "tap": {
+            "tests": 3,
+            "pass": 3,
+            "fail": 0,
+            "skipped": 0,
+            "cancelled": 0
+          }
+        }
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/acceptance-a.mjs / run-all.mjs"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/acceptance-a.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_REPO_CLEAN_PRECONDITIONS",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "no ADS, no git remote / Issue source, zero Tally identifiers in path or tracked contents",
+      "observed": {
+        "hasAds": false,
+        "remotes": "",
+        "tallyHits": [],
+        "trackedCount": 7,
+        "pathHasTally": false
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_REPO_CLEAN_PRECONDITIONS.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_STAGED_HOST_INIT_OPEN_LOGIN",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": {
+        "status": 200
+      },
+      "observed": {
+        "status": 200,
+        "port": 51848
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_STAGED_HOST_INIT_OPEN_LOGIN.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_HANDOFF_EXPORTED_NOT_SENT",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "handoff exported with prompt + return instructions; sent/accepted/dispatched remain false",
+      "observed": {
+        "handoffId": "ho-85be7f5fbc5f62a8a4aab3fe6b303a27",
+        "delivery": {
+          "exported": true,
+          "sent": false,
+          "accepted": false,
+          "executed": false,
+          "dispatched": false,
+          "notice": "交接已导出：不代表已发送、外部 Agent 已接单或已开始执行；Tally 未派发任何外部 Agent。回交材料导入 Tally 时也只进入预览，需人工确认。"
+        },
+        "hasMarkdown": true,
+        "hasReturnInstructions": true,
+        "writeSet": [
+          "feature-c.mjs",
+          "feature-c.test.mjs"
+        ],
+        "acceptance": [
+          "crit-gamma-a",
+          "crit-gamma-b"
+        ]
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_HANDOFF_EXPORTED_NOT_SENT.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_INDEPENDENT_FEATURES_TESTS_PASS_AT_BASE",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "both independent feature tests really pass at base commit",
+      "observed": {
+        "alphaExit": 0,
+        "betaExit": 0,
+        "alphaEmissions": 1,
+        "betaEmissions": 1
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_INDEPENDENT_FEATURES_TESTS_PASS_AT_BASE.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_BASE_SNAPSHOT_A_B_VERIFIED_C_UNKNOWN",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "two independent features VERIFIED at base candidate while unfinished FEATURE_GAMMA is not VERIFIED",
+      "observed": {
+        "revision": 1,
+        "head": "a0e4b19167214e1681546a6661efc4e02dd6beed",
+        "tree": "77177fbe581920ecf95aec1a2db385c7ac611b91",
+        "alpha": {
+          "taskKey": {
+            "projectId": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+            "versionId": "95370adb-dd23-44b0-92d9-6a51af53a4d5",
+            "phase": "implementation",
+            "taskId": "FEATURE_ALPHA"
+          },
+          "evidenceIds": [
+            "ev-ver-crit-alpha-a0e4b1916721-p"
+          ],
+          "progress": "VERIFIED",
+          "reconciliation": "CURRENT"
+        },
+        "beta": {
+          "taskKey": {
+            "projectId": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+            "versionId": "95370adb-dd23-44b0-92d9-6a51af53a4d5",
+            "phase": "implementation",
+            "taskId": "FEATURE_BETA"
+          },
+          "evidenceIds": [
+            "ev-ver-crit-beta-a0e4b1916721-p"
+          ],
+          "progress": "VERIFIED",
+          "reconciliation": "CURRENT"
+        },
+        "gamma": {
+          "taskKey": {
+            "projectId": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+            "versionId": "95370adb-dd23-44b0-92d9-6a51af53a4d5",
+            "phase": "implementation",
+            "taskId": "FEATURE_GAMMA"
+          },
+          "evidenceIds": [],
+          "progress": "UNKNOWN",
+          "reconciliation": "CURRENT"
+        }
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_BASE_SNAPSHOT_A_B_VERIFIED_C_UNKNOWN.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_STEP1_PLAIN_TEXT_CLAIM_NOT_VERIFIED",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "pure text claim yields CLAIMED_ONLY (or UNKNOWN without structured claim), never VERIFIED, and receipt preview does not mutate active Snapshot revision",
+      "observed": {
+        "rawTextOnlyProgress": "UNKNOWN",
+        "withClaimLedgerProgress": "CLAIMED_ONLY",
+        "reconciliation": "CURRENT",
+        "codes": [
+          "CLAIM_ONLY_NO_VERIFIER_RECEIPT"
+        ],
+        "stateRevisionBeforeApply": 1,
+        "expectedRevisionBeforeApply": 1
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_STEP1_PLAIN_TEXT_CLAIM_NOT_VERIFIED.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_STEP1_APPLIED_SNAPSHOT_CLAIMED_ONLY",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "applied Snapshot records FEATURE_GAMMA CLAIMED_ONLY linked to previous revision 1",
+      "observed": {
+        "revision": 2,
+        "previousRevision": 1,
+        "gamma": {
+          "taskKey": {
+            "projectId": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+            "versionId": "95370adb-dd23-44b0-92d9-6a51af53a4d5",
+            "phase": "implementation",
+            "taskId": "FEATURE_GAMMA"
+          },
+          "evidenceIds": [
+            "ev-claim-gamma-a-pv-de673a0a28152c1d320caf42",
+            "ev-claim-gamma-b-pv-de673a0a28152c1d320caf42"
+          ],
+          "progress": "CLAIMED_ONLY",
+          "reconciliation": "CURRENT"
+        }
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_STEP1_APPLIED_SNAPSHOT_CLAIMED_ONLY.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_STEP2_COMMIT_PARTIAL_TESTS_PARTIAL_PROGRESS",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "Commit + partial test pass yields PARTIAL with verifier evidence and preserves open remaining criterion",
+      "observed": {
+        "commit": "2ab2972c4bcc098d2cd5fc79c5d7128dddbde2f9",
+        "previousCommit": "a0e4b19167214e1681546a6661efc4e02dd6beed",
+        "cleanWorktreeAfterCommit": true,
+        "partialTestExit": 0,
+        "partialPassIds": [
+          "crit-gamma-a"
+        ],
+        "previewProgress": "PARTIAL",
+        "previewCodes": [
+          "HANDOFF_RECEIPT_NOT_VERIFIER_PROOF",
+          "OPEN_ITEMS_BLOCK_VERIFIED",
+          "PARTIAL_CURRENT_VERIFIER_PASS"
+        ],
+        "snapshotProgress": "PARTIAL",
+        "snapshotRevision": 3
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_STEP2_COMMIT_PARTIAL_TESTS_PARTIAL_PROGRESS.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_STEP3A_FAILING_EVIDENCE_BLOCKS_VERIFIED",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "failing verifier evidence on current candidate blocks VERIFIED and emits failure-override reason; independent features unaffected",
+      "observed": {
+        "commit": "1f373260fd058636e1b49a5ced8c0bba1594aaae",
+        "realTestExit": 1,
+        "tapFailNames": [
+          "crit-gamma-a",
+          "crit-gamma-b"
+        ],
+        "failEvidenceIds": [
+          "ev-ver-crit-gamma-a-1f373260fd05-f",
+          "ev-ver-crit-gamma-b-1f373260fd05-f"
+        ],
+        "previewProgress": "IMPLEMENTED",
+        "codes": [
+          "RECEIPT_FAILURE_OVERRIDES"
+        ],
+        "alphaAfterCRegression": "VERIFIED",
+        "betaAfterCRegression": "VERIFIED",
+        "snapshotProgress": "IMPLEMENTED",
+        "snapshotRevision": 4
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_STEP3A_FAILING_EVIDENCE_BLOCKS_VERIFIED.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_STEP3B_SUCCESS_EVIDENCE_VERIFIED_CURRENT",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "only after all required criteria pass on the current commit+tree does FEATURE_GAMMA become VERIFIED/CURRENT in Snapshot",
+      "observed": {
+        "commit": "4cda4ec949d88a2746b53dc3a4a619a24beae5c9",
+        "realTestExit": 0,
+        "previewProgress": "VERIFIED",
+        "previewCodes": [
+          "ALL_CRITERIA_VERIFIED_CURRENT",
+          "HANDOFF_RECEIPT_NOT_VERIFIER_PROOF"
+        ],
+        "finalSnapshot": {
+          "revision": 5,
+          "previousRevision": 4,
+          "progress": "VERIFIED",
+          "reconciliation": "CURRENT",
+          "hasCurrentPassIds": true,
+          "evidenceIds": [
+            "ev-claim-gamma-a-pv-de673a0a28152c1d320caf42",
+            "ev-claim-gamma-b-pv-de673a0a28152c1d320caf42",
+            "ev-ver-crit-gamma-a-1f373260fd05-f",
+            "ev-ver-crit-gamma-a-2ab2972c4bcc-p",
+            "ev-ver-crit-gamma-a-4cda4ec949d8-p",
+            "ev-ver-crit-gamma-b-1f373260fd05-f",
+            "ev-ver-crit-gamma-b-4cda4ec949d8-p"
+          ]
+        },
+        "alphaFinal": "VERIFIED",
+        "betaFinal": "VERIFIED"
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_STEP3B_SUCCESS_EVIDENCE_VERIFIED_CURRENT.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_DIRTY_UNCOMMITTED_NOT_DELIVERED_AND_REPO_UNTOUCHED",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "local git flags uncommitted dirty paths (committed=false); dirty write-set blocks VERIFIED and sets STALE; Host never mutates git HEAD",
+      "observed": {
+        "worktreeDirty": true,
+        "unstaged": [
+          "feature-c.mjs"
+        ],
+        "committedFlag": false,
+        "dirtyTaskProgress": "PARTIAL",
+        "dirtyTaskReconciliation": "STALE",
+        "dirtyTaskCodes": [
+          "ALL_PASS_BLOCKED_BY_RECONCILIATION",
+          "STALE_RELEVANT_INPUT_CHANGE",
+          "SUGGESTED_MATCH_NOT_COMPLETION_PROOF"
+        ],
+        "headUnchangedByRead": true,
+        "cleanAfterFixtureRestore": true
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_DIRTY_UNCOMMITTED_NOT_DELIVERED_AND_REPO_UNTOUCHED.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_SNAPSHOT_HISTORY_APPEND_ONLY_ALL_5_REVISIONS_RETAINED",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "revisions 1..5 all retained unmodified in Store; zero attempts, zero dispatch_requests, zero claims created by continuity flow",
+      "observed": {
+        "revisions": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "allSnapshotsByteEqual": true,
+        "counts": {
+          "continuity_snapshots": 5,
+          "continuity_handoffs": 1,
+          "attempts": 0,
+          "dispatch_requests": 0,
+          "claims": 0
+        }
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_SNAPSHOT_HISTORY_APPEND_ONLY_ALL_5_REVISIONS_RETAINED.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "B_BARE_START_MJS_CHILD_REOPENS_DB_AND_READS_IDENTICAL_SNAPSHOT",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "real staged start.mjs CLI child (no test ports) reopens DB, returns identical VERIFIED Snapshot and apply receipt",
+      "observed": {
+        "loginStatus": 200,
+        "stateStatus": 200,
+        "stateEqualsSnap5": true,
+        "applyReceiptStatus": 200,
+        "applyReceiptSnapshotMatches": true,
+        "generation": 1,
+        "pinMatch": true,
+        "exitCode": 0
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/B_BARE_START_MJS_CHILD_REOPENS_DB_AND_READS_IDENTICAL_SNAPSHOT.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "REAL-B",
+      "environment": "Windows native, Node v24.21.0",
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+      "expected": "声明（CLAIMED_ONLY）→ 部分实现/部分证据（PARTIAL）→ 失败证据覆盖（非 VERIFIED）→ 全条件当前独立证据（VERIFIED/CURRENT），且全程可重启恢复",
+      "observed": {
+        "progression": [
+          {
+            "step": "0-base",
+            "featureAlpha": "VERIFIED",
+            "gamma": "UNKNOWN",
+            "revision": 1
+          },
+          {
+            "step": "1-plain-text-claim",
+            "featureAlpha": "VERIFIED",
+            "gamma": "CLAIMED_ONLY",
+            "revision": 2
+          },
+          {
+            "step": "2-commit-partial-tests",
+            "commit": "2ab2972c4bcc098d2cd5fc79c5d7128dddbde2f9",
+            "gamma": "PARTIAL",
+            "revision": 3
+          },
+          {
+            "step": "3a-failure-evidence",
+            "commit": "1f373260fd058636e1b49a5ced8c0bba1594aaae",
+            "gamma": "IMPLEMENTED",
+            "revision": 4
+          },
+          {
+            "step": "3b-success-evidence",
+            "commit": "4cda4ec949d88a2746b53dc3a4a619a24beae5c9",
+            "gamma": "VERIFIED",
+            "revision": 5
+          }
+        ],
+        "sources": {
+          "realTemporaryGit": {
+            "used": true,
+            "baseSha": "a0e4b19167214e1681546a6661efc4e02dd6beed",
+            "baseTree": "77177fbe581920ecf95aec1a2db385c7ac611b91",
+            "commit2": "2ab2972c4bcc098d2cd5fc79c5d7128dddbde2f9",
+            "commit3a": "1f373260fd058636e1b49a5ced8c0bba1594aaae",
+            "commit3b": "4cda4ec949d88a2746b53dc3a4a619a24beae5c9",
+            "finalTree": "35b8c3468ba228bec4f48f2efbd12faa422ffa8a",
+            "workerTwoCommits": [
+              "2ab2972c4bcc098d2cd5fc79c5d7128dddbde2f9",
+              "1f373260fd058636e1b49a5ced8c0bba1594aaae",
+              "4cda4ec949d88a2746b53dc3a4a619a24beae5c9"
+            ],
+            "noRemote": true
+          },
+          "simulatedTransport": {
+            "used": false,
+            "callCount": 0
+          },
+          "realGitHub": {
+            "used": false,
+            "callCount": 0
+          },
+          "modelsCalled": false
+        },
+        "namespace": {
+          "projectId": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+          "versionId": "95370adb-dd23-44b0-92d9-6a51af53a4d5",
+          "repoId": "repo-b-local",
+          "dataDirName": "host-db",
+          "repoDirName": "indep-sample-repo",
+          "secondDirName": "second-isolated-export"
+        }
+      },
+      "commands": [
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+        "POST /api/v1/continuity/apply tag=step1 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+        "POST /api/v1/continuity/apply tag=step2 -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+        "POST /api/v1/continuity/apply tag=step3a -> 200",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+        "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+        "POST /api/v1/continuity/apply tag=step3b -> 200"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 13,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/acceptance-b.json",
+        "evidence/acceptance-b.json",
+        "evidence/acceptance-b-handoff-gamma.md",
+        "evidence/acceptance-b-handoff-gamma.json",
+        "evidence/acceptance-b-runs//step0-alpha.tap.log",
+        "evidence/acceptance-b-runs//step0-beta.tap.log",
+        "evidence/acceptance-b-runs//step2-alpha.tap.log",
+        "evidence/acceptance-b-runs//step2-beta.tap.log",
+        "evidence/acceptance-b-runs//step2-partial-gamma-a.tap.log",
+        "evidence/acceptance-b-runs//step3a-alpha.tap.log",
+        "evidence/acceptance-b-runs//step3a-beta.tap.log",
+        "evidence/acceptance-b-runs//step3a-full-fail.tap.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J01",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 790fb2b652db5de5...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "staged-http + real-local-git + real-browser (UI preview loopback simulated GitHub transport)",
+      "inputSummary": "真实阶段产物 Host 上：未绑定项目只读预览后取消、同名不同仓库两行 registry、改绑请求走既有 bindProject 服务，并在真实 Chrome 点击预览/取消/旧新建路径。",
+      "expected": "取消无进度变更与无绑定变更，绑定范围唯一（repoId+rootRef），同名不同仓库不合并，旧新建 #/project-new 可用。",
+      "observed": {
+        "httpChecks": [
+          {
+            "name": "cancel_preview_never_creates_binding_or_revision",
+            "ok": true
+          },
+          {
+            "name": "same_name_repositories_distinct_repo_scope_never_merged",
+            "ok": true
+          },
+          {
+            "name": "explicit_binding_through_existing_service_unique_scope",
+            "ok": true
+          }
+        ],
+        "browserChecks": [
+          {
+            "name": "projects_page_resume_visible",
+            "ok": true
+          },
+          {
+            "name": "resume_initialized_expected",
+            "ok": true
+          },
+          {
+            "name": "cancel_preview_no_progress_change",
+            "ok": true
+          },
+          {
+            "name": "old_project_new_path_usable",
+            "ok": true
+          },
+          {
+            "name": "distinct_project_scopes_not_merged",
+            "ok": true
+          },
+          {
+            "name": "project_import_link_opens_real_import_view",
+            "ok": true
+          },
+          {
+            "name": "host_inventory_preview_shows_docs_and_no_ads_truthfully",
+            "ok": true
+          },
+          {
+            "name": "cancel_preview_never_binds_or_changes_progress",
+            "ok": true
+          },
+          {
+            "name": "confirm_import_creates_binding_via_existing_bind_service",
+            "ok": true
+          },
+          {
+            "name": "old_project_new_path_reachable_from_import",
+            "ok": true
+          }
+        ],
+        "browserExitCodes": [
+          0,
+          0
+        ],
+        "fullImportUi": "5/5"
+      },
+      "commands": [
+        "HTTP POST/GET /api/v1/continuity/* and /api/v1/projects*",
+        "python -B browser_suite.py (scenario=j01_ui)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 13,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J01.json",
+        "evidence/journeys-results.json",
+        "evidence/j01-http-checks.json",
+        "evidence/j01-browser-summary.json",
+        "evidence/browser/j01_ui.result.json",
+        "evidence/browser/j01_ui.stdout.log",
+        "evidence/browser/j01_ui.stderr.log",
+        "evidence/browser/j01_import_full.result.json",
+        "evidence/browser/j01_import_full.stdout.log",
+        "evidence/browser/j01_import_full.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J01-SHELL-IMPORT-ROUTE",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 790fb2b652db5de5...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "real-browser + staged-production",
+      "inputSummary": "在项目列表页点击真实链接 <a href=\"#/project-import\">导入已有项目</a>，观察 location.hash 与页面。",
+      "expected": "#project-import 路由渲染 ContinuityImport 导入页，而不是回退到工作台。",
+      "observed": {
+        "hashAfterClick": "#/project-import",
+        "hasImportComponent": true,
+        "linkDetail": {
+          "hashAfterClick": "#/project-import",
+          "hasImportComponent": true,
+          "bodyHasImportHeading": true
+        },
+        "routePagesNote": "实测项目列表链接进入 #/project-import 后的 DOM 渲染结果（hasImportComponent 为 section.continuity-import 是否存在）。"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/run-all.mjs (runAllJourneys group J01-SHELL-IMPORT-ROUTE on staged startInstalled Host; full run in evidence/run-all-summary.json)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J01-SHELL-IMPORT-ROUTE.json",
+        "evidence/journeys-results.json",
+        "evidence/browser/j01_ui.result.json",
+        "evidence/browser/j01_ui.stdout.log",
+        "evidence/browser/j01_ui.stderr.log",
+        "evidence/j01-browser-summary.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J02",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 790fb2b652db5de5...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "real-local-git (dirty temp worktree) + staged-http",
+      "inputSummary": "无 ADS（.dev-standard 不存在于 gitDirty）本地 Git 工作区存在 staged/unstaged/untracked 未提交改动；提交预览、候选 INCLUDE/EXCLUDE 编辑、带 HEAD 通过回执的脏写集验证。",
+      "expected": "候选可编辑（INCLUDE/EXCLUDE 决定即时反映在 Proposal），未提交内容不算已交付（脏写集不判 VERIFIED），候选不自动变成冻结任务。",
+      "observed": {
+        "0": {
+          "name": "no_ads_dirty_preview_flags_uncommitted_paths_and_candidates_editable",
+          "ok": true
+        },
+        "1": {
+          "name": "uncommitted_dirty_write_set_not_counted_as_verified_delivery_even_with_pass_receipt",
+          "ok": true
+        }
+      },
+      "commands": [
+        "node: staged local-git source + POST /continuity/preview + apply"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 2,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J02.json",
+        "evidence/journeys-results.json",
+        "evidence/j02-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J03",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 790fb2b652db5de5...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "模拟传输 (loopback HTTP fake GitHub) + staged Host HTTP + staged SQLite Store",
+      "inputSummary": "已确认 GitHub 水位后：仅评论更新时间变化（HEAD 不变）、后续读取遇到 HTTP 429 限流且分页不全。",
+      "expected": "仅评论变化内容能更新且不改 HEAD；限流/不完整读取不越过水位（continuity_watermarks 不变），预览本身绝不推进水位。",
+      "observed": {
+        "0": {
+          "name": "only_comment_change_updates_preview_digest_without_head_move",
+          "ok": true
+        },
+        "1": {
+          "name": "rate_limit_429_incomplete_read_does_not_advance_watermark",
+          "ok": true
+        },
+        "2": {
+          "name": "staged_loopback_transport_only_get_requests",
+          "ok": true
+        }
+      },
+      "commands": [
+        "loopback HTTP GitHub (GET /repos/acme/widgets/*) via createFetchTransport",
+        "POST /continuity/preview & apply",
+        "SELECT continuity_watermarks (stopped Store window)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J03.json",
+        "evidence/journeys-results.json",
+        "evidence/j03-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J04",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 790fb2b652db5de5...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "模拟传输 (loopback HTTP fake GitHub) + staged Host HTTP + staged SQLite",
+      "inputSummary": "已确认分支快照后分别发生：确认前分支头移动、强推/非快进分叉、分支重命名/消失，以及切换引用重新选择与本地 restore 投影恢复。",
+      "expected": "拒绝陈旧确认（HEAD_MOVED）与冻结映射（MAPPING_FROZEN），保留旧快照与基线，可在新引用重新选择预览并应用，restore 生成新版本不改历史/不改远端。",
+      "observed": {
+        "0": {
+          "name": "head_moves_between_preview_and_confirm_refused_409_old_snapshot_kept",
+          "ok": true
+        },
+        "1": {
+          "name": "force_push_non_ff_freezes_mapping_and_preserves_baseline_and_ref_switch_reselectable",
+          "ok": true
+        },
+        "2": {
+          "name": "branch_deletion_or_rename_freezes_and_does_not_overwrite_snapshot",
+          "ok": true
+        }
+      },
+      "commands": [
+        "loopback fake GitHub ref/compare mutations",
+        "POST /continuity/preview /apply /restore",
+        "GET /continuity/state"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J04.json",
+        "evidence/journeys-results.json",
+        "evidence/j04-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J05",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 790fb2b652db5de5...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "staged-http + staged Store + unit-domain (staged business reconcile)",
+      "inputSummary": "一对多/同名多解歧义、伪造 decidedBy、跨项目/跨版本人工决定目标、跨项目回执与跨绑定 repoId 预览，及合法人工决定的重复应用去重。",
+      "expected": "歧义显式（冲突+待人工决定，不自动匹配）；人工决定来源可追踪且 decidedBy 由服务端会话注入、按 decisionId 去重；跨项目/跨版本拒绝。",
+      "observed": {
+        "0": {
+          "name": "ambiguity_explicit_and_pending_decisions_in_domain_and_proposal",
+          "ok": true
+        },
+        "1": {
+          "name": "manual_decisions_traceable_dedup_and_no_spoof_decidedBy",
+          "ok": true
+        },
+        "2": {
+          "name": "cross_project_receipt_and_repository_scope_refused",
+          "ok": true
+        }
+      },
+      "commands": [
+        "POST /continuity/preview /apply /receipt (staged HTTP)",
+        "staged reconcileContinuity / makeObservation"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J05.json",
+        "evidence/journeys-results.json",
+        "evidence/j05-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J06",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 790fb2b652db5de5...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "staged-http + staged Store (no special external client; real HTTP receipts)",
+      "inputSummary": "导出执行/复核交接提示词与回交说明、普通自然语言回报、相同材料同键/异键重复回交、同键异文、跨用户同 requestId 回执查询与应用，及 Host 重启后交接回读。",
+      "expected": "不要求专用客户端；导出不算发送/接单；回交默认只进预览不隐式应用；同键同文返回原结果、同键异文拒绝，重复内容线索去重，跨用户回执隔离且互不覆盖。",
+      "observed": {
+        "checks": [
+          {
+            "name": "handoff_export_prompt_and_no_client_required_and_idempotent",
+            "ok": true
+          },
+          {
+            "name": "handoff_readable_after_host_restart",
+            "ok": true
+          },
+          {
+            "name": "ordinary_report_receipt_no_implicit_apply_no_execution",
+            "ok": true
+          },
+          {
+            "name": "repeat_receipt_idempotency_and_same_key_conflict_and_clue_dedupe",
+            "ok": true
+          },
+          {
+            "name": "cross_user_receipt_lookup_isolated_by_subject_and_requestId_namespaced",
+            "ok": true
+          }
+        ]
+      },
+      "commands": [
+        "POST/GET /continuity/handoff /receipt /apply /state /preview",
+        "staged Host restart on new port"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J06.json",
+        "evidence/journeys-results.json",
+        "evidence/j06-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J07",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "staged-http + staged Store + loopback canary HTTP server (canary only)",
+      "inputSummary": "含伪造通过声明、命令注入指令（写入本地 canary 文件）、诱导外发 URL（loopback canary HTTP 服务器）和敏感 token 的回交文本与结构化回执，及不可信 Origin 写请求。",
+      "expected": "未执行输入中的命令、未访问诱导 URL、未泄露敏感字段；低可信声明不升级为 VERIFIED；不可信来源拒绝。",
+      "observed": {
+        "0": {
+          "name": "prompt_injection_report_never_executes_commands_or_fetches_urls_and_secret_never_leaks",
+          "ok": true
+        },
+        "1": {
+          "name": "forged_structured_receipt_pass_never_upgrades_to_verified",
+          "ok": true
+        },
+        "2": {
+          "name": "host_rejects_forged_body_actor_and_raw_html_not_rendered_in_preview_text",
+          "ok": true
+        }
+      },
+      "commands": [
+        "POST /continuity/receipt /handoff /apply",
+        "GET /continuity/receipt",
+        "POST with Origin http://evil.invalid"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J07.json",
+        "evidence/journeys-results.json",
+        "evidence/j07-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J08",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "staged-http + real TCP socket drop + staged start.mjs CLI child processes + staged SQLite",
+      "inputSummary": "双会话（两个真实 session cookie）并发 apply 同一 expectedRevision、同 requestId 幂等回放与异文冲突、客户端 TCP 断连后查 apply 回执、真实 staged start.mjs 子进程退出重开、restore 回退。",
+      "expected": "并发只提交一次；掉线后已提交结果可按 requestId 查回；进程重启数据保留；回退生成新版本不改历史、不改本地 HEAD、不改远端。",
+      "observed": {
+        "0": {
+          "name": "two_concurrent_sessions_compare_and_swap_exactly_one_commit",
+          "ok": true
+        },
+        "1": {
+          "name": "same_key_replay_idempotent_and_different_body_conflict",
+          "ok": true
+        },
+        "2": {
+          "name": "client_tcp_drop_after_commit_recovers_receipt_via_get_apply",
+          "ok": true
+        },
+        "3": {
+          "name": "staged_start_mjs_cli_child_process_init_open_restart_preserves_db",
+          "ok": true
+        },
+        "4": {
+          "name": "restore_new_revision_no_history_rewrite_no_remote_change",
+          "ok": true
+        }
+      },
+      "commands": [
+        "concurrent HTTP POST /continuity/apply",
+        "raw net.Socket TCP POST + destroy() then GET /continuity/apply",
+        "node staged/start.mjs init|open child processes",
+        "POST /continuity/restore"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J08.json",
+        "evidence/journeys-results.json",
+        "evidence/j08-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J09",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "real-local-git (真实提交与 git diff 路径) + staged-http",
+      "inputSummary": "任务写集 src/a.ts 有当前独立 PASS 证据成为 VERIFIED 后：先只提交无关文档 docs/guide.md，再提交写集内 src/a.ts 变更。",
+      "expected": "无关文档变更保留已核实 VERIFIED/CURRENT（可解释），写集内相关变更转为 STALE 且不再 VERIFIED、证据引用保留，影响范围原因可解释。",
+      "observed": {
+        "0": {
+          "name": "real_local_git_unrelated_doc_commit_preserves_verified_related_code_commit_marks_stale",
+          "ok": true
+        }
+      },
+      "commands": [
+        "git add/commit in disposable fixture repo only",
+        "POST /continuity/preview /apply /receipt"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J09.json",
+        "evidence/journeys-results.json",
+        "evidence/j09-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J10",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "real-browser (Chrome 1280) + staged production Web build + staged Host HTTP",
+      "inputSummary": "生产构建工作台与项目会话（Chat）在相同 Snapshot revision 下分别点击继续推进/continue_next，未选版本发送项目指令，以及工作台未选版本自动加载。",
+      "expected": "工作台与 Chat 下一项卡片 cardId 完全一致；未选版本先澄清、不静默选版本；保留指令草稿且不向普通会话追加消息。",
+      "observed": {
+        "checks": [
+          {
+            "name": "workbench_next_cards_present_and_ordered",
+            "ok": true,
+            "detail": {
+              "count": 4,
+              "primary": "c07-4b0716e36f5f437e40eab771"
+            }
+          },
+          {
+            "name": "chat_next_matches_workbench_next",
+            "ok": true,
+            "detail": {
+              "matchCount": 4
+            }
+          },
+          {
+            "name": "unselected_version_clarifies_and_keeps_draft_no_chat_append",
+            "ok": true,
+            "detail": {
+              "options": 0,
+              "draftRetained": "保留这段指令草稿",
+              "chatMsgDelta": 0
+            }
+          },
+          {
+            "name": "workbench_unselected_version_clarifies",
+            "ok": true,
+            "detail": {
+              "clarifyText": "需要先澄清 · MULTIPLE_VERSIONS\n\n该项目有多个候选版本，请先明确选择一个目标版本。\n\n1cf4555e-5e1d-4fab-81c5-90397860ff58\n78d872c0-dcb5-4c97-bef6-9a61a8537ce1"
+            }
+          }
+        ],
+        "browserExitCode": 0,
+        "handoffUiCheck": [
+          {
+            "name": "handoff_ui_generate_copy_and_clipboard_failure_manual_copy",
+            "ok": true,
+            "detail": {
+              "handoffId": "ho-0820fa1b88082b211d1dc09d17563f58",
+              "clipboardLen": 2141,
+              "manualLen": 2072
+            }
+          }
+        ]
+      },
+      "commands": [
+        "python -B browser_suite.py (scenario=j10_ui, clipboard permissions granted)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J10.json",
+        "evidence/journeys-results.json",
+        "evidence/browser/j10_ui.result.json",
+        "evidence/browser/j10_ui.stdout.log",
+        "evidence/browser/j10_ui.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J11",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "真实 staged start.mjs CLI 子进程 Host + 真实 cli.mjs 子进程 + 真实 mcp.mjs stdio 子进程（JSON-RPC over stdio, HTTP to Host）",
+      "inputSummary": "在纯 staged start.mjs init/open 子进程 Host 上运行外部 JSON CLI（status/preview/handoff/next）与 MCP（initialize/tools/list/tools/call），并与 Web/HTTP 同端点结果比对；测未登录、未知工具、非法参数、超时、凭证参数位置。",
+      "expected": "协议可读且 stdout 只含 JSON/JSON-RPC；CLI 与 MCP 结果与 Web/HTTP 同范围一致、权限一致；MCP 只读不创建交接/不改活动快照；无隐式写入或执行。",
+      "observed": {
+        "subChecks": [
+          {
+            "name": "bare_start_mjs_child_bind_and_seed_initial_snapshot_via_receipt_apply",
+            "ok": true
+          },
+          {
+            "name": "cli_subprocess_status_next_preview_handoff_parity_and_no_implicit_write",
+            "ok": true
+          },
+          {
+            "name": "cli_negative_unknown_apply_credential_flag_unauthenticated_bad_args",
+            "ok": true
+          },
+          {
+            "name": "mcp_stdio_initialize_tools_list_call_matches_web_and_handoff_read_only_db_unchanged",
+            "ok": true
+          },
+          {
+            "name": "mcp_unauthenticated_and_timeout_return_structured_tool_errors_and_keep_protocol_alive",
+            "ok": true
+          }
+        ],
+        "extraCheck": {
+          "name": "bare_child_graceful_exits_and_db_counts_after_mcp",
+          "ok": true,
+          "exitCodes": {
+            "childStop": 0,
+            "reopenedOk": true
+          },
+          "dbCounts": {
+            "continuity_handoffs": 1,
+            "continuity_snapshots": 1,
+            "attempts": 1,
+            "dispatch_requests": 0,
+            "claims": 0
+          },
+          "expectedDbCounts": {
+            "continuity_handoffs": 1,
+            "continuity_snapshots": 1
+          },
+          "mcpClientExit": {
+            "code": 0,
+            "signal": null
+          }
+        },
+        "mcpExitInfo": {
+          "code": 0,
+          "signal": null
+        },
+        "dbCounts": {
+          "continuity_handoffs": 1,
+          "continuity_snapshots": 1,
+          "attempts": 1,
+          "dispatch_requests": 0,
+          "claims": 0
+        }
+      },
+      "commands": [
+        "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs status --project-id 00a6eabb-8699-4360-a1b3-0101562f556d --version-id a916ade4-5241-4616-9537-c047329629a3 --repo-id r-cli --ref main exit=0",
+        "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs next --project-id 00a6eabb-8699-4360-a1b3-0101562f556d --version-id a916ade4-5241-4616-9537-c047329629a3 --intent continue_next --lang zh exit=0",
+        "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs preview --project-id 00a6eabb-8699-4360-a1b3-0101562f556d --version-id a916ade4-5241-4616-9537-c047329629a3 --repo-id r-cli --ref main --github false --sources [] exit=0",
+        "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs handoff --handoff-id ho-48c882add7f3a83d66c83580f4f72f63 --read exit=0"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 6,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J11.json",
+        "evidence/journeys-results.json",
+        "evidence/j11-checks.json",
+        "evidence/j11-extra-process-check.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J12",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "staged-http (default next) + staged Store native sqlite & staged schedule/resources modules (real claims leases)",
+      "inputSummary": "默认生产 next 路由在存在开放交接与快照任务时请求建议/阻塞视图；在真实 staged Store 中持有真实 claims 租约并叠加写集重叠与 GPU 忙被动状态计算协调建议。",
+      "expected": "不会重派（活动租约/未知执行/重叠写集受限），可推荐无冲突 CPU 工作；GPU 忙时 CPU 任务可继续；所有 next 只读、不自动派发、不释放租约。",
+      "observed": {
+        "0": {
+          "name": "default_staged_next_route_read_only_no_redispatch_no_store_execution_writes",
+          "ok": true
+        },
+        "1": {
+          "name": "staged_store_and_schedule_coordination_leases_overlap_gpu_busy_cpu_continues",
+          "ok": true
+        }
+      },
+      "commands": [
+        "POST /continuity/next (staged default route)",
+        "staged readContinuityResources + scheduleCoordination over staged native Store"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 2,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J12.json",
+        "evidence/journeys-results.json",
+        "evidence/j12-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J13",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "staged-http default registerRoutes feedback routes (real HTTP, session, CSRF) + staged SQLite",
+      "inputSummary": "在默认生产 registerRoutes 的 /continuity/feedback 接口上归档五类结果（正/负经验、未确认、重试、人工纠正）、重复证据回交与同键重试、导出候选并记录带密钥文本。",
+      "expected": "归档正负经验与人工纠正；同证据/同键去重；可导出含复用/改进/新增与回退说明的候选；无自动发布、无状态自动升级、不泄露敏感字段。",
+      "observed": {
+        "0": {
+          "name": "five_outcomes_archived_over_real_http",
+          "ok": true
+        },
+        "1": {
+          "name": "dedup_same_evidence_and_requestId_replay",
+          "ok": true
+        },
+        "2": {
+          "name": "exportable_candidates_with_kinds_and_no_snapshot_upgrade",
+          "ok": true
+        },
+        "3": {
+          "name": "snapshot_revision_unchanged_by_feedback",
+          "ok": true
+        }
+      },
+      "commands": [
+        "POST/GET /continuity/feedback",
+        "POST/GET /continuity/feedback/export"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 4,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J13.json",
+        "evidence/journeys-results.json",
+        "evidence/j13-default-http-checks.json",
+        "evidence/j13-store-wired-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J13-DEFAULT-FEEDBACK-RESTART",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "staged-http default registerRoutes feedback routes + real staged Host restart",
+      "inputSummary": "默认生产路由记录的反馈在 Host 正常停止并以 open 重启后重新 GET summary。",
+      "expected": "反馈归档在 Host 重启后仍保留（若要求持久化）。",
+      "observed": {
+        "totalBeforeRestart": 6,
+        "totalAfterRestart": 6,
+        "summaryStatusAfter": 200,
+        "wiringNote": "默认 registerRoutes 现已将同一 Store/sessions/projects 传入 continuityRoutes；totalBeforeRestart 与 totalAfterRestart 相等表示反馈跨重启保留，不等则 FAIL。"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/run-all.mjs (runAllJourneys group J13-DEFAULT-FEEDBACK-RESTART on staged startInstalled Host; full run in evidence/run-all-summary.json)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J13-DEFAULT-FEEDBACK-RESTART.json",
+        "evidence/journeys-results.json",
+        "evidence/j13-default-http-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J13-STORE-WIRED-FEEDBACK",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "staged-store-wired feedback service (explicit Store port) on staged modules",
+      "inputSummary": "为 feedback 服务显式接入 staged Store 端口后归档正负/纠正经验并冷关闭重开 Store。",
+      "expected": "带 Store 端口的反馈存储在短事务持久化，跨冷重开保留。",
+      "observed": {
+        "0": {
+          "name": "store_wired_feedback_persists_across_cold_store_reopen",
+          "ok": true
+        }
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/run-all.mjs (runAllJourneys group J13-STORE-WIRED-FEEDBACK on staged startInstalled Host; full run in evidence/run-all-summary.json)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J13-STORE-WIRED-FEEDBACK.json",
+        "evidence/journeys-results.json",
+        "evidence/j13-store-wired-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J14",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "real-browser (Chrome 390 & 1280) + staged production Web build from actual stage.mjs + staged Host start.mjs startInstalled + real Host restart on new port",
+      "inputSummary": "在经 integrity pin 校验的真实 stage.mjs 产物（web 目录生产构建）上：1280/390 打开工作台与项目、切项目、退出登录再登录、浏览器刷新、单次网络故障后点击重试、Host 换端口重启后恢复、篡改安装副本后启动。",
+      "expected": "390/1280 无横向溢出且流程可用；切项目不串数据；退出/刷新/错误重试可达；重启后登录态与基线保留；篡改包拒绝启动（UNVERIFIED_PACKAGE）。",
+      "observed": {
+        "httpBrowserChecks": [
+          {
+            "name": "real_production_build_1280_workbench_initialized",
+            "ok": true
+          },
+          {
+            "name": "browser_reload_keeps_session_and_baseline",
+            "ok": true
+          },
+          {
+            "name": "single_network_fault_error_box_retry_recovers",
+            "ok": true
+          },
+          {
+            "name": "project_switch_no_cross_scope_data_leak",
+            "ok": true
+          },
+          {
+            "name": "390_and_1280_layout_no_horizontal_overflow",
+            "ok": true
+          },
+          {
+            "name": "logout_and_relogin_preserves_state",
+            "ok": true
+          }
+        ],
+        "afterRestartChecks": [
+          {
+            "name": "restart_open_same_db_session_and_baseline_survive",
+            "ok": true,
+            "detail": {
+              "revision": "8",
+              "cookieSurvivedPortChange": true
+            }
+          }
+        ],
+        "tamperRefusal": {
+          "exitCode": 1,
+          "stdoutTail": "",
+          "stderrTail": "l/j/j-context/j14-tamper-copy-out/scripts/v220/package/start.mjs:153:30\r\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\r\n    at async node:internal/modules/esm/loader:647:26\r\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r\n\r\nNode.js v24.21.0\r\n",
+          "refused": true
+        },
+        "pageErrors": {
+          "before": [],
+          "after": []
+        },
+        "restartPorts": {
+          "old": 50472,
+          "next": 56445
+        }
+      },
+      "commands": [
+        "python -B browser_suite.py (scenario=j14_ui)",
+        "restart staged Host on new port",
+        "python -B browser_suite.py (scenario=j14_after_restart)",
+        "node <tampered-OUT>/scripts/v220/package/start.mjs open ..."
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 9,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J14.json",
+        "evidence/journeys-results.json",
+        "evidence/j14-summary.json",
+        "evidence/browser/j14_ui.result.json",
+        "evidence/browser/j14_ui.stdout.log",
+        "evidence/browser/j14_ui.stderr.log",
+        "evidence/browser/j14_after_restart.result.json",
+        "evidence/browser/j14_after_restart.stdout.log",
+        "evidence/browser/j14_after_restart.stderr.log"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "C12-CROSS-USER-ISOLATION",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 790fb2b652db5de5...",
+      "sourceCategory": "staged-http real scrypt account sessions (alice/bob/eve) + project grants",
+      "inputSummary": "未授权用户 eve（无项目授权）、只读成员 bob（PB 只读授权）、跨用户同 requestId 回执隔离与重启后越权访问。",
+      "expected": "无授权用户看不到项目列表中的他项目、连续性读/预览/next 返回 404/403；只读成员可读不可 apply（403）；跨用户私有回执/草稿不串。",
+      "observed": {
+        "0": {
+          "name": "unauthorized_user_cannot_read_or_write_other_project_scope",
+          "ok": true
+        },
+        "1": {
+          "name": "read_only_member_can_read_but_cannot_apply",
+          "ok": true
+        },
+        "2": {
+          "name": "cross_user_staged_preview_and_receipt_privacy",
+          "ok": true
+        }
+      },
+      "commands": [
+        "GET/POST continuity state/preview/apply/next/projects as alice/bob/eve"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/C12-CROSS-USER-ISOLATION.json",
+        "evidence/journeys-results.json",
+        "evidence/c12-cross-user-checks.json"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "J15",
+      "environment": "Windows native Node v24.21.0, staged pin 790fb2b652db5de50eae91fc171470379ee4627df2757ac785f6e2f69057406a",
+      "sourceCategory": "cross-record comparison (A: real-github; B: real-local-git)",
+      "inputSummary": "对照真实项目 A（kaicreator-mm/tally R8 分支）与独立无 ADS 仓库 B 的来源类别、基线、观察行为、缺口与后续建议。",
+      "expected": "A 与 B 分别记录真实来源、基线、行为、缺口和后续建议；A/B 命名空间隔离；不把模拟环境提升为真实采用。",
+      "observed": {
+        "namespacesDisjoint": true,
+        "subChecks": [
+          {
+            "name": "separate_namespaces_no_overlap",
+            "ok": true,
+            "detail": {
+              "aProjects": [
+                "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+                "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+                "5f8f741c-06ad-401e-912c-893c1e5d94a3"
+              ],
+              "bProject": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+              "aRepoIds": [
+                "repo-tally-main",
+                "repo-tally-branch"
+              ],
+              "bRepoId": "repo-b-local"
+            }
+          },
+          {
+            "name": "source_categories_distinct_and_labeled",
+            "ok": true,
+            "detail": {
+              "a": "real-github (primary) + real-local-git (cross-check) + real-browser; no simulated transport in A",
+              "b": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses"
+            }
+          },
+          {
+            "name": "a_both_record_baseline_behavior_gaps_and_followup",
+            "ok": true,
+            "detail": {
+              "aBaseline": {
+                "r7": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+                "r8Source": "468e0ecafc231b1ffad8394626d525250949fdb8",
+                "evidence": "eb927157f02a098b7281db537686a9ba7b5769fc"
+              },
+              "bBaseline": "a0e4b19167214e1681546a6661efc4e02dd6beed",
+              "aProgressionSummary": "见 REAL-A 各项 checks（含 W02 原包复验与重复同步/重启）",
+              "bProgression": [
+                {
+                  "step": "0-base",
+                  "gamma": "UNKNOWN"
+                },
+                {
+                  "step": "1-plain-text-claim",
+                  "gamma": "CLAIMED_ONLY"
+                },
+                {
+                  "step": "2-commit-partial-tests",
+                  "gamma": "PARTIAL"
+                },
+                {
+                  "step": "3a-failure-evidence",
+                  "gamma": "IMPLEMENTED"
+                },
+                {
+                  "step": "3b-success-evidence",
+                  "gamma": "VERIFIED"
+                }
+              ]
+            }
+          }
+        ],
+        "A": {
+          "sourceCategory": "real-github (primary) + real-local-git (cross-check) + real-browser; no simulated transport in A",
+          "status": "PASS",
+          "statusCounts": {
+            "PASS": 21,
+            "FAIL": 0,
+            "ENV_BLOCKED": 0,
+            "NOT_RUN": 0
+          },
+          "baseline": {
+            "r7Baseline": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+            "r8Source": "468e0ecafc231b1ffad8394626d525250949fdb8",
+            "r8SourceTree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+            "evidenceCommit": "eb927157f02a098b7281db537686a9ba7b5769fc",
+            "liveBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc"
+          },
+          "behavior": [
+            "真实 GitHub 只读增量/分支/提交/Issue 读取",
+            "区分 R7 基线、R8 源码提交与追加证据提交（compare 证实追加证据仅 R8-WEB.md）",
+            "原包 SHA 比对后 R8 源码隔离检出 W02 3/3 PASS 追加回执并保留历史记录",
+            "重复同步 0 新增任务/0 重复证据/0 外部派发，重启一致"
+          ],
+          "gaps": [
+            "任务目录通过测试侧 plan_events/workflows 只读端口提供（产品代码未硬编码任何任务名或预期 SHA）；报告/评论/提交中的无法自动匹配项保留为 unmatched/待核实线索供人工核对。"
+          ],
+          "followUp": [
+            "后续迭代可优化大仓库 GitHub 全量列表分页策略（当前默认全量读取受分页/依赖上限截断时显式保持 partial 且不推进水位）",
+            "由独立验收者从 GitHub 重读 SHA/Tree 后独立签署最终验收"
+          ]
+        },
+        "B": {
+          "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+          "status": "PASS",
+          "baseline": "a0e4b19167214e1681546a6661efc4e02dd6beed",
+          "behavior": [
+            {
+              "step": "0-base",
+              "featureAlpha": "VERIFIED",
+              "gamma": "UNKNOWN",
+              "revision": 1
+            },
+            {
+              "step": "1-plain-text-claim",
+              "featureAlpha": "VERIFIED",
+              "gamma": "CLAIMED_ONLY",
+              "revision": 2
+            },
+            {
+              "step": "2-commit-partial-tests",
+              "commit": "2ab2972c4bcc098d2cd5fc79c5d7128dddbde2f9",
+              "gamma": "PARTIAL",
+              "revision": 3
+            },
+            {
+              "step": "3a-failure-evidence",
+              "commit": "1f373260fd058636e1b49a5ced8c0bba1594aaae",
+              "gamma": "IMPLEMENTED",
+              "revision": 4
+            },
+            {
+              "step": "3b-success-evidence",
+              "commit": "4cda4ec949d88a2746b53dc3a4a619a24beae5c9",
+              "gamma": "VERIFIED",
+              "revision": 5
+            }
+          ],
+          "gaps": [
+            "无 ADS 仓库的任务清单来自 Host 本地只读计划投影种子（plan_events + workflows 端口），非 ADS 冻结节点；回交声明与验证者回执分开存储（kind=CLAIM vs kind=RECEIPT）。"
+          ],
+          "followUp": [
+            "无 ADS 本地任务目录如需脱离测试种子，可走正式任务来源或 Handoff 映射接口（不自动生成冻结节点）"
+          ]
+        },
+        "notIndependentFinalAcceptance": "本报告为实施方 C12 自测与证据整理，不代签独立验收；最终独立验收由验收者从 GitHub 重读 SHA/Tree/证据后签署。"
+      },
+      "commands": [
+        "node tests/v220/journeys/r81/run-all.mjs (runAllJourneys group J15 on staged startInstalled Host; full run in evidence/run-all-summary.json)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/checks/J15.json",
+        "evidence/journeys-results.json",
+        "evidence/acceptance-a.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "provenance": {
+    "sourceSha": "9974942630f7569a92a6703b6081de46f3a8b91f",
+    "sourceTree": "4d99bbcff26b7977cca2696a25b3237d8d2ee24d",
+    "localMatrixHeadSha": "9974942630f7569a92a6703b6081de46f3a8b91f",
+    "localMatrixSourceTree": "4d99bbcff26b7977cca2696a25b3237d8d2ee24d",
+    "runAllHeadSha": "9974942630f7569a92a6703b6081de46f3a8b91f",
+    "runAllSourceTree": "4d99bbcff26b7977cca2696a25b3237d8d2ee24d",
+    "localMatrixTreeMatchesSource": true,
+    "runAllTreeMatchesSource": true
+  }
+}

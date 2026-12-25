@@ -1,0 +1,24 @@
+{
+  "id": "J03",
+  "expected": "仅评论变化内容能更新且不改 HEAD；限流/不完整读取不越过水位（continuity_watermarks 不变），预览本身绝不推进水位。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "only_comment_change_updates_preview_digest_without_head_move",
+      "ok": true
+    },
+    {
+      "name": "rate_limit_429_incomplete_read_does_not_advance_watermark",
+      "ok": true
+    },
+    {
+      "name": "staged_loopback_transport_only_get_requests",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 3,
+    "fail": 0,
+    "skip": 0
+  }
+}

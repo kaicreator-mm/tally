@@ -1,0 +1,24 @@
+{
+  "id": "C12-CROSS-USER-ISOLATION",
+  "expected": "无授权用户看不到项目列表中的他项目、连续性读/预览/next 返回 404/403；只读成员可读不可 apply（403）；跨用户私有回执/草稿不串。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "unauthorized_user_cannot_read_or_write_other_project_scope",
+      "ok": true
+    },
+    {
+      "name": "read_only_member_can_read_but_cannot_apply",
+      "ok": true
+    },
+    {
+      "name": "cross_user_staged_preview_and_receipt_privacy",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 3,
+    "fail": 0,
+    "skip": 0
+  }
+}

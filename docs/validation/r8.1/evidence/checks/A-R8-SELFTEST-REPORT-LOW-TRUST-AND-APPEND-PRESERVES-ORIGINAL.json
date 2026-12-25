@@ -1,0 +1,22 @@
+{
+  "id": "A-R8-SELFTEST-REPORT-LOW-TRUST-AND-APPEND-PRESERVES-ORIGINAL",
+  "expected": "R8 historical self-test report imported as unverified report/clues (verifierProof=false, 128/129 not overall PASS); subsequent receipts append new revision and preserve original apply receipt",
+  "status": "PASS",
+  "observed": {
+    "reportVerifierProof": false,
+    "reportAnyTaskVerified": false,
+    "itemsWithMissingOrPending": 6,
+    "reportProposalGaps": [
+      "UNKNOWN_REPORT_PENDING_VERIFICATION"
+    ],
+    "itemsSampleCount": 6,
+    "w02EvidenceRetainedInBranchSnapshot": [
+      "ev-w02-r8source-verified-468e0eca"
+    ],
+    "w02BranchSnapshotProgress": "PARTIAL",
+    "w02BranchReconciliation": "CURRENT",
+    "appendedRevision": 2,
+    "previousRevision": 1,
+    "originalR1SnapshotByteEqual": true
+  }
+}

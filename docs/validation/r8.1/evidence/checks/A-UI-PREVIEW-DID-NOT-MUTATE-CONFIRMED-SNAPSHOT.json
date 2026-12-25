@@ -1,0 +1,10 @@
+{
+  "id": "A-UI-PREVIEW-DID-NOT-MUTATE-CONFIRMED-SNAPSHOT",
+  "expected": "M active Snapshot revision unchanged by browser preview/cancel and receipt preview",
+  "status": "PASS",
+  "observed": {
+    "revisionBefore": 1,
+    "revisionAfterUi": 1,
+    "headAfterUi": "52e99678ed3decef8ea6cee3f49da9beaa8549a3"
+  }
+}

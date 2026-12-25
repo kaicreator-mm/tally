@@ -1,0 +1,6 @@
+{
+  "id": "A-UI-ui_390_no_overflow",
+  "expected": "real Chrome on staged production build passes UI check ui_390_no_overflow",
+  "status": "PASS",
+  "observed": "390 no overflow"
+}

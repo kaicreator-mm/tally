@@ -1,0 +1,16 @@
+{
+  "id": "J13-STORE-WIRED-FEEDBACK",
+  "expected": "带 Store 端口的反馈存储在短事务持久化，跨冷重开保留。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "store_wired_feedback_persists_across_cold_store_reopen",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 1,
+    "fail": 0,
+    "skip": 0
+  }
+}

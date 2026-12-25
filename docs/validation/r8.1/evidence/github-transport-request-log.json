@@ -1,0 +1,652 @@
+{
+  "totalCalls": 338,
+  "methodCounts": {
+    "GET": 338
+  },
+  "statusCounts": {
+    "200": 338
+  },
+  "sampleRequests": [
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 1168,
+      "ratelimitRemaining": "4814"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 612,
+      "ratelimitRemaining": "4825"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 817,
+      "ratelimitRemaining": "4824"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 819,
+      "ratelimitRemaining": "4823"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 517,
+      "ratelimitRemaining": "4822"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/main",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/main",
+      "status": 200,
+      "ms": 608,
+      "ratelimitRemaining": "4813"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+      "path": "/repos/kaicreator-mm/tally/commits/52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+      "status": 200,
+      "ms": 537,
+      "ratelimitRemaining": "4821"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/compare/7bc3b9e3e0ce3c171c920d44a6c75d993663176e...468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/compare/7bc3b9e3e0ce3c171c920d44a6c75d993663176e...468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 821,
+      "ratelimitRemaining": "4820"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/compare/468e0ecafc231b1ffad8394626d525250949fdb8...eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/compare/468e0ecafc231b1ffad8394626d525250949fdb8...eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 577,
+      "ratelimitRemaining": "4819"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 603,
+      "ratelimitRemaining": "4812"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "status": 200,
+      "ms": 543,
+      "ratelimitRemaining": "4811"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/contents/docs/validation/r8/R8-WEB.md?ref=eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/contents/docs/validation/r8/R8-WEB.md?ref=eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 479,
+      "ratelimitRemaining": "4818"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/main",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/main",
+      "status": 200,
+      "ms": 645,
+      "ratelimitRemaining": "4810"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+      "path": "/repos/kaicreator-mm/tally/commits/52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+      "status": 200,
+      "ms": 617,
+      "ratelimitRemaining": "4817"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/main",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/main",
+      "status": 200,
+      "ms": 1075,
+      "ratelimitRemaining": "4809"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+      "path": "/repos/kaicreator-mm/tally/commits/52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+      "status": 200,
+      "ms": 560,
+      "ratelimitRemaining": "4816"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 564,
+      "ratelimitRemaining": "4808"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 523,
+      "ratelimitRemaining": "4815"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 616,
+      "ratelimitRemaining": "4807"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "status": 200,
+      "ms": 547,
+      "ratelimitRemaining": "4806"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 540,
+      "ratelimitRemaining": "4814"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 769,
+      "ratelimitRemaining": "4813"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 521,
+      "ratelimitRemaining": "4812"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/dependencies/blocked_by?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/dependencies/blocked_by?per_page=30&page=1",
+      "status": 200,
+      "ms": 502,
+      "ratelimitRemaining": "4811"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/dependencies/blocking?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/dependencies/blocking?per_page=30&page=1",
+      "status": 200,
+      "ms": 903,
+      "ratelimitRemaining": "4810"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 552,
+      "ratelimitRemaining": "4805"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 518,
+      "ratelimitRemaining": "4809"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 601,
+      "ratelimitRemaining": "4804"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "status": 200,
+      "ms": 558,
+      "ratelimitRemaining": "4803"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 550,
+      "ratelimitRemaining": "4808"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 558,
+      "ratelimitRemaining": "4807"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 520,
+      "ratelimitRemaining": "4806"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/dependencies/blocking?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/dependencies/blocking?per_page=30&page=1",
+      "status": 200,
+      "ms": 493,
+      "ratelimitRemaining": "4805"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/dependencies/blocked_by?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/dependencies/blocked_by?per_page=30&page=1",
+      "status": 200,
+      "ms": 505,
+      "ratelimitRemaining": "4804"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 544,
+      "ratelimitRemaining": "4802"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 525,
+      "ratelimitRemaining": "4803"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 589,
+      "ratelimitRemaining": "4801"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "status": 200,
+      "ms": 664,
+      "ratelimitRemaining": "4800"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 821,
+      "ratelimitRemaining": "4802"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 822,
+      "ratelimitRemaining": "4801"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 519,
+      "ratelimitRemaining": "4800"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/dependencies/blocked_by?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/dependencies/blocked_by?per_page=30&page=1",
+      "status": 200,
+      "ms": 513,
+      "ratelimitRemaining": "4799"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/dependencies/blocking?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/dependencies/blocking?per_page=30&page=1",
+      "status": 200,
+      "ms": 909,
+      "ratelimitRemaining": "4798"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 540,
+      "ratelimitRemaining": "4799"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 537,
+      "ratelimitRemaining": "4797"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 553,
+      "ratelimitRemaining": "4796"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 1066,
+      "ratelimitRemaining": "4798"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 537,
+      "ratelimitRemaining": "4797"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 558,
+      "ratelimitRemaining": "4796"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 617,
+      "ratelimitRemaining": "4795"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/comments/8043499093",
+      "path": "/repos/kaicreator-mm/tally/issues/comments/8043499093",
+      "status": 200,
+      "ms": 641,
+      "ratelimitRemaining": "4794"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 621,
+      "ratelimitRemaining": "4795"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "status": 200,
+      "ms": 607,
+      "ratelimitRemaining": "4794"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 547,
+      "ratelimitRemaining": "4793"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 518,
+      "ratelimitRemaining": "4793"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 588,
+      "ratelimitRemaining": "4792"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 529,
+      "ratelimitRemaining": "4791"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 532,
+      "ratelimitRemaining": "4792"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 1149,
+      "ratelimitRemaining": "4791"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 516,
+      "ratelimitRemaining": "4790"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 532,
+      "ratelimitRemaining": "4790"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 532,
+      "ratelimitRemaining": "4789"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 595,
+      "ratelimitRemaining": "4789"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 537,
+      "ratelimitRemaining": "4788"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 535,
+      "ratelimitRemaining": "4788"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 1138,
+      "ratelimitRemaining": "4787"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 507,
+      "ratelimitRemaining": "4786"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 537,
+      "ratelimitRemaining": "4787"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 524,
+      "ratelimitRemaining": "4785"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 590,
+      "ratelimitRemaining": "4786"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 627,
+      "ratelimitRemaining": "4785"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 805,
+      "ratelimitRemaining": "4784"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 603,
+      "ratelimitRemaining": "4783"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 528,
+      "ratelimitRemaining": "4782"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 552,
+      "ratelimitRemaining": "4784"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 549,
+      "ratelimitRemaining": "4781"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 689,
+      "ratelimitRemaining": "4783"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 612,
+      "ratelimitRemaining": "4782"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 521,
+      "ratelimitRemaining": "4780"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 609,
+      "ratelimitRemaining": "4779"
+    }
+  ],
+  "nonRepoPaths": []
+}

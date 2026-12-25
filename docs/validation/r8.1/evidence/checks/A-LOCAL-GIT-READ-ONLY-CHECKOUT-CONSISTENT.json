@@ -1,0 +1,13 @@
+{
+  "id": "A-LOCAL-GIT-READ-ONLY-CHECKOUT-CONSISTENT",
+  "expected": "local git source reads exact R8 branch head/tree without checkout/fetch/clean/status modification",
+  "status": "PASS",
+  "observed": {
+    "head": "eb927157f02a098b7281db537686a9ba7b5769fc",
+    "expectedHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+    "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+    "coverage": "complete",
+    "headUnchanged": true,
+    "statusUnchanged": true
+  }
+}

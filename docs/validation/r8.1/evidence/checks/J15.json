@@ -1,0 +1,149 @@
+{
+  "id": "J15",
+  "expected": "A 与 B 分别记录真实来源、基线、行为、缺口和后续建议；A/B 命名空间隔离；不把模拟环境提升为真实采用。",
+  "status": "PASS",
+  "observed": {
+    "namespacesDisjoint": true,
+    "subChecks": [
+      {
+        "name": "separate_namespaces_no_overlap",
+        "ok": true,
+        "detail": {
+          "aProjects": [
+            "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+            "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+            "5f8f741c-06ad-401e-912c-893c1e5d94a3"
+          ],
+          "bProject": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+          "aRepoIds": [
+            "repo-tally-main",
+            "repo-tally-branch"
+          ],
+          "bRepoId": "repo-b-local"
+        }
+      },
+      {
+        "name": "source_categories_distinct_and_labeled",
+        "ok": true,
+        "detail": {
+          "a": "real-github (primary) + real-local-git (cross-check) + real-browser; no simulated transport in A",
+          "b": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses"
+        }
+      },
+      {
+        "name": "a_both_record_baseline_behavior_gaps_and_followup",
+        "ok": true,
+        "detail": {
+          "aBaseline": {
+            "r7": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+            "r8Source": "468e0ecafc231b1ffad8394626d525250949fdb8",
+            "evidence": "eb927157f02a098b7281db537686a9ba7b5769fc"
+          },
+          "bBaseline": "a0e4b19167214e1681546a6661efc4e02dd6beed",
+          "aProgressionSummary": "见 REAL-A 各项 checks（含 W02 原包复验与重复同步/重启）",
+          "bProgression": [
+            {
+              "step": "0-base",
+              "gamma": "UNKNOWN"
+            },
+            {
+              "step": "1-plain-text-claim",
+              "gamma": "CLAIMED_ONLY"
+            },
+            {
+              "step": "2-commit-partial-tests",
+              "gamma": "PARTIAL"
+            },
+            {
+              "step": "3a-failure-evidence",
+              "gamma": "IMPLEMENTED"
+            },
+            {
+              "step": "3b-success-evidence",
+              "gamma": "VERIFIED"
+            }
+          ]
+        }
+      }
+    ],
+    "A": {
+      "sourceCategory": "real-github (primary) + real-local-git (cross-check) + real-browser; no simulated transport in A",
+      "status": "PASS",
+      "statusCounts": {
+        "PASS": 21,
+        "FAIL": 0,
+        "ENV_BLOCKED": 0,
+        "NOT_RUN": 0
+      },
+      "baseline": {
+        "r7Baseline": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+        "r8Source": "468e0ecafc231b1ffad8394626d525250949fdb8",
+        "r8SourceTree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+        "evidenceCommit": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "liveBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc"
+      },
+      "behavior": [
+        "真实 GitHub 只读增量/分支/提交/Issue 读取",
+        "区分 R7 基线、R8 源码提交与追加证据提交（compare 证实追加证据仅 R8-WEB.md）",
+        "原包 SHA 比对后 R8 源码隔离检出 W02 3/3 PASS 追加回执并保留历史记录",
+        "重复同步 0 新增任务/0 重复证据/0 外部派发，重启一致"
+      ],
+      "gaps": [
+        "任务目录通过测试侧 plan_events/workflows 只读端口提供（产品代码未硬编码任何任务名或预期 SHA）；报告/评论/提交中的无法自动匹配项保留为 unmatched/待核实线索供人工核对。"
+      ],
+      "followUp": [
+        "后续迭代可优化大仓库 GitHub 全量列表分页策略（当前默认全量读取受分页/依赖上限截断时显式保持 partial 且不推进水位）",
+        "由独立验收者从 GitHub 重读 SHA/Tree 后独立签署最终验收"
+      ]
+    },
+    "B": {
+      "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+      "status": "PASS",
+      "baseline": "a0e4b19167214e1681546a6661efc4e02dd6beed",
+      "behavior": [
+        {
+          "step": "0-base",
+          "featureAlpha": "VERIFIED",
+          "gamma": "UNKNOWN",
+          "revision": 1
+        },
+        {
+          "step": "1-plain-text-claim",
+          "featureAlpha": "VERIFIED",
+          "gamma": "CLAIMED_ONLY",
+          "revision": 2
+        },
+        {
+          "step": "2-commit-partial-tests",
+          "commit": "2ab2972c4bcc098d2cd5fc79c5d7128dddbde2f9",
+          "gamma": "PARTIAL",
+          "revision": 3
+        },
+        {
+          "step": "3a-failure-evidence",
+          "commit": "1f373260fd058636e1b49a5ced8c0bba1594aaae",
+          "gamma": "IMPLEMENTED",
+          "revision": 4
+        },
+        {
+          "step": "3b-success-evidence",
+          "commit": "4cda4ec949d88a2746b53dc3a4a619a24beae5c9",
+          "gamma": "VERIFIED",
+          "revision": 5
+        }
+      ],
+      "gaps": [
+        "无 ADS 仓库的任务清单来自 Host 本地只读计划投影种子（plan_events + workflows 端口），非 ADS 冻结节点；回交声明与验证者回执分开存储（kind=CLAIM vs kind=RECEIPT）。"
+      ],
+      "followUp": [
+        "无 ADS 本地任务目录如需脱离测试种子，可走正式任务来源或 Handoff 映射接口（不自动生成冻结节点）"
+      ]
+    },
+    "notIndependentFinalAcceptance": "本报告为实施方 C12 自测与证据整理，不代签独立验收；最终独立验收由验收者从 GitHub 重读 SHA/Tree/证据后签署。"
+  },
+  "passFailSkip": {
+    "pass": 3,
+    "fail": 0,
+    "skip": 0
+  }
+}

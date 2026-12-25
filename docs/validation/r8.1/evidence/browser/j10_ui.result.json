@@ -1,0 +1,54 @@
+{
+  "scenario": "j10_ui",
+  "passed": 5,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "workbench_next_cards_present_and_ordered",
+      "ok": true,
+      "detail": {
+        "count": 4,
+        "primary": "c07-4b0716e36f5f437e40eab771"
+      }
+    },
+    {
+      "name": "chat_next_matches_workbench_next",
+      "ok": true,
+      "detail": {
+        "matchCount": 4
+      }
+    },
+    {
+      "name": "unselected_version_clarifies_and_keeps_draft_no_chat_append",
+      "ok": true,
+      "detail": {
+        "options": 0,
+        "draftRetained": "保留这段指令草稿",
+        "chatMsgDelta": 0
+      }
+    },
+    {
+      "name": "workbench_unselected_version_clarifies",
+      "ok": true,
+      "detail": {
+        "clarifyText": "需要先澄清 · MULTIPLE_VERSIONS\n\n该项目有多个候选版本，请先明确选择一个目标版本。\n\n1cf4555e-5e1d-4fab-81c5-90397860ff58\n78d872c0-dcb5-4c97-bef6-9a61a8537ce1"
+      }
+    },
+    {
+      "name": "handoff_ui_generate_copy_and_clipboard_failure_manual_copy",
+      "ok": true,
+      "detail": {
+        "handoffId": "ho-0820fa1b88082b211d1dc09d17563f58",
+        "clipboardLen": 2141,
+        "manualLen": 2072
+      }
+    }
+  ],
+  "wb_ids": [
+    "c07-4b0716e36f5f437e40eab771",
+    "c07-59229e653d3d82fa857b762f",
+    "c07-71793d7184d43c13b2327b01",
+    "c07-52d954dfc69771a6c5eec048"
+  ],
+  "conv_selector": true
+}

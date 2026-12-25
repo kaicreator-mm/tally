@@ -1,0 +1,79 @@
+{
+  "scenario": "j01_import_full",
+  "passed": 5,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "project_import_link_opens_real_import_view",
+      "ok": true,
+      "detail": {
+        "hash": "#/project-import",
+        "heading": "导入已有项目仓库"
+      }
+    },
+    {
+      "name": "host_inventory_preview_shows_docs_and_no_ads_truthfully",
+      "ok": true,
+      "detail": {
+        "readmeShown": true,
+        "adsNotPresentShown": true,
+        "inventoryHttp200": true
+      }
+    },
+    {
+      "name": "cancel_preview_never_binds_or_changes_progress",
+      "ok": true,
+      "detail": {
+        "cancelStatus": "已取消，未产生任何仓库绑定。",
+        "bindingStillNull": true,
+        "revisionUnchanged": true
+      }
+    },
+    {
+      "name": "confirm_import_creates_binding_via_existing_bind_service",
+      "ok": true,
+      "detail": {
+        "bound": {
+          "repoId": "r-same-a",
+          "rootRef": "ws-same-a",
+          "executor": "local-codex",
+          "environment": "local",
+          "revision": 1,
+          "boundBy": "82f2a150-3b80-4874-a7cc-01febf8b230d",
+          "boundAt": "2026-12-25T09:24:17.289Z"
+        },
+        "hashAfterDone": "#/projects?projectId=ad97ff6c-2790-4eb6-9ad2-efe953f133c9&versionId=c8858ab7-d772-4e4e-9013-40ab9e8a356b",
+        "bindingHttp": [
+          {
+            "method": "POST",
+            "path": "projects/ad97ff6c-2790-4eb6-9ad2-efe953f133c9/bindings",
+            "status": 202
+          }
+        ],
+        "projectRevisionBefore": 1,
+        "projectRevisionAfter": 2
+      }
+    },
+    {
+      "name": "old_project_new_path_reachable_from_import",
+      "ok": true,
+      "detail": {
+        "hash": "#/project-new",
+        "reachedViaProjectsListLink": true
+      }
+    }
+  ],
+  "inventoryHttp": [
+    {
+      "method": "POST",
+      "path": "continuity/inventory",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/inventory",
+      "status": 200
+    }
+  ],
+  "pageErrors": []
+}

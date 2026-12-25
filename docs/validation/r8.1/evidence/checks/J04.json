@@ -1,0 +1,24 @@
+{
+  "id": "J04",
+  "expected": "拒绝陈旧确认（HEAD_MOVED）与冻结映射（MAPPING_FROZEN），保留旧快照与基线，可在新引用重新选择预览并应用，restore 生成新版本不改历史/不改远端。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "head_moves_between_preview_and_confirm_refused_409_old_snapshot_kept",
+      "ok": true
+    },
+    {
+      "name": "force_push_non_ff_freezes_mapping_and_preserves_baseline_and_ref_switch_reselectable",
+      "ok": true
+    },
+    {
+      "name": "branch_deletion_or_rename_freezes_and_does_not_overwrite_snapshot",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 3,
+    "fail": 0,
+    "skip": 0
+  }
+}

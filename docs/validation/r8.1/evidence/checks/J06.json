@@ -1,0 +1,34 @@
+{
+  "id": "J06",
+  "expected": "不要求专用客户端；导出不算发送/接单；回交默认只进预览不隐式应用；同键同文返回原结果、同键异文拒绝，重复内容线索去重，跨用户回执隔离且互不覆盖。",
+  "status": "PASS",
+  "observed": {
+    "checks": [
+      {
+        "name": "handoff_export_prompt_and_no_client_required_and_idempotent",
+        "ok": true
+      },
+      {
+        "name": "handoff_readable_after_host_restart",
+        "ok": true
+      },
+      {
+        "name": "ordinary_report_receipt_no_implicit_apply_no_execution",
+        "ok": true
+      },
+      {
+        "name": "repeat_receipt_idempotency_and_same_key_conflict_and_clue_dedupe",
+        "ok": true
+      },
+      {
+        "name": "cross_user_receipt_lookup_isolated_by_subject_and_requestId_namespaced",
+        "ok": true
+      }
+    ]
+  },
+  "passFailSkip": {
+    "pass": 5,
+    "fail": 0,
+    "skip": 0
+  }
+}

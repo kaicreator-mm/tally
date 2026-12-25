@@ -1,0 +1,24 @@
+{
+  "id": "J05",
+  "expected": "歧义显式（冲突+待人工决定，不自动匹配）；人工决定来源可追踪且 decidedBy 由服务端会话注入、按 decisionId 去重；跨项目/跨版本拒绝。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "ambiguity_explicit_and_pending_decisions_in_domain_and_proposal",
+      "ok": true
+    },
+    {
+      "name": "manual_decisions_traceable_dedup_and_no_spoof_decidedBy",
+      "ok": true
+    },
+    {
+      "name": "cross_project_receipt_and_repository_scope_refused",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 3,
+    "fail": 0,
+    "skip": 0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "A-UI-element_finder_14_pool_candidates_not_auto_adopted",
+  "expected": "real Chrome on staged production build passes UI check element_finder_14_pool_candidates_not_auto_adopted",
+  "status": "PASS",
+  "observed": {
+    "initialStatus": "14 / 14",
+    "chatStatus": "1 / 14",
+    "poolSize": 14
+  }
+}

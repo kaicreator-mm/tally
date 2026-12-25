@@ -1,0 +1,15 @@
+{
+  "id": "B_BARE_START_MJS_CHILD_REOPENS_DB_AND_READS_IDENTICAL_SNAPSHOT",
+  "expected": "real staged start.mjs CLI child (no test ports) reopens DB, returns identical VERIFIED Snapshot and apply receipt",
+  "pass": true,
+  "observed": {
+    "loginStatus": 200,
+    "stateStatus": 200,
+    "stateEqualsSnap5": true,
+    "applyReceiptStatus": 200,
+    "applyReceiptSnapshotMatches": true,
+    "generation": 1,
+    "pinMatch": true,
+    "exitCode": 0
+  }
+}

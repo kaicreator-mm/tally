@@ -1,0 +1,187 @@
+{
+  "headSha": "9974942630f7569a92a6703b6081de46f3a8b91f",
+  "sourceTree": "4d99bbcff26b7977cca2696a25b3237d8d2ee24d",
+  "stage": {
+    "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\23656_1798189869309\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\package\\stage.mjs D:\\xDev\\_tmp\\tally-i780-r81\\source2-all\\stage-out",
+    "exitCode": 0,
+    "signal": null,
+    "durationMs": 10347,
+    "out": "D:\\xDev\\_tmp\\tally-i780-r81\\source2-all\\stage-out",
+    "pin": "790fb2b652db5de50eae91fc171470379ee4627df2757ac785f6e2f69057406a",
+    "files": 863,
+    "platform": "win32",
+    "arch": "x64",
+    "realDirs": {
+      "@kaicreator/domain-harness": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      },
+      "@photostructure/sqlite": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      },
+      "node-addon-api": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      },
+      "node-gyp-build": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      },
+      "yaml": {
+        "isDirectory": true,
+        "isSymlink": false,
+        "realDirectory": true
+      }
+    }
+  },
+  "A": {
+    "status": "PASS",
+    "statusCounts": {
+      "PASS": 21,
+      "FAIL": 0,
+      "ENV_BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "passFailSkip": {
+      "pass": 21,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "B": {
+    "status": "PASS",
+    "passFailSkip": {
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "JMain": {
+    "pass": 15,
+    "fail": 0,
+    "rows": [
+      {
+        "id": "J01",
+        "status": "PASS",
+        "pass": 13,
+        "fail": 0
+      },
+      {
+        "id": "J02",
+        "status": "PASS",
+        "pass": 2,
+        "fail": 0
+      },
+      {
+        "id": "J03",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      },
+      {
+        "id": "J04",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      },
+      {
+        "id": "J05",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      },
+      {
+        "id": "J06",
+        "status": "PASS",
+        "pass": 5,
+        "fail": 0
+      },
+      {
+        "id": "J07",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      },
+      {
+        "id": "J08",
+        "status": "PASS",
+        "pass": 5,
+        "fail": 0
+      },
+      {
+        "id": "J09",
+        "status": "PASS",
+        "pass": 1,
+        "fail": 0
+      },
+      {
+        "id": "J10",
+        "status": "PASS",
+        "pass": 5,
+        "fail": 0
+      },
+      {
+        "id": "J11",
+        "status": "PASS",
+        "pass": 6,
+        "fail": 0
+      },
+      {
+        "id": "J12",
+        "status": "PASS",
+        "pass": 2,
+        "fail": 0
+      },
+      {
+        "id": "J13",
+        "status": "PASS",
+        "pass": 4,
+        "fail": 0
+      },
+      {
+        "id": "J14",
+        "status": "PASS",
+        "pass": 9,
+        "fail": 0
+      },
+      {
+        "id": "J15",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      }
+    ]
+  },
+  "extraRows": [
+    {
+      "id": "J01-SHELL-IMPORT-ROUTE",
+      "status": "PASS",
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "id": "J13-DEFAULT-FEEDBACK-RESTART",
+      "status": "PASS",
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "id": "J13-STORE-WIRED-FEEDBACK",
+      "status": "PASS",
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "id": "C12-CROSS-USER-ISOLATION",
+      "status": "PASS",
+      "pass": 3,
+      "fail": 0
+    }
+  ],
+  "allPass": true
+}

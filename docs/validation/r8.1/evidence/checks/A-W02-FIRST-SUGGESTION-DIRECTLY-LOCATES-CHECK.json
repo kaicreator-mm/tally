@@ -1,0 +1,67 @@
+{
+  "id": "A-W02-FIRST-SUGGESTION-DIRECTLY-LOCATES-CHECK",
+  "expected": "first suggestion / card locates W02 check directly and does not demand rewriting Web or infer overall acceptance",
+  "status": "PASS",
+  "observed": {
+    "mScopeFirstCard": {
+      "action": "review-evidence",
+      "title": "核对检查证据 · W02",
+      "href": "#/implementation?projectId=d0ef0d69-89dd-4bbf-803d-528e3ac84a32&versionId=b889516f-e602-40f5-b420-24574418ac80&taskId=W02",
+      "target": {
+        "kind": "task",
+        "href": "#/implementation?projectId=d0ef0d69-89dd-4bbf-803d-528e3ac84a32&versionId=b889516f-e602-40f5-b420-24574418ac80&taskId=W02",
+        "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+        "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+        "taskKey": {
+          "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+          "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+          "phase": "implementation",
+          "taskId": "W02"
+        }
+      },
+      "taskKey": {
+        "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+        "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+        "phase": "implementation",
+        "taskId": "W02"
+      },
+      "ready": false,
+      "executable": false,
+      "nextLabel": "核对任务证据与验收条件（进度不等于授权或可运行）"
+    },
+    "mSnapshotFirstSuggestion": {
+      "action": "review-evidence",
+      "label": "核对任务证据与验收条件（进度不等于授权或可运行）",
+      "taskKey": {
+        "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+        "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+        "phase": "implementation",
+        "taskId": "W02"
+      },
+      "href": "#/workbench"
+    },
+    "nScopeW02Card": {
+      "action": "inspect-task-evidence",
+      "title": "本地成果核对 · W02",
+      "href": "#/implementation?projectId=4a7d4ecc-3489-493c-afd9-bfc34e863b33&versionId=a3a304c6-dd09-4e67-9ca6-9484645738d9&taskId=W02",
+      "gaps": [
+        "INDEPENDENT_VERIFICATION_MISSING",
+        "EVIDENCE_REFS_EMPTY"
+      ]
+    },
+    "nNextStatus": 200,
+    "nCardsCount": 4,
+    "w02FocusedProposalNext0": {
+      "action": "review-evidence",
+      "label": "核对任务证据与验收条件（进度不等于授权或可运行）",
+      "taskKey": {
+        "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+        "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+        "phase": "implementation",
+        "taskId": "W02"
+      },
+      "href": "#/workbench"
+    },
+    "nSnapshotAnchorHead": "eb927157f02a098b7281db537686a9ba7b5769fc"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "A-R7-R8-SOURCE-AND-APPENDED-EVIDENCE-DISTINGUISHED",
+  "expected": "R7 baseline, R8 source commit and appended evidence commit all observed from live GitHub; Snapshot head/tree are live branch head/tree and not VERIFIED from self-test alone",
+  "status": "PASS",
+  "observed": {
+    "anchor": {
+      "headSha": "eb927157f02a098b7281db537686a9ba7b5769fc",
+      "treeSha": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+      "baseSha": null
+    },
+    "revision": 1,
+    "taskIds": [
+      "W02",
+      "W04",
+      "W06",
+      "W10"
+    ],
+    "anyTaskVerified": false,
+    "taskProgresses": [
+      {
+        "id": "W02",
+        "p": "UNKNOWN",
+        "r": "CURRENT"
+      },
+      {
+        "id": "W04",
+        "p": "UNKNOWN",
+        "r": "CURRENT"
+      },
+      {
+        "id": "W06",
+        "p": "UNKNOWN",
+        "r": "CURRENT"
+      },
+      {
+        "id": "W10",
+        "p": "UNKNOWN",
+        "r": "CURRENT"
+      }
+    ],
+    "matchesCount": 1,
+    "unmatchedCount": 7,
+    "conflictsCount": 0,
+    "gaps": [],
+    "explicitIssueMatch": {
+      "sourceId": "github:issue:kaicreator-mm/tally:779",
+      "taskKey": {
+        "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+        "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+        "phase": "implementation",
+        "taskId": "W02"
+      },
+      "basis": "EXPLICIT"
+    },
+    "hasIssueObservation": true,
+    "r7Present": true,
+    "r8SourcePresent": true,
+    "evidenceCommitPresent": true
+  }
+}

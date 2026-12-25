@@ -1,0 +1,21 @@
+{
+  "id": "B_DIRTY_UNCOMMITTED_NOT_DELIVERED_AND_REPO_UNTOUCHED",
+  "expected": "local git flags uncommitted dirty paths (committed=false); dirty write-set blocks VERIFIED and sets STALE; Host never mutates git HEAD",
+  "pass": true,
+  "observed": {
+    "worktreeDirty": true,
+    "unstaged": [
+      "feature-c.mjs"
+    ],
+    "committedFlag": false,
+    "dirtyTaskProgress": "PARTIAL",
+    "dirtyTaskReconciliation": "STALE",
+    "dirtyTaskCodes": [
+      "ALL_PASS_BLOCKED_BY_RECONCILIATION",
+      "STALE_RELEVANT_INPUT_CHANGE",
+      "SUGGESTED_MATCH_NOT_COMPLETION_PROOF"
+    ],
+    "headUnchangedByRead": true,
+    "cleanAfterFixtureRestore": true
+  }
+}

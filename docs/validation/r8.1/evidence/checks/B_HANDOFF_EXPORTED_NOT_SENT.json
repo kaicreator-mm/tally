@@ -1,0 +1,26 @@
+{
+  "id": "B_HANDOFF_EXPORTED_NOT_SENT",
+  "expected": "handoff exported with prompt + return instructions; sent/accepted/dispatched remain false",
+  "pass": true,
+  "observed": {
+    "handoffId": "ho-85be7f5fbc5f62a8a4aab3fe6b303a27",
+    "delivery": {
+      "exported": true,
+      "sent": false,
+      "accepted": false,
+      "executed": false,
+      "dispatched": false,
+      "notice": "交接已导出：不代表已发送、外部 Agent 已接单或已开始执行；Tally 未派发任何外部 Agent。回交材料导入 Tally 时也只进入预览，需人工确认。"
+    },
+    "hasMarkdown": true,
+    "hasReturnInstructions": true,
+    "writeSet": [
+      "feature-c.mjs",
+      "feature-c.test.mjs"
+    ],
+    "acceptance": [
+      "crit-gamma-a",
+      "crit-gamma-b"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "A-HUMAN-MAPPING-DECISION-TRACEABLE-AND-SERVER-ACTOR",
+  "expected": "human INCLUDE decision persisted with server-injected decidedBy and origin=HUMAN",
+  "status": "PASS",
+  "observed": {
+    "found": {
+      "sourceId": "github:issue:kaicreator-mm/tally:779",
+      "action": "INCLUDE",
+      "decidedBy": "e173a66a-d0be-406e-ad73-c81931dbc41d",
+      "origin": "HUMAN"
+    },
+    "actorMatchesSession": true
+  }
+}

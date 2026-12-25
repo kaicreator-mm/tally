@@ -1,0 +1,73 @@
+{
+  "id": "J01",
+  "expected": "取消无进度变更与无绑定变更，绑定范围唯一（repoId+rootRef），同名不同仓库不合并，旧新建 #/project-new 可用。",
+  "status": "PASS",
+  "observed": {
+    "httpChecks": [
+      {
+        "name": "cancel_preview_never_creates_binding_or_revision",
+        "ok": true
+      },
+      {
+        "name": "same_name_repositories_distinct_repo_scope_never_merged",
+        "ok": true
+      },
+      {
+        "name": "explicit_binding_through_existing_service_unique_scope",
+        "ok": true
+      }
+    ],
+    "browserChecks": [
+      {
+        "name": "projects_page_resume_visible",
+        "ok": true
+      },
+      {
+        "name": "resume_initialized_expected",
+        "ok": true
+      },
+      {
+        "name": "cancel_preview_no_progress_change",
+        "ok": true
+      },
+      {
+        "name": "old_project_new_path_usable",
+        "ok": true
+      },
+      {
+        "name": "distinct_project_scopes_not_merged",
+        "ok": true
+      },
+      {
+        "name": "project_import_link_opens_real_import_view",
+        "ok": true
+      },
+      {
+        "name": "host_inventory_preview_shows_docs_and_no_ads_truthfully",
+        "ok": true
+      },
+      {
+        "name": "cancel_preview_never_binds_or_changes_progress",
+        "ok": true
+      },
+      {
+        "name": "confirm_import_creates_binding_via_existing_bind_service",
+        "ok": true
+      },
+      {
+        "name": "old_project_new_path_reachable_from_import",
+        "ok": true
+      }
+    ],
+    "browserExitCodes": [
+      0,
+      0
+    ],
+    "fullImportUi": "5/5"
+  },
+  "passFailSkip": {
+    "pass": 13,
+    "fail": 0,
+    "skip": 0
+  }
+}

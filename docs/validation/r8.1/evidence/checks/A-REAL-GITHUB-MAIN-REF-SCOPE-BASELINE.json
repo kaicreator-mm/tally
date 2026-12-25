@@ -1,0 +1,13 @@
+{
+  "id": "A-REAL-GITHUB-MAIN-REF-SCOPE-BASELINE",
+  "expected": "real GitHub main scope preview+apply produces complete-coverage Snapshot with live main head/tree",
+  "status": "PASS",
+  "observed": {
+    "revision": 1,
+    "head": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+    "tree": "19498fd1519a420ddbddccb3bfab42325efef26a",
+    "coverage": "complete",
+    "expectedHead": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+    "expectedTree": "19498fd1519a420ddbddccb3bfab42325efef26a"
+  }
+}

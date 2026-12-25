@@ -1,0 +1,17 @@
+{
+  "id": "A-UI-SHELL-REF-SCOPE",
+  "expected": "shell ContinuityResume displays Snapshot for non-main branch ref scope",
+  "status": "PASS",
+  "observed": {
+    "branchRef": "task/tally-i779-r8-web-element-adoption",
+    "projectsShowsUninitialized": false,
+    "workbenchHasBranchHead": true,
+    "projectsHasBranchHead": true,
+    "projectsHasBranchTree": true,
+    "refQuerySeenInStateRequests": true,
+    "stateRequestsTail": [
+      "http://127.0.0.1:54196/api/v1/continuity/state?projectId=4a7d4ecc-3489-493c-afd9-bfc34e863b33&versionId=a3a304c6-dd09-4e67-9ca6-9484645738d9&repoId=repo-tally-branch&ref=task%2Ftally-i779-r8-web-element-adoption"
+    ],
+    "uiShowsUninitialized": false
+  }
+}

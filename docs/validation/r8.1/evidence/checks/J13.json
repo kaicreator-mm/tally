@@ -1,0 +1,28 @@
+{
+  "id": "J13",
+  "expected": "归档正负经验与人工纠正；同证据/同键去重；可导出含复用/改进/新增与回退说明的候选；无自动发布、无状态自动升级、不泄露敏感字段。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "five_outcomes_archived_over_real_http",
+      "ok": true
+    },
+    {
+      "name": "dedup_same_evidence_and_requestId_replay",
+      "ok": true
+    },
+    {
+      "name": "exportable_candidates_with_kinds_and_no_snapshot_upgrade",
+      "ok": true
+    },
+    {
+      "name": "snapshot_revision_unchanged_by_feedback",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 4,
+    "fail": 0,
+    "skip": 0
+  }
+}

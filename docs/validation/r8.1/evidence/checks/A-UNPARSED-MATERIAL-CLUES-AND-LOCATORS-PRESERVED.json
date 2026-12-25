@@ -1,0 +1,11 @@
+{
+  "id": "A-UNPARSED-MATERIAL-CLUES-AND-LOCATORS-PRESERVED",
+  "expected": "pending report clues persisted across Host restarts and issue #779 locator URL verified live HTTP 200",
+  "status": "PASS",
+  "observed": {
+    "clueStatus": 200,
+    "clueCount": 2,
+    "hasW02OrSettingsText": true,
+    "issue779LiveHttpStatus": 200
+  }
+}

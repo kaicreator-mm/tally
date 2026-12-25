@@ -1,0 +1,9 @@
+{
+  "id": "A-UI-ui_displays_real_github_main_baseline_head_and_tree",
+  "expected": "real Chrome on staged production build passes UI check ui_displays_real_github_main_baseline_head_and_tree",
+  "status": "PASS",
+  "observed": {
+    "mainHeadShown": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+    "revision": "1"
+  }
+}

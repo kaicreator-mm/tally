@@ -1,0 +1,16 @@
+{
+  "id": "J09",
+  "expected": "无关文档变更保留已核实 VERIFIED/CURRENT（可解释），写集内相关变更转为 STALE 且不再 VERIFIED、证据引用保留，影响范围原因可解释。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "real_local_git_unrelated_doc_commit_preserves_verified_related_code_commit_marks_stale",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 1,
+    "fail": 0,
+    "skip": 0
+  }
+}

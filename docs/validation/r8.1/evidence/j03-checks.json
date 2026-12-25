@@ -1,0 +1,43 @@
+{
+  "file": "j03-checks.json",
+  "total": 3,
+  "pass": 3,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "only_comment_change_updates_preview_digest_without_head_move",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "headBefore": "43780933ec3354b0109f93cd560f8fc2b3d50bdb",
+        "headAfter": "43780933ec3354b0109f93cd560f8fc2b3d50bdb",
+        "sourceDigestChanged": true,
+        "watermarkUnchangedByPreview": true
+      }
+    },
+    {
+      "name": "rate_limit_429_incomplete_read_does_not_advance_watermark",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "previewStatus": 200,
+        "gaps": [
+          "COVERAGE_PARTIAL",
+          "RATE_LIMITED"
+        ],
+        "applyStatus": 200,
+        "applyCode": null,
+        "watermarkUnchanged": true
+      }
+    },
+    {
+      "name": "staged_loopback_transport_only_get_requests",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "loopbackGithubCalls": 49,
+        "nonGetCalls": 0
+      }
+    }
+  ]
+}

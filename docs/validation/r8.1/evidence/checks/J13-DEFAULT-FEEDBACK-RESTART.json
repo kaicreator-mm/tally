@@ -1,0 +1,16 @@
+{
+  "id": "J13-DEFAULT-FEEDBACK-RESTART",
+  "expected": "反馈归档在 Host 重启后仍保留（若要求持久化）。",
+  "status": "PASS",
+  "observed": {
+    "totalBeforeRestart": 6,
+    "totalAfterRestart": 6,
+    "summaryStatusAfter": 200,
+    "wiringNote": "默认 registerRoutes 现已将同一 Store/sessions/projects 传入 continuityRoutes；totalBeforeRestart 与 totalAfterRestart 相等表示反馈跨重启保留，不等则 FAIL。"
+  },
+  "passFailSkip": {
+    "pass": 1,
+    "fail": 0,
+    "skip": 0
+  }
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "J01",
+    "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 790fb2b652db5de5...), staged Host startInstalled + Chrome (Playwright)",
+    "sourceCategory": "staged-http + real-local-git + real-browser (UI preview loopback simulated GitHub transport)",
+    "inputSummary": "真实阶段产物 Host 上：未绑定项目只读预览后取消、同名不同仓库两行 registry、改绑请求走既有 bindProject 服务，并在真实 Chrome 点击预览/取消/旧新建路径。",
+    "expected": "取消无进度变更与无绑定变更，绑定范围唯一（repoId+rootRef），同名不同仓库不合并，旧新建 #/project-new 可用。",
+    "observed": {
+      "httpChecks": [
+        {
+          "name": "cancel_preview_never_creates_binding_or_revision",
+          "ok": true
+        },
+        {
+          "name": "same_name_repositories_distinct_repo_scope_never_merged",
+          "ok": true
+        },
+        {
+          "name": "explicit_binding_through_existing_service_unique_scope",
+          "ok": true
+        }
+      ],
+      "browserChecks": [
+        {
+          "name": "projects_page_resume_visible",
+          "ok": true
+        },
+        {
+          "name": "resume_initialized_expected",
+          "ok": true
+        },
+        {
+          "name": "cancel_preview_no_progress_change",
+          "ok": true
+        },
+        {
+          "name": "old_project_new_path_usable",
+          "ok": true
+        },
+        {
+          "name": "distinct_project_scopes_not_merged",
+          "ok": true
+        },
+        {
+          "name": "project_import_link_opens_real_import_view",
+          "ok": true
+        },
+        {
+          "name": "host_inventory_preview_shows_docs_and_no_ads_truthfully",
+          "ok": true
+        },
+        {
+          "name": "cancel_preview_never_binds_or_changes_progress",
+          "ok": true
+        },
+        {
+          "name": "confirm_import_creates_binding_via_existing_bind_service",
+          "ok": true
+        },
+        {
+          "name": "old_project_new_path_reachable_from_import",
+          "ok": true
+        }
+      ],
+      "browserExitCodes": [
+        0,
+        0
+      ],
+      "fullImportUi": "5/5"
+    },
+    "commands": [
+      "HTTP POST/GET /api/v1/continuity/* and /api/v1/projects*",
+      "python -B browser_suite.py (scenario=j01_ui)"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    },
+    "evidencePaths": [
+      "evidence/j01-http-checks.json",
+      "evidence/j01-browser-summary.json",
+      "browser/j01_ui.result.json",
+      "browser/j01_ui.stdout.log",
+      "browser/j01_ui.stderr.log",
+      "browser/j01_import_full.result.json",
+      "browser/j01_import_full.stdout.log",
+      "browser/j01_import_full.stderr.log"
+    ],
+    "status": "PASS"
+  },
+  {
+    "id": "J01-SHELL-IMPORT-ROUTE",
+    "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 790fb2b652db5de5...), staged Host startInstalled + Chrome (Playwright)",
+    "sourceCategory": "real-browser + staged-production",
+    "inputSummary": "在项目列表页点击真实链接 <a href=\"#/project-import\">导入已有项目</a>，观察 location.hash 与页面。",
+    "expected": "#project-import 路由渲染 ContinuityImport 导入页，而不是回退到工作台。",
+    "observed": {
+      "hashAfterClick": "#/project-import",
+      "hasImportComponent": true,
+      "linkDetail": {
+        "hashAfterClick": "#/project-import",
+        "hasImportComponent": true,
+        "bodyHasImportHeading": true
+      },
+      "routePagesNote": "实测项目列表链接进入 #/project-import 后的 DOM 渲染结果（hasImportComponent 为 section.continuity-import 是否存在）。"
+    },
+    "commands": [],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "evidencePaths": [
+      "browser/j01_ui.result.json",
+      "browser/j01_ui.stdout.log",
+      "browser/j01_ui.stderr.log",
+      "evidence/j01-browser-summary.json"
+    ],
+    "status": "PASS"
+  }
+]

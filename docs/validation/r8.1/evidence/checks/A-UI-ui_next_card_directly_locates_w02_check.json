@@ -1,0 +1,9 @@
+{
+  "id": "A-UI-ui_next_card_directly_locates_w02_check",
+  "expected": "real Chrome on staged production build passes UI check ui_next_card_directly_locates_w02_check",
+  "status": "PASS",
+  "observed": {
+    "w02CardCount": 1,
+    "sample": "本地成果核对 · W02\nimplementation/W02\n\n进度 UNKNOWN / CURRENT，0 条证据引用。\n\n依据\n本地进度 UNKNOWN 与核对状态 CURRENT、独立验证结果分开判断。\n本地 Agent 产出或完成声明本身不等于独立验收通过。\nprogress=UNKNOWN · reconciliation=CURRENT · evidenceIds=0 · handoffs=0 · snapshot.revision=1\n缺口\nINDEPENDENT_VERIFICATION_MISSING\nEVIDENCE_REFS_EMPTY\n打开目标"
+  }
+}

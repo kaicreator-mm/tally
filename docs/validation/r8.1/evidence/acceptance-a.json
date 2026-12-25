@@ -1,0 +1,669 @@
+{
+  "id": "REAL-A",
+  "title": "真实验收 A：kaicreator-mm/tally 分支 task/tally-i779-r8-web-element-adoption + v2.2.0 + #779",
+  "status": "PASS",
+  "statusCounts": {
+    "PASS": 21,
+    "FAIL": 0,
+    "ENV_BLOCKED": 0,
+    "NOT_RUN": 0
+  },
+  "passFailSkip": {
+    "pass": 21,
+    "fail": 0,
+    "skip": 0
+  },
+  "environment": {
+    "platform": "win32",
+    "node": "v24.21.0",
+    "chrome": "Chrome via Playwright CHROMIUM_PATH",
+    "hostEntry": "staged start.mjs startInstalled (real createFetchTransport -> https://api.github.com) + real staged web build"
+  },
+  "sourceCategory": "real-github (primary) + real-local-git (cross-check) + real-browser; no simulated transport in A",
+  "namespace": {
+    "M": {
+      "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+      "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+      "repoId": "repo-tally-main",
+      "ref": "main"
+    },
+    "N": {
+      "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+      "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+      "repoId": "repo-tally-branch",
+      "ref": "task/tally-i779-r8-web-element-adoption"
+    },
+    "HIST": {
+      "projectId": "5f8f741c-06ad-401e-912c-893c1e5d94a3",
+      "versionId": "01cd6ea8-07bf-4757-98fa-65cc6426b735",
+      "repoId": "repo-tally-branch",
+      "ref": "task/tally-i779-r8-web-element-adoption"
+    },
+    "scopeKeysDistinct": true
+  },
+  "inputSummary": "从空隔离 DB 输入 kaicreator-mm/tally、task/tally-i779-r8-web-element-adoption、v2.2.0、#779，使用真实 GitHub 只读传输与实际 UI 核对。",
+  "w02": {
+    "independentR8SourceResult": {
+      "status": "PASS",
+      "pass": true,
+      "observed": {
+        "shaBefore": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+        "shaAfter": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+        "expectedSha": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+        "cloneHead": "468e0ecafc231b1ffad8394626d525250949fdb8",
+        "cloneTree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+        "toolchainOk": true,
+        "webLockIdenticalToR8": true,
+        "hostLockIdenticalToR8": true,
+        "exitCode": 0,
+        "durationMs": 2227,
+        "tap": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0
+        },
+        "cmd": "node --test tests/v220/nodes/W02/settings.test.mjs",
+        "priorCoordinatorLogSha256": "a5393d2b8dc0cad1588935824c318a2ca186c7cf6d77faf854d652db18867b7e",
+        "logFile": "w02-isolated-settings.log"
+      }
+    }
+  },
+  "realGitHub": {
+    "facts": {
+      "branch": "task/tally-i779-r8-web-element-adoption",
+      "liveBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+      "liveBranchTree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+      "branchMovedSinceEvidenceCommit": false,
+      "r7": {
+        "sha": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+        "tree": "c23199ceaeb745c64a41a56572cf86c23340eade",
+        "parents": [
+          "44908465a8a9662380d40bfca7d03e42908d86ba"
+        ]
+      },
+      "r8Source": {
+        "sha": "468e0ecafc231b1ffad8394626d525250949fdb8",
+        "tree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+        "parents": [
+          "7bc3b9e3e0ce3c171c920d44a6c75d993663176e"
+        ]
+      },
+      "evidence": {
+        "sha": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+        "parents": [
+          "468e0ecafc231b1ffad8394626d525250949fdb8"
+        ]
+      },
+      "chainVerified": true,
+      "r8SourceTreeMatchesPin": true,
+      "evidenceTreeMatchesPin": true,
+      "compareR7toR8": {
+        "httpStatus": 200,
+        "status": "ahead",
+        "aheadBy": 1,
+        "fileCount": 27,
+        "webSourceFileCount": 23,
+        "sampleFiles": [
+          "apps/tally-web/src/elements/find.d.mts",
+          "apps/tally-web/src/elements/find.mjs",
+          "apps/tally-web/src/elements/r3/core.d.mts",
+          "apps/tally-web/src/elements/r3/core.mjs",
+          "apps/tally-web/src/elements/r3/index.json",
+          "apps/tally-web/src/elements/r3/pin.json",
+          "apps/tally-web/src/elements/r3/search.mjs",
+          "apps/tally-web/src/elements/r3/ui.d.mts",
+          "apps/tally-web/src/elements/r3/ui.mjs",
+          "apps/tally-web/src/elements/search-context.mjs",
+          "apps/tally-web/src/elements/views.ts",
+          "apps/tally-web/src/features/v220/components/Catalog.tsx"
+        ]
+      },
+      "compareR8SourceToEvidence": {
+        "httpStatus": 200,
+        "status": "ahead",
+        "aheadBy": 1,
+        "files": [
+          "docs/validation/r8/R8-WEB.md"
+        ],
+        "onlyR8WebDoc": true
+      },
+      "issue779": {
+        "ok": true,
+        "number": 779,
+        "state": "open",
+        "title": "[v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG",
+        "commentsFetched": 2
+      },
+      "main": {
+        "head": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "tree": "19498fd1519a420ddbddccb3bfab42325efef26a"
+      },
+      "r8webLength": 3130
+    },
+    "totalGetRequests": 338
+  },
+  "realLocalGit": {
+    "checkoutAtBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+    "hostReadOnlyVerified": true
+  },
+  "sources": {
+    "realGitHub": {
+      "used": true,
+      "callCount": 338
+    },
+    "simulatedTransport": {
+      "used": false,
+      "callCount": 0
+    },
+    "realLocalGit": {
+      "used": true
+    }
+  },
+  "checks": [
+    {
+      "id": "A-W02-ORIGINAL-PACKAGE-AND-R8-SOURCE-CHECK",
+      "status": "PASS",
+      "pass": true,
+      "expected": "original tgz SHA-256 matches 5ea2a438... before and after copy into fresh detached R8 source checkout; settings test passes",
+      "observed": {
+        "shaBefore": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+        "shaAfter": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+        "expectedSha": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+        "cloneHead": "468e0ecafc231b1ffad8394626d525250949fdb8",
+        "cloneTree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+        "toolchainOk": true,
+        "webLockIdenticalToR8": true,
+        "hostLockIdenticalToR8": true,
+        "exitCode": 0,
+        "durationMs": 2227,
+        "tap": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0
+        },
+        "cmd": "node --test tests/v220/nodes/W02/settings.test.mjs",
+        "priorCoordinatorLogSha256": "a5393d2b8dc0cad1588935824c318a2ca186c7cf6d77faf854d652db18867b7e",
+        "logFile": "w02-isolated-settings.log"
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-REAL-GITHUB-READ-ONLY-TRANSPORT-AND-CHAIN",
+      "status": "PASS",
+      "pass": true,
+      "expected": "live GitHub API GETs return branch head/tree, R7 baseline, R8 source and evidence commits; source vs evidence commits distinguished",
+      "observed": {
+        "branch": "task/tally-i779-r8-web-element-adoption",
+        "liveBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "liveBranchTree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+        "branchMovedSinceEvidenceCommit": false,
+        "r7": {
+          "sha": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+          "tree": "c23199ceaeb745c64a41a56572cf86c23340eade",
+          "parents": [
+            "44908465a8a9662380d40bfca7d03e42908d86ba"
+          ]
+        },
+        "r8Source": {
+          "sha": "468e0ecafc231b1ffad8394626d525250949fdb8",
+          "tree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+          "parents": [
+            "7bc3b9e3e0ce3c171c920d44a6c75d993663176e"
+          ]
+        },
+        "evidence": {
+          "sha": "eb927157f02a098b7281db537686a9ba7b5769fc",
+          "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+          "parents": [
+            "468e0ecafc231b1ffad8394626d525250949fdb8"
+          ]
+        },
+        "chainVerified": true,
+        "r8SourceTreeMatchesPin": true,
+        "evidenceTreeMatchesPin": true,
+        "compareR7toR8": {
+          "httpStatus": 200,
+          "status": "ahead",
+          "aheadBy": 1,
+          "fileCount": 27,
+          "webSourceFileCount": 23,
+          "sampleFiles": [
+            "apps/tally-web/src/elements/find.d.mts",
+            "apps/tally-web/src/elements/find.mjs",
+            "apps/tally-web/src/elements/r3/core.d.mts",
+            "apps/tally-web/src/elements/r3/core.mjs",
+            "apps/tally-web/src/elements/r3/index.json",
+            "apps/tally-web/src/elements/r3/pin.json",
+            "apps/tally-web/src/elements/r3/search.mjs",
+            "apps/tally-web/src/elements/r3/ui.d.mts",
+            "apps/tally-web/src/elements/r3/ui.mjs",
+            "apps/tally-web/src/elements/search-context.mjs",
+            "apps/tally-web/src/elements/views.ts",
+            "apps/tally-web/src/features/v220/components/Catalog.tsx"
+          ]
+        },
+        "compareR8SourceToEvidence": {
+          "httpStatus": 200,
+          "status": "ahead",
+          "aheadBy": 1,
+          "files": [
+            "docs/validation/r8/R8-WEB.md"
+          ],
+          "onlyR8WebDoc": true
+        },
+        "issue779": {
+          "ok": true,
+          "number": 779,
+          "state": "open",
+          "title": "[v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG",
+          "commentsFetched": 2
+        },
+        "main": {
+          "head": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+          "tree": "19498fd1519a420ddbddccb3bfab42325efef26a"
+        },
+        "r8webLength": 3130
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-LOCAL-GIT-READ-ONLY-CHECKOUT-CONSISTENT",
+      "status": "PASS",
+      "pass": true,
+      "expected": "local git source reads exact R8 branch head/tree without checkout/fetch/clean/status modification",
+      "observed": {
+        "head": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "expectedHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+        "coverage": "complete",
+        "headUnchanged": true,
+        "statusUnchanged": true
+      },
+      "sourceCategory": "real-local-git"
+    },
+    {
+      "id": "A-REAL-GITHUB-MAIN-REF-SCOPE-BASELINE",
+      "status": "PASS",
+      "pass": true,
+      "expected": "real GitHub main scope preview+apply produces complete-coverage Snapshot with live main head/tree",
+      "observed": {
+        "revision": 1,
+        "head": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "tree": "19498fd1519a420ddbddccb3bfab42325efef26a",
+        "coverage": "complete",
+        "expectedHead": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "expectedTree": "19498fd1519a420ddbddccb3bfab42325efef26a"
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-R7-R8-SOURCE-AND-APPENDED-EVIDENCE-DISTINGUISHED",
+      "status": "PASS",
+      "pass": true,
+      "expected": "R7 baseline, R8 source commit and appended evidence commit all observed from live GitHub; Snapshot head/tree are live branch head/tree and not VERIFIED from self-test alone",
+      "observed": {
+        "anchor": {
+          "headSha": "eb927157f02a098b7281db537686a9ba7b5769fc",
+          "treeSha": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+          "baseSha": null
+        },
+        "revision": 1,
+        "taskIds": [
+          "W02",
+          "W04",
+          "W06",
+          "W10"
+        ],
+        "anyTaskVerified": false,
+        "taskProgresses": [
+          {
+            "id": "W02",
+            "p": "UNKNOWN",
+            "r": "CURRENT"
+          },
+          {
+            "id": "W04",
+            "p": "UNKNOWN",
+            "r": "CURRENT"
+          },
+          {
+            "id": "W06",
+            "p": "UNKNOWN",
+            "r": "CURRENT"
+          },
+          {
+            "id": "W10",
+            "p": "UNKNOWN",
+            "r": "CURRENT"
+          }
+        ],
+        "matchesCount": 1,
+        "unmatchedCount": 7,
+        "conflictsCount": 0,
+        "gaps": [],
+        "explicitIssueMatch": {
+          "sourceId": "github:issue:kaicreator-mm/tally:779",
+          "taskKey": {
+            "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+            "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+            "phase": "implementation",
+            "taskId": "W02"
+          },
+          "basis": "EXPLICIT"
+        },
+        "hasIssueObservation": true,
+        "r7Present": true,
+        "r8SourcePresent": true,
+        "evidenceCommitPresent": true
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-W02-FIRST-SUGGESTION-DIRECTLY-LOCATES-CHECK",
+      "status": "PASS",
+      "pass": true,
+      "expected": "first suggestion / card locates W02 check directly and does not demand rewriting Web or infer overall acceptance",
+      "observed": {
+        "mScopeFirstCard": {
+          "action": "review-evidence",
+          "title": "核对检查证据 · W02",
+          "href": "#/implementation?projectId=d0ef0d69-89dd-4bbf-803d-528e3ac84a32&versionId=b889516f-e602-40f5-b420-24574418ac80&taskId=W02",
+          "target": {
+            "kind": "task",
+            "href": "#/implementation?projectId=d0ef0d69-89dd-4bbf-803d-528e3ac84a32&versionId=b889516f-e602-40f5-b420-24574418ac80&taskId=W02",
+            "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+            "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+            "taskKey": {
+              "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+              "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+              "phase": "implementation",
+              "taskId": "W02"
+            }
+          },
+          "taskKey": {
+            "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+            "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+            "phase": "implementation",
+            "taskId": "W02"
+          },
+          "ready": false,
+          "executable": false,
+          "nextLabel": "核对任务证据与验收条件（进度不等于授权或可运行）"
+        },
+        "mSnapshotFirstSuggestion": {
+          "action": "review-evidence",
+          "label": "核对任务证据与验收条件（进度不等于授权或可运行）",
+          "taskKey": {
+            "projectId": "d0ef0d69-89dd-4bbf-803d-528e3ac84a32",
+            "versionId": "b889516f-e602-40f5-b420-24574418ac80",
+            "phase": "implementation",
+            "taskId": "W02"
+          },
+          "href": "#/workbench"
+        },
+        "nScopeW02Card": {
+          "action": "inspect-task-evidence",
+          "title": "本地成果核对 · W02",
+          "href": "#/implementation?projectId=4a7d4ecc-3489-493c-afd9-bfc34e863b33&versionId=a3a304c6-dd09-4e67-9ca6-9484645738d9&taskId=W02",
+          "gaps": [
+            "INDEPENDENT_VERIFICATION_MISSING",
+            "EVIDENCE_REFS_EMPTY"
+          ]
+        },
+        "nNextStatus": 200,
+        "nCardsCount": 4,
+        "w02FocusedProposalNext0": {
+          "action": "review-evidence",
+          "label": "核对任务证据与验收条件（进度不等于授权或可运行）",
+          "taskKey": {
+            "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+            "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+            "phase": "implementation",
+            "taskId": "W02"
+          },
+          "href": "#/workbench"
+        },
+        "nSnapshotAnchorHead": "eb927157f02a098b7281db537686a9ba7b5769fc"
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-R8-SELFTEST-REPORT-LOW-TRUST-AND-APPEND-PRESERVES-ORIGINAL",
+      "status": "PASS",
+      "pass": true,
+      "expected": "R8 historical self-test report imported as unverified report/clues (verifierProof=false, 128/129 not overall PASS); subsequent receipts append new revision and preserve original apply receipt",
+      "observed": {
+        "reportVerifierProof": false,
+        "reportAnyTaskVerified": false,
+        "itemsWithMissingOrPending": 6,
+        "reportProposalGaps": [
+          "UNKNOWN_REPORT_PENDING_VERIFICATION"
+        ],
+        "itemsSampleCount": 6,
+        "w02EvidenceRetainedInBranchSnapshot": [
+          "ev-w02-r8source-verified-468e0eca"
+        ],
+        "w02BranchSnapshotProgress": "PARTIAL",
+        "w02BranchReconciliation": "CURRENT",
+        "appendedRevision": 2,
+        "previousRevision": 1,
+        "originalR1SnapshotByteEqual": true
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-SYNC-IDEMPOTENCY-AND-DB-ZERO-EXTERNAL-DISPATCH",
+      "status": "PASS",
+      "pass": true,
+      "expected": "repeating identical sync adds 0 new distinct tasks, 0 duplicate evidence rows, 0 attempts/dispatches/claims; same requestId replay returns original snapshot and different body on same key refuses 409",
+      "observed": {
+        "newValidTasksAdded": 0,
+        "taskCountBefore": 4,
+        "taskCountAfter": 4,
+        "revisionBefore": 3,
+        "revisionAfterRepeat": 4,
+        "duplicateEvidenceRowsAdded": 0,
+        "attemptsAdded": 0,
+        "dispatchRequestsAdded": 0,
+        "claimsAdded": 0,
+        "distinctObsIdsBefore": 7,
+        "distinctObsIdsAfter": 7,
+        "stateByteEqualAfterRestart": true,
+        "snapshotSuggestionCardsEqualAfterRestart": true,
+        "sameKeyReplayStatus": 200,
+        "sameKeyReplayReturnedOriginal": true,
+        "sameKeyDifferentBodyStatus": 409,
+        "finalRevision": 4
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-FIXED-COMMIT-HISTORICAL-REPLAY-NO-OVERWRITE",
+      "status": "PASS",
+      "pass": true,
+      "expected": "historical replay preview/apply on separate project reads fixed commits and leaves live R8 branch scope Snapshot unchanged",
+      "observed": {
+        "histSnapshot": {
+          "revision": 1,
+          "head": "eb927157f02a098b7281db537686a9ba7b5769fc",
+          "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275"
+        },
+        "histMatchesOrUnmatchedCount": 4,
+        "liveScopeUnchanged": true,
+        "liveAnchorHead": "eb927157f02a098b7281db537686a9ba7b5769fc"
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-UNPARSED-MATERIAL-CLUES-AND-LOCATORS-PRESERVED",
+      "status": "PASS",
+      "pass": true,
+      "expected": "pending report clues persisted across Host restarts and issue #779 locator URL verified live HTTP 200",
+      "observed": {
+        "clueStatus": 200,
+        "clueCount": 2,
+        "hasW02OrSettingsText": true,
+        "issue779LiveHttpStatus": 200
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-HUMAN-MAPPING-DECISION-TRACEABLE-AND-SERVER-ACTOR",
+      "status": "PASS",
+      "pass": true,
+      "expected": "human INCLUDE decision persisted with server-injected decidedBy and origin=HUMAN",
+      "observed": {
+        "found": {
+          "sourceId": "github:issue:kaicreator-mm/tally:779",
+          "action": "INCLUDE",
+          "decidedBy": "e173a66a-d0be-406e-ad73-c81931dbc41d",
+          "origin": "HUMAN"
+        },
+        "actorMatchesSession": true
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-REAL-CHROME-UI-SCENARIOS-EXECUTED",
+      "status": "PASS",
+      "pass": true,
+      "expected": "a_ui Playwright scenario runs against real staged Host and production Web bundle",
+      "observed": {
+        "exitCode": 0,
+        "passed": 7,
+        "failed": 0,
+        "scenarioError": null
+      },
+      "sourceCategory": "real-browser + real-github"
+    },
+    {
+      "id": "A-UI-PREVIEW-DID-NOT-MUTATE-CONFIRMED-SNAPSHOT",
+      "status": "PASS",
+      "pass": true,
+      "expected": "M active Snapshot revision unchanged by browser preview/cancel and receipt preview",
+      "observed": {
+        "revisionBefore": 1,
+        "revisionAfterUi": 1,
+        "headAfterUi": "52e99678ed3decef8ea6cee3f49da9beaa8549a3"
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-GITHUB-TRANSPORT-GET-ONLY-NO-EXTERNAL-WRITE",
+      "status": "PASS",
+      "pass": true,
+      "expected": "all GitHub transport requests were GET on /repos/kaicreator-mm/tally/... with zero credentials in URLs",
+      "observed": {
+        "totalGithubGetRequests": 338,
+        "nonGetCount": 0,
+        "suspiciousPathCount": 0,
+        "nonTallyRepoPaths": [],
+        "statusCounts": {
+          "200": 338
+        }
+      },
+      "sourceCategory": "real-github + staged-http"
+    },
+    {
+      "id": "A-UI-ui_displays_real_github_main_baseline_head_and_tree",
+      "status": "PASS",
+      "pass": true,
+      "expected": "real Chrome on staged production build passes UI check ui_displays_real_github_main_baseline_head_and_tree",
+      "observed": {
+        "mainHeadShown": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "revision": "1"
+      },
+      "sourceCategory": "real-browser + real-github"
+    },
+    {
+      "id": "A-UI-ui_preview_cancel_no_progress_change",
+      "status": "PASS",
+      "pass": true,
+      "expected": "real Chrome on staged production build passes UI check ui_preview_cancel_no_progress_change",
+      "observed": {
+        "previewId": "pv-367f061675e776a8f13a94ce"
+      },
+      "sourceCategory": "real-browser + real-github"
+    },
+    {
+      "id": "A-UI-ui_next_card_directly_locates_w02_check",
+      "status": "PASS",
+      "pass": true,
+      "expected": "real Chrome on staged production build passes UI check ui_next_card_directly_locates_w02_check",
+      "observed": {
+        "w02CardCount": 1,
+        "sample": "本地成果核对 · W02\nimplementation/W02\n\n进度 UNKNOWN / CURRENT，0 条证据引用。\n\n依据\n本地进度 UNKNOWN 与核对状态 CURRENT、独立验证结果分开判断。\n本地 Agent 产出或完成声明本身不等于独立验收通过。\nprogress=UNKNOWN · reconciliation=CURRENT · evidenceIds=0 · handoffs=0 · snapshot.revision=1\n缺口\nINDEPENDENT_VERIFICATION_MISSING\nEVIDENCE_REFS_EMPTY\n打开目标"
+      },
+      "sourceCategory": "real-browser + real-github"
+    },
+    {
+      "id": "A-UI-ui_receipt_issue_url_preview_and_openable_github_link",
+      "status": "PASS",
+      "pass": true,
+      "expected": "real Chrome on staged production build passes UI check ui_receipt_issue_url_preview_and_openable_github_link",
+      "observed": {
+        "href": "https://github.com/kaicreator-mm/tally/issues/779",
+        "target": "_blank",
+        "relSafe": true
+      },
+      "sourceCategory": "real-browser + real-github"
+    },
+    {
+      "id": "A-UI-element_finder_14_pool_candidates_not_auto_adopted",
+      "status": "PASS",
+      "pass": true,
+      "expected": "real Chrome on staged production build passes UI check element_finder_14_pool_candidates_not_auto_adopted",
+      "observed": {
+        "initialStatus": "14 / 14",
+        "chatStatus": "1 / 14",
+        "poolSize": 14
+      },
+      "sourceCategory": "real-browser + real-github"
+    },
+    {
+      "id": "A-UI-ui_390_no_overflow",
+      "status": "PASS",
+      "pass": true,
+      "expected": "real Chrome on staged production build passes UI check ui_390_no_overflow",
+      "observed": "390 no overflow",
+      "sourceCategory": "real-browser + real-github"
+    },
+    {
+      "id": "A-UI-SHELL-REF-SCOPE",
+      "status": "PASS",
+      "pass": true,
+      "expected": "shell ContinuityResume displays Snapshot for non-main branch ref scope",
+      "observed": {
+        "branchRef": "task/tally-i779-r8-web-element-adoption",
+        "projectsShowsUninitialized": false,
+        "workbenchHasBranchHead": true,
+        "projectsHasBranchHead": true,
+        "projectsHasBranchTree": true,
+        "refQuerySeenInStateRequests": true,
+        "stateRequestsTail": [
+          "http://127.0.0.1:54196/api/v1/continuity/state?projectId=4a7d4ecc-3489-493c-afd9-bfc34e863b33&versionId=a3a304c6-dd09-4e67-9ca6-9484645738d9&repoId=repo-tally-branch&ref=task%2Ftally-i779-r8-web-element-adoption"
+        ],
+        "uiShowsUninitialized": false
+      },
+      "sourceCategory": "real-browser + real-github"
+    }
+  ],
+  "gaps": [
+    "任务目录通过测试侧 plan_events/workflows 只读端口提供（产品代码未硬编码任何任务名或预期 SHA）；报告/评论/提交中的无法自动匹配项保留为 unmatched/待核实线索供人工核对。"
+  ],
+  "evidencePaths": [
+    "acceptance-a.json",
+    "w02-isolated-settings.log",
+    "w02-coordinator-prior-settings.log",
+    "real-github-live-facts.json",
+    "github-transport-request-log.json",
+    "r8-web-md-fetched-at-evidence-commit.md",
+    "browser/a_ui.result.json"
+  ],
+  "durationMs": 233504
+}

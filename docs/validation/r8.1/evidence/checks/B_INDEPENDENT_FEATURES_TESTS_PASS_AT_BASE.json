@@ -1,0 +1,11 @@
+{
+  "id": "B_INDEPENDENT_FEATURES_TESTS_PASS_AT_BASE",
+  "expected": "both independent feature tests really pass at base commit",
+  "pass": true,
+  "observed": {
+    "alphaExit": 0,
+    "betaExit": 0,
+    "alphaEmissions": 1,
+    "betaEmissions": 1
+  }
+}

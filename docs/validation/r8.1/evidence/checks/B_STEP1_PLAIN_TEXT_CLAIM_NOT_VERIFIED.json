@@ -1,0 +1,15 @@
+{
+  "id": "B_STEP1_PLAIN_TEXT_CLAIM_NOT_VERIFIED",
+  "expected": "pure text claim yields CLAIMED_ONLY (or UNKNOWN without structured claim), never VERIFIED, and receipt preview does not mutate active Snapshot revision",
+  "pass": true,
+  "observed": {
+    "rawTextOnlyProgress": "UNKNOWN",
+    "withClaimLedgerProgress": "CLAIMED_ONLY",
+    "reconciliation": "CURRENT",
+    "codes": [
+      "CLAIM_ONLY_NO_VERIFIER_RECEIPT"
+    ],
+    "stateRevisionBeforeApply": 1,
+    "expectedRevisionBeforeApply": 1
+  }
+}

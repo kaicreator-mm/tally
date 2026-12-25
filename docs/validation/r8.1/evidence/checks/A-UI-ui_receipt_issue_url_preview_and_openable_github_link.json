@@ -1,0 +1,10 @@
+{
+  "id": "A-UI-ui_receipt_issue_url_preview_and_openable_github_link",
+  "expected": "real Chrome on staged production build passes UI check ui_receipt_issue_url_preview_and_openable_github_link",
+  "status": "PASS",
+  "observed": {
+    "href": "https://github.com/kaicreator-mm/tally/issues/779",
+    "target": "_blank",
+    "relSafe": true
+  }
+}

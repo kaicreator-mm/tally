@@ -1,0 +1,68 @@
+{
+  "id": "J11",
+  "expected": "协议可读且 stdout 只含 JSON/JSON-RPC；CLI 与 MCP 结果与 Web/HTTP 同范围一致、权限一致；MCP 只读不创建交接/不改活动快照；无隐式写入或执行。",
+  "status": "PASS",
+  "observed": {
+    "subChecks": [
+      {
+        "name": "bare_start_mjs_child_bind_and_seed_initial_snapshot_via_receipt_apply",
+        "ok": true
+      },
+      {
+        "name": "cli_subprocess_status_next_preview_handoff_parity_and_no_implicit_write",
+        "ok": true
+      },
+      {
+        "name": "cli_negative_unknown_apply_credential_flag_unauthenticated_bad_args",
+        "ok": true
+      },
+      {
+        "name": "mcp_stdio_initialize_tools_list_call_matches_web_and_handoff_read_only_db_unchanged",
+        "ok": true
+      },
+      {
+        "name": "mcp_unauthenticated_and_timeout_return_structured_tool_errors_and_keep_protocol_alive",
+        "ok": true
+      }
+    ],
+    "extraCheck": {
+      "name": "bare_child_graceful_exits_and_db_counts_after_mcp",
+      "ok": true,
+      "exitCodes": {
+        "childStop": 0,
+        "reopenedOk": true
+      },
+      "dbCounts": {
+        "continuity_handoffs": 1,
+        "continuity_snapshots": 1,
+        "attempts": 1,
+        "dispatch_requests": 0,
+        "claims": 0
+      },
+      "expectedDbCounts": {
+        "continuity_handoffs": 1,
+        "continuity_snapshots": 1
+      },
+      "mcpClientExit": {
+        "code": 0,
+        "signal": null
+      }
+    },
+    "mcpExitInfo": {
+      "code": 0,
+      "signal": null
+    },
+    "dbCounts": {
+      "continuity_handoffs": 1,
+      "continuity_snapshots": 1,
+      "attempts": 1,
+      "dispatch_requests": 0,
+      "claims": 0
+    }
+  },
+  "passFailSkip": {
+    "pass": 6,
+    "fail": 0,
+    "skip": 0
+  }
+}

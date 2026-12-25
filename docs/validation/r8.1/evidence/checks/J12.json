@@ -1,0 +1,20 @@
+{
+  "id": "J12",
+  "expected": "不会重派（活动租约/未知执行/重叠写集受限），可推荐无冲突 CPU 工作；GPU 忙时 CPU 任务可继续；所有 next 只读、不自动派发、不释放租约。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "default_staged_next_route_read_only_no_redispatch_no_store_execution_writes",
+      "ok": true
+    },
+    {
+      "name": "staged_store_and_schedule_coordination_leases_overlap_gpu_busy_cpu_continues",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 2,
+    "fail": 0,
+    "skip": 0
+  }
+}

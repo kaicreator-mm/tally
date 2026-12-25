@@ -1,0 +1,178 @@
+{
+  "proposal": {
+    "previewId": "pv-7568c5d647de226a27c39961",
+    "scope": {
+      "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+      "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+      "repoId": "repo-tally-branch",
+      "ref": "task/tally-i779-r8-web-element-adoption",
+      "actor": "e173a66a-d0be-406e-ad73-c81931dbc41d"
+    },
+    "anchor": {
+      "baseSha": null,
+      "headSha": "eb927157f02a098b7281db537686a9ba7b5769fc",
+      "treeSha": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+      "observedAt": "2026-12-25T09:21:02.575Z",
+      "bindingRevision": 1,
+      "planDigest": "e578f0a7a9401aba35593d8460970ab09a7de76aef9daa2dcf70a0a21f7e453c",
+      "revision": 1
+    },
+    "expectedRevision": 1,
+    "sourceDigest": "8265e385e5dbb34ca264bd3345b4048f74180a378a64a337689ea22d87a8c157",
+    "policyVersion": "r8.1-c05",
+    "matches": [
+      {
+        "sourceId": "report:rep-1fdaa2352c9c80aef4e69ad2",
+        "taskKey": {
+          "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+          "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+          "phase": "implementation",
+          "taskId": "W02"
+        },
+        "basis": "SUGGESTED"
+      }
+    ],
+    "unmatched": [
+      "github:comment:kaicreator-mm/tally:8043499093",
+      "github:comment:kaicreator-mm/tally:8043808827",
+      "github:commit:kaicreator-mm/tally:eb927157f02a098b7281db537686a9ba7b5769fc",
+      "github:issue:kaicreator-mm/tally:779",
+      "github:ref:kaicreator-mm/tally@task/tally-i779-r8-web-element-adoption"
+    ],
+    "conflicts": [],
+    "gaps": [
+      "UNKNOWN_REPORT_PENDING_VERIFICATION"
+    ],
+    "next": [
+      {
+        "action": "review-pending",
+        "label": "有来源待归类或待核实线索，请核对、排除或改绑",
+        "href": "#/workbench"
+      }
+    ],
+    "expiresAt": "2026-12-25T09:36:02.575Z"
+  },
+  "itemsSummary": [
+    {
+      "sourceId": "github:comment:kaicreator-mm/tally:8043499093",
+      "category": "PENDING_CLASSIFICATION",
+      "missing": [],
+      "claims": [],
+      "excerpt": "https://github.com/kaicreator-mm/tally/issues/779#issuecomment-8043499093",
+      "urls": [
+        "https://github.com/kaicreator-mm/tally/issues/779#issuecomment-8043499093"
+      ]
+    },
+    {
+      "sourceId": "github:comment:kaicreator-mm/tally:8043808827",
+      "category": "PENDING_CLASSIFICATION",
+      "missing": [],
+      "claims": [],
+      "excerpt": "github:comment:kaicreator-mm/tally:8043808827",
+      "urls": []
+    },
+    {
+      "sourceId": "github:commit:kaicreator-mm/tally:eb927157f02a098b7281db537686a9ba7b5769fc",
+      "category": "PENDING_CLASSIFICATION",
+      "missing": [],
+      "claims": [],
+      "excerpt": "docs: record R8 web checks and outstanding SDK archive verification (#779)",
+      "urls": []
+    },
+    {
+      "sourceId": "github:issue:kaicreator-mm/tally:779",
+      "category": "PENDING_CLASSIFICATION",
+      "missing": [],
+      "claims": [],
+      "excerpt": "https://github.com/kaicreator-mm/tally/issues/779",
+      "urls": [
+        "https://github.com/kaicreator-mm/tally/issues/779"
+      ]
+    },
+    {
+      "sourceId": "github:ref:kaicreator-mm/tally@task/tally-i779-r8-web-element-adoption",
+      "category": "PENDING_CLASSIFICATION",
+      "missing": [],
+      "claims": [],
+      "excerpt": "github:ref:kaicreator-mm/tally@task/tally-i779-r8-web-element-adoption",
+      "urls": []
+    },
+    {
+      "sourceId": "report:rep-1fdaa2352c9c80aef4e69ad2",
+      "category": "PENDING_CLASSIFICATION",
+      "missing": [
+        "MISSING_TREE_SHA",
+        "MISSING_VERIFIER_RECEIPT"
+      ],
+      "claims": [
+        "报告声明提交：7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+        "报告检查声明 W02/settings.test.mjs: FAIL"
+      ],
+      "excerpt": "# Tally v2.2.0 R8 · Web Usability & Element Adoption 2026-12-25 · [#779](https://github.com/kaicreator-mm/tally/issues/779) · [Claim](https://github.com/kaicreator-mm/tally/issues/779#issuecomment-8043499093) 状态为独立分支候选。Web 交互与生产构建通过。原生 SDK ",
+      "urls": [
+        "https://github.com/kaicreator-mm/tally/issues/779",
+        "https://github.com/kaicreator-mm/tally/issues/779#issuecomment-8043499093"
+      ]
+    }
+  ],
+  "claimConflicts": [],
+  "tasks": [
+    {
+      "taskKey": {
+        "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+        "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+        "phase": "implementation",
+        "taskId": "W02"
+      },
+      "progress": "UNKNOWN",
+      "reconciliation": "CURRENT",
+      "codes": [
+        "SUGGESTED_MATCH_NOT_COMPLETION_PROOF"
+      ],
+      "reasons": [
+        "仅路径/标题/文本建议关联的来源未经人工确认，不作为实现或完成证明"
+      ],
+      "evidenceIds": []
+    },
+    {
+      "taskKey": {
+        "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+        "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+        "phase": "implementation",
+        "taskId": "W04"
+      },
+      "progress": "UNKNOWN",
+      "reconciliation": "CURRENT",
+      "codes": [],
+      "reasons": [],
+      "evidenceIds": []
+    },
+    {
+      "taskKey": {
+        "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+        "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+        "phase": "implementation",
+        "taskId": "W06"
+      },
+      "progress": "UNKNOWN",
+      "reconciliation": "CURRENT",
+      "codes": [],
+      "reasons": [],
+      "evidenceIds": []
+    },
+    {
+      "taskKey": {
+        "projectId": "4a7d4ecc-3489-493c-afd9-bfc34e863b33",
+        "versionId": "a3a304c6-dd09-4e67-9ca6-9484645738d9",
+        "phase": "implementation",
+        "taskId": "W10"
+      },
+      "progress": "UNKNOWN",
+      "reconciliation": "CURRENT",
+      "codes": [],
+      "reasons": [],
+      "evidenceIds": []
+    }
+  ],
+  "verifierProof": false
+}

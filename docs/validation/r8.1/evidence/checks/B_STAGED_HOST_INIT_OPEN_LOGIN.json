@@ -1,0 +1,11 @@
+{
+  "id": "B_STAGED_HOST_INIT_OPEN_LOGIN",
+  "expected": {
+    "status": 200
+  },
+  "pass": true,
+  "observed": {
+    "status": 200,
+    "port": 51848
+  }
+}

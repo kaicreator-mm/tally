@@ -1,0 +1,8 @@
+{
+  "id": "A-UI-ui_preview_cancel_no_progress_change",
+  "expected": "real Chrome on staged production build passes UI check ui_preview_cancel_no_progress_change",
+  "status": "PASS",
+  "observed": {
+    "previewId": "pv-367f061675e776a8f13a94ce"
+  }
+}

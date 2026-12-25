@@ -1,0 +1,11 @@
+{
+  "id": "A-REAL-CHROME-UI-SCENARIOS-EXECUTED",
+  "expected": "a_ui Playwright scenario runs against real staged Host and production Web bundle",
+  "status": "PASS",
+  "observed": {
+    "exitCode": 0,
+    "passed": 7,
+    "failed": 0,
+    "scenarioError": null
+  }
+}

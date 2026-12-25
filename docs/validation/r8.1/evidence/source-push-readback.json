@@ -1,0 +1,225 @@
+{
+  "mode": "source",
+  "repo": "kaicreator-mm/tally",
+  "ref": "task/tally-v220-r81-continuity",
+  "requestedSha": "9974942630f7569a92a6703b6081de46f3a8b91f",
+  "commitSha": "9974942630f7569a92a6703b6081de46f3a8b91f",
+  "treeSha": "4d99bbcff26b7977cca2696a25b3237d8d2ee24d",
+  "parents": [
+    "5fab443005712f9a8b38a06920bac9ddb491411a"
+  ],
+  "subject": "test(continuity): R8.1 #780 C12-fix2 staged restart auth and matrix race fixes",
+  "refSha": "9974942630f7569a92a6703b6081de46f3a8b91f",
+  "refType": "commit",
+  "refMatchesCommit": true,
+  "compareBase": "31fce8685e40c110a0c4c8f2b5d12d6fc9fac608",
+  "compareStatus": "ahead",
+  "compareAheadBy": 3,
+  "compareBehindBy": 0,
+  "compareTotalCommits": 3,
+  "scopeOk": true,
+  "unexpectedChangedPaths": [],
+  "sourceFilesChanged": [
+    "apps/tally-host/src/continuity/next.ts",
+    "apps/tally-host/src/continuity/routes.ts",
+    "apps/tally-host/src/continuity/service.ts",
+    "apps/tally-host/src/routes/index.ts",
+    "apps/tally-web/src/features/v220/continuity/Resume.tsx",
+    "apps/tally-web/src/features/v220/continuity/client.ts",
+    "apps/tally-web/src/shell/registry.ts",
+    "apps/tally-web/src/shell/route-port.ts",
+    "packages/tally-engineering-business/src/continuity/inventory.ts",
+    "scripts/v220/runtime-gate.mjs"
+  ],
+  "docsTouchedInCommit": [],
+  "stageMjsTouched": false,
+  "filesChangedSinceBase": [
+    {
+      "filename": "apps/tally-host/src/continuity/next.ts",
+      "status": "modified",
+      "additions": 14,
+      "deletions": 6
+    },
+    {
+      "filename": "apps/tally-host/src/continuity/routes.ts",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 0
+    },
+    {
+      "filename": "apps/tally-host/src/continuity/service.ts",
+      "status": "modified",
+      "additions": 33,
+      "deletions": 0
+    },
+    {
+      "filename": "apps/tally-host/src/routes/index.ts",
+      "status": "modified",
+      "additions": 8,
+      "deletions": 1
+    },
+    {
+      "filename": "apps/tally-web/src/features/v220/continuity/Resume.tsx",
+      "status": "modified",
+      "additions": 6,
+      "deletions": 1
+    },
+    {
+      "filename": "apps/tally-web/src/features/v220/continuity/client.ts",
+      "status": "modified",
+      "additions": 22,
+      "deletions": 3
+    },
+    {
+      "filename": "apps/tally-web/src/shell/registry.ts",
+      "status": "modified",
+      "additions": 40,
+      "deletions": 4
+    },
+    {
+      "filename": "apps/tally-web/src/shell/route-port.ts",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1
+    },
+    {
+      "filename": "packages/tally-engineering-business/src/continuity/inventory.ts",
+      "status": "modified",
+      "additions": 2,
+      "deletions": 2
+    },
+    {
+      "filename": "scripts/v220/runtime-gate.mjs",
+      "status": "modified",
+      "additions": 28,
+      "deletions": 1
+    },
+    {
+      "filename": "tests/v220/journeys/r81/acceptance-a.mjs",
+      "status": "added",
+      "additions": 680,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/acceptance-b.mjs",
+      "status": "added",
+      "additions": 408,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/browser_suite.py",
+      "status": "added",
+      "additions": 578,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/journeys.mjs",
+      "status": "added",
+      "additions": 93,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/lib/common.mjs",
+      "status": "added",
+      "additions": 212,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/lib/j-context.mjs",
+      "status": "added",
+      "additions": 247,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/lib/j-row.mjs",
+      "status": "added",
+      "additions": 44,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/lib/j01-j06.mjs",
+      "status": "added",
+      "additions": 518,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/lib/j07-j12.mjs",
+      "status": "added",
+      "additions": 658,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/lib/j13-j15.mjs",
+      "status": "added",
+      "additions": 316,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/lib/mcp-client.mjs",
+      "status": "added",
+      "additions": 140,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/lib/staged-harness.mjs",
+      "status": "added",
+      "additions": 249,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/local-matrix.mjs",
+      "status": "added",
+      "additions": 157,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/package-evidence.mjs",
+      "status": "added",
+      "additions": 411,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/run-all.mjs",
+      "status": "added",
+      "additions": 51,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/journeys/r81/win_esbuild_runner.py",
+      "status": "added",
+      "additions": 33,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/nodes/R81/C12/acceptance-fixes.test.mjs",
+      "status": "added",
+      "additions": 110,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/nodes/R81/C12/continuity-domain.test.mjs",
+      "status": "added",
+      "additions": 519,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/nodes/R81/C12/import-and-default-composition.test.mjs",
+      "status": "added",
+      "additions": 206,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/nodes/R81/C12/runtime-gate.test.mjs",
+      "status": "added",
+      "additions": 97,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/v220/nodes/R81/C12/staged-install-journey.test.mjs",
+      "status": "added",
+      "additions": 204,
+      "deletions": 0
+    }
+  ],
+  "readAt": "2026-12-25T09:26:41.943Z"
+}

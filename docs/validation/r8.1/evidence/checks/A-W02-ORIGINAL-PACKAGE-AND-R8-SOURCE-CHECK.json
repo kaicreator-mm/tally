@@ -1,0 +1,27 @@
+{
+  "id": "A-W02-ORIGINAL-PACKAGE-AND-R8-SOURCE-CHECK",
+  "expected": "original tgz SHA-256 matches 5ea2a438... before and after copy into fresh detached R8 source checkout; settings test passes",
+  "status": "PASS",
+  "observed": {
+    "shaBefore": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+    "shaAfter": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+    "expectedSha": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+    "cloneHead": "468e0ecafc231b1ffad8394626d525250949fdb8",
+    "cloneTree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+    "toolchainOk": true,
+    "webLockIdenticalToR8": true,
+    "hostLockIdenticalToR8": true,
+    "exitCode": 0,
+    "durationMs": 2227,
+    "tap": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "cmd": "node --test tests/v220/nodes/W02/settings.test.mjs",
+    "priorCoordinatorLogSha256": "a5393d2b8dc0cad1588935824c318a2ca186c7cf6d77faf854d652db18867b7e",
+    "logFile": "w02-isolated-settings.log"
+  }
+}

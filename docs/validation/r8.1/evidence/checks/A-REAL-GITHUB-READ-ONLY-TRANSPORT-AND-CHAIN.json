@@ -1,0 +1,77 @@
+{
+  "id": "A-REAL-GITHUB-READ-ONLY-TRANSPORT-AND-CHAIN",
+  "expected": "live GitHub API GETs return branch head/tree, R7 baseline, R8 source and evidence commits; source vs evidence commits distinguished",
+  "status": "PASS",
+  "observed": {
+    "branch": "task/tally-i779-r8-web-element-adoption",
+    "liveBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+    "liveBranchTree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+    "branchMovedSinceEvidenceCommit": false,
+    "r7": {
+      "sha": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "tree": "c23199ceaeb745c64a41a56572cf86c23340eade",
+      "parents": [
+        "44908465a8a9662380d40bfca7d03e42908d86ba"
+      ]
+    },
+    "r8Source": {
+      "sha": "468e0ecafc231b1ffad8394626d525250949fdb8",
+      "tree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+      "parents": [
+        "7bc3b9e3e0ce3c171c920d44a6c75d993663176e"
+      ]
+    },
+    "evidence": {
+      "sha": "eb927157f02a098b7281db537686a9ba7b5769fc",
+      "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+      "parents": [
+        "468e0ecafc231b1ffad8394626d525250949fdb8"
+      ]
+    },
+    "chainVerified": true,
+    "r8SourceTreeMatchesPin": true,
+    "evidenceTreeMatchesPin": true,
+    "compareR7toR8": {
+      "httpStatus": 200,
+      "status": "ahead",
+      "aheadBy": 1,
+      "fileCount": 27,
+      "webSourceFileCount": 23,
+      "sampleFiles": [
+        "apps/tally-web/src/elements/find.d.mts",
+        "apps/tally-web/src/elements/find.mjs",
+        "apps/tally-web/src/elements/r3/core.d.mts",
+        "apps/tally-web/src/elements/r3/core.mjs",
+        "apps/tally-web/src/elements/r3/index.json",
+        "apps/tally-web/src/elements/r3/pin.json",
+        "apps/tally-web/src/elements/r3/search.mjs",
+        "apps/tally-web/src/elements/r3/ui.d.mts",
+        "apps/tally-web/src/elements/r3/ui.mjs",
+        "apps/tally-web/src/elements/search-context.mjs",
+        "apps/tally-web/src/elements/views.ts",
+        "apps/tally-web/src/features/v220/components/Catalog.tsx"
+      ]
+    },
+    "compareR8SourceToEvidence": {
+      "httpStatus": 200,
+      "status": "ahead",
+      "aheadBy": 1,
+      "files": [
+        "docs/validation/r8/R8-WEB.md"
+      ],
+      "onlyR8WebDoc": true
+    },
+    "issue779": {
+      "ok": true,
+      "number": 779,
+      "state": "open",
+      "title": "[v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG",
+      "commentsFetched": 2
+    },
+    "main": {
+      "head": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+      "tree": "19498fd1519a420ddbddccb3bfab42325efef26a"
+    },
+    "r8webLength": 3130
+  }
+}

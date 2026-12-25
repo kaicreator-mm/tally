@@ -1,0 +1,32 @@
+{
+  "id": "J08",
+  "expected": "并发只提交一次；掉线后已提交结果可按 requestId 查回；进程重启数据保留；回退生成新版本不改历史、不改本地 HEAD、不改远端。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "two_concurrent_sessions_compare_and_swap_exactly_one_commit",
+      "ok": true
+    },
+    {
+      "name": "same_key_replay_idempotent_and_different_body_conflict",
+      "ok": true
+    },
+    {
+      "name": "client_tcp_drop_after_commit_recovers_receipt_via_get_apply",
+      "ok": true
+    },
+    {
+      "name": "staged_start_mjs_cli_child_process_init_open_restart_preserves_db",
+      "ok": true
+    },
+    {
+      "name": "restore_new_revision_no_history_rewrite_no_remote_change",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 5,
+    "fail": 0,
+    "skip": 0
+  }
+}

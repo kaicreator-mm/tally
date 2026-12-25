@@ -1,0 +1,20 @@
+{
+  "id": "J02",
+  "expected": "候选可编辑（INCLUDE/EXCLUDE 决定即时反映在 Proposal），未提交内容不算已交付（脏写集不判 VERIFIED），候选不自动变成冻结任务。",
+  "status": "PASS",
+  "observed": [
+    {
+      "name": "no_ads_dirty_preview_flags_uncommitted_paths_and_candidates_editable",
+      "ok": true
+    },
+    {
+      "name": "uncommitted_dirty_write_set_not_counted_as_verified_delivery_even_with_pass_receipt",
+      "ok": true
+    }
+  ],
+  "passFailSkip": {
+    "pass": 2,
+    "fail": 0,
+    "skip": 0
+  }
+}

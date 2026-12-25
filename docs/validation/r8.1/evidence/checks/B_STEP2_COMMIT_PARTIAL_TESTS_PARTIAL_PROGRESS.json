@@ -1,0 +1,22 @@
+{
+  "id": "B_STEP2_COMMIT_PARTIAL_TESTS_PARTIAL_PROGRESS",
+  "expected": "Commit + partial test pass yields PARTIAL with verifier evidence and preserves open remaining criterion",
+  "pass": true,
+  "observed": {
+    "commit": "2ab2972c4bcc098d2cd5fc79c5d7128dddbde2f9",
+    "previousCommit": "a0e4b19167214e1681546a6661efc4e02dd6beed",
+    "cleanWorktreeAfterCommit": true,
+    "partialTestExit": 0,
+    "partialPassIds": [
+      "crit-gamma-a"
+    ],
+    "previewProgress": "PARTIAL",
+    "previewCodes": [
+      "HANDOFF_RECEIPT_NOT_VERIFIER_PROOF",
+      "OPEN_ITEMS_BLOCK_VERIFIED",
+      "PARTIAL_CURRENT_VERIFIER_PASS"
+    ],
+    "snapshotProgress": "PARTIAL",
+    "snapshotRevision": 3
+  }
+}

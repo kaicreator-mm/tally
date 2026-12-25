@@ -1,0 +1,15 @@
+{
+  "id": "A-FIXED-COMMIT-HISTORICAL-REPLAY-NO-OVERWRITE",
+  "expected": "historical replay preview/apply on separate project reads fixed commits and leaves live R8 branch scope Snapshot unchanged",
+  "status": "PASS",
+  "observed": {
+    "histSnapshot": {
+      "revision": 1,
+      "head": "eb927157f02a098b7281db537686a9ba7b5769fc",
+      "tree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275"
+    },
+    "histMatchesOrUnmatchedCount": 4,
+    "liveScopeUnchanged": true,
+    "liveAnchorHead": "eb927157f02a098b7281db537686a9ba7b5769fc"
+  }
+}

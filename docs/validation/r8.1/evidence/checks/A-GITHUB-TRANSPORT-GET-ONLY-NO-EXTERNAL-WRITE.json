@@ -1,0 +1,14 @@
+{
+  "id": "A-GITHUB-TRANSPORT-GET-ONLY-NO-EXTERNAL-WRITE",
+  "expected": "all GitHub transport requests were GET on /repos/kaicreator-mm/tally/... with zero credentials in URLs",
+  "status": "PASS",
+  "observed": {
+    "totalGithubGetRequests": 338,
+    "nonGetCount": 0,
+    "suspiciousPathCount": 0,
+    "nonTallyRepoPaths": [],
+    "statusCounts": {
+      "200": 338
+    }
+  }
+}

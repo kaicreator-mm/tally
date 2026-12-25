@@ -1,0 +1,29 @@
+{
+  "file": "j09-checks.json",
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "real_local_git_unrelated_doc_commit_preserves_verified_related_code_commit_marks_stale",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "baseHead": "43780933ec3354b0109f93cd560f8fc2b3d50bdb",
+        "baseProgress": "VERIFIED",
+        "docCommitHead": "744bc0b7d55cf9a25e4296201b86ac0c70886693",
+        "docChangedFile": "docs/guide.md",
+        "afterDocProgress": "VERIFIED",
+        "afterDocReconciliation": "CURRENT",
+        "codeCommitHead": "20affd5be78c10c70b9aca14a3f61d0bdc6bd48e",
+        "codeChangedFile": "src/a.ts",
+        "afterCodeProgress": "PARTIAL",
+        "afterCodeReconciliation": "STALE",
+        "evidenceIdsRetained": true,
+        "explainReasonsSample": [
+          "已核实条件跨次保留，但对当前候选仍需复核"
+        ]
+      }
+    }
+  ]
+}

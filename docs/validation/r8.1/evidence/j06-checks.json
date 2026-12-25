@@ -1,0 +1,75 @@
+{
+  "file": "j06-checks.json",
+  "total": 5,
+  "pass": 5,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "handoff_export_prompt_and_no_client_required_and_idempotent",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "executeHandoffId": "ho-0d76126dc3b8fcf0d44773ac858e0a92",
+        "reviewMode": "review",
+        "markdownLen": 2072,
+        "returnInstructionsLen": 678,
+        "delivery": {
+          "exported": true,
+          "sent": false,
+          "accepted": false,
+          "executed": false,
+          "dispatched": false,
+          "notice": "交接已导出：不代表已发送、外部 Agent 已接单或已开始执行；Tally 未派发任何外部 Agent。回交材料导入 Tally 时也只进入预览，需人工确认。"
+        },
+        "idempotentSameHandoffId": true
+      }
+    },
+    {
+      "name": "handoff_readable_after_host_restart",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "oldPort": 52034,
+        "newPort": 52052,
+        "handoffId": "ho-77147f5673e0de5e6f25ff90e73b9a65",
+        "readStatus": 200
+      }
+    },
+    {
+      "name": "ordinary_report_receipt_no_implicit_apply_no_execution",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "receiptStatus": 200,
+        "previewId": "pv-b669725aac06fb50502ff8cf",
+        "itemsCount": 1,
+        "activeRevisionUnchanged": true,
+        "verifierProof": false
+      }
+    },
+    {
+      "name": "repeat_receipt_idempotency_and_same_key_conflict_and_clue_dedupe",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "sameKeyIdenticalResult": true,
+        "diffBodyStatus": 409,
+        "diffBodyCode": "RECEIPT_REQUEST_CONFLICT",
+        "cluesCountBefore": 2,
+        "cluesCountAfterRepeatDifferentKey": 2,
+        "r3Status": 200
+      }
+    },
+    {
+      "name": "cross_user_receipt_lookup_isolated_by_subject_and_requestId_namespaced",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "bobCrossUserLookupStatus": 404,
+        "bobOwnApplyStatus": 200,
+        "bobRevision": 3,
+        "aliceOriginalReceiptStillIntact": true
+      }
+    }
+  ]
+}

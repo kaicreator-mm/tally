@@ -1,0 +1,20 @@
+{
+  "id": "J01-SHELL-IMPORT-ROUTE",
+  "expected": "#project-import 路由渲染 ContinuityImport 导入页，而不是回退到工作台。",
+  "status": "PASS",
+  "observed": {
+    "hashAfterClick": "#/project-import",
+    "hasImportComponent": true,
+    "linkDetail": {
+      "hashAfterClick": "#/project-import",
+      "hasImportComponent": true,
+      "bodyHasImportHeading": true
+    },
+    "routePagesNote": "实测项目列表链接进入 #/project-import 后的 DOM 渲染结果（hasImportComponent 为 section.continuity-import 是否存在）。"
+  },
+  "passFailSkip": {
+    "pass": 1,
+    "fail": 0,
+    "skip": 0
+  }
+}

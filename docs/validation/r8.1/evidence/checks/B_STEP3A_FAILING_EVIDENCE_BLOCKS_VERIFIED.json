@@ -1,0 +1,25 @@
+{
+  "id": "B_STEP3A_FAILING_EVIDENCE_BLOCKS_VERIFIED",
+  "expected": "failing verifier evidence on current candidate blocks VERIFIED and emits failure-override reason; independent features unaffected",
+  "pass": true,
+  "observed": {
+    "commit": "1f373260fd058636e1b49a5ced8c0bba1594aaae",
+    "realTestExit": 1,
+    "tapFailNames": [
+      "crit-gamma-a",
+      "crit-gamma-b"
+    ],
+    "failEvidenceIds": [
+      "ev-ver-crit-gamma-a-1f373260fd05-f",
+      "ev-ver-crit-gamma-b-1f373260fd05-f"
+    ],
+    "previewProgress": "IMPLEMENTED",
+    "codes": [
+      "RECEIPT_FAILURE_OVERRIDES"
+    ],
+    "alphaAfterCRegression": "VERIFIED",
+    "betaAfterCRegression": "VERIFIED",
+    "snapshotProgress": "IMPLEMENTED",
+    "snapshotRevision": 4
+  }
+}

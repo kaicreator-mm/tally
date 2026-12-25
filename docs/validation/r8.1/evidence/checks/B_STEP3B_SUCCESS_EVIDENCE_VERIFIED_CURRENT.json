@@ -1,0 +1,32 @@
+{
+  "id": "B_STEP3B_SUCCESS_EVIDENCE_VERIFIED_CURRENT",
+  "expected": "only after all required criteria pass on the current commit+tree does FEATURE_GAMMA become VERIFIED/CURRENT in Snapshot",
+  "pass": true,
+  "observed": {
+    "commit": "4cda4ec949d88a2746b53dc3a4a619a24beae5c9",
+    "realTestExit": 0,
+    "previewProgress": "VERIFIED",
+    "previewCodes": [
+      "ALL_CRITERIA_VERIFIED_CURRENT",
+      "HANDOFF_RECEIPT_NOT_VERIFIER_PROOF"
+    ],
+    "finalSnapshot": {
+      "revision": 5,
+      "previousRevision": 4,
+      "progress": "VERIFIED",
+      "reconciliation": "CURRENT",
+      "hasCurrentPassIds": true,
+      "evidenceIds": [
+        "ev-claim-gamma-a-pv-de673a0a28152c1d320caf42",
+        "ev-claim-gamma-b-pv-de673a0a28152c1d320caf42",
+        "ev-ver-crit-gamma-a-1f373260fd05-f",
+        "ev-ver-crit-gamma-a-2ab2972c4bcc-p",
+        "ev-ver-crit-gamma-a-4cda4ec949d8-p",
+        "ev-ver-crit-gamma-b-1f373260fd05-f",
+        "ev-ver-crit-gamma-b-4cda4ec949d8-p"
+      ]
+    },
+    "alphaFinal": "VERIFIED",
+    "betaFinal": "VERIFIED"
+  }
+}

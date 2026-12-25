@@ -1,0 +1,31 @@
+{
+  "commandsRun": [
+    "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs status --project-id 00a6eabb-8699-4360-a1b3-0101562f556d --version-id a916ade4-5241-4616-9537-c047329629a3 --repo-id r-cli --ref main exit=0",
+    "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs next --project-id 00a6eabb-8699-4360-a1b3-0101562f556d --version-id a916ade4-5241-4616-9537-c047329629a3 --intent continue_next --lang zh exit=0",
+    "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs preview --project-id 00a6eabb-8699-4360-a1b3-0101562f556d --version-id a916ade4-5241-4616-9537-c047329629a3 --repo-id r-cli --ref main --github false --sources [] exit=0",
+    "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs handoff --handoff-id ho-48c882add7f3a83d66c83580f4f72f63 --read exit=0"
+  ],
+  "extraCheck": {
+    "name": "bare_child_graceful_exits_and_db_counts_after_mcp",
+    "ok": true,
+    "exitCodes": {
+      "childStop": 0,
+      "reopenedOk": true
+    },
+    "dbCounts": {
+      "continuity_handoffs": 1,
+      "continuity_snapshots": 1,
+      "attempts": 1,
+      "dispatch_requests": 0,
+      "claims": 0
+    },
+    "expectedDbCounts": {
+      "continuity_handoffs": 1,
+      "continuity_snapshots": 1
+    },
+    "mcpClientExit": {
+      "code": 0,
+      "signal": null
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "B_BASE_SNAPSHOT_A_B_VERIFIED_C_UNKNOWN",
+  "expected": "two independent features VERIFIED at base candidate while unfinished FEATURE_GAMMA is not VERIFIED",
+  "pass": true,
+  "observed": {
+    "revision": 1,
+    "head": "a0e4b19167214e1681546a6661efc4e02dd6beed",
+    "tree": "77177fbe581920ecf95aec1a2db385c7ac611b91",
+    "alpha": {
+      "taskKey": {
+        "projectId": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+        "versionId": "95370adb-dd23-44b0-92d9-6a51af53a4d5",
+        "phase": "implementation",
+        "taskId": "FEATURE_ALPHA"
+      },
+      "evidenceIds": [
+        "ev-ver-crit-alpha-a0e4b1916721-p"
+      ],
+      "progress": "VERIFIED",
+      "reconciliation": "CURRENT"
+    },
+    "beta": {
+      "taskKey": {
+        "projectId": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+        "versionId": "95370adb-dd23-44b0-92d9-6a51af53a4d5",
+        "phase": "implementation",
+        "taskId": "FEATURE_BETA"
+      },
+      "evidenceIds": [
+        "ev-ver-crit-beta-a0e4b1916721-p"
+      ],
+      "progress": "VERIFIED",
+      "reconciliation": "CURRENT"
+    },
+    "gamma": {
+      "taskKey": {
+        "projectId": "1ebead2e-b4d2-4938-a6bd-6bda9b8f433c",
+        "versionId": "95370adb-dd23-44b0-92d9-6a51af53a4d5",
+        "phase": "implementation",
+        "taskId": "FEATURE_GAMMA"
+      },
+      "evidenceIds": [],
+      "progress": "UNKNOWN",
+      "reconciliation": "CURRENT"
+    }
+  }
+}
