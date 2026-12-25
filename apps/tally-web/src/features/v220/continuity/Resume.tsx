@@ -15,6 +15,8 @@ import {ContinuityPreview} from './Preview.tsx'
 import type {PreviewConfirmPayload} from './Preview.tsx'
 import {ContinuityReceipt} from './Receipt.tsx'
 import {ProjectActions} from './Actions.tsx'
+import {ContinuityFeedback} from './Feedback.tsx'
+import type {FeedbackClientPorts} from './Feedback.tsx'
 import {DataTable} from '../list/index.ts'
 import type {Column} from '../list/index.ts'
 import {layout} from '../tasks/index.ts'
@@ -83,6 +85,9 @@ export type ContinuityResumeProps = {
   initialNext?: ProjectNextResult | null
   initialTasks?: readonly ScopeTaskRow[]
   initialPreview?: Proposal | null
+  showFeedback?: boolean
+  initialFeedbackOpen?: boolean
+  feedbackPorts?: Partial<FeedbackClientPorts>
 }
 
 type Bundle = {
@@ -215,6 +220,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
   const [restoreError, setRestoreError] = useState('')
   const [targetInput, setTargetInput] = useState<string | null>(null)
   const [receiptOpen, setReceiptOpen] = useState(false)
+  const [feedbackOpen, setFeedbackOpen] = useState(Boolean(props.initialFeedbackOpen))
   const [view, setView] = useState<'list' | 'dag'>('list')
   const [dagPhase, setDagPhase] = useState('implementation')
   const [dagState, setDagState] = useState<{scopeKey: string, phase: string, graph: StageGraphViewLike | null, loaded: boolean}>({scopeKey: '', phase: '', graph: null, loaded: false})
@@ -856,6 +862,26 @@ export function ContinuityResume(props: ContinuityResumeProps) {
         </ol>
       </> : <p className="c08-hint">{t('nextIdle')}</p>}
     </section>
+
+    {props.showFeedback !== false && <div className="c08-section c11-feedback-entry" data-testid="resume-feedback" data-open={feedbackOpen ? 'true' : 'false'}>
+      <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8}}>
+        <strong>{locale === 'en' ? 'Experience & Element feedback' : '经验与 Element 回流'}</strong>
+        <button type="button" data-testid="resume-feedback-toggle" aria-expanded={feedbackOpen} aria-controls="resume-feedback-panel"
+          onClick={() => setFeedbackOpen(v => !v)}>{locale === 'en' ? (feedbackOpen ? 'Collapse feedback' : 'Open feedback summary') : (feedbackOpen ? '收起回流汇总' : '打开回流汇总')}</button>
+        <a href={`#/workbench?projectId=${encodeURIComponent(effProjectId)}&versionId=${encodeURIComponent(effVersionId)}&feedback=1`} data-testid="resume-feedback-link"
+          onClick={e => { e.preventDefault(); setFeedbackOpen(true) }}>{locale === 'en' ? 'Open summary' : '打开汇总'}</a>
+      </div>
+      {!feedbackOpen && <p className="c08-hint">{locale === 'en' ? 'Review archived success/failure/unconfirmed/retry/correction experience and export reuse/improve/new candidates (never auto-published, never training material).' : '查看成功、失败、未确认、重试与人工纠正归档及复用/改进/新增候选，并导出候选（不自动发布、不升级状态、不用于训练）。'}</p>}
+      {feedbackOpen && <div id="resume-feedback-panel" data-testid="resume-feedback-panel" style={{marginTop: 8, minWidth: 0, maxWidth: '100%'}}>
+        <ContinuityFeedback key={scopeKey} scope={stateScope} {...(props.taskKey ? {taskKey: props.taskKey} : {})}
+          lang={props.lang ?? locale} autoLoad={Boolean(effProjectId && effVersionId)}
+          {...(props.http ? {http: props.http} : {})}
+          {...(props.fetchLike ? {fetchLike: props.fetchLike} : {})}
+          {...(props.csrfToken !== undefined ? {csrfToken: props.csrfToken} : {})}
+          {...(props.feedbackPorts ? {ports: props.feedbackPorts} : {})}
+          onClose={() => setFeedbackOpen(false)}/>
+      </div>}
+    </div>}
 
     {showActions && <div className="c08-project-actions">
       <ProjectActions scope={nextScope} {...(props.taskKey ? {taskKey: props.taskKey} : {})}

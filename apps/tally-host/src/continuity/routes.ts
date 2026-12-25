@@ -5,9 +5,14 @@
 import type {Context,Method,Request} from '../ports/index.ts'
 import {Refusal} from '../ports/index.ts'
 import type {Step} from '../entry.ts'
+import type {Store} from '../storage/store.ts'
+import type {SessionService} from '../session/index.ts'
+import type {Projects} from '../ports/index.ts'
 import type {ContinuityService} from './service.ts'
 import {createContinuityNextService} from './next.ts'
 import type {ContinuityNextService,ContinuityNextPorts,ContinuityNextOptions} from './next.ts'
+import {createContinuityFeedbackService,CONTINUITY_FEEDBACK_ROUTE_PATHS} from './feedback.ts'
+import type {ContinuityFeedbackService,ContinuityFeedbackPorts,ContinuityFeedbackOptions} from './feedback.ts'
 
 export type ContinuityNextHandler=((ctx:Context,input:unknown)=>Promise<unknown>)|Pick<ContinuityNextService,'next'>
 
@@ -18,6 +23,13 @@ export type ContinuityRoutesDeps={
   next?:ContinuityNextHandler
   nextPorts?:Omit<ContinuityNextPorts,'service'>
   nextOptions?:ContinuityNextOptions
+  // R8.1 C11 experience & Element feedback (optional injection; production {service} shape works too).
+  feedback?:ContinuityFeedbackService
+  feedbackPorts?:Omit<ContinuityFeedbackPorts,'service'>
+  feedbackOptions?:ContinuityFeedbackOptions
+  store?:Store
+  sessions?:Pick<SessionService,'live'|'writer'>
+  projects?:Pick<Projects,'find'|'versions'|'access'>
 }
 
 export const CONTINUITY_ROUTE_PATHS=[
@@ -29,6 +41,8 @@ export const CONTINUITY_ROUTE_PATHS=[
   '/api/v1/continuity/restore',
   '/api/v1/continuity/next',
 ] as const
+
+export {CONTINUITY_FEEDBACK_ROUTE_PATHS}
 
 function queryOf(ctx:Context):Record<string,string>{
   const q=(ctx.request as Request&{query?:Record<string,string>}).query
@@ -47,6 +61,13 @@ export function continuityRoutes(deps:ContinuityRoutesDeps):Step[]{
       const svc=createContinuityNextService({service,...(deps.nextPorts??{})},deps.nextOptions??{})
       return (ctx,input)=>svc.next(ctx,input)
     })()
+  const feedback:ContinuityFeedbackService=deps.feedback??createContinuityFeedbackService({
+    service,
+    ...(deps.feedbackPorts??{}),
+    ...(deps.store?{store:deps.store}:{}),
+    ...(deps.sessions?{sessions:deps.sessions}:{}),
+    ...(deps.projects?{projects:deps.projects}:{}),
+  },deps.feedbackOptions??{})
   const exact=(method:Method,path:string,run:Step['run']):Step=>({
     method,path,pattern:new RegExp('^'+path.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'),run,
   })
@@ -65,5 +86,10 @@ export function continuityRoutes(deps:ContinuityRoutesDeps):Step[]{
     exact('GET','/api/v1/continuity/receipt',async ctx=>({status:200,body:await service.receiptClues(ctx,queryOf(ctx))})),
     exact('POST','/api/v1/continuity/restore',async ctx=>({status:200,body:await service.restore(ctx,ctx.request.body??{})})),
     exact('GET','/api/v1/continuity/apply',async ctx=>({status:200,body:await service.getApplyReceipt(ctx,queryOf(ctx))})),
+    exact('POST','/api/v1/continuity/feedback',async ctx=>({status:200,body:await feedback.record(ctx,ctx.request.body??{})})),
+    exact('GET','/api/v1/continuity/feedback',async ctx=>({status:200,body:await feedback.summary(ctx,queryOf(ctx))})),
+    exact('POST','/api/v1/continuity/feedback/summary',async ctx=>({status:200,body:await feedback.summary(ctx,ctx.request.body??{})})),
+    exact('GET','/api/v1/continuity/feedback/export',async ctx=>({status:200,body:await feedback.exportCandidates(ctx,queryOf(ctx))})),
+    exact('POST','/api/v1/continuity/feedback/export',async ctx=>({status:200,body:await feedback.exportCandidates(ctx,ctx.request.body??{})})),
   ]
 }
