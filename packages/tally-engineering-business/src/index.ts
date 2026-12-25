@@ -67,3 +67,16 @@ export type {
   ReceiptPreviewItem,PendingClue,ClaimConflict,MaterialMeta,MaterialBundle,ExternalMaterialInput,
   NormalizeMaterialsOptions,ReconcileViewLike,BuildExternalPreviewViewInput,ExternalPreviewView,PreviewUiLang,
 } from './continuity/report.ts'
+
+// R8.1 C07 project-level conversation intent rules and next recommendation contracts (model-free, pure).
+export {
+  PROJECT_INTENT_KINDS,PROJECT_INTENT_ACTIONS,PROJECT_INTENT_LABELS,PROJECT_NEXT_CLARIFY_REASONS,PROJECT_INTENT_UI_COPY,
+  intentUiLang,projectIntentLabel,isProjectIntentKind,resolveProjectIntent,classifyProjectIntent,parseProjectIntent,
+  isSafeTargetHref,safeExternalPrUrl,cleanIntentText,clarifyQuestions,buildProjectNextRequest,
+  tryParseProjectNextResult,parseProjectNextResult,projectIntentUiCopy,
+} from './continuity/intent.ts'
+export type {
+  ProjectIntentKind,ProjectIntentLang,ProjectIntentResolution,ProjectNextClarifyReason,ClarificationOption,
+  ProjectNextTarget,RecentPullItem,ProjectNextC06Binding,ProjectNextCard,ProjectNextOk,ProjectNextClarify,
+  ProjectNextResult,ProjectNextRequest,BuildProjectNextRequestInput,
+} from './continuity/intent.ts'

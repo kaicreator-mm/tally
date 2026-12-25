@@ -6,9 +6,18 @@ import type {Context,Method,Request} from '../ports/index.ts'
 import {Refusal} from '../ports/index.ts'
 import type {Step} from '../entry.ts'
 import type {ContinuityService} from './service.ts'
+import {createContinuityNextService} from './next.ts'
+import type {ContinuityNextService,ContinuityNextPorts,ContinuityNextOptions} from './next.ts'
+
+export type ContinuityNextHandler=((ctx:Context,input:unknown)=>Promise<unknown>)|Pick<ContinuityNextService,'next'>
 
 export type ContinuityRoutesDeps={
   service:ContinuityService
+  // C07 next (model-free, read-only). Production composition passes {service} and the default next
+  // service reuses C06 confirmed state; tests/CLI composition may inject nextPorts or a custom next.
+  next?:ContinuityNextHandler
+  nextPorts?:Omit<ContinuityNextPorts,'service'>
+  nextOptions?:ContinuityNextOptions
 }
 
 export const CONTINUITY_ROUTE_PATHS=[
@@ -18,6 +27,7 @@ export const CONTINUITY_ROUTE_PATHS=[
   '/api/v1/continuity/handoff',
   '/api/v1/continuity/receipt',
   '/api/v1/continuity/restore',
+  '/api/v1/continuity/next',
 ] as const
 
 function queryOf(ctx:Context):Record<string,string>{
@@ -30,10 +40,18 @@ function queryOf(ctx:Context):Record<string,string>{
 
 export function continuityRoutes(deps:ContinuityRoutesDeps):Step[]{
   const {service}=deps
+  const customNext=deps.next
+  const runNext:((ctx:Context,input:unknown)=>Promise<unknown>)=customNext
+    ?(typeof customNext==='function'?customNext:(ctx,input)=>customNext.next(ctx,input))
+    :(()=>{
+      const svc=createContinuityNextService({service,...(deps.nextPorts??{})},deps.nextOptions??{})
+      return (ctx,input)=>svc.next(ctx,input)
+    })()
   const exact=(method:Method,path:string,run:Step['run']):Step=>({
     method,path,pattern:new RegExp('^'+path.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'),run,
   })
   return [
+    exact('POST','/api/v1/continuity/next',async ctx=>({status:200,body:await runNext(ctx,ctx.request.body??{})})),
     exact('POST','/api/v1/continuity/preview',async ctx=>({status:200,body:await service.preview(ctx,ctx.request.body??{})})),
     exact('POST','/api/v1/continuity/apply',async ctx=>({status:200,body:await service.apply(ctx,ctx.request.body??{})})),
     exact('GET','/api/v1/continuity/state',async ctx=>({status:200,body:await service.state(ctx,queryOf(ctx))})),

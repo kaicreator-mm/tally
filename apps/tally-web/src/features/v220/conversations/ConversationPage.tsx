@@ -4,6 +4,12 @@ import {useEffect,useState,useRef,useMemo} from 'react'
 import type {Thread} from './index.ts'
 import {history,completion,fieldLabel,fieldOptions,actionLabel,hintsFor,insertHintText,sessionFilters,sessionProjects,sessionVersions,sessionTitle,syncDraftContext} from './index.ts'
 import type {DraftContext} from './index.ts'
+import {shouldSendChatKey,projectScopeForCommand,taskKeyForThread,projectCommandDraftKey} from './index.ts'
+import type {ComposerMode} from './index.ts'
+import {ProjectActions} from '../continuity/Actions.tsx'
+import type {ProjectActionClientPorts} from './continuity.ts'
+import type {HttpLike,FetchLike} from '../task-detail/handoff.ts'
+import {projectIntentUiCopy} from '../../../../../../packages/tally-engineering-business/src/continuity/intent.ts'
 import {copy} from '../../../i18n/v220/W06/index.ts'
 import {ListPage,DataTable} from '../list/index.ts'
 import type {Column} from '../list/index.ts'
@@ -66,9 +72,15 @@ export function DynamicForm({fields,busy,submit,lang,values,update}:{values?:Rec
 }
 type Pending={payload:string,id:string,kind:'text'|'form'|'complete'}
 type Draft={text:string,form:Record<string,string>,pending?:Pending,context?:DraftContext}
-type Props={drafts?:Map<string,Draft>,initial:View,ports:Ports,lang?:Lang}
+type Props={drafts?:Map<string,Draft>,initial:View,ports:Ports,lang?:Lang,continuity?:ProjectActionClientPorts,
+ continuityPorts?:ProjectActionClientPorts,projectActions?:ProjectActionClientPorts,continuityHttp?:HttpLike,
+ continuityCsrf?:string,continuityFetchLike?:FetchLike,
+ candidateVersions?:readonly (string|{versionId:string,label?:string,canonicalVersion?:string})[],
+ initialComposerMode?:ComposerMode,onOpenTarget?:(href:string)=>void}
 export function ConversationPage(p:Props){return <Chat key={JSON.stringify([p.initial.subject,p.initial.id])} {...p}/>}
-function Chat({initial,ports,lang='zh',drafts}:Props){
+function Chat(props:Props){
+ const {initial,ports,lang='zh',drafts}=props
+ const [composerMode,setComposerMode]=useState<ComposerMode>(props.initialComposerMode??'chat')
  const key=JSON.stringify([initial.subject,initial.id])
  // Own the mounted copy. A late receipt must never mutate a newer visit's draft. When the thread
  // is reopened on a new context, the schema is synchronized and only removed fields are pruned.
@@ -118,6 +130,8 @@ function Chat({initial,ports,lang='zh',drafts}:Props){
   if(log.current)log.current.scrollTop=needle?0:log.current.scrollHeight
  },[needle,v.last])
  const hints=hintsFor(v,lang)
+ const modeCopy=projectIntentUiCopy(lang),threadTaskKey=taskKeyForThread(initial)
+ const actionPorts=props.continuity??props.continuityPorts??props.projectActions
  function addHint(hint:string){
   if(busy)return
   if(draft.pending?.kind==='text')delete draft.pending
@@ -157,16 +171,25 @@ function Chat({initial,ports,lang='zh',drafts}:Props){
   return <li key={m.seq}>{m.text}{points.map(r=><span key={r.requestId} className="chat-checkpoint">{' · '+t[17]+' '+(r.fromExclusive+1)+'–'+r.toInclusive}</span>)}</li>
  })}</ol>
  {rounds.map(r=><details key={r.requestId} open={needle?true:undefined}><summary>{t[12]} {r.fromExclusive+1}–{r.toInclusive} · {r.reason==='NOTES_ONLY'?(lang==='en'?'Notes saved · no execution':'摘要已保存 · 未执行'):r.reason??r.requestId}</summary>{r.text}</details>)}
+ <div className="project-mode-switch" role="group" aria-label={modeCopy.modeGroupLabel} style={{display:'flex',flexWrap:'wrap',gap:'6px',margin:'6px 0'}}>
+  <button type="button" aria-pressed={composerMode==='chat'} onClick={()=>setComposerMode('chat')}>{modeCopy.conversationMode}</button>
+  <button type="button" aria-pressed={composerMode==='project-command'} onClick={()=>setComposerMode('project-command')}>{modeCopy.projectMode}</button>
+ </div>
+ {composerMode==='chat'?<>
  <DynamicForm values={draft.form} update={(k,value)=>{if(draft.pending?.kind==='form')delete draft.pending;draft.form={...draft.form,[k]:value};if(!value)delete draft.form[k];remember();show({...v})}} key={v.last} fields={v.fields} busy={busy} lang={lang} submit={formPatch=>send({kind:'form',formPatch})}/>
  {hints.length>0&&<div className="chat-hints" role="group" aria-label={t[19]}>{hints.map((hint,i)=>
   <button key={i} type="button" disabled={busy||insertHintText(text,hint).length>8000} onClick={()=>addHint(hint)}>{hint}</button>)}</div>}
  <div className="compose-help"><span>{en?'Ctrl / ⌘ + Enter to send · Enter for a new line':'Ctrl / ⌘ + Enter 发送 · Enter 换行'}</span><span>{text.length} / 8000</span></div>
  <textarea ref={box} onKeyDown={e=>{
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){
+  if(shouldSendChatKey({key:e.key,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey,repeat:e.repeat,isComposing:e.nativeEvent.isComposing})){
    e.preventDefault()
-   if(!e.repeat&&text.trim()&&!busy)void send({kind:'text',text})
+   if(text.trim()&&!busy)void send({kind:'text',text})
   }
  }} aria-label={t[10]} value={text} disabled={busy} maxLength={8000} onChange={e=>{if(draft.pending?.kind==='text')delete draft.pending;draft.text=e.target.value;remember();edit(draft.text)}}/>
  <button type="button" disabled={busy||!text.trim()} onClick={()=>send({kind:'text',text})}>{t[1]}</button>
+ </>:<ProjectActions scope={projectScopeForCommand({projectId:initial.projectId,versionId:initial.versionId})}
+  taskKey={threadTaskKey} revision={v.revision} lang={lang} ports={actionPorts} http={props.continuityHttp}
+  csrfToken={props.continuityCsrf} fetchLike={props.continuityFetchLike} candidateVersions={props.candidateVersions}
+  draftStore={drafts} draftKey={projectCommandDraftKey(initial.subject,initial.id)} onOpenTarget={props.onOpenTarget}/>}
  <p role="status">{busy?t[9]:error?t[8]:''}</p></section>
 }

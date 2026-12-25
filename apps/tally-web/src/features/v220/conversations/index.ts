@@ -1,4 +1,6 @@
 import {reconcileDraft} from '../../../elements/r3/core.mjs'
+import {parseTaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
+import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 export type Thread={id:string,subject:string,projectId:string,versionId:string,phase?:string,taskId:string,updated:number,
  last:number,checkpoint:number,revision:number,targetRevision:number,rounds?:number,hints?:string[],
  projectName?:string,canonicalVersion?:string,taskName?:string}
@@ -139,4 +141,72 @@ export function history(rows:Thread[],subject:string,f:Filters){
 export function completion(t:Pick<Thread,'last'|'checkpoint'|'revision'|'targetRevision'>,commandId:string){
  if(!commandId||t.last<=t.checkpoint)throw Error('EMPTY')
  return {commandId,expectedRevision:t.revision,expectedCheckpoint:t.checkpoint,throughSeq:t.last,targetRevision:t.targetRevision,formPatch:{}}
+}
+
+// ---- R8.1 C07 explicit project command channel (kept separate from ordinary chat text/form) ----
+export type ComposerMode='chat'|'project-command'
+export type ComposerKeyLike={key:string,ctrlKey?:boolean,metaKey?:boolean,shiftKey?:boolean,repeat?:boolean,isComposing?:boolean}
+
+// Ordinary chat keeps R8 keyboard semantics: Ctrl/Cmd+Enter sends, plain Enter is a newline.
+export function shouldSendChatKey(e:ComposerKeyLike):boolean{
+ return e.key==='Enter'&&(!!e.ctrlKey||!!e.metaKey)&&!e.isComposing&&!e.repeat
+}
+// Explicit project operation composer: Enter (or Ctrl/Cmd+Enter) sends the project command;
+// Shift+Enter is a newline and IME composition/repeat never submit.
+export function shouldSendProjectCommandKey(e:ComposerKeyLike):boolean{
+ return e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!e.repeat
+}
+
+export type ProjectCommandDraft={text:string,pending?:{requestId:string,payload:string}}
+// Structural method view so Map<string, Draft> and Map<string, ProjectCommandDraft> both work as stores.
+export type ProjectDraftStore={
+ get(key:string):unknown
+ set(key:string,value:unknown):unknown
+ delete(key:string):boolean
+}
+
+export function projectCommandDraftKey(subject:string,id:string):string{
+ return JSON.stringify([subject,id,'project-command'])
+}
+
+export function normalizeProjectCommandDraft(raw:unknown):ProjectCommandDraft{
+ if(!raw||typeof raw!=='object')return {text:''}
+ const o=raw as Record<string,unknown>
+ const text=typeof o.text==='string'?o.text.slice(0,8000):''
+ const p=o.pending
+ if(p&&typeof p==='object'){
+  const po=p as Record<string,unknown>
+  if(typeof po.requestId==='string'&&po.requestId.length>0&&typeof po.payload==='string')return {text,pending:{requestId:po.requestId,payload:po.payload}}
+ }
+ return {text}
+}
+
+// Pure cursor text insertion used by onPaste: inserts text into the draft and never dispatches.
+export function insertTextAt(value:string,insert:string,start?:number,end?:number):string{
+ const len=value.length
+ const s=Math.max(0,Math.min(len,Number.isFinite(start)?Math.trunc(start as number):len))
+ const e=Math.max(s,Math.min(len,Number.isFinite(end)?Math.trunc(end as number):s))
+ return value.slice(0,s)+insert+value.slice(e)
+}
+
+export type CommandScopeInput={projectId?:string,versionId?:string,repoId?:string,ref?:string}
+
+export function projectScopeForCommand(source:CommandScopeInput,overrides?:Record<string,string|undefined>):CommandScopeInput{
+ const pick=(key:keyof CommandScopeInput):string|undefined=>{
+  const v=overrides&&Object.prototype.hasOwnProperty.call(overrides,key)?overrides[key]:source[key]
+  return typeof v==='string'&&v.trim()?v.trim():undefined
+ }
+ const out:CommandScopeInput={}
+ const p= pick('projectId'),v=pick('versionId'),r=pick('repoId'),f=pick('ref')
+ if(p)out.projectId=p
+ if(v)out.versionId=v
+ if(r)out.repoId=r
+ if(f)out.ref=f
+ return out
+}
+
+export function taskKeyForThread(t:{projectId:string,versionId:string,phase?:string,taskId?:string}):TaskKey|undefined{
+ if(!t.taskId||!t.phase)return undefined
+ const r=parseTaskKey({projectId:t.projectId,versionId:t.versionId,phase:t.phase,taskId:t.taskId})
+ return r.ok?r.value:undefined
 }
