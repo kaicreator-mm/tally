@@ -1,0 +1,27 @@
+✔ next.ts first suggestion card for W02 directly locates check route/label without implying acceptance (18.5927ms)
+✔ next.ts first suggestion card for SDK-DIGEST-CHECK-42 directly locates check route/label without implying acceptance (1.3622ms)
+✔ parseContinuityHashScope extracts repoId and ref safely from hash query (client.ts export) (1.3831ms)
+✖ client.next forwards explicit repoId/ref on scope and omits them when not given (default parity preserved) (2.7525ms)
+✔ slow-switch guard invalidates prior scope token when ref-scoped scopeKey changes (slow-switch protection non-regression) (0.4151ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 635.5588
+
+✖ failing tests:
+
+test at tests\v220\nodes\R81\C12\acceptance-fixes.test.mjs:83:1
+✖ client.next forwards explicit repoId/ref on scope and omits them when not given (default parity preserved) (2.7525ms)
+  Error: INVALID_NEXT_RESULT:ok.scope
+      at parseProjectNextResult (file:///D:/xDev/tally/tally-i780-k3/packages/tally-engineering-business/src/continuity/intent.ts:656:20)
+      at nextOkOf (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/C08/fixtures.mjs:99:10)
+      at fetchLike (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/C12/acceptance-fixes.test.mjs:91:16)
+      at Object.next (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/src/features/v220/conversations/continuity.ts:93:21)
+      at async Object.next (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/src/features/v220/continuity/client.ts:369:42)
+      at async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/C12/acceptance-fixes.test.mjs:95:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

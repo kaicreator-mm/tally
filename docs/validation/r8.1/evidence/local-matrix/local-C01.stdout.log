@@ -1,0 +1,43 @@
+✔ C01 import flow runs in a real Chromium/Chrome browser (preview without ADS, cancel no binding, confirm binds once) (2929.8015ms)
+✔ all nine L2 v1 contracts parse their shared samples and round-trip through root exports (13.7554ms)
+✔ Scope binds a domain TaskKey, keeps branch refs and never trusts arbitrary actor input shapes (1.1338ms)
+✔ Anchor requires full source object IDs and separates evidence commits and digests (1.7563ms)
+✔ ImportSource supports exactly the eight L2 kinds with trusted locators, alias and dirty rules (1.9817ms)
+✔ Observation coverage separates truncation, invisible resources, deletions and drafts (0.9896ms)
+✔ Proposal keeps matches inside scope domain, conflicts explicit and rejects client verdict fields (4.2045ms)
+✔ Evidence distinguishes source commit from readable ref and submitter claim from verifier receipt (1.2179ms)
+✔ Handoff requires schemaVersion 1, matching domain taskKey and safe repo-relative writeSet (1.7506ms)
+✔ Receipt may be incomplete and routes incomplete receipts to pending verification (1.0181ms)
+✔ Snapshot links task evidence, handoffs, leases, decisions and suggestions with reconciliation states (1.1908ms)
+✔ parsers are pure: inputs are never mutated and invalid prototypes are refused (1.1817ms)
+✔ bound project resolves continuity Scope with Host-injected actor and approved registered workspace, read-only (8.2639ms)
+✔ sessions port supplies authoritative actor and overrides ctx.actor; client actor field is refused (4.7186ms)
+✔ untrusted or missing HTTP origin is refused before touching workspace registry or disk (4.003ms)
+✔ client-supplied paths and path-like rootRef are refused; Host never scans caller directories (4.2387ms)
+✔ unknown version, missing access and cross-domain taskKey are refused with locatable reasons (6.679ms)
+✔ repository out-of-bounds, unknown repo, unapproved root, unregistered or filesystem-root workspace are refused (3.8517ms)
+✔ unbound project guidance selects approved roots or guides binding without creating a binding (7.9522ms)
+✔ previewing a different approved rootRef opens a new scope without mutating existing binding (2.163ms)
+✔ assertWorkspaceContainment blocks traversal outside the verified workspace root (4.414ms)
+✔ read-only directory inventory discovers docs, build/test entries, ADS capability, gaps and task clues (43.5501ms)
+✔ workspace without ADS still previews candidates, and never auto-matches frozen tasks (20.3278ms)
+✔ unknown version and cross-repository scope are refused in preview (14.655ms)
+✔ same-name candidates from different repositories are never merged, while exact duplicates dedupe (17.2574ms)
+✔ Host-side filesystem boundaries: symlinks are not followed and filesystem root cannot be inventoried (11.3821ms)
+✔ pure inventoryFromReader works over an injected reader and tolerates unreadable entries (0.9104ms)
+✔ choices and selection are keyed by identifiers, never merged by same project or repo name (3.696ms)
+✔ normal unbound import previews read-only and binds only after explicit confirmation (1.3867ms)
+✔ unknown version and repository mismatch are rejected without calling ports (1.5341ms)
+✔ cancel produces no binding and confirm without preview or with stale preview is refused (0.7551ms)
+✔ existing binding selection reuses binding without redundant bind writes (0.5412ms)
+✔ importErrorText localizes failure codes (0.5808ms)
+✔ ContinuityImport renders unbound guidance, no-ADS preview inventory, escaped text and original create link (276.1772ms)
+✔ ProjectList keeps original create page link without adding a form, and links to import (45.6132ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3065.5162

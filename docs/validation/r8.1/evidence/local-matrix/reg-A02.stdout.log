@@ -1,0 +1,46 @@
+✔ createVersion is legal on its own project route only (6.0523ms)
+✔ a global write never targets a project and nothing ever targets a set (0.869ms)
+✔ the client states no verdict at any depth (0.4578ms)
+✔ envelope fields are exact (3.6084ms)
+✔ object actions bind the object route; a task always belongs to a version (0.6671ms)
+✔ a caller may add or tighten actions but never widen a built-in scope (0.8013ms)
+✔ review: the URL version and the version object must both match the scope (0.4489ms)
+✔ review: overriding an action may not erase the built-in payload validation (0.324ms)
+✔ parent scope binds the route (3.034ms)
+✔ reject surplus attributes and invalid IDs (0.8076ms)
+✔ Git identity requires full object IDs (0.4873ms)
+✔ accepted is pending and cannot carry a client verdict (0.5412ms)
+✔ nonfinite profile values cannot be persisted as null (3.2153ms)
+✔ a profile parameter is refused or round-trips without losing a key (0.44ms)
+✔ profile parameters cannot contain a literal credential field (0.4205ms)
+✔ the root contract surface is exactly this snapshot (types are erased at runtime) (87.3378ms)
+✔ every built-in action has a scope that is never a set (1.2632ms)
+✔ the package resolves by its own name and reserves the teams subpath (169.1372ms)
+✔ the Web app can consume it: no dependencies, no Node builtins, erasable TypeScript only (5.4738ms)
+✔ the scripts CI requires exist and the compiler settings come from the base config (0.6279ms)
+✔ entry points exist before their behaviour is judged (1.1056ms)
+✔ a visible-set read of the projects the subject may see is legal (3.8822ms)
+✔ a partial read names its gaps and cannot look complete (1.0339ms)
+✔ a read carries no hidden count and offers no write to a set (1.1662ms)
+✔ revision, instant, cursor and items are validated one field at a time (2.4923ms)
+✔ a 202 acknowledgement is pending and is never a success (3.1162ms)
+✔ only a trusted result completes an operation (0.6307ms)
+✔ a receipt never targets a set, a wrong action or a client verdict (0.5295ms)
+✔ profile refuses credential field passwd (1.6604ms)
+✔ profile refuses credential field config.apiKey (0.3099ms)
+✔ profile refuses credential field config.token (0.1555ms)
+✔ profile refuses credential field api_token (0.1522ms)
+✔ evidence is keyed by subject, commit, tree, contract, obligation, target, environment and run (2.2538ms)
+✔ short, uppercase, mixed or partial Git identities are refused (0.5446ms)
+✔ a profile keeps an opaque credential reference and bounded limits (1.6495ms)
+✔ the local-compat endpoint is pinned to loopback, a legal port and /v1 (0.7717ms)
+✔ model names, limits, timeouts and raw credentials are refused (2.1503ms)
+✔ an unscheduled intent is not a Task until it is bound to a version (0.5032ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 508.3396

@@ -1,0 +1,27 @@
+✔ relocated production tree starts without a model, retains the project and refuses modified bytes (17035.3132ms)
+ℹ nativeSource=staged-child-process
+✔ a relocated installation accepts trusted planning ports and never reads grants from HTTP (20447.5262ms)
+ℹ nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+✔ installed open refuses a full data-directory restore to an earlier revision (12404.6763ms)
+ℹ nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+✔ isolation blocks installed profile, repository and design writes before side effects (11664.8143ms)
+ℹ nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+✔ concurrent staging produces identical independent packages and removes private bundles (15399.9792ms)
+✔ supervisor publishes ownership metadata and stops only on a matching control-file request (847.4743ms)
+✔ supervisor refuses an existing state file without touching it or spawning a child (121.5856ms)
+✔ supervisor records a failed startup and exits without leaving a ready instance (244.2737ms)
+✔ supervisor records raw input paths beside canonical paths for aliased callers (387.6172ms)
+✔ PowerShell lifecycle scripts parse without syntax errors (926.8731ms)
+✔ PowerShell lifecycle scripts manage a harmless HTTP fixture from another cwd (19879.8528ms)
+✔ project-name uniqueness backfills after cutover and survives another cold reopen (99.3402ms)
+✔ legacy normalized-name collisions isolate the upgrade without changing project rows (109.9424ms)
+✔ ordered additive migrations open while unknown or reordered histories stay isolated (70.0374ms)
+✔ R1 and R2 runs are indexed during upgrade, including duplicates, after two cold opens (295.8058ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77157.1498

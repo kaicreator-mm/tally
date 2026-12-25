@@ -1,0 +1,38 @@
+✔ C04 handoff flow in real Chromium: zh/en, copy execute/review, clipboard fallback, download, reload persistence, no dispatch (3261.7554ms)
+✔ zh normal handoff matches exact C01 Handoff contract and emits concise Markdown + JSON package (15.5196ms)
+✔ en language produces English prompts, return instructions and delivery notice while preserving Chinese goal (3.4619ms)
+✔ determinism, canonicalization and render-context round-trip after reload are byte-identical (5.2957ms)
+✔ secret credentials are redacted everywhere so C01 parseHandoff and parseReceipt never see a secret (1.9342ms)
+✔ private text, private items, raw log fields and user home paths are withheld or redacted (2.4688ms)
+✔ unauthorized, private, malformed and cross-project source refs are filtered without leaking labels (1.7628ms)
+✔ cross-task and cross-scope evidence is excluded; command IDs filter shell strings and populate checks (1.2541ms)
+✔ stale baseline (moved HEAD or plan drift) is explicit in gaps, package, Markdown and download context (3.0547ms)
+✔ failure paths: invalid SHA, unsafe writeSet, cross-project scope/taskKey mismatch are rejected cleanly (1.7716ms)
+✔ field permissions (allowedFields) withhold goal and writeSet from Handoff and rendered prompts (1.2487ms)
+✔ pure sha256 plan digest helper matches node:crypto and Markdown never renders raw HTML from data (2.0245ms)
+✔ helper gaps constant exposes expected machine-readable codes (0.2479ms)
+✔ normal Host export returns exact C01 Handoff, Host-injected actor, and full package with stale notice (22.303ms)
+✔ strict client request whitelist rejects baseSha/goal/writeSet/actor/handoffId/dispatch overrides and unknown fields (2.2089ms)
+✔ idempotency and concurrency: same requestId+payload returns one handoff; conflicting payload is 409 (14.6916ms)
+✔ refresh and restart lookup via injected storage port (including JSON-serializing custom SQL-like port) (6.1885ms)
+✔ default storage port per ports object and explicit storage injection both support repeated lookups (2.6528ms)
+✔ project access, session, origin and CSRF checks run before storage disclosure; reads re-check access (4.0019ms)
+✔ unauthorized/private/cross-project refs filtered at write and re-filtered per reader on cross-user read (5.1678ms)
+✔ createAttemptRefGuard reuses attempts.openRef permission check and fails closed on refusal/errors (2.9907ms)
+✔ scope, task, version, repository and base SHA negatives are reported with locatable codes (1.2499ms)
+✔ client repoId/ref omitted resolve from project binding/defaults; cross-bound repo refused (2.67ms)
+✔ Host handoff module never touches dispatch/claim/executor ports (export != dispatch) (4.5992ms)
+✔ pure handoff UI helpers: lang normalization, copy success vs clipboard failure manual fallback (2.8781ms)
+✔ download files and unwrapHandoffValue handle Handoff, package and HTTP wrapper shapes (1.3988ms)
+✔ createHttpHandoffPorts posts reference-only L2 request, reads on refresh and surfaces error codes (2.1084ms)
+✔ createHttpHandoffPorts also adapts shell Http client (read/write with failure unions) (0.9435ms)
+✔ Handoff.tsx renders Chinese, English, stale warning, delivery notice, escaping and no raw HTML (418.6031ms)
+✔ task-detail TaskPage integrates Handoff section alongside original attempt UI (with and without injected props) (281.3366ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3592.8308

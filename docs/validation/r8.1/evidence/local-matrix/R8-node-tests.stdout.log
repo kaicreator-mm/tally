@@ -1,0 +1,13 @@
+✔ locked projections are unchanged and catalog is a shortlist only (6.6797ms)
+✔ search sees projected values only and page retains identity (12.2915ms)
+✔ long history crosses element batch limit without dropping messages (5.369ms)
+✔ same-layer source order preserved, duplicate and missing edges rejected (3.1665ms)
+✔ old host large schemas preserve text and pending receipt identity (0.577ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 218.5274

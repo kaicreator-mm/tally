@@ -1,0 +1,11 @@
+✔ actual stage.mjs PASS and staged start.mjs CLI child init/open/reopen + integrity drift refusal (20576.7933ms)
+✔ unmodified tests/v220/journeys/browser.py passes in real Chrome against staged start.mjs child Host (5259.4527ms)
+✔ CLI subprocess and MCP stdio parity with Web HTTP and read-only MCP on staged Host (local git only, offline) (5305.5885ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80774.9237

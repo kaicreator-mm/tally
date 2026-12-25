@@ -1,0 +1,51 @@
+✔ no CI step installs the business package by reading its manifest (8.4404ms)
+✔ every step that runs legacy business tests gets ajv on its own (4.3668ms)
+failure expected negative fixture
+✔ unknown or empty cannot pass (17.8122ms)
+✔ EMPTY_FILE  (270.6325ms)
+✔ SOURCE_CHECKS_PASSED test('one' (245.2932ms)
+✔ TEST_FAILED test('fail (257.2583ms)
+✔ INCOMPLETE test.skip( (260.8336ms)
+✔ INCOMPLETE test.todo( (247.8714ms)
+✔ spawn failure and SDK negative inputs (27.9747ms)
+✔ module specifiers separated by comments are still checked (4.1433ms)
+✔ detect deep import after import {x} f (2.5773ms)
+✔ detect deep import after const patter (0.5257ms)
+✔ detect deep import after import {x} f (0.2177ms)
+✔ the v2.2.0 production scope passes the gate on the real tree (164.7538ms)
+✔ historical sources stay in place but are rejected as counterexamples (1.4592ms)
+✔ deep, dynamic and old Kernel/Host imports are rejected (0.4802ms)
+✔ Go, credentials and machine paths are rejected in new runtime source (0.459ms)
+✔ the root package stays dependency free with an exact toolchain and a v3 lock (109.14ms)
+✔ only host and business may lock the exact SDK root from a vendored tarball (119.9669ms)
+✔ the Web build closure is judged by what the bundler actually emitted (24.9748ms)
+✔ two isolated installs of the exact core pass the consumer check (241.6061ms)
+✔ a tampered package, lock, receipt or installed version is rejected (594.0729ms)
+✔ a deep subpath export or a failing public entry fails the real import (214.1217ms)
+✔ the wrong archive or a directory used twice is rejected (24.3054ms)
+✔ without the three environment paths the CLI exits 2 and checks nothing (103.588ms)
+✔ a verified archive extracts regular files only and matches its manifest (25.2853ms)
+✔ absolute paths, parent traversal and Windows drives are refused (12.9567ms)
+✔ links, PAX or GNU records and duplicates are refused, never interpreted (12.6472ms)
+✔ a damaged header or a truncated archive is refused (6.103ms)
+✔ a tampered package or manifest never passes the bundle check (42.7219ms)
+✔ an existing target is left untouched (4.759ms)
+✔ the CLI refuses an archive that is not the pinned one and creates nothing (120.5576ms)
+failure expected negative fixture
+x expected negative fixture
+x expected negative fixture
+✔ source mode runs the task tests and records package scripts as NOT_RUN (487.9204ms)
+✔ source mode still refuses a failing task test (256.2611ms)
+✔ build and test children never receive a GitHub token (251.9318ms)
+✔ the CLI rejects unknown arguments and unknown tasks without dispatching (292.2108ms)
+✔ CI mode runs what CI can install and records private-SDK tasks as NOT_RUN (1110.5006ms)
+✔ CI mode with no task or no runnable task never passes (94.5599ms)
+✔ review: mixed-case and numbered GitHub token variables are stripped on all hosts (0.3032ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2832.5447

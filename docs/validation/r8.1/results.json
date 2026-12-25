@@ -232,7 +232,7 @@
     "C09.jsonl": 4,
     "C10.jsonl": 5,
     "C11.jsonl": 8,
-    "C12.jsonl": 14,
+    "C12.jsonl": 15,
     "ENV.jsonl": 2,
     "W02.jsonl": 4
   },
@@ -3330,17 +3330,16 @@
       },
       "evidencePaths": [
         "evidence/acceptance-b.json",
-        "evidence/acceptance-b.json",
         "evidence/acceptance-b-handoff-gamma.md",
         "evidence/acceptance-b-handoff-gamma.json",
-        "evidence/acceptance-b-runs//step0-alpha.tap.log",
-        "evidence/acceptance-b-runs//step0-beta.tap.log",
-        "evidence/acceptance-b-runs//step2-alpha.tap.log",
-        "evidence/acceptance-b-runs//step2-beta.tap.log",
-        "evidence/acceptance-b-runs//step2-partial-gamma-a.tap.log",
-        "evidence/acceptance-b-runs//step3a-alpha.tap.log",
-        "evidence/acceptance-b-runs//step3a-beta.tap.log",
-        "evidence/acceptance-b-runs//step3a-full-fail.tap.log"
+        "evidence/acceptance-b-runs/step0-alpha.tap.log",
+        "evidence/acceptance-b-runs/step0-beta.tap.log",
+        "evidence/acceptance-b-runs/step2-alpha.tap.log",
+        "evidence/acceptance-b-runs/step2-beta.tap.log",
+        "evidence/acceptance-b-runs/step2-partial-gamma-a.tap.log",
+        "evidence/acceptance-b-runs/step3a-alpha.tap.log",
+        "evidence/acceptance-b-runs/step3a-beta.tap.log",
+        "evidence/acceptance-b-runs/step3a-full-fail.tap.log"
       ],
       "status": "PASS"
     },

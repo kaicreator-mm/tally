@@ -1,0 +1,55 @@
+✔ cross-process abrupt exit after commit recovers Snapshot and receipt on reopen and replay (3673.4338ms)
+✔ registerRoutes mounts all C06 continuity endpoints with /api/v1 paths including C07 next (571.6358ms)
+✔ real HTTP serveWeb + registerRoutes run session/CSRF, project bind, preview/apply/state/handoff/receipt/restore and receipt lookup (4715.4463ms)
+[36mvite v6.0.7 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 117 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m<USER_HOME>/AppData/Local/Temp/c06-controlled-stage-OkYkuf/web-build/[22m[32m.vite/manifest.json        [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[2m<USER_HOME>/AppData/Local/Temp/c06-controlled-stage-OkYkuf/web-build/[22m[32mindex.html                 [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2m<USER_HOME>/AppData/Local/Temp/c06-controlled-stage-OkYkuf/web-build/[22m[35massets/index-TWO1bxdV.css  [39m[1m[2m 51.74 kB[22m[1m[22m[2m │ gzip:   9.28 kB[22m
+[2m<USER_HOME>/AppData/Local/Temp/c06-controlled-stage-OkYkuf/web-build/[22m[36massets/index-97E86dFu.js   [39m[1m[33m522.09 kB[39m[22m[2m │ gzip: 174.78 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.44s[39m
+✔ controlled test staging: integrity pin enforced and unmodified stage.mjs gate status verified separately (15805.7743ms)
+ℹ Controlled test staging integrity OK (this is NOT a stage.mjs PASS claim).
+✔ controlled test staging: startInstalled composition root with real ports, restart, CSRF, binding and offline capability reporting (3865.0456ms)
+✔ controlled test staging: staged start.mjs CLI child process loads staged native addon and survives real process restart (2882.499ms)
+ℹ Staged CLI child processes loaded staged native addon from controlled staged tree and reopened cleanly.
+✔ registerMigrations and withCutover both append continuity migration while preserving old sequence and cutover tail (3.4303ms)
+✔ fresh createNew through both paths persists all continuity tables and reopens cold twice (108.9886ms)
+✔ legacy registerMigrations database upgrades preserving all project, version and command history across cold reopens (104.3905ms)
+✔ legacy withCutover database upgrades preserving cutover generation_history and history rows (124.5055ms)
+✔ withCutover standalone: custom cutover migration order, no duplicate post-cutover modules and writer fence on continuity writes (124.9583ms)
+✔ pre-C06 registerMigrations DB with all legacy migrations applied upgrades once and stays writable with all history across 4 cold opens (213.6378ms)
+✔ pre-C06 withCutover(CUTOVER) full C05-tail DB upgrades once and reopens writable under cutover writer fence preserving generation history (234.8193ms)
+✔ isPrefix bridge never weakens refusal: wrong continuity position, swapped migrations, unknown rows, unregistered continuity and non-continuity late migration all isolate (436.7117ms)
+✔ changed C06 source files introduce zero runtime-gate scanSource findings (10.2244ms)
+✔ takeover tables live in SQLite and never repurpose storage/continuity.ts evidence file (39.789ms)
+✔ preview stages Proposal without touching active view; apply outputs valid Snapshot that survives restart (2070.1085ms)
+✔ two sessions concurrent apply with different requestIds commit once; same key same body returns original; different body rejected (3612.6899ms)
+✔ sourceDigest, expectedRevision, binding and cross-project decisions are fully checked (2583.7878ms)
+✔ preview made while project unbound cannot apply before binding via project service (1377.8505ms)
+✔ pre-commit failure leaves zero half-products and Store reopens clean; post-commit lost ack has queryable receipt (3434.6825ms)
+✔ restore creates a new Snapshot version, preserves all history and never touches git HEAD or remote (2817.368ms)
+✔ J04 head move refuses stale apply and preserves previous Snapshot until re-preview (1140.6191ms)
+✔ J03 partial coverage from rate limit can apply content with diagnostics but never advances watermark (1043.6819ms)
+✔ C04 handoff and C05 receipt run through C06 service with Store persistence and idempotency (1727.9141ms)
+✔ expired preview is refused on apply, and an identical fresh re-preview refreshes TTL and applies cleanly (2269.176ms)
+✔ session, origin, CSRF and project permission checks enforced by real session service (1302.9459ms)
+✔ Store-backed HandoffStoragePort is atomic under races, idempotent and survives cold reopen (643.3697ms)
+✔ Store-backed ReceiptPreviewStore dedupes requests/clues/decisions by key and scope across restart (584.1143ms)
+✔ C02 source readers and project remote ports are never invoked inside Store transactions (1859.8296ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81853.4586

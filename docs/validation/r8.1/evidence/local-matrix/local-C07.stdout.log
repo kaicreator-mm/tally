@@ -1,0 +1,27 @@
+✔ real Chromium: C07 project command entry, paste isolation, Enter send, draft, retry, clarification and C06 handoff (5557.6155ms)
+✔ production registerRoutes mounts POST /api/v1/continuity/next with session, CSRF and origin gates (715.1508ms)
+✔ real HTTP next uses C06 snapshot state, clarifies scope, and ordinary chat messages stay on original threads (2210.9699ms)
+✔ all five project operations match Chinese and English free-text commands without a model (138.6876ms)
+✔ explicit action kinds and common aliases are deterministic and business entry re-exports them (358.1364ms)
+✔ unknown, empty, ambiguous and pasted material ask for clarification instead of dispatching (3.5798ms)
+✔ safe target hrefs, PR URLs and next request/result parsers reject forged or unsafe values (6.7107ms)
+✔ all five next intents read C06 Snapshot, return traceable cards and never write store or dispatch (1945.2258ms)
+✔ uninitialized snapshot reports explicit gaps and preview/state targets instead of fabricating state (967.5859ms)
+✔ dependency and evidence blockers surface with basis while safe candidates stay distinguishable (1765.7151ms)
+✔ recent_prs uses injected read-only PR data safely and never fabricates PRs when unavailable (3329.253ms)
+✔ missing project, missing/multiple versions, stale input validation and cross-scope task keys behave per L2 (1683.4518ms)
+✔ authentication, CSRF, origin and project membership refusals are enforced before any result (885.9094ms)
+✔ unclear and ambiguous semantics clarify with selectable intent options; paste origin never auto-selects (882.7965ms)
+✔ project command Enter sends while ordinary chat keeps R8 Ctrl/Cmd+Enter semantics and IME safety (1.3139ms)
+✔ project command draft key and scope helper keep command draft separate from normal chat draft (1.6983ms)
+✔ explicit router sends normal mode to append and project-command mode to next, never crossing channels (56.3368ms)
+✔ HTTP project action ports post to continuity/next with CSRF and surface refusal codes for retry (7.4809ms)
+✔ ConversationPage default keeps chat UI and explicit project mode renders separate bilingual composer (477.8291ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13206.7941

@@ -1,0 +1,41 @@
+✔ classifyHeadChange: initial, unchanged, fast-forward, divergence, rewind, missing and unconfirmed (2.5377ms)
+✔ combineCoverage merges unique lists, keeps deleted/invisible disjoint and respects C01 coverage rules (0.8667ms)
+✔ canonicalJson and digestOf are key-order independent and sha256Hex is 64 lowercase hex (1.3221ms)
+✔ observationFacts reads structured facts from a valid Observation changeSummary and rejects prose (3.7673ms)
+✔ extension port is independent and reads full commit SHA, Tree SHA and branch head (10.4645ms)
+✔ compare reads ancestry status, ahead/behind counts, merge base, commits and changed files (1.5397ms)
+✔ PRs, issues and comments are parsed across real Link pages; PRs excluded from issue list; drafts flagged (10.5325ms)
+✔ comment-only update via since returns edited comment with new revision timestamp (1.2228ms)
+✔ bidirectional dependencies are read to last page in both directions (2.0762ms)
+✔ repeated page loops are detected immediately without exhausting MAX_PAGES or leaking partial lists (2.2116ms)
+✔ mid-list failure and rate limit refuse to hand over a cut-short list; reasons are named and retryable (1.4557ms)
+✔ foreign repository items, cross-repo links and unreachable/timeout transports are refused safely (31.7911ms)
+✔ first read outputs Observation[] + Coverage + watermarkCandidate with SHA/Tree, PR head/merge, comments and bidirectional dependencies (34.6939ms)
+✔ 无变化: incremental read at unchanged head with no newer updates advances cleanly with zero commit delta and stable digest (6.4991ms)
+✔ 仅评论变化: HEAD unchanged, comment edit refreshes comment revision and cursor without moving head watermark (8.4917ms)
+✔ 强推: diverged / rewound / unreachable base freezes mapping, preserves baseSha and never advances watermark (19.5556ms)
+✔ fast-forward delta: new commits emit commit observations with full SHA/Tree and advance watermark (6.3131ms)
+✔ 重复页: repeated pages stop promptly, mark truncated partial coverage and never advance watermark or infer deletions (4.6931ms)
+✔ 限流: rate limit mid-list or on head or on comments blocks watermark advance with RATE_LIMITED gap (9.9438ms)
+✔ 删除与草稿单列 vs 不可见: explicit 404 recorded in deleted without blocking watermark; 403 invisible blocks watermark (10.0606ms)
+✔ explicit commit/pr/comment sources are read directly; cross-repo and invalid scope refused before network (6.1873ms)
+✔ secrets and control characters in commit messages, titles and bodies never break Observation or leak (3.431ms)
+✔ dependency list cut short by failure blocks watermark and marks issue dependencies incomplete (3.2682ms)
+✔ real createFetchTransport drives head/commit/compare/pulls/issues/comments end-to-end over loopback HTTP (129.0778ms)
+✔ real HTTP transport paginates Link headers across requests (20.5698ms)
+✔ 脏树: real worktree reports staged/unstaged/untracked metadata, keeps raw bytes in workspace and never mutates repo or runs hooks/scripts (1733.1757ms)
+✔ 无变化: clean worktree incremental read at same HEAD is complete, deterministic and has zero commit delta (1092.2791ms)
+✔ local fast-forward delta reports committed range paths and commits without touching worktree (1545.8108ms)
+✔ 强推: local history rewrite / non-ancestor previous HEAD freezes mapping and holds watermark on real repo (1639.9878ms)
+✔ unregistered aliases and path-like aliases are refused before any git invocation or disk read (364.9275ms)
+✔ filesystem root, non-git dir, subdirectory root and branch mismatch are refused without advancing watermark (976.6561ms)
+✔ unborn HEAD and failing git status produce explicit partial coverage without watermark advancement (855.5624ms)
+✔ default and wrapped runner only execute read-only git subcommands (no checkout/fetch/clean/reset/pull/push/commit) (567.6534ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9204.1249

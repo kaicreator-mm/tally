@@ -1,0 +1,20 @@
+✔ first save from the revision-0 draft stores name, url, model, availability and receipt, never the key (400.4259ms)
+✔ the URL is judged before any byte leaves: scheme, host, credentials, query, hash, port (226.8597ms)
+✔ the model must be on the live list and the answer must be the documented shape (270.4203ms)
+✔ a provider failure answers as a refused probe; its body never reaches a response or a log (303.0194ms)
+✔ revocation is explicit, immediate and leaves the configuration editable (518.1835ms)
+✔ the direct provider answers generation with the real id, model, content and a stable digest (269.5132ms)
+✔ the environment key is availability only and yields to a stored key (71.3465ms)
+✔ a refused save never touches the key (65.1282ms)
+✔ a slow provider body trips the same deadline as a slow connect (110.9704ms)
+✔ a cold reopen keeps the configuration and the key works again (260.8209ms)
+✔ direct-llm/1 is registered after the cutover fence in every composition (248.1222ms)
+✔ the value judges reject malformed provider answers before anything is forwarded (2.1243ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3607.0078

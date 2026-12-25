@@ -1,0 +1,81 @@
+✖ A1 shell route-port registers project-import and parses/formats project import location (RED before Fix A) (1.7009ms)
+✖ A2 formal Host inventory route: trusted workspace only, auth/origin/scope enforced, read-only, no local path leak (RED before Fix A) (1343.2304ms)
+✖ B1 default registerRoutes feedback persists across real Store close/reopen and fresh registerRoutes (RED before Fix B) (1426.9509ms)
+✖ B2 default registerRoutes next reads passive lease facts from the same Store (RED before Fix B) (2133.5282ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15643.263
+
+✖ failing tests:
+
+test at tests\v220\nodes\R81\C12\import-and-default-composition.test.mjs:93:1
+✖ A1 shell route-port registers project-import and parses/formats project import location (RED before Fix A) (1.7009ms)
+  AssertionError [ERR_ASSERTION]: route-port.ts PAGES must include project-import
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/C12/import-and-default-composition.test.mjs:94:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\C12\import-and-default-composition.test.mjs:102:1
+✖ A2 formal Host inventory route: trusted workspace only, auth/origin/scope enforced, read-only, no local path leak (RED before Fix A) (1343.2304ms)
+  AssertionError [ERR_ASSERTION]: POST /continuity/inventory expected 200, got 404 {"error":{"code":"NOT_FOUND","traceId":"feb492ad-6828-4c8b-87c2-c1af5c02e4f7","retryable":false,"actions":[]}}
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/C12/import-and-default-composition.test.mjs:113:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\C12\import-and-default-composition.test.mjs:141:1
+✖ B1 default registerRoutes feedback persists across real Store close/reopen and fresh registerRoutes (RED before Fix B) (1426.9509ms)
+  AssertionError [ERR_ASSERTION]: default composition feedback must survive Store close/reopen via Store port, got total=0
+  
+  0 !== 3
+  
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/C12/import-and-default-composition.test.mjs:164:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\C12\import-and-default-composition.test.mjs:167:1
+✖ B2 default registerRoutes next reads passive lease facts from the same Store (RED before Fix B) (2133.5282ms)
+  AssertionError [ERR_ASSERTION]: default next must read passive active leases from same Store (expected >=1, got 0)
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/C12/import-and-default-composition.test.mjs:205:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

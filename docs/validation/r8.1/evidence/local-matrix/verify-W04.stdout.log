@@ -1,0 +1,225 @@
+
+> @kaicreator/tally-web@0.1.0 test
+> node --experimental-strip-types --test "src/app/*.test.ts" "src/i18n/*.test.ts" "src/features/**/*.test.ts"
+
+✔ parses canonical group/view routes with decoded query (2.8461ms)
+✔ defaults to workbench/index and rejects malformed segments (1.5746ms)
+✔ drops malformed query keys and keeps valid ones (0.3347ms)
+✔ buildHash round-trips and encodes reserved characters (0.4897ms)
+✔ buildHash refuses invalid segments (URL-safety) (1.0225ms)
+✔ router navigates, notifies subscribers and unsubscribes cleanly (0.7697ms)
+✔ deep link with known project and version restores the full selection (2.4908ms)
+✔ valid project with unknown version keeps the project, version falls back (0.3037ms)
+✔ unknown project stays fail-closed (no fake selection) (0.2209ms)
+✔ missing or non-string query values never seed a selection (0.1965ms)
+✔ null catalog (NOT_CONNECTED) never seeds a selection (0.234ms)
+✔ single-project auto-select path is unchanged (no query needed) (0.26ms)
+✔ mounted Host rejects foreign project/version hash even when catalog lists them (0.2441ms)
+✔ UNKNOWN telemetry stays UNKNOWN, never zero or inferred (3.1361ms)
+✔ coverage denominators distinguish missing from measured (1.6223ms)
+✔ token totals only over measured attempts with coverage attached (0.2998ms)
+✔ attempt role is optional and never inferred from provider identity (0.2798ms)
+✔ grouping by agent keeps attempts explicit (0.4601ms)
+✔ sanitizeAttempts redacts credential-shaped and malformed identifiers (3.5734ms)
+✔ sanitizeAttempts keeps valid bounded records semantically intact (0.5428ms)
+✔ sanitizeAttempts bounds oversized identifiers to UNKNOWN (0.3966ms)
+✔ sanitizeAttempts drops unknown enumerable keys, incl. secret-bearing ones (0.4368ms)
+✔ sanitizeAttempts fails closed on malformed non-object records (0.7591ms)
+✔ sanitizeAttempts bounds the taskIds scan length, not only the output (134.5517ms)
+✔ edge classification: text mentions never become native (1.7785ms)
+✔ four-way parallel lanes topologize; cycle members land in a final layer (2.4204ms)
+✔ late legal amendment keeps the edge native with a stamp (0.4254ms)
+✔ dangling edges are exposed, never silently cross-filled (0.369ms)
+✔ filters preserve identity and drop edges of filtered-out nodes (0.5301ms)
+✔ cross-version contamination is detected and refused (0.295ms)
+✔ exports carry as-of identity and edge authority (0.8902ms)
+✔ NOT_CONNECTED is explicit and distinct from an empty qualified DAG (0.3393ms)
+✔ fan summary counts in/out degrees (0.4467ms)
+✔ JSON export preserves NATIVE_PARTIAL and exact freeze provenance (1.7013ms)
+✔ JSON export preserves full Claim readback coverage and counts (0.4071ms)
+✔ JSON export keeps NATIVE_COMPLETE distinguishable from NATIVE_PARTIAL (0.3812ms)
+✔ absent Host metadata exports explicit UNKNOWN/null, never invented (0.394ms)
+✔ Mermaid export carries safe coverage/freeze provenance comments (0.6618ms)
+✔ schema accepts the nine bounded kinds and rejects forgeries (2.7216ms)
+✔ v1.4.1 nine-control regression: every kind validates typed bounds (1.0522ms)
+✔ visibility rules branch on answers; hidden fields skip validation (3.1828ms)
+✔ disabled fields are excluded from step validation and submit payload (0.5369ms)
+✔ draft round-trip restores exact issued step; stale/foreign refused (2.39ms)
+✔ submit payload carries exact issued identity; validation gate refuses (1.1604ms)
+✔ XSS refusal: control characters rejected; payload stays plain strings (0.2768ms)
+✔ usage aggregates carry coverage; UNKNOWN never becomes zero (3.3969ms)
+✔ report rows expose review state and stale detection (0.467ms)
+✔ missing ADS v5 reports are a gap, not silent zero (0.3561ms)
+✔ cross-version casebook links without merging aggregates (0.4782ms)
+✔ deep links both ways encode version scoping (0.2723ms)
+✔ requirement hierarchy builds roots/children in stable order (22.195ms)
+✔ story completion and next-step hints stay honest (0.5168ms)
+✔ freeze diff flags only nodes revised above the frozen revision (1.7546ms)
+✔ qa layers: self-report never satisfies independent-witness layers (0.8977ms)
+✔ release blockers bounded to 3 and actions need fresh permits (0.9797ms)
+✔ defect dedupe, routing suggestion and intake transitions (1.0714ms)
+✔ learning display never infers quality gain (0.4557ms)
+Warning: You provided a `value` prop to a form field without an `onChange` handler. This will render a read-only field. If the field should be mutable use `defaultValue`. Otherwise, set either `onChange` or `readOnly`.
+    at input
+    at div
+    at Input (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/i449-u3-input-aria/input.bundle.mjs:17:3)
+Warning: You provided a `value` prop to a form field without an `onChange` handler. This will render a read-only field. If the field should be mutable use `defaultValue`. Otherwise, set either `onChange` or `readOnly`.
+    at input
+    at div
+    at Input (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/i449-u3-input-aria/input.bundle.mjs:17:3)
+Warning: You provided a `value` prop to a form field without an `onChange` handler. This will render a read-only field. If the field should be mutable use `defaultValue`. Otherwise, set either `onChange` or `readOnly`.
+    at input
+    at div
+    at Input (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/i449-u3-input-aria/input.bundle.mjs:17:3)
+Warning: You provided a `value` prop to a form field without an `onChange` handler. This will render a read-only field. If the field should be mutable use `defaultValue`. Otherwise, set either `onChange` or `readOnly`.
+    at input
+    at div
+    at Input (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/i449-u3-input-aria/input.bundle.mjs:17:3)
+Warning: You provided a `value` prop to a form field without an `onChange` handler. This will render a read-only field. If the field should be mutable use `defaultValue`. Otherwise, set either `onChange` or `readOnly`.
+    at input
+    at div
+    at Input (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/i449-u3-input-aria/input.bundle.mjs:17:3)
+Warning: You provided a `value` prop to a form field without an `onChange` handler. This will render a read-only field. If the field should be mutable use `defaultValue`. Otherwise, set either `onChange` or `readOnly`.
+    at input
+    at div
+    at Input (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/i449-u3-input-aria/input.bundle.mjs:17:3)
+✔ label htmlFor binds the generated id and hint is described (259.8986ms)
+✔ error replaces hint in the description chain and sets aria-invalid (5.2711ms)
+✔ caller-supplied id is honored for label/description binding (1.5975ms)
+✔ caller-supplied aria-describedby is preserved and merged (1.7417ms)
+✔ clearing the error leaves no stale description reference (5.6968ms)
+✔ no description attribute when neither hint nor error given (1.7158ms)
+✔ TextArea mirrors the same contract (3.272ms)
+✔ English labels render through the same wiring (4.9393ms)
+✔ endpoint validation rejects embedded credentials and junk (1.7728ms)
+✔ concurrency bounds 1..8 integers (0.3382ms)
+✔ UI cannot enable a provider the BUILD did not select (0.5552ms)
+✔ token budget bounds and unlimited-UNKNOWN display (0.2428ms)
+✔ secret-leak guard: settings payloads never carry secret bytes (0.9861ms)
+✔ persistSelections stores only non-secret selections labeled unconnected (0.3798ms)
+✔ scope cascade resolves task > version > project > workspace (1.3777ms)
+✔ only selected current version actions for one Task are listed (3.6694ms)
+✔ only Host-eligible exact revision produces a dispatch request (6.6512ms)
+✔ stale source, duplicate or unqualified actions do not create requests (0.3771ms)
+✔ noncanonical or unsafe Issue ids cannot alias a different action (0.6129ms)
+✔ only exact accepted Host/Task/Claim/SHA allows Agent start (3.6333ms)
+✔ Host absent denies even accepted task (0.4745ms)
+✔ wrong Task or changed SHA fail (0.2934ms)
+✔ an Issue draft or unknown Claim cannot start Agent (0.2713ms)
+✔ new repo ready Issue can request exact mounted Host, not claim authority (0.3086ms)
+✔ new repo cannot start if Draft source, identity or Claim Host differs (0.3592ms)
+✔ version isolation: other versions never leak into the active view (1.6349ms)
+✔ filters combine: text + status + severity + agent + blocked-only (0.579ms)
+✔ sort orders and board grouping preserve identity (21.2128ms)
+✔ blocker summary bounded to 3 actionable reasons, deduped (0.6551ms)
+✔ write-set conflict detection across visible tasks (0.7044ms)
+✔ task execution lifecycle covers the full Tally-managed orchestration path (0.8245ms)
+✔ task execution summary exposes only source-provided sanitized progress and measured usage (2.0427ms)
+✔ execution identifiers and candidate refs fail closed without unsafe fallback (0.5713ms)
+✔ missing, raw, secret-bearing or malformed execution evidence remains UNKNOWN (0.4799ms)
+✔ NOT_CLAIMED remains distinct from UNKNOWN and blocks dispatch (0.8689ms)
+✔ task execution candidate PR references are length bounded (0.3128ms)
+✔ unfiltered list renders the task row (335.544ms)
+✔ search text with no match renders the honest empty state (3.135ms)
+✔ search matches title and write-set paths (7.724ms)
+✔ severity and status filters apply (6.1199ms)
+✔ blocked-only hides a non-blocked task (5.257ms)
+✔ version isolation: rows of another version never surface (3.2617ms)
+✔ catalog/projectId absent renders an honest actions section, not silence (367.993ms)
+✔ fallback reason distinguishes missing catalog from missing project (2.622ms)
+✔ fallback exposes zero actionable buttons (no fabricated affordance) (2.6276ms)
+✔ blocker summary stays model-authoritative in the drawer (2.3813ms)
+✔ qualified catalog renders the real action path without regression (5.1771ms)
+✔ bare UNKNOWN attempt state gains a factual annotation, keeps the code (5.4633ms)
+✔ English locale renders the same honesty contract (2.2379ms)
+✔ pending human actions require an explicit Host waiting reason in the human-action taxonomy (2.7748ms)
+✔ recent sessions use real thread rows for the subject, newest first, unique and bounded (0.8154ms)
+✔ the Me page shows account preferences/password, explicit pending tasks and recent sessions without demo reset (499.9839ms)
+✔ known conversation fields get bilingual labels while unknown fields fall back (1.7464ms)
+✔ hint chips are context-derived and only edit text (1.971ms)
+✔ session history supports task id/text and linked project and version lists (3.0385ms)
+✔ rendered sessions show linked selects, task text filter, dates, reset and count (372.5411ms)
+✔ rendered sessions and chat headers display real names with id fallback (191.763ms)
+✔ sessions show optional Host rounds:number without inventing it (90.4994ms)
+✔ conversation renders hint chips, field labels and inline checkpoints (81.1794ms)
+✔ planning conversations derive phase hints and English field labels (79.3727ms)
+✔ context sync preserves matching draft values, prunes removed fields and keeps the text draft (1.103ms)
+✔ reopened thread with changed context shows a bilingual notice and synchronized fields without clearing text (191.5426ms)
+✔ structured DAG form renders labelled fields and readable action options from Host fields (184.1007ms)
+✔ follow-up model keeps the exact runtime reference in the goal (1.5742ms)
+✔ follow-up form exposes labelled required inputs and the exact runtime reference (274.9537ms)
+✔ governance renders one accessible follow-up disclosure per real history row (55.4153ms)
+✔ quality uses an inline labelled reason/evidence form instead of window.prompt (4.7422ms)
+✔ decision form renders labelled reason field, action-specific buttons and failure-safe controls (293.2386ms)
+✔ test evidence keeps open/details and action controls before an action is selected (24.3404ms)
+✔ handoffUiLang and handoffRenderOptions localize for task-detail zh/en lang values (14.2925ms)
+✔ copyHandoffText reports manual copy on rejection and never loses prompt text (6.2534ms)
+✔ context and JSON download helpers produce deterministic, parseable outputs (8.2236ms)
+✔ http-backed handoff ports issue L2 reference-only requests and treat 404 read as empty (4.2093ms)
+✔ attempts are numbered from the authoritative attemptNo and mark the current one (5.5772ms)
+✔ mixed, duplicate and non-monotonic attempt numbers retain unique deterministic current labels (0.6577ms)
+✔ task page renders numbered current/history attempts, available details and accessible partitions (297.5855ms)
+✔ skip state, scope and reconfirm payload validate before the Host sees them (12.812ms)
+✔ skip stage view is a distinct accessible component with basis, state and reconfirm form (370.4809ms)
+✔ skip review form offers only the next independent review or approval step (145.7025ms)
+✔ version record export keeps the exact API response and a safe filename (6.609ms)
+✔ version record renders goal, phase progress, snapshot list, release records and export (236.1741ms)
+✔ version record distinguishes a missing provider from empty records (53.8793ms)
+✔ version record shows a skip source with digest, reason, verified evidence and state (109.3943ms)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Board (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/ui-fix-workbench/view-hxlrlmhy0e.mjs:7361:18)
+    at Workbench (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/ui-fix-workbench/view-hxlrlmhy0e.mjs:7303:14)
+✔ waiting taxonomy is localized and completedAt is shown only for SUCCEEDED (1.6149ms)
+✔ countTasks reads one authorized Host total and rejects malformed responses (2.0769ms)
+✔ rendered task results show N / M count, waiting taxonomy and completedAt suppression (426.1295ms)
+✔ the tool row keeps the six filters and the reset/refresh pair on one line (215.5084ms)
+✔ only matching Host-qualified reviewer action can render enabled (3.1197ms)
+✔ missing Host, unknown currentness and SHA mismatch stay disabled (0.4225ms)
+✔ other project/version and blocked action cannot be clicked (0.3875ms)
+✔ empty, missing or malformed project/version scope identifiers fail closed (0.5275ms)
+✔ native blocker and unassigned approval never become fake permitted action (0.3437ms)
+✔ ambiguous Host action or invalid revision refuses action (0.2987ms)
+✔ only exact Host-issued identity matching the work-item kind can enable (0.3216ms)
+✔ identity-free Task/category match is never a dispatch-ready operation (0.2324ms)
+✔ Recovery can request only its exact Host-issued START_AGENT action (0.575ms)
+✔ malformed source SHA and absent action catalog fail closed (0.4403ms)
+✔ unsafe numeric Task identifiers cannot alias a different Host issue number (0.3506ms)
+✔ runtime numeric Task and Host action identifiers are rejected without coercion (0.3659ms)
+✔ workbench source links allow only bounded canonical GitHub issue/PR references (0.4986ms)
+✔ noncanonical Task IDs, oversized catalogs and unsafe Host identities fail closed (0.5598ms)
+✔ action source links accept only bounded canonical GitHub issue and PR references (0.3347ms)
+✔ Bearer <REDACTED> Host labels are rejected (0.3696ms)
+✔ fresh Host action without dispatch callback shows explicit not-connected state, never the positive label (0.7002ms)
+✔ fresh Host action with connected dispatch callback stays the positive dispatch-ready control (1.5945ms)
+✔ denial reasons are localized and never show raw internal codes (0.3959ms)
+✔ rendered action button shows dispatch-not-connected state, disabled, without positive label (254.6978ms)
+✔ rendered action button keeps positive Host label when dispatch callback is connected (0.8493ms)
+✔ rendered action button maps denial codes to localized messages (1.4334ms)
+✔ zh-CN is default locale and en falls back for missing keys (2.5958ms)
+✔ missing key renders the key itself (never silent) (0.3415ms)
+✔ parameter interpolation (0.2968ms)
+✔ zh and en message tables stay key-aligned (0.3203ms)
+✔ locale persistence is remembered and best-effort (0.3397ms)
+ℹ tests 171
+ℹ suites 0
+ℹ pass 171
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1923.9165
+
+> @kaicreator/tally-web@0.1.0 build
+> node ../../scripts/v220/package/build.mjs
+
+[36mvite v6.0.7 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 117 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32m.vite/manifest.json        [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2mdist/[22m[35massets/index-TWO1bxdV.css  [39m[1m[2m 51.74 kB[22m[1m[22m[2m │ gzip:   9.28 kB[22m
+[2mdist/[22m[36massets/index-97E86dFu.js   [39m[1m[33m522.09 kB[39m[22m[2m │ gzip: 174.78 kB[22m
+[32m✓ built in 1.73s[39m
+{"task":"W04","mode":"full","discovered":4,"passed":4,"failed":0,"skipped":0,"checks":[{"name":"node:test","exit":0},{"name":"apps/tally-web test","exit":0},{"name":"apps/tally-web build","exit":0}],"exitCode":0,"reason":"SOURCE_CHECKS_PASSED"}

@@ -1,0 +1,33 @@
+✔ C05 unified return & difference preview flow in real Chromium (conflict, decisions, clues dedup, reload, cross-project, zh/en, 390px) (3947.0082ms)
+✔ extractGitHubLink parses branch/commit/PR/issue/comment URLs, normalizes and dedupes trust rules (3.3665ms)
+✔ extractReport only extracts verifiable links, claims and missing items; content stays data and never executes (10.9835ms)
+✔ extractReport handles short sha, missing commit/links, foreign repo links and never leaks home paths (2.2734ms)
+✔ normalizeSafeRepoPath rejects absolute, traversal, URL and drive paths and normalizes separators (0.9153ms)
+✔ normalizeExternalReceipt accepts C01 Receipt, envelope wrappers and handoff.json, rejects cross-project (6.8755ms)
+✔ normalizeDecisionInputs enforces traceable HUMAN source, scope legality, known targets and rejects actor spoofing (2.0265ms)
+✔ normalizeExternalMaterials dedupes identical material by stableId+digest and marks dirty worktree uncommitted separately (16.3923ms)
+✔ projectPreviewDecisions and buildExternalPreviewView output exact Proposal + decisions, claim conflict, traceable remap/exclude (24.4171ms)
+✔ web pure helpers unwrap proposals/shell wrappers and createHttpReceiptPorts talks to continuity/receipt (3.14ms)
+✔ constants and request parser follow L2 POST continuity/receipt and reject overrides/spoofing (4.7132ms)
+✔ unified preview ingests branch, commit, PR, issue, comment URLs, report, local change and JSON receipt together (82.1515ms)
+✔ normal report yields only verifiable links, claims and missing items; never trusts completion or client evidence (11.823ms)
+✔ identical material re-import is byte-stable on proposal/items/clues and deduplicated; requestId idempotency enforced (20.8081ms)
+✔ clue and request storage dedup counts verified via injected store port (10.4578ms)
+✔ claiming all green while checks fail displays conflict (proposal + items + details) and never verifies (18.0476ms)
+✔ unknown report and incomplete/unknown-handoff receipts are saved as PENDING_VERIFICATION clues (4.942ms)
+✔ cross-project receipts are refused with CROSS_PROJECT_RECEIPT and never pollute matches or stores (8.0336ms)
+✔ manual decisions (exclude/remap/classify/include) are traceable, update Proposal and persist deduplicated (25.3843ms)
+✔ local changes keep dirty paths separate and never accept filesystem paths or read outside alias (7.8581ms)
+✔ auth, session, origin, version, repository and ref ACL boundaries enforced; sensitive labels never leak (11.0916ms)
+✔ C05 modules never execute external commands, fetch arbitrary URLs or touch dispatch/apply; browser-safe report.ts (4.1801ms)
+✔ Preview.tsx renders 依据/差异/待归类/排除/改绑/conflict/decision source in zh & en and escapes data (375.205ms)
+✔ Preview.tsx renders plain C01 Proposal (same contract) and local decision projection stays valid (89.2494ms)
+✔ Receipt.tsx renders unified return form, handoff/local inputs, initial preview and pending clues (167.1351ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4364.8343

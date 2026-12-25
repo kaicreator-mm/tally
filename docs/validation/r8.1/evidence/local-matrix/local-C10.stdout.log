@@ -1,0 +1,31 @@
+✔ real Chrome over real HTTP Resume: GPU busy -> idle parallel update, lease/handoff blockers, dark & 390 & English (4191.6665ms)
+✔ N1 real HTTP next consumes real claims leases, write-set conflicts, dependencies and preferences.agentConcurrency; never writes or releases (770.3002ms)
+✔ N2 real HTTP next handles GPU busy/unknown/stale CPU-continue and prerequisite changes with basis and non-dependent recommendations (478.4778ms)
+✔ N3 real C06 preview/apply/handoff + HTTP next: handoff changes only handoff state, execution recheck required, auth/CSRF/input enforced (2157.7493ms)
+✔ N4 C10 next output survives real SQLite close/reopen and HTTP server restart byte-identically (ignoring traceId) (527.2116ms)
+✔ R1 passive reader reads real claim leases and preferences.agentConcurrency via SQL only, zero GitHub calls, zero Store writes (593.3914ms)
+✔ R2 expired lease owner liveness states (unknown/alive/dead/unprobed) map to readiness-consistent coordination blockers (502.8862ms)
+✔ R3 unfinished attempts block running tasks and derive fresh passive GPU busy state; finished attempts do not (576.2854ms)
+✔ R4 plan_events supplies passive writeSet/dependsOn/capabilities specs; injected listResources normalizes status and booleans (488.905ms)
+✔ R5 failed Store reads surface explicit gaps and leaseStateKnown=false instead of treating unknown as free (2.3484ms)
+✔ S1 normal: parallel independent tasks listed; dependent on open task restricted with traceable blockers; pure and deterministic (122.3877ms)
+✔ S2 same write-set conflicts: active holder conflict and ready-pair overlap never run concurrently (2.2871ms)
+✔ S3 active, released and expired leases follow existing readiness owner-state semantics and never release leases (1.5714ms)
+✔ S4 unknown execution (explicit, unknown run status, unreadable lease state) stays restricted and recommends independent work (1.266ms)
+✔ S5 GPU busy and GPU unknown keep GPU tasks restricted, recommend independent CPU work, never dependent work (2.0335ms)
+✔ S6 stale state: stale/expired idle resource observation never proves idle; stale snapshot/revision blocks parallel (1.8082ms)
+✔ S7 prerequisite change blocks direct and transitive dependents with basis, never unrelated independent work (1.7536ms)
+✔ S8 handoff changes handoff state only; execution recheck required; agentConcurrency bounds parallel wave and counts active executors (1.5639ms)
+✔ S9 boundaries: cross-scope deps excluded/reported, dependency cycles terminate, hostile text sanitized, pairwise parallel disjoint (2.2623ms)
+✔ W1 Resume SSR renders parallel/restricted/resource/handoff coordination after parseProjectNextResult and preserves C07 next order (433.0274ms)
+✔ W2 Resume escapes untrusted schedule reason/basis text and never renders raw HTML (9.3329ms)
+✔ W3 Resume handles missing schedule summary and uninitialized/clarify without fabricating parallel tasks (8.4765ms)
+✔ W4 Resume coordination renders bilingual labels and stale-state indicator (10.938ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11857.7307

@@ -1,0 +1,12 @@
+✔ A1 shell route-port registers project-import and parses/formats project import location (RED before Fix A) (1.4667ms)
+✔ A2 formal Host inventory route: trusted workspace only, auth/origin/scope enforced, read-only, no local path leak (RED before Fix A) (1297.462ms)
+✔ B1 default registerRoutes feedback persists across real Store close/reopen and fresh registerRoutes (RED before Fix B) (1367.2931ms)
+✔ B2 default registerRoutes next reads passive lease facts from the same Store (RED before Fix B) (1980.1742ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15268.375
