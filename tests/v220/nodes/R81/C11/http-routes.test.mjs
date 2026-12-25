@@ -176,6 +176,7 @@ test('HT1 production registerRoutes mounts C11 endpoints and serves record/summa
   })
   assert.equal(expPost.status, 200, expPost.raw)
   assert.equal(expPost.body.kind, 'FEEDBACK_EXPORT')
+  assert.equal(expPost.body.format, 'json')
   assert.equal(expPost.body.candidateCount, sum.body.candidates.length)
   assert.equal(expPost.body.published, false)
   const expDoc = JSON.parse(expPost.body.content)
@@ -183,8 +184,20 @@ test('HT1 production registerRoutes mounts C11 endpoints and serves record/summa
     for (const f of ['source', 'applicability', 'reason', 'verification', 'rollback']) assert.ok(c[f], 'export has ' + f)
   }
 
+  const expMdPost = await httpJson(`${app.origin}/api/v1/continuity/feedback/export`, {
+    method: 'POST', headers: auth.headers, body: JSON.stringify({...scope, format: 'markdown'}),
+  })
+  assert.equal(expMdPost.status, 200, expMdPost.raw)
+  assert.equal(expMdPost.body.format, 'markdown')
+  assert.match(expMdPost.body.mimeType, /^text\/markdown/)
+  assert.ok(expMdPost.body.content.trimStart().startsWith('#'))
+  assert.ok(!expMdPost.body.content.trimStart().startsWith('{'))
+  assert.equal(expMdPost.body.document.format, 'markdown')
+
   const expGet = await httpJson(`${app.origin}/api/v1/continuity/feedback/export?${q}&format=markdown`, {headers: auth.headers})
   assert.equal(expGet.status, 200, expGet.raw)
+  assert.equal(expGet.body.format, 'markdown')
+  assert.equal(expGet.body.document.format, 'markdown')
   assert.match(expGet.body.content, /回退/)
   assert.match(expGet.body.content, /适用范围/)
 

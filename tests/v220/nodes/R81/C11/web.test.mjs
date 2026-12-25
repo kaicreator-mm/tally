@@ -77,7 +77,7 @@ test('W1 Feedback SSR renders 5 outcome stats, 3 candidate kinds and complete su
   })
   for (const id of ['feedback-panel', 'feedback-summary', 'feedback-candidates', 'feedback-export', 'feedback-boundary-notice',
     'feedback-count-success', 'feedback-count-failure', 'feedback-count-unconfirmed', 'feedback-count-retry', 'feedback-count-correction',
-    'feedback-export-btn']) {
+    'feedback-export-btn', 'feedback-export-json-btn', 'feedback-export-markdown-btn']) {
     assert.ok(html.includes(`data-testid="${id}"`), 'missing testid ' + id)
   }
   assert.ok(html.includes('不自动发布') || html.includes('未发布'), 'non-auto-publish notice shown')

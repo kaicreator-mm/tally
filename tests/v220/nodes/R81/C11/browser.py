@@ -142,8 +142,10 @@ def main():
 
             # 5. Export candidates (JSON preview + real browser file download + Markdown).
             p.get_by_test_id('feedback-export-format').select_option('json')
-            p.get_by_test_id('feedback-export-btn').click()
+            p.get_by_test_id('feedback-export-json-btn').click()
             expect(p.get_by_test_id('feedback-export-status')).to_be_visible()
+            expect(p.get_by_test_id('feedback-export-status')).to_have_attribute('data-format', 'json')
+            expect(p.get_by_test_id('feedback-export-preview')).to_have_attribute('data-format', 'json')
             raw_json = p.get_by_test_id('feedback-export-preview').input_value()
             doc = json.loads(raw_json)
             assert doc['candidateCount'] >= 3, 'exported candidates count: ' + str(doc.get('candidateCount'))
@@ -163,11 +165,29 @@ def main():
             content = Path(dl_path).read_text(encoding='utf-8')
             assert 'candidates' in content and 'tok_secret_123456789' not in content
 
+            # Changing format must invalidate the old JSON preview/status immediately (no stale JSON shown as Markdown).
             p.get_by_test_id('feedback-export-format').select_option('markdown')
+            expect(p.get_by_test_id('feedback-export-preview')).to_have_count(0)
+            expect(p.get_by_test_id('feedback-export-status')).to_have_count(0)
             p.get_by_test_id('feedback-export-btn').click()
-            expect(p.get_by_test_id('feedback-export-status')).to_be_visible()
+            expect(p.get_by_test_id('feedback-export-status')).to_have_attribute('data-format', 'markdown')
+            expect(p.get_by_test_id('feedback-export-preview')).to_have_attribute('data-format', 'markdown')
             md = p.get_by_test_id('feedback-export-preview').input_value()
             assert '回退' in md and '适用范围' in md, md[:400]
+            assert md.lstrip().startswith('#') and not md.lstrip().startswith('{'), md[:120]
+
+            # Explicit Markdown and JSON buttons export matching API format even when select points elsewhere.
+            p.get_by_test_id('feedback-export-format').select_option('json')
+            p.get_by_test_id('feedback-export-markdown-btn').click()
+            expect(p.get_by_test_id('feedback-export-status')).to_have_attribute('data-format', 'markdown')
+            md_btn = p.get_by_test_id('feedback-export-preview').input_value()
+            assert '回退' in md_btn and '适用范围' in md_btn and md_btn.lstrip().startswith('#'), md_btn[:120]
+            p.get_by_test_id('feedback-export-format').select_option('markdown')
+            p.get_by_test_id('feedback-export-json-btn').click()
+            expect(p.get_by_test_id('feedback-export-status')).to_have_attribute('data-format', 'json')
+            json_btn = p.get_by_test_id('feedback-export-preview').input_value()
+            json_doc = json.loads(json_btn)
+            assert json_doc['kind'] == 'FEEDBACK_EXPORT' and json_doc['format'] == 'json' and isinstance(json_doc['candidates'], list), json_btn[:120]
 
             # 6. Reload browser -> persisted from real SQLite Store and reopened summary.
             p.reload()

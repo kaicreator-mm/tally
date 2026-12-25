@@ -356,10 +356,12 @@ export function ContinuityFeedback(props: FeedbackProps) {
   const [exportBusy, setExportBusy] = useState(false)
   const [exportResult, setExportResult] = useState<ExportBox | null>(null)
   const exportUrlRef = useRef<string | null>(null)
+  const exportSeqRef = useRef(0)
 
   const loadSeq = useRef(0)
   useEffect(() => () => {
     loadSeq.current++
+    exportSeqRef.current++
     if (exportUrlRef.current) {
       try { URL.revokeObjectURL(exportUrlRef.current) } catch { /* ignore */ }
     }
@@ -391,8 +393,10 @@ export function ContinuityFeedback(props: FeedbackProps) {
   loadRef.current = loadSummary
 
   useEffect(() => {
+    exportSeqRef.current++
     setSummary(props.initialSummary ?? null)
     setExportResult(null)
+    setExportBusy(false)
     setRecordNotice(null)
     setLoadError('')
     setActionError('')
@@ -466,20 +470,46 @@ export function ContinuityFeedback(props: FeedbackProps) {
     }
   }
 
-  async function runExport(): Promise<void> {
+  function clearExportResult(): void {
+    exportSeqRef.current++
+    if (exportUrlRef.current) {
+      try { URL.revokeObjectURL(exportUrlRef.current) } catch { /* ignore */ }
+      exportUrlRef.current = null
+    }
+    setExportResult(null)
+  }
+
+  function onFormatChange(next: 'json' | 'markdown'): void {
+    // Format change invalidates any prior/in-flight result so stale JSON is never shown under Markdown.
+    clearExportResult()
+    setExportFormat(next)
+  }
+
+  async function runExport(explicitFormat?: 'json' | 'markdown'): Promise<void> {
     if (exportBusy || !scopeReady) return
+    const fmt: 'json' | 'markdown' = explicitFormat ?? exportFormat
+    if (explicitFormat && explicitFormat !== exportFormat) setExportFormat(explicitFormat)
+    const reqScope = scopeKey
+    if (exportUrlRef.current) {
+      try { URL.revokeObjectURL(exportUrlRef.current) } catch { /* ignore */ }
+      exportUrlRef.current = null
+    }
+    setExportResult(null)
+    const seq = ++exportSeqRef.current
     setExportBusy(true)
     setActionError('')
     try {
-      const res = await ops.exportCandidates({scope: scopeBody, projectId: pId, versionId: vId, ...(rId ? {repoId: rId} : {}), ref: refVal, format: exportFormat, lang: locale})
+      const res = await ops.exportCandidates({scope: scopeBody, projectId: pId, versionId: vId, ...(rId ? {repoId: rId} : {}), ref: refVal, format: fmt, lang: locale})
+      if (exportSeqRef.current !== seq || scopeKeyRef.current !== reqScope) return
+      const resFormat = res.format === 'markdown' ? 'markdown' : res.format === 'json' ? 'json' : null
+      if (resFormat !== fmt) throw new Error('EXPORT_FORMAT_MISMATCH')
       if (typeof res.content !== 'string') throw new Error('INVALID_EXPORT_CONTENT')
       const content = res.content
-      const filename = typeof res.filename === 'string' && res.filename ? res.filename : (exportFormat === 'markdown' ? 'feedback.md' : 'feedback.json')
-      const mimeType = typeof res.mimeType === 'string' && res.mimeType ? res.mimeType : (exportFormat === 'markdown' ? 'text/markdown;charset=utf-8' : 'application/json;charset=utf-8')
+      const filename = typeof res.filename === 'string' && res.filename ? res.filename : (fmt === 'markdown' ? 'feedback.md' : 'feedback.json')
+      const mimeType = typeof res.mimeType === 'string' && res.mimeType ? res.mimeType : (fmt === 'markdown' ? 'text/markdown;charset=utf-8' : 'application/json;charset=utf-8')
       let url: string | null = null
       try {
         if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof Blob !== 'undefined') {
-          if (exportUrlRef.current) URL.revokeObjectURL(exportUrlRef.current)
           url = URL.createObjectURL(new Blob([content], {type: mimeType}))
           exportUrlRef.current = url
         }
@@ -487,13 +517,14 @@ export function ContinuityFeedback(props: FeedbackProps) {
       setExportResult({
         content, filename,
         candidateCount: typeof res.candidateCount === 'number' ? res.candidateCount : 0,
-        format: res.format === 'markdown' ? 'markdown' : 'json',
+        format: fmt,
         url,
       })
     } catch (e) {
+      if (exportSeqRef.current !== seq || scopeKeyRef.current !== reqScope) return
       setActionError(codeOf(e))
     } finally {
-      setExportBusy(false)
+      if (exportSeqRef.current === seq) setExportBusy(false)
     }
   }
 
@@ -684,7 +715,7 @@ export function ContinuityFeedback(props: FeedbackProps) {
       <h5 style={{margin: '0 0 6px'}}>{t.exportTitle}</h5>
       <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8}}>
         <label style={{fontSize: 12, display: 'flex', alignItems: 'center', gap: 6}}>{t.formatLabel}
-          <select data-testid="feedback-export-format" value={exportFormat} onChange={e => setExportFormat(e.target.value === 'markdown' ? 'markdown' : 'json')}>
+          <select data-testid="feedback-export-format" value={exportFormat} onChange={e => onFormatChange(e.target.value === 'markdown' ? 'markdown' : 'json')}>
             <option value="json">JSON</option>
             <option value="markdown">Markdown</option>
           </select>
@@ -692,13 +723,20 @@ export function ContinuityFeedback(props: FeedbackProps) {
         <button type="button" data-testid="feedback-export-btn" disabled={exportBusy || !scopeReady} onClick={() => { void runExport() }}>
           {exportBusy ? t.exportBusy : t.exportBtn}
         </button>
+        <button type="button" data-testid="feedback-export-json-btn" disabled={exportBusy || !scopeReady} onClick={() => { void runExport('json') }}>
+          {locale === 'en' ? 'Export JSON' : '导出 JSON'}
+        </button>
+        <button type="button" data-testid="feedback-export-markdown-btn" disabled={exportBusy || !scopeReady} onClick={() => { void runExport('markdown') }}>
+          {locale === 'en' ? 'Export Markdown' : '导出 Markdown'}
+        </button>
       </div>
+      {exportBusy && <p role="status" className="c08-hint" data-testid="feedback-export-busy">{t.exportBusy}</p>}
       {exportResult && <div style={{marginTop: 6, minWidth: 0, maxWidth: '100%'}}>
-        <p role="status" className="c08-status" data-testid="feedback-export-status" data-candidate-count={exportResult.candidateCount}>{t.exported(exportResult.candidateCount)}</p>
+        <p role="status" className="c08-status" data-testid="feedback-export-status" data-format={exportResult.format} data-state="done" data-candidate-count={exportResult.candidateCount}>{t.exported(exportResult.candidateCount)}</p>
         {exportResult.url && <p style={{margin: '4px 0'}}>
           <a data-testid="feedback-download-link" href={exportResult.url} download={exportResult.filename}>{t.download} ({exportResult.filename})</a>
         </p>}
-        <textarea readOnly data-testid="feedback-export-preview" value={exportResult.content} rows={8} aria-label={t.exportTitle} style={{...fieldStyle, fontFamily: 'var(--t-mono, monospace)', fontSize: 11}}/>
+        <textarea readOnly data-testid="feedback-export-preview" data-format={exportResult.format} value={exportResult.content} rows={8} aria-label={t.exportTitle} style={{...fieldStyle, fontFamily: 'var(--t-mono, monospace)', fontSize: 11}}/>
       </div>}
     </section>
   </section>
