@@ -32,7 +32,7 @@ import {ContinuityResume} from '../features/v220/continuity/Resume.tsx'
 import type {ContinuityResumeProps, ResumeProjectOption} from '../features/v220/continuity/Resume.tsx'
 import {ContinuityImport} from '../features/v220/continuity/Import.tsx'
 import type {ImportProject} from '../features/v220/projects/import.ts'
-import {parseContinuityHashScope} from '../features/v220/continuity/client.ts'
+import {parseContinuityHashScope,appendScopeParams} from '../features/v220/continuity/client.ts'
 import {isSafeTargetHref} from '../../../../packages/tally-engineering-business/src/continuity/intent.ts'
 
 type Chat=Parameters<typeof ConversationPage>[0]['initial']
@@ -45,11 +45,16 @@ type Detail={version:string,content:string,acceptance?:string|null}
 type Local={kind:'local-only',name:string,page:string,projectId:string,versionId?:string,version?:string,goal?:string,
  access:string,repository:string|null,reason:string,rounds?:number,messages?:number,checkpoint?:number,lockRevision?:number|null}
 const isLocal=(x:unknown):x is Local=>!!x&&typeof x==='object'&&'kind' in x&&x.kind==='local-only'
-const appendScopeParams=(baseHash:string,params:{repoId?:string,ref?:string}):string=>{
- const extra:string[]=[]
- if(params.repoId)extra.push('repoId='+encodeURIComponent(params.repoId))
- if(params.ref)extra.push('ref='+encodeURIComponent(params.ref))
- return extra.length?baseHash+'&'+extra.join('&'):baseHash
+const scopeChangeHash=(page:'projects'|'workbench',projectId:string,versionId:string,opts:readonly ResumeProjectOption[],currentHash:string):string=>{
+ const live=parseContinuityHashScope(currentHash)
+ let currentPid:string|null=null
+ try{currentPid=new URLSearchParams(currentHash.split('?')[1]??'').get('projectId')}catch{currentPid=null}
+ const sameProject=projectId!==''&&projectId===(currentPid??'')
+ const targetRepo=opts.find(x=>x.projectId===projectId)?.binding?.repoId
+ return appendScopeParams(formatLocation({page,...(projectId?{projectId}:{}),...(versionId?{versionId}:{})}),{
+  ...(targetRepo?{repoId:targetRepo}:sameProject&&live.repoId?{repoId:live.repoId}:{}),
+  ...(sameProject&&live.ref?{ref:live.ref}:{}),
+ })
 }
 type Preferences={language:Locale|null,background:'light'|'dark'|'system',agentConcurrency:number}
 // Old hosts and rows predate agentConcurrency: normalize to the bounded default instead of failing.
@@ -256,7 +261,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      binding:hd.binding?{repoId:String(hd.binding.repoId),rootRef:rootRefOf(hd.binding)}:null}))
     const contScope=parseContinuityHashScope(hash)
     return h(ContinuityImport,{projects:importProjects,lang:language,
-     initialSelection:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(contScope.ref?{ref:contScope.ref}:{})},
+     initialSelection:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(contScope.repoId?{repoId:contScope.repoId}:{}),...(contScope.ref?{ref:contScope.ref}:{})},
      ports:{
       preview:async sel=>request('continuity/inventory',{projectId:sel.projectId,versionId:sel.versionId,repoId:sel.repoId,ref:sel.ref,...(sel.rootRef?{rootRef:sel.rootRef}:{})}),
       bind:async input=>{
@@ -267,7 +272,9 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
        await command('projects/'+enc(input.projectId)+'/bindings','bindProject',input.projectId,{repoId:input.repoId,rootRef:input.rootRef,executor:'local-codex',environment:'local'},row.revision)
        return {projectId:input.projectId,repository:input.repoId}
       },
-      done:(projectId:string,versionId:string)=>{location.hash=formatLocation({page:'projects',projectId,versionId})},
+      done:(projectId:string,versionId:string,scope?:{repoId?:string,ref?:string})=>{
+       location.hash=appendScopeParams(formatLocation({page:'projects',projectId,versionId}),{...(scope?.repoId?{repoId:scope.repoId}:{}),...(scope?.ref?{ref:scope.ref}:{})})
+      },
      }})
    })
   }
@@ -280,7 +287,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const contScope=parseContinuityHashScope(hash)
     const resume=h(ContinuityResume,{scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(contScope.repoId?{repoId:contScope.repoId}:{}),...(contScope.ref?{ref:contScope.ref}:{})},projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,
      autoLoad:Boolean(p),showActions:true,compact:true,draftStore:cache.messages,onOpenTarget:openHref,
-     onScopeChange:(projectId:string,versionId:string)=>{location.hash=appendScopeParams(formatLocation({page:'projects',...(projectId?{projectId}:{}),...(versionId?{versionId}:{})}),contScope)}})
+     onScopeChange:(projectId:string,versionId:string)=>{location.hash=scopeChangeHash('projects',projectId,versionId,resumeProjects,location.hash)}})
    return h('div',{className:'c08-projects-view'},h('section',null,h('p',null,message('仓库名仅作登记，执行需单独授权。运行和交付状态请到运维页核验。','Repository names require separate authorization. Verify deployments under Operations.')),
     h(ProjectList,{initial,restore:cache.project,lang:language,ports:{
      completeGoal:async(id,versionId,goal)=>{
@@ -333,7 +340,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...((contScope.repoId||selectedRepo)?{repoId:contScope.repoId??String(selectedRepo)}:{}),ref:contScope.ref??'main'},
     projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,autoLoad:Boolean(p),showActions:true,
     draftStore:cache.messages,onOpenTarget:openHref,
-    onScopeChange:(projectId:string,versionId:string)=>{location.hash=appendScopeParams(formatLocation({page:'workbench',...(projectId?{projectId}:{}),...(versionId?{versionId}:{})}),contScope)},
+    onScopeChange:(projectId:string,versionId:string)=>{location.hash=scopeChangeHash('workbench',projectId,versionId,resumeProjects,location.hash)},
    }
    return h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,continuity})
   })
@@ -369,14 +376,17 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    let last=initial.last
    const tkParsed=initial.taskId?parseTaskKey({projectId:initial.projectId,versionId:initial.versionId,phase:initial.phase??'',taskId:initial.taskId}):null
    const chatTaskKey:TaskKey|undefined=tkParsed&&tkParsed.ok?tkParsed.value:undefined
-   return h('div',{className:'c08-chat-view'},h(ConversationPage,{initial,drafts:cache.messages,lang,continuityHttp:shellHttp,continuityCsrf:csrfToken,candidateVersions,onOpenTarget:openHref,ports:{append:async(id,revision,message)=>{
+   const chatContScope=parseContinuityHashScope(hash)
+   const chatScope={projectId:initial.projectId,versionId:initial.versionId,
+    ...(chatContScope.repoId?{repoId:chatContScope.repoId}:{}),...(chatContScope.ref?{ref:chatContScope.ref}:{})}
+   return h('div',{className:'c08-chat-view'},h(ConversationPage,{initial,drafts:cache.messages,lang,continuityHttp:shellHttp,continuityCsrf:csrfToken,candidateVersions,onOpenTarget:openHref,scope:chatScope,ports:{append:async(id,revision,message)=>{
      const next=await request<Chat>('threads/'+enc(id)+'/messages',{revision,after:last,message})
      if((['id','subject','projectId','versionId','phase','taskId'] as const).some(k=>next[k]!==expected[k])||next.revision<=revision||next.last<=last)throw Error('THREAD')
      last=next.last
      return next
     },
     finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}}),
-    h(ContinuityResume,{key:'c08-chat-'+initial.id,scope:{projectId:initial.projectId,versionId:initial.versionId},...(chatTaskKey?{taskKey:chatTaskKey}:{}),subject,lang,http:shellHttp,csrfToken,
+    h(ContinuityResume,{key:'c08-chat-'+initial.id,scope:chatScope,...(chatTaskKey?{taskKey:chatTaskKey}:{}),subject,lang,http:shellHttp,csrfToken,
      autoLoad:false,showActions:false,compact:true,onOpenTarget:openHref}))
   }))
   if(page==='me')return load(async()=>{
@@ -455,6 +465,9 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const detail=await request<{status:string,key:TaskKey,goal?:string,revision?:number,planning?:Planning}>('tasks/'+enc(taskId)+query(rest))
     if(!Object.keys(key).every(k=>detail.key[k as keyof TaskKey]===key[k as keyof TaskKey]))throw Error('SCOPE')
     const plan=detail.planning
+    const taskContScope=parseContinuityHashScope(hash)
+    const taskResumeScope={projectId:key.projectId,versionId:key.versionId,
+     ...(taskContScope.repoId?{repoId:taskContScope.repoId}:{}),...(taskContScope.ref?{ref:taskContScope.ref}:{})}
     const extensions=h('section',{'aria-label':message('任务依赖与审核','Dependencies and review')},
      plan?h('div',null,
       h('p',null,'r'+plan.revision+' · '+(plan.frozen?message('已冻结','Frozen'):plan.approved?message('已批准','Approved'):plan.reviewed?message('已审核','Reviewed'):message('待审核','Review pending'))),
@@ -472,7 +485,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      page==='operations'?btn(message('交付审批与恢复','Release and recovery'),()=>go('delivery')):null,
      page==='requirements'||page==='architecture'?btn(message('设计与蓝图','Specifications'),()=>go('spec')):null,
      h('div',{className:'c08-resume-taskbox'},h(ContinuityResume,{key:JSON.stringify(['c08-task',key.projectId,key.versionId,key.phase,key.taskId]),
-      scope:{projectId:key.projectId,versionId:key.versionId,ref:'main'},taskKey:key,subject,lang,http:shellHttp,csrfToken,
+      scope:taskResumeScope,taskKey:key,subject,lang,http:shellHttp,csrfToken,
       autoLoad:false,showActions:true,compact:true,draftStore:cache.messages,onOpenTarget:openHref})))
     if(detail.status==='DRAFT'||detail.status==='PLANNED')return h('article',null,
      h('h2',null,taskId,' · ',detail.status==='DRAFT'?message('草案','Draft'):message('待执行','Planned')),

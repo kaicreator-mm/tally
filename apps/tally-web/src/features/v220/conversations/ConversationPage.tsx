@@ -76,7 +76,8 @@ type Props={drafts?:Map<string,Draft>,initial:View,ports:Ports,lang?:Lang,contin
  continuityPorts?:ProjectActionClientPorts,projectActions?:ProjectActionClientPorts,continuityHttp?:HttpLike,
  continuityCsrf?:string,continuityFetchLike?:FetchLike,
  candidateVersions?:readonly (string|{versionId:string,label?:string,canonicalVersion?:string})[],
- initialComposerMode?:ComposerMode,onOpenTarget?:(href:string)=>void}
+ initialComposerMode?:ComposerMode,onOpenTarget?:(href:string)=>void,
+ scope?:{projectId?:string,versionId?:string,repoId?:string,ref?:string}}
 export function ConversationPage(p:Props){return <Chat key={JSON.stringify([p.initial.subject,p.initial.id])} {...p}/>}
 function Chat(props:Props){
  const {initial,ports,lang='zh',drafts}=props
@@ -132,6 +133,10 @@ function Chat(props:Props){
  const hints=hintsFor(v,lang)
  const modeCopy=projectIntentUiCopy(lang),threadTaskKey=taskKeyForThread(initial)
  const actionPorts=props.continuity??props.continuityPorts??props.projectActions
+ // Non-main branch commands keep repoId/ref; default main keeps {projectId,versionId} next parity.
+ const commandRef=props.scope?.ref?.trim()??'',commandRepo=props.scope?.repoId?.trim()??''
+ const commandScope=projectScopeForCommand({projectId:initial.projectId,versionId:initial.versionId,
+  ...(commandRef&&commandRef!=='main'?{...(commandRepo?{repoId:commandRepo}:{}),ref:commandRef}:{})})
  function addHint(hint:string){
   if(busy)return
   if(draft.pending?.kind==='text')delete draft.pending
@@ -187,7 +192,7 @@ function Chat(props:Props){
   }
  }} aria-label={t[10]} value={text} disabled={busy} maxLength={8000} onChange={e=>{if(draft.pending?.kind==='text')delete draft.pending;draft.text=e.target.value;remember();edit(draft.text)}}/>
  <button type="button" disabled={busy||!text.trim()} onClick={()=>send({kind:'text',text})}>{t[1]}</button>
- </>:<ProjectActions scope={projectScopeForCommand({projectId:initial.projectId,versionId:initial.versionId})}
+ </>:<ProjectActions scope={commandScope}
   taskKey={threadTaskKey} revision={v.revision} lang={lang} ports={actionPorts} http={props.continuityHttp}
   csrfToken={props.continuityCsrf} fetchLike={props.continuityFetchLike} candidateVersions={props.candidateVersions}
   draftStore={drafts} draftKey={projectCommandDraftKey(initial.subject,initial.id)} onOpenTarget={props.onOpenTarget}/>}

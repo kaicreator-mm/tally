@@ -183,6 +183,8 @@ export function ProjectActions(props:ProjectActionsProps){
         next.projectId=opt.projectId
         if(opt.versionId)next.versionId=opt.versionId
         else delete next.versionId
+        // A different project must not inherit the previous project's repoId/ref through source scope.
+        if(opt.projectId!==(props.scope.projectId??'')){next.repoId=undefined;next.ref=undefined}
       }else if(opt.versionId){
         next.versionId=opt.versionId
       }
@@ -219,7 +221,7 @@ export function ProjectActions(props:ProjectActionsProps){
         <span>{copy.projectIdLabel}</span>
         <input type="text" aria-label={copy.projectIdLabel} value={Object.prototype.hasOwnProperty.call(overrides,'projectId')?overrides.projectId??'':props.scope.projectId??''}
           disabled={busy} maxLength={200} style={{...inputStyle,width:'11rem'}}
-          onChange={e=>setOverrides(o=>({...o,projectId:e.target.value}))}/>
+          onChange={e=>{const value=e.target.value;setOverrides(o=>({...o,projectId:value,...(value!==(props.scope.projectId??'')?{repoId:undefined,ref:undefined}:{})}))}}/>
       </label>
       <label style={{display:'inline-flex',alignItems:'center',gap:'4px',flexWrap:'wrap',minWidth:0}}>
         <span>{copy.versionIdLabel}</span>

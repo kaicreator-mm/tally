@@ -114,7 +114,7 @@ export type ContinuityClient = {
   restore(input: RestoreClientInput): Promise<Snapshot>
   nextAfterSnapshot(scope: ContinuityScopeInput, snapshot: Snapshot, options?: {lang?: string, intent?: ProjectIntentKind, candidateVersions?: string[], requestId?: string}): Promise<ProjectNextResult>
   readTasks(input: {projectId: string, versionId: string}): Promise<ScopeTaskRow[]>
-  stage(input: {projectId: string, versionId: string, phase: string}): Promise<StageGraphView | null>
+  stage(input: {projectId: string, versionId: string, phase: string, repoId?: string, ref?: string}): Promise<StageGraphView | null>
   handoff: HandoffClientPorts
   receipt: ReceiptClientPorts
 }
@@ -150,7 +150,7 @@ function scopeBodyForNext(scope: ContinuityScopeInput): ProjectNextRequest['scop
   }
 }
 
-// Parse explicit repoId/ref scope parameters carried on a shell hash URL (route-port ignores them).
+// Parse explicit repoId/ref scope parameters carried on a shell hash URL.
 // Only plain opaque repo ids and safe git ref names pass; URLs, whitespace and control chars are dropped.
 export function parseContinuityHashScope(hash: string): {repoId?: string, ref?: string} {
   const q = String(hash ?? '').split('?')[1] ?? ''
@@ -162,6 +162,32 @@ export function parseContinuityHashScope(hash: string): {repoId?: string, ref?: 
   if (repoId && repoId.length <= 128 && !/[\s\x00-\x1f\x7f/\\]/.test(repoId)) out.repoId = repoId
   if (ref && ref.length <= 255 && !/[\s\x00-\x1f\x7f]/.test(ref) && !ref.includes('://')) out.ref = ref
   return out
+}
+
+// Append validated repoId/ref to a hash route, reusing parseContinuityHashScope validation and
+// replacing same-named parameters instead of duplicating them (ref may contain "/", never a URL).
+// Existing non-scope query pairs are preserved verbatim (no URLSearchParams space-to-plus re-encoding).
+export function appendScopeParams(baseHash: string, params: {repoId?: string, ref?: string}): string {
+  const raw = String(baseHash ?? '')
+  const at = raw.indexOf('?')
+  const head = at < 0 ? raw : raw.slice(0, at)
+  const query = at < 0 ? '' : raw.slice(at + 1)
+  const candidate = new URLSearchParams()
+  if (typeof params?.repoId === 'string' && params.repoId) candidate.set('repoId', params.repoId)
+  if (typeof params?.ref === 'string' && params.ref) candidate.set('ref', params.ref)
+  const clean = parseContinuityHashScope('#/s' + (candidate.size ? '?' + candidate.toString() : ''))
+  const kept: string[] = []
+  for (const pair of query.split('&')) {
+    if (!pair) continue
+    const eq = pair.indexOf('=')
+    let key = eq < 0 ? pair : pair.slice(0, eq)
+    try { key = decodeURIComponent(key) } catch { /* keep raw key */ }
+    if (key === 'repoId' || key === 'ref') continue
+    kept.push(pair)
+  }
+  if (clean.repoId) kept.push('repoId=' + encodeURIComponent(clean.repoId))
+  if (clean.ref) kept.push('ref=' + encodeURIComponent(clean.ref))
+  return head + (kept.length ? '?' + kept.join('&') : '')
 }
 
 function unwrapTransport(res: unknown): unknown {
@@ -466,6 +492,9 @@ export function createContinuityClient(options: ContinuityHttpOptions = {}): Con
     async stage(input) {
       if (!(PHASES as readonly string[]).includes(input.phase)) throw new Error('INVALID_PHASE')
       const params = new URLSearchParams({projectId: input.projectId, versionId: input.versionId, phase: input.phase})
+      const repoId = cleanIdText(input.repoId), ref = cleanIdText(input.ref)
+      if (repoId && repoId !== 'unbound') params.set('repoId', repoId)
+      if (ref) params.set('ref', ref)
       const raw = await send('GET', '/stage?' + params.toString())
       if (!isObj(raw)) throw new Error('INVALID_STAGE')
       if (raw.kind === 'local-only' || raw.kind === 'stale' || raw.kind === 'skip' || !isObj(raw.graph)) return null

@@ -10,7 +10,7 @@ export type ContinuityImportPorts={
   preview:ImportPreviewPort
   bind:ImportBindPort
   cancel?:()=>void
-  done?:(projectId:string,versionId:string)=>void
+  done?:(projectId:string,versionId:string,scope?:{repoId?:string,ref?:string})=>void
 }
 export type ContinuityImportProps={
   projects:readonly ImportProject[]
@@ -46,7 +46,7 @@ export function ContinuityImport({projects,lang,initialSelection,initialPreview,
     try{
       const next=await confirmImport(state,projects,ports)
       setState(next)
-      ports.done?.(next.selection.projectId,next.selection.versionId)
+      ports.done?.(next.selection.projectId,next.selection.versionId,{repoId:next.selection.repoId,ref:next.selection.ref})
     }catch(e){setState(cur=>({...cur,error:importErrorText(e,fallback,lang)}))}
     finally{lock(false)}
   }

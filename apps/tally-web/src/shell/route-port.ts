@@ -1,10 +1,12 @@
 // RoutePort: where the shell is and how it moves. A location is read into a page and its selection and
 // written back on navigation; what renders for a page is a registry wired elsewhere. Each page says
 // what it needs selected before it can show anything.
+import {appendScopeParams,parseContinuityHashScope} from '../features/v220/continuity/client.ts'
+
 export const PAGES=['architecture','components','implementation','me','operations','project-new','project-import','projects','requirements','sessions',
   'settings','testing','workbench'] as const
 export type Page=typeof PAGES[number]
-export type Route={page:Page,projectId?:string,versionId?:string,taskId?:string,component?:string,release?:string}
+export type Route={page:Page,projectId?:string,versionId?:string,taskId?:string,component?:string,release?:string,repoId?:string,ref?:string}
 export type Context='none'|'project'|'version'
 export type Section='workbench'|'engineering'|'resources'
 export type NavItem={section:Section,page:Page,label:string}
@@ -58,11 +60,15 @@ export function parseLocation(hash:string):Route{
   if(!route.projectId||!route.versionId||contextOf(route.page)!=='version')delete route.taskId
   if(!route.projectId||!route.versionId)delete route.component
   if(!route.component)delete route.release
+  // Continuity scope params follow parseContinuityHashScope rules (ref may contain '/', unlike opaque ids).
+  const contScope=parseContinuityHashScope(hash??'')
+  if(contScope.repoId)route.repoId=contScope.repoId
+  if(contScope.ref)route.ref=contScope.ref
   return route
 }
 
 // What a link names: a page, and what is selected of a project and a version; null names nothing.
-export type Location={page:string,projectId?:string|null,versionId?:string|null,taskId?:string,component?:string,release?:string}
+export type Location={page:string,projectId?:string|null,versionId?:string|null,taskId?:string,component?:string,release?:string,repoId?:string,ref?:string}
 
 export function formatLocation(route:Location):string{
   const page=(PAGES as readonly string[]).includes(route.page)?route.page:'workbench'
@@ -74,7 +80,11 @@ export function formatLocation(route:Location):string{
     query.push('component='+encodeURIComponent(route.component))
     if(route.release&&opaque(route.release))query.push('release='+encodeURIComponent(route.release))
   }
-  return '#/'+page+(query.length?'?'+query.join('&'):'')
+  const base='#/'+page+(query.length?'?'+query.join('&'):'')
+  return appendScopeParams(base,{
+    ...(route.repoId?{repoId:route.repoId}:{}),
+    ...(route.ref?{ref:route.ref}:{}),
+  })
 }
 
 export type RoutePort={
@@ -114,4 +124,4 @@ export function createHashRoutePort(source:HashSource):RoutePort{
   }
 }
 
-export const sameRoute=(a:Route,b:Route):boolean=>a.page===b.page&&a.projectId===b.projectId&&a.versionId===b.versionId&&a.taskId===b.taskId&&a.component===b.component&&a.release===b.release
+export const sameRoute=(a:Route,b:Route):boolean=>a.page===b.page&&a.projectId===b.projectId&&a.versionId===b.versionId&&a.taskId===b.taskId&&a.component===b.component&&a.release===b.release&&a.repoId===b.repoId&&a.ref===b.ref

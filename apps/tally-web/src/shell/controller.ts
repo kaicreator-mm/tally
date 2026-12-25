@@ -157,7 +157,11 @@ export function createShell(deps:ShellDeps):Shell{
     if(projectId!==null&&!versionsIn())return
     const resource=route.component&&route.projectId===projectId&&route.versionId===versionId?
       {component:route.component,...(route.release?{release:route.release}:{})}:{}
-    const named:Route={page:route.page,...resource,...(route.taskId&&route.projectId===projectId&&route.versionId===versionId?{taskId:route.taskId}:{}),...(projectId===null?{}:{projectId}),...(versionId===null?{}:{versionId})}
+    // Keep continuity repoId/ref only while the location and selection name the same project.
+    const contScope=projectId!==null&&route.projectId===projectId?{
+      ...(route.repoId?{repoId:route.repoId}:{}),...(route.ref?{ref:route.ref}:{}),
+    }:{}
+    const named:Route={page:route.page,...resource,...contScope,...(route.taskId&&route.projectId===projectId&&route.versionId===versionId?{taskId:route.taskId}:{}),...(projectId===null?{}:{projectId}),...(versionId===null?{}:{versionId})}
     if(!sameRoute(named,route))routePort.open(named)
     else if(state.returnTo)dispatch({type:'ROUTE_CHANGED',route:named})
   }
@@ -180,7 +184,9 @@ export function createShell(deps:ShellDeps):Shell{
     if(state.selection.versionId===versionId)return Promise.resolve()
     leave()
     dispatch({type:'SELECT_VERSION',versionId})
-    if((state.route.projectId??null)!==projectId||(state.route.versionId??null)!==versionId)routePort.open({page:state.route.page,projectId,...(versionId===null?{}:{versionId})})
+    if((state.route.projectId??null)!==projectId||(state.route.versionId??null)!==versionId)
+      routePort.open({page:state.route.page,projectId,...(versionId===null?{}:{versionId}),
+        ...(state.route.repoId?{repoId:state.route.repoId}:{}),...(state.route.ref?{ref:state.route.ref}:{})})
     return Promise.resolve()
   }
 
@@ -309,11 +315,16 @@ export function createShell(deps:ShellDeps):Shell{
       return granted(scope,state.allowed[scopeKey(scope)]??[],action)
     },
     navigate(route:Route){
-      // The route keeps the selection unless it names another.
+      // The route keeps the selection unless it names another; repoId/ref stay only within the same project.
       const {projectId,versionId}=state.selection
       const next:Route={...route}
       if(next.projectId===undefined&&projectId!==null)next.projectId=projectId
       if(next.versionId===undefined&&versionId!==null&&next.projectId!==undefined)next.versionId=versionId
+      const current=routePort.current()
+      if(next.projectId!==undefined&&next.projectId!==null&&next.projectId===projectId&&(current.projectId===undefined||current.projectId===next.projectId)){
+        if(next.repoId===undefined&&current.repoId!==undefined)next.repoId=current.repoId
+        if(next.ref===undefined&&current.ref!==undefined)next.ref=current.ref
+      }
       routePort.open(next)
     },
   }

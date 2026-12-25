@@ -82,7 +82,7 @@ export function selectImportProject(state:ImportFlowState,projects:readonly Impo
     ...state,stage:'select',preview:null,bindingCreated:false,cancelled:false,error:'',
     selection:{
       projectId:p.projectId,versionId:firstOr(p),repoId:p.binding?.repoId??p.repository??'',
-      ref:state.selection.ref||'main',rootRef:p.binding?.rootRef??'',
+      ref:'main',rootRef:p.binding?.rootRef??'',
     },
   }
 }

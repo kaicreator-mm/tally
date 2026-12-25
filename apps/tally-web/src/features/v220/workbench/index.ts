@@ -39,10 +39,16 @@ export function requestPath(q:Query,timeZone?:string):string{
   if(timeZone&&(q.from||q.until))params.set('timeZone',timeZone)
   return '/tasks'+(params.size?'?'+params.toString():'')
 }
-export function taskHref(key:Key):string{
+export function taskHref(key:Key,scope?:{repoId?:string,ref?:string}):string{
   const whole=taskObjectKey(key)
   if(!whole.ok)throw new Error('BAD_KEY')
-  return formatLocation({page:key.phase,projectId:key.projectId,versionId:key.versionId})+'&taskId='+encodeURIComponent(key.taskId)
+  const base=formatLocation({page:key.phase,projectId:key.projectId,versionId:key.versionId})+'&taskId='+encodeURIComponent(key.taskId)
+  if(!scope)return base
+  const params=new URLSearchParams()
+  if(scope.repoId)params.set('repoId',scope.repoId)
+  if(scope.ref)params.set('ref',scope.ref)
+  const extra=params.toString()
+  return extra?base+'&'+extra:base
 }
 export async function loadTasks(read:Http['read'],q:Query,catalog:Project[],timeZone?:string):Promise<Read<Row>>{
   if(q.from&&q.until&&q.from>q.until)throw new Error('DATES')

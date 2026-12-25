@@ -29,7 +29,7 @@ import {c08Locale, c08Text} from '../../../i18n/v220/C08/index.ts'
 import type {C08Key} from '../../../i18n/v220/C08/index.ts'
 import {
   createContinuityClient, buildResumeModel, filterResumeTasks, initialResumeFilter,
-  parseResumeFilter, createScopeRequestGuard, isInitializedSnapshot,
+  parseResumeFilter, createScopeRequestGuard, isInitializedSnapshot, appendScopeParams, parseContinuityHashScope,
 } from './client.ts'
 import type {ContinuityClient, ContinuityScopeInput, ContinuityState, ScopeTaskRow} from './client.ts'
 
@@ -78,7 +78,7 @@ export type ContinuityResumeProps = {
   compact?: boolean
   className?: string
   draftStore?: ProjectDraftStore
-  loadStageGraph?: (input: {projectId: string, versionId: string, phase: string}) => Promise<StageGraphViewLike | null>
+  loadStageGraph?: (input: {projectId: string, versionId: string, phase: string, repoId?: string, ref?: string}) => Promise<StageGraphViewLike | null>
   onOpenTarget?: (href: string) => void
   onScopeChange?: (projectId: string, versionId: string) => void
   initialState?: ContinuityState | null
@@ -129,9 +129,10 @@ function writeStoredFilter(key: string, value: ResumeFilterLike): void {
   } catch {/* best effort */}
 }
 
-function safeTaskHref(k: TaskKey): string {
-  try { return taskHref(k) } catch {
-    return `#/workbench?projectId=${encodeURIComponent(String(k.projectId))}&versionId=${encodeURIComponent(String(k.versionId))}`
+function safeTaskHref(k: TaskKey, scope?: {repoId?: string, ref?: string}): string {
+  try { return taskHref(k, scope) } catch {
+    const base = `#/workbench?projectId=${encodeURIComponent(String(k.projectId))}&versionId=${encodeURIComponent(String(k.versionId))}`
+    return appendScopeParams(base, scope ?? {})
   }
 }
 
@@ -171,7 +172,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
   const effProjectId = (mergedScope.projectId ?? '').trim()
   const effVersionId = (mergedScope.versionId ?? '').trim()
   const projOption = (props.projects ?? []).find(p => p.projectId === effProjectId)
-  const effRepoId = ((mergedScope.repoId ?? '').trim()) || projOption?.binding?.repoId || ''
+  const effRepoId = projOption?.binding?.repoId || (mergedScope.repoId ?? '').trim() || ''
   const effRef = (mergedScope.ref ?? '').trim() || 'main'
 
   const scopeKey = JSON.stringify([effProjectId, effVersionId, effRepoId, effRef])
@@ -179,6 +180,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
   scopeKeyRef.current = scopeKey
 
   const nonDefaultRef = Boolean(effRef && effRef !== 'main')
+  const linkScope = {...(effRepoId ? {repoId: effRepoId} : {}), ...(effRef ? {ref: effRef} : {})}
   const nextScope = useMemo(() => ({
     ...(effProjectId ? {projectId: effProjectId} : {}),
     ...(effVersionId ? {versionId: effVersionId} : {}),
@@ -454,7 +456,12 @@ export function ContinuityResume(props: ContinuityResumeProps) {
     }
     const nextPid = opt.projectId ?? effProjectId
     const nextVid = opt.versionId ?? ''
-    setOverrides(cur => ({...cur, projectId: nextPid, versionId: nextVid}))
+    if (nextPid !== effProjectId) {
+      const targetOpt = (props.projects ?? []).find(p => p.projectId === nextPid)
+      setOverrides({projectId: nextPid, versionId: nextVid, repoId: targetOpt?.binding?.repoId ?? '', ref: 'main'})
+    } else {
+      setOverrides(cur => ({...cur, projectId: nextPid, versionId: nextVid}))
+    }
     props.onScopeChange?.(nextPid, nextVid)
   }
 
@@ -467,12 +474,12 @@ export function ContinuityResume(props: ContinuityResumeProps) {
   useEffect(() => {
     if (view !== 'dag' || !effProjectId || !effVersionId) return
     let live = true
-    const loadDag = props.loadStageGraph ?? (async (q: {projectId: string, versionId: string, phase: string}) => ops.stage(q))
-    Promise.resolve(loadDag({projectId: effProjectId, versionId: effVersionId, phase: dagPhase}))
+    const loadDag = props.loadStageGraph ?? (async (q: {projectId: string, versionId: string, phase: string, repoId?: string, ref?: string}) => ops.stage(q))
+    Promise.resolve(loadDag({projectId: effProjectId, versionId: effVersionId, phase: dagPhase, ...(effRepoId ? {repoId: effRepoId} : {}), ref: effRef}))
       .then(g => { if (live && scopeKeyRef.current === scopeKey) setDagState({scopeKey, phase: dagPhase, graph: g, loaded: true}) })
       .catch(() => { if (live && scopeKeyRef.current === scopeKey) setDagState({scopeKey, phase: dagPhase, graph: null, loaded: true}) })
     return () => { live = false }
-  }, [view, scopeKey, dagPhase, effProjectId, effVersionId, ops, props.loadStageGraph])
+  }, [view, scopeKey, dagPhase, effProjectId, effVersionId, effRepoId, effRef, ops, props.loadStageGraph])
 
   const updateFilter = (patch: Partial<ResumeFilterLike>) => {
     const next: ResumeFilterLike = {...filter, ...patch}
@@ -487,7 +494,20 @@ export function ContinuityResume(props: ContinuityResumeProps) {
     }
   }
   const safeHref = (href: string | undefined, fallback: string) => (href && isSafeTargetHref(href) ? href : fallback)
-  const workbenchHref = `#/workbench${effProjectId ? '?projectId=' + encodeURIComponent(effProjectId) + (effVersionId ? '&versionId=' + encodeURIComponent(effVersionId) : '') : ''}`
+  // Internal links emitted by Host next cards carry only projectId/versionId; keep same-project links in scope.
+  const scopedHref = (href: string | undefined, fallback: string) => {
+    const base = safeHref(href, fallback)
+    if (!base.startsWith('#/')) return base
+    let targetPid = ''
+    try { targetPid = new URLSearchParams(base.split('?')[1] ?? '').get('projectId') ?? '' } catch { targetPid = '' }
+    if (targetPid && targetPid !== effProjectId) return base
+    const explicit = parseContinuityHashScope(base)
+    return appendScopeParams(base, {
+      ...(explicit.repoId || !linkScope.repoId ? {} : {repoId: linkScope.repoId}),
+      ...(explicit.ref || !linkScope.ref ? {} : {ref: linkScope.ref}),
+    })
+  }
+  const workbenchHref = scopedHref(`#/workbench${effProjectId ? '?projectId=' + encodeURIComponent(effProjectId) + (effVersionId ? '&versionId=' + encodeURIComponent(effVersionId) : '') : ''}`, '#/workbench')
 
   const completedTasks = filterResumeTasks(model?.completed ?? [], {...filter, group: 'all'})
   const pendingTasks = filterResumeTasks(model?.pendingVerification ?? [], {...filter, group: 'all'})
@@ -496,7 +516,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
 
   const taskColumns: Column<typeof completedTasks[number]>[] = [
     {key: 'task', header: t('colTask'), wrap: true, cell: trow => {
-      const href = safeTaskHref(trow.taskKey)
+      const href = safeTaskHref(trow.taskKey, linkScope)
       return <a href={href} onClick={e => openLink(e, href)}>{trow.taskKey.phase}/{trow.taskKey.taskId}</a>
     }},
     {key: 'progress', header: t('colProgress'), cell: r => <code>{r.progress}</code>},
@@ -505,19 +525,22 @@ export function ContinuityResume(props: ContinuityResumeProps) {
   ]
   const runningColumns: Column<ScopeTaskRow>[] = [
     {key: 'task', header: t('colTask'), wrap: true, cell: r => {
-      const href = safeTaskHref(r.key)
+      const href = safeTaskHref(r.key, linkScope)
       return <a href={href} onClick={e => openLink(e, href)}>{r.key.phase}/{r.key.taskId}</a>
     }},
     {key: 'status', header: t('colStatus'), cell: r => <code>{r.status}</code>},
     {key: 'started', header: t('colStarted'), cell: r => r.startedAt ?? '—'},
   ]
 
-  // Build full DAG node list including snapshot tasks without graph edges.
+  // Build full DAG node list including snapshot tasks without graph edges; non-main branch never mixes foreign tasks.
   const dagLayout = useMemo(() => {
     const curGraph = dagState.scopeKey === scopeKey && dagState.phase === dagPhase ? dagState.graph : null
+    const snap = current?.state && isInitializedSnapshot(current.state) ? current.state : null
+    const branchTaskIds = nonDefaultRef && snap ? new Set(snap.tasks.map(t => t.taskKey.taskId)) : null
     const byTaskId = new Map<string, NodeSpec>()
     for (const n of curGraph?.nodes ?? []) {
       if (n?.key?.projectId !== effProjectId || n?.key?.versionId !== effVersionId || n.key.phase !== dagPhase) continue
+      if (branchTaskIds && !branchTaskIds.has(n.key.taskId)) continue
       if (!byTaskId.has(n.key.taskId)) byTaskId.set(n.key.taskId, {key: {...n.key}, goal: n.goal ?? n.key.taskId, dependsOn: (n.dependsOn ?? []).map(d => ({...d}))})
     }
     for (const st of [...(model?.completed ?? []), ...(model?.pendingVerification ?? [])]) {
@@ -530,7 +553,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
     for (const n of all) n.dependsOn = n.dependsOn.filter(d => present.has(d.taskId) && d.taskId !== n.key.taskId)
     if (!all.length) return {nodes: all, view: null as null | {rows: NodeSpec[][]}}
     try { return {nodes: all, view: layout(all)} } catch { return {nodes: all, view: null as null | {rows: NodeSpec[][]}} }
-  }, [dagState, scopeKey, dagPhase, effProjectId, effVersionId, model])
+  }, [dagState, scopeKey, dagPhase, effProjectId, effVersionId, model, nonDefaultRef, current])
 
   const targetValue = targetInput !== null ? targetInput : String(model?.baseline?.previousRevision ?? '')
   const actionDraftKey = props.taskKey
@@ -575,8 +598,9 @@ export function ContinuityResume(props: ContinuityResumeProps) {
         <select aria-label={t('scopeProject')} data-testid="resume-project-select" value={effProjectId} disabled={loadBusy || previewBusy}
           onChange={e => {
             const pid = e.target.value
-            const firstVer = (props.projects ?? []).find(p => p.projectId === pid)?.versions[0]?.versionId ?? ''
-            setOverrides(cur => ({...cur, projectId: pid, versionId: firstVer}))
+            const targetOpt = (props.projects ?? []).find(p => p.projectId === pid)
+            const firstVer = targetOpt?.versions[0]?.versionId ?? ''
+            setOverrides({projectId: pid, versionId: firstVer, repoId: targetOpt?.binding?.repoId ?? '', ref: 'main'})
             props.onScopeChange?.(pid, firstVer)
           }}>
           <option value="">{t('unselected')}</option>
@@ -717,7 +741,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
       <div data-testid="resume-dag" className="c08-dag">
         {dagLayout.nodes.length === 0 ? <p className="list-empty">{t('noTasks')}</p>
           : dagLayout.view ? <DagCanvas rows={dagLayout.view.rows} label={n => `${n.key.phase}/${n.key.taskId}`} item={n => {
-            const href = safeTaskHref(n.key)
+            const href = safeTaskHref(n.key, linkScope)
             const st = [...(model?.completed ?? []), ...(model?.pendingVerification ?? [])].find(x => x.taskKey.taskId === n.key.taskId)
             return <div className="c08-dag-node">
               <a href={href} onClick={e => openLink(e, href)}>{n.key.phase}/{n.key.taskId}</a>
@@ -725,7 +749,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
             </div>
           }}/>
           : <div><p role="status">{t('dagUnavailable')}</p><ul>{dagLayout.nodes.map(n => {
-            const href = safeTaskHref(n.key)
+            const href = safeTaskHref(n.key, linkScope)
             return <li key={n.key.taskId}><a href={href} onClick={e => openLink(e, href)}>{n.key.phase}/{n.key.taskId}</a></li>
           })}</ul></div>}
       </div>
@@ -734,17 +758,17 @@ export function ContinuityResume(props: ContinuityResumeProps) {
     {view === 'list' && <>
       {showCompletedSection && <section className="c08-section" data-testid="resume-completed" aria-label={t('completed')}>
         <h3>{t('completed')} ({completedTasks.length})</h3>
-        <DataTable rows={completedTasks} columns={taskColumns} rowKey={r => safeTaskHref(r.taskKey)} empty={t('emptyCompleted')}/>
+        <DataTable rows={completedTasks} columns={taskColumns} rowKey={r => safeTaskHref(r.taskKey, linkScope)} empty={t('emptyCompleted')}/>
       </section>}
       {showPendingSection && <section className="c08-section" data-testid="resume-pending" aria-label={t('pending')}>
         <h3>{t('pending')} ({pendingTasks.length})</h3>
-        <DataTable rows={pendingTasks} columns={taskColumns} rowKey={r => safeTaskHref(r.taskKey)} empty={t('emptyPending')}/>
+        <DataTable rows={pendingTasks} columns={taskColumns} rowKey={r => safeTaskHref(r.taskKey, linkScope)} empty={t('emptyPending')}/>
         {model && model.external.pendingDecisions > 0 && <p className="c08-hint">{t('pendingDecisionsLabel')}: {model.external.pendingDecisions}</p>}
       </section>}
       <section className="c08-section" data-testid="resume-running" aria-label={t('running')}>
         <h3>{t('running')} ({model?.running.length ?? 0})</h3>
         {current?.tasksError && <p role="alert">{current.tasksError}</p>}
-        <DataTable rows={model?.running ?? []} columns={runningColumns} rowKey={r => safeTaskHref(r.key)} empty={t('emptyRunning')}/>
+        <DataTable rows={model?.running ?? []} columns={runningColumns} rowKey={r => safeTaskHref(r.key, linkScope)} empty={t('emptyRunning')}/>
         <p className="c08-hint">{t('queuedLabel')}: {model?.queuedCount ?? 0} · {t('leasesLabel')}: {model?.leaseRefs.length ?? 0}</p>
         <p className="c08-hint">{t('handoffNotice', {n: model?.activeHandoffs.length ?? 0})}</p>
       </section>
@@ -757,8 +781,8 @@ export function ContinuityResume(props: ContinuityResumeProps) {
           <strong>{c.title}</strong>{c.gaps.length > 0 && <> · <code>{c.gaps.join(', ')}</code></>}
           {c.reasons[0] && <div className="c08-hint">{c.reasons[0]}</div>}
         </li>)}
-        {model.blockedTasks.map(tk => <li key={'bt:' + safeTaskHref(tk.taskKey)}>
-          <a href={safeTaskHref(tk.taskKey)} onClick={e => openLink(e, safeTaskHref(tk.taskKey))}>{tk.taskKey.phase}/{tk.taskKey.taskId}</a>
+        {model.blockedTasks.map(tk => <li key={'bt:' + safeTaskHref(tk.taskKey, linkScope)}>
+          <a href={safeTaskHref(tk.taskKey, linkScope)} onClick={e => openLink(e, safeTaskHref(tk.taskKey, linkScope))}>{tk.taskKey.phase}/{tk.taskKey.taskId}</a>
           {' '}<code>{tk.reconciliation}</code> / <code>{tk.progress}</code>
         </li>)}
       </ul> : <p className="list-empty">{t('emptyBlocked')}</p>}
@@ -812,7 +836,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
         </p>
         <ul className="c08-blocked-list" data-testid="resume-parallel-tasks" style={{margin: '4px 0', paddingLeft: 18, maxWidth: '100%'}}>
           {coordination.parallel.map(item => <li key={itemKey(item.taskKey, 'par')} data-testid="resume-parallel-task" data-task-id={item.taskId} data-task-label={item.label}>
-            <a href={safeTaskHref(item.taskKey)} onClick={e => openLink(e, safeTaskHref(item.taskKey))}>{item.label}</a>
+            <a href={safeTaskHref(item.taskKey, linkScope)} onClick={e => openLink(e, safeTaskHref(item.taskKey, linkScope))}>{item.label}</a>
             <div className="c08-hint"><code>{item.resources.join(', ')}</code>{' · '}<code>{item.executionStatus}</code></div>
           </li>)}
         </ul>
@@ -857,12 +881,12 @@ export function ContinuityResume(props: ContinuityResumeProps) {
       </div> : nextCardsView.length > 0 ? <>
         {primaryNextView && <div className="c08-primary-next" data-testid="resume-primary-next" data-card-id={primaryNextView.cardId} data-action={primaryNextView.action}>
           {renderNextCardBody(primaryNextView)}
-          <p><a href={safeHref(primaryNextView.href, workbenchHref)} onClick={e => openLink(e, safeHref(primaryNextView?.href, workbenchHref))}>{t('openTarget')}</a></p>
+          <p><a href={scopedHref(primaryNextView.href, workbenchHref)} onClick={e => openLink(e, scopedHref(primaryNextView.href, workbenchHref))}>{t('openTarget')}</a></p>
         </div>}
         <ol className="c08-next-list">
           {nextCardsView.map(card => <li key={card.cardId} data-testid="resume-next-card" data-card-id={card.cardId} data-action={card.action}>
             {renderNextCardBody(card)}
-            <p><a href={safeHref(card.href, workbenchHref)} onClick={e => openLink(e, safeHref(card.href, workbenchHref))}>{t('openTarget')}</a></p>
+            <p><a href={scopedHref(card.href, workbenchHref)} onClick={e => openLink(e, scopedHref(card.href, workbenchHref))}>{t('openTarget')}</a></p>
           </li>)}
         </ol>
       </> : <p className="c08-hint">{t('nextIdle')}</p>}

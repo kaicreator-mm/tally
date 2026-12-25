@@ -48,7 +48,10 @@ export function AppShell({registry}:{registry:Registry}){
   const View=registry[page]
   let last:'workbench'|'engineering'|'resources'|null=null
   // A link of the shell names the page and what is selected, so that moving between pages keeps it.
-  const to=(target:Page)=>formatLocation({page:target,...state.selection})
+  const scopeParams=state.selection.projectId!==null&&state.route.projectId===state.selection.projectId?{
+    ...(state.route.repoId?{repoId:state.route.repoId}:{}),...(state.route.ref?{ref:state.route.ref}:{}),
+  }:{}
+  const to=(target:Page)=>formatLocation({page:target,...state.selection,...scopeParams})
   return <>
     <a className="w01-skip" href="#w01-main">{t('nav.skip')}</a>
     <div className="w01-shell">
@@ -131,11 +134,14 @@ function Breadcrumbs(){
   const project=state.catalog.projects.find(item=>item.projectId===projectId)
   const version=versionId===null?undefined:(state.catalog.versions[projectId??'']??[]).find(item=>item.versionId===versionId)
   // A link of the shell names the page and what is selected, so that moving between pages keeps it.
-  const to=(target:Page)=>formatLocation({page:target,...state.selection})
+  const scopeParams=projectId!==null&&state.route.projectId===projectId?{
+    ...(state.route.repoId?{repoId:state.route.repoId}:{}),...(state.route.ref?{ref:state.route.ref}:{}),
+  }:{}
+  const to=(target:Page)=>formatLocation({page:target,...state.selection,...scopeParams})
   return <nav className="w01-crumbs" aria-label={t('nav.breadcrumb')}>
     <ol>
       <li><a href={to('workbench')}>{t('nav.workspace')}</a></li>
-      {projectId!==null&&<li><a href={formatLocation({page:'projects',projectId})}>{project?.name??projectId}</a></li>}
+      {projectId!==null&&<li><a href={formatLocation({page:'projects',projectId,...scopeParams})}>{project?.name??projectId}</a></li>}
       {versionId!==null&&<li>{version?.canonicalVersion??versionId}</li>}
       <li aria-current="page">{t('nav.'+page)}</li>
     </ol>
