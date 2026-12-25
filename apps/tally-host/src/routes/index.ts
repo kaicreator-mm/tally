@@ -48,6 +48,10 @@ import {createContinuitySources} from '../continuity/sources/index.ts'
 import {createContinuityService} from '../continuity/service.ts'
 import type {ContinuityServicePorts} from '../continuity/service.ts'
 import {continuityRoutes} from '../continuity/routes.ts'
+import {createRcloneAdapter,normalizeApprovedRoots} from '../adapters/rclone/index.ts'
+import type {RcloneRunner,RcloneAdapterOptions} from '../adapters/rclone/index.ts'
+import {createExchangeService} from '../continuity/exchange/service.ts'
+import {exchangeRoutes} from '../continuity/exchange/routes.ts'
 import type {Scope as ContinuityScope,Evidence as ContinuityEvidence} from '../../../../packages/tally-contracts/src/continuity/index.ts'
 import type {ContinuityTaskSpec} from '../../../../packages/tally-engineering-business/src/index.ts'
 export {bindWorkflow} from './workflow.ts'
@@ -93,7 +97,10 @@ type Options=Services&{origin:string,installedGeneration?:number,
  workspacePath?:(repoId:Id,rootRef:string)=>string|null|undefined,
  githubTransport?:Transport,
  githubAuthorization?:()=>Promise<string|null>|string|null,
- continuityEvidence?:(subject:Id,scope:ContinuityScope)=>Promise<readonly ContinuityEvidence[]>}
+ continuityEvidence?:(subject:Id,scope:ContinuityScope)=>Promise<readonly ContinuityEvidence[]>,
+ // R8.2 T01 trusted Host exchange ports: runner, approved remoteKey/rootKey roots and read/write modes.
+ // Never accepted from HTTP; omitted/default roots keep Host startup independent of rclone.
+ exchange?:RcloneAdapterOptions,rcloneRunner?:RcloneRunner}
 const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,string>}).query??{}
 type PlanState='DRAFT'|'REVIEWED'|'APPROVED'|'FROZEN'
 type VersionSnapshot={phase:Phase,seq:number,revision:number,digest:string,state:PlanState,tasks:number,
@@ -830,6 +837,18 @@ export function registerRoutes(store:Store,opts:Options){
     listObservations:(_subject,sc)=>continuityStoreForNext.listObservations ? continuityStoreForNext.listObservations(scopeKeyOf(sc)) : [],
     ...(opts.continuityEvidence?{listEvidence:(subject,scope)=>opts.continuityEvidence!(subject,scope)}:{})},
   }))
+  // R8.2 T01 Drive configuration and Host exchange wiring: logical keys and mapping references only.
+  const exchangeConfig:RcloneAdapterOptions=opts.exchange??(opts.rcloneRunner?{runner:opts.rcloneRunner}:{})
+  const exchangeRoots=normalizeApprovedRoots(exchangeConfig)
+  const exchangeAdapter=createRcloneAdapter({
+   ...exchangeConfig,roots:exchangeRoots,
+   stagingRoot:exchangeConfig.stagingRoot??exchangeConfig.privateStagingRoot??join(dirname(store.path),'exchange-staging'),
+  })
+  const exchangeService=createExchangeService({
+   store,projects:ports.projects,sessions,adapter:exchangeAdapter,roots:exchangeRoots,
+   clock:()=>ports.clock.now(),
+  },{origin:opts.origin,enabled:exchangeConfig.enabled!==false})
+  routes.push(...exchangeRoutes({service:exchangeService}))
   return routes
  }})
  return {routes:host.routes,handle:(request:Request)=>requestPlans.run(new Map(),()=>host.handle(request)),

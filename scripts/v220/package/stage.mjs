@@ -30,10 +30,13 @@ function copy(from,to,keep=()=>true){
  else if(keep(from))copyFileSync(from,to,constants.COPYFILE_EXCL)
 }
 const simulationAcceptance=join(source,'apps','tally-host','src','simulation-project','host-acceptance','orders-csv.test.mjs')
+const r4Snapshot=join(source,'apps/tally-host/src/elements/r4')+sep
+const keepSource=f=>f===simulationAcceptance||!f.endsWith('.test.ts')&&(f.endsWith('.ts')||
+ (f.startsWith(r4Snapshot)&&!f.endsWith('.d.mts')&&/\.(mjs|json|md)$/.test(f))||
+ (f.startsWith(join(source,'packages/tally-engineering-business/src/knowledge/import/sources')+sep)&&/\.(json|tsv)$/.test(f)))
 for(const pkg of ['apps/tally-host','packages/tally-engineering-business','packages/tally-contracts']){
  const path=pkg+'/src'
- copy(join(source,path),join(out,path),f=>f===simulationAcceptance||!f.endsWith('.test.ts')&&(f.endsWith('.ts')||
-  (f.startsWith(join(source,'packages/tally-engineering-business/src/knowledge/import/sources')+sep)&&/\.(json|tsv)$/.test(f))))
+ copy(join(source,path),join(out,path),keepSource)
 }
 const business='packages/tally-engineering-business/'
 copy(join(source,business,'v220.ts'),join(out,business,'v220.ts'))

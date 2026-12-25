@@ -1,0 +1,363 @@
+{
+  "schema": "domain-elements-r4-source-lock/v1",
+  "source": {
+    "commit": "c0b03c7362f665f5b3ec2837173e9ea341631660",
+    "tree": "4d540012d87e3aa8bc4f06650a5b8ff5c3dd1fcc",
+    "parent": "752486f875518efb5f90f484184af7568d8a6487",
+    "branch": "task/domain-elements-r4-exchange",
+    "isFinalConsumptionLock": true,
+    "warning": "Consumers must lock commit c0b03c7362f665f5b3ec2837173e9ea341631660 (tree 4d540012d87e3aa8bc4f06650a5b8ff5c3dd1fcc); earlier E04 registration commit 752486f... has the P1 overwrite defect and is not the final lock."
+  },
+  "commitChain": {
+    "baseline": {
+      "commit": "b0a047437a0cc9efb9d621861cffa2593d8a2e81",
+      "tree": "aac0cc9a02f0932ae3d7e9dc82b22bfb2ad761b2"
+    },
+    "plan": {
+      "commit": "31ae40b61fe39d686f549cf43ab23e975c6c569c",
+      "tree": "087cc937b0c3bcf677a3cecf5dd2975c7f72fd0b"
+    },
+    "E01": {
+      "commit": "a7a914051e84b0102b0f6a12abfe3d6460578206",
+      "tree": "001f517996f01a1d641e3f65d9cbe3eff74b62cb"
+    },
+    "E02": {
+      "commit": "289bb4b67bc75845ded9eb3040f3bdd1f8d46851",
+      "tree": "077ba6c480cebd14adad45654734969512f03e6b"
+    },
+    "E03": {
+      "commit": "eb6610ed0610a1f6faf5e6b8c85e3e66b8c53747",
+      "tree": "7288097bd7de5381213cd5fe04dc102dc3860d83"
+    },
+    "E04_registration": {
+      "commit": "752486f875518efb5f90f484184af7568d8a6487",
+      "tree": "4639efdc9a64a023e2e6bd067c421583504e0557"
+    },
+    "finalSourceOverwriteFix": {
+      "commit": "c0b03c7362f665f5b3ec2837173e9ea341631660",
+      "tree": "4d540012d87e3aa8bc4f06650a5b8ff5c3dd1fcc"
+    }
+  },
+  "package": {
+    "name": "@kaicreator/de-exchange",
+    "version": "0.1.0-alpha.4",
+    "type": "module",
+    "engines": {
+      "node": ">=24"
+    },
+    "main": "./index.mjs",
+    "exports": {
+      ".": "./index.mjs",
+      "./rclone": "./rclone.mjs"
+    },
+    "dependencies": {},
+    "peerDependencies": {},
+    "filesPacked": [
+      "*.mjs",
+      "elements.json",
+      "SKILL.md"
+    ],
+    "buildCommand": "none — plain Node 24 ESM UTF-8 LF source modules (no bundler/transpiler)",
+    "entryPoints": [
+      "packages/exchange/index.mjs",
+      "packages/exchange/rclone.mjs"
+    ],
+    "registryElements": [
+      {
+        "id": "storage.rclone",
+        "symbol": "rclone",
+        "inputContract": "rclone-request-v1",
+        "outputContract": "rclone-result-v1"
+      },
+      {
+        "id": "artifact.manifest",
+        "symbol": "manifest",
+        "inputContract": "manifest-request-v1",
+        "outputContract": "manifest-result-v1"
+      },
+      {
+        "id": "artifact.exchange",
+        "symbol": "exchange",
+        "inputContract": "exchange-request-v1",
+        "outputContract": "exchange-result-v1"
+      },
+      {
+        "id": "agent.handoff.package",
+        "symbol": "handoffPackage",
+        "inputContract": "handoff-request-v1",
+        "outputContract": "handoff-result-v1"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "packages/exchange/SKILL.md",
+      "packagedPath": "package/SKILL.md",
+      "bytes": 26653,
+      "sha256": "1a5606beebb6e82423bfce2da71daee849c2de3d671c0c483ce7c98d944c7c20",
+      "gitBlobSha1": "61f2148fd2416099c205483d8b688febab1a2305",
+      "crossChecked": {
+        "gitCommitBlobEqualsWorktree": true,
+        "matchesFreshOfflineTgzEntrySha256": true,
+        "matchesStandaloneInstalledSha256": true,
+        "matchesBundleInstalledSha256": true
+      }
+    },
+    {
+      "path": "packages/exchange/elements.json",
+      "packagedPath": "package/elements.json",
+      "bytes": 18955,
+      "sha256": "1d33ba35bf698cdd940741daaab244f78be28126352cb48de27708234178c07b",
+      "gitBlobSha1": "44ae0de532bc76310c703f093359107f24828dcd",
+      "crossChecked": {
+        "gitCommitBlobEqualsWorktree": true,
+        "matchesFreshOfflineTgzEntrySha256": true,
+        "matchesStandaloneInstalledSha256": true,
+        "matchesBundleInstalledSha256": true
+      }
+    },
+    {
+      "path": "packages/exchange/exchange.mjs",
+      "packagedPath": "package/exchange.mjs",
+      "bytes": 56335,
+      "sha256": "10c2c5602011e55ec396e0726640ce759cb04532dc119b3e7f5107cba1ce5939",
+      "gitBlobSha1": "dd4bffc640dd4fe312246df701532bd20ddd7013",
+      "crossChecked": {
+        "gitCommitBlobEqualsWorktree": true,
+        "matchesFreshOfflineTgzEntrySha256": true,
+        "matchesStandaloneInstalledSha256": true,
+        "matchesBundleInstalledSha256": true
+      }
+    },
+    {
+      "path": "packages/exchange/handoff.mjs",
+      "packagedPath": "package/handoff.mjs",
+      "bytes": 28022,
+      "sha256": "8d17528332c592f87cff424ca8153a9ab3076dc299fc883746f00cc842bbad45",
+      "gitBlobSha1": "bdf0c49ff779ea6a3cee64e03bb07686d648974c",
+      "crossChecked": {
+        "gitCommitBlobEqualsWorktree": true,
+        "matchesFreshOfflineTgzEntrySha256": true,
+        "matchesStandaloneInstalledSha256": true,
+        "matchesBundleInstalledSha256": true
+      }
+    },
+    {
+      "path": "packages/exchange/index.mjs",
+      "packagedPath": "package/index.mjs",
+      "bytes": 587,
+      "sha256": "1f4c5d1fb34a5873fb6d5b44d39fab4d65f70a6d833dc6f068fd3da712350bc2",
+      "gitBlobSha1": "143e451da60c6ad02be03d45e0404a30c09c476b",
+      "crossChecked": {
+        "gitCommitBlobEqualsWorktree": true,
+        "matchesFreshOfflineTgzEntrySha256": true,
+        "matchesStandaloneInstalledSha256": true,
+        "matchesBundleInstalledSha256": true
+      }
+    },
+    {
+      "path": "packages/exchange/manifest.mjs",
+      "packagedPath": "package/manifest.mjs",
+      "bytes": 23888,
+      "sha256": "a31bb92ff34983fe5670b21d1222306249ad76a2395986a0d9c780baeefb4e65",
+      "gitBlobSha1": "466a4fa836ea00a682a657fa5b075a53f1181e74",
+      "crossChecked": {
+        "gitCommitBlobEqualsWorktree": true,
+        "matchesFreshOfflineTgzEntrySha256": true,
+        "matchesStandaloneInstalledSha256": true,
+        "matchesBundleInstalledSha256": true
+      }
+    },
+    {
+      "path": "packages/exchange/package.json",
+      "packagedPath": "package/package.json",
+      "bytes": 271,
+      "sha256": "a6487339fd43e97f0a055e3eb0625d33e7b5756ed7fb9babbfae5072397ebe04",
+      "gitBlobSha1": "abcb6a4236581211317b90f193e47b46dde33998",
+      "crossChecked": {
+        "gitCommitBlobEqualsWorktree": true,
+        "matchesFreshOfflineTgzEntrySha256": true,
+        "matchesStandaloneInstalledSha256": true,
+        "matchesBundleInstalledSha256": true
+      }
+    },
+    {
+      "path": "packages/exchange/rclone.mjs",
+      "packagedPath": "package/rclone.mjs",
+      "bytes": 29542,
+      "sha256": "79d1d37e1b21ce156863404886c926ca1c1db25c958a2922356e010cc193ec90",
+      "gitBlobSha1": "629f5bf6b776915dc67bfc270773a55673045234",
+      "crossChecked": {
+        "gitCommitBlobEqualsWorktree": true,
+        "matchesFreshOfflineTgzEntrySha256": true,
+        "matchesStandaloneInstalledSha256": true,
+        "matchesBundleInstalledSha256": true
+      }
+    }
+  ],
+  "cliPackage": {
+    "name": "@kaicreator/domain-elements-cli",
+    "version": "0.1.0-alpha.4",
+    "type": "module",
+    "engines": {
+      "node": ">=24"
+    },
+    "bin": {
+      "de": "./de.mjs"
+    },
+    "exports": "./registry.mjs",
+    "dependencies": {
+      "@kaicreator/de-data": "0.1.0-alpha.2",
+      "@kaicreator/de-engineering": "0.1.0-alpha.2",
+      "@kaicreator/de-ui": "0.1.0-alpha.4",
+      "@kaicreator/de-core": "0.1.0-alpha.4",
+      "@kaicreator/de-agent": "0.1.0-alpha.4",
+      "@kaicreator/de-exchange": "0.1.0-alpha.4"
+    },
+    "files": [
+      {
+        "path": "packages/cli/bindings.mjs",
+        "packagedPath": "package/bindings.mjs",
+        "bytes": 1269,
+        "sha256": "6ccc8009fbdc5eb0aa354f29e4814dd8e1aeaffdde052466a245dfb982e79f05",
+        "gitBlobSha1": "fbb33045f97dc0b064d1d03572ffa1c1f4e00287",
+        "crossChecked": {
+          "gitCommitBlobEqualsWorktree": true,
+          "matchesFreshOfflineTgzEntrySha256": true,
+          "matchesBundleInstalledSha256": true
+        }
+      },
+      {
+        "path": "packages/cli/catalog.json",
+        "packagedPath": "package/catalog.json",
+        "bytes": 278153,
+        "sha256": "43c8821051c9523863dd4dc222d4b7580a6b4fabfaffed460614249d041a8e23",
+        "gitBlobSha1": "6c79d145e13bace0775e8dbf85dc7c6ff243b889",
+        "crossChecked": {
+          "gitCommitBlobEqualsWorktree": true,
+          "matchesFreshOfflineTgzEntrySha256": true,
+          "matchesBundleInstalledSha256": true
+        }
+      },
+      {
+        "path": "packages/cli/contracts.mjs",
+        "packagedPath": "package/contracts.mjs",
+        "bytes": 19176,
+        "sha256": "7f063cecc3f62eddf5d29e1d8d441cae6552705f5cfa64c1371df188c2b5afcf",
+        "gitBlobSha1": "6fdd5bcb4735959905d28f6194282d94d086ce78",
+        "crossChecked": {
+          "gitCommitBlobEqualsWorktree": true,
+          "matchesFreshOfflineTgzEntrySha256": true,
+          "matchesBundleInstalledSha256": true
+        }
+      },
+      {
+        "path": "packages/cli/de.mjs",
+        "packagedPath": "package/de.mjs",
+        "bytes": 1587,
+        "sha256": "a9af6a98defdcefda6f72610c15e563a656cf1886a2c15ac127c15f92738218d",
+        "gitBlobSha1": "d2ae57a8edefb36bbbb64316f24aa45e364e13a9",
+        "crossChecked": {
+          "gitCommitBlobEqualsWorktree": true,
+          "matchesFreshOfflineTgzEntrySha256": true,
+          "matchesBundleInstalledSha256": true
+        }
+      },
+      {
+        "path": "packages/cli/feedback.mjs",
+        "packagedPath": "package/feedback.mjs",
+        "bytes": 3609,
+        "sha256": "ff8a02193f133dfbf5abffe109bdbc378fc5d23316439bf95e98771d2ba787d5",
+        "gitBlobSha1": "35d22d65b78bf7dbc0b8d3a333e1111fec94ee61",
+        "crossChecked": {
+          "gitCommitBlobEqualsWorktree": true,
+          "matchesFreshOfflineTgzEntrySha256": true,
+          "matchesBundleInstalledSha256": true
+        }
+      },
+      {
+        "path": "packages/cli/package.json",
+        "packagedPath": "package/package.json",
+        "bytes": 553,
+        "sha256": "03a3409ae8dfd99b26c05fe35c5eb21c4124f652ab751bfd1fb3a35ae68d8378",
+        "gitBlobSha1": "553cc2575857572eea8e4157b21c20afab3d6373",
+        "crossChecked": {
+          "gitCommitBlobEqualsWorktree": true,
+          "matchesFreshOfflineTgzEntrySha256": true,
+          "matchesBundleInstalledSha256": true
+        }
+      },
+      {
+        "path": "packages/cli/registry.mjs",
+        "packagedPath": "package/registry.mjs",
+        "bytes": 4924,
+        "sha256": "94f1c684a14abc540bc29ebc8dbb994602bc83cf8a7cda02c329421fb6a5d0e4",
+        "gitBlobSha1": "2ea6d352d8b69548cb8cbaa5a185e37aac8ad0da",
+        "crossChecked": {
+          "gitCommitBlobEqualsWorktree": true,
+          "matchesFreshOfflineTgzEntrySha256": true,
+          "matchesBundleInstalledSha256": true
+        }
+      }
+    ]
+  },
+  "buildPackAndOfflineInstallCommands": {
+    "catalog": "npm run catalog",
+    "catalogCheck": "node tools/catalog.mjs --check",
+    "check": "npm run check",
+    "bundleExport": "node tools/bundle.mjs export <fresh-empty-dir>",
+    "bundleVerify": "node tools/bundle.mjs verify <bundle-dir>",
+    "standalonePack": "npm pack packages/exchange --offline --ignore-scripts --no-audit --no-fund",
+    "standaloneOfflineInstall": "npm install <kaicreator-de-exchange-0.1.0-alpha.4.tgz> --offline --ignore-scripts --no-audit --no-fund --loglevel=error --cache <fresh-empty-cache-dir>",
+    "bundleOfflineInstall": "npm install <6 capability .tgz + cli .tgz = 7 archives> --offline --ignore-scripts --no-audit --no-fund --loglevel=error --cache <fresh-empty-cache-dir>"
+  },
+  "dependenciesClosure": [
+    {
+      "name": "@kaicreator/de-data",
+      "version": "0.1.0-alpha.2",
+      "dependencies": {}
+    },
+    {
+      "name": "@kaicreator/de-engineering",
+      "version": "0.1.0-alpha.2",
+      "dependencies": {}
+    },
+    {
+      "name": "@kaicreator/de-ui",
+      "version": "0.1.0-alpha.4",
+      "dependencies": {}
+    },
+    {
+      "name": "@kaicreator/de-core",
+      "version": "0.1.0-alpha.4",
+      "dependencies": {}
+    },
+    {
+      "name": "@kaicreator/de-agent",
+      "version": "0.1.0-alpha.4",
+      "dependencies": {}
+    },
+    {
+      "name": "@kaicreator/de-exchange",
+      "version": "0.1.0-alpha.4",
+      "dependencies": {}
+    },
+    {
+      "name": "@kaicreator/domain-elements-cli",
+      "version": "0.1.0-alpha.4",
+      "dependencies": {
+        "@kaicreator/de-data": "0.1.0-alpha.2",
+        "@kaicreator/de-engineering": "0.1.0-alpha.2",
+        "@kaicreator/de-ui": "0.1.0-alpha.4",
+        "@kaicreator/de-core": "0.1.0-alpha.4",
+        "@kaicreator/de-agent": "0.1.0-alpha.4",
+        "@kaicreator/de-exchange": "0.1.0-alpha.4"
+      }
+    }
+  ],
+  "externalRequirements": {
+    "node": ">=24",
+    "rclone": "external binary supplied by Host absolute executable path only for storage.rclone real execution (tested locally with rclone v1.75.1); NOT an npm dependency; de run itself never spawns rclone"
+  },
+  "integrityNote": "Per-file SHA-256 computed directly from git commit blob bytes of source.commit, verified equal to worktree files, fresh official bundle tgz entries and freshly offline-installed files. Tarball digests are not used as sole lock proof."
+}

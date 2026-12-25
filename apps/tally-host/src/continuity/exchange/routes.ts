@@ -1,0 +1,73 @@
+import {Refusal} from '../../ports/index.ts'
+import type {Context, Request} from '../../ports/index.ts'
+import type {Step} from '../../entry.ts'
+import {RcloneAdapterError} from '../../adapters/rclone/index.ts'
+import {ExchangeError} from './service.ts'
+import type {ExchangeService} from './service.ts'
+
+// R8.2 T01 exchange HTTP routes under /api/v1/continuity/exchange. Only configuration/probe/bind and
+// read-back endpoints live here (T02 scan and later package workflows are deliberately absent).
+
+export const EXCHANGE_ROUTE_PATHS = [
+  'POST /api/v1/continuity/exchange/probe',
+  'POST /api/v1/continuity/exchange/bind',
+  'GET /api/v1/continuity/exchange/mappings',
+  'GET /api/v1/continuity/exchange/options',
+] as const
+
+function queryOf(ctx: Context): Record<string, string> {
+  const q = (ctx.request as Request & {query?: Record<string, string>}).query
+  if (q && typeof q === 'object') return q
+  const at = ctx.request.path.indexOf('?')
+  if (at < 0) return {}
+  try { return Object.fromEntries(new URLSearchParams(ctx.request.path.slice(at + 1))) } catch { return {} }
+}
+
+function problemBody(ctx: Context, e: ExchangeError): {status: number, body: unknown} {
+  const error: Record<string, unknown> = {
+    code: e.code,
+    traceId: String(ctx.traceId || 'trace'),
+    retryable: e.retryable,
+    actions: e.actions.map(String),
+    next: e.next,
+    message: e.safeMessage,
+  }
+  if (e.path !== undefined) error.path = e.path
+  if (e.reason !== undefined) error.reason = e.reason
+  if (e.readOnly !== undefined) error.readOnly = e.readOnly
+  return {status: e.status, body: {error}}
+}
+
+export function exchangeRoutes(deps: {service: ExchangeService}): Step[] {
+  const {service} = deps
+  const exact = (method: Step['method'], path: string, run: Step['run']): Step => ({
+    method, path,
+    pattern: new RegExp('^' + path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'),
+    run: async (ctx, arg) => {
+      try {
+        return await run(ctx, arg)
+      } catch (e) {
+        if (e instanceof ExchangeError) return problemBody(ctx, e)
+        if (e instanceof Refusal) throw e
+        if (e instanceof RcloneAdapterError) {
+          return problemBody(ctx, new ExchangeError(e.status, e.code, {
+            retryable: e.retryable, next: e.next, message: e.message, actions: e.actions,
+            ...(e.reason !== undefined ? {reason: e.reason} : {}),
+            ...(e.readOnly !== undefined ? {readOnly: e.readOnly} : {}),
+          }))
+        }
+        return {
+          status: 500,
+          body: {error: {code: 'INTERNAL', traceId: String(ctx.traceId || 'trace'), retryable: false, actions: ['retry'], next: 'Retry the request or contact the Host operator with the trace id.', message: 'Internal Host error.'}},
+        }
+      }
+    },
+  })
+
+  return [
+    exact('POST', '/api/v1/continuity/exchange/probe', async (ctx) => ({status: 200, body: await service.probe(ctx, ctx.request.body ?? {})})),
+    exact('POST', '/api/v1/continuity/exchange/bind', async (ctx) => ({status: 200, body: await service.bind(ctx, ctx.request.body ?? {})})),
+    exact('GET', '/api/v1/continuity/exchange/mappings', async ctx => ({status: 200, body: await service.listMappings(ctx, queryOf(ctx))})),
+    exact('GET', '/api/v1/continuity/exchange/options', async ctx => ({status: 200, body: await service.listOptions(ctx, queryOf(ctx))})),
+  ]
+}

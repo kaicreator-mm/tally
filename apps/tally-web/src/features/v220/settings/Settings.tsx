@@ -5,10 +5,14 @@ import {kinds,concurrencyRange,saveConfig,validate,checked,validateAgentConcurre
 import {DataTable} from '../list/index.ts'
 import type {Column} from '../list/index.ts'
 import type {Config,Probe,CliStatus} from './index.ts'
+import {createBrowserExchangePorts} from './exchange.ts'
+import type {ExchangeBrowserPorts} from './exchange.ts'
+import {DriveExchange} from './DriveExchange.tsx'
 export type Ports={
  probe:(value:Config)=>Promise<Probe>,save:(value:ReturnType<typeof saveConfig>)=>Promise<Config>,
  preferences?:(language:Lang,background:string,agentConcurrency:number)=>Promise<void>,
  rotate?:(old:string,next:string)=>Promise<void>,bindRepository?:(repository:string)=>Promise<void>,
+ exchange?:ExchangeBrowserPorts,
  expired?:()=>void,back?:()=>void,reload?:()=>void
 }
 export function Account({ports,lang,background='system',agentConcurrency=3,onPreferences}:{ports:Ports,lang:Lang,background?:string,agentConcurrency?:number,onPreferences?:(background:string,concurrency:number)=>void}){
@@ -39,7 +43,7 @@ export function Account({ports,lang,background='system',agentConcurrency=3,onPre
  <button disabled={busy||!canRotate}>{t[16]}</button></form><p role="status">{status}</p></section>
 }
 export type SettingsProject={name?:string,repository?:string|null,access?:string}
-type Section=typeof kinds[number]|'System'
+type Section=typeof kinds[number]|'System'|'Drive'
 type Props={projectId:string,subject:string,lang:Lang,profiles:Config[],ports:Ports,background?:string,agentConcurrency?:number,
  localOnly?:boolean,project?:SettingsProject,cli?:CliStatus[]|unknown,cliFailed?:boolean,initialKind?:Section|'Account',accountName?:string}
 export function Settings(p:Props){
@@ -112,7 +116,10 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
   }catch(err){if(rev===current.current){setProbe(null);set(t[15]);if(err instanceof Error&&err.message==='SESSION_EXPIRED')ports.expired?.()}}
   finally{lock(false)}
  }
- const tabs:readonly Section[]=[...kinds,'System']
+ const tabs:readonly Section[]=[...kinds,'Drive','System']
+ const fallbackExchange=useRef<ExchangeBrowserPorts|null>(null)
+ if(fallbackExchange.current===null)fallbackExchange.current=createBrowserExchangePorts()
+ const drivePorts=ports.exchange??fallbackExchange.current
  const ci=ciState(a)
  const ghCli=cliRows.find(row=>row.id==='gh')
  const authStatus=!ghCli?.available?(en?'Not connected — this host exposes no GitHub device-auth session; gh CLI is unavailable.':'未连接 — 当前 Host 未提供 GitHub 设备认证会话；gh CLI 不可用。')
@@ -165,7 +172,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
  return <section><h2>{hasProject?`${t[21]} · ${projectId}`:t[21]}</h2><nav aria-label={en?'Settings sections':'设置分组'}>{tabs.map(k=>
   <button type="button" key={k} aria-pressed={kind===k} disabled={busy} onClick={()=>{invalidate();setLlmKey('');setRemoveKey(false);choose(k)}}>{k==='System'?t[4]:k}</button>)}</nav>
  {!hasProject?<p role="status">{en?'No project selected. Project-scoped profile fields stay disabled until you choose a project; CLI inventory, SDK information, CI/GitHub guidance and System account remain available.':'未选择项目。项目配置字段在选择项目前不可用；仍可查看 CLI 清单、SDK 信息、CI/GitHub 指引与系统账户。'}</p>:null}
-  {localOnly&&kind!=='LLM'?<p role="status">{en?'Project profile service is not connected (local-only). Project sections stay available for inspection and repair; account preferences can still be saved.':'项目配置服务未连接（local-only）。项目分组仍可查看与排查，账户偏好仍可保存。'}</p>:null}
+  {localOnly&&kind!=='LLM'&&kind!=='Drive'?<p role="status">{en?'Project profile service is not connected (local-only). Project sections stay available for inspection and repair; account preferences can still be saved.':'项目配置服务未连接（local-only）。项目分组仍可查看与排查，账户偏好仍可保存。'}</p>:null}
  {kind==='System'?<section><h3>{en?'System account':'系统账户'}</h3>
   <dl><div><dt>{en?'Account':'账号'}</dt><dd>{accountName??subject}</dd></div><div><dt>{en?'Account ID':'账户标识'}</dt><dd>{subject}</dd></div></dl>
   <Account ports={ports} lang={lang} background={backgroundValue} agentConcurrency={concurrency} onPreferences={(nextBackground,nextConcurrency)=>{setBackgroundValue(nextBackground);setConcurrency(nextConcurrency)}}/></section>
@@ -224,7 +231,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
    <div><dt>{en?'Lock integrity':'锁完整性'}</dt><dd><code>{sdkInfo.integrity}</code></dd></div></dl>
    <p>{en?'The SDK is managed as an independent project and supports the same five engineering phases.':'SDK 以独立项目管理，支持相同的五个工程环节。'}</p>
    <nav aria-label={en?'SDK links':'SDK 链接'}><a href={links.projects}>{en?'Open projects':'进入项目'}</a>{' · '}<a href={links.components}>{en?'Open components':'进入组件库'}</a></nav></section>:null}
-  {kind==='LLM'?llmForm:profileForm}
+  {kind==='Drive'?<DriveExchange projectId={projectId} lang={lang} ports={drivePorts} repoId={project?.repository??''} {...(ports.expired?{onExpired:ports.expired}:{})}/>:kind==='LLM'?llmForm:profileForm}
  </>}
  <footer>{ports.reload?<button type="button" disabled={busy} onClick={()=>ports.reload?.()}>{en?'Refresh':'刷新'}</button>:null}
   <button type="button" disabled={busy||!ports.back} onClick={()=>ports.back?.()}>{t[17]}</button></footer></section>

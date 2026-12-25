@@ -65,6 +65,16 @@ function services(provide,context){
    for(const [tool,path] of Object.entries(value)){
     if(!['git','gh','codex','zcode'].includes(tool)||typeof path!=='string'||!isAbsolute(path))throw Error('INVALID_PORTS')
    }
+  }else if(key==='exchange'){
+   // Trusted embedding-only exchange bindings. HTTP never supplies executable, roots or runner.
+   if(!value||Object.getPrototypeOf(value)!==Object.prototype)throw Error('INVALID_PORTS')
+   const allowed=['enabled','executable','executablePath','runner','versionRunner','roots','remotes','staging','stagingRoot','privateStagingRoot','stagingDir','configPath','configDir','homeDir','tempDir','cacheDir','env','limits','onElementCall']
+   for(const k of Reflect.ownKeys(value)){
+    if(typeof k!=='string'||!allowed.includes(k))throw Error('INVALID_PORTS')
+    const v=Object.getOwnPropertyDescriptor(value,k)?.value
+    if(['runner','versionRunner','onElementCall'].includes(k)){if(typeof v!=='function')throw Error('INVALID_PORTS')}
+    else if(k==='enabled'&&typeof v!=='boolean')throw Error('INVALID_PORTS')
+   }
   }else throw Error('INVALID_PORTS')
   ports[key]=value
  }
