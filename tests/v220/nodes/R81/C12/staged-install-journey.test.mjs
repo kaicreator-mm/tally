@@ -171,6 +171,11 @@ test('CLI subprocess and MCP stdio parity with Web HTTP and read-only MCP on sta
       })
     })
     h=await startStagedInProcess({out:s.out,pin:s.pin,mode:'open',location:dataDir,provide})
+    // Re-bind owner auth to the restarted Host origin (new port/origin check, fresh session cookie and CSRF token).
+    const relog=await fetch(h.origin+'/api/v1/session',{method:'POST',headers:{origin:h.origin,'content-type':'application/json'},body:JSON.stringify({name:'climcp',password:'password-123'})})
+    assert.equal(relog.status,200,'owner relogin after restart failed: '+relog.status)
+    const newCookie=relog.headers.get('set-cookie').split(';')[0],newCsrf=(await relog.json()).session.csrfToken
+    const auth2={cookie:newCookie,'x-csrf-token':newCsrf,origin:h.origin,'content-type':'application/json','connection':'close'}
     const ol=await fetch(h.origin+'/api/v1/session',{method:'POST',headers:{origin:h.origin,'content-type':'application/json'},body:JSON.stringify({name:'outsider',password:'password-123'})})
     assert.equal(ol.status,200)
     const oCookie=ol.headers.get('set-cookie').split(';')[0]
@@ -180,16 +185,17 @@ test('CLI subprocess and MCP stdio parity with Web HTTP and read-only MCP on sta
     assert.equal((await oList.json()).data.length,0)
 
     // Restore new revision preserves prior apply receipt.
-    const pv2=await fetch(h.origin+'/api/v1/continuity/preview',{method:'POST',headers:auth,body:JSON.stringify({...scope,github:false,local:{alias:'ws-local',read:true},revision:ap.body.revision})})
+    const pv2=await fetch(h.origin+'/api/v1/continuity/preview',{method:'POST',headers:auth2,body:JSON.stringify({...scope,github:false,local:{alias:'ws-local',read:true},revision:ap.body.revision})})
     const p2=await pv2.json()
-    const ap2=await fetch(h.origin+'/api/v1/continuity/apply',{method:'POST',headers:auth,body:JSON.stringify({...scope,previewId:p2.previewId,sourceDigest:p2.sourceDigest,expectedRevision:p2.expectedRevision,requestId:'c12-node-apply-2',decisions:[]})})
-    assert.equal(ap2.status,200)
-    const restore=await fetch(h.origin+'/api/v1/continuity/restore',{method:'POST',headers:auth,body:JSON.stringify({...scope,targetRevision:1,expectedRevision:2,requestId:'c12-node-restore-1'})})
+    assert.equal(pv2.status,200,'post-restart preview failed: '+JSON.stringify(p2).slice(0,300))
+    const ap2=await fetch(h.origin+'/api/v1/continuity/apply',{method:'POST',headers:auth2,body:JSON.stringify({...scope,previewId:p2.previewId,sourceDigest:p2.sourceDigest,expectedRevision:p2.expectedRevision,requestId:'c12-node-apply-2',decisions:[]})})
+    assert.equal(ap2.status,200,'post-restart apply failed: '+(await ap2.clone().text()).slice(0,300))
+    const restore=await fetch(h.origin+'/api/v1/continuity/restore',{method:'POST',headers:auth2,body:JSON.stringify({...scope,targetRevision:1,expectedRevision:2,requestId:'c12-node-restore-1'})})
     assert.equal(restore.status,200,await restore.clone().text())
     const rBody=await restore.json()
     assert.equal(rBody.revision,3)
     assert.equal(rBody.previousRevision,2)
-    const oldRcpt=await fetch(h.origin+'/api/v1/continuity/apply?'+new URLSearchParams({projectId,versionId,requestId:'c12-node-cli-apply-1'}),{headers:{cookie}})
+    const oldRcpt=await fetch(h.origin+'/api/v1/continuity/apply?'+new URLSearchParams({projectId,versionId,requestId:'c12-node-cli-apply-1'}),{headers:auth2})
     assert.equal(oldRcpt.status,200)
     assert.equal((await oldRcpt.json()).snapshot.revision,1)
   }finally{

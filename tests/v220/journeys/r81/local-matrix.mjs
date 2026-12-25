@@ -120,8 +120,8 @@ step({id:'R8-W01-W02-W04-W06-W10-node-sum',inputSummary:'Aggregate node test cou
     let p=0,f=0,s=0
     for(const id of ids){const r=rows.find(x=>x.id===id);p+=r.passFailSkip.pass;f+=r.passFailSkip.fail;s+=r.passFailSkip.skip}
     const r8=rows.find(x=>x.id==='R8-node-tests')
-    const totalP=p+r8.pass,totalF=f+r8.fail,totalS=s+r8.skip
-    return {pass:totalP,fail:totalF,skip:totalS,exitCodes:[totalF===0?0:1],observed:{wProbePassed:p,wProbeSum:ids.map(id=>rows.find(x=>x.id===id).passFailSkip.pass).join('+'),r8NodePassed:r8.pass,totalPassed:totalP,totalFail:totalF,totalSkip:totalS,historicalR8Reference:'128/129 node (missing W02 tgz on historical run), Web 167/167, browser scripts 8/8 — historical numbers preserved unchanged'}}
+    const totalP=p+r8.passFailSkip.pass,totalF=f+r8.passFailSkip.fail,totalS=s+r8.passFailSkip.skip
+    return {pass:totalP,fail:totalF,skip:totalS,exitCodes:[totalF===0?0:1],observed:{wProbePassed:p,wProbeSum:ids.map(id=>rows.find(x=>x.id===id).passFailSkip.pass).join('+'),r8NodePassed:r8.passFailSkip.pass,totalPassed:totalP,totalFail:totalF,totalSkip:totalS,historicalR8Reference:'128/129 node (missing W02 tgz on historical run), Web 167/167, browser scripts 8/8 — historical numbers preserved unchanged'}}
   }})
 
 for(const [id,files,label] of [

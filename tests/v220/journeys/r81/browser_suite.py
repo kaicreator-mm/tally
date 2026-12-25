@@ -242,6 +242,8 @@ with sync_playwright() as api:
                 p.reload(wait_until='domcontentloaded')
                 p.locator('.w01-shell').wait_for(state='visible')
                 assert p.locator('#w01-name').count() == 0, 'login form shown after reload'
+                p.wait_for_function("() => { const r = document.querySelector('[data-testid=\"continuity-resume\"]'); return r && r.getAttribute('data-initialized') === 'true'; }", timeout=30000)
+                expect(p.get_by_test_id('resume-baseline').first).to_have_attribute('data-revision', str(state_info['revA']), timeout=30000)
                 rev = p.get_by_test_id('resume-baseline').first.get_attribute('data-revision')
                 assert rev == state_info.get('revA'), f'revision changed on reload {state_info.get("revA")} -> {rev}'
                 return {'revision': rev}
@@ -300,8 +302,11 @@ with sync_playwright() as api:
                 p.locator('#w01-name').wait_for(state='visible', timeout=20000)
                 login_if_needed()
                 goto(wb_url(A))
+                p.get_by_test_id('continuity-resume').first.wait_for(state='visible', timeout=30000)
+                p.wait_for_function("() => { const r = document.querySelector('[data-testid=\"continuity-resume\"]'); return r && r.getAttribute('data-initialized') === 'true'; }", timeout=30000)
+                expect(p.get_by_test_id('resume-baseline').first).to_have_attribute('data-revision', str(state_info['revA']), timeout=30000)
                 rev = p.get_by_test_id('resume-baseline').first.get_attribute('data-revision')
-                assert rev == state_info.get('revA'), f'revision after re-login {rev} != {state_info.get("revA")}'
+                assert rev == str(state_info.get('revA')), f'revision after re-login {rev} != {state_info.get("revA")}'
                 return {'revision': rev}
             run_check('logout_and_relogin_preserves_state', logout_and_relogin)
             state_info['pageErrors'] = page_errors
