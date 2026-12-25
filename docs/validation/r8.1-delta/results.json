@@ -6535,7 +6535,7 @@
     },
     {
       "id": "linux-C01-host-scope",
-      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 (/home/cc/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7, remoteDir /tmp/tally-r81-d04-linux-sPfqYnDZ)",
+      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 ($HOME/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7, remoteDir /tmp/tally-r81-d04-linux-sPfqYnDZ)",
       "sourceCategory": "linux node --test on git archive exact commit files (sha256 verified identical to local commit blobs)",
       "inputSummary": "Suite tests/v220/nodes/R81/C01/host-scope.test.mjs; input blob sha256 remote==local (true)",
       "expected": "exit 0, 0 fail, 0 skipped",
@@ -6551,7 +6551,7 @@
         "areDirectoryUntouched": true
       },
       "commands": [
-        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/host-scope.test.mjs\""
+        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/host-scope.test.mjs\""
       ],
       "exitCodes": [
         0
@@ -6569,7 +6569,7 @@
     },
     {
       "id": "linux-C01-inventory",
-      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 (/home/cc/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7, remoteDir /tmp/tally-r81-d04-linux-sPfqYnDZ)",
+      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 ($HOME/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7, remoteDir /tmp/tally-r81-d04-linux-sPfqYnDZ)",
       "sourceCategory": "linux node --test on git archive exact commit files (sha256 verified identical to local commit blobs)",
       "inputSummary": "Suite tests/v220/nodes/R81/C01/inventory.test.mjs; input blob sha256 remote==local (true)",
       "expected": "exit 0, 0 fail, 0 skipped",
@@ -6585,7 +6585,7 @@
         "areDirectoryUntouched": true
       },
       "commands": [
-        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/inventory.test.mjs\""
+        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/inventory.test.mjs\""
       ],
       "exitCodes": [
         0
@@ -6603,7 +6603,7 @@
     },
     {
       "id": "linux-D03-workspace-path",
-      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 (/home/cc/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7, remoteDir /tmp/tally-r81-d04-linux-sPfqYnDZ)",
+      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 ($HOME/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7, remoteDir /tmp/tally-r81-d04-linux-sPfqYnDZ)",
       "sourceCategory": "linux node --test on git archive exact commit files (sha256 verified identical to local commit blobs)",
       "inputSummary": "Suite tests/v220/nodes/R81/D03/workspace-path.test.mjs; input blob sha256 remote==local (true)",
       "expected": "exit 0, 0 fail, 0 skipped",
@@ -6619,7 +6619,7 @@
         "areDirectoryUntouched": true
       },
       "commands": [
-        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/D03/workspace-path.test.mjs\""
+        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/D03/workspace-path.test.mjs\""
       ],
       "exitCodes": [
         0
@@ -6637,7 +6637,7 @@
     },
     {
       "id": "linux-C03-evidence-progress",
-      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 (/home/cc/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7, remoteDir /tmp/tally-r81-d04-linux-sPfqYnDZ)",
+      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 ($HOME/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7, remoteDir /tmp/tally-r81-d04-linux-sPfqYnDZ)",
       "sourceCategory": "linux node --test on git archive exact commit files (sha256 verified identical to local commit blobs)",
       "inputSummary": "Suite tests/v220/nodes/R81/C03/evidence-progress.test.mjs; input blob sha256 remote==local (true)",
       "expected": "exit 0, 0 fail, 0 skipped",
@@ -6653,7 +6653,7 @@
         "areDirectoryUntouched": true
       },
       "commands": [
-        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C03/evidence-progress.test.mjs\""
+        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C03/evidence-progress.test.mjs\""
       ],
       "exitCodes": [
         0
@@ -6671,7 +6671,7 @@
     },
     {
       "id": "linux-d03-and-affected-total-28",
-      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 (/home/cc/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7)",
+      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 ($HOME/are-acceptance/node/bin/node), fresh git archive /tmp dir (commit 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7)",
       "sourceCategory": "Linux cumulative D03 + affected reconcile node tests via git archive",
       "inputSummary": "C01 host-scope (9) + C01 inventory (6) + D03 workspace-path (3) + C03 evidence-progress (10) = 28 tests on Linux",
       "expected": "28/28 PASS, sha256Identical=true, areDirectoryUntouched=true",
@@ -6692,10 +6692,10 @@
       },
       "commands": [
         "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\scripts\\run-linux-d04.mjs 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7",
-        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/host-scope.test.mjs\"",
-        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/inventory.test.mjs\"",
-        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/D03/workspace-path.test.mjs\"",
-        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C03/evidence-progress.test.mjs\""
+        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/host-scope.test.mjs\"",
+        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/inventory.test.mjs\"",
+        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/D03/workspace-path.test.mjs\"",
+        "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C03/evidence-progress.test.mjs\""
       ],
       "exitCodes": [
         0,
@@ -7206,7 +7206,7 @@
     },
     {
       "id": "NOT-RUN-linux-full-unseeded-browser-abc-and-runall",
-      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 (/home/cc/are-acceptance/node/bin/node), fresh git archive /tmp dir",
+      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 ($HOME/are-acceptance/node/bin/node), fresh git archive /tmp dir",
       "sourceCategory": "scope boundary record (NOT_RUN item, explicitly separated from PASS)",
       "inputSummary": "Full staged installation Host + real Chrome unseeded A/B/C, D01 browser and run-all J01-J15 browser journeys on Linux",
       "expected": "Not required by D03 delta item (D03 scoped to cross-platform path test; Linux verification executed the 28 affected node tests). Marked NOT_RUN honestly, not PASS.",
@@ -7230,7 +7230,7 @@
     },
     {
       "id": "NOT-RUN-linux-standalone-d02a-d02b-d02c-full-test-files",
-      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 (/home/cc/are-acceptance/node/bin/node), fresh git archive /tmp dir",
+      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 ($HOME/are-acceptance/node/bin/node), fresh git archive /tmp dir",
       "sourceCategory": "scope boundary record (NOT_RUN item, explicitly separated from PASS)",
       "inputSummary": "Standalone execution on Linux of full files tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs, D02B/manual-confirmation.test.mjs, D02C/evidence-priority.test.mjs",
       "expected": "Recorded honestly as NOT_RUN per node-level scope (D02A/D02B/D02C experience files explicitly recorded Linux NOT_RUN); shared reconcile logic partially exercised on Linux by C03 evidence-progress 10/10",
@@ -7420,7 +7420,7 @@
       "status": "FAIL",
       "finalStatus": "PASS",
       "resolutionType": "PRODUCT_FIX",
-      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 (/home/cc/are-acceptance/node/bin/node), fresh git archive /tmp dir (baseline 4cabf9f scope.ts sha256 394c2828...)",
+      "environment": "Linux x64 cc@192.168.100.200 (Ubuntu), Node v24.24.0 ($HOME/are-acceptance/node/bin/node), fresh git archive /tmp dir (baseline 4cabf9f scope.ts sha256 394c2828...)",
       "sourceCategory": "historical failure record (pre-fix RED or intermediate regression; NOT final status)",
       "inputSummary": "C01 host-scope + inventory on Linux before D03 fix (host-scope.test.mjs:207 rejects ..\\..\\outside.txt)",
       "expected": "Backslash traversal refused with PATH_OUT_OF_SCOPE on Linux as on Windows",
@@ -7444,7 +7444,7 @@
         "74bc261cb84debd1c3a768ba438f31d7b0f32470"
       ],
       "commands": [
-        "cd /tmp/tally-r81-d00-d03-y0WKCYGX && C01_TMP_BASE=/tmp/tally-r81-d00-d03-y0WKCYGX/tmp-c01 /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap tests/v220/nodes/R81/C01/host-scope.test.mjs tests/v220/nodes/R81/C01/inventory.test.mjs"
+        "cd /tmp/tally-r81-d00-d03-y0WKCYGX && C01_TMP_BASE=/tmp/tally-r81-d00-d03-y0WKCYGX/tmp-c01 $HOME/are-acceptance/node/bin/node --test --test-reporter=tap tests/v220/nodes/R81/C01/host-scope.test.mjs tests/v220/nodes/R81/C01/inventory.test.mjs"
       ],
       "exitCodes": [
         1

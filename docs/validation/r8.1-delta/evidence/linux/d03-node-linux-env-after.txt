@@ -1,2 +1,2 @@
-2026-12-24 21:41:13.625000372 +0800 /home/cc/are-acceptance
+2026-12-24 21:41:13.625000372 +0800 $HOME/are-acceptance
 /tmp/tally-r81-d03-fix-x0ftHoiX

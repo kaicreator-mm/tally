@@ -11,7 +11,7 @@
 - **最终 SOURCE_SHA**：`34f0885edfcc3da43772f66d6b258ba9bfe46ca3`；**最终 SOURCE_TREE**：`e9c82045932a671c907dc174b233603b906a555f`；父提交（parent）：`7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7`。
 - SOURCE 相对前序候选差异：仅新增 1 个测试文件 `tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs`（+331/-0 行），其提交前后字节 SHA-256 均为 `01ee41861b211bb205aff3ee25f598442a43bd234182d28d846ed0a5992e74ce`（提交内 blob 实测 sha256 一致）。`git diff 7b5ca13f..34f0885e -- apps packages scripts` 为空，**产品源码字节与 7b5ca13f 完全一致**，故 7b5ca13f 上的完整重套件结果对产品代码同样适用；同时在 `34f0885e` 本体上重新执行了 D00 全部（34/34）、D02C（6/6）及合并（40/40）测试，全部退出码 0。
 - **EVIDENCE_SHA / EVIDENCE_TREE 与最终 REMOTE_HEAD 的写法约定**：与 C12 惯例一致，证据提交自身的 SHA/TREE 不写入 `SHA256SUMS` 覆盖范围内的自身文件（避免自引用哈希不可能问题）。证据目录以 `docs(r81): record delta acceptance evidence`（带 `Refs:#780`）单独提交推送；随后按 AGENTS 仅在 `docs/research/v2/OUTPUT_LEDGER.md` 追加一行指向该已推送证据提交与 GitHub 链接（单独 docs 提交，不改动产品/测试源码）。精确 `EVIDENCE_SHA/TREE` 与最终 `REMOTE_HEAD` 在 OUTPUT_LEDGER 行和协调者交付回复中给出。
-- 环境：Windows 原生 win32 x64，Node `v24.21.0`；真实 Chrome `159.0.8154.113`（`C:/Program Files/Google/Chrome/Application/chrome.exe`，Playwright 驱动）；Python `3.14`；Linux 主机 `cc@192.168.100.200`（Ubuntu，x86_64），Node `v24.24.0`（`/home/cc/are-acceptance/node/bin/node`，仅执行其二进制，`/home/cc/are-acceptance` 目录 mtime 前后不变）。
+- 环境：Windows 原生 win32 x64，Node `v24.21.0`；真实 Chrome `159.0.8154.113`（`C:/Program Files/Google/Chrome/Application/chrome.exe`，Playwright 驱动）；Python `3.14`；Linux 主机 `cc@192.168.100.200`（Ubuntu，x86_64），Node `v24.24.0`（`$HOME/are-acceptance/node/bin/node`，仅执行其二进制，`$HOME/are-acceptance` 目录 mtime 前后不变）。
 - 实际打包：未修改的 `node scripts/v220/package/stage.mjs <全新OUT>` 退出码 0；最终 stage pin `19edb971cf97627f4c2f876413a8e84e353d4c51e2b81fb43c05cb18138cba6a`、文件数 **866**；5 个生产依赖（`@kaicreator/domain-harness`、`@photostructure/sqlite`、`node-addon-api`、`node-gyp-build`、`yaml`）均为 REAL_DIRECTORY（非符号链接）。所有安装 Host、浏览器、CLI/MCP 旅程均使用该真实 OUT。
 - 安全与交付边界：**真实模型调用 = 0**，付费 API 调用 = 0，**外部派发 = 0**，**远端业务写入 = 无**（GitHub 接管全程 GET-only 只读，Host 对 GitHub 非 GET 写请求 = 0；GitHub 上的任务分支源码/测试/证据 `git push` 属于交付动作而非 Tally 运行时业务写入）。D05 未发送任何 Issue 回执或评论（留给主协调者审查后发出），无 PR、无合并、无发布、无部署、无强推、无 amend、未关闭 Issue。
 
@@ -190,7 +190,7 @@ D02 拆分为 D02A（未匹配材料与通道）→ D02B（人工确认与持久
 ### 3.3 P2 D03：Linux 路径包含性测试失败
 - 根因：`assertWorkspaceContainment`（`apps/tally-host/src/continuity/scope.ts`）直接用平台 `node:path` 的 `isAbsolute/resolve` 处理输入，无统一分隔符约定与 Windows 盘符检查。POSIX 把 `` 当普通文件名字符：`..\..\outside.txt` 解析为工作区内一个字面含反斜杠的文件名（词法 `insideRoot` 误判通过），`C:\Windows` 也被当作根内相对路径。
 - 最小修复（`74bc261c`）：仅在 `assertWorkspaceContainment` 内先要求字符串输入，将 U+005C 全部替换为 `/` 得到 `rel`，再拒绝空串、`/` 开头（含规范化后 UNC/扩展路径）、`/^[A-Za-z]:/`（盘符绝对与盘符相对前缀）、`://`、控制字符，然后 `resolve(real, rel)` 并保留原 `insideRoot`（win32 大小写不敏感边界不变）与 `existsSync`+`realpathSync.native` symlink 逃逸拒绝；`PATH_OUT_OF_SCOPE` 422 契约不变。**原测试 `host-scope.test.mjs`（sha256 `1805da62...`，L202–209）与 `inventory.test.mjs` 字节未改**。新增 `tests/v220/nodes/R81/D03/workspace-path.test.mjs`（3 项正反例含真实 symlink/junction）。
-- 修前 → 修后：修前 Windows host-scope+inventory **15/15 PASS**，Linux **14/15（1 fail：L207 Missing expected exception）**。修后 Windows host-scope 9/9 + inventory 6/6 = **15/15**，D03 新测试 **3/3**，C01 全目录 **35/35**、C01+D03 **38/38**，提交后复跑 38/38 与 host tsc 0；Linux 新隔离 `/tmp` 目录实跑 **15/15 + 3/3**，本地与远端 5 个关键文件 sha256 完全一致，`/home/cc/are-acceptance` mtime 前后不变。最终链 Linux **28/28**（含 C03 evidence-progress 10/10）。
+- 修前 → 修后：修前 Windows host-scope+inventory **15/15 PASS**，Linux **14/15（1 fail：L207 Missing expected exception）**。修后 Windows host-scope 9/9 + inventory 6/6 = **15/15**，D03 新测试 **3/3**，C01 全目录 **35/35**、C01+D03 **38/38**，提交后复跑 38/38 与 host tsc 0；Linux 新隔离 `/tmp` 目录实跑 **15/15 + 3/3**，本地与远端 5 个关键文件 sha256 完全一致，`$HOME/are-acceptance` mtime 前后不变。最终链 Linux **28/28**（含 C03 evidence-progress 10/10）。
 
 ## 4. Windows 与 Linux 验证汇总
 
@@ -211,7 +211,7 @@ D02 拆分为 D02A（未匹配材料与通道）→ D02B（人工确认与持久
 |静态与卫生守护|`git diff --check` 区间与工作树 exit 0；`docs/validation/r8.1` diff 空且 sha256sum 219/219；check-trailers exit 0；task-check exit 0（`全绿`，根脚本未定义项按设计跳过）|0|`evidence/d05/d05-git-verify.json`、`evidence/post-fix/d04-reg-r8.1-sha256sums.stdout.log`|
 
 ### 4.2 Linux 远端（cc@192.168.100.200，Node v24.24.0）
-- 方法：仅用 `git archive <commit> <files>` 流式解包到全新 `mktemp -d /tmp/tally-r81-d04-linux-XXXXXXXX` 目录（最终目录 `/tmp/tally-r81-d04-linux-sPfqYnDZ`），不做网络 clone，**不触碰** `/home/cc/are-acceptance` 应用目录（仅执行其 node 二进制，mtime before == after 已验证）。
+- 方法：仅用 `git archive <commit> <files>` 流式解包到全新 `mktemp -d /tmp/tally-r81-d04-linux-XXXXXXXX` 目录（最终目录 `/tmp/tally-r81-d04-linux-sPfqYnDZ`），不做网络 clone，**不触碰** `$HOME/are-acceptance` 应用目录（仅执行其 node 二进制，mtime before == after 已验证）。
 - 字节一致性：5 个关键输入文件（scope.ts、host-scope.test.mjs、inventory.test.mjs、workspace-path.test.mjs、evidence-progress.test.mjs）远端与本地 commit blob SHA-256 **全部一致**（`sha256Identical=true`）。
 
 |Linux 套件|通过/总数|失败/跳过|远端退出码|
@@ -393,12 +393,18 @@ D02 拆分为 D02A（未匹配材料与通道）→ D02B（人工确认与持久
 7. **`verify.mjs` 与 `task-check.sh` 入口口径**：`scripts/v220/verify.mjs` 只接受 `targets.json` 已注册 ID（W01/W02/W04/W06/W10 等）；R8 与 C01–C12 未注册，返回 exit 2 `UNKNOWN_TASK`（已由 local-matrix 两条负向契约行验证 PASS）。根 `package.json` 只定义 `verify*` 脚本，未定义 `lint/typecheck/test`，故 `tools/task-check.sh` 按脚本设计输出三项“跳过”并给 `task-check: 全绿`（exit 0）；真实质量门禁由 local-matrix 的 4 包 tsc、Web 171/171、生产构建与 node --test/浏览器测试显式承担。
 8. **截图与原始浏览器请求记录的取舍**：为遵守“禁止密钥/token/cookie/env/隐私/含凭据请求”，未归档原始浏览器 `nonGetRequests[].body`（D01 原始 browser-results.json 在登录请求 body 中含测试口令字符串），只归档去 body 的 method+path 汇总；未归档任何 SQLite DB（含测试库与 `continuity_observations` 原始行）、任何 `.tgz` 或含 token 的 env。`A-summary.json`/`B-summary.json`/`C-summary.json` 保留各场景的节点侧校验计数与 DB 汇总（无凭据字段，已通过敏感扫描）。
 
+### 10.9 E2 证据修正说明（审查后路径脱敏规范化，线性追加提交，不 amend）
+
+- 审查反馈指出若干文件含远端用户家目录字面路径 `远端 `cc` 家目录绝对路径前缀`（linuxHome 隐私模式）。本 E2 按主协调者指示在 `docs/validation/r8.1-delta/` 内将该字面前缀统一替换为可复现的 `$HOME`（如 `$HOME/are-acceptance/node/bin/node`），共涉及 6 个已有文件、40 处替换，另新增本说明与审计记录 `evidence/d05/e2-sanitization-record.json`。
+- 语义与复现不变：所有远端命令仍通过 `ssh cc@192.168.100.200` 以用户 `cc` 身份执行；在 shell 双引号/变量语境下 `$HOME` 即用户 `cc` 的家目录；Node 路径字符串语境中的 `$HOME` 表示同一位置的路径占位（执行者将 `$HOME` 展开为远端 `cc` 家目录即可原样运行）。测试计数、退出码、commit SHA、根因与结论全部不变；历史中间日志的事实含义未被改写。
+- 本修正在 E1（`d8d93b71f43fbc1ca18459163c9d0cfacbd1c4c9`）之后的**新证据修正提交 E2** 中提交（不 amend E1），E1 保留在父链上；随后用一个**新的台账提交**把此前追加的 delta 台账行的链接与 EVIDENCE 值更新为 E2 及其 commit tree，最终 `EVIDENCE_SHA/TREE` 以 E2 为准、`REMOTE_HEAD` 以新台账提交为准。
+
 ## 11. 证据完整性校验与复核方法
 
 - `.gitattributes` 内容：`* -text`（禁止 git 在任何 OS 上对本目录做 EOL 转换），确保归档日志/JSON/PNG 字节跨平台逐字节一致。
-- `SHA256SUMS` 采用 GNU sha256sum 兼容格式（`<64位小写sha256>  <POSIX相对路径>`，按 C locale 码位排序、UTF-8/LF 编码），覆盖 `docs/validation/r8.1-delta/` 目录内**除 `SHA256SUMS` 自身外**的全部文件（含 `.gitattributes`、`REPORT.md`、`results.json`、`experience.jsonl`、`evidence/**`、`screenshots/**`）。文件总数在生成 SHA256SUMS 时动态计算并自校验，且目录内不存在自引用条目。
-- `evidence/manifest.json` 区分 `bytePreservedOriginal=true`（原始文件逐字节复制，sha256 与源文件一致）与 `derivedSanitizedSummary=true`（D05 生成的去敏汇总/派生摘要，如 request-scope-summary、browser-guards-summary、manifest）。原始日志/回执/TAP 文件全部保持原始字节，未做换行或文本重写。
-- 敏感扫描：使用 13 类敏感正则规则（GitHub token/PAT、私钥块、Bearer 长 token、JWT、AWS AccessKey、sk- 长 key、JSON 明文字段 password/secret/token/cookie/authorization、转义 JSON 内嵌密码/token、password 键等号赋值（排除等号后直接跟斜杠的字段列表分隔写法）、URL token/api_key 查询参数、敏感 env 赋值、Cookie/Set-Cookie 头、URL userinfo 内嵌账密）加禁止扩展名（`.sqlite/.db/.tgz/.zip/.gz/.env`）与 `node_modules` 路径检查，以及全量 JSON 键审计。扫描脚本只输出文件路径/规则名/行号，**从不输出任何秘密值**；本目录最终扫描 0 命中。唯一被规则初筛提示的片段为 D02A 经验原文中的字段列表散文“token=/password=/ghp_ secrets are redacted”（已验证是字段名列表而非赋值秘密），确认无真实凭据。
+- `SHA256SUMS` 采用 GNU sha256sum 兼容格式（`<64位小写sha256>  <POSIX相对路径>`，按 C locale 码位排序、UTF-8/LF 编码），覆盖 `docs/validation/r8.1-delta/` 目录内**除 `SHA256SUMS` 自身外**的全部文件（本 E2 版本共 338 个条目；含 `.gitattributes`、`REPORT.md`、`results.json`、`experience.jsonl`、`evidence/**`、`screenshots/**`）。
+- `evidence/manifest.json` 覆盖除 `evidence/manifest.json` 自身与 `SHA256SUMS` 外的全部 337 个文件，并区分：`bytePreservedOriginal=true`（与源文件逐字节相同的原始复制件，当前 **324** 个）、`sanitizedFromOriginalByteCopy=true`（E1 为逐字节复制件、E2 按审查要求将远端 `cc` 家目录绝对路径前缀统一替换为 `$HOME` 的 3 个 Linux 证据文件：`d03-node-linux-env-before.txt`、`d03-node-linux-env-after.txt`、`linux-summary.json`）与根目录生成文档中的 `homePrefixSanitizedInE2=true`（`REPORT.md`、`results.json`、`experience.jsonl` 3 个文件同步替换）。除 E2 明确记录的这一家目录路径前缀规范化外，其余归档日志/回执/TAP 文件均保持原始字节，未做换行或内容重写。
+- 敏感扫描：使用 13 类敏感正则规则（GitHub token/PAT、私钥块、Bearer 长 token、JWT、AWS AccessKey、sk- 长 key、JSON 明文字段 password/secret/token/cookie/authorization、转义 JSON 内嵌密码/token、password 键等号赋值（排除等号后直接跟斜杠的字段列表分隔写法）、URL token/api_key 查询参数、敏感 env 赋值、Cookie/Set-Cookie 头、URL userinfo 内嵌账密）加禁止扩展名（`.sqlite/.db/.tgz/.zip/.gz/.env`）与 `node_modules` 路径检查，并额外扫描确认全目录不含远端家目录字面前缀（`$HOME` 规范化的目标）。扫描脚本只输出文件路径/规则名/行号，**从不输出任何秘密值**；本目录最终扫描 0 命中。唯一被初筛提示的片段为 D02A 经验原文中的字段列表散文“token=/password=/ghp_ secrets are redacted”（已验证是字段名列表而非赋值秘密），确认无真实凭据。
 - 复核命令（Windows Git Bash 与 Linux 通用）：
 
 ```bash

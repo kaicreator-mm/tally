@@ -23,7 +23,7 @@
   "results": [
     {
       "suite": "tests/v220/nodes/R81/C01/host-scope.test.mjs",
-      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/host-scope.test.mjs\"",
+      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/host-scope.test.mjs\"",
       "exitCode": 0,
       "tests": 9,
       "pass": 9,
@@ -33,7 +33,7 @@
     },
     {
       "suite": "tests/v220/nodes/R81/C01/inventory.test.mjs",
-      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/inventory.test.mjs\"",
+      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/inventory.test.mjs\"",
       "exitCode": 0,
       "tests": 6,
       "pass": 6,
@@ -43,7 +43,7 @@
     },
     {
       "suite": "tests/v220/nodes/R81/D03/workspace-path.test.mjs",
-      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/D03/workspace-path.test.mjs\"",
+      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/D03/workspace-path.test.mjs\"",
       "exitCode": 0,
       "tests": 3,
       "pass": 3,
@@ -53,7 +53,7 @@
     },
     {
       "suite": "tests/v220/nodes/R81/C03/evidence-progress.test.mjs",
-      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C03/evidence-progress.test.mjs\"",
+      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" $HOME/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C03/evidence-progress.test.mjs\"",
       "exitCode": 0,
       "tests": 10,
       "pass": 10,

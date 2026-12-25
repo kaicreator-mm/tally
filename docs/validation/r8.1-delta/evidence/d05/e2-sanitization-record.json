@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-25T17:05:17.998Z",
+  "node": "D05",
+  "purpose": "Reviewer-requested E2 evidence sanitization record (self-referential commit SHA intentionally not embedded)",
+  "rule": "remote cc user home absolute path -> $HOME (remote cc user home directory)",
+  "filesModifiedWithReplacementCounts": [
+    {
+      "rel": "evidence/linux/d03-node-linux-env-after.txt",
+      "replacements": 1,
+      "bytesBefore": 92,
+      "bytesAfter": 89
+    },
+    {
+      "rel": "evidence/linux/d03-node-linux-env-before.txt",
+      "replacements": 1,
+      "bytesBefore": 172,
+      "bytesAfter": 169
+    },
+    {
+      "rel": "evidence/linux/linux-summary.json",
+      "replacements": 4,
+      "bytesBefore": 4074,
+      "bytesAfter": 4062
+    },
+    {
+      "rel": "experience.jsonl",
+      "replacements": 13,
+      "bytesBefore": 196847,
+      "bytesAfter": 196808,
+      "note": "also appended this E2 audit record"
+    },
+    {
+      "rel": "REPORT.md",
+      "replacements": 4,
+      "bytesBefore": 90465,
+      "bytesAfter": 90453
+    },
+    {
+      "rel": "results.json",
+      "replacements": 17,
+      "bytesBefore": 388023,
+      "bytesAfter": 387972
+    }
+  ],
+  "invariantsPreserved": {
+    "resultsItemCount": 152,
+    "historicalFailureCount": 19,
+    "sourceCommitUnchanged": "34f0885edfcc3da43772f66d6b258ba9bfe46ca3",
+    "originalR81ResultsUntouched": "docs/validation/r8.1 (219/219 SHA256SUMS)",
+    "remoteUserAndExecutionUnchanged": "All Linux commands still execute as ssh user cc (cc@192.168.100.200); $HOME expands to that user home in shell or documents that path"
+  }
+}
