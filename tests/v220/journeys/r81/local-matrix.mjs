@@ -148,8 +148,10 @@ for(const s of ['W02/browser','W02/project-create-browser','W02/settings-prefere
 const stageOut=join(workDir,'stage-out-final')
 step({id:'stage-mjs-final',inputSummary:`node scripts/v220/package/stage.mjs ${stageOut} (fresh OUT)`,expected:'RUNTIME_GATE PASS, integrity pin emitted, exit 0',cmd:node,args:[join(root,'scripts/v220/package/stage.mjs'),stageOut],sourceCategory:'real-stage-gate',timeoutMs:300000})
 
+const gitOut=(args)=>{const r=spawnSync('git',args,{cwd:root,encoding:'utf8',shell:false,windowsHide:true});return r.status===0?String(r.stdout).trim():null}
+const headSha=gitOut(['rev-parse','HEAD']),sourceTree=gitOut(['rev-parse','HEAD^{tree}'])
 writeFileSync(join(workDir,'local-matrix.json'),JSON.stringify(rows,null,2),'utf8')
-const summary={total:rows.length,passRows:rows.filter(r=>r.status==='PASS').length,failRows:rows.filter(r=>r.status!=='PASS').map(r=>({id:r.id,status:r.status,exitCodes:r.exitCodes,observed:r.observed}))}
+const summary={total:rows.length,passRows:rows.filter(r=>r.status==='PASS').length,failRows:rows.filter(r=>r.status!=='PASS').map(r=>({id:r.id,status:r.status,exitCodes:r.exitCodes,observed:r.observed})),headSha,sourceTree}
 writeFileSync(join(workDir,'local-matrix-summary.json'),JSON.stringify(summary,null,2),'utf8')
 console.log(JSON.stringify(summary))
-process.exitCode=0
+process.exitCode=summary.failRows.length===0?0:1

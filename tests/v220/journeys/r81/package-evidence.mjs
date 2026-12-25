@@ -239,6 +239,18 @@ export function packageEvidence(opts){
     experienceRecordsByFile:expCounts,
     results:items,
   }
+  const matrixSummaryPath=join(localWorkDir,'local-matrix-summary.json')
+  const matrixSummary=existsSync(matrixSummaryPath)?JSON.parse(readFileSync(matrixSummaryPath,'utf8')):null
+  const runAllSummaryPath=join(runEvidenceDir,'run-all-summary.json')
+  const runAllSummary=existsSync(runAllSummaryPath)?JSON.parse(readFileSync(runAllSummaryPath,'utf8')):null
+  const provenance={
+    sourceSha,sourceTree,
+    localMatrixHeadSha:matrixSummary?.headSha??null,localMatrixSourceTree:matrixSummary?.sourceTree??null,
+    runAllHeadSha:runAllSummary?.headSha??null,runAllSourceTree:runAllSummary?.sourceTree??null,
+    localMatrixTreeMatchesSource:matrixSummary?.sourceTree?matrixSummary.sourceTree===sourceTree:null,
+    runAllTreeMatchesSource:runAllSummary?.sourceTree?runAllSummary.sourceTree===sourceTree:null,
+  }
+  resultsDoc.provenance=provenance
   writeJsonDest('results.json',resultsDoc)
   writeTextDest('experience.jsonl',expText)
 
@@ -249,6 +261,7 @@ export function packageEvidence(opts){
   L.push('- 工作 Issue：`#780`；实施分支：`task/tally-v220-r81-continuity`。')
   L.push(`- 最终源码提交（SOURCE_SHA）：\`${sourceSha}\``)
   L.push(`- 源码树（SOURCE_TREE）：\`${sourceTree}\``)
+  L.push(`- 运行器记录树一致性：local-matrix sourceTree 与 SOURCE_TREE 相同 = \`${String(provenance.localMatrixTreeMatchesSource)}\`，run-all sourceTree 与 SOURCE_TREE 相同 = \`${String(provenance.runAllTreeMatchesSource)}\`。`)
   L.push(`- 父提交：\`${parentSha||'见 git 历史（C11-fix 及已批准门禁/验收修复随本 SOURCE 一并提交）'}\``)
   L.push(`- 本证据提交自身的 EVIDENCE_SHA/TREE 不写入自身文件（由 GitHub push 后回读并在外部报告给出）。`)
   L.push(`- 环境：Windows 原生（win32 x64）、Node \`${process.version}\`、真实 Chrome（\`CHROMIUM_PATH\`）、锁定 SDK \`@kaicreator/domain-harness@0.11.11\`（原包 SHA-256 \`${'5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3'}\`）。`)
