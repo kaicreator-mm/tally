@@ -13,6 +13,8 @@ import {createContinuityNextService} from './next.ts'
 import type {ContinuityNextService,ContinuityNextPorts,ContinuityNextOptions} from './next.ts'
 import {createContinuityFeedbackService,CONTINUITY_FEEDBACK_ROUTE_PATHS} from './feedback.ts'
 import type {ContinuityFeedbackService,ContinuityFeedbackPorts,ContinuityFeedbackOptions} from './feedback.ts'
+import {createMaterialIntakeService} from './material-service.ts'
+import {materialRoutes} from './material-routes.ts'
 
 export type ContinuityNextHandler=((ctx:Context,input:unknown)=>Promise<unknown>)|Pick<ContinuityNextService,'next'>
 
@@ -72,7 +74,7 @@ export function continuityRoutes(deps:ContinuityRoutesDeps):Step[]{
   const exact=(method:Method,path:string,run:Step['run']):Step=>({
     method,path,pattern:new RegExp('^'+path.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'),run,
   })
-  return [
+  const baseSteps:Step[]=[
     exact('POST','/api/v1/continuity/next',async ctx=>({status:200,body:await runNext(ctx,ctx.request.body??{})})),
     exact('POST','/api/v1/continuity/preview',async ctx=>({status:200,body:await service.preview(ctx,ctx.request.body??{})})),
     exact('GET','/api/v1/continuity/preview',async ctx=>{
@@ -101,4 +103,12 @@ export function continuityRoutes(deps:ContinuityRoutesDeps):Step[]{
     exact('GET','/api/v1/continuity/feedback/export',async ctx=>({status:200,body:await feedback.exportCandidates(ctx,queryOf(ctx))})),
     exact('POST','/api/v1/continuity/feedback/export',async ctx=>({status:200,body:await feedback.exportCandidates(ctx,ctx.request.body??{})})),
   ]
+  if(deps.store&&deps.projects){
+    const materialService=createMaterialIntakeService({
+      store:deps.store,projects:deps.projects,
+      ...(deps.sessions?{sessions:deps.sessions}:{}),continuityService:service,
+    },{})
+    baseSteps.push(...materialRoutes({service:materialService}))
+  }
+  return baseSteps
 }
