@@ -417,7 +417,12 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
       if(String(s.action)==='open-workbench'&&s.label.includes(ALL_CHECKED_LABEL_TEXT)&&(unmatched.length>0||conflicts.length>0))return false
       return true
     })
-    const candidate={...base,matches,unmatched,conflicts,next}
+    const sourceDigest=digestOf({v:1,kind:'project-decisions',baseSourceDigest:base.sourceDigest,expectedRevision:base.expectedRevision,
+      anchor:{baseSha:base.anchor.baseSha,headSha:base.anchor.headSha,treeSha:base.anchor.treeSha,planDigest:base.anchor.planDigest,bindingRevision:base.anchor.bindingRevision,revision:base.anchor.revision},
+      matches,unmatched,conflicts,next,
+      decisions:[...bySource.values()].map(d=>({sourceId:String(d.sourceId),action:d.action,taskKeys:d.taskKeys,reason:String(d.reason)}))})
+    const previewId=('pv-'+digestOf({sourceDigest,policyVersion:base.policyVersion,matches,unmatched,conflicts}).slice(0,24)) as Proposal['previewId']
+    const candidate={...base,previewId,sourceDigest,matches,unmatched,conflicts,next}
     const parsed=parseProposal(candidate)
     if(!parsed.ok)throw new Refusal(422,'INVALID_PROPOSAL',{path:parsed.error.path})
     return {proposal:parsed.value,conflictsRemaining:parsed.value.conflicts}
@@ -883,6 +888,7 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
             ...proposal.matches.map(m=>String(m.sourceId)),...proposal.unmatched.map(String),
             ...proposal.conflicts.map(c=>String(c.sourceId)),...sourceReads.flatMap(r=>r.observations.map(o=>String(o.stableId))),
             ...carriedObservations.map(o=>String(o.stableId)),
+            ...(cs.listAppliedDecisions?cs.listAppliedDecisions(scopeKey).map(d=>String(d.sourceId)):[]),
           ])
           proposal=projectDecisions(proposal,normDec.decisions,known).proposal
         }
@@ -1063,7 +1069,8 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
           ...staged.proposal.conflicts.map(c=>String(c.sourceId)),
           ...staged.items.map(i=>String(i.sourceId)),
           ...staged.observations.map(o=>String(o.stableId)),
-          ...(staged.candidateMode?staged.decisions.map(d=>String(d.sourceId)):[]),
+          ...staged.decisions.map(d=>String(d.sourceId)),
+          ...(cs.listAppliedDecisions?cs.listAppliedDecisions(staged.scopeKey).map(d=>String(d.sourceId)):[]),
         ])
         // Decisions on sources that had prior human decisions (from earlier previews of same material) are
         // also restricted to staged known sources.
