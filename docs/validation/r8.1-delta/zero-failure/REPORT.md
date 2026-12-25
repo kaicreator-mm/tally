@@ -115,6 +115,8 @@
 - GitHub API `repos/kaicreator-mm/tally/git/commits/6ceebcb49a2263fa3a2aec42054e98ba31f3acf1` 与 `.../commits/6ceebcb49a2263fa3a2aec42054e98ba31f3acf1` 回读 SHA/tree/parents 完全一致；分支引用 `refs/heads/task/tally-v220-r81-continuity` 在 SOURCE 推送后指向 `6ceebcb49a2263fa3a2aec42054e98ba31f3acf1`。推送输出为普通快进 `e6343396..6ceebcb4`，非强推。
 - 详见 `evidence/git/source-github-readback.json`。
 
+- **证据提交链说明（线性非 amend 追加）**：首个证据提交 `0c05edfbc38faf93a0ab8de58c978da70b20fcbc` 因仓库 `.gitignore` 忽略 `*.log` 规则，`git add <dir>` 静默漏加 13 个 `.log` 证据文件（提交内仅 20/33 个证据文件）。按禁止 amend/强推约束，在其上追加一个线性提交用 `git add -f` 补齐这 13 个 `.log` 文件，并同步更新本说明与 `results.json`/`experience.jsonl`/`OUTPUT_LEDGER` 对应说明。最终树包含全部 33 个证据文件（32 个被哈希文件 + `SHA256SUMS`），`SHA256SUMS` 仍为 32 条自排除记录且 32/32 OK，`results.json` 全部 `evidencePaths` 均在最终树中存在。
+
 ### 7.2 历史证据与原 99 项完整未动
 
 - `docs/validation/r8.1` 全目录（含原 **99 项** `results.json`）：`git diff BASE..SOURCE` 为空，原目录 `sha256sum -c SHA256SUMS` 实测 **219/219 OK**（exit 0）。

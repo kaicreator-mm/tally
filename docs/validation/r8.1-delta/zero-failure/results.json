@@ -12,7 +12,7 @@
   "sourceSha": "6ceebcb49a2263fa3a2aec42054e98ba31f3acf1",
   "sourceTree": "8c0de0402a9294365aed6bbfe7cb32c4d7005bb7",
   "sourceParentSha": "e6343396ad44bc48dbea2366fb761d776255b39f",
-  "evidenceCommit": "Contained in the single follow-up evidence commit (whose tree includes this file); EVIDENCE_SHA/TREE and final REMOTE_HEAD are read back via GitHub API after push and reported to coordinator (cannot be self-embedded without changing tree).",
+  "evidenceCommit": "Archived in linear non-amend evidence commits on top of SOURCE: initial 0c05edfbc38faf93a0ab8de58c978da70b20fcbc plus a follow-up commit force-adding 13 .log files excluded by repository .gitignore so all 33 files (32 hashed + SHA256SUMS) and every results.json evidencePaths entry exist in the final tree. Final EVIDENCE_SHA/TREE and REMOTE_HEAD are read back via GitHub API after push and reported to coordinator.",
   "generatedAt": "2026-12-25T18:13:25.858671+00:00",
   "environment": "Windows win32 10.0.26300 x64, Node v24.21.0 (fnm default 24), Git Bash",
   "statusSummary": {

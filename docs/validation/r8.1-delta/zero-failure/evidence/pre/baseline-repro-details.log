@@ -1,0 +1,155 @@
+{
+  "zeroBody": "A01 Web 171/171 通过，0 失败",
+  "taskCount": 2,
+  "c1Class": "explicit-failure",
+  "c1Brief": "explicit-failure",
+  "c2Class": "explicit-failure",
+  "next0": {
+    "action": "review-candidates",
+    "label": "待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类",
+    "href": "#/workbench?projectId=proj-zf&versionId=ver-r8&repoId=repo-tally&ref=task%2Fr8&sourceId=github%3Acomment%3Asample%2Fapp%3A1"
+  },
+  "nextLabels": [
+    {
+      "action": "review-candidates",
+      "label": "待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类"
+    },
+    {
+      "action": "review-candidates",
+      "label": "待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类"
+    },
+    {
+      "action": "review-evidence",
+      "taskId": "A01",
+      "label": "明确失败检查/缺证核对 · A01 · 源材料 A01 Web 171/171 通过，0 失败 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发"
+    },
+    {
+      "action": "review-evidence",
+      "taskId": "B02",
+      "label": "明确失败检查/缺证核对 · B02 · 源材料 B02 导出模块测试失败 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发"
+    }
+  ],
+  "hostFirst": {
+    "title": "核对未匹配材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 线索 A01 待确认",
+    "action": "review-candidates",
+    "reasons": [
+      "仅发现可能相关工作线索（A01），缺少显式回执或已登记关联确认，不能自动归类。",
+      "证据优先级原因：来源材料记录明确失败检查；完成声明不能覆盖失败事实。",
+      "缺证条件：缺当前候选的独立通过回执与失败项复验结果。"
+    ]
+  }
+}
+{
+  "zeroBody": "A01 Web 171/171 通过，0 失败",
+  "taskCount": 0,
+  "c1Class": "explicit-failure",
+  "c1Brief": "explicit-failure",
+  "c2Class": "explicit-failure",
+  "next0": {
+    "action": "review-candidates",
+    "label": "待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 来源待核对 · 需人工归类",
+    "href": "#/workbench?projectId=proj-zf&versionId=ver-r8&repoId=repo-tally&ref=task%2Fr8&sourceId=github%3Acomment%3Asample%2Fapp%3A1"
+  },
+  "nextLabels": [
+    {
+      "action": "review-candidates",
+      "label": "待核对材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 来源待核对 · 需人工归类"
+    },
+    {
+      "action": "review-candidates",
+      "label": "待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 来源待核对 · 需人工归类"
+    }
+  ],
+  "hostFirst": {
+    "title": "核对未匹配材料 · A01 Web 171/171 通过，0 失败 · 缺独立通过证据 · 来源待核对",
+    "action": "review-candidates",
+    "reasons": [
+      "当前范围尚无任务节点，材料无法可靠关联到具体任务。",
+      "证据优先级原因：来源材料记录明确失败检查；完成声明不能覆盖失败事实。",
+      "缺证条件：缺当前候选的独立通过回执与失败项复验结果。"
+    ]
+  }
+}
+{
+  "zeroBody": "A01 Web 171/171 passed, 0 failed",
+  "taskCount": 2,
+  "c1Class": "explicit-failure",
+  "c1Brief": "explicit-failure",
+  "c2Class": "explicit-failure",
+  "next0": {
+    "action": "review-candidates",
+    "label": "待核对材料 · A01 Web 171/171 passed, 0 failed · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类",
+    "href": "#/workbench?projectId=proj-zf&versionId=ver-r8&repoId=repo-tally&ref=task%2Fr8&sourceId=github%3Acomment%3Asample%2Fapp%3A1"
+  },
+  "nextLabels": [
+    {
+      "action": "review-candidates",
+      "label": "待核对材料 · A01 Web 171/171 passed, 0 failed · 缺独立通过证据 · 线索 A01 待确认 · 需人工归类"
+    },
+    {
+      "action": "review-candidates",
+      "label": "待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 线索 B02 待确认 · 需人工归类"
+    },
+    {
+      "action": "review-evidence",
+      "taskId": "A01",
+      "label": "明确失败检查/缺证核对 · A01 · 源材料 A01 Web 171/171 passed, 0 failed · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发"
+    },
+    {
+      "action": "review-evidence",
+      "taskId": "B02",
+      "label": "明确失败检查/缺证核对 · B02 · 源材料 B02 导出模块测试失败 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发"
+    }
+  ],
+  "hostFirst": {
+    "title": "核对未匹配材料 · A01 Web 171/171 passed, 0 failed · 缺独立通过证据 · 线索 A01 待确认",
+    "action": "review-candidates",
+    "reasons": [
+      "仅发现可能相关工作线索（A01），缺少显式回执或已登记关联确认，不能自动归类。",
+      "证据优先级原因：来源材料记录明确失败检查；完成声明不能覆盖失败事实。",
+      "缺证条件：缺当前候选的独立通过回执与失败项复验结果。"
+    ]
+  }
+}
+{
+  "zeroBody": "A01 Web 171/171 passed, 0 failed",
+  "taskCount": 0,
+  "c1Class": "explicit-failure",
+  "c1Brief": "explicit-failure",
+  "c2Class": "explicit-failure",
+  "next0": {
+    "action": "review-candidates",
+    "label": "待核对材料 · A01 Web 171/171 passed, 0 failed · 缺独立通过证据 · 来源待核对 · 需人工归类",
+    "href": "#/workbench?projectId=proj-zf&versionId=ver-r8&repoId=repo-tally&ref=task%2Fr8&sourceId=github%3Acomment%3Asample%2Fapp%3A1"
+  },
+  "nextLabels": [
+    {
+      "action": "review-candidates",
+      "label": "待核对材料 · A01 Web 171/171 passed, 0 failed · 缺独立通过证据 · 来源待核对 · 需人工归类"
+    },
+    {
+      "action": "review-candidates",
+      "label": "待核对材料 · B02 导出模块测试失败 · 缺独立通过证据 · 来源待核对 · 需人工归类"
+    }
+  ],
+  "hostFirst": {
+    "title": "核对未匹配材料 · A01 Web 171/171 passed, 0 failed · 缺独立通过证据 · 来源待核对",
+    "action": "review-candidates",
+    "reasons": [
+      "当前范围尚无任务节点，材料无法可靠关联到具体任务。",
+      "证据优先级原因：来源材料记录明确失败检查；完成声明不能覆盖失败事实。",
+      "缺证条件：缺当前候选的独立通过回执与失败项复验结果。"
+    ]
+  }
+}
+CLASS "测试通过，失败0项" explicit-failure
+CLASS "测试通过，失败 0 项" explicit-failure
+CLASS "全部通过，无失败" explicit-failure
+CLASS "Tests passed, 0 failed" explicit-failure
+CLASS "Web 0失败，导出测试失败" explicit-failure
+CLASS "零失败" explicit-failure
+CLASS "no failures" unclassified
+CLASS "zero failures" unclassified
+CLASS "未通过" explicit-failure
+CLASS "不是失败" explicit-failure
+CLASS "非零失败" explicit-failure

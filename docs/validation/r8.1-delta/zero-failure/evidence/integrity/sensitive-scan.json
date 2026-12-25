@@ -12,5 +12,6 @@
     "lan_ip_192_168"
   ],
   "totalHits": 0,
-  "hits": []
+  "hits": [],
+  "note": "Re-verified 0 hits after updating REPORT.md/results.json/experience.jsonl for linear evidence packaging audit fix (including sensitive-scan.json itself in scan set)."
 }
