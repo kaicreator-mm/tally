@@ -52,6 +52,8 @@ import {createRcloneAdapter,normalizeApprovedRoots} from '../adapters/rclone/ind
 import type {RcloneRunner,RcloneAdapterOptions} from '../adapters/rclone/index.ts'
 import {createExchangeService} from '../continuity/exchange/service.ts'
 import {exchangeRoutes} from '../continuity/exchange/routes.ts'
+import {createExchangeInboxService} from '../continuity/exchange/inbox-service.ts'
+import type {DocsExporterPort,IsItemImportedPort,ExchangeInboxService} from '../continuity/exchange/inbox-service.ts'
 import type {Scope as ContinuityScope,Evidence as ContinuityEvidence} from '../../../../packages/tally-contracts/src/continuity/index.ts'
 import type {ContinuityTaskSpec} from '../../../../packages/tally-engineering-business/src/index.ts'
 export {bindWorkflow} from './workflow.ts'
@@ -383,8 +385,8 @@ export function registerRoutes(store:Store,opts:Options){
   return {projectId,versionId,project:project.name,version:version.canonicalVersion,goal,acceptance,phases,
    snapshots:{items:snapshots,perPhaseLimit:SNAPSHOT_LIMIT,truncated},runtime}
  }
- const host=createHost(ports,{origin:opts.origin,hasher,mount:sessions=>{
-  const credentials=opts.credentials??{has:()=>false}
+ let exchangeInboxRuntime:ExchangeInboxService|undefined
+ const host=createHost(ports,{origin:opts.origin,hasher,mount:sessions=>{  const credentials=opts.credentials??{has:()=>false}
   const models=createModels({...ports,store,sessions,credentials,gateway:opts.gateway??{probe:async()=>{throw new Refusal(503,'SOURCE_UNAVAILABLE')}}})
   const policy=createModelPolicy({...ports,store,sessions,credentials})
   const routes:Route[]=[...models.routes,...policy.routes]
@@ -848,9 +850,29 @@ export function registerRoutes(store:Store,opts:Options){
    store,projects:ports.projects,sessions,adapter:exchangeAdapter,roots:exchangeRoots,
    clock:()=>ports.clock.now(),
   },{origin:opts.origin,enabled:exchangeConfig.enabled!==false})
-  routes.push(...exchangeRoutes({service:exchangeService}))
+  // R8.2 T02 inbox scan, selected private staging and explicit throttled polling composition.
+  type T02Extra={pollMinIntervalMs?:number,pollNow?:()=>number,docsExportFormat?:'txt'|'md'|'pdf',docsExporter?:DocsExporterPort,
+   isItemImported?:IsItemImportedPort,onScanEvent?:(ev:{type:string,rel?:string,name?:string})=>void,inboxRelativePath?:string}
+  const t02=exchangeConfig as T02Extra
+  const inboxService=createExchangeInboxService({
+   store,projects:ports.projects,sessions,adapter:exchangeAdapter,roots:exchangeRoots,
+   getDocsExporter:()=>t02.docsExporter,getIsItemImported:()=>t02.isItemImported,
+   clock:()=>ports.clock.now(),
+  },{
+   origin:opts.origin,enabled:exchangeConfig.enabled!==false,
+   stagingBaseDir:join(exchangeConfig.stagingRoot??exchangeConfig.privateStagingRoot??join(dirname(store.path),'exchange-staging'),'t02-inbox'),
+   ...(exchangeConfig.limits?.maxBytes!==undefined?{maxBytes:exchangeConfig.limits.maxBytes}:{}),
+   ...(t02.pollMinIntervalMs!==undefined?{pollMinIntervalMs:t02.pollMinIntervalMs}:{}),
+   ...(t02.pollNow?{pollNow:t02.pollNow}:{}),
+   ...(t02.docsExportFormat?{docsExportFormat:t02.docsExportFormat}:{}),
+   ...(t02.inboxRelativePath!==undefined?{inboxRelativePath:t02.inboxRelativePath}:{}),
+   onScanEvent:ev=>{t02.onScanEvent?.(ev)},
+  })
+  exchangeInboxRuntime=inboxService
+  routes.push(...exchangeRoutes({service:exchangeService,inbox:inboxService}))
   return routes
  }})
  return {routes:host.routes,handle:(request:Request)=>requestPlans.run(new Map(),()=>host.handle(request)),
+  ...(exchangeInboxRuntime?{exchangeInbox:exchangeInboxRuntime}:{}),
   ...(direct?{directLlm:direct}:{}),...(simulation?{simulation}:{})}
 }

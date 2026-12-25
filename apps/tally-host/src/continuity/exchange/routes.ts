@@ -4,15 +4,20 @@ import type {Step} from '../../entry.ts'
 import {RcloneAdapterError} from '../../adapters/rclone/index.ts'
 import {ExchangeError} from './service.ts'
 import type {ExchangeService} from './service.ts'
+import type {ExchangeInboxService} from './inbox-service.ts'
 
-// R8.2 T01 exchange HTTP routes under /api/v1/continuity/exchange. Only configuration/probe/bind and
-// read-back endpoints live here (T02 scan and later package workflows are deliberately absent).
+// R8.2 exchange HTTP routes under /api/v1/continuity/exchange. T01 configuration/probe/bind plus
+// T02 inbox scan, selected private-staging download and explicit throttled polling. T03+ material
+// preview/takeover routes are deliberately absent.
 
 export const EXCHANGE_ROUTE_PATHS = [
   'POST /api/v1/continuity/exchange/probe',
   'POST /api/v1/continuity/exchange/bind',
   'GET /api/v1/continuity/exchange/mappings',
   'GET /api/v1/continuity/exchange/options',
+  'POST /api/v1/continuity/exchange/scan',
+  'POST /api/v1/continuity/exchange/download',
+  'POST /api/v1/continuity/exchange/poll',
 ] as const
 
 function queryOf(ctx: Context): Record<string, string> {
@@ -38,7 +43,7 @@ function problemBody(ctx: Context, e: ExchangeError): {status: number, body: unk
   return {status: e.status, body: {error}}
 }
 
-export function exchangeRoutes(deps: {service: ExchangeService}): Step[] {
+export function exchangeRoutes(deps: {service: ExchangeService, inbox?: ExchangeInboxService}): Step[] {
   const {service} = deps
   const exact = (method: Step['method'], path: string, run: Step['run']): Step => ({
     method, path,
@@ -64,10 +69,19 @@ export function exchangeRoutes(deps: {service: ExchangeService}): Step[] {
     },
   })
 
-  return [
+  const list: Step[] = [
     exact('POST', '/api/v1/continuity/exchange/probe', async (ctx) => ({status: 200, body: await service.probe(ctx, ctx.request.body ?? {})})),
     exact('POST', '/api/v1/continuity/exchange/bind', async (ctx) => ({status: 200, body: await service.bind(ctx, ctx.request.body ?? {})})),
     exact('GET', '/api/v1/continuity/exchange/mappings', async ctx => ({status: 200, body: await service.listMappings(ctx, queryOf(ctx))})),
     exact('GET', '/api/v1/continuity/exchange/options', async ctx => ({status: 200, body: await service.listOptions(ctx, queryOf(ctx))})),
   ]
+  if (deps.inbox) {
+    const inbox = deps.inbox
+    list.push(
+      exact('POST', '/api/v1/continuity/exchange/scan', async ctx => ({status: 200, body: await inbox.scan(ctx, ctx.request.body ?? {})})),
+      exact('POST', '/api/v1/continuity/exchange/download', async ctx => ({status: 200, body: await inbox.download(ctx, ctx.request.body ?? {})})),
+      exact('POST', '/api/v1/continuity/exchange/poll', async ctx => ({status: 200, body: await inbox.pollControl(ctx, ctx.request.body ?? {})})),
+    )
+  }
+  return list
 }

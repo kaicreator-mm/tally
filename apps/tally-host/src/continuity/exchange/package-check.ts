@@ -39,12 +39,12 @@ export function inspectExchangePackage(input: InspectPackageInput) {
   const obs = input.onElementCall
   const elementFiles: Record<string, unknown>[] = input.files.map(f => {
     if (f.data !== undefined && typeof f.data === 'string') {
-      return {path: f.path, kind: f.kind ?? 'text', data: f.data}
+      return {path: f.path, ...(f.kind !== undefined ? {kind: f.kind} : {}), data: f.data}
     }
     const buf = f.data !== undefined ? Buffer.from(f.data) : null
     const bytes = buf ? buf.byteLength : f.bytes ?? 0
     const sha256 = buf ? sha256Hex(buf) : (f.sha256 ?? '').toLowerCase()
-    return {path: f.path, kind: f.kind ?? 'file', bytes, sha256}
+    return {path: f.path, ...(f.kind !== undefined ? {kind: f.kind} : {}), bytes, sha256}
   })
 
   const manifestInput: Record<string, unknown> = {
