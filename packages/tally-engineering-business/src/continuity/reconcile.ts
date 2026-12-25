@@ -493,7 +493,15 @@ export function reconcileContinuity(input:ReconcileInput):ReconcileResult{
   inScopeObs.sort((a,b)=>cmpStr(a.stableId,b.stableId))
   skippedSources.sort((a,b)=>cmpStr(a.sourceId,b.sourceId))
 
-  const coverageItems:Coverage[]=[...inScopeObs.map(o=>o.coverage)]
+  // Current coverage describes THIS run's source reads. When read coverage is explicitly supplied
+  // (input.coverage and/or input.sourceRead.coverage — always populated by Host buildContinuityPreview
+  // from current sourceReads and current extraGaps), do not merge cached per-observation coverage stamps
+  // from historical carried observations: continuity_observations persists observation bodies via
+  // INSERT OR IGNORE, so an observation first read during a 429/partial read retains that stale coverage
+  // stamp forever and would otherwise degrade unrelated local-only (or later healthy) previews.
+  // Bare domain callers passing only observations still get observation-level coverage merged.
+  const hasExplicitCoverage=input.coverage!==undefined||input.sourceRead?.coverage!==undefined
+  const coverageItems:Coverage[]=hasExplicitCoverage?[]:[...inScopeObs.map(o=>o.coverage)]
   if(input.coverage)coverageItems.push(input.coverage)
   if(input.sourceRead?.coverage)coverageItems.push(input.sourceRead.coverage)
   const coverage=mergeCoverages(coverageItems)
