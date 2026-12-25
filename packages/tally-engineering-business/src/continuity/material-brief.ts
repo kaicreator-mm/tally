@@ -690,8 +690,14 @@ export function materialEvidenceSuggestionLabel(
   evidence: MaterialEvidenceBrief,
   possibleTaskIds: readonly string[] = [],
 ): string {
-  if (evidence.evidenceClass === 'unclassified') return materialSuggestionLabel(title)
   const hints = sortedUnique(possibleTaskIds.filter(s => typeof s === 'string' && s.trim().length > 0)).slice(0, 3).join(',')
+  if (evidence.evidenceClass === 'unclassified') {
+    // Surface unconfirmed in-scope task hints on unclassified candidates too (consistent with the
+    // classified branches) so users and pure label-ordering can tell task-related candidates from
+    // unlinked background material on a restored Snapshot as well.
+    if (!hints) return materialSuggestionLabel(title)
+    return materialSuggestionLabel(String(title).slice(0, 110) + ' · 线索 ' + hints + ' 待确认')
+  }
   const w = evidence.window
   let core: string
   if (evidence.evidenceClass === 'explicit-failure') {
@@ -735,7 +741,14 @@ export function nextEvidenceOrder(s: NextEvidenceLike, taskInfo?: NextEvidenceTa
     return {tier: EVIDENCE_PRIORITY_TIER.PENDING_CANDIDATE, subRank: 1, entryRank: 1, tie}
   }
   if (a === 'candidate-requirements') return {tier: EVIDENCE_PRIORITY_TIER.PENDING_CANDIDATE, subRank: 0, entryRank: 2, tie}
-  if (isMat) return {tier: EVIDENCE_PRIORITY_TIER.PENDING_CANDIDATE, subRank: 0, entryRank: 0, tie}
+  if (isMat) {
+    // Unclassified candidates carrying an in-scope task hint remain tier-4 pending candidates.
+    // Unlinked unclassified material (NO_RELIABLE_TASK_LINK: no failure/gap/claim/partial text and
+    // no task-id/issue/writeSet link, e.g. routine main commit or branch ref pointer) must not
+    // outrank real unreviewed project task reviews: it sorts in tier 5 below task review items.
+    if (/ · 线索 [^·]+ 待确认/.test(label)) return {tier: EVIDENCE_PRIORITY_TIER.PENDING_CANDIDATE, subRank: 0, entryRank: 0, tie}
+    return {tier: EVIDENCE_PRIORITY_TIER.ORDINARY_UNREVIEWED, subRank: 1, entryRank: 0, tie}
+  }
   return {tier: EVIDENCE_PRIORITY_TIER.ORDINARY_UNREVIEWED, subRank: 0, entryRank: 0, tie}
 }
 

@@ -38,7 +38,7 @@ import {
   candidateTitleFor,contentSummaryFor,externalGithubUrlOf,sourceHrefForScope,
   possibleTaskIdsFromText,materialReasonCodeFor,materialReasonCopy,materialNextStepCopy,
   isSafeHashHref,sanitizeExcerptField,materialEvidenceFor,materialEvidenceSuggestionLabel,fitMaterialWindow,
-  sortNextSuggestionsByEvidence,compareNextSuggestions,UNKNOWN_EXEC_TEXT_MARK,
+  sortNextSuggestionsByEvidence,compareNextSuggestions,nextEvidenceOrder,UNKNOWN_EXEC_TEXT_MARK,
 } from './material-brief.ts'
 import type {MaterialEvidenceBrief,MaterialEvidenceClass} from './material-brief.ts'
 
@@ -1563,7 +1563,21 @@ export function reconcileContinuity(input:ReconcileInput):ReconcileResult{
     allNextItems.push({action:'open-workbench' as Id,label:'任务证据当前已核对；执行仍请走既有 claim/dispatch 入口',href:'#/workbench'})
   }
 
-  const orderedNext=sortNextSuggestionsByEvidence(allNextItems,taskInfoForNext)
+  const focusedScopeTaskKey=scope.taskKey
+  const orderedNext=focusedScopeTaskKey
+    ?[...allNextItems].sort((a,b)=>{
+      // Single-task focused scope (Scope.taskKey): D02C evidence tier/subRank stay authoritative;
+      // on equal evidence tier/subRank the focused task's own review item leads ahead of general
+      // unmatched-material cards so proposal.next[0] directly targets the focused task.
+      const ka=nextEvidenceOrder(a,taskInfoForNext(a)),kb=nextEvidenceOrder(b,taskInfoForNext(b))
+      if(ka.tier!==kb.tier)return ka.tier-kb.tier
+      if(ka.subRank!==kb.subRank)return ka.subRank-kb.subRank
+      const fa=a.taskKey&&sameTaskKey(a.taskKey,focusedScopeTaskKey)?0:1
+      const fb=b.taskKey&&sameTaskKey(b.taskKey,focusedScopeTaskKey)?0:1
+      if(fa!==fb)return fa-fb
+      return ka.entryRank-kb.entryRank||cmpStr(ka.tie,kb.tie)
+    })
+    :sortNextSuggestionsByEvidence(allNextItems,taskInfoForNext)
   const next:NextSuggestion[]=[]
   const seenNext=new Set<string>()
   for(const item of orderedNext){
