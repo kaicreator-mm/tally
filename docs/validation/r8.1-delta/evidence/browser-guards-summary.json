@@ -1,0 +1,466 @@
+{
+  "note": "Sanitized aggregates of browser guard results: only HTTP method+exact path counters and status counts are recorded, never request bodies, cookies, CSRF tokens or passwords. Local loopback Host POSTs (login, inventory/preview/next read-only RPC, bindProject binding, explicit candidate/receipt confirm apply, planner draft/review in B/C, handoff prompt export) are local test DB operations, distinct from remote business writes. Raw D01 browser-results.json is not archived because nonGetRequests[].body recorded fixture login passwords.",
+  "d01RealBrowserFinal": {
+    "label": "D01 real browser on final chain (run-NK6CNa)",
+    "environment": "win32 x64, real Chrome 159 headless via Playwright, staged start.mjs startInstalled from actual stage.mjs OUT",
+    "derivedSanitizedSummary": true,
+    "rawRequestBodiesArchived": false,
+    "rawArchiveExclusionReason": "raw browser-results.json nonGetRequests[].body includes fixture login password strings; excluded under no-credential-body rule",
+    "sourceRunDir": "D:/xDev/_tmp/tally-i780-r81-delta/d01/run-NK6CNa",
+    "stage": {
+      "out": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d01\\run-NK6CNa\\stage-out",
+      "pin": "19edb971cf97627f4c2f876413a8e84e353d4c51e2b81fb43c05cb18138cba6a",
+      "files": 866
+    },
+    "git": {
+      "mainHead": "2c5ec56cb514d7b877bda9ec6dd58b74c58ec393",
+      "mainTree": "0582fa9d36884c80f998b53573ffb268370554fb",
+      "branchHeadInitial": "278c872ec3159cfa8365c98bc58d1cbc1e041714",
+      "branchTreeInitial": "40147de2ae464fda598d2b11445ac401c2e5f9f5",
+      "otherHead": "979c4deb8992f2a8d59c1cd12e9b18a31a9c3d14",
+      "otherTree": "546a0d7672be9da57d43b28767523e2084632e52",
+      "targetRef": "task/d01-r81-slash"
+    },
+    "totals": {
+      "cases": 10,
+      "pass": 10,
+      "fail": 0,
+      "checks": 70,
+      "checksPass": 70,
+      "checksFail": 0
+    },
+    "overallPass": true,
+    "cases": [
+      {
+        "id": "D01-T01",
+        "title": "正常导入含斜杠分支确认→项目继续→任务详情→Chat→ProjectActions，全程分支范围与真实分支锚点",
+        "pass": true,
+        "checksTotal": 10,
+        "checksPass": 10
+      },
+      {
+        "id": "D01-T02",
+        "title": "工作台/任务DAG范围与链接、AppShell导航href参数保持、浏览器前进后退保持分支锚点",
+        "pass": true,
+        "checksTotal": 7,
+        "checksPass": 7
+      },
+      {
+        "id": "D01-T03",
+        "title": "projects/工作台/任务详情/Chat URL 刷新后分支范围与实际锚点保持",
+        "pass": true,
+        "checksTotal": 4,
+        "checksPass": 4
+      },
+      {
+        "id": "D01-T04",
+        "title": "main 默认导入与 main next body C12 兼容保持、渲染真实 main 锚点",
+        "pass": true,
+        "checksTotal": 6,
+        "checksPass": 6
+      },
+      {
+        "id": "D01-T05",
+        "title": "分支导入取消不绑定、不写库、不跳离导入 URL",
+        "pass": true,
+        "checksTotal": 4,
+        "checksPass": 4
+      },
+      {
+        "id": "D01-T06",
+        "title": "切版本/切项目/ScopePicker/Import 项目下拉重新核对绑定，不复用旧 repoId/ref",
+        "pass": true,
+        "checksTotal": 7,
+        "checksPass": 7
+      },
+      {
+        "id": "D01-T07",
+        "title": "英文关键操作（Import/Projects/Workbench/DAG/Task/Chat/ProjectActions）分支连续性",
+        "pass": true,
+        "checksTotal": 8,
+        "checksPass": 8
+      },
+      {
+        "id": "D01-T08",
+        "title": "390 窄屏菜单与中文关键操作导入→工作台→DAG→Chat→ProjectActions 连续性",
+        "pass": true,
+        "checksTotal": 8,
+        "checksPass": 8
+      },
+      {
+        "id": "D01-T09",
+        "title": "分支移动 headMoved 提示与不存在分支 REF_MISMATCH/UNINITIALIZED 可恢复提示（不回落 main 冒充）",
+        "pass": true,
+        "checksTotal": 12,
+        "checksPass": 12
+      },
+      {
+        "id": "D01-T10",
+        "title": "单次加载失败出现可恢复提示，Retry 在原分支 repoId/ref 范围恢复真实锚点",
+        "pass": true,
+        "checksTotal": 4,
+        "checksPass": 4
+      }
+    ],
+    "casesPass": 10,
+    "casesTotal": 10,
+    "checksTotalSum": 70,
+    "checksPassSum": 70,
+    "pageErrorsCount": 0,
+    "externalBrowserRequestsCount": 0,
+    "injectedFailuresCount": 1,
+    "localHostNonGetMethodExactPathCounts": {
+      "POST /api/v1/session": 6,
+      "POST /api/v1/continuity/inventory": 11,
+      "POST /api/v1/projects/3bfad44c-b1f7-4ae9-a70d-efdf673278f1/bindings": 1,
+      "POST /api/v1/continuity/next": 57,
+      "POST /api/v1/threads": 4,
+      "POST /api/v1/projects/30789bbe-3573-4f93-bf56-15791757c874/bindings": 1,
+      "POST /api/v1/projects/56ffe4b0-f134-47bc-9f24-d8971d2ab06f/bindings": 1,
+      "POST /api/v1/continuity/preview": 2,
+      "POST /api/v1/projects/5f46e7ac-2f23-4b25-8803-cef18b01f1fe/bindings": 1
+    },
+    "localHostContinuityApplyPostCount": 0,
+    "localApplyPostMeaning": "Local isolated test SQLite Snapshot apply via explicit test/user confirmation on loopback Host only; not a GitHub or remote business write.",
+    "externalDispatchOrClaimNonGetCount": 0
+  },
+  "unseededA": {
+    "label": "Unseeded A on final chain (d04-a-flWFqh)",
+    "environment": "win32 x64, real Chrome via Playwright, real stage.mjs OUT pin 19edb971..., real GitHub GET-only transport",
+    "derivedSanitizedSummary": true,
+    "rawRequestBodiesArchived": false,
+    "sourceRunDir": "d04/runs/d04-a-flWFqh",
+    "totals": {
+      "total": 10,
+      "pass": 10,
+      "fail": 0
+    },
+    "overallPass": true,
+    "cases": [
+      {
+        "id": "A01_Web导入预览取消不绑定再确认且分支ref全程保留(中文1280)",
+        "pass": true
+      },
+      {
+        "id": "A02_真实GitHub材料同步零任务首项直达W02-SDK缺口及来源且历史声明不判VERIFIED",
+        "pass": true
+      },
+      {
+        "id": "A03_无正式任务时在Web手工编辑取消再确认候选且Snapshot不伪造任务可进需求上下文",
+        "pass": true
+      },
+      {
+        "id": "A04_加入排序靠前无关任务A01-A02后首项仍为SDK缺口不被抢占且不预置DAG",
+        "pass": true
+      },
+      {
+        "id": "A05_追加真实W02隔离复验回执后证据与快照演进且原快照和回执及来源全保留",
+        "pass": true
+      },
+      {
+        "id": "A06_重复同步与同requestId回放幂等异文409且无新增重复证据或外部动作",
+        "pass": true
+      },
+      {
+        "id": "A07_浏览器网络失败注入后错误框恢复重试并重新同步成功",
+        "pass": true
+      },
+      {
+        "id": "A08_Host停止重开与浏览器刷新后Snapshot与next卡片及历史完全一致",
+        "pass": true
+      },
+      {
+        "id": "A09_项目切换无串用且390英文从链接导入带斜杠分支刷新保持ref",
+        "pass": true
+      },
+      {
+        "id": "A10_浏览器零JS异常零外部直连且Host零派发零预置DAG守护",
+        "pass": true
+      }
+    ],
+    "casesPass": 10,
+    "casesTotal": 10,
+    "httpSummary": {
+      "sessionCount": 2,
+      "pageErrors": 0,
+      "externalBrowserRequests": 0,
+      "injectedFailures": 1
+    },
+    "pageErrorsCount": 0,
+    "externalBrowserRequestsCount": 0,
+    "injectedFailuresCount": 1,
+    "localHostNonGetMethodExactPathCounts": {
+      "POST /api/v1/session": 2,
+      "POST /api/v1/continuity/inventory": 6,
+      "POST /api/v1/projects/44245fdb-55ef-48e5-82c4-27b74db745ec/bindings": 1,
+      "POST /api/v1/continuity/next": 23,
+      "POST /api/v1/continuity/preview": 9,
+      "POST /api/v1/continuity/apply": 10,
+      "POST /api/v1/threads": 2,
+      "POST /api/v1/threads/0e21f866-97c3-496a-a2c3-3db10ecd59dd/messages": 1,
+      "POST /api/v1/threads/0e21f866-97c3-496a-a2c3-3db10ecd59dd/complete": 1,
+      "POST /api/v1/threads/68cf753b-8b8f-439a-a08e-cf9c8063da75/messages": 1,
+      "POST /api/v1/threads/68cf753b-8b8f-439a-a08e-cf9c8063da75/complete": 1,
+      "POST /api/v1/continuity/receipt": 1
+    },
+    "localHostContinuityApplyPostCount": 10,
+    "localApplyPostMeaning": "Local isolated test SQLite Snapshot apply via explicit test/user confirmation on loopback Host only; not a GitHub or remote business write.",
+    "externalDispatchOrClaimNonGetCount": 0,
+    "networkScopesSummary": [
+      {
+        "label": "a-zh-1280",
+        "lang": "zh",
+        "requestCount": 238,
+        "methodCounts": {
+          "GET": 185,
+          "POST": 53
+        },
+        "localHostNonGetMethodExactPathCounts": {
+          "POST /api/v1/session": 1,
+          "POST /api/v1/continuity/inventory": 5,
+          "POST /api/v1/projects/44245fdb-55ef-48e5-82c4-27b74db745ec/bindings": 1,
+          "POST /api/v1/continuity/next": 20,
+          "POST /api/v1/continuity/preview": 9,
+          "POST /api/v1/continuity/apply": 10,
+          "POST /api/v1/threads": 2,
+          "POST /api/v1/threads/0e21f866-97c3-496a-a2c3-3db10ecd59dd/messages": 1,
+          "POST /api/v1/threads/0e21f866-97c3-496a-a2c3-3db10ecd59dd/complete": 1,
+          "POST /api/v1/threads/68cf753b-8b8f-439a-a08e-cf9c8063da75/messages": 1,
+          "POST /api/v1/threads/68cf753b-8b8f-439a-a08e-cf9c8063da75/complete": 1,
+          "POST /api/v1/continuity/receipt": 1
+        },
+        "localHostContinuityApplyPostCount": 10,
+        "externalDispatchOrClaimNonGetCount": 0
+      },
+      {
+        "label": "a-en-390",
+        "lang": "en",
+        "requestCount": 61,
+        "methodCounts": {
+          "GET": 56,
+          "POST": 5
+        },
+        "localHostNonGetMethodExactPathCounts": {
+          "POST /api/v1/session": 1,
+          "POST /api/v1/continuity/inventory": 1,
+          "POST /api/v1/continuity/next": 3
+        },
+        "localHostContinuityApplyPostCount": 0,
+        "externalDispatchOrClaimNonGetCount": 0
+      }
+    ]
+  },
+  "unseededB": {
+    "label": "Unseeded B on final chain (d04-b-JHgAP6)",
+    "environment": "win32 x64, real Chrome via Playwright, real stage.mjs OUT pin 19edb971..., real local git + real planner endpoints",
+    "derivedSanitizedSummary": true,
+    "rawRequestBodiesArchived": false,
+    "sourceRunDir": "d04/runs/d04-b-JHgAP6",
+    "totals": {
+      "total": 11,
+      "pass": 11,
+      "fail": 0
+    },
+    "overallPass": true,
+    "cases": [
+      {
+        "id": "B01_无预置DAG无测试workflows端口无伪造证据台账前置检查",
+        "pass": true
+      },
+      {
+        "id": "B02_真实Web导入无ADS盘点区分完成与未完成候选取消再确认",
+        "pass": true
+      },
+      {
+        "id": "B03_Web编辑确认候选持久化且不伪造正式任务可点击进入需求上下文",
+        "pass": true
+      },
+      {
+        "id": "B04_正常需求页Web生成草案→独立复核人审核批准冻结形成正式计划与任务(中文1280)",
+        "pass": true
+      },
+      {
+        "id": "B05_经任务页正常入口导出交接提示词且仅导出未发送未派发(含390窄屏)",
+        "pass": true
+      },
+      {
+        "id": "B06_外部纯文本声明全部完成不判VERIFIED且预览不自动生效(英文Web)",
+        "pass": true
+      },
+      {
+        "id": "B07_第二隔离目录真实Commit+部分测试经Web提交回执得到PARTIAL",
+        "pass": true
+      },
+      {
+        "id": "B08_真实回归失败证据经Web回交覆盖通过并阻断VERIFIED",
+        "pass": true
+      },
+      {
+        "id": "B09_修复后真实全量测试成功证据VERIFIED且下一项推荐发生变化",
+        "pass": true
+      },
+      {
+        "id": "B10_重复幂等与Host重启恢复全部快照历史决策和交接可追踪",
+        "pass": true
+      },
+      {
+        "id": "B11_全程零真实模型零工程验证派发零外部浏览器请求守护",
+        "pass": true
+      }
+    ],
+    "casesPass": 11,
+    "casesTotal": 11,
+    "httpSummary": {
+      "sessionCount": 2,
+      "pageErrors": 0,
+      "externalBrowserRequests": 0,
+      "injectedFailures": 0
+    },
+    "pageErrorsCount": 0,
+    "externalBrowserRequestsCount": 0,
+    "injectedFailuresCount": 0,
+    "localHostNonGetMethodExactPathCounts": {
+      "POST /api/v1/session": 2,
+      "POST /api/v1/continuity/inventory": 3,
+      "POST /api/v1/projects/0426bcb4-5abe-4884-8f98-b5662b071af9/bindings": 1,
+      "POST /api/v1/continuity/next": 12,
+      "POST /api/v1/continuity/preview": 4,
+      "POST /api/v1/continuity/apply": 7,
+      "POST /api/v1/project-detail": 1,
+      "POST /api/v1/plan": 1,
+      "POST /api/v1/review": 1,
+      "POST /api/v1/continuity/handoff": 1,
+      "POST /api/v1/continuity/receipt": 7
+    },
+    "localHostContinuityApplyPostCount": 7,
+    "localApplyPostMeaning": "Local isolated test SQLite Snapshot apply via explicit test/user confirmation on loopback Host only; not a GitHub or remote business write.",
+    "externalDispatchOrClaimNonGetCount": 0,
+    "networkScopesSummary": [
+      {
+        "label": "b-owner-zh-1280",
+        "lang": "zh",
+        "requestCount": 66,
+        "methodCounts": {
+          "GET": 50,
+          "POST": 16
+        },
+        "localHostNonGetMethodExactPathCounts": {
+          "POST /api/v1/session": 1,
+          "POST /api/v1/continuity/inventory": 3,
+          "POST /api/v1/projects/0426bcb4-5abe-4884-8f98-b5662b071af9/bindings": 1,
+          "POST /api/v1/continuity/next": 3,
+          "POST /api/v1/continuity/preview": 3,
+          "POST /api/v1/continuity/apply": 1,
+          "POST /api/v1/project-detail": 1,
+          "POST /api/v1/plan": 1,
+          "POST /api/v1/review": 1,
+          "POST /api/v1/continuity/handoff": 1
+        },
+        "localHostContinuityApplyPostCount": 1,
+        "externalDispatchOrClaimNonGetCount": 0
+      },
+      {
+        "label": "b-receipts-en",
+        "lang": "en",
+        "requestCount": 75,
+        "methodCounts": {
+          "GET": 51,
+          "POST": 24
+        },
+        "localHostNonGetMethodExactPathCounts": {
+          "POST /api/v1/session": 1,
+          "POST /api/v1/continuity/next": 9,
+          "POST /api/v1/continuity/receipt": 7,
+          "POST /api/v1/continuity/apply": 6,
+          "POST /api/v1/continuity/preview": 1
+        },
+        "localHostContinuityApplyPostCount": 6,
+        "externalDispatchOrClaimNonGetCount": 0
+      }
+    ]
+  },
+  "unseededC": {
+    "label": "Unseeded C on final chain (d04-c-DgqL4r)",
+    "environment": "win32 x64, real Chrome via Playwright, real stage.mjs OUT pin 19edb971..., local git + plain text paste",
+    "derivedSanitizedSummary": true,
+    "rawRequestBodiesArchived": false,
+    "sourceRunDir": "d04/runs/d04-c-DgqL4r",
+    "totals": {
+      "total": 5,
+      "pass": 5,
+      "fail": 0
+    },
+    "overallPass": true,
+    "cases": [
+      {
+        "id": "C01_普通Web导入本地仓库且README未完成导出项列为候选",
+        "pass": true
+      },
+      {
+        "id": "C02_粘贴ChatGPT非JSON文本声明待核查未验证不通过未完成为候选",
+        "pass": true
+      },
+      {
+        "id": "C03_可手工编辑确认未关联候选且持久化后待办消除并给出具体下一项上下文",
+        "pass": true
+      },
+      {
+        "id": "C04_导出下一项交接提示词且文本中的shell与URL命令全程不执行不访问",
+        "pass": true
+      },
+      {
+        "id": "C05_零JS异常零外部请求零派发且文本命令金丝雀零命中",
+        "pass": true
+      }
+    ],
+    "casesPass": 5,
+    "casesTotal": 5,
+    "httpSummary": {
+      "sessionCount": 1,
+      "pageErrors": 0,
+      "externalBrowserRequests": 0,
+      "injectedFailures": 0
+    },
+    "pageErrorsCount": 0,
+    "externalBrowserRequestsCount": 0,
+    "injectedFailuresCount": 0,
+    "localHostNonGetMethodExactPathCounts": {
+      "POST /api/v1/session": 1,
+      "POST /api/v1/continuity/inventory": 1,
+      "POST /api/v1/projects/4b6f46c2-77f2-4e59-92c4-9406b26ee5c9/bindings": 1,
+      "POST /api/v1/continuity/next": 7,
+      "POST /api/v1/continuity/receipt": 1,
+      "POST /api/v1/continuity/apply": 1,
+      "POST /api/v1/project-detail": 1,
+      "POST /api/v1/plan": 1,
+      "POST /api/v1/continuity/handoff": 1
+    },
+    "localHostContinuityApplyPostCount": 1,
+    "localApplyPostMeaning": "Local isolated test SQLite Snapshot apply via explicit test/user confirmation on loopback Host only; not a GitHub or remote business write.",
+    "externalDispatchOrClaimNonGetCount": 0,
+    "networkScopesSummary": [
+      {
+        "label": "c-zh-1280",
+        "lang": "zh",
+        "requestCount": 56,
+        "methodCounts": {
+          "GET": 41,
+          "POST": 15
+        },
+        "localHostNonGetMethodExactPathCounts": {
+          "POST /api/v1/session": 1,
+          "POST /api/v1/continuity/inventory": 1,
+          "POST /api/v1/projects/4b6f46c2-77f2-4e59-92c4-9406b26ee5c9/bindings": 1,
+          "POST /api/v1/continuity/next": 7,
+          "POST /api/v1/continuity/receipt": 1,
+          "POST /api/v1/continuity/apply": 1,
+          "POST /api/v1/project-detail": 1,
+          "POST /api/v1/plan": 1,
+          "POST /api/v1/continuity/handoff": 1
+        },
+        "localHostContinuityApplyPostCount": 1,
+        "externalDispatchOrClaimNonGetCount": 0
+      }
+    ]
+  }
+}

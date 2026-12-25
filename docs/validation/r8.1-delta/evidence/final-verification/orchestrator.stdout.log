@@ -1,0 +1,9 @@
+[postfix-final] starting on HEAD 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7 tree 1346eeb400ac2b018f0ed3153169aa268eef4bf9
+[postfix-final] local-matrix exit=0 tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=585088
+[postfix-final] unseeded-a-b-c exit=0 tap={"tests":3,"pass":3,"fail":0,"skipped":0,"cancelled":0} ms=194874
+[postfix-final] delta-suites-and-regressions exit=0 tap={"tests":68,"pass":68,"fail":0,"skipped":0,"cancelled":0} ms=66561
+[postfix-final] d03-win-c01-15 exit=0 tap={"tests":15,"pass":15,"fail":0,"skipped":0,"cancelled":0} ms=575
+[postfix-final] d01-real-browser exit=0 tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=70985
+[postfix-final] linux-d03-and-affected exit=0 tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=6197
+[postfix-final] DONE allPass= false localMatrix= 44 unseeded= {"exitCode":0,"tap":{"tests":3,"pass":3,"fail":0,"skipped":0,"cancelled":0}} delta= {"exitCode":0,"tap":{"tests":68,"pass":68,"fail":0,"skipped":0,"cancelled":0}} linux= true
+ORCH_EXIT=1

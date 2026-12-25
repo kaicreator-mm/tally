@@ -1,0 +1,13 @@
+[j-iso] stage ok pin= 549cab734094329f7410ef38c5b5b21dfd6017e5db4911ce2a9940c36352468e out= D:\xDev\_tmp\tally-i780-r81-delta\d04\j-isolated-ae541c40\stage-out
+[j-iso] J01 PASS (13/13),PASS (1/1) ms= 22477
+[j-iso] J02 PASS (2/2) ms= 11971
+[j-iso] J03 PASS (3/3) ms= 9761
+[j-iso] J05 FAIL (2/3) ms= 14166
+[j-iso] J06 PASS (5/5) ms= 14831
+[j-iso] J08 FAIL (4/5) ms= 16853
+[j-iso] J09 PASS (1/1) ms= 12705
+[j-iso] J10 PASS (5/5) ms= 13113
+[j-iso] J11 PASS (6/6) ms= 16481
+[j-iso] J12 PASS (2/2) ms= 9628
+[j-iso] J15 PASS {"pass":3,"fail":0,"skip":0}
+[j-iso] SUMMARY rows= 12 pass= 10 fail= 2

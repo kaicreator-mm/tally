@@ -1,0 +1,15 @@
+{
+  "id": "linux-d03-and-affected",
+  "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\scripts\\run-linux-d04.mjs 7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7",
+  "exitCode": 0,
+  "durationMs": 6197,
+  "tap": {
+    "tests": null,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "cancelled": null
+  },
+  "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-postfix-linux-d03-and-affected.stdout.log",
+  "errFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-postfix-linux-d03-and-affected.stderr.log"
+}

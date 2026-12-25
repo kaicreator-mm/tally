@@ -1,0 +1,66 @@
+TAP version 13
+# Subtest: bound project resolves continuity Scope with Host-injected actor and approved registered workspace, read-only
+ok 1 - bound project resolves continuity Scope with Host-injected actor and approved registered workspace, read-only
+  ---
+  duration_ms: 2.701335
+  type: 'test'
+  ...
+# Subtest: sessions port supplies authoritative actor and overrides ctx.actor; client actor field is refused
+ok 2 - sessions port supplies authoritative actor and overrides ctx.actor; client actor field is refused
+  ---
+  duration_ms: 1.060599
+  type: 'test'
+  ...
+# Subtest: untrusted or missing HTTP origin is refused before touching workspace registry or disk
+ok 3 - untrusted or missing HTTP origin is refused before touching workspace registry or disk
+  ---
+  duration_ms: 0.969107
+  type: 'test'
+  ...
+# Subtest: client-supplied paths and path-like rootRef are refused; Host never scans caller directories
+ok 4 - client-supplied paths and path-like rootRef are refused; Host never scans caller directories
+  ---
+  duration_ms: 1.016011
+  type: 'test'
+  ...
+# Subtest: unknown version, missing access and cross-domain taskKey are refused with locatable reasons
+ok 5 - unknown version, missing access and cross-domain taskKey are refused with locatable reasons
+  ---
+  duration_ms: 1.087161
+  type: 'test'
+  ...
+# Subtest: repository out-of-bounds, unknown repo, unapproved root, unregistered or filesystem-root workspace are refused
+ok 6 - repository out-of-bounds, unknown repo, unapproved root, unregistered or filesystem-root workspace are refused
+  ---
+  duration_ms: 0.748818
+  type: 'test'
+  ...
+# Subtest: unbound project guidance selects approved roots or guides binding without creating a binding
+ok 7 - unbound project guidance selects approved roots or guides binding without creating a binding
+  ---
+  duration_ms: 1.189657
+  type: 'test'
+  ...
+# Subtest: previewing a different approved rootRef opens a new scope without mutating existing binding
+ok 8 - previewing a different approved rootRef opens a new scope without mutating existing binding
+  ---
+  duration_ms: 0.404069
+  type: 'test'
+  ...
+# Subtest: assertWorkspaceContainment blocks traversal outside the verified workspace root
+ok 9 - assertWorkspaceContainment blocks traversal outside the verified workspace root
+  ---
+  duration_ms: 0.964199
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117.243529
+
+--- STDERR ---

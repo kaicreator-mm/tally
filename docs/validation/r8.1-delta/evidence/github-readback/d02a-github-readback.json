@@ -1,0 +1,49 @@
+{
+  "branch": "task/tally-v220-r81-continuity",
+  "refObjectSha": "a15d377300d857ff3d5e12aa0d9f32d523d86060",
+  "commitSha": "a15d377300d857ff3d5e12aa0d9f32d523d86060",
+  "treeSha": "008c4e6efef5c935d05f8d150716c7af9794141a",
+  "parentSha": "74bc261cb84debd1c3a768ba438f31d7b0f32470",
+  "localHead": "a15d377300d857ff3d5e12aa0d9f32d523d86060",
+  "localTree": "008c4e6efef5c935d05f8d150716c7af9794141a",
+  "shaMatchesLocal": true,
+  "treeMatchesLocal": true,
+  "parentIsD03": true,
+  "treeTruncated": false,
+  "remoteEntryCount": 3327,
+  "localEntryCount": 3327,
+  "mismatches": 0,
+  "d02aBlobs": [
+    {
+      "path": "packages/tally-engineering-business/src/continuity/material-brief.ts",
+      "localBlob": "67a6ae3e35165d023616ddf910b5427de004c6a9",
+      "remoteBlob": "67a6ae3e35165d023616ddf910b5427de004c6a9",
+      "match": true
+    },
+    {
+      "path": "tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs",
+      "localBlob": "60312de15f010732129120df47653922e35fa3c7",
+      "remoteBlob": "60312de15f010732129120df47653922e35fa3c7",
+      "match": true
+    },
+    {
+      "path": "tests/v220/nodes/R81/D00/d02-r8-materials.mjs",
+      "localBlob": "44267c6213d7ebd1142a3dcff62cad49f9e8be7a",
+      "remoteBlob": "44267c6213d7ebd1142a3dcff62cad49f9e8be7a",
+      "match": true
+    },
+    {
+      "path": "packages/tally-engineering-business/src/continuity/reconcile.ts",
+      "localBlob": "19fb3510124033baf5fd564daf3dfb57a10b5e6e",
+      "remoteBlob": "19fb3510124033baf5fd564daf3dfb57a10b5e6e",
+      "match": true
+    },
+    {
+      "path": "apps/tally-host/src/continuity/next.ts",
+      "localBlob": "7fb1f2421ab9d46d9dc2694efb6c5ac5357e4e3f",
+      "remoteBlob": "7fb1f2421ab9d46d9dc2694efb6c5ac5357e4e3f",
+      "match": true
+    }
+  ],
+  "verified": true
+}

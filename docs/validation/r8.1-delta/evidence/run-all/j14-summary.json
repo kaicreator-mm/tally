@@ -1,0 +1,56 @@
+{
+  "observed": {
+    "httpBrowserChecks": [
+      {
+        "name": "real_production_build_1280_workbench_initialized",
+        "ok": true
+      },
+      {
+        "name": "browser_reload_keeps_session_and_baseline",
+        "ok": true
+      },
+      {
+        "name": "single_network_fault_error_box_retry_recovers",
+        "ok": true
+      },
+      {
+        "name": "project_switch_no_cross_scope_data_leak",
+        "ok": true
+      },
+      {
+        "name": "390_and_1280_layout_no_horizontal_overflow",
+        "ok": true
+      },
+      {
+        "name": "logout_and_relogin_preserves_state",
+        "ok": true
+      }
+    ],
+    "afterRestartChecks": [
+      {
+        "name": "restart_open_same_db_session_and_baseline_survive",
+        "ok": true,
+        "detail": {
+          "revision": "8",
+          "cookieSurvivedPortChange": true
+        }
+      }
+    ],
+    "tamperRefusal": {
+      "exitCode": 1,
+      "stdoutTail": "",
+      "stderrTail": "k/j/j-context/j14-tamper-copy-out/scripts/v220/package/start.mjs:153:30\r\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\r\n    at async node:internal/modules/esm/loader:647:26\r\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\r\n\r\nNode.js v24.21.0\r\n",
+      "refused": true
+    },
+    "pageErrors": {
+      "before": [],
+      "after": []
+    },
+    "restartPorts": {
+      "old": 51011,
+      "next": 53871
+    }
+  },
+  "pass": 9,
+  "fail": 0
+}

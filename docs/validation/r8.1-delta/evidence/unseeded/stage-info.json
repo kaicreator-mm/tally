@@ -1,0 +1,38 @@
+{
+  "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\package\\stage.mjs D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\stage-out-my37e0ld-10a4a3",
+  "exitCode": 0,
+  "signal": null,
+  "durationMs": 12433,
+  "out": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\stage-out-my37e0ld-10a4a3",
+  "pin": "19edb971cf97627f4c2f876413a8e84e353d4c51e2b81fb43c05cb18138cba6a",
+  "files": 866,
+  "platform": "win32",
+  "arch": "x64",
+  "realDirs": {
+    "@kaicreator/domain-harness": {
+      "isDirectory": true,
+      "isSymlink": false,
+      "realDirectory": true
+    },
+    "@photostructure/sqlite": {
+      "isDirectory": true,
+      "isSymlink": false,
+      "realDirectory": true
+    },
+    "node-addon-api": {
+      "isDirectory": true,
+      "isSymlink": false,
+      "realDirectory": true
+    },
+    "node-gyp-build": {
+      "isDirectory": true,
+      "isSymlink": false,
+      "realDirectory": true
+    },
+    "yaml": {
+      "isDirectory": true,
+      "isSymlink": false,
+      "realDirectory": true
+    }
+  }
+}

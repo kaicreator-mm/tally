@@ -1,0 +1,79 @@
+{
+  "scenario": "j01_import_full",
+  "passed": 5,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "project_import_link_opens_real_import_view",
+      "ok": true,
+      "detail": {
+        "hash": "#/project-import",
+        "heading": "导入已有项目仓库"
+      }
+    },
+    {
+      "name": "host_inventory_preview_shows_docs_and_no_ads_truthfully",
+      "ok": true,
+      "detail": {
+        "readmeShown": true,
+        "adsNotPresentShown": true,
+        "inventoryHttp200": true
+      }
+    },
+    {
+      "name": "cancel_preview_never_binds_or_changes_progress",
+      "ok": true,
+      "detail": {
+        "cancelStatus": "已取消，未产生任何仓库绑定。",
+        "bindingStillNull": true,
+        "revisionUnchanged": true
+      }
+    },
+    {
+      "name": "confirm_import_creates_binding_via_existing_bind_service",
+      "ok": true,
+      "detail": {
+        "bound": {
+          "repoId": "r-same-a",
+          "rootRef": "ws-same-a",
+          "executor": "local-codex",
+          "environment": "local",
+          "revision": 1,
+          "boundBy": "405c80ed-caa7-40f7-8279-e36d02651ffe",
+          "boundAt": "2026-12-25T16:14:20.004Z"
+        },
+        "hashAfterDone": "#/projects?projectId=c8e16fc0-e79e-4c07-a50f-b80c25e3b202&versionId=aca1fc03-85ce-4cd6-844a-4d63600e2df8&repoId=r-same-a&ref=main",
+        "bindingHttp": [
+          {
+            "method": "POST",
+            "path": "projects/c8e16fc0-e79e-4c07-a50f-b80c25e3b202/bindings",
+            "status": 202
+          }
+        ],
+        "projectRevisionBefore": 1,
+        "projectRevisionAfter": 2
+      }
+    },
+    {
+      "name": "old_project_new_path_reachable_from_import",
+      "ok": true,
+      "detail": {
+        "hash": "#/project-new",
+        "reachedViaProjectsListLink": true
+      }
+    }
+  ],
+  "inventoryHttp": [
+    {
+      "method": "POST",
+      "path": "continuity/inventory",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/inventory",
+      "status": 200
+    }
+  ],
+  "pageErrors": []
+}

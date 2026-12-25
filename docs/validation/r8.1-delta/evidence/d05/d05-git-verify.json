@@ -1,0 +1,28 @@
+{
+  "verifiedAt": "2026-12-25T16:51:19.608Z",
+  "sourceSha": "34f0885edfcc3da43772f66d6b258ba9bfe46ca3",
+  "sourceTree": "e9c82045932a671c907dc174b233603b906a555f",
+  "sourceParent": "7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7",
+  "baseSha": "4cabf9fda82335a6975c26412619b8d4f9ddc430",
+  "baseTree": "d374d970aeae015fba16c672c6d3252415b0baf8",
+  "baseIsAncestorOfSource": true,
+  "testFilePath": "tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs",
+  "committedTestBlobSha256": "01ee41861b211bb205aff3ee25f598442a43bd234182d28d846ed0a5992e74ce",
+  "expectedTestSha256": "01ee41861b211bb205aff3ee25f598442a43bd234182d28d846ed0a5992e74ce",
+  "testShaMatches": true,
+  "diffFilesBetween7b5ca13fAndSource": [
+    "tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs"
+  ],
+  "productDiffBetween7b5ca13fAndSource": "",
+  "docsValidationR81DiffBaseToSource": [],
+  "originalR81Sha256Sums": {
+    "exitCode": 0,
+    "okCount": 219,
+    "totalCount": 219
+  },
+  "checkTrailersBaseToSource": {
+    "exitCode": 0,
+    "output": "所有提交都带 Refs: 挂钩。"
+  },
+  "worktreeCleanAtSourceBeforeEvidenceDir": true
+}

@@ -1,0 +1,114 @@
+{
+  "httpSub": {
+    "checks": [
+      {
+        "name": "cancel_preview_never_creates_binding_or_revision",
+        "ok": true,
+        "expected": "",
+        "detail": {
+          "previewStatus": 200,
+          "bindingAfterPreviewAndCancel": null,
+          "projectRevisionUnchanged": true,
+          "unboundApplyStatus": 409,
+          "unboundApplyCode": "BINDING_REQUIRED"
+        }
+      },
+      {
+        "name": "same_name_repositories_distinct_repo_scope_never_merged",
+        "ok": true,
+        "expected": "",
+        "detail": {
+          "repoA": "r-same-a",
+          "repoB": "r-same-b",
+          "headA": "e730a10af4fdccb6461c212b44a6f9c745a58384",
+          "headB": "28b965e10000e6251a787356077b1ca02d3f5c92",
+          "repoDisplayNameSame": "acme/same-name",
+          "tasksA": [
+            "T_SAME_A"
+          ],
+          "tasksB": [
+            "T_SAME_B"
+          ]
+        }
+      },
+      {
+        "name": "explicit_binding_through_existing_service_unique_scope",
+        "ok": true,
+        "expected": "",
+        "detail": {
+          "binding": {
+            "repoId": "r-same-a",
+            "rootRef": "ws-same-a",
+            "executor": "local-codex",
+            "environment": "local",
+            "revision": 1,
+            "boundBy": "405c80ed-caa7-40f7-8279-e36d02651ffe",
+            "boundAt": "2026-12-25T16:14:11.785Z"
+          },
+          "bindingRevision": 1,
+          "otherRepoPreviewStatus": 422,
+          "otherRepoCode": "REPOSITORY_OUT_OF_SCOPE"
+        }
+      }
+    ],
+    "pass": 3,
+    "fail": 0,
+    "skip": 0,
+    "evidencePaths": [
+      "evidence/j01-http-checks.json"
+    ],
+    "summary": [
+      {
+        "name": "cancel_preview_never_creates_binding_or_revision",
+        "ok": true
+      },
+      {
+        "name": "same_name_repositories_distinct_repo_scope_never_merged",
+        "ok": true
+      },
+      {
+        "name": "explicit_binding_through_existing_service_unique_scope",
+        "ok": true
+      }
+    ]
+  },
+  "bMain": {
+    "items": [
+      {
+        "name": "projects_page_resume_visible",
+        "ok": true,
+        "detail": "True"
+      },
+      {
+        "name": "resume_initialized_expected",
+        "ok": true,
+        "detail": "True"
+      },
+      {
+        "name": "cancel_preview_no_progress_change",
+        "ok": true,
+        "detail": {
+          "previewId": "pv-95aec369e78b6ed2da2e594a",
+          "baselineUnchanged": true
+        }
+      },
+      {
+        "name": "old_project_new_path_usable",
+        "ok": true,
+        "detail": "project-new form repository/name visible"
+      },
+      {
+        "name": "distinct_project_scopes_not_merged",
+        "ok": true,
+        "detail": {
+          "bProjectId": "8b859f0e-9adb-4edb-be86-58c9c7c0fbc0"
+        }
+      }
+    ],
+    "pass": 5,
+    "fail": 0,
+    "skip": 0
+  },
+  "linkHash": "#/project-import",
+  "browserExitCode": 0
+}

@@ -1,0 +1,48 @@
+REMOTE_NODE=v24.24.0
+C01_TMP_BASE=/tmp/tally-r81-d00-d03-y0WKCYGX/tmp-c01
+394c2828c76cc92b4135d3c86d776f0b6f97eee43b8c77cd01bcabbee45712b7  apps/tally-host/src/continuity/scope.ts
+1805da62f538c46980e689e85133b2d1177d0424451352bf08692e18881c8adc  tests/v220/nodes/R81/C01/host-scope.test.mjs
+5662f12cd9f250ba36bd430fb6fa05c0bdd6ba81bbff1483f8d1df199a05c466  tests/v220/nodes/R81/C01/inventory.test.mjs
+✔ bound project resolves continuity Scope with Host-injected actor and approved registered workspace, read-only (2.876873ms)
+✔ sessions port supplies authoritative actor and overrides ctx.actor; client actor field is refused (1.142964ms)
+✔ untrusted or missing HTTP origin is refused before touching workspace registry or disk (1.038917ms)
+✔ client-supplied paths and path-like rootRef are refused; Host never scans caller directories (1.055204ms)
+✔ unknown version, missing access and cross-domain taskKey are refused with locatable reasons (1.129949ms)
+✔ repository out-of-bounds, unknown repo, unapproved root, unregistered or filesystem-root workspace are refused (0.72285ms)
+✔ unbound project guidance selects approved roots or guides binding without creating a binding (1.249989ms)
+✔ previewing a different approved rootRef opens a new scope without mutating existing binding (0.406025ms)
+✖ assertWorkspaceContainment blocks traversal outside the verified workspace root (1.346583ms)
+✔ read-only directory inventory discovers docs, build/test entries, ADS capability, gaps and task clues (6.358572ms)
+✔ workspace without ADS still previews candidates, and never auto-matches frozen tasks (3.801066ms)
+✔ unknown version and cross-repository scope are refused in preview (1.383775ms)
+✔ same-name candidates from different repositories are never merged, while exact duplicates dedupe (1.315571ms)
+✔ Host-side filesystem boundaries: symlinks are not followed and filesystem root cannot be inventoried (1.459653ms)
+✔ pure inventoryFromReader works over an injected reader and tolerates unreadable entries (0.489571ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.923076
+
+✖ failing tests:
+
+test at tests/v220/nodes/R81/C01/host-scope.test.mjs:202:1
+✖ assertWorkspaceContainment blocks traversal outside the verified workspace root (1.346583ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///tmp/tally-r81-d00-d03-y0WKCYGX/tests/v220/nodes/R81/C01/host-scope.test.mjs:207:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+EXIT_CODE=1

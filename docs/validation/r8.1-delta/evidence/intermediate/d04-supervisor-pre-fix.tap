@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: supervisor records failed startup (not stale starting) across transient FileShare.None lock on state.json
+not ok 1 - supervisor records failed startup (not stale starting) across transient FileShare.None lock on state.json
+  ---
+  duration_ms: 1595.5242
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\supervisor-metadata-resilience.test.mjs:74:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    supervisor exited 1 but left stale state.state=starting error=undefined stderr=
+    + actual - expected
+    
+    + 'starting'
+    - 'failed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'failed'
+  actual: 'starting'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/supervisor-metadata-resilience.test.mjs:89:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: supervisor retries transient state lock on initial childPid write and still persists failed state
+not ok 2 - supervisor retries transient state lock on initial childPid write and still persists failed state
+  ---
+  duration_ms: 1727.3544
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\supervisor-metadata-resilience.test.mjs:99:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    stale state after lock contention: {"state":"starting","childPid":26584}
+    + actual - expected
+    
+    + 'starting'
+    - 'failed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'failed'
+  actual: 'starting'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/supervisor-metadata-resilience.test.mjs:114:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3496.8023

@@ -1,0 +1,48 @@
+TAP version 13
+# Subtest: read-only directory inventory discovers docs, build/test entries, ADS capability, gaps and task clues
+ok 1 - read-only directory inventory discovers docs, build/test entries, ADS capability, gaps and task clues
+  ---
+  duration_ms: 6.85218
+  type: 'test'
+  ...
+# Subtest: workspace without ADS still previews candidates, and never auto-matches frozen tasks
+ok 2 - workspace without ADS still previews candidates, and never auto-matches frozen tasks
+  ---
+  duration_ms: 3.425165
+  type: 'test'
+  ...
+# Subtest: unknown version and cross-repository scope are refused in preview
+ok 3 - unknown version and cross-repository scope are refused in preview
+  ---
+  duration_ms: 1.291176
+  type: 'test'
+  ...
+# Subtest: same-name candidates from different repositories are never merged, while exact duplicates dedupe
+ok 4 - same-name candidates from different repositories are never merged, while exact duplicates dedupe
+  ---
+  duration_ms: 1.752367
+  type: 'test'
+  ...
+# Subtest: Host-side filesystem boundaries: symlinks are not followed and filesystem root cannot be inventoried
+ok 5 - Host-side filesystem boundaries: symlinks are not followed and filesystem root cannot be inventoried
+  ---
+  duration_ms: 1.38494
+  type: 'test'
+  ...
+# Subtest: pure inventoryFromReader works over an injected reader and tolerates unreadable entries
+ok 6 - pure inventoryFromReader works over an injected reader and tolerates unreadable entries
+  ---
+  duration_ms: 0.411643
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127.823128
+
+--- STDERR ---

@@ -1,0 +1,23 @@
+{
+  "total": 44,
+  "passRows": 43,
+  "failRows": [
+    {
+      "id": "reg-M01",
+      "status": "FAIL",
+      "exitCodes": [
+        1
+      ],
+      "observed": {
+        "tests": 15,
+        "pass": 14,
+        "fail": 1,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 82841
+      }
+    }
+  ],
+  "headSha": "4e702866536b25963f3aed87d26d0e4175c73e84",
+  "sourceTree": "5bd3b46c808fe4337545a1483d67aa81a9502936"
+}

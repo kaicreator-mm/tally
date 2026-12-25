@@ -1,0 +1,115 @@
+{
+  "summary": {
+    "refSha": "3f1a6e4ddfcb722cc81c401bf0f6fde4901ae74e",
+    "commitSha": "3f1a6e4ddfcb722cc81c401bf0f6fde4901ae74e",
+    "treeSha": "ab84b97fff61363d01876e60d4d64ca05ab10082",
+    "parents": [
+      "4cabf9fda82335a6975c26412619b8d4f9ddc430"
+    ],
+    "parentOfParent": "920a6a56dcade2478968a9e3e35972476b241e72",
+    "messageFirstLine": "fix(r81): preserve repository and branch continuity across web routes",
+    "changedFilesCount": 14,
+    "changedPaths": [
+      "apps/tally-web/src/features/v220/continuity/Actions.tsx",
+      "apps/tally-web/src/features/v220/continuity/Import.tsx",
+      "apps/tally-web/src/features/v220/continuity/Resume.tsx",
+      "apps/tally-web/src/features/v220/continuity/client.ts",
+      "apps/tally-web/src/features/v220/conversations/ConversationPage.tsx",
+      "apps/tally-web/src/features/v220/projects/import.ts",
+      "apps/tally-web/src/features/v220/workbench/index.ts",
+      "apps/tally-web/src/shell/controller.ts",
+      "apps/tally-web/src/shell/registry.ts",
+      "apps/tally-web/src/shell/route-port.ts",
+      "apps/tally-web/src/shell/views/AppShell.tsx",
+      "tests/v220/nodes/R81/D00/d01-harness.mjs",
+      "tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs",
+      "tests/v220/nodes/R81/D00/d01-world.mjs"
+    ],
+    "blobMismatches": [],
+    "d02UntrackedNotInTree": true,
+    "treeTruncated": false,
+    "verified": true
+  },
+  "raw": {
+    "ref": {
+      "ref": "refs/heads/task/tally-v220-r81-continuity",
+      "node_id": "REF_kwDOUaqf_9oAKXJlZnMvaGVhZHMvdGFzay90YWxseS12MjIwLXI4MS1jb250aW51aXR5",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/refs/heads/task/tally-v220-r81-continuity",
+      "object": {
+        "sha": "3f1a6e4ddfcb722cc81c401bf0f6fde4901ae74e",
+        "type": "commit",
+        "url": "https://api.github.com/repos/kaicreator-mm/tally/git/commits/3f1a6e4ddfcb722cc81c401bf0f6fde4901ae74e"
+      }
+    },
+    "commit": {
+      "sha": "3f1a6e4ddfcb722cc81c401bf0f6fde4901ae74e",
+      "node_id": "C_kwDOUaqf_9oAKDNmMWE2ZTRkZGZjYjcyMmNjODFjNDAxYmYwZjZmZGU0OTAxYWU3NGU",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/commits/3f1a6e4ddfcb722cc81c401bf0f6fde4901ae74e",
+      "html_url": "https://github.com/kaicreator-mm/tally/commit/3f1a6e4ddfcb722cc81c401bf0f6fde4901ae74e",
+      "author": {
+        "name": "hotel.backend.chencong",
+        "email": "chencong@wandajiaqi.com",
+        "date": "2026-12-25T11:13:53Z"
+      },
+      "committer": {
+        "name": "hotel.backend.chencong",
+        "email": "chencong@wandajiaqi.com",
+        "date": "2026-12-25T11:13:53Z"
+      },
+      "tree": {
+        "sha": "ab84b97fff61363d01876e60d4d64ca05ab10082",
+        "url": "https://api.github.com/repos/kaicreator-mm/tally/git/trees/ab84b97fff61363d01876e60d4d64ca05ab10082"
+      },
+      "message": "fix(r81): preserve repository and branch continuity across web routes\n\nPreserve confirmed Import repoId/ref and slash branch scope across projects,\nworkbench, task detail, Chat, ProjectActions, DAG and URL/controller navigation,\nrevalidating project bindings on switch while keeping main defaults and C12\nref=main next-body parity and cancel-without-binding behavior.\n\nRefs: #780\nRefs:#780",
+      "parents": [
+        {
+          "sha": "4cabf9fda82335a6975c26412619b8d4f9ddc430",
+          "url": "https://api.github.com/repos/kaicreator-mm/tally/git/commits/4cabf9fda82335a6975c26412619b8d4f9ddc430",
+          "html_url": "https://github.com/kaicreator-mm/tally/commit/4cabf9fda82335a6975c26412619b8d4f9ddc430"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "parent": {
+      "sha": "4cabf9fda82335a6975c26412619b8d4f9ddc430",
+      "node_id": "C_kwDOUaqf_9oAKDRjYWJmOWZkYTgyMzM1YTY5NzVjMjY0MTI2MTliOGQ0ZjlkZGM0MzA",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/commits/4cabf9fda82335a6975c26412619b8d4f9ddc430",
+      "html_url": "https://github.com/kaicreator-mm/tally/commit/4cabf9fda82335a6975c26412619b8d4f9ddc430",
+      "author": {
+        "name": "hotel.backend.chencong",
+        "email": "chencong@wandajiaqi.com",
+        "date": "2026-12-25T09:31:02Z"
+      },
+      "committer": {
+        "name": "hotel.backend.chencong",
+        "email": "chencong@wandajiaqi.com",
+        "date": "2026-12-25T09:31:02Z"
+      },
+      "tree": {
+        "sha": "d374d970aeae015fba16c672c6d3252415b0baf8",
+        "url": "https://api.github.com/repos/kaicreator-mm/tally/git/trees/d374d970aeae015fba16c672c6d3252415b0baf8"
+      },
+      "message": "docs(continuity): R8.1 #780 C12 fix report denominator and complete raw evidence\n\nFix REPORT.md section 3 label: C01-C11 local sum is 302/302 (35+33+35+30+25+30+\n19+23+20+23+29) and C12 is 28/28 (combined C01-C12 330/330). Add missing .log\nreceipts excluded by root .gitignore (*.log), add scoped .gitattributes (* -text)\nso exact log bytes survive git clean/checkout on Windows and Linux, normalize\nevidencePaths double slashes, sync experience.jsonl (103 records) and\nresults.json experienceRecordsByFile, and regenerate SHA256SUMS (219 entries,\nself-excluding). Linear evidence commit on top of 920a6a56; no amend, no force,\nno source or test changes. Raw .log trailing whitespace preserved verbatim.\n\nRefs: #780\nRefs:#780",
+      "parents": [
+        {
+          "sha": "920a6a56dcade2478968a9e3e35972476b241e72",
+          "url": "https://api.github.com/repos/kaicreator-mm/tally/git/commits/920a6a56dcade2478968a9e3e35972476b241e72",
+          "html_url": "https://github.com/kaicreator-mm/tally/commit/920a6a56dcade2478968a9e3e35972476b241e72"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    }
+  }
+}

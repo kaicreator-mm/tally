@@ -1,0 +1,85 @@
+TAP version 13
+# Subtest: normal unseeded scope recommendation puts ordinary task review ahead of unlinked unclassified materials in proposal, Snapshot suggestions and continue_next card[0]
+not ok 1 - normal unseeded scope recommendation puts ordinary task review ahead of unlinked unclassified materials in proposal, Snapshot suggestions and continue_next card[0]
+  ---
+  duration_ms: 2008.5615
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\scope-priority-and-coverage.test.mjs:76:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ordinary task review must precede unlinked unclassified material
+    + actual - expected
+    
+    + 'review-candidates'
+    - 'review-evidence'
+              ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'review-evidence'
+  actual: 'review-candidates'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/scope-priority-and-coverage.test.mjs:93:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# normal scope proposal.next[0] {"action":"review-candidates","label":"待核对材料 · Commit 7efb8cc13916 · 需人工归类","href":"\#/workbench?projectId=p-d04-prio&versionId=v1&repoId=r-d04-prio&ref=main&sourceId=local%3Acommit%3A7efb8cc139166817e597364f2b44e4f735ec3d02"}
+# Subtest: task-focused scope (Scope.taskKey) proposal.next[0] directly targets that focused task review ahead of same-tier unmatched material
+not ok 2 - task-focused scope (Scope.taskKey) proposal.next[0] directly targets that focused task review ahead of same-tier unmatched material
+  ---
+  duration_ms: 1467.9488
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\scope-priority-and-coverage.test.mjs:115:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    focused scope next[0] must carry the focused taskKey
+    + actual - expected
+    
+    + undefined
+    - 'T_FOCUS'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'T_FOCUS'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/scope-priority-and-coverage.test.mjs:159:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# focused proposal.next[0..3] [{"action":"review-candidates","label":"待核对材料 · 网关环境原包校验因缺少签名依赖包失败 FAIL，需补环境凭证 · 缺独立通过证据 · 来源待核对 · 需人工归类","href":"\#/workbench?projectId=p-d04-focus&versionId=v1&repoId=r-d04-prio&ref=main&sourceId=github%3Acomment%3Aacme%2Fd04-prio%3A880099"},{"action":"review-evidence","label":"明确失败检查/缺证核对 · T_FOCUS · 失败条件 c-focus · 缺当前通过回执 · 只读不派发","taskKey":{"projectId":"p-d04-focus","versionId":"v1","phase":"implementation","taskId":"T_FOCUS"},"href":"\#/implementation?projectId=p-d04-focus&versionId=v1&repoId=r-d04-prio&ref=main&taskId=T_FOCUS"}]
+# Subtest: carried historical 429 observation coverage never pollutes later local-only preview coverage or blocks VERIFIED, while active 429 read still blocks
+not ok 3 - carried historical 429 observation coverage never pollutes later local-only preview coverage or blocks VERIFIED, while active 429 read still blocks
+  ---
+  duration_ms: 2233.6534
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\scope-priority-and-coverage.test.mjs:163:1'
+  failureType: 'testCodeFailure'
+  error: 'carried historical 429 coverage must not pollute current local-only coverage/gaps: ["COVERAGE_PARTIAL","RATE_LIMITED","UNMATCHED_MATERIALS_PENDING"]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/scope-priority-and-coverage.test.mjs:235:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# local-only baseline proposal.gaps ["COVERAGE_PARTIAL","RATE_LIMITED","UNMATCHED_MATERIALS_PENDING"]
+# Subtest: pure reconcileContinuity still honors observation-level coverage for bare callers that pass no coverage input
+ok 4 - pure reconcileContinuity still honors observation-level coverage for bare callers that pass no coverage input
+  ---
+  duration_ms: 3.5849
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6644.1359

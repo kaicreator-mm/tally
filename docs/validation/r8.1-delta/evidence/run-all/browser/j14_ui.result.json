@@ -1,0 +1,164 @@
+{
+  "scenario": "j14_ui",
+  "passed": 6,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "real_production_build_1280_workbench_initialized",
+      "ok": true,
+      "detail": {
+        "revision": "8"
+      }
+    },
+    {
+      "name": "browser_reload_keeps_session_and_baseline",
+      "ok": true,
+      "detail": {
+        "revision": "8"
+      }
+    },
+    {
+      "name": "single_network_fault_error_box_retry_recovers",
+      "ok": true,
+      "detail": {
+        "abortedCount": 1,
+        "recoveredRevision": "8"
+      }
+    },
+    {
+      "name": "project_switch_no_cross_scope_data_leak",
+      "ok": true,
+      "detail": {
+        "switchedToB": true,
+        "CInitialized": "true"
+      }
+    },
+    {
+      "name": "390_and_1280_layout_no_horizontal_overflow",
+      "ok": true,
+      "detail": "1280 and 390 no horizontal overflow on workbench/projects/chat"
+    },
+    {
+      "name": "logout_and_relogin_preserves_state",
+      "ok": true,
+      "detail": {
+        "revision": "8"
+      }
+    }
+  ],
+  "revA": "8",
+  "headA": "上次基线\n基线 SHA\n—\n当前头 SHA\nbfc6578520f641194e2ee5f15a8fc7f4b4e8e6d0\nTREE SHA\neecba7df632d3504493155db72166e93630b1fde\n确认时间\n2026-12-25T16:15:12.351Z\n绑定修订\n1\n上一修订\n7\n覆盖状态\ncomplete\nr8",
+  "pageErrors": [],
+  "continuityHttp": [
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    }
+  ]
+}

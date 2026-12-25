@@ -1,0 +1,5 @@
+"../outside.txt" THROW -> PATH_OUT_OF_SCOPE
+"..\\..\\outside.txt" NO_THROW -> /tmp/tally-r81-d00-d03-y0WKCYGX/tmp-c01/..\..\outside.txt
+"/etc/passwd" THROW -> PATH_OUT_OF_SCOPE
+"C:\\Windows" NO_THROW -> /tmp/tally-r81-d00-d03-y0WKCYGX/tmp-c01/C:\Windows
+"/abs" THROW -> PATH_OUT_OF_SCOPE

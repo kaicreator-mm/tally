@@ -1,0 +1,66 @@
+TAP version 13
+# Subtest: the surfaces of the two modules are exactly these snapshots (types are erased at runtime)
+ok 1 - the surfaces of the two modules are exactly these snapshots (types are erased at runtime)
+  ---
+  duration_ms: 119.9801
+  type: 'test'
+  ...
+# Subtest: the modules import the contracts by their public roots and the host only through what H01 and H02 published
+not ok 2 - the modules import the contracts by their public roots and the host only through what H01 and H02 published
+  ---
+  duration_ms: 15.192
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\H04\\package.test.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D:\xDev\tally\tally-i780-k3\apps\tally-host\src\adapters\github\read.ts: ../../../../../packages/tally-engineering-business/src/continuity/material-brief.ts
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/H04/package.test.mjs:45:39)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: the network is reached in the transport of the GitHub adapter alone
+ok 3 - the network is reached in the transport of the GitHub adapter alone
+  ---
+  duration_ms: 7.9824
+  type: 'test'
+  ...
+# Subtest: the host manifest and lock gained nothing
+ok 4 - the host manifest and lock gained nothing
+  ---
+  duration_ms: 1.3263
+  type: 'test'
+  ...
+# Subtest: the host source as a whole, this task included, breaks no gate rule and keeps erasable syntax
+ok 5 - the host source as a whole, this task included, breaks no gate rule and keeps erasable syntax
+  ---
+  duration_ms: 47.6791
+  type: 'test'
+  ...
+# Subtest: the tests of this task stand in for nothing that stores or races: the store is the SDK element H02 opens, and the race is real processes
+ok 6 - the tests of this task stand in for nothing that stores or races: the store is the SDK element H02 opens, and the race is real processes
+  ---
+  duration_ms: 1.2804
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 405.1205

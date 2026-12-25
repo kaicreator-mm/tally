@@ -1,0 +1,38 @@
+{
+  "file": "j13-store-wired-checks.json",
+  "total": 1,
+  "pass": 1,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "store_wired_feedback_persists_across_cold_store_reopen",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "firstOpen": {
+          "mode": "seed",
+          "total": 2,
+          "outcomes": {
+            "success": 0,
+            "failure": 1,
+            "unconfirmed": 0,
+            "retry": 0,
+            "correction": 1
+          }
+        },
+        "coldReopen": {
+          "mode": "cold-reopen-read",
+          "total": 2,
+          "outcomes": {
+            "success": 0,
+            "failure": 1,
+            "unconfirmed": 0,
+            "retry": 0,
+            "correction": 1
+          }
+        },
+        "survivedColdReopen": true
+      }
+    }
+  ]
+}

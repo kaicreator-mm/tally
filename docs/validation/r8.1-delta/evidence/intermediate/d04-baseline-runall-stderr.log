@@ -1,0 +1,17 @@
+file:///D:/xDev/_tmp/tally-i780-r81-delta/d04/baseline-50b4c4ad-src/tests/v220/journeys/r81/lib/common.mjs:88
+  if(r.status!==0&&!opts.allowFail)throw new Error('git '+args.join(' ')+' failed ('+r.status+'): '+r.stderr.slice(-500))
+                                         ^
+
+Error: git clone --quiet D:\xDev\_tmp\tally-i780-r81-delta\d04\baseline-50b4c4ad-src\ D:\xDev\_tmp\tally-i780-r81-delta\d04\baseline-runall-work\a\a-namespaces\checkout-main failed (128): fatal: 'D:\xDev\_tmp\tally-i780-r81-delta\d04\baseline-50b4c4ad-src\' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+
+    at git (file:///D:/xDev/_tmp/tally-i780-r81-delta/d04/baseline-50b4c4ad-src/tests/v220/journeys/r81/lib/common.mjs:88:42)
+    at runAcceptanceAInner (file:///D:/xDev/_tmp/tally-i780-r81-delta/d04/baseline-50b4c4ad-src/tests/v220/journeys/r81/acceptance-a.mjs:192:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runAllAcceptances (file:///D:/xDev/_tmp/tally-i780-r81-delta/d04/baseline-50b4c4ad-src/tests/v220/journeys/r81/run-all.mjs:24:11)
+    at async file:///D:/xDev/_tmp/tally-i780-r81-delta/d04/baseline-50b4c4ad-src/tests/v220/journeys/r81/run-all.mjs:48:11
+
+Node.js v24.21.0

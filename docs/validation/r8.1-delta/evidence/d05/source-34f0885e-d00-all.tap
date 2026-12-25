@@ -1,0 +1,229 @@
+TAP version 13
+# Subtest: D01 CONTROL pure import flow: confirmImport keeps repoId, slash ref and rootRef in selection
+ok 1 - D01 CONTROL pure import flow: confirmImport keeps repoId, slash ref and rootRef in selection
+  ---
+  duration_ms: 470.085
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL ContinuityImport cancel: never calls bind/done, enters cancelled state
+ok 2 - D01 CONTROL ContinuityImport cancel: never calls bind/done, enters cancelled state
+  ---
+  duration_ms: 58.6603
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL client scope: non-main next/state forward repoId+ref while default main next keeps C08 parity
+ok 3 - D01 CONTROL client scope: non-main next/state forward repoId+ref while default main next keeps C08 parity
+  ---
+  duration_ms: 17.4621
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL Resume given explicit non-main scope queries state/next and ProjectActions in that scope
+ok 4 - D01 CONTROL Resume given explicit non-main scope queries state/next and ProjectActions in that scope
+  ---
+  duration_ms: 76.4665
+  type: 'test'
+  ...
+# Subtest: D01 RED pure project switch: selectImportProject must not carry previous project branch ref unchecked into new project
+ok 5 - D01 RED pure project switch: selectImportProject must not carry previous project branch ref unchecked into new project
+  ---
+  duration_ms: 0.788
+  type: 'test'
+  ...
+# Subtest: D01 RED ContinuityImport done: confirmed selection repoId and slash ref are lost at done callback boundary
+ok 6 - D01 RED ContinuityImport done: confirmed selection repoId and slash ref are lost at done callback boundary
+  ---
+  duration_ms: 89.8639
+  type: 'test'
+  ...
+# Subtest: D01 RED shell navigation: navigate({page:workbench}) from branch URL must keep repoId/ref in hash
+ok 7 - D01 RED shell navigation: navigate({page:workbench}) from branch URL must keep repoId/ref in hash
+  ---
+  duration_ms: 296.3822
+  type: 'test'
+  ...
+# Subtest: D01 RED registry import initialSelection: URL repoId is dropped while ref is read (isolated URL-init seam)
+ok 8 - D01 RED registry import initialSelection: URL repoId is dropped while ref is read (isolated URL-init seam)
+  ---
+  duration_ms: 234.5211
+  type: 'test'
+  ...
+# Subtest: D01 RED registry task entry: task detail ContinuityResume scope hardcodes ref main and omits repoId (isolated URL seam)
+ok 9 - D01 RED registry task entry: task detail ContinuityResume scope hardcodes ref main and omits repoId (isolated URL seam)
+  ---
+  duration_ms: 429.5813
+  type: 'test'
+  ...
+# Subtest: D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repoId/ref and falls back to main (isolated URL seam)
+ok 10 - D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repoId/ref and falls back to main (isolated URL seam)
+  ---
+  duration_ms: 521.7448
+  type: 'test'
+  ...
+# Subtest: D01 RED registry onScopeChange: switching project on branch-scoped URL must not write stale repoId/ref onto new project
+ok 11 - D01 RED registry onScopeChange: switching project on branch-scoped URL must not write stale repoId/ref onto new project
+  ---
+  duration_ms: 336.019
+  type: 'test'
+  ...
+# Subtest: D01 RED Resume task links: task table hrefs from branch scope drop repoId/ref
+ok 12 - D01 RED Resume task links: task table hrefs from branch scope drop repoId/ref
+  ---
+  duration_ms: 69.7978
+  type: 'test'
+  ...
+# Subtest: D01 RED Resume DAG read: /stage request omits branch repoId/ref even with explicit branch scope prop
+ok 13 - D01 RED Resume DAG read: /stage request omits branch repoId/ref even with explicit branch scope prop
+  ---
+  duration_ms: 76.6967
+  type: 'test'
+  ...
+# Subtest: D01 RED Resume DAG node links: rendered DAG links drop repoId/ref
+ok 14 - D01 RED Resume DAG node links: rendered DAG links drop repoId/ref
+  ---
+  duration_ms: 95.7297
+  type: 'test'
+  ...
+# Subtest: D01 RED Resume project switch: switching to another project queries it with previous project repoId/ref
+ok 15 - D01 RED Resume project switch: switching to another project queries it with previous project repoId/ref
+  ---
+  duration_ms: 91.0062
+  type: 'test'
+  ...
+# Subtest: D01 RED end-to-end import journey (real page confirm, no hand-typed deep links): repoId/ref and branch anchor survive to URL/projects/workbench/task/Chat/DAG
+    # Subtest: precondition: real import form previewed and confirmed selected slash branch and repo
+    ok 1 - precondition: real import form previewed and confirmed selected slash branch and repo
+      ---
+      duration_ms: 0.5192
+      type: 'test'
+      ...
+    # Subtest: Import done passes repoId and ref from confirmed selection
+    ok 2 - Import done passes repoId and ref from confirmed selection
+      ---
+      duration_ms: 0.1704
+      type: 'test'
+      ...
+    # Subtest: URL after import confirmation carries repoId and ref
+    ok 3 - URL after import confirmation carries repoId and ref
+      ---
+      duration_ms: 0.1545
+      type: 'test'
+      ...
+    # Subtest: Projects Continue Resume requests branch scope and renders branch anchor
+    ok 4 - Projects Continue Resume requests branch scope and renders branch anchor
+      ---
+      duration_ms: 0.2499
+      type: 'test'
+      ...
+    # Subtest: Workbench navigation keeps branch scope in URL and Resume renders branch anchor
+    ok 5 - Workbench navigation keeps branch scope in URL and Resume renders branch anchor
+      ---
+      duration_ms: 0.163
+      type: 'test'
+      ...
+    # Subtest: Task link and task detail ContinuityResume keep branch scope (not main) and branch anchor
+    ok 6 - Task link and task detail ContinuityResume keep branch scope (not main) and branch anchor
+      ---
+      duration_ms: 0.2057
+      type: 'test'
+      ...
+    # Subtest: Chat ContinuityResume (opened via real task chat button) keeps branch scope and branch anchor
+    ok 7 - Chat ContinuityResume (opened via real task chat button) keeps branch scope and branch anchor
+      ---
+      duration_ms: 0.1508
+      type: 'test'
+      ...
+    # Subtest: DAG context on workbench queries stage and links nodes within branch scope
+    ok 8 - DAG context on workbench queries stage and links nodes within branch scope
+      ---
+      duration_ms: 0.2464
+      type: 'test'
+      ...
+    1..8
+ok 16 - D01 RED end-to-end import journey (real page confirm, no hand-typed deep links): repoId/ref and branch anchor survive to URL/projects/workbench/task/Chat/DAG
+  ---
+  duration_ms: 1469.4814
+  type: 'test'
+  ...
+# doneArgs=["p1","v1",{"repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"}]
+# hashAfterImport=\#/projects?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption
+# {"scope":{"projectId":"p1","versionId":"v1","repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"},"projectsStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"],"hasBranchHead":true}
+# {"hashAfterWbNav":"\#/workbench?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","wbScope":{"projectId":"p1","versionId":"v1","repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"},"wbStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"]}
+# {"clickedTaskHref":"\#/implementation?projectId=p1&versionId=v1&taskId=T_BRANCH&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","hashAfterTaskClick":"\#/implementation?projectId=p1&versionId=v1&taskId=T_BRANCH&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","taskScope":{"projectId":"p1","versionId":"v1","repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"},"taskStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"]}
+# {"chatScope":{"projectId":"p1","versionId":"v1","repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"},"chatStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"]}
+# {"wbStageUrls":["/stage?projectId=p1&versionId=v1&phase=implementation&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"],"wbDagLinks":["\#/implementation?projectId=p1&versionId=v1&taskId=T_BRANCH&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"]}
+# Subtest: D01 CONTROL journey default main: confirming default main import lands on projects and resolves main scope
+ok 17 - D01 CONTROL journey default main: confirming default main import lands on projects and resolves main scope
+  ---
+  duration_ms: 571.5046
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL journey cancel: cancelling branch import via real button creates no binding and stays on import URL
+ok 18 - D01 CONTROL journey cancel: cancelling branch import via real button creates no binding and stays on import URL
+  ---
+  duration_ms: 430.8278
+  type: 'test'
+  ...
+# Subtest: D02-A reconcileContinuity: tasks=[] taskIndex=[] with 4 unmatched must not claim evidence all checked
+ok 19 - D02-A reconcileContinuity: tasks=[] taskIndex=[] with 4 unmatched must not claim evidence all checked
+  ---
+  duration_ms: 73.6843
+  type: 'test'
+  ...
+# D02-A observed {"unmatchedCount":4,"skippedSources":[],"proposalNext":[{"action":"review-candidates","label":"待核对材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 来源待核对 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-candidates","label":"待核对材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"},{"action":"review-candidates","label":"待核对材料 · feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779) · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3A468e0ecafc231b1ffad8394626d525250949fdb8"},{"action":"review-candidates","label":"待核对材料 · [v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Aissue%3Akaicreator-mm%2Ftally%3A779"}],"candidates":[{"candidateId":"cand-7aa1ddfbd4a9412c40599d27","sourceId":"github:comment:kaicreator-mm/tally:8043808827","sourceKind":"comment","locator":"repos/kaicreator-mm%2Ftally/issues/comments/8043808827","title":"评论 \#779 · R8 Web 独立分支交付 · IMPLEMENTATION_READY","summary":"\#\# R8 Web 独立分支交付 · IMPLEMENTATION_READY [分支](https://github.com/kaicreator-mm/tally … - 聚焦 Node 128/129。仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。未关闭任务、未合并或发布。","sourceHref":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827","externalUrl":"https://github.com/kaicreator-mm/tally/issues/779\#issuecomment-8043808827","possibleTaskIds":[],"possibleTaskKeys":[],"reasonCode":"NO_TASKS_IN_SCOPE","reason":"当前范围尚无任务节点，材料无法可靠关联到具体任务。","nextStep":"打开来源预览人工归类、关联或排除并显式确认；不自动冻结、不升级进度、不派发执行。","action":"review-candidates","taskKey":null,"executable":false},{"candidateId":"cand-2415005bfa0236befb85033e","sourceId":"github:commit:kaicreator-mm/tally:468e0ecafc231b1ffad8394626d525250949fdb8","sourceKind":"commit","locator":"repos/kaicreator-mm%2Ftally/commits/468e0ecafc231b1ffad8394626d525250949fdb8","title":"feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779)","summary":"feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779)","sourceHref":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3A468e0ecafc231b1ffad8394626d525250949fdb8","externalUrl":"https://github.com/kaicreator-mm/tally/commit/468e0ecafc231b1ffad8394626d525250949fdb8","possibleTaskIds":[],"possibleTaskKeys":[],"reasonCode":"NO_TASKS_IN_SCOPE","reason":"当前范围尚无任务节点，材料无法可靠关联到具体任务。","nextStep":"打开来源预览人工归类、关联或排除并显式确认；不自动冻结、不升级进度、不派发执行。","action":"review-candidates","taskKey":null,"executable":false},{"candidateId":"cand-9d26d12128a59f885623e450","sourceId":"github:commit:kaicreator-mm/tally:eb927157f02a098b7281db537686a9ba7b5769fc","sourceKind":"commit","locator":"repos/kaicreator-mm%2Ftally/commits/eb927157f02a098b7281db537686a9ba7b5769fc","title":"docs: record R8 web checks and outstanding SDK archive verification (\#779)","summary":"docs: record R8 web checks and outstanding SDK archive verification (\#779)","sourceHref":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc","externalUrl":"https://github.com/kaicreator-mm/tally/commit/eb927157f02a098b7281db537686a9ba7b5769fc","possibleTaskIds":[],"possibleTaskKeys":[],"reasonCode":"NO_TASKS_IN_SCOPE","reason":"当前范围尚无任务节点，材料无法可靠关联到具体任务。","nextStep":"打开来源预览人工归类、关联或排除并显式确认；不自动冻结、不升级进度、不派发执行。","action":"review-candidates","taskKey":null,"executable":false},{"candidateId":"cand-635d0e177dc889f32840874c","sourceId":"github:issue:kaicreator-mm/tally:779","sourceKind":"issue","locator":"repos/kaicreator-mm%2Ftally/issues/779","title":"[v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG","summary":"\#\# R8 · 独立 Web 增量 用户已指派 Codex 完成。目标版本 version/v2.2.0，工作分支基于 R7 证据提交 7bc3b9e3e0ce3c1 … 主授权检查。 - E 依赖 B/C/D。类型检查、生产构建、浏览器宽窄屏交互、负例和证据。复用准则与缺口回写。 \#\# 边界 写集限定 apps/tally-web、Web 测试、R8 文档和本任务回执。禁止更改模型、派发、历史实验或授权规则。独立分支交付，不合并、发布","sourceHref":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Aissue%3Akaicreator-mm%2Ftally%3A779","externalUrl":"https://github.com/kaicreator-mm/tally/issues/779","possibleTaskIds":[],"possibleTaskKeys":[],"reasonCode":"NO_TASKS_IN_SCOPE","reason":"当前范围尚无任务节点，材料无法可靠关联到具体任务。","nextStep":"打开来源预览人工归类、关联或排除并显式确认；不自动冻结、不升级进度、不派发执行。","action":"review-candidates","taskKey":null,"executable":false}],"gaps":["ADS_NOT_PRESENT","UNMATCHED_MATERIALS_PENDING"]}
+# Subtest: D02-A next service: snapshot from 4-unmatched reconcile does not put ready all-checked card first
+ok 20 - D02-A next service: snapshot from 4-unmatched reconcile does not put ready all-checked card first
+  ---
+  duration_ms: 26.5217
+  type: 'test'
+  ...
+# D02-A next cards[0..2] [{"title":"核对未匹配材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 来源待核对","action":"review-candidates","ready":false,"href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"title":"核对未匹配材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验","action":"review-candidates","ready":false,"href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"},{"title":"核对未匹配材料 · feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779)","action":"review-candidates","ready":false,"href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3A468e0ecafc231b1ffad8394626d525250949fdb8"}]
+# Subtest: D02-B reconcileContinuity: W02/W04/W06/W10 present locates explicit W02 SDK archive gap first
+ok 21 - D02-B reconcileContinuity: W02/W04/W06/W10 present locates explicit W02 SDK archive gap first
+  ---
+  duration_ms: 10.5591
+  type: 'test'
+  ...
+# D02-B observed {"unmatchedCount":4,"matches":[],"next":[{"action":"review-candidates","label":"待核对材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 线索 W02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-evidence","label":"明确失败检查/缺证核对 · W02 · 源材料 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W02&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-candidates","label":"待核对材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"},{"action":"review-candidates","label":"待核对材料 · [v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG · 线索 W02,W04,W06 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Aissue%3Akaicreator-mm%2Ftally%3A779"},{"action":"review-evidence","label":"核对任务证据与验收条件 · W04 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W04"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W04"},{"action":"review-evidence","label":"核对任务证据与验收条件 · W06 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W06"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W06"},{"action":"review-evidence","label":"核对任务证据与验收条件 · W10 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W10"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W10"},{"action":"review-candidates","label":"待核对材料 · feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779) · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3A468e0ecafc231b1ffad8394626d525250949fdb8"}],"firstTaskProgress":{"taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"evidenceIds":[],"progress":"UNKNOWN","reconciliation":"CURRENT"}}
+# Subtest: D02-C adding equally-unverified unrelated A01 must not displace explicit W02 SDK gap
+ok 22 - D02-C adding equally-unverified unrelated A01 must not displace explicit W02 SDK gap
+  ---
+  duration_ms: 11.5193
+  type: 'test'
+  ...
+# D02-C observed first items [{"action":"review-candidates","label":"待核对材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 线索 W02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-evidence","label":"明确失败检查/缺证核对 · W02 · 源材料 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W02&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-candidates","label":"待核对材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"}] w02=UNKNOWN/CURRENT a01=UNKNOWN/CURRENT
+# Subtest: D02-C next service: first next card still locates W02 SDK gap after unrelated A01 is added
+ok 23 - D02-C next service: first next card still locates W02 SDK gap after unrelated A01 is added
+  ---
+  duration_ms: 24.4292
+  type: 'test'
+  ...
+# D02-C next cards[0..3] [{"title":"核对未匹配材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 线索 W02 待确认","action":"review-candidates","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"title":"明确失败检查/缺证核对 · W02 · 源材料 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发","action":"review-evidence","href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W02&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827","taskId":"W02"},{"title":"核对未匹配材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验","action":"review-candidates","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"},{"title":"核对未匹配材料 · [v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG · 线索 W02,W04,W06 待确认","action":"review-candidates","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Aissue%3Akaicreator-mm%2Ftally%3A779"}]
+# Subtest: D02-D shuffled observations/tasks/taskIndex yield byte-identical deterministic results
+ok 24 - D02-D shuffled observations/tasks/taskIndex yield byte-identical deterministic results
+  ---
+  duration_ms: 20.822
+  type: 'test'
+  ...
+# D02-D stable (stability PASS) but stable first item is {"action":"review-candidates","label":"待核对材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 线索 W02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"}
+# Subtest: D02-E failure material in another project scope likewise outranks unrelated A01
+ok 25 - D02-E failure material in another project scope likewise outranks unrelated A01
+  ---
+  duration_ms: 2.6057
+  type: 'test'
+  ...
+# D02-E observed {"unmatched":["github:commit:other%2Fcheckout:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","github:issue:other%2Fcheckout:512"],"matches":[{"sourceId":"github:comment:other%2Fcheckout:900001","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"CHECKOUT-TIMEOUT-77"},"basis":"SUGGESTED"}],"next":[{"action":"review-evidence","label":"明确失败检查/缺证核对 · CHECKOUT-TIMEOUT-77 · 源材料 独立复验失败：CHECKOUT-TIMEOUT-77 在 node --test tests/checkout/timeout.test.mjs 下 FAIL（断言超时 ASSERT_TIMEOUT），需先核对失败原因。 · 缺当前通过回执 · 建议关联线索未确认 · 只读不派发","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"CHECKOUT-TIMEOUT-77"},"href":"\#/testing?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&taskId=CHECKOUT-TIMEOUT-77&sourceId=github%3Acomment%3Aother%252Fcheckout%3A900001"},{"action":"review-evidence","label":"核对任务证据与验收条件 · A01 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"A01"},"href":"\#/testing?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&taskId=A01"},{"action":"review-evidence","label":"核对任务证据与验收条件 · B02 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"B02"},"href":"\#/testing?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&taskId=B02"},{"action":"review-candidates","label":"待核对材料 · fix(checkout): candidate under verification · 需人工归类","href":"\#/workbench?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&sourceId=github%3Acommit%3Aother%252Fcheckout%3Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"action":"review-candidates","label":"待核对材料 · Checkout timeout tracking · 需人工归类","href":"\#/workbench?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&sourceId=github%3Aissue%3Aother%252Fcheckout%3A512"}]}
+# Subtest: D02 guardrails: never auto-freeze/dispatch/VERIFIED, candidates stay non-executable, cross-project materials quarantined
+ok 26 - D02 guardrails: never auto-freeze/dispatch/VERIFIED, candidates stay non-executable, cross-project materials quarantined
+  ---
+  duration_ms: 4.652
+  type: 'test'
+  ...
+1..26
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5610.2625

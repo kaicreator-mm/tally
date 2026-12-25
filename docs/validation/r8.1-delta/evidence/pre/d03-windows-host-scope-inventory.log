@@ -1,0 +1,24 @@
+✔ bound project resolves continuity Scope with Host-injected actor and approved registered workspace, read-only (8.3781ms)
+✔ sessions port supplies authoritative actor and overrides ctx.actor; client actor field is refused (3.8628ms)
+✔ untrusted or missing HTTP origin is refused before touching workspace registry or disk (3.7405ms)
+✔ client-supplied paths and path-like rootRef are refused; Host never scans caller directories (4.2563ms)
+✔ unknown version, missing access and cross-domain taskKey are refused with locatable reasons (58.4013ms)
+✔ repository out-of-bounds, unknown repo, unapproved root, unregistered or filesystem-root workspace are refused (3.6806ms)
+✔ unbound project guidance selects approved roots or guides binding without creating a binding (9.3959ms)
+✔ previewing a different approved rootRef opens a new scope without mutating existing binding (4.0401ms)
+✔ assertWorkspaceContainment blocks traversal outside the verified workspace root (5.511ms)
+✔ read-only directory inventory discovers docs, build/test entries, ADS capability, gaps and task clues (46.2609ms)
+✔ workspace without ADS still previews candidates, and never auto-matches frozen tasks (20.5921ms)
+✔ unknown version and cross-repository scope are refused in preview (14.8708ms)
+✔ same-name candidates from different repositories are never merged, while exact duplicates dedupe (19.8879ms)
+✔ Host-side filesystem boundaries: symlinks are not followed and filesystem root cannot be inventoried (17.6332ms)
+✔ pure inventoryFromReader works over an injected reader and tolerates unreadable entries (1.1178ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 477.0743
+exit=0

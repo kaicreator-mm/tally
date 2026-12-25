@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: bound project resolves continuity Scope with Host-injected actor and approved registered workspace, read-only
+ok 1 - bound project resolves continuity Scope with Host-injected actor and approved registered workspace, read-only
+  ---
+  duration_ms: 9.6693
+  type: 'test'
+  ...
+# Subtest: sessions port supplies authoritative actor and overrides ctx.actor; client actor field is refused
+ok 2 - sessions port supplies authoritative actor and overrides ctx.actor; client actor field is refused
+  ---
+  duration_ms: 4.3096
+  type: 'test'
+  ...
+# Subtest: untrusted or missing HTTP origin is refused before touching workspace registry or disk
+ok 3 - untrusted or missing HTTP origin is refused before touching workspace registry or disk
+  ---
+  duration_ms: 3.9073
+  type: 'test'
+  ...
+# Subtest: client-supplied paths and path-like rootRef are refused; Host never scans caller directories
+ok 4 - client-supplied paths and path-like rootRef are refused; Host never scans caller directories
+  ---
+  duration_ms: 4.1419
+  type: 'test'
+  ...
+# Subtest: unknown version, missing access and cross-domain taskKey are refused with locatable reasons
+ok 5 - unknown version, missing access and cross-domain taskKey are refused with locatable reasons
+  ---
+  duration_ms: 6.2199
+  type: 'test'
+  ...
+# Subtest: repository out-of-bounds, unknown repo, unapproved root, unregistered or filesystem-root workspace are refused
+ok 6 - repository out-of-bounds, unknown repo, unapproved root, unregistered or filesystem-root workspace are refused
+  ---
+  duration_ms: 3.7768
+  type: 'test'
+  ...
+# Subtest: unbound project guidance selects approved roots or guides binding without creating a binding
+ok 7 - unbound project guidance selects approved roots or guides binding without creating a binding
+  ---
+  duration_ms: 8.5521
+  type: 'test'
+  ...
+# Subtest: previewing a different approved rootRef opens a new scope without mutating existing binding
+ok 8 - previewing a different approved rootRef opens a new scope without mutating existing binding
+  ---
+  duration_ms: 2.6171
+  type: 'test'
+  ...
+# Subtest: assertWorkspaceContainment blocks traversal outside the verified workspace root
+ok 9 - assertWorkspaceContainment blocks traversal outside the verified workspace root
+  ---
+  duration_ms: 5.3713
+  type: 'test'
+  ...
+# Subtest: read-only directory inventory discovers docs, build/test entries, ADS capability, gaps and task clues
+ok 10 - read-only directory inventory discovers docs, build/test entries, ADS capability, gaps and task clues
+  ---
+  duration_ms: 38.2462
+  type: 'test'
+  ...
+# Subtest: workspace without ADS still previews candidates, and never auto-matches frozen tasks
+ok 11 - workspace without ADS still previews candidates, and never auto-matches frozen tasks
+  ---
+  duration_ms: 21.013
+  type: 'test'
+  ...
+# Subtest: unknown version and cross-repository scope are refused in preview
+ok 12 - unknown version and cross-repository scope are refused in preview
+  ---
+  duration_ms: 15.5543
+  type: 'test'
+  ...
+# Subtest: same-name candidates from different repositories are never merged, while exact duplicates dedupe
+ok 13 - same-name candidates from different repositories are never merged, while exact duplicates dedupe
+  ---
+  duration_ms: 10.6848
+  type: 'test'
+  ...
+# Subtest: Host-side filesystem boundaries: symlinks are not followed and filesystem root cannot be inventoried
+ok 14 - Host-side filesystem boundaries: symlinks are not followed and filesystem root cannot be inventoried
+  ---
+  duration_ms: 10.3855
+  type: 'test'
+  ...
+# Subtest: pure inventoryFromReader works over an injected reader and tolerates unreadable entries
+ok 15 - pure inventoryFromReader works over an injected reader and tolerates unreadable entries
+  ---
+  duration_ms: 0.8469
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 387.8251

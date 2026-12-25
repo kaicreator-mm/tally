@@ -1,0 +1,644 @@
+{
+  "count": 91,
+  "nonGetCount": 0,
+  "non2xxCount": 0,
+  "requests": [
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 1288
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 536
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/main",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/main",
+      "status": 200,
+      "ms": 600
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 826
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 616
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 555
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 611
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 1127
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 616
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 618
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "status": 200,
+      "ms": 604
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 824
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 766
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 558
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 552
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 586
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 626
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?per_page=30&page=1",
+      "status": 200,
+      "ms": 571
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 764
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 605
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 606
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 1218
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 523
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 600
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 553
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 769
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 573
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 508
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 552
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 523
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 592
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 559
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 737
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 552
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 515
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 1046
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 606
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 625
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 557
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 1141
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 776
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 955
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 546
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 517
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 755
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 622
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 630
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 799
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 610
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 582
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 555
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 616
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 611
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 532
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 748
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 515
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 558
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 542
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 568
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 523
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 1105
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 743
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 509
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 522
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 923
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 573
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 532
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 620
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 613
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 560
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 539
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 535
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 589
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 611
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 620
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 613
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 505
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 569
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 536
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 597
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 579
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 724
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 555
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 522
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "path": "/repos/kaicreator-mm/tally/git/ref/heads/task/tally-i779-r8-web-element-adoption",
+      "status": 200,
+      "ms": 532
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 526
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779",
+      "path": "/repos/kaicreator-mm/tally/issues/779",
+      "status": 200,
+      "ms": 588
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "path": "/repos/kaicreator-mm/tally/issues/779/comments?since=2026-12-24T19%3A18%3A57.000Z&per_page=30&page=1",
+      "status": 200,
+      "ms": 534
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "path": "/repos/kaicreator-mm/tally/commits/7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+      "status": 200,
+      "ms": 581
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "path": "/repos/kaicreator-mm/tally/commits/468e0ecafc231b1ffad8394626d525250949fdb8",
+      "status": 200,
+      "ms": 552
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "path": "/repos/kaicreator-mm/tally/commits/eb927157f02a098b7281db537686a9ba7b5769fc",
+      "status": 200,
+      "ms": 516
+    }
+  ]
+}

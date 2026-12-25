@@ -1,0 +1,67 @@
+✔ real Chrome over shell+registry (scripted Host timing): 7 sections, slow switch isolation, retry, filter clear, DAG, keyboard, dark, zh/en, 390/1280, empty & clarify (10070.214ms)
+vite v6.0.7 building for production...
+transforming...
+✓ 120 modules transformed.
+rendering chunks...
+computing gzip size...
+C:/Users/cc/AppData/Local/Temp/c08-real-web-6RIwy1/.vite/manifest.json          0.19 kB │ gzip:   0.14 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+C:/Users/cc/AppData/Local/Temp/c08-real-web-6RIwy1/index.html                   0.47 kB │ gzip:   0.33 kB
+C:/Users/cc/AppData/Local/Temp/c08-real-web-6RIwy1/assets/index-TWO1bxdV.css   51.74 kB │ gzip:   9.28 kB
+C:/Users/cc/AppData/Local/Temp/c08-real-web-6RIwy1/assets/index-Daf3m64w.js   555.27 kB │ gzip: 186.10 kB
+✓ built in 2.40s
+✔ P0 real Host + real Chrome + production build: takeover -> external handback -> apply -> restart recovery -> Workbench/Chat next consistency (no route mocking) (14957.3495ms)
+✔ state queries whitelisted continuity/state, parses Snapshot and UNINITIALIZED, and validates scope (10.9889ms)
+✔ state works with fetchLike over baseUrl and attaches cookie/headers via fetchLike (0.7296ms)
+✔ next reuses C07 transport, parses clarify and ok envelopes, and rejects cross-scope ok results (11.2447ms)
+✔ preview sends only allowed Host fields and verifies proposal scope and expectedRevision (2.5406ms)
+✔ applyPreview whitelists decisions, merges excluded items, keeps requestId stable per identical body (4.2379ms)
+✔ apply verifies expectedRevision progression and activeHandoffs/task scope on response (1.3393ms)
+✔ restore validates target and expected revisions before HTTP and sends exact restore body (2.1856ms)
+✔ stage graph reader returns in-scope DAG nodes and refuses foreign scope, tolerates local-only (1.1405ms)
+✔ readScopeTasks reads /tasks for exact scope and rejects cross-project rows (1.7457ms)
+✔ ScopeRequestGuard drops late answers from superseded project scopes and unmount (0.6738ms)
+✔ buildResumeModel separates progress, reconciliation and execution dimensions and keeps exact C07 next order (5.6446ms)
+✔ filterResumeTasks and filter serialization round-trip and recover from corrupt storage (0.8019ms)
+✔ C08 i18n tables are key- and placeholder-aligned and format both locales (1.046ms)
+vite v6.0.7 building for production...
+transforming...
+✓ 120 modules transformed.
+rendering chunks...
+computing gzip size...
+C:/Users/cc/AppData/Local/Temp/c08-prod-web-53Wt6I/.vite/manifest.json          0.19 kB │ gzip:   0.14 kB
+C:/Users/cc/AppData/Local/Temp/c08-prod-web-53Wt6I/index.html                   0.47 kB │ gzip:   0.33 kB
+C:/Users/cc/AppData/Local/Temp/c08-prod-web-53Wt6I/assets/index-TWO1bxdV.css   51.74 kB │ gzip:   9.28 kB
+C:/Users/cc/AppData/Local/Temp/c08-prod-web-53Wt6I/assets/index-Daf3m64w.js   555.27 kB │ gzip: 186.10 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.63s
+✔ production Web build wires C08 surfaces into registry bundle and is served by real Host HTTP with auth/CSRF gates (3896.2232ms)
+✔ real HTTP journey via continuity client: takeover -> external receipt -> apply -> next consistency -> process-equivalent store restart -> restore (5119.8748ms)
+✔ client failure codes from real HTTP are preserved and stale state never overwrites confirmed snapshot (1352.395ms)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Board (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/c08-ssr-r64zzs/views.mjs:8283:18)
+    at Workbench (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/c08-ssr-r64zzs/views.mjs:8225:14)
+Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+    at Board (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/c08-ssr-r64zzs/views.mjs:8283:18)
+    at Workbench (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/c08-ssr-r64zzs/views.mjs:8225:14)
+✔ Resume SSR renders all seven first-screen sections from real-shaped Snapshot and C07 next order (451.9031ms)
+✔ Resume SSR escapes untrusted task and suggestion text and never renders raw HTML (3.8828ms)
+✔ Resume SSR handles UNINITIALIZED and clarification states honestly (3.1724ms)
+✔ Workbench keeps original SSR byte shape without continuity and renders Resume when continuity given (12.0637ms)
+✔ shell.css provides C08 layout, dark-token and narrow-viewport rules without touching R8 task-filters contract (1.184ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30689.5137

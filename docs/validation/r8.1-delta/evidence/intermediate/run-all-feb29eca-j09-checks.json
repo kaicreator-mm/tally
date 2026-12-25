@@ -1,0 +1,14 @@
+{
+  "file": "j09-checks.json",
+  "total": 1,
+  "pass": 0,
+  "fail": 1,
+  "checks": [
+    {
+      "name": "real_local_git_unrelated_doc_commit_preserves_verified_related_code_commit_marks_stale",
+      "ok": false,
+      "expected": "",
+      "error": "baseline task not VERIFIED at r: {\"taskKey\":{\"projectId\":\"3d7d0468-0c55-4e76-8d82-dc0065248451\",\"versionId\":\"44b6936e-665c-4244-b226-2ccb73266ce8\",\"phase\":\"implementation\",\"taskId\":\"T_A_ONLY\"},\"evidenceIds\":[\"ev-j09-alpha-verifier-41808823\"],\"progress\":\"PARTIAL\",\"reconciliation\":\"INCOMPLETE\"}"
+    }
+  ]
+}

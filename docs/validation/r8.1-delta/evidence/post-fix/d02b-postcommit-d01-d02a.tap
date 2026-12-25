@@ -1,0 +1,216 @@
+TAP version 13
+# Subtest: D01 CONTROL pure import flow: confirmImport keeps repoId, slash ref and rootRef in selection
+ok 1 - D01 CONTROL pure import flow: confirmImport keeps repoId, slash ref and rootRef in selection
+  ---
+  duration_ms: 439.4761
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL ContinuityImport cancel: never calls bind/done, enters cancelled state
+ok 2 - D01 CONTROL ContinuityImport cancel: never calls bind/done, enters cancelled state
+  ---
+  duration_ms: 69.6366
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL client scope: non-main next/state forward repoId+ref while default main next keeps C08 parity
+ok 3 - D01 CONTROL client scope: non-main next/state forward repoId+ref while default main next keeps C08 parity
+  ---
+  duration_ms: 15.9759
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL Resume given explicit non-main scope queries state/next and ProjectActions in that scope
+ok 4 - D01 CONTROL Resume given explicit non-main scope queries state/next and ProjectActions in that scope
+  ---
+  duration_ms: 80.3094
+  type: 'test'
+  ...
+# Subtest: D01 RED pure project switch: selectImportProject must not carry previous project branch ref unchecked into new project
+ok 5 - D01 RED pure project switch: selectImportProject must not carry previous project branch ref unchecked into new project
+  ---
+  duration_ms: 0.5213
+  type: 'test'
+  ...
+# Subtest: D01 RED ContinuityImport done: confirmed selection repoId and slash ref are lost at done callback boundary
+ok 6 - D01 RED ContinuityImport done: confirmed selection repoId and slash ref are lost at done callback boundary
+  ---
+  duration_ms: 93.4388
+  type: 'test'
+  ...
+# Subtest: D01 RED shell navigation: navigate({page:workbench}) from branch URL must keep repoId/ref in hash
+ok 7 - D01 RED shell navigation: navigate({page:workbench}) from branch URL must keep repoId/ref in hash
+  ---
+  duration_ms: 300.2572
+  type: 'test'
+  ...
+# Subtest: D01 RED registry import initialSelection: URL repoId is dropped while ref is read (isolated URL-init seam)
+ok 8 - D01 RED registry import initialSelection: URL repoId is dropped while ref is read (isolated URL-init seam)
+  ---
+  duration_ms: 209.0229
+  type: 'test'
+  ...
+# Subtest: D01 RED registry task entry: task detail ContinuityResume scope hardcodes ref main and omits repoId (isolated URL seam)
+ok 9 - D01 RED registry task entry: task detail ContinuityResume scope hardcodes ref main and omits repoId (isolated URL seam)
+  ---
+  duration_ms: 392.7209
+  type: 'test'
+  ...
+# Subtest: D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repoId/ref and falls back to main (isolated URL seam)
+ok 10 - D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repoId/ref and falls back to main (isolated URL seam)
+  ---
+  duration_ms: 487.126
+  type: 'test'
+  ...
+# Subtest: D01 RED registry onScopeChange: switching project on branch-scoped URL must not write stale repoId/ref onto new project
+ok 11 - D01 RED registry onScopeChange: switching project on branch-scoped URL must not write stale repoId/ref onto new project
+  ---
+  duration_ms: 335.8205
+  type: 'test'
+  ...
+# Subtest: D01 RED Resume task links: task table hrefs from branch scope drop repoId/ref
+ok 12 - D01 RED Resume task links: task table hrefs from branch scope drop repoId/ref
+  ---
+  duration_ms: 68.4628
+  type: 'test'
+  ...
+# Subtest: D01 RED Resume DAG read: /stage request omits branch repoId/ref even with explicit branch scope prop
+ok 13 - D01 RED Resume DAG read: /stage request omits branch repoId/ref even with explicit branch scope prop
+  ---
+  duration_ms: 83.9896
+  type: 'test'
+  ...
+# Subtest: D01 RED Resume DAG node links: rendered DAG links drop repoId/ref
+ok 14 - D01 RED Resume DAG node links: rendered DAG links drop repoId/ref
+  ---
+  duration_ms: 90.5471
+  type: 'test'
+  ...
+# Subtest: D01 RED Resume project switch: switching to another project queries it with previous project repoId/ref
+ok 15 - D01 RED Resume project switch: switching to another project queries it with previous project repoId/ref
+  ---
+  duration_ms: 99.559
+  type: 'test'
+  ...
+# Subtest: D01 RED end-to-end import journey (real page confirm, no hand-typed deep links): repoId/ref and branch anchor survive to URL/projects/workbench/task/Chat/DAG
+    # Subtest: precondition: real import form previewed and confirmed selected slash branch and repo
+    ok 1 - precondition: real import form previewed and confirmed selected slash branch and repo
+      ---
+      duration_ms: 0.5177
+      type: 'test'
+      ...
+    # Subtest: Import done passes repoId and ref from confirmed selection
+    ok 2 - Import done passes repoId and ref from confirmed selection
+      ---
+      duration_ms: 0.2217
+      type: 'test'
+      ...
+    # Subtest: URL after import confirmation carries repoId and ref
+    ok 3 - URL after import confirmation carries repoId and ref
+      ---
+      duration_ms: 0.1704
+      type: 'test'
+      ...
+    # Subtest: Projects Continue Resume requests branch scope and renders branch anchor
+    ok 4 - Projects Continue Resume requests branch scope and renders branch anchor
+      ---
+      duration_ms: 0.345
+      type: 'test'
+      ...
+    # Subtest: Workbench navigation keeps branch scope in URL and Resume renders branch anchor
+    ok 5 - Workbench navigation keeps branch scope in URL and Resume renders branch anchor
+      ---
+      duration_ms: 0.2474
+      type: 'test'
+      ...
+    # Subtest: Task link and task detail ContinuityResume keep branch scope (not main) and branch anchor
+    ok 6 - Task link and task detail ContinuityResume keep branch scope (not main) and branch anchor
+      ---
+      duration_ms: 0.232
+      type: 'test'
+      ...
+    # Subtest: Chat ContinuityResume (opened via real task chat button) keeps branch scope and branch anchor
+    ok 7 - Chat ContinuityResume (opened via real task chat button) keeps branch scope and branch anchor
+      ---
+      duration_ms: 0.19
+      type: 'test'
+      ...
+    # Subtest: DAG context on workbench queries stage and links nodes within branch scope
+    ok 8 - DAG context on workbench queries stage and links nodes within branch scope
+      ---
+      duration_ms: 0.2892
+      type: 'test'
+      ...
+    1..8
+ok 16 - D01 RED end-to-end import journey (real page confirm, no hand-typed deep links): repoId/ref and branch anchor survive to URL/projects/workbench/task/Chat/DAG
+  ---
+  duration_ms: 1487.245
+  type: 'test'
+  ...
+# doneArgs=["p1","v1",{"repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"}]
+# hashAfterImport=\#/projects?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption
+# {"scope":{"projectId":"p1","versionId":"v1","repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"},"projectsStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"],"hasBranchHead":true}
+# {"hashAfterWbNav":"\#/workbench?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","wbScope":{"projectId":"p1","versionId":"v1","repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"},"wbStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"]}
+# {"clickedTaskHref":"\#/implementation?projectId=p1&versionId=v1&taskId=T_BRANCH&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","hashAfterTaskClick":"\#/implementation?projectId=p1&versionId=v1&taskId=T_BRANCH&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption","taskScope":{"projectId":"p1","versionId":"v1","repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"},"taskStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"]}
+# {"chatScope":{"projectId":"p1","versionId":"v1","repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"},"chatStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"]}
+# {"wbStageUrls":["/stage?projectId=p1&versionId=v1&phase=implementation&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"],"wbDagLinks":["\#/implementation?projectId=p1&versionId=v1&taskId=T_BRANCH&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption"]}
+# Subtest: D01 CONTROL journey default main: confirming default main import lands on projects and resolves main scope
+ok 17 - D01 CONTROL journey default main: confirming default main import lands on projects and resolves main scope
+  ---
+  duration_ms: 565.9798
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL journey cancel: cancelling branch import via real button creates no binding and stays on import URL
+ok 18 - D01 CONTROL journey cancel: cancelling branch import via real button creates no binding and stays on import URL
+  ---
+  duration_ms: 441.9158
+  type: 'test'
+  ...
+# Subtest: D02A-T01 0 tasks 0 materials is genuinely all-checked while 0 tasks with materials is not
+ok 19 - D02A-T01 0 tasks 0 materials is genuinely all-checked while 0 tasks with materials is not
+  ---
+  duration_ms: 34.3598
+  type: 'test'
+  ...
+# Subtest: D02A-T02 0 tasks with 4 unmatched materials exposes source links, summary, possible work, reason and next action across reconcile/next/Web and isolates foreign scope
+ok 20 - D02A-T02 0 tasks with 4 unmatched materials exposes source links, summary, possible work, reason and next action across reconcile/next/Web and isolates foreign scope
+  ---
+  duration_ms: 393.9278
+  type: 'test'
+  ...
+# Subtest: D02A-T03 upstream GitHub excerpt is bounded+redacted, keeps char-666 W02 gap, and reconcile reads body/text/excerpt without opaque titles
+ok 21 - D02A-T03 upstream GitHub excerpt is bounded+redacted, keeps char-666 W02 gap, and reconcile reads body/text/excerpt without opaque titles
+  ---
+  duration_ms: 17.5442
+  type: 'test'
+  ...
+# Subtest: D02A-T04 tasks all unmatched and partially matched scopes surface pending materials without claiming all-checked or auto-VERIFIED
+ok 22 - D02A-T04 tasks all unmatched and partially matched scopes surface pending materials without claiming all-checked or auto-VERIFIED
+  ---
+  duration_ms: 35.307
+  type: 'test'
+  ...
+# Subtest: D02A-T05 all existing tasks VERIFIED+CURRENT but unrelated unmatched materials still block all-checked and ready/no-blockers first cards
+ok 23 - D02A-T05 all existing tasks VERIFIED+CURRENT but unrelated unmatched materials still block all-checked and ready/no-blockers first cards
+  ---
+  duration_ms: 4.9766
+  type: 'test'
+  ...
+# Subtest: D02A-T06 incomplete source coverage or source read gaps never show all-checked or put ready all-checked card first
+ok 24 - D02A-T06 incomplete source coverage or source read gaps never show all-checked or put ready all-checked card first
+  ---
+  duration_ms: 8.5007
+  type: 'test'
+  ...
+# Subtest: D02A-T07 repeated imports dedupe stably and real Host local source/snapshot recovery survives restart, repeated sync and restore without cross-project leakage
+ok 25 - D02A-T07 repeated imports dedupe stably and real Host local source/snapshot recovery survives restart, repeated sync and restore without cross-project leakage
+  ---
+  duration_ms: 748.1618
+  type: 'test'
+  ...
+1..25
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11947.6122

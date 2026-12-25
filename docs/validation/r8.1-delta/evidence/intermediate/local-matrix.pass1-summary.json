@@ -1,0 +1,23 @@
+{
+  "total": 44,
+  "passRows": 43,
+  "failRows": [
+    {
+      "id": "reg-H04",
+      "status": "FAIL",
+      "exitCodes": [
+        1
+      ],
+      "observed": {
+        "tests": 68,
+        "pass": 67,
+        "fail": 1,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 10581
+      }
+    }
+  ],
+  "headSha": "44ec8ef85bbe7f1eaa1ed717827cd480008bd0c8",
+  "sourceTree": "074a38eee3c406542026f871663c2d65ef0b9a68"
+}

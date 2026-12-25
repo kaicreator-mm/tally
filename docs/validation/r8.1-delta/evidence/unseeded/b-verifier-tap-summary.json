@@ -1,0 +1,72 @@
+[
+  {
+    "evidenceId": "ev-ver-step-partial-sum-req-2-590795ce88-f7eac560d1",
+    "criterionId": "req-2-590795ce88",
+    "sourceSha": "f7eac560d13238ab37fcd853f4cbe416970eadd1",
+    "treeSha": "2a0c0cd99049d71d0f1523f59135db90c4c0a814",
+    "result": "PASS",
+    "kind": "RECEIPT",
+    "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe --test --test-reporter=tap --test-name-pattern=req-2-590795ce88 tests/criteria.test.mjs",
+    "refDigest": "f3cc4f244eb1ce8095fd135eace87288ff9a5a2ff9e8c11c1a40a1fd6742ce9b"
+  },
+  {
+    "evidenceId": "ev-ver-step-fail-full-req-1-64f6eb9434-b5b417a509",
+    "criterionId": "req-1-64f6eb9434",
+    "sourceSha": "b5b417a509f67b1c2b1ad6f3b49232e1f0c94513",
+    "treeSha": "8383aa7f468a105471fdb956b5dd3b863033839c",
+    "result": "FAIL",
+    "kind": "RECEIPT",
+    "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe --test --test-reporter=tap tests/criteria.test.mjs",
+    "refDigest": "0c96606a3ccbc86c6270bbebc4fd9f7d1c9b690234f76fb3a707ea7fb0bb429d"
+  },
+  {
+    "evidenceId": "ev-ver-step-fail-full-req-2-590795ce88-b5b417a509",
+    "criterionId": "req-2-590795ce88",
+    "sourceSha": "b5b417a509f67b1c2b1ad6f3b49232e1f0c94513",
+    "treeSha": "8383aa7f468a105471fdb956b5dd3b863033839c",
+    "result": "FAIL",
+    "kind": "RECEIPT",
+    "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe --test --test-reporter=tap tests/criteria.test.mjs",
+    "refDigest": "0c96606a3ccbc86c6270bbebc4fd9f7d1c9b690234f76fb3a707ea7fb0bb429d"
+  },
+  {
+    "evidenceId": "ev-ver-step-fail-full-req-3-172b1de968-b5b417a509",
+    "criterionId": "req-3-172b1de968",
+    "sourceSha": "b5b417a509f67b1c2b1ad6f3b49232e1f0c94513",
+    "treeSha": "8383aa7f468a105471fdb956b5dd3b863033839c",
+    "result": "FAIL",
+    "kind": "RECEIPT",
+    "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe --test --test-reporter=tap tests/criteria.test.mjs",
+    "refDigest": "0c96606a3ccbc86c6270bbebc4fd9f7d1c9b690234f76fb3a707ea7fb0bb429d"
+  },
+  {
+    "evidenceId": "ev-ver-step-pass-full-req-1-64f6eb9434-46654a5803",
+    "criterionId": "req-1-64f6eb9434",
+    "sourceSha": "46654a5803989d359176769aaeacc30dd0f9918c",
+    "treeSha": "22a0258c32c83730a69067dd8169ddacf919f396",
+    "result": "PASS",
+    "kind": "RECEIPT",
+    "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe --test --test-reporter=tap tests/criteria.test.mjs",
+    "refDigest": "1554dfb024d583dfa9182d6120f3599a572a6b9b233ad51f06fae6a858c39449"
+  },
+  {
+    "evidenceId": "ev-ver-step-pass-full-req-2-590795ce88-46654a5803",
+    "criterionId": "req-2-590795ce88",
+    "sourceSha": "46654a5803989d359176769aaeacc30dd0f9918c",
+    "treeSha": "22a0258c32c83730a69067dd8169ddacf919f396",
+    "result": "PASS",
+    "kind": "RECEIPT",
+    "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe --test --test-reporter=tap tests/criteria.test.mjs",
+    "refDigest": "1554dfb024d583dfa9182d6120f3599a572a6b9b233ad51f06fae6a858c39449"
+  },
+  {
+    "evidenceId": "ev-ver-step-pass-full-req-3-172b1de968-46654a5803",
+    "criterionId": "req-3-172b1de968",
+    "sourceSha": "46654a5803989d359176769aaeacc30dd0f9918c",
+    "treeSha": "22a0258c32c83730a69067dd8169ddacf919f396",
+    "result": "PASS",
+    "kind": "RECEIPT",
+    "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe --test --test-reporter=tap tests/criteria.test.mjs",
+    "refDigest": "1554dfb024d583dfa9182d6120f3599a572a6b9b233ad51f06fae6a858c39449"
+  }
+]

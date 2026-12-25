@@ -1,0 +1,592 @@
+TAP version 13
+# Subtest: a read goes to the API path with the session cookie and returns the parsed JSON
+ok 1 - a read goes to the API path with the session cookie and returns the parsed JSON
+  ---
+  duration_ms: 84.5856
+  type: 'test'
+  ...
+# Subtest: a write sends JSON and the anti-forgery token in its header, and nothing else
+ok 2 - a write sends JSON and the anti-forgery token in its header, and nothing else
+  ---
+  duration_ms: 0.7529
+  type: 'test'
+  ...
+# Subtest: a failure keeps its code, trace, retryability and repair actions, and drops anything else
+ok 3 - a failure keeps its code, trace, retryability and repair actions, and drops anything else
+  ---
+  duration_ms: 0.6014
+  type: 'test'
+  ...
+# Subtest: a body that is not the contract's is a bad reply, never a server message
+ok 4 - a body that is not the contract's is a bad reply, never a server message
+  ---
+  duration_ms: 0.7242
+  type: 'test'
+  ...
+# Subtest: a host that cannot be reached is offline and retryable, whatever the network error says
+ok 5 - a host that cannot be reached is offline and retryable, whatever the network error says
+  ---
+  duration_ms: 1.6621
+  type: 'test'
+  ...
+# Subtest: a refusal of the contract that says retry is kept as a refusal that can be retried
+ok 6 - a refusal of the contract that says retry is kept as a refusal that can be retried
+  ---
+  duration_ms: 0.4506
+  type: 'test'
+  ...
+# Subtest: a path outside the API, one that climbs out of it, or one with a fragment is not requested
+ok 7 - a path outside the API, one that climbs out of it, or one with a fragment is not requested
+  ---
+  duration_ms: 0.6209
+  type: 'test'
+  ...
+# Subtest: task deep link survives no selection -> p/v1
+ok 8 - task deep link survives no selection -> p/v1
+  ---
+  duration_ms: 19.0289
+  type: 'test'
+  ...
+# Subtest: task deep link survives p -> q/v1
+ok 9 - task deep link survives p -> q/v1
+  ---
+  duration_ms: 3.4235
+  type: 'test'
+  ...
+# Subtest: task deep link survives p -> p/v2
+ok 10 - task deep link survives p -> p/v2
+  ---
+  duration_ms: 2.4004
+  type: 'test'
+  ...
+# Subtest: task deep link survives p -> p/v1
+ok 11 - task deep link survives p -> p/v1
+  ---
+  duration_ms: 1.9831
+  type: 'test'
+  ...
+# Subtest: manual picker changes must clear the old taskId
+ok 12 - manual picker changes must clear the old taskId
+  ---
+  duration_ms: 2.0588
+  type: 'test'
+  ...
+# Subtest: component links survive restore and clear the release on version change
+ok 13 - component links survive restore and clear the release on version change
+  ---
+  duration_ms: 1.54
+  type: 'test'
+  ...
+# Subtest: a complete settings link does not insert intermediate history entries
+ok 14 - a complete settings link does not insert intermediate history entries
+  ---
+  duration_ms: 1.7571
+  type: 'test'
+  ...
+# Subtest: a draft belongs to its object: task 12 of P is not task 12 of Q
+ok 15 - a draft belongs to its object: task 12 of P is not task 12 of Q
+  ---
+  duration_ms: 364.8832
+  type: 'test'
+  ...
+# Subtest: a key that is not a complete task key names no object
+ok 16 - a key that is not a complete task key names no object
+  ---
+  duration_ms: 0.9647
+  type: 'test'
+  ...
+# Subtest: an unsubmitted confirmation is bound to one object, one action and one scope, and is used once
+ok 17 - an unsubmitted confirmation is bound to one object, one action and one scope, and is used once
+  ---
+  duration_ms: 3.7217
+  type: 'test'
+  ...
+# Subtest: a confirmation does not survive a switch of project or of version
+ok 18 - a confirmation does not survive a switch of project or of version
+  ---
+  duration_ms: 4.7687
+  type: 'test'
+  ...
+# Subtest: what project P allowed is not allowed in Q, and P has to say so again when it comes back
+ok 19 - what project P allowed is not allowed in Q, and P has to say so again when it comes back
+  ---
+  duration_ms: 7.8444
+  type: 'test'
+  ...
+# Subtest: a page that allows what the contract keeps off its scope is a bad reply and grants nothing
+ok 20 - a page that allows what the contract keeps off its scope is a bad reply and grants nothing
+  ---
+  duration_ms: 5.265
+  type: 'test'
+  ...
+# Subtest: a global action is allowed on the global scope only once that page says so
+ok 21 - a global action is allowed on the global scope only once that page says so
+  ---
+  duration_ms: 2.8199
+  type: 'test'
+  ...
+# Subtest: an action the host allowed counts only where the contract keeps it
+ok 22 - an action the host allowed counts only where the contract keeps it
+  ---
+  duration_ms: 0.6552
+  type: 'test'
+  ...
+# Subtest: after switching from P to Q, the versions of P that arrive late do not reach the page
+ok 23 - after switching from P to Q, the versions of P that arrive late do not reach the page
+  ---
+  duration_ms: 383.373
+  type: 'test'
+  ...
+# Subtest: a page of Q does not show the tasks of P: P was asked first and answered last
+ok 24 - a page of Q does not show the tasks of P: P was asked first and answered last
+  ---
+  duration_ms: 3.6142
+  type: 'test'
+  ...
+# Subtest: a read asks for what is selected at the moment it starts
+ok 25 - a read asks for what is selected at the moment it starts
+  ---
+  duration_ms: 2.5468
+  type: 'test'
+  ...
+# Subtest: a refreshed read keeps its latest answer; the one it superseded is dropped
+ok 26 - a refreshed read keeps its latest answer; the one it superseded is dropped
+  ---
+  duration_ms: 2.107
+  type: 'test'
+  ...
+# Subtest: an answer that names a scope other than the one asked for is not applied
+ok 27 - an answer that names a scope other than the one asked for is not applied
+  ---
+  duration_ms: 2.4821
+  type: 'test'
+  ...
+# Subtest: a global page is not answered by a page of a project, nor a page of a scope by a global one
+ok 28 - a global page is not answered by a page of a project, nor a page of a scope by a global one
+  ---
+  duration_ms: 2.625
+  type: 'test'
+  ...
+# Subtest: switching the version drops an answer read for the version before it
+ok 29 - switching the version drops an answer read for the version before it
+  ---
+  duration_ms: 3.5435
+  type: 'test'
+  ...
+# Subtest: a read that fails keeps what it had of the same scope, names the failure, and offers a retry
+ok 30 - a read that fails keeps what it had of the same scope, names the failure, and offers a retry
+  ---
+  duration_ms: 3.5331
+  type: 'test'
+  ...
+# Subtest: the state itself drops an answer that is not of its entry: another generation, or another scope
+ok 31 - the state itself drops an answer that is not of its entry: another generation, or another scope
+  ---
+  duration_ms: 1.017
+  type: 'test'
+  ...
+# Subtest: the scope pickers take the width of what they name, capped at 25vw, and the tool area never wraps
+ok 32 - the scope pickers take the width of what they name, capped at 25vw, and the tool area never wraps
+  ---
+  duration_ms: 1.1799
+  type: 'test'
+  ...
+# Subtest: the workbench tool row keeps the filters and the reset/refresh pair on one desktop line
+ok 33 - the workbench tool row keeps the filters and the reset/refresh pair on one desktop line
+  ---
+  duration_ms: 32.4428
+  type: 'test'
+  ...
+# Subtest: the narrow top bar keeps the pickers inside the same quarter-viewport cap
+ok 34 - the narrow top bar keeps the pickers inside the same quarter-viewport cap
+  ---
+  duration_ms: 0.417
+  type: 'test'
+  ...
+# Subtest: the new-project page is a route of the shell, named in both languages, outside the left navigation
+ok 35 - the new-project page is a route of the shell, named in both languages, outside the left navigation
+  ---
+  duration_ms: 320.0967
+  type: 'test'
+  ...
+# Subtest: the shell and the client take the contracts by their public roots, by relative path, and nothing else
+ok 36 - the shell and the client take the contracts by their public roots, by relative path, and nothing else
+  ---
+  duration_ms: 7.2993
+  type: 'test'
+  ...
+# Subtest: the shell logic loads in Node as it is: erasable syntax only, no JSX outside the views
+ok 37 - the shell logic loads in Node as it is: erasable syntax only, no JSX outside the views
+  ---
+  duration_ms: 14.7281
+  type: 'test'
+  ...
+# Subtest: no source, message or manifest of W01 holds a credential, a token or a local path
+ok 38 - no source, message or manifest of W01 holds a credential, a token or a local path
+  ---
+  duration_ms: 9.8573
+  type: 'test'
+  ...
+# Subtest: the web manifest names neither the contract package nor the SDK, and keeps React 18
+ok 39 - the web manifest names neither the contract package nor the SDK, and keeps React 18
+  ---
+  duration_ms: 2.4634
+  type: 'test'
+  ...
+# Subtest: the page loads the entry and the entry mounts the shell; the legacy shell is left alone
+ok 40 - the page loads the entry and the entry mounts the shell; the legacy shell is left alone
+  ---
+  duration_ms: 1.0727
+  type: 'test'
+  ...
+# Subtest: every message of the shell exists in both languages, with the same placeholders
+ok 41 - every message of the shell exists in both languages, with the same placeholders
+  ---
+  duration_ms: 115.1512
+  type: 'test'
+  ...
+# Subtest: a location is read into a page and its selection; unknown pages fall back to the workbench
+ok 42 - a location is read into a page and its selection; unknown pages fall back to the workbench
+  ---
+  duration_ms: 262.3863
+  type: 'test'
+  ...
+# Subtest: navigation writes the location and tells the listeners once; a listener that left hears nothing
+ok 43 - navigation writes the location and tells the listeners once; a listener that left hears nothing
+  ---
+  duration_ms: 1.1922
+  type: 'test'
+  ...
+# Subtest: a fragment that is not a route, like the target of the skip link, moves nothing; a route changed outside does
+ok 44 - a fragment that is not a route, like the target of the skip link, moves nothing; a route changed outside does
+  ---
+  duration_ms: 0.9232
+  type: 'test'
+  ...
+# Subtest: each page says what it needs selected: a version for the five workflows, a project for the components
+ok 45 - each page says what it needs selected: a version for the five workflows, a project for the components
+  ---
+  duration_ms: 1.7548
+  type: 'test'
+  ...
+# Subtest: the left navigation and the top bar name the pages in the order of the design
+ok 46 - the left navigation and the top bar name the pages in the order of the design
+  ---
+  duration_ms: 0.7456
+  type: 'test'
+  ...
+# Subtest: a version is selected only among the versions of the selected project
+ok 47 - a version is selected only among the versions of the selected project
+  ---
+  duration_ms: 235.318
+  type: 'test'
+  ...
+# Subtest: switching the project clears the version and the versions of the project left behind
+ok 48 - switching the project clears the version and the versions of the project left behind
+  ---
+  duration_ms: 3.3186
+  type: 'test'
+  ...
+# Subtest: the selection travels in the location and back: the location names only what is selected
+ok 49 - the selection travels in the location and back: the location names only what is selected
+  ---
+  duration_ms: 2.5704
+  type: 'test'
+  ...
+# Subtest: a link naming a visible project and version restores both; one naming anything else selects nothing
+ok 50 - a link naming a visible project and version restores both; one naming anything else selects nothing
+  ---
+  duration_ms: 4.8983
+  type: 'test'
+  ...
+# Subtest: the location names only what is selected: a version the project does not hold, or a project the host does not show, is taken out
+ok 51 - the location names only what is selected: a version the project does not hold, or a project the host does not show, is taken out
+  ---
+  duration_ms: 7.3448
+  type: 'test'
+  ...
+# Subtest: a link selects what it validly names and nothing else: it never leaves another selection in its place
+ok 52 - a link selects what it validly names and nothing else: it never leaves another selection in its place
+  ---
+  duration_ms: 1.9588
+  type: 'test'
+  ...
+# Subtest: a project whose versions can no longer be read is left: access is computed now, not remembered
+ok 53 - a project whose versions can no longer be read is left: access is computed now, not remembered
+  ---
+  duration_ms: 1.4393
+  type: 'test'
+  ...
+# Subtest: a project with no versions can be selected and stays without a version
+ok 54 - a project with no versions can be selected and stays without a version
+  ---
+  duration_ms: 1.2624
+  type: 'test'
+  ...
+# Subtest: first start: an empty host offers setup, a host with accounts offers login, and nothing else is asked
+ok 55 - first start: an empty host offers setup, a host with accounts offers login, and nothing else is asked
+  ---
+  duration_ms: 272.0697
+  type: 'test'
+  ...
+# Subtest: a failed login keeps the name, never the password, and says one thing for an unknown account and a wrong password
+ok 56 - a failed login keeps the name, never the password, and says one thing for an unknown account and a wrong password
+  ---
+  duration_ms: 2.7867
+  type: 'test'
+  ...
+# Subtest: a closed first run is told apart: the repair is to sign in
+ok 57 - a closed first run is told apart: the repair is to sign in
+  ---
+  duration_ms: 1.5461
+  type: 'test'
+  ...
+# Subtest: a login the host answers oddly is refused as a bad reply and signs nobody in
+ok 58 - a login the host answers oddly is refused as a bad reply and signs nobody in
+  ---
+  duration_ms: 1.5235
+  type: 'test'
+  ...
+# Subtest: a session that expires mid-work returns to the login and comes back to the same page
+ok 59 - a session that expires mid-work returns to the login and comes back to the same page
+  ---
+  duration_ms: 7.2
+  type: 'test'
+  ...
+# Subtest: when the host cannot be reached the shell says so, asks nothing else, and a retry resumes
+ok 60 - when the host cannot be reached the shell says so, asks nothing else, and a retry resumes
+  ---
+  duration_ms: 1.7673
+  type: 'test'
+  ...
+# Subtest: a catalogue that cannot be read keeps the shell signed in, names the gap, and is read again on retry
+ok 61 - a catalogue that cannot be read keeps the shell signed in, names the gap, and is read again on retry
+  ---
+  duration_ms: 2.9309
+  type: 'test'
+  ...
+# Subtest: signing out forgets the session, the selection, the reads, the drafts and the confirmation
+ok 62 - signing out forgets the session, the selection, the reads, the drafts and the confirmation
+  ---
+  duration_ms: 2.2924
+  type: 'test'
+  ...
+# Subtest: a second login attempt while one is on its way is not sent
+ok 63 - a second login attempt while one is on its way is not sent
+  ---
+  duration_ms: 1.5731
+  type: 'test'
+  ...
+# Subtest: a missing session heard from the catalogue or from the versions ends the session the same way
+ok 64 - a missing session heard from the catalogue or from the versions ends the session the same way
+  ---
+  duration_ms: 2.75
+  type: 'test'
+  ...
+# Subtest: signing out forgets the session even when the host cannot be reached or answers oddly
+ok 65 - signing out forgets the session even when the host cannot be reached or answers oddly
+  ---
+  duration_ms: 2.2953
+  type: 'test'
+  ...
+# Subtest: a session answer outside the contract is named by its code, signs nobody in, asks nothing else, and a retry asks again
+ok 66 - a session answer outside the contract is named by its code, signs nobody in, asks nothing else, and a retry asks again
+  ---
+  duration_ms: 2.3023
+  type: 'test'
+  ...
+# Subtest: the session is read strictly: id, account, name, roles, anti-forgery token and expiry
+ok 67 - the session is read strictly: id, account, name, roles, anti-forgery token and expiry
+  ---
+  duration_ms: 94.3639
+  type: 'test'
+  ...
+# Subtest: a missing session names its repair: setup on an empty host, login otherwise, nothing else
+ok 68 - a missing session names its repair: setup on an empty host, login otherwise, nothing else
+  ---
+  duration_ms: 1.0064
+  type: 'test'
+  ...
+# Subtest: a refused login is passed on as the one answer the host gives, with its repair
+ok 69 - a refused login is passed on as the one answer the host gives, with its repair
+  ---
+  duration_ms: 1.6675
+  type: 'test'
+  ...
+# Subtest: the first account is claimed only when asked: the request carries firstRun then, and only then
+ok 70 - the first account is claimed only when asked: the request carries firstRun then, and only then
+  ---
+  duration_ms: 1.2032
+  type: 'test'
+  ...
+# Subtest: an input that is not a login is refused before anything is sent
+ok 71 - an input that is not a login is refused before anything is sent
+  ---
+  duration_ms: 0.8118
+  type: 'test'
+  ...
+# Subtest: signing out expects the host to say the session is closed
+ok 72 - signing out expects the host to say the session is closed
+  ---
+  duration_ms: 2.2027
+  type: 'test'
+  ...
+# Subtest: the state itself: switching the project clears the version and the versions of the project left behind
+ok 73 - the state itself: switching the project clears the version and the versions of the project left behind
+  ---
+  duration_ms: 245.8401
+  type: 'test'
+  ...
+# Subtest: the state itself: a version is selected only among the versions of its project, and a project only among those the host shows
+ok 74 - the state itself: a version is selected only among the versions of its project, and a project only among those the host shows
+  ---
+  duration_ms: 0.788
+  type: 'test'
+  ...
+# Subtest: the state itself: versions of a project other than the one asked arrive nowhere
+ok 75 - the state itself: versions of a project other than the one asked arrive nowhere
+  ---
+  duration_ms: 0.5794
+  type: 'test'
+  ...
+# Subtest: the state itself: a project whose versions can no longer be read is left, and one that merely failed stays selected
+ok 76 - the state itself: a project whose versions can no longer be read is left, and one that merely failed stays selected
+  ---
+  duration_ms: 2.4957
+  type: 'test'
+  ...
+# Subtest: the state itself: what a page allowed counts for its scope alone, and leaving the scope drops it
+ok 77 - the state itself: what a page allowed counts for its scope alone, and leaving the scope drops it
+  ---
+  duration_ms: 0.9812
+  type: 'test'
+  ...
+# Subtest: the state itself: a draft stays with its object across a switch and goes with the session; a confirmation is armed once and used once
+ok 78 - the state itself: a draft stays with its object across a switch and goes with the session; a confirmation is armed once and used once
+  ---
+  duration_ms: 0.8323
+  type: 'test'
+  ...
+# Subtest: the state itself: a session that ends keeps the page to come back to and nothing else that was held
+ok 79 - the state itself: a session that ends keeps the page to come back to and nothing else that was held
+  ---
+  duration_ms: 0.8821
+  type: 'test'
+  ...
+# Subtest: signed out: the login view is the one main view, with a name field, a password field and no navigation
+ok 80 - signed out: the login view is the one main view, with a name field, a password field and no navigation
+  ---
+  duration_ms: 453.7481
+  type: 'test'
+  ...
+# Subtest: an empty host offers the first account: a new password of eight characters or more
+ok 81 - an empty host offers the first account: a new password of eight characters or more
+  ---
+  duration_ms: 1.7518
+  type: 'test'
+  ...
+# Subtest: a failed login shows one message, the name that was typed, and no password
+ok 82 - a failed login shows one message, the name that was typed, and no password
+  ---
+  duration_ms: 1.8326
+  type: 'test'
+  ...
+# Subtest: offline: one main view saying the host cannot be reached, with a retry control
+ok 83 - offline: one main view saying the host cannot be reached, with a retry control
+  ---
+  duration_ms: 1.4057
+  type: 'test'
+  ...
+# Subtest: signed in: one main landmark, one heading, a breadcrumb, the left navigation in order, session left of me
+ok 84 - signed in: one main landmark, one heading, a breadcrumb, the left navigation in order, session left of me
+  ---
+  duration_ms: 8.8826
+  type: 'test'
+  ...
+# Subtest: without a project the workflow page says a project is needed and points to the projects page
+ok 85 - without a project the workflow page says a project is needed and points to the projects page
+  ---
+  duration_ms: 5.3861
+  type: 'test'
+  ...
+# Subtest: with a project and no version the workflow page says which version is missing
+ok 86 - with a project and no version the workflow page says which version is missing
+  ---
+  duration_ms: 5.8621
+  type: 'test'
+  ...
+# Subtest: the version picker and the breadcrumb name a version by its canonical version, never by its identifier
+ok 87 - the version picker and the breadcrumb name a version by its canonical version, never by its identifier
+  ---
+  duration_ms: 3.5028
+  type: 'test'
+  ...
+# Subtest: a page whose view is not registered yet says so: the registry is wired elsewhere
+ok 88 - a page whose view is not registered yet says so: the registry is wired elsewhere
+  ---
+  duration_ms: 3.8863
+  type: 'test'
+  ...
+# Subtest: an action is offered only where it was allowed, and otherwise shown disabled with the reason
+ok 89 - an action is offered only where it was allowed, and otherwise shown disabled with the reason
+  ---
+  duration_ms: 3.4429
+  type: 'test'
+  ...
+# Subtest: a failure is shown by its code and its trace, never by a server message, with a retry
+ok 90 - a failure is shown by its code and its trace, never by a server message, with a retry
+  ---
+  duration_ms: 3.0777
+  type: 'test'
+  ...
+# Subtest: a page that is only partly there says so and keeps what it has
+ok 91 - a page that is only partly there says so and keeps what it has
+  ---
+  duration_ms: 2.4137
+  type: 'test'
+  ...
+# Subtest: both languages render the same shell
+ok 92 - both languages render the same shell
+  ---
+  duration_ms: 1.2478
+  type: 'test'
+  ...
+# Subtest: a read that is still on its way is announced, not shown as empty
+ok 93 - a read that is still on its way is announced, not shown as empty
+  ---
+  duration_ms: 2.7697
+  type: 'test'
+  ...
+# Subtest: a read that is fully there and fine says nothing: no card is put up for it
+ok 94 - a read that is fully there and fine says nothing: no card is put up for it
+  ---
+  duration_ms: 1.282
+  type: 'test'
+  ...
+# Subtest: the narrow menu has a close control of its own, inside it, naming what it closes
+ok 95 - the narrow menu has a close control of its own, inside it, naming what it closes
+  ---
+  duration_ms: 1.3849
+  type: 'test'
+  ...
+# Subtest: a host answering outside the contract: one main view naming the code, with a retry control and no navigation
+ok 96 - a host answering outside the contract: one main view naming the code, with a retry control and no navigation
+  ---
+  duration_ms: 1.3141
+  type: 'test'
+  ...
+# Subtest: a link of the navigation, of the breadcrumb and of the account names the page and what is selected
+ok 97 - a link of the navigation, of the breadcrumb and of the account names the page and what is selected
+  ---
+  duration_ms: 3.1238
+  type: 'test'
+  ...
+1..97
+# tests 97
+# suites 0
+# pass 97
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1034.4073

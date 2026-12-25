@@ -1,0 +1,37 @@
+✔ real Chrome over real HTTP: workbench opens feedback summary, dedup, correction, redaction, export and 390/en/dark/keyboard (6616.9395ms)
+✔ B1 five feedback outcomes recorded and summarized with explicit non-action guarantees (32.6545ms)
+✔ B2 identical evidence not double counted; requestId binds request digest and ignores timestamp (3.3284ms)
+✔ B3 no-hit retrieval proposes a new candidate with complete 5-part summary and export (4.1969ms)
+✔ B4 locked 14 retrieval hit + positive experience proposes reuse candidate; forged element IDs filtered (3.8953ms)
+✔ B5 false match never proposes reuse; produces improve candidate for boundary/terms review (4.3481ms)
+✔ B6 failure -> retry -> manual correction keeps negative archive, links chain and resolves failure (4.6231ms)
+✔ B7 private fields, secrets, paths and <private> blocks redacted before storage and export (5.7607ms)
+✔ B8 export produces complete Markdown + JSON deterministically and escapes raw HTML (6.9321ms)
+✔ B9 failure paths: invalid outcome, cross-scope taskKey, bad sha, forged PASS claim and bad verdict rejected (2.8429ms)
+✔ B10 R8 pinned commit and 14-item pool identity match locked findElements catalog (1.8656ms)
+✔ H1 Store-backed feedback survives real close/reopen and keeps dedupe after restart (649.405ms)
+✔ H2 requestId idempotency: same key + same body replays, same key + different body refuses 409 (594.0938ms)
+✔ H3 concurrent submissions of identical evidence never double count (evidence-level and request-level) (1112.3354ms)
+✔ H4 cross-project/version/binding isolation, body actor spoof ignored, CSRF/session/origin enforced (752.5829ms)
+✔ H5 feedback never mutates C06 snapshots/progress/evidence/handoffs, schema_migrations or opens sessions cleanly (376.6846ms)
+✔ F1 original findElements/candidate stay locked and elementPool exposes the exact 14 pool (6.8016ms)
+✔ F2 retrieveElements reuses locked R8 search with full contracts, boundaries and safe query limits (3.2062ms)
+✔ F3 evaluateElementMatch distinguishes hit, false-match and unknown element IDs (2.0591ms)
+✔ F4 find-elements CLI keeps exact JSON protocol and pin commit (364.0537ms)
+✔ HT1 production registerRoutes mounts C11 endpoints and serves record/summary/export over real HTTP (926.104ms)
+✔ HT2 CSRF, Origin, project ACL, cross-project isolation and request conflict enforced over HTTP (915.4436ms)
+✔ HT3 correction-after-failure, false-match and private redaction verified over real HTTP JSON (706.0412ms)
+✔ HT4 Store-backed HTTP feedback survives server + SQLite close/reopen and keeps dedupe (973.403ms)
+✔ HT5 invalid inputs over HTTP return 4xx Refusal envelope and never leak secrets or dispatch work (756.0774ms)
+✔ W1 Feedback SSR renders 5 outcome stats, 3 candidate kinds and complete summary + boundary notice (468.1497ms)
+✔ W2 Feedback escapes hostile HTML and never renders raw script/img tags or secrets (4.822ms)
+✔ W3 Feedback handles empty summary, uninitialized/missing version and export client ports honestly (5.4692ms)
+✔ W4 Resume keeps C08/C10 sections and C07 next order and exposes keyboard-accessible workbench feedback entry (24.4957ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7834.499

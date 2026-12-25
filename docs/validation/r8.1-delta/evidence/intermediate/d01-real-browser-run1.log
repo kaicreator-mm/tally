@@ -1,0 +1,171 @@
+[d01] running real stage.mjs -> D:\xDev\_tmp\tally-i780-r81-delta\d01\run-LeCvK3\stage-out
+[d01] stage OK pin= da5d1d7058137daf9ee9ee8d98cf9979b458d4cf3d3a0279344de27063c83b56 files= 863
+[d01] plan graph stage & task detail preflight OK
+[d01] P_other main snapshot preseed OK head= 17938007f1805374dec74fab3d2eb543bf48092f tasks= 2
+Error occurred in event listener
+Traceback (most recent call last):
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_connection.py", line 554, in dispatch
+    g.switch(self._replace_guids_with_channels(params))
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_connection.py", line 545, in _listener_with_error_handler_attached
+    potential_future = listener(params)
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_browser_context.py", line 189, in <lambda>
+    lambda params: self._on_request(
+                   ~~~~~~~~~~~~~~~~^
+        from_channel(params["request"]),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        from_nullable_channel(params.get("page")),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ),
+    ^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_browser_context.py", line 710, in _on_request
+    page.emit(Page.Events.Request, request)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\pyee\asyncio.py", line 70, in emit
+    return super().emit(event, *args, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\pyee\base.py", line 220, in emit
+    handled = self._call_handlers(event, args, kwargs)
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\pyee\base.py", line 196, in _call_handlers
+    self._emit_run(f, args, kwargs)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\pyee\asyncio.py", line 81, in _emit_run
+    self.emit("error", exc)
+    ~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\pyee\asyncio.py", line 70, in emit
+    return super().emit(event, *args, **kwargs)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\pyee\base.py", line 223, in emit
+    self._emit_handle_potential_error(event, args[0] if args else None)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\pyee\base.py", line 181, in _emit_handle_potential_error
+    raise error
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\pyee\asyncio.py", line 79, in _emit_run
+    coro: Any = f(*args, **kwargs)
+                ~^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 139, in wrapper_func
+    return handler(
+        *list(map(lambda a: self.from_maybe_impl(a), args))[:arg_count]
+    )
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 104, in _on_req
+    'url': r.url, 'body': post_json(r.request) if r.method != 'GET' else None, 'ts': time.time()})
+                                    ^^^^^^^^^
+AttributeError: 'Request' object has no attribute 'request'
+Error occurred in event listener
+Traceback (most recent call last):
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_page.py", line 308, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_helper.py", line 455, in handle
+    raise e
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_helper.py", line 478, in _handle_internal
+    await handler_finished_future
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_helper.py", line 469, in _handler
+    self.handler(route, route.request)  # type: ignore
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 139, in wrapper_func
+    return handler(
+        *list(map(lambda a: self.from_maybe_impl(a), args))[:arg_count]
+    )
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 98, in _route_guard
+    route.continue_()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\sync_api\_generated.py", line 1025, in continue_
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.continue_(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_network.py", line 518, in continue_
+    return await self._handle_route(_inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_network.py", line 468, in _handle_route
+    raise e
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_network.py", line 464, in _handle_route
+    await callback()
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_network.py", line 516, in _inner
+    await self._inner_continue(False)
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_network.py", line 522, in _inner_continue
+    await self._race_with_page_close(
+    ...<17 lines>...
+    )
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_network.py", line 564, in _race_with_page_close
+    raise cast(BaseException, fut.exception())
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+AttributeError: Route.continue_: 'Request' object has no attribute 'request'
+FATAL HARNESS ERROR: Locator.wait_for: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator(".w01-shell") to be visible
+
+Traceback (most recent call last):
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 937, in <module>
+    run_all()
+    ~~~~~~~^^
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 487, in run_all
+    s1 = mk('T01-T03 zh 1280 shared page', 1280, 900, 'zh-CN')
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 448, in mk
+    s.goto_app()
+    ~~~~~~~~~~^^
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 138, in goto_app
+    self.login_if_needed()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 130, in login_if_needed
+    p.locator('.w01-shell').wait_for(state='visible', timeout=30000)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\sync_api\_generated.py", line 20539, in wait_for
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.wait_for(timeout=to_milliseconds(timeout), state=state)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_locator.py", line 748, in wait_for
+    await self._frame.wait_for_selector(
+        self._selector, strict=True, timeout=timeout, state=state
+    )
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_frame.py", line 394, in wait_for_selector
+    await self._channel.send(
+        "waitForSelector", self._timeout, locals_to_params(locals())
+    )
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator(".w01-shell") to be visible
+
+
+file:///D:/xDev/_tmp/tally-i780-r81-delta/scripts/d01-real-browser.mjs:322
+console.log('[d01] DONE',JSON.stringify({pyExit,overallPass:summary.overallPass,runDir,totals:summary.totals}))
+                                                                                ^
+
+ReferenceError: runDir is not defined
+    at file:///D:/xDev/_tmp/tally-i780-r81-delta/scripts/d01-real-browser.mjs:322:81
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.21.0

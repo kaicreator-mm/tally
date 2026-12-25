@@ -1,0 +1,15 @@
+{
+  "id": "d01-real-browser",
+  "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe D:/xDev/_tmp/tally-i780-r81-delta/scripts/d01-real-browser.mjs",
+  "exitCode": 0,
+  "durationMs": 70985,
+  "tap": {
+    "tests": null,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "cancelled": null
+  },
+  "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-postfix-d01-real-browser.stdout.log",
+  "errFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-postfix-d01-real-browser.stderr.log"
+}

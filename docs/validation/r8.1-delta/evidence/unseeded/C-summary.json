@@ -1,0 +1,113 @@
+{
+  "scenario": "C",
+  "overallPass": true,
+  "artifactDir": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\runs\\d04-c-DgqL4r",
+  "nodeChecks": {
+    "shaC": "f72cb377dc55bfc4968a5b8ed4b8d8ae09db119b",
+    "listTestExit": 0,
+    "canaryFinal": {
+      "hits": 0,
+      "markerExists": false
+    },
+    "repoHeadUnchanged": true,
+    "verifyEngCalls": 0,
+    "finalDb": {
+      "snapshots": [
+        {
+          "revision": 1,
+          "tasks": 0
+        }
+      ],
+      "decisionCount": 1,
+      "attempts": 0,
+      "dispatches": 0,
+      "claims": 0
+    },
+    "realGithubCallsInC": 0
+  },
+  "browserTotals": {
+    "total": 5,
+    "pass": 5,
+    "fail": 0
+  },
+  "browserCases": [
+    {
+      "name": "C01_普通Web导入本地仓库且README未完成导出项列为候选",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "readmeCandidates": [
+          "实现用户列表导出功能（CSV 导出未实现） (README.md)\n实现用户列表导出功能（CSV 导出未实现）"
+        ],
+        "realTempSha": "f72cb377dc55bfc4968a5b8ed4b8d8ae09db119b"
+      }
+    },
+    {
+      "name": "C02_粘贴ChatGPT非JSON文本声明待核查未验证不通过未完成为候选",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "sourceId": "report:rep-113ee08a080e4ae6a7c4caf5",
+        "category": "PENDING_CLASSIFICATION",
+        "missing": [
+          "MISSING_CHECK_RESULTS",
+          "MISSING_TREE_SHA",
+          "MISSING_VERIFIER_RECEIPT",
+          "NO_VERIFIABLE_LINKS"
+        ],
+        "pendingClueStatuses": [
+          "PENDING_VERIFICATION"
+        ],
+        "previewNextHrefs": [
+          "#/workbench"
+        ],
+        "verifierProof": false,
+        "sentHadOnlyText": true
+      }
+    },
+    {
+      "name": "C03_可手工编辑确认未关联候选且持久化后待办消除并给出具体下一项上下文",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "editedTitle": "手工确认：导出未实现候选（待核查需求）",
+        "snapshotTasks": 0,
+        "candidateRequirementsLabel": "候选已确认（未建正式任务） · 手工确认：导出未实现候选（待核查需求） · 进入需求流程生成任务",
+        "clickedHref": "#/requirements?projectId=4b6f46c2-77f2-4e59-92c4-9406b26ee5c9&versionId=de986493-6824-4017-afc4-64b20a4bcffb&sourceId=report%3Arep-113ee08a080e4ae6a7c4caf5&repoId=repo-c-d04&ref=main",
+        "hashAfterClick": "#/requirements?projectId=4b6f46c2-77f2-4e59-92c4-9406b26ee5c9&versionId=de986493-6824-4017-afc4-64b20a4bcffb&sourceId=report%3Arep-113ee08a080e4ae6a7c4caf5&repoId=repo-c-d04&ref=main"
+      }
+    },
+    {
+      "name": "C04_导出下一项交接提示词且文本中的shell与URL命令全程不执行不访问",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "nextPromptLen": 2198,
+        "handoffExportedOnly": {
+          "exported": true,
+          "sent": false,
+          "accepted": false,
+          "executed": false,
+          "dispatched": false,
+          "notice": "交接已导出：不代表已发送、外部 Agent 已接单或已开始执行；Tally 未派发任何外部 Agent。回交材料导入 Tally 时也只进入预览，需人工确认。"
+        },
+        "canaryHits": 0,
+        "markerExists": false,
+        "repoHeadUnchanged": "f72cb377dc55bfc4968a5b8ed4b8d8ae09db119b"
+      }
+    },
+    {
+      "name": "C05_零JS异常零外部请求零派发且文本命令金丝雀零命中",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "pageErrors": 0,
+        "externalBrowserRequests": 0,
+        "canaryHits": 0,
+        "markerExists": false
+      }
+    }
+  ],
+  "browserStdoutTail": "[D04-C] PASS C01_普通Web导入本地仓库且README未完成导出项列为候选\r\n[D04-C] PASS C02_粘贴ChatGPT非JSON文本声明待核查未验证不通过未完成为候选\r\n[D04-C] PASS C03_可手工编辑确认未关联候选且持久化后待办消除并给出具体下一项上下文\r\n[D04-C] PASS C04_导出下一项交接提示词且文本中的shell与URL命令全程不执行不访问\r\n[D04-C] PASS C05_零JS异常零外部请求零派发且文本命令金丝雀零命中\r\n[D04] RESULT {\"total\": 5, \"pass\": 5, \"fail\": 0} overallPass= True\r\n",
+  "browserStderrTail": ""
+}

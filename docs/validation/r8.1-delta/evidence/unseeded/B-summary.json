@@ -1,0 +1,258 @@
+{
+  "scenario": "B",
+  "overallPass": true,
+  "artifactDir": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\runs\\d04-b-JHgAP6",
+  "dir2": "C:\\Users\\cc\\AppData\\Local\\Temp\\d04b-ws-9Dgt5h\\second-external-dir",
+  "nodeChecks": {
+    "repoClean": true,
+    "baseTestsExit": 0,
+    "baseSha": "b6d4059ade0026a1dbbed20dc563274ccb6a7bf2",
+    "verifyEngCalls": 0,
+    "realVerifierRunsCount": 3,
+    "finalDb": {
+      "snapshotRevisions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "snapshotPreviousChain": [
+        null,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "snapshotCount": 6,
+      "planEventSeqs": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "planEventCount": 4,
+      "decisionCount": 1,
+      "candidateEditedTitleInDecisions": true,
+      "handoffIds": [
+        "ho-04914ca042dffecca4c8d1dddb05d7f4"
+      ],
+      "handoffCount": 1,
+      "attempts": 0,
+      "dispatches": 0,
+      "claims": 0
+    },
+    "dir2CleanStatus": "",
+    "dir2RecentCommits": "46654a5803989d359176769aaeacc30dd0f9918c fix(ext): complete computeSummary sum label and ok\nb5b417a509f67b1c2b1ad6f3b49232e1f0c94513 wip(ext): regression computeSummary wrong sum and label\nf7eac560d13238ab37fcd853f4cbe416970eadd1 feat(ext): partial computeSummary sum and ok without label\nb6d4059ade0026a1dbbed20dc563274ccb6a7bf2 feat: baseline with two completed features, one partial and one open requirement",
+    "evidenceLedgerCount": 7
+  },
+  "browserTotals": {
+    "total": 11,
+    "pass": 11,
+    "fail": 0
+  },
+  "browserCases": [
+    {
+      "name": "B01_无预置DAG无测试workflows端口无伪造证据台账前置检查",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "workflowsProvided": false,
+        "verifyEngCalls": 0,
+        "evidenceCount": 0,
+        "planEventsCount": 0
+      }
+    },
+    {
+      "name": "B02_真实Web导入无ADS盘点区分完成与未完成候选取消再确认",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "hasAds": false,
+        "candidateTitles": [
+          "部分功能 computeSummary 已能返回 sum 但缺少 ok 与 label 字段 (README.md)\n部分功能 computeSummary 已能返回 sum 但缺少 ok 与 label 字段",
+          "未完成要求 补齐 computeSummary 的完整返回结构供导出汇总 (README.md)\n未完成要求 补齐 computeSummary 的完整返回结构供导出汇总"
+        ],
+        "bindStatus": 202
+      }
+    },
+    {
+      "name": "B03_Web编辑确认候选持久化且不伪造正式任务可点击进入需求上下文",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "sourceId": "local-candidate:repo-b-d04:cand-0731db64b79215a88f38cfb1",
+        "editedTitle": "补齐 computeSummary 的完整返回结构与 ok 标记",
+        "snapshotTasks": 0,
+        "hash": "#/requirements?projectId=0426bcb4-5abe-4884-8f98-b5662b071af9&versionId=f432e7c1-c68e-4654-bcbb-b1c0140c8eae&repoId=repo-b-d04&ref=main&sourceId=local-candidate%3Arepo-b-d04%3Acand-0731db64b79215a88f38cfb1"
+      }
+    },
+    {
+      "name": "B04_正常需求页Web生成草案→独立复核人审核批准冻结形成正式计划与任务(中文1280)",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "draftRequestBody": {
+          "projectId": "0426bcb4-5abe-4884-8f98-b5662b071af9",
+          "versionId": "f432e7c1-c68e-4654-bcbb-b1c0140c8eae",
+          "phase": "requirements"
+        },
+        "reviewStepsByReviewer": [
+          "review",
+          "approve",
+          "freeze"
+        ],
+        "plannerEventRows": 4,
+        "reviewerId": "acct-d04-b-reviewer",
+        "taskHashAfterOpen": "#/requirements?projectId=0426bcb4-5abe-4884-8f98-b5662b071af9&versionId=f432e7c1-c68e-4654-bcbb-b1c0140c8eae&repoId=repo-b-d04&ref=main"
+      }
+    },
+    {
+      "name": "B05_经任务页正常入口导出交接提示词且仅导出未发送未派发(含390窄屏)",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "handoffId": "ho-04914ca042dffecca4c8d1dddb05d7f4",
+        "taskKey": {
+          "projectId": "0426bcb4-5abe-4884-8f98-b5662b071af9",
+          "versionId": "f432e7c1-c68e-4654-bcbb-b1c0140c8eae",
+          "phase": "requirements",
+          "taskId": "PRD"
+        },
+        "baseSha": "b6d4059ade0026a1dbbed20dc563274ccb6a7bf2",
+        "criteria": [
+          "req-1-64f6eb9434",
+          "req-2-590795ce88",
+          "req-3-172b1de968"
+        ],
+        "delivery": {
+          "exported": true,
+          "sent": false,
+          "accepted": false,
+          "executed": false,
+          "dispatched": false,
+          "notice": "交接已导出：不代表已发送、外部 Agent 已接单或已开始执行；Tally 未派发任何外部 Agent。回交材料导入 Tally 时也只进入预览，需人工确认。"
+        },
+        "promptPreviewHead": "# 任务交接 · 执行提示词 (R8.1 v1)\n\n- Handoff ID: `ho-04914ca042dffecca4c8d1dddb05d7f4`\n- Scope: `0426bcb4-5abe-4884-8f98-b5662b071af9/f432e7c1-c68e-4654-bcbb-b1c0140c8eae · repo-b-d04 · ref main`\n- Task: `0426bcb4-5abe-4884-8f98-b5662b071af9/f432e7c1-c68e-4654-bcbb-b1c0140c8eae/requirements/PRD` — 记录行为、禁止行为与",
+        "overflow390": 0
+      }
+    },
+    {
+      "name": "B06_外部纯文本声明全部完成不判VERIFIED且预览不自动生效(英文Web)",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "previewProgress": "UNKNOWN",
+        "previewCodes": [],
+        "snapshotProgress": "UNKNOWN",
+        "revision": 2,
+        "verifierProof": false,
+        "ledgerEvidenceAtSubmit": 0
+      }
+    },
+    {
+      "name": "B07_第二隔离目录真实Commit+部分测试经Web提交回执得到PARTIAL",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "commit": "f7eac560d13238ab37fcd853f4cbe416970eadd1",
+        "commitAdvanced": true,
+        "partialTestExit": 0,
+        "previewCodes": [
+          "PARTIAL_CURRENT_VERIFIER_PASS"
+        ],
+        "snapshotProgress": "PARTIAL",
+        "revision": 3,
+        "evidenceCount": [
+          "ev-ver-step-partial-sum-req-2-590795ce88-f7eac560d1"
+        ]
+      }
+    },
+    {
+      "name": "B08_真实回归失败证据经Web回交覆盖通过并阻断VERIFIED",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "commit": "b5b417a509f67b1c2b1ad6f3b49232e1f0c94513",
+        "realTestExit": 1,
+        "failNames": [
+          "req-1-64f6eb9434",
+          "req-2-590795ce88",
+          "req-3-172b1de968"
+        ],
+        "previewProgress": "IMPLEMENTED",
+        "previewCodes": [
+          "RECEIPT_FAILURE_OVERRIDES"
+        ],
+        "snapshotProgress": "IMPLEMENTED"
+      }
+    },
+    {
+      "name": "B09_修复后真实全量测试成功证据VERIFIED且下一项推荐发生变化",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "commit": "46654a5803989d359176769aaeacc30dd0f9918c",
+        "previewProgress": "VERIFIED",
+        "snapshotProgress": "VERIFIED",
+        "snapshotRevision": 5,
+        "nextFirstBefore": [
+          [
+            "review-pending",
+            null,
+            "有来源待归类或待核实线索，请核对、排除或改绑"
+          ],
+          [
+            "open-task",
+            "PRD",
+            "Inspect next task PRD"
+          ]
+        ],
+        "nextFirstAfter": [
+          [
+            "review-pending",
+            null,
+            "有来源待归类或待核实线索，请核对、排除或改绑"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "B10_重复幂等与Host重启恢复全部快照历史决策和交接可追踪",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "receiptReplayIdentical": true,
+        "receiptConflictStatus": 409,
+        "applyReplaySameRevision": 6,
+        "snapshotRevisions": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "planEventsTotal": 4,
+        "verifyEngCalls": 0,
+        "handoffPreservedAcrossRestart": true
+      }
+    },
+    {
+      "name": "B11_全程零真实模型零工程验证派发零外部浏览器请求守护",
+      "pass": true,
+      "error": null,
+      "detail": {
+        "pageErrors": 0,
+        "externalBrowserRequests": 0,
+        "attempts": 0,
+        "dispatchRequests": 0,
+        "claims": 0
+      }
+    }
+  ],
+  "browserStdoutTail": "[D04-B] PASS B01_无预置DAG无测试workflows端口无伪造证据台账前置检查\r\n[D04-B] PASS B02_真实Web导入无ADS盘点区分完成与未完成候选取消再确认\r\n[D04-B] PASS B03_Web编辑确认候选持久化且不伪造正式任务可点击进入需求上下文\r\n[D04-B] PASS B04_正常需求页Web生成草案→独立复核人审核批准冻结形成正式计划与任务(中文1280)\r\n[D04-B] PASS B05_经任务页正常入口导出交接提示词且仅导出未发送未派发(含390窄屏)\r\n[D04-B] PASS B06_外部纯文本声明全部完成不判VERIFIED且预览不自动生效(英文Web)\r\n[D04-B] PASS B07_第二隔离目录真实Commit+部分测试经Web提交回执得到PARTIAL\r\n[D04-B] PASS B08_真实回归失败证据经Web回交覆盖通过并阻断VERIFIED\r\n[D04-B] PASS B09_修复后真实全量测试成功证据VERIFIED且下一项推荐发生变化\r\n[D04-B] PASS B10_重复幂等与Host重启恢复全部快照历史决策和交接可追踪\r\n[D04-B] PASS B11_全程零真实模型零工程验证派发零外部浏览器请求守护\r\n[D04] RESULT {\"total\": 11, \"pass\": 11, \"fail\": 0} overallPass= True\r\n",
+  "browserStderrTail": ""
+}

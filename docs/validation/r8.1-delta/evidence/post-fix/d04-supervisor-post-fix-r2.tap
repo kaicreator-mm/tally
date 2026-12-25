@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: supervisor records failed startup (not stale starting) across transient FileShare.None lock on state.json
+ok 1 - supervisor records failed startup (not stale starting) across transient FileShare.None lock on state.json
+  ---
+  duration_ms: 1710.1154
+  type: 'test'
+  ...
+# Subtest: supervisor retries transient state lock on initial childPid write and still persists failed state
+ok 2 - supervisor retries transient state lock on initial childPid write and still persists failed state
+  ---
+  duration_ms: 1646.515
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3514.6577

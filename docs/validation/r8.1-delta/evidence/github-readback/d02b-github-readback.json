@@ -1,0 +1,80 @@
+{
+  "branch": "task/tally-v220-r81-continuity",
+  "refObjectSha": "8edad7dbbffcd3717283c1894714d5473dbe4ebe",
+  "commitSha": "8edad7dbbffcd3717283c1894714d5473dbe4ebe",
+  "treeSha": "327eb3a96b1ae6510ef596f7f89892513d53c6e5",
+  "parentSha": "a15d377300d857ff3d5e12aa0d9f32d523d86060",
+  "localHead": "8edad7dbbffcd3717283c1894714d5473dbe4ebe",
+  "localTree": "327eb3a96b1ae6510ef596f7f89892513d53c6e5",
+  "shaMatchesLocal": true,
+  "treeMatchesLocal": true,
+  "parentIsExpectedD02A": true,
+  "treeTruncated": false,
+  "remoteEntryCount": 3332,
+  "localEntryCount": 3332,
+  "mismatches": 0,
+  "d02bBlobs": [
+    {
+      "path": "packages/tally-engineering-business/src/continuity/candidate-confirmation.ts",
+      "localBlob": "dd215409851b831b2addbfa82b6e922ebc3c63d1",
+      "remoteBlob": "dd215409851b831b2addbfa82b6e922ebc3c63d1",
+      "match": true
+    },
+    {
+      "path": "packages/tally-engineering-business/src/continuity/inventory.ts",
+      "localBlob": "8376fc6b6eca47f181e3613e27c335868d9c5a97",
+      "remoteBlob": "8376fc6b6eca47f181e3613e27c335868d9c5a97",
+      "match": true
+    },
+    {
+      "path": "packages/tally-engineering-business/src/continuity/report.ts",
+      "localBlob": "eba7fa0749a8b2ac7f90f771c2cc561f85e95325",
+      "remoteBlob": "eba7fa0749a8b2ac7f90f771c2cc561f85e95325",
+      "match": true
+    },
+    {
+      "path": "apps/tally-host/src/continuity/service.ts",
+      "localBlob": "5778f771daa0e8f773feacf84b7e37f6842b59c3",
+      "remoteBlob": "5778f771daa0e8f773feacf84b7e37f6842b59c3",
+      "match": true
+    },
+    {
+      "path": "apps/tally-host/src/continuity/store.ts",
+      "localBlob": "fc5a3059cf09555764f715f8d7921ff2a3b9438d",
+      "remoteBlob": "fc5a3059cf09555764f715f8d7921ff2a3b9438d",
+      "match": true
+    },
+    {
+      "path": "apps/tally-web/src/features/v220/continuity/Preview.tsx",
+      "localBlob": "aec40f0ab1a0a027ca068987835af699d37497fb",
+      "remoteBlob": "aec40f0ab1a0a027ca068987835af699d37497fb",
+      "match": true
+    },
+    {
+      "path": "apps/tally-web/src/features/v220/continuity/Import.tsx",
+      "localBlob": "319e1d94f4076067faabb6d4d27619bdc6fb6388",
+      "remoteBlob": "319e1d94f4076067faabb6d4d27619bdc6fb6388",
+      "match": true
+    },
+    {
+      "path": "apps/tally-web/src/features/v220/continuity/RequirementContext.tsx",
+      "localBlob": "f63ba7f48cbd7d6af7e6f89dd9f6487ce4ebf0bb",
+      "remoteBlob": "f63ba7f48cbd7d6af7e6f89dd9f6487ce4ebf0bb",
+      "match": true
+    },
+    {
+      "path": "tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs",
+      "localBlob": "b291f4a788f11f6ffbefa3de8515b1f1db923486",
+      "remoteBlob": "b291f4a788f11f6ffbefa3de8515b1f1db923486",
+      "match": true
+    },
+    {
+      "path": "tests/v220/nodes/R81/D02B/browser.py",
+      "localBlob": "5243a6f11fd0bc711337d3e3a81fdb74cde24e82",
+      "remoteBlob": "5243a6f11fd0bc711337d3e3a81fdb74cde24e82",
+      "match": true
+    }
+  ],
+  "message": "feat(r81): support manual confirmation of imported work candidates\n\nPersist human classification, linking to existing tasks, manual confirmation\nwithout tasks, exclusion and deferred review of imported work candidates on\nthe existing import and takeover pages through continuity Proposal /\nPreviewDecision / apply / Snapshot and the Store transaction ledger, with\nreload/restart recovery, deduplicated re-import, cross-project refusals and\ncontext-carrying links into the existing requirements flow. No Web second task\nstore, no fabricated taskKeys, no auto task creation, DAG freeze, progress\nupgrade, authorization or dispatch; requirement/plan flow stays non-skipped.\n\nRefs: #780\nRefs:#780",
+  "verified": true
+}

@@ -1,0 +1,126 @@
+✖ D02-A reconcileContinuity: tasks=[] taskIndex=[] with 4 unmatched must not claim evidence all checked (18.0345ms)
+ℹ D02-A observed {"unmatchedCount":4,"skippedSources":[],"proposalNext":[{"action":"open-workbench","label":"任务证据当前已核对；执行仍请走既有 claim/dispatch 入口","href":"#/workbench"}],"candidates":[{"candidateId":"cand-7aa1ddfbd4a9412c40599d27","sourceId":"github:comment:kaicreator-mm/tally:8043808827","title":"github:comment:kaicreator-mm/tally:8043808827","taskKey":null,"executable":false},{"candidateId":"cand-2415005bfa0236befb85033e","sourceId":"github:commit:kaicreator-mm/tally:468e0ecafc231b1ffad8394626d525250949fdb8","title":"feat(web): adopt Domain Elements for lists, conversations and task graph navigation (#779)","taskKey":null,"executable":false},{"candidateId":"cand-9d26d12128a59f885623e450","sourceId":"github:commit:kaicreator-mm/tally:eb927157f02a098b7281db537686a9ba7b5769fc","title":"docs: record R8 web checks and outstanding SDK archive verification (#779)","taskKey":null,"executable":false},{"candidateId":"cand-635d0e177dc889f32840874c","sourceId":"github:issue:kaicreator-mm/tally:779","title":"[v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG","taskKey":null,"executable":false}],"gaps":["ADS_NOT_PRESENT"]}
+✖ D02-A next service: snapshot from 4-unmatched reconcile does not put ready all-checked card first (14.4333ms)
+ℹ D02-A next cards[0..2] [{"title":"任务证据当前已核对；执行仍请走既有 claim/dispatch 入口","action":"open-workbench","ready":true,"href":"#/workbench"}]
+✖ D02-B reconcileContinuity: W02/W04/W06/W10 present locates explicit W02 SDK archive gap first (9.2996ms)
+ℹ D02-B observed {"unmatchedCount":4,"matches":[],"next":[{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W04"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W06"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W10"},"href":"#/workbench"}],"firstTaskProgress":{"taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"evidenceIds":[],"progress":"UNKNOWN","reconciliation":"CURRENT"}}
+✖ D02-C adding equally-unverified unrelated A01 must not displace explicit W02 SDK gap (10.1214ms)
+ℹ D02-C observed first items [{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"A01"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W04"},"href":"#/workbench"}] w02=UNKNOWN/CURRENT a01=UNKNOWN/CURRENT
+✖ D02-C next service: first next card still locates W02 SDK gap after unrelated A01 is added (28.8803ms)
+ℹ D02-C next cards[0..3] [{"title":"核对检查证据 · A01","action":"review-evidence","href":"#/implementation?projectId=proj-779&versionId=ver-r8&taskId=A01","taskId":"A01"},{"title":"核对检查证据 · W02","action":"review-evidence","href":"#/implementation?projectId=proj-779&versionId=ver-r8&taskId=W02","taskId":"W02"},{"title":"核对检查证据 · W04","action":"review-evidence","href":"#/implementation?projectId=proj-779&versionId=ver-r8&taskId=W04","taskId":"W04"},{"title":"核对检查证据 · W06","action":"review-evidence","href":"#/implementation?projectId=proj-779&versionId=ver-r8&taskId=W06","taskId":"W06"}]
+✔ D02-D shuffled observations/tasks/taskIndex yield byte-identical deterministic results (11.8576ms)
+ℹ D02-D stable (stability PASS) but stable first item is {"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"A01"},"href":"#/workbench"}
+✖ D02-E failure material in another project scope likewise outranks unrelated A01 (2.947ms)
+ℹ D02-E observed {"unmatched":["github:commit:other%2Fcheckout:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","github:issue:other%2Fcheckout:512"],"matches":[{"sourceId":"github:comment:other%2Fcheckout:900001","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"CHECKOUT-TIMEOUT-77"},"basis":"SUGGESTED"}],"next":[{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"A01"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"B02"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"CHECKOUT-TIMEOUT-77"},"href":"#/workbench"}]}
+✔ D02 guardrails: never auto-freeze/dispatch/VERIFIED, candidates stay non-executable, cross-project materials quarantined (4.4529ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 2
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 744.2133
+
+✖ failing tests:
+
+test at tests\v220\nodes\R81\D00\d02-material-gap-priority.test.mjs:139:1
+✖ D02-A reconcileContinuity: tasks=[] taskIndex=[] with 4 unmatched must not claim evidence all checked (18.0345ms)
+  AssertionError [ERR_ASSERTION]: 4 unmatched materials exist; must not say task evidence is currently checked
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:156:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '任务证据当前已核对；执行仍请走既有 claim/dispatch 入口',
+    expected: /任务证据当前已核对/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\D00\d02-material-gap-priority.test.mjs:164:1
+✖ D02-A next service: snapshot from 4-unmatched reconcile does not put ready all-checked card first (14.4333ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /任务证据当前已核对/. Input:
+  
+  '任务证据当前已核对；执行仍请走既有 claim/dispatch 入口'
+  
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:170:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '任务证据当前已核对；执行仍请走既有 claim/dispatch 入口',
+    expected: /任务证据当前已核对/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\D00\d02-material-gap-priority.test.mjs:177:1
+✖ D02-B reconcileContinuity: W02/W04/W06/W10 present locates explicit W02 SDK archive gap first (9.2996ms)
+  AssertionError [ERR_ASSERTION]: expected first next item to name the explicit W02 SDK archive gap (0.11.11 tgz / settings.test.mjs / SDK 原包) with specific target, got {"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"#/workbench"}
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:192:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\D00\d02-material-gap-priority.test.mjs:199:1
+✖ D02-C adding equally-unverified unrelated A01 must not displace explicit W02 SDK gap (10.1214ms)
+  AssertionError [ERR_ASSERTION]: explicit W02 SDK gap is still present in next suggestions: [{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"A01"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W04"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W06"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W10"},"href":"#/workbench"}]
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:218:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\D00\d02-material-gap-priority.test.mjs:223:1
+✖ D02-C next service: first next card still locates W02 SDK gap after unrelated A01 is added (28.8803ms)
+  AssertionError [ERR_ASSERTION]: next service cards must carry explicit SDK gap card, got ["核对检查证据 · A01","核对检查证据 · W02","核对检查证据 · W04","核对检查证据 · W06"]
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:231:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\D00\d02-material-gap-priority.test.mjs:258:1
+✖ D02-E failure material in another project scope likewise outranks unrelated A01 (2.947ms)
+  AssertionError [ERR_ASSERTION]: failure material must outrank unrelated A01 in other project too
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:308:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

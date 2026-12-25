@@ -1,0 +1,85 @@
+TAP version 13
+# Subtest: D04-B no-ADS unseeded Git project takeover, normal plan handoff and external evidence loop
+not ok 1 - D04-B no-ADS unseeded Git project takeover, normal plan handoff and external evidence loop
+  ---
+  duration_ms: 33387.4704
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\unseeded-a-b-c.test.mjs:265:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D04-B failed: {
+      "browserTotals": {
+        "total": 11,
+        "pass": 8,
+        "fail": 3
+      },
+      "failedCases": [
+        {
+          "name": "B07_第二隔离目录真实Commit+部分测试经Web提交回执得到PARTIAL",
+          "pass": false,
+          "error": "HTTP Error 500: Internal Server Error"
+        },
+        {
+          "name": "B08_真实回归失败证据经Web回交覆盖通过并阻断VERIFIED",
+          "pass": false,
+          "error": "HTTP Error 500: Internal Server Error"
+        },
+        {
+          "name": "B09_修复后真实全量测试成功证据VERIFIED且下一项推荐发生变化",
+          "pass": false,
+          "error": "HTTP Error 500: Internal Server Error"
+        }
+      ],
+      "exitCode": 1,
+      "nodeOk": false,
+      "finalDb": {
+        "snapshotRevisions": [
+          1,
+          2,
+          3
+        ],
+        "snapshotPreviousChain": [
+          null,
+          1,
+          2
+        ],
+        "snapshotCount": 3,
+        "planEventSeqs": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "planEventCount": 4,
+        "decisionCount": 1,
+        "candidateEditedTitleInDecisions": true,
+        "handoffIds": [
+          "ho-5d6fbb5127ffa5e88c63510b7c530a18"
+        ],
+        "handoffCount": 1,
+        "attempts": 0,
+        "dispatches": 0,
+        "claims": 0
+      },
+      "stderrTail": ""
+    }
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/unseeded-a-b-c.test.mjs:499:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46078.8447

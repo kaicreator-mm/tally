@@ -1,0 +1,19 @@
+[d01] running real stage.mjs -> D:\xDev\_tmp\tally-i780-r81-delta\d01\run-BZ93DW\stage-out
+[d01] stage OK pin= da5d1d7058137daf9ee9ee8d98cf9979b458d4cf3d3a0279344de27063c83b56 files= 863
+[d01] plan graph stage & task detail preflight OK
+[d01] P_other main snapshot preseed OK head= 493be0d5d5a0ab4bf2b0500a517e1303ddd09692 tasks= 2
+[D01-T01] PASS (5022ms) 正常导入含斜杠分支确认→项目继续→任务详情→Chat→ProjectActions，全程分支范围与真实分支锚点
+[D01-T02] PASS (1700ms) 工作台/任务DAG范围与链接、AppShell导航href参数保持、浏览器前进后退保持分支锚点
+[D01-T03] PASS (2294ms) projects/工作台/任务详情/Chat URL 刷新后分支范围与实际锚点保持
+[D01-T04] PASS (2780ms) main 默认导入与 main next body C12 兼容保持、渲染真实 main 锚点
+[D01-T05] PASS (1280ms) 分支导入取消不绑定、不写库、不跳离导入 URL
+[D01-T06] PASS (6259ms) 切版本/切项目/ScopePicker/Import 项目下拉重新核对绑定，不复用旧 repoId/ref
+[D01-T07] PASS (3783ms) 英文关键操作（Import/Projects/Workbench/DAG/Task/Chat/ProjectActions）分支连续性
+[D01-T08] FAIL (22619ms) 390 窄屏菜单与中文关键操作导入→工作台→DAG→Chat→ProjectActions 连续性 :: Locator.wait_for: Timeout 20000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name=re.compile(r"任务会话|Task chat")).first to be visible
+
+[D01-T09] FAIL (12576ms) 分支移动 headMoved 提示与不存在分支 REF_MISMATCH/UNINITIALIZED 可恢复提示（不回落 main 冒充） :: Page.wait_for_function: Timeout 10000ms exceeded.
+[D01-T10] PASS (1694ms) 单次加载失败出现可恢复提示，Retry 在原分支 repoId/ref 范围恢复真实锚点
+BROWSER TOTALS: {"cases": 10, "pass": 8, "fail": 2, "checks": 57, "checksPass": 57, "checksFail": 0} overallPass= False
+[d01] DONE {"pyExit":1,"overallPass":false,"runDir":"D:\\xDev\\_tmp\\tally-i780-r81-delta\\d01\\run-BZ93DW","totals":{"cases":10,"pass":8,"fail":2,"checks":57,"checksPass":57,"checksFail":0}}

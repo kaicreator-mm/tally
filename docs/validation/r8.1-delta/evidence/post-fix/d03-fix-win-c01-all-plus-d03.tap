@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: C01 import flow runs in a real Chromium/Chrome browser (preview without ADS, cancel no binding, confirm binds once)
+ok 1 - C01 import flow runs in a real Chromium/Chrome browser (preview without ADS, cancel no binding, confirm binds once)
+  ---
+  duration_ms: 3062.8674
+  type: 'test'
+  ...
+# Subtest: all nine L2 v1 contracts parse their shared samples and round-trip through root exports
+ok 2 - all nine L2 v1 contracts parse their shared samples and round-trip through root exports
+  ---
+  duration_ms: 14.9113
+  type: 'test'
+  ...
+# Subtest: Scope binds a domain TaskKey, keeps branch refs and never trusts arbitrary actor input shapes
+ok 3 - Scope binds a domain TaskKey, keeps branch refs and never trusts arbitrary actor input shapes
+  ---
+  duration_ms: 1.1267
+  type: 'test'
+  ...
+# Subtest: Anchor requires full source object IDs and separates evidence commits and digests
+ok 4 - Anchor requires full source object IDs and separates evidence commits and digests
+  ---
+  duration_ms: 0.7815
+  type: 'test'
+  ...
+# Subtest: ImportSource supports exactly the eight L2 kinds with trusted locators, alias and dirty rules
+ok 5 - ImportSource supports exactly the eight L2 kinds with trusted locators, alias and dirty rules
+  ---
+  duration_ms: 1.4369
+  type: 'test'
+  ...
+# Subtest: Observation coverage separates truncation, invisible resources, deletions and drafts
+ok 6 - Observation coverage separates truncation, invisible resources, deletions and drafts
+  ---
+  duration_ms: 1.0059
+  type: 'test'
+  ...
+# Subtest: Proposal keeps matches inside scope domain, conflicts explicit and rejects client verdict fields
+ok 7 - Proposal keeps matches inside scope domain, conflicts explicit and rejects client verdict fields
+  ---
+  duration_ms: 1.8382
+  type: 'test'
+  ...
+# Subtest: Evidence distinguishes source commit from readable ref and submitter claim from verifier receipt
+ok 8 - Evidence distinguishes source commit from readable ref and submitter claim from verifier receipt
+  ---
+  duration_ms: 1.3137
+  type: 'test'
+  ...
+# Subtest: Handoff requires schemaVersion 1, matching domain taskKey and safe repo-relative writeSet
+ok 9 - Handoff requires schemaVersion 1, matching domain taskKey and safe repo-relative writeSet
+  ---
+  duration_ms: 1.3974
+  type: 'test'
+  ...
+# Subtest: Receipt may be incomplete and routes incomplete receipts to pending verification
+ok 10 - Receipt may be incomplete and routes incomplete receipts to pending verification
+  ---
+  duration_ms: 0.915
+  type: 'test'
+  ...
+# Subtest: Snapshot links task evidence, handoffs, leases, decisions and suggestions with reconciliation states
+ok 11 - Snapshot links task evidence, handoffs, leases, decisions and suggestions with reconciliation states
+  ---
+  duration_ms: 2.3188
+  type: 'test'
+  ...
+# Subtest: parsers are pure: inputs are never mutated and invalid prototypes are refused
+ok 12 - parsers are pure: inputs are never mutated and invalid prototypes are refused
+  ---
+  duration_ms: 0.6194
+  type: 'test'
+  ...
+# Subtest: bound project resolves continuity Scope with Host-injected actor and approved registered workspace, read-only
+ok 13 - bound project resolves continuity Scope with Host-injected actor and approved registered workspace, read-only
+  ---
+  duration_ms: 7.4793
+  type: 'test'
+  ...
+# Subtest: sessions port supplies authoritative actor and overrides ctx.actor; client actor field is refused
+ok 14 - sessions port supplies authoritative actor and overrides ctx.actor; client actor field is refused
+  ---
+  duration_ms: 3.7325
+  type: 'test'
+  ...
+# Subtest: untrusted or missing HTTP origin is refused before touching workspace registry or disk
+ok 15 - untrusted or missing HTTP origin is refused before touching workspace registry or disk
+  ---
+  duration_ms: 4.1094
+  type: 'test'
+  ...
+# Subtest: client-supplied paths and path-like rootRef are refused; Host never scans caller directories
+ok 16 - client-supplied paths and path-like rootRef are refused; Host never scans caller directories
+  ---
+  duration_ms: 3.9114
+  type: 'test'
+  ...
+# Subtest: unknown version, missing access and cross-domain taskKey are refused with locatable reasons
+ok 17 - unknown version, missing access and cross-domain taskKey are refused with locatable reasons
+  ---
+  duration_ms: 5.442
+  type: 'test'
+  ...
+# Subtest: repository out-of-bounds, unknown repo, unapproved root, unregistered or filesystem-root workspace are refused
+ok 18 - repository out-of-bounds, unknown repo, unapproved root, unregistered or filesystem-root workspace are refused
+  ---
+  duration_ms: 3.1391
+  type: 'test'
+  ...
+# Subtest: unbound project guidance selects approved roots or guides binding without creating a binding
+ok 19 - unbound project guidance selects approved roots or guides binding without creating a binding
+  ---
+  duration_ms: 9.6836
+  type: 'test'
+  ...
+# Subtest: previewing a different approved rootRef opens a new scope without mutating existing binding
+ok 20 - previewing a different approved rootRef opens a new scope without mutating existing binding
+  ---
+  duration_ms: 2.8888
+  type: 'test'
+  ...
+# Subtest: assertWorkspaceContainment blocks traversal outside the verified workspace root
+ok 21 - assertWorkspaceContainment blocks traversal outside the verified workspace root
+  ---
+  duration_ms: 5.2773
+  type: 'test'
+  ...
+# Subtest: read-only directory inventory discovers docs, build/test entries, ADS capability, gaps and task clues
+ok 22 - read-only directory inventory discovers docs, build/test entries, ADS capability, gaps and task clues
+  ---
+  duration_ms: 48.9651
+  type: 'test'
+  ...
+# Subtest: workspace without ADS still previews candidates, and never auto-matches frozen tasks
+ok 23 - workspace without ADS still previews candidates, and never auto-matches frozen tasks
+  ---
+  duration_ms: 21.8898
+  type: 'test'
+  ...
+# Subtest: unknown version and cross-repository scope are refused in preview
+ok 24 - unknown version and cross-repository scope are refused in preview
+  ---
+  duration_ms: 15.4758
+  type: 'test'
+  ...
+# Subtest: same-name candidates from different repositories are never merged, while exact duplicates dedupe
+ok 25 - same-name candidates from different repositories are never merged, while exact duplicates dedupe
+  ---
+  duration_ms: 11.9244
+  type: 'test'
+  ...
+# Subtest: Host-side filesystem boundaries: symlinks are not followed and filesystem root cannot be inventoried
+ok 26 - Host-side filesystem boundaries: symlinks are not followed and filesystem root cannot be inventoried
+  ---
+  duration_ms: 10.3842
+  type: 'test'
+  ...
+# Subtest: pure inventoryFromReader works over an injected reader and tolerates unreadable entries
+ok 27 - pure inventoryFromReader works over an injected reader and tolerates unreadable entries
+  ---
+  duration_ms: 0.8638
+  type: 'test'
+  ...
+# Subtest: choices and selection are keyed by identifiers, never merged by same project or repo name
+ok 28 - choices and selection are keyed by identifiers, never merged by same project or repo name
+  ---
+  duration_ms: 2.9338
+  type: 'test'
+  ...
+# Subtest: normal unbound import previews read-only and binds only after explicit confirmation
+ok 29 - normal unbound import previews read-only and binds only after explicit confirmation
+  ---
+  duration_ms: 1.7044
+  type: 'test'
+  ...
+# Subtest: unknown version and repository mismatch are rejected without calling ports
+ok 30 - unknown version and repository mismatch are rejected without calling ports
+  ---
+  duration_ms: 1.6799
+  type: 'test'
+  ...
+# Subtest: cancel produces no binding and confirm without preview or with stale preview is refused
+ok 31 - cancel produces no binding and confirm without preview or with stale preview is refused
+  ---
+  duration_ms: 0.6258
+  type: 'test'
+  ...
+# Subtest: existing binding selection reuses binding without redundant bind writes
+ok 32 - existing binding selection reuses binding without redundant bind writes
+  ---
+  duration_ms: 0.5111
+  type: 'test'
+  ...
+# Subtest: importErrorText localizes failure codes
+ok 33 - importErrorText localizes failure codes
+  ---
+  duration_ms: 0.5475
+  type: 'test'
+  ...
+# Subtest: ContinuityImport renders unbound guidance, no-ADS preview inventory, escaped text and original create link
+ok 34 - ContinuityImport renders unbound guidance, no-ADS preview inventory, escaped text and original create link
+  ---
+  duration_ms: 271.2014
+  type: 'test'
+  ...
+# Subtest: ProjectList keeps original create page link without adding a form, and links to import
+ok 35 - ProjectList keeps original create page link without adding a form, and links to import
+  ---
+  duration_ms: 49.2925
+  type: 'test'
+  ...
+# Subtest: D03 containment unifies backslash separators and blocks backslash traversal on all platforms
+ok 36 - D03 containment unifies backslash separators and blocks backslash traversal on all platforms
+  ---
+  duration_ms: 16.0223
+  type: 'test'
+  ...
+# Subtest: D03 containment refuses Windows drive absolute, drive-relative and URI-like prefixes
+ok 37 - D03 containment refuses Windows drive absolute, drive-relative and URI-like prefixes
+  ---
+  duration_ms: 8.4768
+  type: 'test'
+  ...
+# Subtest: D03 containment preserves POSIX absolute, empty/control-char and symlink escape refusals
+ok 38 - D03 containment preserves POSIX absolute, empty/control-char and symlink escape refusals
+  ---
+  duration_ms: 12.5498
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3226.3969

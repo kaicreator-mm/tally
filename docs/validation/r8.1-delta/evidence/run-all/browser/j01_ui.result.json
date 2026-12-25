@@ -1,0 +1,46 @@
+{
+  "scenario": "j01_ui",
+  "passed": 6,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "projects_page_resume_visible",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "resume_initialized_expected",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "cancel_preview_no_progress_change",
+      "ok": true,
+      "detail": {
+        "previewId": "pv-95aec369e78b6ed2da2e594a",
+        "baselineUnchanged": true
+      }
+    },
+    {
+      "name": "old_project_new_path_usable",
+      "ok": true,
+      "detail": "project-new form repository/name visible"
+    },
+    {
+      "name": "project_import_link_navigation_observed",
+      "ok": true,
+      "detail": {
+        "hashAfterClick": "#/project-import",
+        "hasImportComponent": true,
+        "bodyHasImportHeading": true
+      }
+    },
+    {
+      "name": "distinct_project_scopes_not_merged",
+      "ok": true,
+      "detail": {
+        "bProjectId": "8b859f0e-9adb-4edb-be86-58c9c7c0fbc0"
+      }
+    }
+  ]
+}

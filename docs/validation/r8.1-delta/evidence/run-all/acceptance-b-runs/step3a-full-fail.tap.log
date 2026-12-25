@@ -1,0 +1,62 @@
+TAP version 13
+# Subtest: crit-gamma-a
+not ok 1 - crit-gamma-a
+  ---
+  duration_ms: 2.3118
+  type: 'test'
+  location: 'C:\\Users\\cc\\AppData\\Local\\Temp\\indep-b-cLd6ZR\\second-isolated-export\\feature-c.test.mjs:2:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    15 !== 5
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 5
+  actual: 15
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///<USER_HOME>/AppData/Local/Temp/indep-b-cLd6ZR/second-isolated-export/feature-c.test.mjs:2:32)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: crit-gamma-b
+not ok 2 - crit-gamma-b
+  ---
+  duration_ms: 0.3967
+  type: 'test'
+  location: 'C:\\Users\\cc\\AppData\\Local\\Temp\\indep-b-cLd6ZR\\second-isolated-export\\feature-c.test.mjs:3:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '15' !== '5'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '5'
+  actual: '15'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///<USER_HOME>/AppData/Local/Temp/indep-b-cLd6ZR/second-isolated-export/feature-c.test.mjs:3:32)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 128.2212
+
+--- STDERR ---

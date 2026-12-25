@@ -1,0 +1,442 @@
+TAP version 13
+# Subtest: D01 CONTROL pure import flow: confirmImport keeps repoId, slash ref and rootRef in selection
+not ok 1 - D01 CONTROL pure import flow: confirmImport keeps repoId, slash ref and rootRef in selection
+  ---
+  duration_ms: 108.0562
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:103:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 CONTROL ContinuityImport cancel: never calls bind/done, enters cancelled state
+not ok 2 - D01 CONTROL ContinuityImport cancel: never calls bind/done, enters cancelled state
+  ---
+  duration_ms: 1.4195
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:119:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 CONTROL client scope: non-main next/state forward repoId+ref while default main next keeps C08 parity
+not ok 3 - D01 CONTROL client scope: non-main next/state forward repoId+ref while default main next keeps C08 parity
+  ---
+  duration_ms: 0.3671
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:142:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 CONTROL Resume given explicit non-main scope queries state/next and ProjectActions in that scope
+not ok 4 - D01 CONTROL Resume given explicit non-main scope queries state/next and ProjectActions in that scope
+  ---
+  duration_ms: 0.3708
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:173:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED pure project switch: selectImportProject must not carry previous project branch ref unchecked into new project
+not ok 5 - D01 RED pure project switch: selectImportProject must not carry previous project branch ref unchecked into new project
+  ---
+  duration_ms: 0.266
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:200:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED ContinuityImport done: confirmed selection repoId and slash ref are lost at done callback boundary
+not ok 6 - D01 RED ContinuityImport done: confirmed selection repoId and slash ref are lost at done callback boundary
+  ---
+  duration_ms: 0.3048
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:209:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED shell navigation: navigate({page:workbench}) from branch URL must keep repoId/ref in hash
+not ok 7 - D01 RED shell navigation: navigate({page:workbench}) from branch URL must keep repoId/ref in hash
+  ---
+  duration_ms: 0.2329
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:240:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED registry import initialSelection: URL repoId is dropped while ref is read (isolated URL-init seam)
+not ok 8 - D01 RED registry import initialSelection: URL repoId is dropped while ref is read (isolated URL-init seam)
+  ---
+  duration_ms: 0.2307
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:255:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED registry task entry: task detail ContinuityResume scope hardcodes ref main and omits repoId (isolated URL seam)
+not ok 9 - D01 RED registry task entry: task detail ContinuityResume scope hardcodes ref main and omits repoId (isolated URL seam)
+  ---
+  duration_ms: 0.4543
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:268:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repoId/ref and falls back to main (isolated URL seam)
+not ok 10 - D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repoId/ref and falls back to main (isolated URL seam)
+  ---
+  duration_ms: 0.5068
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:287:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED registry onScopeChange: switching project on branch-scoped URL must not write stale repoId/ref onto new project
+not ok 11 - D01 RED registry onScopeChange: switching project on branch-scoped URL must not write stale repoId/ref onto new project
+  ---
+  duration_ms: 0.3718
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:310:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED Resume task links: task table hrefs from branch scope drop repoId/ref
+not ok 12 - D01 RED Resume task links: task table hrefs from branch scope drop repoId/ref
+  ---
+  duration_ms: 0.3291
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:328:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED Resume DAG read: /stage request omits branch repoId/ref even with explicit branch scope prop
+not ok 13 - D01 RED Resume DAG read: /stage request omits branch repoId/ref even with explicit branch scope prop
+  ---
+  duration_ms: 0.2849
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:344:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED Resume DAG node links: rendered DAG links drop repoId/ref
+not ok 14 - D01 RED Resume DAG node links: rendered DAG links drop repoId/ref
+  ---
+  duration_ms: 0.2023
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:362:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED Resume project switch: switching to another project queries it with previous project repoId/ref
+not ok 15 - D01 RED Resume project switch: switching to another project queries it with previous project repoId/ref
+  ---
+  duration_ms: 0.2047
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:380:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 RED end-to-end import journey (real page confirm, no hand-typed deep links): repoId/ref and branch anchor survive to URL/projects/workbench/task/Chat/DAG
+not ok 16 - D01 RED end-to-end import journey (real page confirm, no hand-typed deep links): repoId/ref and branch anchor survive to URL/projects/workbench/task/Chat/DAG
+  ---
+  duration_ms: 0.5931
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:405:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 CONTROL journey default main: confirming default main import lands on projects and resolves main scope
+not ok 17 - D01 CONTROL journey default main: confirming default main import lands on projects and resolves main scope
+  ---
+  duration_ms: 0.2495
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:591:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+# Subtest: D01 CONTROL journey cancel: cancelling branch import via real button creates no binding and stays on import URL
+not ok 18 - D01 CONTROL journey cancel: cancelling branch import via real button creates no binding and stays on import URL
+  ---
+  duration_ms: 0.2005
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:621:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Build failed with 2 errors:
+    src/features/v220/continuity/Resume.tsx:775:8: ERROR: Unexpected closing "section" tag does not match opening fragment tag
+    src/features/v220/continuity/Resume.tsx:776:8: ERROR: Unterminated regular expression
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    failureErrorWithLog (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1476:15)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:945:25
+    runOnEndCallbacks (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:1316:45)
+    buildResponseToResult (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:943:7)
+    D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:970:16
+    responseCallbacks.<computed> (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:622:9)
+    handleIncomingPacket (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:677:12)
+    Socket.readFromStdout (D:\xDev\tally\tally-i780-k3\apps\tally-web\node_modules\.pnpm\esbuild@0.24.2\node_modules\esbuild\lib\main.js:600:7)
+    Socket.emit (node:events:514:28)
+    addChunk (node:internal/streams/readable:568:12)
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 0
+# fail 18
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 348.2184

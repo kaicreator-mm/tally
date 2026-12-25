@@ -1,0 +1,195 @@
+TAP version 13
+# Subtest: D02B-T01 无ADS无任务项目可人工确认候选并经 continuity/Snapshot 持久化且不建任务
+not ok 1 - D02B-T01 无ADS无任务项目可人工确认候选并经 continuity/Snapshot 持久化且不建任务
+  ---
+  duration_ms: 1063.3389
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:138:1'
+  failureType: 'testCodeFailure'
+  error: 'INVALID_INPUT'
+  code: 'INVALID_INPUT'
+  stack: |-
+    invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+    Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+    async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+    async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:144:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: D02B-T02 README未完成要求被识别为候选、排除已完成项且敏感内容脱敏
+not ok 2 - D02B-T02 README未完成要求被识别为候选、排除已完成项且敏感内容脱敏
+  ---
+  duration_ms: 1047.0818
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:187:1'
+  failureType: 'testCodeFailure'
+  error: 'unchecked - [ ] item extracted: '
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:213:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02B-T03 编辑候选标题与说明后确认，差异可核对且刷新后恢复编辑内容
+not ok 3 - D02B-T03 编辑候选标题与说明后确认，差异可核对且刷新后恢复编辑内容
+  ---
+  duration_ms: 1037.8875
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:246:1'
+  failureType: 'testCodeFailure'
+  error: 'INVALID_INPUT'
+  code: 'INVALID_INPUT'
+  stack: |-
+    invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+    Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+    async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+    async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:248:19)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02B-T04 有已有任务时可选择关联，纠正关联保留决定历史与不可变快照历史
+not ok 4 - D02B-T04 有已有任务时可选择关联，纠正关联保留决定历史与不可变快照历史
+  ---
+  duration_ms: 1010.6796
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:313:1'
+  failureType: 'testCodeFailure'
+  error: 'INVALID_INPUT'
+  code: 'INVALID_INPUT'
+  stack: |-
+    invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+    Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+    async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+    async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:328:19)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02B-T05 忽略错误候选经 EXCLUDE 持久化，刷新/重复读取不复活且不产生全已核对假象
+not ok 5 - D02B-T05 忽略错误候选经 EXCLUDE 持久化，刷新/重复读取不复活且不产生全已核对假象
+  ---
+  duration_ms: 466.8028
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:387:1'
+  failureType: 'testCodeFailure'
+  error: 'INVALID_INPUT'
+  code: 'INVALID_INPUT'
+  stack: |-
+    invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+    Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:426:14)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02B-T06 真实Host局部与真实Chrome证明确认/忽略/保留/取消持久化且刷新与重启后恢复
+not ok 6 - D02B-T06 真实Host局部与真实Chrome证明确认/忽略/保留/取消持久化且刷新与重启后恢复
+  ---
+  duration_ms: 610.6673
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:471:1'
+  failureType: 'testCodeFailure'
+  error: 'inventory candidate found for 浏览器候选甲'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    invFind (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:486:12)
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:490:8)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02B-T07 重复导入与重复确认不重复候选、任务或执行，requestId 重放返回原快照
+not ok 7 - D02B-T07 重复导入与重复确认不重复候选、任务或执行，requestId 重放返回原快照
+  ---
+  duration_ms: 1033.7036
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:699:1'
+  failureType: 'testCodeFailure'
+  error: 'INVALID_INPUT'
+  code: 'INVALID_INPUT'
+  stack: |-
+    invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+    Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+    async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:707:19)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02B-T08 取消候选处理与未确认预览均无业务写入或业务状态变化
+not ok 8 - D02B-T08 取消候选处理与未确认预览均无业务写入或业务状态变化
+  ---
+  duration_ms: 1065.6955
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:742:1'
+  failureType: 'testCodeFailure'
+  error: 'INVALID_INPUT'
+  code: 'INVALID_INPUT'
+  stack: |-
+    invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+    Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+    async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:753:15)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02B-T09 跨项目任务键、来源、预览ID与无权限用户均被拒绝且不串写数据
+not ok 9 - D02B-T09 跨项目任务键、来源、预览ID与无权限用户均被拒绝且不串写数据
+  ---
+  duration_ms: 1083.0182
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:808:1'
+  failureType: 'testCodeFailure'
+  error: 'INVALID_INPUT'
+  code: 'INVALID_INPUT'
+  stack: |-
+    invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+    Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:830:14)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02B-T10 无正式任务创建条件时给出可执行下一步并携带候选上下文进入既有需求/计划流程
+not ok 10 - D02B-T10 无正式任务创建条件时给出可执行下一步并携带候选上下文进入既有需求/计划流程
+  ---
+  duration_ms: 1342.0835
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02B\\manual-confirmation.test.mjs:893:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":{"code":"INVALID_INPUT","traceId":"324cd5b8-0b78-43b8-9829-220fa27e917a","retryable":false,"actions":[],"path":"includeCandidates"}}
+    
+    422 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 422
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:947:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 0
+# fail 10
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10673.7988

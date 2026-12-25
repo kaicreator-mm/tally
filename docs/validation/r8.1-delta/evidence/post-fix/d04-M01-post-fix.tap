@@ -1,0 +1,104 @@
+TAP version 13
+# Subtest: relocated production tree starts without a model, retains the project and refuses modified bytes
+ok 1 - relocated production tree starts without a model, retains the project and refuses modified bytes
+  ---
+  duration_ms: 19638.7874
+  type: 'test'
+  ...
+# nativeSource=staged-child-process
+# Subtest: a relocated installation accepts trusted planning ports and never reads grants from HTTP
+ok 2 - a relocated installation accepts trusted planning ports and never reads grants from HTTP
+  ---
+  duration_ms: 24963.1146
+  type: 'test'
+  ...
+# nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+# Subtest: installed open refuses a full data-directory restore to an earlier revision
+ok 3 - installed open refuses a full data-directory restore to an earlier revision
+  ---
+  duration_ms: 16137.4685
+  type: 'test'
+  ...
+# nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+# Subtest: isolation blocks installed profile, repository and design writes before side effects
+ok 4 - isolation blocks installed profile, repository and design writes before side effects
+  ---
+  duration_ms: 15331.4274
+  type: 'test'
+  ...
+# nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+# Subtest: concurrent staging produces identical independent packages and removes private bundles
+ok 5 - concurrent staging produces identical independent packages and removes private bundles
+  ---
+  duration_ms: 17177.0273
+  type: 'test'
+  ...
+# Subtest: supervisor publishes ownership metadata and stops only on a matching control-file request
+ok 6 - supervisor publishes ownership metadata and stops only on a matching control-file request
+  ---
+  duration_ms: 869.8905
+  type: 'test'
+  ...
+# Subtest: supervisor refuses an existing state file without touching it or spawning a child
+ok 7 - supervisor refuses an existing state file without touching it or spawning a child
+  ---
+  duration_ms: 171.8978
+  type: 'test'
+  ...
+# Subtest: supervisor records a failed startup and exits without leaving a ready instance
+ok 8 - supervisor records a failed startup and exits without leaving a ready instance
+  ---
+  duration_ms: 281.5221
+  type: 'test'
+  ...
+# Subtest: supervisor records raw input paths beside canonical paths for aliased callers
+ok 9 - supervisor records raw input paths beside canonical paths for aliased callers
+  ---
+  duration_ms: 388.9958
+  type: 'test'
+  ...
+# Subtest: PowerShell lifecycle scripts parse without syntax errors
+ok 10 - PowerShell lifecycle scripts parse without syntax errors
+  ---
+  duration_ms: 1083.02
+  type: 'test'
+  ...
+# Subtest: PowerShell lifecycle scripts manage a harmless HTTP fixture from another cwd
+ok 11 - PowerShell lifecycle scripts manage a harmless HTTP fixture from another cwd
+  ---
+  duration_ms: 24695.765
+  type: 'test'
+  ...
+# Subtest: project-name uniqueness backfills after cutover and survives another cold reopen
+ok 12 - project-name uniqueness backfills after cutover and survives another cold reopen
+  ---
+  duration_ms: 112.0235
+  type: 'test'
+  ...
+# Subtest: legacy normalized-name collisions isolate the upgrade without changing project rows
+ok 13 - legacy normalized-name collisions isolate the upgrade without changing project rows
+  ---
+  duration_ms: 120.983
+  type: 'test'
+  ...
+# Subtest: ordered additive migrations open while unknown or reordered histories stay isolated
+ok 14 - ordered additive migrations open while unknown or reordered histories stay isolated
+  ---
+  duration_ms: 80.5249
+  type: 'test'
+  ...
+# Subtest: R1 and R2 runs are indexed during upgrade, including duplicates, after two cold opens
+ok 15 - R1 and R2 runs are indexed during upgrade, including duplicates, after two cold opens
+  ---
+  duration_ms: 325.9967
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 93423.1764

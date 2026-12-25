@@ -1,0 +1,738 @@
+{
+  "stage": {
+    "pin": "549cab734094329f7410ef38c5b5b21dfd6017e5db4911ce2a9940c36352468e",
+    "out": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\j-isolated-ae541c40\\stage-out"
+  },
+  "rows": [
+    {
+      "id": "J01",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 549cab734094329f...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "staged-http + real-local-git + real-browser (UI preview loopback simulated GitHub transport)",
+      "inputSummary": "真实阶段产物 Host 上：未绑定项目只读预览后取消、同名不同仓库两行 registry、改绑请求走既有 bindProject 服务，并在真实 Chrome 点击预览/取消/旧新建路径。",
+      "expected": "取消无进度变更与无绑定变更，绑定范围唯一（repoId+rootRef），同名不同仓库不合并，旧新建 #/project-new 可用。",
+      "observed": {
+        "httpChecks": [
+          {
+            "name": "cancel_preview_never_creates_binding_or_revision",
+            "ok": true
+          },
+          {
+            "name": "same_name_repositories_distinct_repo_scope_never_merged",
+            "ok": true
+          },
+          {
+            "name": "explicit_binding_through_existing_service_unique_scope",
+            "ok": true
+          }
+        ],
+        "browserChecks": [
+          {
+            "name": "projects_page_resume_visible",
+            "ok": true
+          },
+          {
+            "name": "resume_initialized_expected",
+            "ok": true
+          },
+          {
+            "name": "cancel_preview_no_progress_change",
+            "ok": true
+          },
+          {
+            "name": "old_project_new_path_usable",
+            "ok": true
+          },
+          {
+            "name": "distinct_project_scopes_not_merged",
+            "ok": true
+          },
+          {
+            "name": "project_import_link_opens_real_import_view",
+            "ok": true
+          },
+          {
+            "name": "host_inventory_preview_shows_docs_and_no_ads_truthfully",
+            "ok": true
+          },
+          {
+            "name": "cancel_preview_never_binds_or_changes_progress",
+            "ok": true
+          },
+          {
+            "name": "confirm_import_creates_binding_via_existing_bind_service",
+            "ok": true
+          },
+          {
+            "name": "old_project_new_path_reachable_from_import",
+            "ok": true
+          }
+        ],
+        "browserExitCodes": [
+          0,
+          0
+        ],
+        "fullImportUi": "5/5"
+      },
+      "commands": [
+        "HTTP POST/GET /api/v1/continuity/* and /api/v1/projects*",
+        "python -B browser_suite.py (scenario=j01_ui)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 13,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/j01-http-checks.json",
+        "evidence/j01-browser-summary.json",
+        "browser/j01_ui.result.json",
+        "browser/j01_ui.stdout.log",
+        "browser/j01_ui.stderr.log",
+        "browser/j01_import_full.result.json",
+        "browser/j01_import_full.stdout.log",
+        "browser/j01_import_full.stderr.log"
+      ],
+      "status": "PASS",
+      "isolated": true,
+      "durationMs": 22477
+    },
+    {
+      "id": "J01-SHELL-IMPORT-ROUTE",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 549cab734094329f...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "real-browser + staged-production",
+      "inputSummary": "在项目列表页点击真实链接 <a href=\"#/project-import\">导入已有项目</a>，观察 location.hash 与页面。",
+      "expected": "#project-import 路由渲染 ContinuityImport 导入页，而不是回退到工作台。",
+      "observed": {
+        "hashAfterClick": "#/project-import",
+        "hasImportComponent": true,
+        "linkDetail": {
+          "hashAfterClick": "#/project-import",
+          "hasImportComponent": true,
+          "bodyHasImportHeading": true
+        },
+        "routePagesNote": "实测项目列表链接进入 #/project-import 后的 DOM 渲染结果（hasImportComponent 为 section.continuity-import 是否存在）。"
+      },
+      "commands": [],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "browser/j01_ui.result.json",
+        "browser/j01_ui.stdout.log",
+        "browser/j01_ui.stderr.log",
+        "evidence/j01-browser-summary.json"
+      ],
+      "status": "PASS",
+      "isolated": true,
+      "durationMs": 22477
+    },
+    {
+      "id": "J02",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 549cab734094329f...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "real-local-git (dirty temp worktree) + staged-http",
+      "inputSummary": "无 ADS（.dev-standard 不存在于 gitDirty）本地 Git 工作区存在 staged/unstaged/untracked 未提交改动；提交预览、候选 INCLUDE/EXCLUDE 编辑、带 HEAD 通过回执的脏写集验证。",
+      "expected": "候选可编辑（INCLUDE/EXCLUDE 决定即时反映在 Proposal），未提交内容不算已交付（脏写集不判 VERIFIED），候选不自动变成冻结任务。",
+      "observed": [
+        {
+          "name": "no_ads_dirty_preview_flags_uncommitted_paths_and_candidates_editable",
+          "ok": true
+        },
+        {
+          "name": "uncommitted_dirty_write_set_not_counted_as_verified_delivery_even_with_pass_receipt",
+          "ok": true
+        }
+      ],
+      "commands": [
+        "node: staged local-git source + POST /continuity/preview + apply"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 2,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/j02-checks.json"
+      ],
+      "status": "PASS",
+      "isolated": true,
+      "durationMs": 11971
+    },
+    {
+      "id": "J03",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 549cab734094329f...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "模拟传输 (loopback HTTP fake GitHub) + staged Host HTTP + staged SQLite Store",
+      "inputSummary": "已确认 GitHub 水位后：仅评论更新时间变化（HEAD 不变）、后续读取遇到 HTTP 429 限流且分页不全。",
+      "expected": "仅评论变化内容能更新且不改 HEAD；限流/不完整读取不越过水位（continuity_watermarks 不变），预览本身绝不推进水位。",
+      "observed": [
+        {
+          "name": "only_comment_change_updates_preview_digest_without_head_move",
+          "ok": true
+        },
+        {
+          "name": "rate_limit_429_incomplete_read_does_not_advance_watermark",
+          "ok": true
+        },
+        {
+          "name": "staged_loopback_transport_only_get_requests",
+          "ok": true
+        }
+      ],
+      "commands": [
+        "loopback HTTP GitHub (GET /repos/acme/widgets/*) via createFetchTransport",
+        "POST /continuity/preview & apply",
+        "SELECT continuity_watermarks (stopped Store window)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/j03-checks.json"
+      ],
+      "status": "PASS",
+      "isolated": true,
+      "durationMs": 9761
+    },
+    {
+      "id": "J05",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 549cab734094329f...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "staged-http + staged Store + unit-domain (staged business reconcile)",
+      "inputSummary": "一对多/同名多解歧义、伪造 decidedBy、跨项目/跨版本人工决定目标、跨项目回执与跨绑定 repoId 预览，及合法人工决定的重复应用去重。",
+      "expected": "歧义显式（冲突+待人工决定，不自动匹配）；人工决定来源可追踪且 decidedBy 由服务端会话注入、按 decisionId 去重；跨项目/跨版本拒绝。",
+      "observed": [
+        {
+          "name": "ambiguity_explicit_and_pending_decisions_in_domain_and_proposal",
+          "ok": true
+        },
+        {
+          "name": "manual_decisions_traceable_dedup_and_no_spoof_decidedBy",
+          "ok": false,
+          "error": "duplicate decision row inserted on repeat apply!"
+        },
+        {
+          "name": "cross_project_receipt_and_repository_scope_refused",
+          "ok": true
+        }
+      ],
+      "commands": [
+        "POST /continuity/preview /apply /receipt (staged HTTP)",
+        "staged reconcileContinuity / makeObservation"
+      ],
+      "exitCodes": [
+        1
+      ],
+      "passFailSkip": {
+        "pass": 2,
+        "fail": 1,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/j05-checks.json"
+      ],
+      "status": "FAIL",
+      "isolated": true,
+      "durationMs": 14166
+    },
+    {
+      "id": "J06",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build (actual stage.mjs pin 549cab734094329f...), staged Host startInstalled + Chrome (Playwright)",
+      "sourceCategory": "staged-http + staged Store (no special external client; real HTTP receipts)",
+      "inputSummary": "导出执行/复核交接提示词与回交说明、普通自然语言回报、相同材料同键/异键重复回交、同键异文、跨用户同 requestId 回执查询与应用，及 Host 重启后交接回读。",
+      "expected": "不要求专用客户端；导出不算发送/接单；回交默认只进预览不隐式应用；同键同文返回原结果、同键异文拒绝，重复内容线索去重，跨用户回执隔离且互不覆盖。",
+      "observed": {
+        "checks": [
+          {
+            "name": "handoff_export_prompt_and_no_client_required_and_idempotent",
+            "ok": true
+          },
+          {
+            "name": "handoff_readable_after_host_restart",
+            "ok": true
+          },
+          {
+            "name": "ordinary_report_receipt_no_implicit_apply_no_execution",
+            "ok": true
+          },
+          {
+            "name": "repeat_receipt_idempotency_and_same_key_conflict_and_clue_dedupe",
+            "ok": true
+          },
+          {
+            "name": "cross_user_receipt_lookup_isolated_by_subject_and_requestId_namespaced",
+            "ok": true
+          }
+        ]
+      },
+      "commands": [
+        "POST/GET /continuity/handoff /receipt /apply /state /preview",
+        "staged Host restart on new port"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/j06-checks.json",
+        "evidence/j06-checks.json"
+      ],
+      "status": "PASS",
+      "isolated": true,
+      "durationMs": 14831
+    },
+    {
+      "id": "J08",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 549cab734094329f...",
+      "sourceCategory": "staged-http + real TCP socket drop + staged start.mjs CLI child processes + staged SQLite",
+      "inputSummary": "双会话（两个真实 session cookie）并发 apply 同一 expectedRevision、同 requestId 幂等回放与异文冲突、客户端 TCP 断连后查 apply 回执、真实 staged start.mjs 子进程退出重开、restore 回退。",
+      "expected": "并发只提交一次；掉线后已提交结果可按 requestId 查回；进程重启数据保留；回退生成新版本不改历史、不改本地 HEAD、不改远端。",
+      "observed": [
+        {
+          "name": "two_concurrent_sessions_compare_and_swap_exactly_one_commit",
+          "ok": false,
+          "error": "expected exactly 1 successful apply among 2 concurrent sessions, got statuses [422,422] {\"error\":{\"code\":\"DECISION_SOURCE_UNKNOWN\",\"traceId\":\"676b72c2-de8f-4e9e-8ba3-c0a6e970e83e\",\"retryable\":false,\"actions\":[],\"path\":\"decisions\"}} | {\"error\":{\"code\":\"DECISION_SOURCE_UNKNOWN\",\"traceId\":\"da2a4626-1266-4b22-87b7-f780f83f09e2\",\"retryable\":false,\"actions\":[],\"path\":\"decisions\"}}"
+        },
+        {
+          "name": "same_key_replay_idempotent_and_different_body_conflict",
+          "ok": true
+        },
+        {
+          "name": "client_tcp_drop_after_commit_recovers_receipt_via_get_apply",
+          "ok": true
+        },
+        {
+          "name": "staged_start_mjs_cli_child_process_init_open_restart_preserves_db",
+          "ok": true
+        },
+        {
+          "name": "restore_new_revision_no_history_rewrite_no_remote_change",
+          "ok": true
+        }
+      ],
+      "commands": [
+        "concurrent HTTP POST /continuity/apply",
+        "raw net.Socket TCP POST + destroy() then GET /continuity/apply",
+        "node staged/start.mjs init|open child processes",
+        "POST /continuity/restore"
+      ],
+      "exitCodes": [
+        1
+      ],
+      "passFailSkip": {
+        "pass": 4,
+        "fail": 1,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/j08-checks.json"
+      ],
+      "status": "FAIL",
+      "isolated": true,
+      "durationMs": 16853
+    },
+    {
+      "id": "J09",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 549cab734094329f...",
+      "sourceCategory": "real-local-git (真实提交与 git diff 路径) + staged-http",
+      "inputSummary": "任务写集 src/a.ts 有当前独立 PASS 证据成为 VERIFIED 后：先只提交无关文档 docs/guide.md，再提交写集内 src/a.ts 变更。",
+      "expected": "无关文档变更保留已核实 VERIFIED/CURRENT（可解释），写集内相关变更转为 STALE 且不再 VERIFIED、证据引用保留，影响范围原因可解释。",
+      "observed": [
+        {
+          "name": "real_local_git_unrelated_doc_commit_preserves_verified_related_code_commit_marks_stale",
+          "ok": true
+        }
+      ],
+      "commands": [
+        "git add/commit in disposable fixture repo only",
+        "POST /continuity/preview /apply /receipt"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 1,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/j09-checks.json"
+      ],
+      "status": "PASS",
+      "isolated": true,
+      "durationMs": 12705
+    },
+    {
+      "id": "J10",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 549cab734094329f...",
+      "sourceCategory": "real-browser (Chrome 1280) + staged production Web build + staged Host HTTP",
+      "inputSummary": "生产构建工作台与项目会话（Chat）在相同 Snapshot revision 下分别点击继续推进/continue_next，未选版本发送项目指令，以及工作台未选版本自动加载。",
+      "expected": "工作台与 Chat 下一项卡片 cardId 完全一致；未选版本先澄清、不静默选版本；保留指令草稿且不向普通会话追加消息。",
+      "observed": {
+        "checks": [
+          {
+            "name": "workbench_next_cards_present_and_ordered",
+            "ok": true,
+            "detail": {
+              "count": 6,
+              "primary": "c07-7ef385cab6274d443e0bfa30"
+            }
+          },
+          {
+            "name": "chat_next_matches_workbench_next",
+            "ok": true,
+            "detail": {
+              "matchCount": 6
+            }
+          },
+          {
+            "name": "unselected_version_clarifies_and_keeps_draft_no_chat_append",
+            "ok": true,
+            "detail": {
+              "options": 0,
+              "draftRetained": "保留这段指令草稿",
+              "chatMsgDelta": 0
+            }
+          },
+          {
+            "name": "workbench_unselected_version_clarifies",
+            "ok": true,
+            "detail": {
+              "clarifyText": "需要先澄清 · MULTIPLE_VERSIONS\n\n该项目有多个候选版本，请先明确选择一个目标版本。\n\n1f3fb9de-5d92-41dc-8eaf-1dd2ba8cc230\n591f02ee-66f6-45c8-9796-0de1855938bc"
+            }
+          }
+        ],
+        "browserExitCode": 0,
+        "handoffUiCheck": [
+          {
+            "name": "handoff_ui_generate_copy_and_clipboard_failure_manual_copy",
+            "ok": true,
+            "detail": {
+              "handoffId": "ho-e27477f923106b7006e6fb37c7ad404d",
+              "clipboardLen": 2141,
+              "manualLen": 2072
+            }
+          }
+        ]
+      },
+      "commands": [
+        "python -B browser_suite.py (scenario=j10_ui, clipboard permissions granted)"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 5,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "browser/j10_ui.result.json",
+        "browser/j10_ui.stdout.log",
+        "browser/j10_ui.stderr.log"
+      ],
+      "status": "PASS",
+      "isolated": true,
+      "durationMs": 13113
+    },
+    {
+      "id": "J11",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 549cab734094329f...",
+      "sourceCategory": "真实 staged start.mjs CLI 子进程 Host + 真实 cli.mjs 子进程 + 真实 mcp.mjs stdio 子进程（JSON-RPC over stdio, HTTP to Host）",
+      "inputSummary": "在纯 staged start.mjs init/open 子进程 Host 上运行外部 JSON CLI（status/preview/handoff/next）与 MCP（initialize/tools/list/tools/call），并与 Web/HTTP 同端点结果比对；测未登录、未知工具、非法参数、超时、凭证参数位置。",
+      "expected": "协议可读且 stdout 只含 JSON/JSON-RPC；CLI 与 MCP 结果与 Web/HTTP 同范围一致、权限一致；MCP 只读不创建交接/不改活动快照；无隐式写入或执行。",
+      "observed": {
+        "subChecks": [
+          {
+            "name": "bare_start_mjs_child_bind_and_seed_initial_snapshot_via_receipt_apply",
+            "ok": true
+          },
+          {
+            "name": "cli_subprocess_status_next_preview_handoff_parity_and_no_implicit_write",
+            "ok": true
+          },
+          {
+            "name": "cli_negative_unknown_apply_credential_flag_unauthenticated_bad_args",
+            "ok": true
+          },
+          {
+            "name": "mcp_stdio_initialize_tools_list_call_matches_web_and_handoff_read_only_db_unchanged",
+            "ok": true
+          },
+          {
+            "name": "mcp_unauthenticated_and_timeout_return_structured_tool_errors_and_keep_protocol_alive",
+            "ok": true
+          }
+        ],
+        "extraCheck": {
+          "name": "bare_child_graceful_exits_and_db_counts_after_mcp",
+          "ok": true,
+          "exitCodes": {
+            "childStop": 0,
+            "reopenedOk": true
+          },
+          "dbCounts": {
+            "continuity_handoffs": 1,
+            "continuity_snapshots": 1,
+            "attempts": 1,
+            "dispatch_requests": 0,
+            "claims": 0
+          },
+          "expectedDbCounts": {
+            "continuity_handoffs": 1,
+            "continuity_snapshots": 1
+          },
+          "mcpClientExit": {
+            "code": 0,
+            "signal": null
+          }
+        },
+        "mcpExitInfo": {
+          "code": 0,
+          "signal": null
+        },
+        "dbCounts": {
+          "continuity_handoffs": 1,
+          "continuity_snapshots": 1,
+          "attempts": 1,
+          "dispatch_requests": 0,
+          "claims": 0
+        }
+      },
+      "commands": [
+        "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs status --project-id 47611eab-26fe-4a53-8696-f5ef9171a7e1 --version-id ea8a2f82-22ad-4cb6-9350-32120596490b --repo-id r-cli --ref main exit=0",
+        "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs next --project-id 47611eab-26fe-4a53-8696-f5ef9171a7e1 --version-id ea8a2f82-22ad-4cb6-9350-32120596490b --intent continue_next --lang zh exit=0",
+        "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs preview --project-id 47611eab-26fe-4a53-8696-f5ef9171a7e1 --version-id ea8a2f82-22ad-4cb6-9350-32120596490b --repo-id r-cli --ref main --github false --sources [] exit=0",
+        "node D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\continuity\\cli.mjs handoff --handoff-id ho-384f2dad5b00d4c1ec72ebf774f9d395 --read exit=0"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 6,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/j11-checks.json",
+        "evidence/j11-extra-process-check.json"
+      ],
+      "status": "PASS",
+      "isolated": true,
+      "durationMs": 16481
+    },
+    {
+      "id": "J12",
+      "environment": "Windows native win32 x64, Node v24.21.0, staged production build pin 549cab734094329f...",
+      "sourceCategory": "staged-http (default next) + staged Store native sqlite & staged schedule/resources modules (real claims leases)",
+      "inputSummary": "默认生产 next 路由在存在开放交接与快照任务时请求建议/阻塞视图；在真实 staged Store 中持有真实 claims 租约并叠加写集重叠与 GPU 忙被动状态计算协调建议。",
+      "expected": "不会重派（活动租约/未知执行/重叠写集受限），可推荐无冲突 CPU 工作；GPU 忙时 CPU 任务可继续；所有 next 只读、不自动派发、不释放租约。",
+      "observed": [
+        {
+          "name": "default_staged_next_route_read_only_no_redispatch_no_store_execution_writes",
+          "ok": true
+        },
+        {
+          "name": "staged_store_and_schedule_coordination_leases_overlap_gpu_busy_cpu_continues",
+          "ok": true
+        }
+      ],
+      "commands": [
+        "POST /continuity/next (staged default route)",
+        "staged readContinuityResources + scheduleCoordination over staged native Store"
+      ],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 2,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/j12-checks.json"
+      ],
+      "status": "PASS",
+      "isolated": true,
+      "durationMs": 9628
+    },
+    {
+      "id": "J15",
+      "environment": "Windows native Node v24.21.0, staged pin 549cab734094329f7410ef38c5b5b21dfd6017e5db4911ce2a9940c36352468e",
+      "sourceCategory": "cross-record comparison (A: real-github; B: real-local-git)",
+      "inputSummary": "对照真实项目 A（kaicreator-mm/tally R8 分支）与独立无 ADS 仓库 B 的来源类别、基线、观察行为、缺口与后续建议。",
+      "expected": "A 与 B 分别记录真实来源、基线、行为、缺口和后续建议；A/B 命名空间隔离；不把模拟环境提升为真实采用。",
+      "observed": {
+        "namespacesDisjoint": true,
+        "subChecks": [
+          {
+            "name": "separate_namespaces_no_overlap",
+            "ok": true,
+            "detail": {
+              "aProjects": [
+                "4ef0fec9-98ef-437f-8a83-b28b12e1fb7f",
+                "4736213c-413c-45f3-90d4-e60dc9a24e9d",
+                "9e720543-b549-490d-8744-df0bcdff393d"
+              ],
+              "bProject": "b8ab4fb7-00bc-4ec5-8f27-8ff1291a6a72",
+              "aRepoIds": [
+                "repo-tally-main",
+                "repo-tally-branch"
+              ],
+              "bRepoId": "repo-b-local"
+            }
+          },
+          {
+            "name": "source_categories_distinct_and_labeled",
+            "ok": true,
+            "detail": {
+              "a": "real-github (primary) + real-local-git (cross-check) + real-browser; no simulated transport in A",
+              "b": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses"
+            }
+          },
+          {
+            "name": "a_both_record_baseline_behavior_gaps_and_followup",
+            "ok": true,
+            "detail": {
+              "aBaseline": {
+                "r7": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+                "r8Source": "468e0ecafc231b1ffad8394626d525250949fdb8",
+                "evidence": "eb927157f02a098b7281db537686a9ba7b5769fc"
+              },
+              "bBaseline": "3a70f706a0c12d97633428933ec8c2dc31fed12e",
+              "aProgressionSummary": "见 REAL-A 各项 checks（含 W02 原包复验与重复同步/重启）",
+              "bProgression": [
+                {
+                  "step": "0-base",
+                  "gamma": "UNKNOWN"
+                },
+                {
+                  "step": "1-plain-text-claim",
+                  "gamma": "CLAIMED_ONLY"
+                },
+                {
+                  "step": "2-commit-partial-tests",
+                  "gamma": "PARTIAL"
+                },
+                {
+                  "step": "3a-failure-evidence",
+                  "gamma": "IMPLEMENTED"
+                },
+                {
+                  "step": "3b-success-evidence",
+                  "gamma": "VERIFIED"
+                }
+              ]
+            }
+          }
+        ],
+        "A": {
+          "sourceCategory": "real-github (primary) + real-local-git (cross-check) + real-browser; no simulated transport in A",
+          "status": "PARTIAL_WITH_EXPLICIT_GAPS",
+          "statusCounts": {
+            "PASS": 20,
+            "FAIL": 1,
+            "ENV_BLOCKED": 0,
+            "NOT_RUN": 0
+          },
+          "baseline": {
+            "r7Baseline": "7bc3b9e3e0ce3c171c920d44a6c75d993663176e",
+            "r8Source": "468e0ecafc231b1ffad8394626d525250949fdb8",
+            "r8SourceTree": "aed4b5fd9d3db08c8a48b59ef537df94ce6efa91",
+            "evidenceCommit": "eb927157f02a098b7281db537686a9ba7b5769fc",
+            "liveBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc"
+          },
+          "behavior": [
+            "真实 GitHub 只读增量/分支/提交/Issue 读取",
+            "区分 R7 基线、R8 源码提交与追加证据提交（compare 证实追加证据仅 R8-WEB.md）",
+            "原包 SHA 比对后 R8 源码隔离检出 W02 3/3 PASS 追加回执并保留历史记录",
+            "重复同步 0 新增任务/0 重复证据/0 外部派发，重启一致"
+          ],
+          "gaps": [
+            "任务目录通过测试侧 plan_events/workflows 只读端口提供（产品代码未硬编码任何任务名或预期 SHA）；报告/评论/提交中的无法自动匹配项保留为 unmatched/待核实线索供人工核对。"
+          ],
+          "followUp": [
+            "后续迭代可优化大仓库 GitHub 全量列表分页策略（当前默认全量读取受分页/依赖上限截断时显式保持 partial 且不推进水位）",
+            "由独立验收者从 GitHub 重读 SHA/Tree 后独立签署最终验收"
+          ]
+        },
+        "B": {
+          "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+          "status": "PASS",
+          "baseline": "3a70f706a0c12d97633428933ec8c2dc31fed12e",
+          "behavior": [
+            {
+              "step": "0-base",
+              "featureAlpha": "VERIFIED",
+              "gamma": "UNKNOWN",
+              "revision": 1
+            },
+            {
+              "step": "1-plain-text-claim",
+              "featureAlpha": "VERIFIED",
+              "gamma": "CLAIMED_ONLY",
+              "revision": 2
+            },
+            {
+              "step": "2-commit-partial-tests",
+              "commit": "4a26b634cb10cc9111aa1d7566ac34f424267b8b",
+              "gamma": "PARTIAL",
+              "revision": 3
+            },
+            {
+              "step": "3a-failure-evidence",
+              "commit": "d82bedcaf70b4234fc411d2c20599c5b98104233",
+              "gamma": "IMPLEMENTED",
+              "revision": 4
+            },
+            {
+              "step": "3b-success-evidence",
+              "commit": "7a2618d731d8abd12c7e00faf101a96fc12ea886",
+              "gamma": "VERIFIED",
+              "revision": 5
+            }
+          ],
+          "gaps": [
+            "无 ADS 仓库的任务清单来自 Host 本地只读计划投影种子（plan_events + workflows 端口），非 ADS 冻结节点；回交声明与验证者回执分开存储（kind=CLAIM vs kind=RECEIPT）。"
+          ],
+          "followUp": [
+            "无 ADS 本地任务目录如需脱离测试种子，可走正式任务来源或 Handoff 映射接口（不自动生成冻结节点）"
+          ]
+        },
+        "notIndependentFinalAcceptance": "本报告为实施方 C12 自测与证据整理，不代签独立验收；最终独立验收由验收者从 GitHub 重读 SHA/Tree/证据后签署。"
+      },
+      "commands": [],
+      "exitCodes": [
+        0
+      ],
+      "passFailSkip": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      },
+      "evidencePaths": [
+        "evidence/acceptance-a.json",
+        "evidence/acceptance-b.json"
+      ],
+      "status": "PASS",
+      "isolated": true
+    }
+  ]
+}

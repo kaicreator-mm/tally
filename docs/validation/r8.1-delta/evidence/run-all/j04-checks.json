@@ -1,0 +1,60 @@
+{
+  "file": "j04-checks.json",
+  "total": 3,
+  "pass": 3,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "head_moves_between_preview_and_confirm_refused_409_old_snapshot_kept",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "applyStatus": 409,
+        "errorCode": "HEAD_MOVED",
+        "activeRevisionBefore": 2,
+        "activeRevisionAfter": 2,
+        "oldAnchorHead": "c00dfe3d566c34236512b488e4edd02c9c88a4ea"
+      }
+    },
+    {
+      "name": "force_push_non_ff_freezes_mapping_and_preserves_baseline_and_ref_switch_reselectable",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "frozenGaps": [
+          "COVERAGE_PARTIAL",
+          "NON_FAST_FORWARD",
+          "UNMATCHED_MATERIALS_PENDING"
+        ],
+        "applyFrozenStatus": 409,
+        "applyFrozenCode": "MAPPING_FROZEN",
+        "devRevAfterSeed2": 2,
+        "devRevAfterFreeze": 2,
+        "reselectScopeRef": "release",
+        "reselectRevision": 1,
+        "restoreStatus": 200,
+        "restoreNewRevision": 3,
+        "restorePreviousRevision": 2,
+        "restoredAnchorHeadMatchesR1": true,
+        "finalActiveRevision": 3
+      }
+    },
+    {
+      "name": "branch_deletion_or_rename_freezes_and_does_not_overwrite_snapshot",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "previewGaps": [
+          "COVERAGE_PARTIAL",
+          "REF_NOT_FOUND",
+          "SOURCE_HEAD_UNAVAILABLE",
+          "UNMATCHED_MATERIALS_PENDING"
+        ],
+        "applyStatus": 503,
+        "applyCode": "SOURCE_UNAVAILABLE",
+        "revisionBefore": 3,
+        "revisionAfter": 3
+      }
+    }
+  ]
+}

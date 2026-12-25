@@ -1,0 +1,44 @@
+TAP version 13
+# Subtest: D04 decision repeat preview+apply after first apply is idempotent (no 422, no duplicate decision rows)
+not ok 1 - D04 decision repeat preview+apply after first apply is idempotent (no 422, no duplicate decision rows)
+  ---
+  duration_ms: 4087.4815
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\preview-decision-idempotence.test.mjs:51:1'
+  failureType: 'testCodeFailure'
+  error: 'DECISION_SOURCE_UNKNOWN'
+  code: 'DECISION_SOURCE_UNKNOWN'
+  stack: |-
+    projectDecisions (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:374:72)
+    Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:887:20)
+    async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/preview-decision-idempotence.test.mjs:66:15)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: distinct decision previews get distinct previewId/sourceDigest, do not overwrite staged row, and concurrent apply is CAS
+not ok 2 - distinct decision previews get distinct previewId/sourceDigest, do not overwrite staged row, and concurrent apply is CAS
+  ---
+  duration_ms: 3233.9101
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\preview-decision-idempotence.test.mjs:73:1'
+  failureType: 'testCodeFailure'
+  error: 'different decision projections must not share previewId'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'pv-ef4aa80f66e769d32efe86db'
+  actual: 'pv-ef4aa80f66e769d32efe86db'
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/preview-decision-idempotence.test.mjs:84:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8466.1549

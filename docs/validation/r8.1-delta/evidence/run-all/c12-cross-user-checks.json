@@ -1,0 +1,37 @@
+{
+  "file": "c12-cross-user-checks.json",
+  "total": 3,
+  "pass": 3,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "unauthorized_user_cannot_read_or_write_other_project_scope",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "stateStatus": 404,
+        "previewStatus": 404,
+        "nextStatus": 404,
+        "projectListContainsPA": false
+      }
+    },
+    {
+      "name": "read_only_member_can_read_but_cannot_apply",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "bobReadStateStatus": 200,
+        "bobPreviewStatus": 200,
+        "bobApplyStatus": 403
+      }
+    },
+    {
+      "name": "cross_user_staged_preview_and_receipt_privacy",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "bobReceiptCluesStatusOnPB": 200
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+TAP version 13
+# Subtest: all current criteria with independent verifier receipts -> VERIFIED + CURRENT + independentVerification.passed
+ok 1 - all current criteria with independent verifier receipts -> VERIFIED + CURRENT + independentVerification.passed
+  ---
+  duration_ms: 8.547111
+  type: 'test'
+  ...
+# Subtest: CLAIM evidence and submitter receipt checks never substitute for verifier receipts (CLAIMED_ONLY)
+ok 2 - CLAIM evidence and submitter receipt checks never substitute for verifier receipts (CLAIMED_ONLY)
+  ---
+  duration_ms: 4.416139
+  type: 'test'
+  ...
+# Subtest: gold 关闭未验证: closed Issue, comments, merged PR, and prose test summaries never prove completion alone
+ok 3 - gold 关闭未验证: closed Issue, comments, merged PR, and prose test summaries never prove completion alone
+  ---
+  duration_ms: 9.744608
+  type: 'test'
+  ...
+# Subtest: gold 部分通过: some criteria verified by current receipts -> PARTIAL; retained verified parts survive across runs
+ok 4 - gold 部分通过: some criteria verified by current receipts -> PARTIAL; retained verified parts survive across runs
+  ---
+  duration_ms: 2.56029
+  type: 'test'
+  ...
+# Subtest: gold 失败覆盖成功: verifier FAIL overrides CLAIM PASS and stale PASS; contradictory receipts conflict
+ok 5 - gold 失败覆盖成功: verifier FAIL overrides CLAIM PASS and stale PASS; contradictory receipts conflict
+  ---
+  duration_ms: 2.103682
+  type: 'test'
+  ...
+# Subtest: classifyCriterionEvidence and isIndependentPassEvidence enforce binding, environment, command and kind
+ok 6 - classifyCriterionEvidence and isIndependentPassEvidence enforce binding, environment, command and kind
+  ---
+  duration_ms: 0.431554
+  type: 'test'
+  ...
+# Subtest: quality classifyEvidence contract and experiences integrate without conflating execution or logs with verification
+ok 7 - quality classifyEvidence contract and experiences integrate without conflating execution or logs with verification
+  ---
+  duration_ms: 2.911549
+  type: 'test'
+  ...
+# Subtest: three dimensions stay separate: TaskRow/Attempt SUCCEEDED is execution only, never progress VERIFIED or authorization
+ok 8 - three dimensions stay separate: TaskRow/Attempt SUCCEEDED is execution only, never progress VERIFIED or authorization
+  ---
+  duration_ms: 0.668703
+  type: 'test'
+  ...
+# Subtest: partial coverage, invisible resources and mappingFrozen block VERIFIED and advance no watermark
+ok 9 - partial coverage, invisible resources and mappingFrozen block VERIFIED and advance no watermark
+  ---
+  duration_ms: 1.58124
+  type: 'test'
+  ...
+# Subtest: empty required criteria never produce VERIFIED; experience records validated and never grant progress
+ok 10 - empty required criteria never produce VERIFIED; experience records validated and never grant progress
+  ---
+  duration_ms: 1.517838
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 196.201072
+
+--- STDERR ---

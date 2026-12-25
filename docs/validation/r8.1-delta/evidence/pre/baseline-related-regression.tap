@@ -1,0 +1,232 @@
+TAP version 13
+# Subtest: choices and selection are keyed by identifiers, never merged by same project or repo name
+ok 1 - choices and selection are keyed by identifiers, never merged by same project or repo name
+  ---
+  duration_ms: 2.8255
+  type: 'test'
+  ...
+# Subtest: normal unbound import previews read-only and binds only after explicit confirmation
+ok 2 - normal unbound import previews read-only and binds only after explicit confirmation
+  ---
+  duration_ms: 1.6675
+  type: 'test'
+  ...
+# Subtest: unknown version and repository mismatch are rejected without calling ports
+ok 3 - unknown version and repository mismatch are rejected without calling ports
+  ---
+  duration_ms: 1.6085
+  type: 'test'
+  ...
+# Subtest: cancel produces no binding and confirm without preview or with stale preview is refused
+ok 4 - cancel produces no binding and confirm without preview or with stale preview is refused
+  ---
+  duration_ms: 0.8922
+  type: 'test'
+  ...
+# Subtest: existing binding selection reuses binding without redundant bind writes
+ok 5 - existing binding selection reuses binding without redundant bind writes
+  ---
+  duration_ms: 0.5067
+  type: 'test'
+  ...
+# Subtest: importErrorText localizes failure codes
+ok 6 - importErrorText localizes failure codes
+  ---
+  duration_ms: 0.5862
+  type: 'test'
+  ...
+# Subtest: ContinuityImport renders unbound guidance, no-ADS preview inventory, escaped text and original create link
+ok 7 - ContinuityImport renders unbound guidance, no-ADS preview inventory, escaped text and original create link
+  ---
+  duration_ms: 299.7378
+  type: 'test'
+  ...
+# Subtest: ProjectList keeps original create page link without adding a form, and links to import
+ok 8 - ProjectList keeps original create page link without adding a form, and links to import
+  ---
+  duration_ms: 51.2201
+  type: 'test'
+  ...
+# Subtest: business root index exports C03 continuity entry points alongside existing contracts
+ok 9 - business root index exports C03 continuity entry points alongside existing contracts
+  ---
+  duration_ms: 2.126
+  type: 'test'
+  ...
+# Subtest: explicit handoff receipt ID and same-domain TaskKey win over registered and suggested links
+ok 10 - explicit handoff receipt ID and same-domain TaskKey win over registered and suggested links
+  ---
+  duration_ms: 27.967
+  type: 'test'
+  ...
+# Subtest: attempt commit outputs and handoff IDs provide explicit links; registered Issue/PR links are validated
+ok 11 - attempt commit outputs and handoff IDs provide explicit links; registered Issue/PR links are validated
+  ---
+  duration_ms: 3.2807
+  type: 'test'
+  ...
+# Subtest: ambiguous registered issue link and same-title suggestions go to conflicts, never auto-matched
+ok 12 - ambiguous registered issue link and same-title suggestions go to conflicts, never auto-matched
+  ---
+  duration_ms: 6.1655
+  type: 'test'
+  ...
+# Subtest: multi-version candidates never cross into scope matches; cross-version TaskKey becomes human conflict
+ok 13 - multi-version candidates never cross into scope matches; cross-version TaskKey becomes human conflict
+  ---
+  duration_ms: 2.4482
+  type: 'test'
+  ...
+# Subtest: suggested path/title/text matches are tagged SUGGESTED, require confirmation, and never inflate progress
+ok 14 - suggested path/title/text matches are tagged SUGGESTED, require confirmation, and never inflate progress
+  ---
+  duration_ms: 3.535
+  type: 'test'
+  ...
+# Subtest: unmatched sources and no-ADS imports produce candidates without fabricating TaskKeys
+ok 15 - unmatched sources and no-ADS imports produce candidates without fabricating TaskKeys
+  ---
+  duration_ms: 1.4057
+  type: 'test'
+  ...
+# Subtest: deterministic recomputation: shuffled inputs, repeated runs, and observedAt jitter yield identical decisions
+ok 16 - deterministic recomputation: shuffled inputs, repeated runs, and observedAt jitter yield identical decisions
+  ---
+  duration_ms: 12.903
+  type: 'test'
+  ...
+# Subtest: out-of-scope observations are quarantined with locatable gaps and never matched
+ok 17 - out-of-scope observations are quarantined with locatable gaps and never matched
+  ---
+  duration_ms: 1.6622
+  type: 'test'
+  ...
+# Subtest: tryReconcileContinuity reports invalid scope/anchor without throwing
+ok 18 - tryReconcileContinuity reports invalid scope/anchor without throwing
+  ---
+  duration_ms: 0.8104
+  type: 'test'
+  ...
+# Subtest: pure non-mutation: deeply frozen inputs reconcile cleanly and never map progress to execution rights
+ok 19 - pure non-mutation: deeply frozen inputs reconcile cleanly and never map progress to execution rights
+  ---
+  duration_ms: 1.54
+  type: 'test'
+  ...
+# Subtest: state queries whitelisted continuity/state, parses Snapshot and UNINITIALIZED, and validates scope
+ok 20 - state queries whitelisted continuity/state, parses Snapshot and UNINITIALIZED, and validates scope
+  ---
+  duration_ms: 11.573
+  type: 'test'
+  ...
+# Subtest: state works with fetchLike over baseUrl and attaches cookie/headers via fetchLike
+ok 21 - state works with fetchLike over baseUrl and attaches cookie/headers via fetchLike
+  ---
+  duration_ms: 0.6805
+  type: 'test'
+  ...
+# Subtest: next reuses C07 transport, parses clarify and ok envelopes, and rejects cross-scope ok results
+ok 22 - next reuses C07 transport, parses clarify and ok envelopes, and rejects cross-scope ok results
+  ---
+  duration_ms: 8.2585
+  type: 'test'
+  ...
+# Subtest: preview sends only allowed Host fields and verifies proposal scope and expectedRevision
+ok 23 - preview sends only allowed Host fields and verifies proposal scope and expectedRevision
+  ---
+  duration_ms: 2.6662
+  type: 'test'
+  ...
+# Subtest: applyPreview whitelists decisions, merges excluded items, keeps requestId stable per identical body
+ok 24 - applyPreview whitelists decisions, merges excluded items, keeps requestId stable per identical body
+  ---
+  duration_ms: 2.8491
+  type: 'test'
+  ...
+# Subtest: apply verifies expectedRevision progression and activeHandoffs/task scope on response
+ok 25 - apply verifies expectedRevision progression and activeHandoffs/task scope on response
+  ---
+  duration_ms: 0.8656
+  type: 'test'
+  ...
+# Subtest: restore validates target and expected revisions before HTTP and sends exact restore body
+ok 26 - restore validates target and expected revisions before HTTP and sends exact restore body
+  ---
+  duration_ms: 1.4513
+  type: 'test'
+  ...
+# Subtest: stage graph reader returns in-scope DAG nodes and refuses foreign scope, tolerates local-only
+ok 27 - stage graph reader returns in-scope DAG nodes and refuses foreign scope, tolerates local-only
+  ---
+  duration_ms: 0.7326
+  type: 'test'
+  ...
+# Subtest: readScopeTasks reads /tasks for exact scope and rejects cross-project rows
+ok 28 - readScopeTasks reads /tasks for exact scope and rejects cross-project rows
+  ---
+  duration_ms: 1.694
+  type: 'test'
+  ...
+# Subtest: ScopeRequestGuard drops late answers from superseded project scopes and unmount
+ok 29 - ScopeRequestGuard drops late answers from superseded project scopes and unmount
+  ---
+  duration_ms: 0.6104
+  type: 'test'
+  ...
+# Subtest: buildResumeModel separates progress, reconciliation and execution dimensions and keeps exact C07 next order
+ok 30 - buildResumeModel separates progress, reconciliation and execution dimensions and keeps exact C07 next order
+  ---
+  duration_ms: 4.6606
+  type: 'test'
+  ...
+# Subtest: filterResumeTasks and filter serialization round-trip and recover from corrupt storage
+ok 31 - filterResumeTasks and filter serialization round-trip and recover from corrupt storage
+  ---
+  duration_ms: 1.0063
+  type: 'test'
+  ...
+# Subtest: C08 i18n tables are key- and placeholder-aligned and format both locales
+ok 32 - C08 i18n tables are key- and placeholder-aligned and format both locales
+  ---
+  duration_ms: 0.9324
+  type: 'test'
+  ...
+# Subtest: next.ts first suggestion card for W02 directly locates check route/label without implying acceptance
+ok 33 - next.ts first suggestion card for W02 directly locates check route/label without implying acceptance
+  ---
+  duration_ms: 21.5902
+  type: 'test'
+  ...
+# Subtest: next.ts first suggestion card for SDK-DIGEST-CHECK-42 directly locates check route/label without implying acceptance
+ok 34 - next.ts first suggestion card for SDK-DIGEST-CHECK-42 directly locates check route/label without implying acceptance
+  ---
+  duration_ms: 1.4641
+  type: 'test'
+  ...
+# Subtest: parseContinuityHashScope extracts repoId and ref safely from hash query (client.ts export)
+ok 35 - parseContinuityHashScope extracts repoId and ref safely from hash query (client.ts export)
+  ---
+  duration_ms: 1.4129
+  type: 'test'
+  ...
+# Subtest: client.next forwards explicit repoId/ref on scope and omits them when not given (default parity preserved)
+ok 36 - client.next forwards explicit repoId/ref on scope and omits them when not given (default parity preserved)
+  ---
+  duration_ms: 6.0215
+  type: 'test'
+  ...
+# Subtest: slow-switch guard invalidates prior scope token when ref-scoped scopeKey changes (slow-switch protection non-regression)
+ok 37 - slow-switch guard invalidates prior scope token when ref-scoped scopeKey changes (slow-switch protection non-regression)
+  ---
+  duration_ms: 0.36
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 786.8695

@@ -1,0 +1,28 @@
+[d01] running real stage.mjs -> D:\xDev\_tmp\tally-i780-r81-delta\d01\run-2aqrKF\stage-out
+[d01] stage OK pin= da5d1d7058137daf9ee9ee8d98cf9979b458d4cf3d3a0279344de27063c83b56 files= 863
+[d01] plan graph stage & task detail preflight OK
+[d01] P_other main snapshot preseed OK head= 0da7026cfe0e685616afa14fcb5c8911143e19d7 tasks= 2
+FATAL HARNESS ERROR: Page.wait_for_function() takes 2 positional arguments but 3 positional arguments (and 1 keyword-only argument) were given
+Traceback (most recent call last):
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 943, in <module>
+    run_all()
+    ~~~~~~~^^
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 493, in run_all
+    s1 = mk('T01-T03 zh 1280 shared page', 1280, 900, 'zh-CN')
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 454, in mk
+    s.goto_app()
+    ~~~~~~~~~~^^
+  File "D:\xDev\_tmp\tally-i780-r81-delta\scripts\d01-browser-cases.py", line 147, in goto_app
+    self.page.wait_for_function('(l) => document.documentElement.lang === l', expected_lang, timeout=15000)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: Page.wait_for_function() takes 2 positional arguments but 3 positional arguments (and 1 keyword-only argument) were given
+
+file:///D:/xDev/_tmp/tally-i780-r81-delta/scripts/d01-real-browser.mjs:322
+console.log('[d01] DONE',JSON.stringify({pyExit,overallPass:summary.overallPass,runDir,totals:summary.totals}))
+                                                                                ^
+
+ReferenceError: runDir is not defined
+    at file:///D:/xDev/_tmp/tally-i780-r81-delta/scripts/d01-real-browser.mjs:322:81
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.21.0

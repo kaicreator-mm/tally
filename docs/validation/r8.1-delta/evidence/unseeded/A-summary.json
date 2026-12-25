@@ -1,0 +1,111 @@
+{
+  "scenario": "A",
+  "overallPass": true,
+  "artifactDir": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\runs\\d04-a-flWFqh",
+  "nodeChecks": {
+    "stagePin": "19edb971cf97627f4c2f876413a8e84e353d4c51e2b81fb43c05cb18138cba6a",
+    "stageFiles": 866,
+    "stageReusedEnv": false,
+    "liveGitHubChainVerified": true,
+    "branchAndMainDistinct": true,
+    "branchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+    "branchTree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+    "mainHead": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+    "localBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+    "localCheckoutHeadUnchangedByHost": true,
+    "w02VerifierPass": true,
+    "w02Tap": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "githubTransportGetOnly": true,
+    "githubTransportRequests": 91,
+    "githubTransportHttpErrorCount": 0,
+    "provideForbiddenPortsAbsent": true,
+    "aVerifyEngCalls": 0,
+    "ownerAccountId": "b7592246-c0b5-4fcb-a0cb-942cfe91bbc5",
+    "finalDb": {
+      "planEvents": 0,
+      "snapshotCount": 8,
+      "revisions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "decisionCount": 1,
+      "attempts": 0,
+      "dispatches": 0,
+      "claims": 0,
+      "handoffs": 0
+    },
+    "browserExitCode": 0,
+    "browserResultsPath": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\runs\\d04-a-flWFqh\\browser-a\\results.json"
+  },
+  "browserTotals": {
+    "total": 10,
+    "pass": 10,
+    "fail": 0
+  },
+  "browserCases": [
+    {
+      "name": "A01_Web导入预览取消不绑定再确认且分支ref全程保留(中文1280)",
+      "pass": true,
+      "error": null
+    },
+    {
+      "name": "A02_真实GitHub材料同步零任务首项直达W02-SDK缺口及来源且历史声明不判VERIFIED",
+      "pass": true,
+      "error": null
+    },
+    {
+      "name": "A03_无正式任务时在Web手工编辑取消再确认候选且Snapshot不伪造任务可进需求上下文",
+      "pass": true,
+      "error": null
+    },
+    {
+      "name": "A04_加入排序靠前无关任务A01-A02后首项仍为SDK缺口不被抢占且不预置DAG",
+      "pass": true,
+      "error": null
+    },
+    {
+      "name": "A05_追加真实W02隔离复验回执后证据与快照演进且原快照和回执及来源全保留",
+      "pass": true,
+      "error": null
+    },
+    {
+      "name": "A06_重复同步与同requestId回放幂等异文409且无新增重复证据或外部动作",
+      "pass": true,
+      "error": null
+    },
+    {
+      "name": "A07_浏览器网络失败注入后错误框恢复重试并重新同步成功",
+      "pass": true,
+      "error": null
+    },
+    {
+      "name": "A08_Host停止重开与浏览器刷新后Snapshot与next卡片及历史完全一致",
+      "pass": true,
+      "error": null
+    },
+    {
+      "name": "A09_项目切换无串用且390英文从链接导入带斜杠分支刷新保持ref",
+      "pass": true,
+      "error": null
+    },
+    {
+      "name": "A10_浏览器零JS异常零外部直连且Host零派发零预置DAG守护",
+      "pass": true,
+      "error": null
+    }
+  ],
+  "pythonStderrTail": "",
+  "pythonStdoutTail": "[D04-A] PASS A01_Web导入预览取消不绑定再确认且分支ref全程保留(中文1280)\r\n[D04-A] PASS A02_真实GitHub材料同步零任务首项直达W02-SDK缺口及来源且历史声明不判VERIFIED\r\n[D04-A] PASS A03_无正式任务时在Web手工编辑取消再确认候选且Snapshot不伪造任务可进需求上下文\r\n[D04-A] PASS A04_加入排序靠前无关任务A01-A02后首项仍为SDK缺口不被抢占且不预置DAG\r\n[D04-A] PASS A05_追加真实W02隔离复验回执后证据与快照演进且原快照和回执及来源全保留\r\n[D04-A] PASS A06_重复同步与同requestId回放幂等异文409且无新增重复证据或外部动作\r\n[D04-A] PASS A07_浏览器网络失败注入后错误框恢复重试并重新同步成功\r\n[D04-A] PASS A08_Host停止重开与浏览器刷新后Snapshot与next卡片及历史完全一致\r\n[D04-A] PASS A09_项目切换无串用且390英文从链接导入带斜杠分支刷新保持ref\r\n[D04-A] PASS A10_浏览器零JS异常零外部直连且Host零派发零预置DAG守护\r\n[D04] RESULT {\"total\": 10, \"pass\": 10, \"fail\": 0} overallPass= True\r\n"
+}

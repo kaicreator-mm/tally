@@ -1,0 +1,74 @@
+{
+  "file": "j08-checks.json",
+  "total": 5,
+  "pass": 5,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "two_concurrent_sessions_compare_and_swap_exactly_one_commit",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "statuses": [
+          200,
+          409
+        ],
+        "winnerRevisions": [
+          4
+        ],
+        "revisionBefore": 3,
+        "revisionAfter": 4
+      }
+    },
+    {
+      "name": "same_key_replay_idempotent_and_different_body_conflict",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "firstRevision": 5,
+        "replayEqual": true,
+        "conflictStatus": 409,
+        "conflictCode": "REQUEST_CONFLICT",
+        "activeRevisionAfter": 5
+      }
+    },
+    {
+      "name": "client_tcp_drop_after_commit_recovers_receipt_via_get_apply",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "receiptRecovered": true,
+        "recoveredSnapshotRevision": 6,
+        "activeStateRevision": 6
+      }
+    },
+    {
+      "name": "staged_start_mjs_cli_child_process_init_open_restart_preserves_db",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "child1ExitCode": 0,
+        "origin1": "http://127.0.0.1:54323",
+        "origin2": "http://127.0.0.1:52653",
+        "generation": 1,
+        "projectsAfterRestart": [
+          "J08 Real Child Restart Project"
+        ]
+      }
+    },
+    {
+      "name": "restore_new_revision_no_history_rewrite_no_remote_change",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "priorRevision": 6,
+        "beforeRestoreRevision": 7,
+        "restoreNewRevision": 8,
+        "restorePreviousRevision": 7,
+        "priorApplyReceiptUnchanged": true,
+        "localHeadUnchanged": true,
+        "remoteRefUnchanged": true
+      }
+    }
+  ]
+}

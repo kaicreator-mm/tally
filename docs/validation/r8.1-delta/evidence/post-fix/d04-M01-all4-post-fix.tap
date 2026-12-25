@@ -1,0 +1,128 @@
+TAP version 13
+# Subtest: all seventeen old effects are covered, missing, pending and duplicate facts fence writes
+ok 1 - all seventeen old effects are covered, missing, pending and duplicate facts fence writes
+  ---
+  duration_ms: 213.5567
+  type: 'test'
+  ...
+# Subtest: durable interruption before and after takeover, old writer revoked even after rollback
+ok 2 - durable interruption before and after takeover, old writer revoked even after rollback
+  ---
+  duration_ms: 221.9343
+  type: 'test'
+  ...
+# Subtest: bad installation or ambiguous readback never activates a writer
+ok 3 - bad installation or ambiguous readback never activates a writer
+  ---
+  duration_ms: 144.7759
+  type: 'test'
+  ...
+# Subtest: a pending local external operation wins over reported clearance, even after restart
+ok 4 - a pending local external operation wins over reported clearance, even after restart
+  ---
+  duration_ms: 71.8052
+  type: 'test'
+  ...
+# Subtest: relocated production tree starts without a model, retains the project and refuses modified bytes
+ok 5 - relocated production tree starts without a model, retains the project and refuses modified bytes
+  ---
+  duration_ms: 15972.6065
+  type: 'test'
+  ...
+# nativeSource=staged-child-process
+# Subtest: a relocated installation accepts trusted planning ports and never reads grants from HTTP
+ok 6 - a relocated installation accepts trusted planning ports and never reads grants from HTTP
+  ---
+  duration_ms: 24250.3539
+  type: 'test'
+  ...
+# nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+# Subtest: installed open refuses a full data-directory restore to an earlier revision
+ok 7 - installed open refuses a full data-directory restore to an earlier revision
+  ---
+  duration_ms: 14677.067
+  type: 'test'
+  ...
+# nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+# Subtest: isolation blocks installed profile, repository and design writes before side effects
+ok 8 - isolation blocks installed profile, repository and design writes before side effects
+  ---
+  duration_ms: 14608.9307
+  type: 'test'
+  ...
+# nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+# Subtest: concurrent staging produces identical independent packages and removes private bundles
+ok 9 - concurrent staging produces identical independent packages and removes private bundles
+  ---
+  duration_ms: 17842.9078
+  type: 'test'
+  ...
+# Subtest: supervisor publishes ownership metadata and stops only on a matching control-file request
+ok 10 - supervisor publishes ownership metadata and stops only on a matching control-file request
+  ---
+  duration_ms: 778.3135
+  type: 'test'
+  ...
+# Subtest: supervisor refuses an existing state file without touching it or spawning a child
+ok 11 - supervisor refuses an existing state file without touching it or spawning a child
+  ---
+  duration_ms: 94.3704
+  type: 'test'
+  ...
+# Subtest: supervisor records a failed startup and exits without leaving a ready instance
+ok 12 - supervisor records a failed startup and exits without leaving a ready instance
+  ---
+  duration_ms: 205.5878
+  type: 'test'
+  ...
+# Subtest: supervisor records raw input paths beside canonical paths for aliased callers
+ok 13 - supervisor records raw input paths beside canonical paths for aliased callers
+  ---
+  duration_ms: 247.1109
+  type: 'test'
+  ...
+# Subtest: PowerShell lifecycle scripts parse without syntax errors
+ok 14 - PowerShell lifecycle scripts parse without syntax errors
+  ---
+  duration_ms: 793.7395
+  type: 'test'
+  ...
+# Subtest: PowerShell lifecycle scripts manage a harmless HTTP fixture from another cwd
+ok 15 - PowerShell lifecycle scripts manage a harmless HTTP fixture from another cwd
+  ---
+  duration_ms: 21736.802
+  type: 'test'
+  ...
+# Subtest: project-name uniqueness backfills after cutover and survives another cold reopen
+ok 16 - project-name uniqueness backfills after cutover and survives another cold reopen
+  ---
+  duration_ms: 77.0473
+  type: 'test'
+  ...
+# Subtest: legacy normalized-name collisions isolate the upgrade without changing project rows
+ok 17 - legacy normalized-name collisions isolate the upgrade without changing project rows
+  ---
+  duration_ms: 83.0071
+  type: 'test'
+  ...
+# Subtest: ordered additive migrations open while unknown or reordered histories stay isolated
+ok 18 - ordered additive migrations open while unknown or reordered histories stay isolated
+  ---
+  duration_ms: 70.0333
+  type: 'test'
+  ...
+# Subtest: R1 and R2 runs are indexed during upgrade, including duplicates, after two cold opens
+ok 19 - R1 and R2 runs are indexed during upgrade, including duplicates, after two cold opens
+  ---
+  duration_ms: 236.4452
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 87526.3775

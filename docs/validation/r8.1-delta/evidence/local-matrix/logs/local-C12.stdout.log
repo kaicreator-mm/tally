@@ -1,0 +1,36 @@
+✔ next.ts first suggestion card for W02 directly locates check route/label without implying acceptance (22.5794ms)
+✔ next.ts first suggestion card for SDK-DIGEST-CHECK-42 directly locates check route/label without implying acceptance (2.2551ms)
+✔ parseContinuityHashScope extracts repoId and ref safely from hash query (client.ts export) (1.793ms)
+✔ client.next forwards explicit repoId/ref on scope and omits them when not given (default parity preserved) (7.1297ms)
+✔ slow-switch guard invalidates prior scope token when ref-scoped scopeKey changes (slow-switch protection non-regression) (0.395ms)
+✔ C12 targets boundary: C01-C12 and R8 are not registered in targets.json and never impersonate old IDs (unit-contract) (2.7389ms)
+✔ C12 R8 locked 14-element pool: pool size 14, adopted=false everywhere, max 5 in candidate(), match verdicts honest (unit-domain) (5.7646ms)
+✔ J03 simulated transport over real loopback HTTP: only-comment delta updates; pagination failure, repeated page, 429 never advance watermark (160.6738ms)
+✔ J04 simulated transport (in-process fake): force-push non-FF and branch rename/deletion freeze mapping and preserve baseSha (6.1827ms)
+✔ J02/J03 real local Git source: staged/unstaged/untracked metadata read via read-only git argv only; workspace never mutated (2120.8015ms)
+✔ J05 domain: multi-to-many ambiguous registered links & cross-version conflicts explicit; cross-project observations skipped (20.8422ms)
+✔ J07 domain: forged CLAIM pass, stale-candidate RECEIPT pass, and conflicting PASS+FAIL receipts never become VERIFIED (4.8694ms)
+✔ J07 prompt-injection report and secret strings: canary file/server never touched, secret redacted (333.6098ms)
+✔ J09 domain + real git diff paths: partial pass, stale evidence, unrelated doc change keeps VERIFIED, related change marks STALE (2551.1865ms)
+✔ J12 Store-backed passive resources + schedule: active lease, overlapping write set and busy GPU never redispatch; idle CPU work recommended (574.8259ms)
+✔ J13 Store-backed feedback: five outcomes, evidence dedupe, requestId replay, correction, redaction, export, restart persistence, zero auto-publish/status upgrade (307.9135ms)
+✔ A1 shell route-port registers project-import and parses/formats project import location (RED before Fix A) (1.6769ms)
+✔ A2 formal Host inventory route: trusted workspace only, auth/origin/scope enforced, read-only, no local path leak (RED before Fix A) (1553.5297ms)
+✔ B1 default registerRoutes feedback persists across real Store close/reopen and fresh registerRoutes (RED before Fix B) (1551.7969ms)
+✔ B2 default registerRoutes next reads passive lease facts from the same Store (RED before Fix B) (2976.2183ms)
+✔ C12 runtime gate passes on real source tree and staged Web bundle metadata (167.3708ms)
+✔ inventory go build/test entries keep exact output contract from structured argv (2.4564ms)
+✔ Web bundle element catalog metadata package/skill/browser entry are allowed (minified and quoted) (0.9725ms)
+✔ Web bundle rejects import/require/from/dynamic loaders and any non-metadata @kaicreator/ string (0.3958ms)
+✔ checkWebDist flags a chunk mixing valid metadata with an SDK import and passes clean metadata dist (29.3881ms)
+✔ actual stage.mjs PASS and staged start.mjs CLI child init/open/reopen + integrity drift refusal (28818.9895ms)
+✔ unmodified tests/v220/journeys/browser.py passes in real Chrome against staged start.mjs child Host (6144.9914ms)
+✔ CLI subprocess and MCP stdio parity with Web HTTP and read-only MCP on staged Host (local git only, offline) (7255.5832ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89191.484

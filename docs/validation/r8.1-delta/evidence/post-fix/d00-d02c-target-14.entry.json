@@ -1,0 +1,15 @@
+{
+  "id": "d00-d02c-target-14",
+  "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\31448_1798212236921\\node.exe --test --test-reporter=tap tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs tests/v220/nodes/R81/D02C/evidence-priority.test.mjs",
+  "exitCode": 0,
+  "durationMs": 3640,
+  "tap": {
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-final-d00-d02c-target-14.stdout.log",
+  "errFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-final-d00-d02c-target-14.stderr.log"
+}

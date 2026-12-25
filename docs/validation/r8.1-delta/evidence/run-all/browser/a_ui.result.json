@@ -1,0 +1,181 @@
+{
+  "scenario": "a_ui",
+  "passed": 7,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "ui_displays_real_github_main_baseline_head_and_tree",
+      "ok": true,
+      "detail": {
+        "mainHeadShown": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "revision": "1"
+      }
+    },
+    {
+      "name": "ui_preview_cancel_no_progress_change",
+      "ok": true,
+      "detail": {
+        "previewId": "pv-50b728dfe70dcdd6b95b620f"
+      }
+    },
+    {
+      "name": "shell_resume_non_main_ref_observation",
+      "ok": true,
+      "detail": {
+        "branchRef": "task/tally-i779-r8-web-element-adoption",
+        "projectsShowsUninitialized": false,
+        "workbenchHasBranchHead": true,
+        "projectsHasBranchHead": true,
+        "projectsHasBranchTree": true,
+        "refQuerySeenInStateRequests": true,
+        "stateRequestsTail": [
+          "http://127.0.0.1:53687/api/v1/continuity/state?projectId=dd50bdae-81c5-4824-b2e1-01acc0145d4b&versionId=ab68059e-dedc-4849-97d7-1d5fb576d358&repoId=repo-tally-branch&ref=task%2Ftally-i779-r8-web-element-adoption"
+        ],
+        "uiShowsUninitialized": false
+      }
+    },
+    {
+      "name": "ui_next_card_directly_locates_w02_check",
+      "ok": true,
+      "detail": {
+        "w02CardCount": 1,
+        "sample": "本地成果核对 · W02\nimplementation/W02\n\n进度 UNKNOWN / CURRENT，0 条证据引用。\n\n依据\n本地进度 UNKNOWN 与核对状态 CURRENT、独立验证结果分开判断。\n本地 Agent 产出或完成声明本身不等于独立验收通过。\nprogress=UNKNOWN · reconciliation=CURRENT · evidenceIds=0 · handoffs=0 · snapshot.revision=1\n缺口\nINDEPENDENT_VERIFICATION_MISSING\nEVIDENCE_REFS_EMPTY\n打开目标"
+      }
+    },
+    {
+      "name": "ui_receipt_issue_url_preview_and_openable_github_link",
+      "ok": true,
+      "detail": {
+        "href": "https://github.com/kaicreator-mm/tally/issues/779",
+        "target": "_blank",
+        "relSafe": true
+      }
+    },
+    {
+      "name": "element_finder_14_pool_candidates_not_auto_adopted",
+      "ok": true,
+      "detail": {
+        "initialStatus": "14 / 14",
+        "chatStatus": "1 / 14",
+        "poolSize": 14
+      }
+    },
+    {
+      "name": "ui_390_no_overflow",
+      "ok": true,
+      "detail": "390 no overflow"
+    }
+  ],
+  "reqBeforeUiPreview": 2,
+  "nonMainRefObservation": {
+    "branchRef": "task/tally-i779-r8-web-element-adoption",
+    "projectsShowsUninitialized": false,
+    "workbenchHasBranchHead": true,
+    "projectsHasBranchHead": true,
+    "projectsHasBranchTree": true,
+    "refQuerySeenInStateRequests": true,
+    "stateRequestsTail": [
+      "http://127.0.0.1:53687/api/v1/continuity/state?projectId=dd50bdae-81c5-4824-b2e1-01acc0145d4b&versionId=ab68059e-dedc-4849-97d7-1d5fb576d358&repoId=repo-tally-branch&ref=task%2Ftally-i779-r8-web-element-adoption"
+    ],
+    "uiShowsUninitialized": false
+  },
+  "pageErrors": [],
+  "continuityHttpTail": [
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/preview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/preview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/receipt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/receipt",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "continuity/state",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "continuity/next",
+      "status": 200
+    }
+  ],
+  "reqAfterUiPreview": 19
+}

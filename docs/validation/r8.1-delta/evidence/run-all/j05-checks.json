@@ -1,0 +1,49 @@
+{
+  "file": "j05-checks.json",
+  "total": 3,
+  "pass": 3,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "ambiguity_explicit_and_pending_decisions_in_domain_and_proposal",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "reason": "AMBIGUOUS_REGISTERED_LINK",
+        "candidateCount": 2,
+        "pendingDecisions": 1,
+        "readyForConfirmation": false
+      }
+    },
+    {
+      "name": "manual_decisions_traceable_dedup_and_no_spoof_decidedBy",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "spoofStatus": 422,
+        "crossProjectStatus": 422,
+        "crossProjectCode": "DECISION_TARGET_OUT_OF_SCOPE",
+        "crossVersionStatus": 422,
+        "beforeCount": 0,
+        "afterFirstApply": 1,
+        "afterRepeatApply": 1,
+        "recordedDecision": {
+          "decidedBy": "405c80ed-caa7-40f7-8279-e36d02651ffe",
+          "action": "INCLUDE",
+          "origin": "HUMAN"
+        }
+      }
+    },
+    {
+      "name": "cross_project_receipt_and_repository_scope_refused",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "foreignRepoStatus": 422,
+        "foreignRepoCode": "REPOSITORY_OUT_OF_SCOPE",
+        "crossReceiptStatus": 422,
+        "crossReceiptCode": "CROSS_PROJECT_RECEIPT"
+      }
+    }
+  ]
+}

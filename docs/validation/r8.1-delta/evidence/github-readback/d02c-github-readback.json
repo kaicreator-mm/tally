@@ -1,0 +1,62 @@
+{
+  "branch": "task/tally-v220-r81-continuity",
+  "refObjectSha": "50b4c4ad2177fe78648d2f4b01294f9611d17bdd",
+  "commitSha": "50b4c4ad2177fe78648d2f4b01294f9611d17bdd",
+  "treeSha": "8d007374542c90768b9c43b8457d53eb5571a5b8",
+  "parentSha": "8edad7dbbffcd3717283c1894714d5473dbe4ebe",
+  "localHead": "50b4c4ad2177fe78648d2f4b01294f9611d17bdd",
+  "localTree": "8d007374542c90768b9c43b8457d53eb5571a5b8",
+  "shaMatchesLocal": true,
+  "treeMatchesLocal": true,
+  "parentIsExpectedD02B": true,
+  "treeTruncated": false,
+  "remoteEntryCount": 3333,
+  "localEntryCount": 3333,
+  "mismatches": 0,
+  "changedBlobs": [
+    {
+      "path": "packages/tally-engineering-business/src/continuity/material-brief.ts",
+      "localBlob": "fefc71c50f7c9252fc513b50fab3d67b8ad5e32e",
+      "remoteBlob": "fefc71c50f7c9252fc513b50fab3d67b8ad5e32e",
+      "match": true
+    },
+    {
+      "path": "packages/tally-engineering-business/src/continuity/reconcile.ts",
+      "localBlob": "2827f7f86b9fe78b7d199d13206a0f83a442aa7c",
+      "remoteBlob": "2827f7f86b9fe78b7d199d13206a0f83a442aa7c",
+      "match": true
+    },
+    {
+      "path": "packages/tally-engineering-business/src/continuity/candidate-confirmation.ts",
+      "localBlob": "ea7f83568f7b204298776beddb63672938005ca9",
+      "remoteBlob": "ea7f83568f7b204298776beddb63672938005ca9",
+      "match": true
+    },
+    {
+      "path": "apps/tally-host/src/continuity/delta.ts",
+      "localBlob": "980c36f71bf1e403c5ddf8098ff77804e242e272",
+      "remoteBlob": "980c36f71bf1e403c5ddf8098ff77804e242e272",
+      "match": true
+    },
+    {
+      "path": "apps/tally-host/src/continuity/next.ts",
+      "localBlob": "782c36c7a0dba1af483642e286567c51318a4aad",
+      "remoteBlob": "782c36c7a0dba1af483642e286567c51318a4aad",
+      "match": true
+    },
+    {
+      "path": "apps/tally-host/src/continuity/service.ts",
+      "localBlob": "36a7c4825f62ee8e0553f1e37f5ecc80ae67e38e",
+      "remoteBlob": "36a7c4825f62ee8e0553f1e37f5ecc80ae67e38e",
+      "match": true
+    },
+    {
+      "path": "tests/v220/nodes/R81/D02C/evidence-priority.test.mjs",
+      "localBlob": "21e9675c0b9519af88b09e39158bbf4df5e7de8d",
+      "remoteBlob": "21e9675c0b9519af88b09e39158bbf4df5e7de8d",
+      "match": true
+    }
+  ],
+  "message": "fix(r81): prioritize actionable evidence gaps in next suggestions\n\nClassify source material evidence (explicit failure, missing verification\nevidence, unverified completion claim, partial/unfinished work) from bounded\nsecret-redacted excerpts and rank reconcile Proposal.next and Host next\nsnapshot suggestions with one shared total-order comparator following:\nsource anomaly / unknown execution / conflict -> explicit failure checks &\nmissing acceptance evidence -> unverified external claim -> partial work ->\nother pending candidates -> ordinary unreviewed. Task identifiers appear\nonly inside the final deterministic string tie-break.\n\nPreserve gap-bearing content in long (>600 char) fact strings at\nmakeObservation serialization instead of blind head truncation, sort\nunmatched candidates by evidence priority before UNMATCHED_NEXT_LIMIT,\ngive task/conflict/source suggestions locatable non-generic hrefs, and\nkeep Host next cards read-only (ready=false for review cards,\nexecutable=false) with reason, missing condition and non-execution info.\nPreserve specific non-generic hrefs in next cards and normalize restored\nSnapshot suggestion order with the same comparator. Keep D02B and legacy\ndecision projections from resurrecting confirmed/excluded candidates while\npreserving surviving priority order and edited candidate titles. Matching\npartition, task progress/evidence judgements, schedule/dependency/resource/\nwrite-set protections and dispatch gates are unchanged.\n\nRefs: #780\nRefs:#780",
+  "verified": true
+}

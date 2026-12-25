@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: D04 decision repeat preview+apply after first apply is idempotent (no 422, no duplicate decision rows)
+ok 1 - D04 decision repeat preview+apply after first apply is idempotent (no 422, no duplicate decision rows)
+  ---
+  duration_ms: 4684.6286
+  type: 'test'
+  ...
+# Subtest: distinct decision previews get distinct previewId/sourceDigest, do not overwrite staged row, and concurrent apply is CAS
+ok 2 - distinct decision previews get distinct previewId/sourceDigest, do not overwrite staged row, and concurrent apply is CAS
+  ---
+  duration_ms: 3978.004
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9697.4812

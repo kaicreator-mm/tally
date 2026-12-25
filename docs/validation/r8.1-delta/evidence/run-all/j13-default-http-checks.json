@@ -1,0 +1,58 @@
+{
+  "file": "j13-default-http-checks.json",
+  "total": 4,
+  "pass": 4,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "five_outcomes_archived_over_real_http",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "recordedOutcomes": [
+          "success",
+          "failure",
+          "unconfirmed",
+          "retry",
+          "correction"
+        ],
+        "lastTotal": 5,
+        "boundaryFlagsVerified": true,
+        "secretNotLeaked": true
+      }
+    },
+    {
+      "name": "dedup_same_evidence_and_requestId_replay",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "dedupeDifferentRequestId": true,
+        "replaySameRequestId": true,
+        "totalBefore": 5,
+        "totalAfter": 6
+      }
+    },
+    {
+      "name": "exportable_candidates_with_kinds_and_no_snapshot_upgrade",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "postStatus": 200,
+        "getStatus": 200,
+        "hasReuseImproveNew": true,
+        "hasRollbackSummary": true,
+        "sample": "{\"schemaVersion\":1,\"kind\":\"FEEDBACK_EXPORT\",\"format\":\"json\",\"filename\":\"continuity-feedback-3bb57206-3287-41e6-b17d-6d2dc69bc4f8-471d937d-cc99-43fb-9944-7190114a42a3.json\",\"mimeType\":\"application/json;charset=utf-8\",\"content\":\"{\\n  \\\"schemaVersion\\\": 1,\\n  \\\"kind\\\": \\\"FEEDBACK_EXPORT\\\",\\n  \\\"policyVersion\\\": \\\"r8.1-c11-feedback-v1\\\",\\n  \\\"format\\\": \\\"json\\\",\\n  \\\"exportedAt\\\": \\\"2026-12-25T16:15:31.239Z\\\",\\n  \\\"scope\\\": {\\n    \\\"projectId\\\": \\\"3bb57206-3287-41e6-b17d-6d2dc69bc4f8\\\",\\n    \\\"versi"
+      }
+    },
+    {
+      "name": "snapshot_revision_unchanged_by_feedback",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "snapshotRevisionBefore": 8,
+        "snapshotRevisionAfter": 8,
+        "unchanged": true
+      }
+    }
+  ]
+}

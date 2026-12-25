@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: D03 containment unifies backslash separators and blocks backslash traversal on all platforms
+ok 1 - D03 containment unifies backslash separators and blocks backslash traversal on all platforms
+  ---
+  duration_ms: 2.599334
+  type: 'test'
+  ...
+# Subtest: D03 containment refuses Windows drive absolute, drive-relative and URI-like prefixes
+ok 2 - D03 containment refuses Windows drive absolute, drive-relative and URI-like prefixes
+  ---
+  duration_ms: 0.840667
+  type: 'test'
+  ...
+# Subtest: D03 containment preserves POSIX absolute, empty/control-char and symlink escape refusals
+ok 3 - D03 containment preserves POSIX absolute, empty/control-char and symlink escape refusals
+  ---
+  duration_ms: 0.703938
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 115.620971

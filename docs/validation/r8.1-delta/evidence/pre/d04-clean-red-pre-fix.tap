@@ -1,0 +1,238 @@
+TAP version 13
+# Subtest: D04-A unseeded real Tally R8 branch takeover on real GitHub + real Chrome
+not ok 1 - D04-A unseeded real Tally R8 branch takeover on real GitHub + real Chrome
+  ---
+  duration_ms: 111529.1822
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\unseeded-a-b-c.test.mjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D04-A failed: {
+      "browserTotals": {
+        "total": 10,
+        "pass": 8,
+        "fail": 2
+      },
+      "failedCases": [
+        {
+          "name": "A02_真实GitHub材料同步零任务首项直达W02-SDK缺口及来源且历史声明不判VERIFIED",
+          "pass": false,
+          "error": "link click lost scope (card href had ref/repoId) hrefBefore=#/workbench?projectId=d105b605-a6f9-4501-a67e-8791715e30fa&versionId=9c654d59-9d25-4bb1-ba07-2bf68f4154a4&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827 hashAfter=#/workbench?projectId=d105b605-a6f9-4501-a67e-8791715e30fa&versionId=9c654d59-9d25-4bb1-ba07-2bf68f4154a4&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"
+        },
+        {
+          "name": "A04_加入排序靠前无关任务A01-A02后首项仍为SDK缺口不被抢占且不预置DAG",
+          "pass": false,
+          "error": "task list failed {'status': 422, 'body': {'error': {'code': 'INVALID_INPUT', 'traceId': '5d00d5ef-5690-4bba-a25b-a87e304e4644', 'retryable': False, 'actions': [], 'path': 'limit'}}}"
+        }
+      ],
+      "exitCode": 1,
+      "nodeChecks": {
+        "stagePin": "6a0c818a7b27c4c5688d17168408de3201df869f3a4cf11d983c6ddfe1ad617b",
+        "stageFiles": 865,
+        "stageReusedEnv": false,
+        "liveGitHubChainVerified": true,
+        "branchAndMainDistinct": true,
+        "branchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "branchTree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+        "mainHead": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "localBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "localCheckoutHeadUnchangedByHost": true,
+        "w02VerifierPass": true,
+        "w02Tap": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0
+        },
+        "githubTransportGetOnly": true,
+        "githubTransportRequests": 77,
+        "githubTransportHttpErrorCount": 0,
+        "provideForbiddenPortsAbsent": true,
+        "aVerifyEngCalls": 0,
+        "ownerAccountId": "3d049b4b-1b2d-404b-b815-17c1b3c91f25",
+        "finalDb": {
+          "planEvents": 0,
+          "snapshotCount": 7,
+          "revisions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "decisionCount": 1,
+          "attempts": 0,
+          "dispatches": 0,
+          "claims": 0,
+          "handoffs": 0
+        },
+        "browserExitCode": 1,
+        "browserResultsPath": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\runs\\d04-a-GVr80w\\browser-a\\results.json"
+      },
+      "stderrTail": ""
+    }
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/unseeded-a-b-c.test.mjs:254:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: D04-B no-ADS unseeded Git project takeover, normal plan handoff and external evidence loop
+not ok 2 - D04-B no-ADS unseeded Git project takeover, normal plan handoff and external evidence loop
+  ---
+  duration_ms: 22827.7496
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\unseeded-a-b-c.test.mjs:265:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D04-B failed: {
+      "browserTotals": {
+        "total": 11,
+        "pass": 5,
+        "fail": 6
+      },
+      "failedCases": [
+        {
+          "name": "B05_经任务页正常入口导出交接提示词且仅导出未发送未派发(含390窄屏)",
+          "pass": false,
+          "error": "BLOCKED_BY_B04: normal Web requirement draft/review/freeze flow did not complete, so handoff task export was not reached (no preseeded task fallback)"
+        },
+        {
+          "name": "B06_外部纯文本声明全部完成不判VERIFIED且预览不自动生效(英文Web)",
+          "pass": false,
+          "error": "BLOCKED_BY_B05: handoff export did not complete; downstream external receipt step not run (no preseeded task fallback)"
+        },
+        {
+          "name": "B07_第二隔离目录真实Commit+部分测试经Web提交回执得到PARTIAL",
+          "pass": false,
+          "error": "BLOCKED_BY_B05: handoff export did not complete; downstream external receipt step not run (no preseeded task fallback)"
+        },
+        {
+          "name": "B08_真实回归失败证据经Web回交覆盖通过并阻断VERIFIED",
+          "pass": false,
+          "error": "BLOCKED_BY_B05: handoff export did not complete; downstream external receipt step not run (no preseeded task fallback)"
+        },
+        {
+          "name": "B09_修复后真实全量测试成功证据VERIFIED且下一项推荐发生变化",
+          "pass": false,
+          "error": "BLOCKED_BY_B05: handoff export did not complete; downstream external receipt step not run (no preseeded task fallback)"
+        },
+        {
+          "name": "B10_重复幂等与Host重启恢复全部快照历史决策和交接可追踪",
+          "pass": false,
+          "error": "BLOCKED_BY_B05: handoff export did not complete; downstream external receipt step not run (no preseeded task fallback)"
+        }
+      ],
+      "exitCode": 1,
+      "nodeOk": false,
+      "finalDb": {
+        "snapshotRevisions": [
+          1
+        ],
+        "snapshotPreviousChain": [
+          null
+        ],
+        "snapshotCount": 1,
+        "planEventSeqs": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "planEventCount": 4,
+        "decisionCount": 1,
+        "candidateEditedTitleInDecisions": true,
+        "handoffIds": [],
+        "handoffCount": 0,
+        "attempts": 0,
+        "dispatches": 0,
+        "claims": 0
+      },
+      "stderrTail": ""
+    }
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/unseeded-a-b-c.test.mjs:499:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D04-C plain ChatGPT text paste, manual candidate confirm and safe next export
+not ok 3 - D04-C plain ChatGPT text paste, manual candidate confirm and safe next export
+  ---
+  duration_ms: 10155.8906
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\unseeded-a-b-c.test.mjs:542:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D04-C failed: {
+      "browserTotals": {
+        "total": 5,
+        "pass": 4,
+        "fail": 1
+      },
+      "failedCases": [
+        {
+          "name": "C03_可手工编辑确认未关联候选且持久化后待办消除并给出具体下一项上下文",
+          "pass": false,
+          "error": "manual confirm left stale generic review-pending card: [{\"cardId\": \"c07-9b73e2ea1e287d7b848dd26f\", \"kind\": \"snapshot-suggestion\", \"intent\": \"continue_next\", \"action\": \"review-pending\", \"title\": \"有来源待归类或待核实线索，请核对、排除或改绑\", \"summary\": \"来自已确认 C06 快照的共用建议。\", \"scope\": {\"projectId\": \"d33359fb-4efa-4819-a38d-1dec3d412ff7\", \"versionId\": \"08046ed7-aa45-4b78-baaf-5cf14c5e652e\", \"repoId\": \"repo-c-d04\", \"ref\": \"main\", \"actor\": \"55198f52-8e5b-4e86-9a46-95639ccdc633\"}, \"priority\": 5, \"ready\": false, \"basis\": [\"snapshot.suggestions\", \"snapshot.revision=1\"], \"reasons\": [\"来自已确认快照建议：有来源待归类或待核实线索，请核对、排除或改绑\", \"缺证条件：缺当前独立验证通过证据或正式关联人工确认，需先补齐核对。\", \"是否允许执行：否（只读推荐；执行仍须走既有 claim/dispatch 授权及依赖/资源/写集门控）。\"], \"evidenceRefs\": [], \"gaps\": [], \"href\": \"#/workbench\", \"target\": {\"kind\": \"workbench\", \"href\": \"#/workbench\", \"projectId\": \"d33359fb-4efa-4819-a38d-1dec3d412ff7\", \"versionId\": \"08046ed7-aa45-4b78-baaf-5cf14c5e652e\"}, \"links\": [{\"kind\": \"internal\", \"label\": \"打开建议核对入口\", \"href\": \"#/workbench\"}], \"c06\": {\"method\": \"GET\", \"path\": \"/api/v1/continuity/state\", \"scope\": {\"projectId\": \"d33359fb-4efa-4819-a38d-1dec3d412ff7\", \"versionId\": \"08046ed7-aa45-4b78-baaf-5cf14c5e652e\", \"repoId\": \"repo-c-d04\", \"ref\": \"main\"}, "
+        }
+      ],
+      "exitCode": 1,
+      "nodeChecks": {
+        "shaC": "3c9b4eb206d1b1386f42820911c63ccfde82b968",
+        "listTestExit": 0,
+        "canaryFinal": {
+          "hits": 0,
+          "markerExists": false
+        },
+        "repoHeadUnchanged": true,
+        "verifyEngCalls": 0,
+        "finalDb": {
+          "snapshots": [
+            {
+              "revision": 1,
+              "tasks": 0
+            }
+          ],
+          "decisionCount": 1,
+          "attempts": 0,
+          "dispatches": 0,
+          "claims": 0
+        },
+        "realGithubCallsInC": 0
+      },
+      "stderrTail": ""
+    }
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/unseeded-a-b-c.test.mjs:660:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 159699.3173

@@ -1,0 +1,402 @@
+{
+  "id": "REAL-B",
+  "title": "独立验收 B：无 ADS / 无 Issue / 无 Tally 标识临时 Git 仓库接续",
+  "status": "PASS",
+  "environment": {
+    "platform": "win32",
+    "node": "v24.21.0",
+    "chromeUsed": false,
+    "hostEntry": "staged scripts/v220/package/start.mjs (startInstalled + real CLI child open)"
+  },
+  "sourceCategory": "real-local-git (primary) + staged-http; claims via real receipt HTTP; verifier receipts from real node --test TAP subprocesses",
+  "namespace": {
+    "projectId": "65be4133-060a-4aa7-aac6-7b525e37650f",
+    "versionId": "0a396368-e08e-49cd-9277-536e60314c3c",
+    "repoId": "repo-b-local",
+    "dataDirName": "host-db",
+    "repoDirName": "indep-sample-repo",
+    "secondDirName": "second-isolated-export"
+  },
+  "inputSummary": "新建临时 Git 仓库（无 Tally 标识、无 ADS、无 remote/Issue），提交两个独立功能与一项未完成要求；导出一项 Handoff 到第二隔离 git clone，由确定性脚本实现部分/回归/完整要求并提交（无模型调用）。",
+  "sources": {
+    "realTemporaryGit": {
+      "used": true,
+      "baseSha": "e9994275d872dc93dc27f3a8259f6d048ef286be",
+      "baseTree": "77177fbe581920ecf95aec1a2db385c7ac611b91",
+      "commit2": "d94289d2163f16db6bb67b2a60748951ed2995b0",
+      "commit3a": "68daf09e536b0c6a4ccc6cf7af7c313a7fc1dc8f",
+      "commit3b": "d12aa7f70bb87b2d905d2c3479e51f8023a9215f",
+      "finalTree": "35b8c3468ba228bec4f48f2efbd12faa422ffa8a",
+      "workerTwoCommits": [
+        "d94289d2163f16db6bb67b2a60748951ed2995b0",
+        "68daf09e536b0c6a4ccc6cf7af7c313a7fc1dc8f",
+        "d12aa7f70bb87b2d905d2c3479e51f8023a9215f"
+      ],
+      "noRemote": true
+    },
+    "simulatedTransport": {
+      "used": false,
+      "callCount": 0
+    },
+    "realGitHub": {
+      "used": false,
+      "callCount": 0
+    },
+    "modelsCalled": false
+  },
+  "progression": [
+    {
+      "step": "0-base",
+      "featureAlpha": "VERIFIED",
+      "gamma": "UNKNOWN",
+      "revision": 1
+    },
+    {
+      "step": "1-plain-text-claim",
+      "featureAlpha": "VERIFIED",
+      "gamma": "CLAIMED_ONLY",
+      "revision": 2
+    },
+    {
+      "step": "2-commit-partial-tests",
+      "commit": "d94289d2163f16db6bb67b2a60748951ed2995b0",
+      "gamma": "PARTIAL",
+      "revision": 3
+    },
+    {
+      "step": "3a-failure-evidence",
+      "commit": "68daf09e536b0c6a4ccc6cf7af7c313a7fc1dc8f",
+      "gamma": "IMPLEMENTED",
+      "revision": 4
+    },
+    {
+      "step": "3b-success-evidence",
+      "commit": "d12aa7f70bb87b2d905d2c3479e51f8023a9215f",
+      "gamma": "VERIFIED",
+      "revision": 5
+    }
+  ],
+  "handoffId": "ho-de94687dd187e83e498745c4a6992352",
+  "checks": [
+    {
+      "id": "B_REPO_CLEAN_PRECONDITIONS",
+      "pass": true,
+      "expected": "no ADS, no git remote / Issue source, zero Tally identifiers in path or tracked contents",
+      "observed": {
+        "hasAds": false,
+        "remotes": "",
+        "tallyHits": [],
+        "trackedCount": 7,
+        "pathHasTally": false
+      }
+    },
+    {
+      "id": "B_STAGED_HOST_INIT_OPEN_LOGIN",
+      "pass": true,
+      "expected": {
+        "status": 200
+      },
+      "observed": {
+        "status": 200,
+        "port": 57455
+      }
+    },
+    {
+      "id": "B_HANDOFF_EXPORTED_NOT_SENT",
+      "pass": true,
+      "expected": "handoff exported with prompt + return instructions; sent/accepted/dispatched remain false",
+      "observed": {
+        "handoffId": "ho-de94687dd187e83e498745c4a6992352",
+        "delivery": {
+          "exported": true,
+          "sent": false,
+          "accepted": false,
+          "executed": false,
+          "dispatched": false,
+          "notice": "交接已导出：不代表已发送、外部 Agent 已接单或已开始执行；Tally 未派发任何外部 Agent。回交材料导入 Tally 时也只进入预览，需人工确认。"
+        },
+        "hasMarkdown": true,
+        "hasReturnInstructions": true,
+        "writeSet": [
+          "feature-c.mjs",
+          "feature-c.test.mjs"
+        ],
+        "acceptance": [
+          "crit-gamma-a",
+          "crit-gamma-b"
+        ]
+      }
+    },
+    {
+      "id": "B_INDEPENDENT_FEATURES_TESTS_PASS_AT_BASE",
+      "pass": true,
+      "expected": "both independent feature tests really pass at base commit",
+      "observed": {
+        "alphaExit": 0,
+        "betaExit": 0,
+        "alphaEmissions": 1,
+        "betaEmissions": 1
+      }
+    },
+    {
+      "id": "B_BASE_SNAPSHOT_A_B_VERIFIED_C_UNKNOWN",
+      "pass": true,
+      "expected": "two independent features VERIFIED at base candidate while unfinished FEATURE_GAMMA is not VERIFIED",
+      "observed": {
+        "revision": 1,
+        "head": "e9994275d872dc93dc27f3a8259f6d048ef286be",
+        "tree": "77177fbe581920ecf95aec1a2db385c7ac611b91",
+        "alpha": {
+          "taskKey": {
+            "projectId": "65be4133-060a-4aa7-aac6-7b525e37650f",
+            "versionId": "0a396368-e08e-49cd-9277-536e60314c3c",
+            "phase": "implementation",
+            "taskId": "FEATURE_ALPHA"
+          },
+          "evidenceIds": [
+            "ev-ver-crit-alpha-e9994275d872-p"
+          ],
+          "progress": "VERIFIED",
+          "reconciliation": "CURRENT"
+        },
+        "beta": {
+          "taskKey": {
+            "projectId": "65be4133-060a-4aa7-aac6-7b525e37650f",
+            "versionId": "0a396368-e08e-49cd-9277-536e60314c3c",
+            "phase": "implementation",
+            "taskId": "FEATURE_BETA"
+          },
+          "evidenceIds": [
+            "ev-ver-crit-beta-e9994275d872-p"
+          ],
+          "progress": "VERIFIED",
+          "reconciliation": "CURRENT"
+        },
+        "gamma": {
+          "taskKey": {
+            "projectId": "65be4133-060a-4aa7-aac6-7b525e37650f",
+            "versionId": "0a396368-e08e-49cd-9277-536e60314c3c",
+            "phase": "implementation",
+            "taskId": "FEATURE_GAMMA"
+          },
+          "evidenceIds": [],
+          "progress": "UNKNOWN",
+          "reconciliation": "CURRENT"
+        }
+      }
+    },
+    {
+      "id": "B_STEP1_PLAIN_TEXT_CLAIM_NOT_VERIFIED",
+      "pass": true,
+      "expected": "pure text claim yields CLAIMED_ONLY (or UNKNOWN without structured claim), never VERIFIED, and receipt preview does not mutate active Snapshot revision",
+      "observed": {
+        "rawTextOnlyProgress": "UNKNOWN",
+        "withClaimLedgerProgress": "CLAIMED_ONLY",
+        "reconciliation": "CURRENT",
+        "codes": [
+          "CLAIM_ONLY_NO_VERIFIER_RECEIPT"
+        ],
+        "stateRevisionBeforeApply": 1,
+        "expectedRevisionBeforeApply": 1
+      }
+    },
+    {
+      "id": "B_STEP1_APPLIED_SNAPSHOT_CLAIMED_ONLY",
+      "pass": true,
+      "expected": "applied Snapshot records FEATURE_GAMMA CLAIMED_ONLY linked to previous revision 1",
+      "observed": {
+        "revision": 2,
+        "previousRevision": 1,
+        "gamma": {
+          "taskKey": {
+            "projectId": "65be4133-060a-4aa7-aac6-7b525e37650f",
+            "versionId": "0a396368-e08e-49cd-9277-536e60314c3c",
+            "phase": "implementation",
+            "taskId": "FEATURE_GAMMA"
+          },
+          "evidenceIds": [
+            "ev-claim-gamma-a-pv-b3a159bcf0385df668f99ee7",
+            "ev-claim-gamma-b-pv-b3a159bcf0385df668f99ee7"
+          ],
+          "progress": "CLAIMED_ONLY",
+          "reconciliation": "CURRENT"
+        }
+      }
+    },
+    {
+      "id": "B_STEP2_COMMIT_PARTIAL_TESTS_PARTIAL_PROGRESS",
+      "pass": true,
+      "expected": "Commit + partial test pass yields PARTIAL with verifier evidence and preserves open remaining criterion",
+      "observed": {
+        "commit": "d94289d2163f16db6bb67b2a60748951ed2995b0",
+        "previousCommit": "e9994275d872dc93dc27f3a8259f6d048ef286be",
+        "cleanWorktreeAfterCommit": true,
+        "partialTestExit": 0,
+        "partialPassIds": [
+          "crit-gamma-a"
+        ],
+        "previewProgress": "PARTIAL",
+        "previewCodes": [
+          "HANDOFF_RECEIPT_NOT_VERIFIER_PROOF",
+          "OPEN_ITEMS_BLOCK_VERIFIED",
+          "PARTIAL_CURRENT_VERIFIER_PASS"
+        ],
+        "snapshotProgress": "PARTIAL",
+        "snapshotRevision": 3
+      }
+    },
+    {
+      "id": "B_STEP3A_FAILING_EVIDENCE_BLOCKS_VERIFIED",
+      "pass": true,
+      "expected": "failing verifier evidence on current candidate blocks VERIFIED and emits failure-override reason; independent features unaffected",
+      "observed": {
+        "commit": "68daf09e536b0c6a4ccc6cf7af7c313a7fc1dc8f",
+        "realTestExit": 1,
+        "tapFailNames": [
+          "crit-gamma-a",
+          "crit-gamma-b"
+        ],
+        "failEvidenceIds": [
+          "ev-ver-crit-gamma-a-68daf09e536b-f",
+          "ev-ver-crit-gamma-b-68daf09e536b-f"
+        ],
+        "previewProgress": "IMPLEMENTED",
+        "codes": [
+          "RECEIPT_FAILURE_OVERRIDES"
+        ],
+        "alphaAfterCRegression": "VERIFIED",
+        "betaAfterCRegression": "VERIFIED",
+        "snapshotProgress": "IMPLEMENTED",
+        "snapshotRevision": 4
+      }
+    },
+    {
+      "id": "B_STEP3B_SUCCESS_EVIDENCE_VERIFIED_CURRENT",
+      "pass": true,
+      "expected": "only after all required criteria pass on the current commit+tree does FEATURE_GAMMA become VERIFIED/CURRENT in Snapshot",
+      "observed": {
+        "commit": "d12aa7f70bb87b2d905d2c3479e51f8023a9215f",
+        "realTestExit": 0,
+        "previewProgress": "VERIFIED",
+        "previewCodes": [
+          "ALL_CRITERIA_VERIFIED_CURRENT",
+          "HANDOFF_RECEIPT_NOT_VERIFIER_PROOF"
+        ],
+        "finalSnapshot": {
+          "revision": 5,
+          "previousRevision": 4,
+          "progress": "VERIFIED",
+          "reconciliation": "CURRENT",
+          "hasCurrentPassIds": true,
+          "evidenceIds": [
+            "ev-claim-gamma-a-pv-b3a159bcf0385df668f99ee7",
+            "ev-claim-gamma-b-pv-b3a159bcf0385df668f99ee7",
+            "ev-ver-crit-gamma-a-68daf09e536b-f",
+            "ev-ver-crit-gamma-a-d12aa7f70bb8-p",
+            "ev-ver-crit-gamma-a-d94289d2163f-p",
+            "ev-ver-crit-gamma-b-68daf09e536b-f",
+            "ev-ver-crit-gamma-b-d12aa7f70bb8-p"
+          ]
+        },
+        "alphaFinal": "VERIFIED",
+        "betaFinal": "VERIFIED"
+      }
+    },
+    {
+      "id": "B_DIRTY_UNCOMMITTED_NOT_DELIVERED_AND_REPO_UNTOUCHED",
+      "pass": true,
+      "expected": "local git flags uncommitted dirty paths (committed=false); dirty write-set blocks VERIFIED and sets STALE; Host never mutates git HEAD",
+      "observed": {
+        "worktreeDirty": true,
+        "unstaged": [
+          "feature-c.mjs"
+        ],
+        "committedFlag": false,
+        "dirtyTaskProgress": "PARTIAL",
+        "dirtyTaskReconciliation": "STALE",
+        "dirtyTaskCodes": [
+          "ALL_PASS_BLOCKED_BY_RECONCILIATION",
+          "STALE_RELEVANT_INPUT_CHANGE",
+          "SUGGESTED_MATCH_NOT_COMPLETION_PROOF"
+        ],
+        "headUnchangedByRead": true,
+        "cleanAfterFixtureRestore": true
+      }
+    },
+    {
+      "id": "B_SNAPSHOT_HISTORY_APPEND_ONLY_ALL_5_REVISIONS_RETAINED",
+      "pass": true,
+      "expected": "revisions 1..5 all retained unmodified in Store; zero attempts, zero dispatch_requests, zero claims created by continuity flow",
+      "observed": {
+        "revisions": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "allSnapshotsByteEqual": true,
+        "counts": {
+          "continuity_snapshots": 5,
+          "continuity_handoffs": 1,
+          "attempts": 0,
+          "dispatch_requests": 0,
+          "claims": 0
+        }
+      }
+    },
+    {
+      "id": "B_BARE_START_MJS_CHILD_REOPENS_DB_AND_READS_IDENTICAL_SNAPSHOT",
+      "pass": true,
+      "expected": "real staged start.mjs CLI child (no test ports) reopens DB, returns identical VERIFIED Snapshot and apply receipt",
+      "observed": {
+        "loginStatus": 200,
+        "stateStatus": 200,
+        "stateEqualsSnap5": true,
+        "applyReceiptStatus": 200,
+        "applyReceiptSnapshotMatches": true,
+        "generation": 1,
+        "pinMatch": true,
+        "exitCode": 0
+      }
+    }
+  ],
+  "passFailSkip": {
+    "pass": 13,
+    "fail": 0,
+    "skip": 0
+  },
+  "exitCodes": {
+    "hostChecks": 0,
+    "journeyExitCode": 0
+  },
+  "commands": [
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step0-alpha)",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step0-beta)",
+    "POST /api/v1/continuity/apply tag=step1 -> 200",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap --test-name-pattern=crit-gamma-a feature-c.test.mjs (cwd=second-isolated-export, tag=step2-partial-gamma-a)",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step2-alpha)",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step2-beta)",
+    "POST /api/v1/continuity/apply tag=step2 -> 200",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3a-full-fail)",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3a-alpha)",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3a-beta)",
+    "POST /api/v1/continuity/apply tag=step3a -> 200",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-c.test.mjs (cwd=second-isolated-export, tag=step3b-full-pass)",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-a.test.mjs (cwd=second-isolated-export, tag=step3b-alpha)",
+    "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\18972_1798214941719\\node.exe --test --test-reporter=tap feature-b.test.mjs (cwd=second-isolated-export, tag=step3b-beta)",
+    "POST /api/v1/continuity/apply tag=step3b -> 200"
+  ],
+  "expected": "声明（CLAIMED_ONLY）→ 部分实现/部分证据（PARTIAL）→ 失败证据覆盖（非 VERIFIED）→ 全条件当前独立证据（VERIFIED/CURRENT），且全程可重启恢复",
+  "observedSummary": "all B checks passed",
+  "evidencePaths": [
+    "acceptance-b.json",
+    "acceptance-b-handoff-gamma.md",
+    "acceptance-b-handoff-gamma.json",
+    "acceptance-b-runs/"
+  ],
+  "gaps": [
+    "无 ADS 仓库的任务清单来自 Host 本地只读计划投影种子（plan_events + workflows 端口），非 ADS 冻结节点；回交声明与验证者回执分开存储（kind=CLAIM vs kind=RECEIPT）。"
+  ],
+  "durationMs": 17492
+}

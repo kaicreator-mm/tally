@@ -1,0 +1,76 @@
+{
+  "host": "cc@192.168.100.200",
+  "platform": "linux x64",
+  "nodeVersion": "v24.24.0",
+  "commit": "7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7",
+  "tree": "1346eeb400ac2b018f0ed3153169aa268eef4bf9",
+  "remoteDir": "/tmp/tally-r81-d04-linux-sPfqYnDZ",
+  "sha256Identical": true,
+  "localShaMap": {
+    "apps/tally-host/src/continuity/scope.ts": "699abbb4c807d2dde3970d1e7405b300d734b5f37df0bef016f1be2831027b37",
+    "tests/v220/nodes/R81/C01/host-scope.test.mjs": "1805da62f538c46980e689e85133b2d1177d0424451352bf08692e18881c8adc",
+    "tests/v220/nodes/R81/C01/inventory.test.mjs": "5662f12cd9f250ba36bd430fb6fa05c0bdd6ba81bbff1483f8d1df199a05c466",
+    "tests/v220/nodes/R81/D03/workspace-path.test.mjs": "c827f5f6651c457d737a340b7329aeac46a192d25d6a366c6af37ab9c57db67a",
+    "tests/v220/nodes/R81/C03/evidence-progress.test.mjs": "d37cbcec254c368c321f48f8d078f9975eb80049c9fd68c6b34993faaf2c4e84"
+  },
+  "remoteShaMap": {
+    "apps/tally-host/src/continuity/scope.ts": "699abbb4c807d2dde3970d1e7405b300d734b5f37df0bef016f1be2831027b37",
+    "tests/v220/nodes/R81/C01/host-scope.test.mjs": "1805da62f538c46980e689e85133b2d1177d0424451352bf08692e18881c8adc",
+    "tests/v220/nodes/R81/C01/inventory.test.mjs": "5662f12cd9f250ba36bd430fb6fa05c0bdd6ba81bbff1483f8d1df199a05c466",
+    "tests/v220/nodes/R81/D03/workspace-path.test.mjs": "c827f5f6651c457d737a340b7329aeac46a192d25d6a366c6af37ab9c57db67a",
+    "tests/v220/nodes/R81/C03/evidence-progress.test.mjs": "d37cbcec254c368c321f48f8d078f9975eb80049c9fd68c6b34993faaf2c4e84"
+  },
+  "results": [
+    {
+      "suite": "tests/v220/nodes/R81/C01/host-scope.test.mjs",
+      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/host-scope.test.mjs\"",
+      "exitCode": 0,
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "logFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-linux-C01-host-scope.tap"
+    },
+    {
+      "suite": "tests/v220/nodes/R81/C01/inventory.test.mjs",
+      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C01/inventory.test.mjs\"",
+      "exitCode": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0,
+      "logFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-linux-C01-inventory.tap"
+    },
+    {
+      "suite": "tests/v220/nodes/R81/D03/workspace-path.test.mjs",
+      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/D03/workspace-path.test.mjs\"",
+      "exitCode": 0,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "logFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-linux-D03-workspace-path.tap"
+    },
+    {
+      "suite": "tests/v220/nodes/R81/C03/evidence-progress.test.mjs",
+      "command": "cd \"/tmp/tally-r81-d04-linux-sPfqYnDZ\" && C01_TMP_BASE=\"/tmp/tally-r81-d04-linux-sPfqYnDZ/tmp-c01\" /home/cc/are-acceptance/node/bin/node --test --test-reporter=tap \"tests/v220/nodes/R81/C03/evidence-progress.test.mjs\"",
+      "exitCode": 0,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "logFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-linux-C03-evidence-progress.tap"
+    }
+  ],
+  "totals": {
+    "tests": 28,
+    "pass": 28,
+    "fail": 0,
+    "skipped": 0
+  },
+  "areDirectoryUntouched": true,
+  "areMtimeBefore": "2026-12-24 21:41:13.625000372 +0800",
+  "areMtimeAfter": "2026-12-24 21:41:13.625000372 +0800",
+  "allPass": true,
+  "note": "D03 verified items (host-scope 9 + inventory 6 + workspace-path 3 = 18) plus affected pure reconcile evidence-progress (10). Run per-file via real remote node --test; ARE app directory never modified (node binary executed only)."
+}

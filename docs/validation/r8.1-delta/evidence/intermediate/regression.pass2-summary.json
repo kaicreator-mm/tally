@@ -1,0 +1,921 @@
+{
+  "headSha": "4e702866536b25963f3aed87d26d0e4175c73e84",
+  "headTree": "5bd3b46c808fe4337545a1483d67aa81a9502936",
+  "allPass": false,
+  "results": [
+    {
+      "id": "unseeded-a-b-c-full",
+      "pass": true,
+      "exitCode": 0,
+      "tap": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "durationMs": 185201,
+      "summary": {
+        "tail": [
+          "  ...",
+          "1..3",
+          "# tests 3",
+          "# suites 0",
+          "# pass 3",
+          "# fail 0",
+          "# cancelled 0",
+          "# skipped 0",
+          "# todo 0",
+          "# duration_ms 185061.3796"
+        ]
+      },
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-unseeded-a-b-c-full.stdout.log"
+    },
+    {
+      "id": "local-matrix",
+      "pass": false,
+      "exitCode": 1,
+      "tap": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "cancelled": null
+      },
+      "durationMs": 532394,
+      "summary": {
+        "matrixTotal": 44,
+        "passRows": 43,
+        "failRows": [
+          {
+            "id": "reg-M01",
+            "status": "FAIL",
+            "exitCodes": [
+              1
+            ],
+            "observed": {
+              "tests": 15,
+              "pass": 14,
+              "fail": 1,
+              "skipped": 0,
+              "cancelled": 0,
+              "durationMs": 82841
+            }
+          }
+        ],
+        "headSha": "4e702866536b25963f3aed87d26d0e4175c73e84",
+        "sourceTree": "5bd3b46c808fe4337545a1483d67aa81a9502936",
+        "byId": {
+          "tsc-contracts": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "tsc-business": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "tsc-host": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "tsc-web": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "web-npm-test": {
+            "status": "PASS",
+            "pass": 171,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "web-npm-build": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "verify-W01": {
+            "status": "PASS",
+            "pass": 97,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "verify-W02": {
+            "status": "PASS",
+            "pass": 15,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "verify-W04": {
+            "status": "PASS",
+            "pass": 4,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "verify-W06": {
+            "status": "PASS",
+            "pass": 5,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "verify-W10": {
+            "status": "PASS",
+            "pass": 3,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "verify-R8-unregistered-contract": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              2
+            ]
+          },
+          "verify-C12-unregistered-contract": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              2
+            ]
+          },
+          "local-C01": {
+            "status": "PASS",
+            "pass": 35,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C02": {
+            "status": "PASS",
+            "pass": 33,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C03": {
+            "status": "PASS",
+            "pass": 35,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C04": {
+            "status": "PASS",
+            "pass": 30,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C05": {
+            "status": "PASS",
+            "pass": 25,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C06": {
+            "status": "PASS",
+            "pass": 30,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C07": {
+            "status": "PASS",
+            "pass": 19,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C08": {
+            "status": "PASS",
+            "pass": 23,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C09": {
+            "status": "PASS",
+            "pass": 20,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C10": {
+            "status": "PASS",
+            "pass": 23,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C11": {
+            "status": "PASS",
+            "pass": 29,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "local-C12": {
+            "status": "PASS",
+            "pass": 28,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "R8-node-tests": {
+            "status": "PASS",
+            "pass": 5,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "R8-W01-W02-W04-W06-W10-node-sum": {
+            "status": "PASS",
+            "pass": 129,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "reg-A02": {
+            "status": "PASS",
+            "pass": 38,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "reg-A01": {
+            "status": "PASS",
+            "pass": 39,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "reg-H04": {
+            "status": "PASS",
+            "pass": 68,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "reg-K03": {
+            "status": "PASS",
+            "pass": 12,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "reg-M01": {
+            "status": "FAIL",
+            "pass": 14,
+            "fail": 1,
+            "skip": 0,
+            "exitCodes": [
+              1
+            ]
+          },
+          "reg-business-unit": {
+            "status": "PASS",
+            "pass": 196,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "cutover-smoke-real-stage": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "cutover-smoke-browser-real-stage": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "browser-W02-browser": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "browser-W02-project-create-browser": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "browser-W02-settings-preferences-browser": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "browser-W04-browser": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "browser-W06-browser": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "browser-W10-browser": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "browser-R8-browser": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "browser-R8-production": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          },
+          "stage-mjs-final": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0,
+            "exitCodes": [
+              0
+            ]
+          }
+        }
+      },
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-local-matrix.stdout.log"
+    },
+    {
+      "id": "delta-node-suites",
+      "pass": true,
+      "exitCode": 0,
+      "tap": {
+        "tests": 60,
+        "pass": 60,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "durationMs": 45947,
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-delta-node-suites.stdout.log"
+    },
+    {
+      "id": "d03-win-c01-15",
+      "pass": true,
+      "exitCode": 0,
+      "tap": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "durationMs": 495,
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-d03-win-c01-15.stdout.log"
+    },
+    {
+      "id": "d01-real-browser",
+      "pass": true,
+      "exitCode": 0,
+      "tap": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "cancelled": null
+      },
+      "durationMs": 64397,
+      "summary": {
+        "runDir": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d01\\run-PBxSVh",
+        "overallPass": true,
+        "totals": {
+          "cases": 10,
+          "pass": 10,
+          "fail": 0,
+          "checks": 70,
+          "checksPass": 70,
+          "checksFail": 0
+        },
+        "browserTotals": {
+          "cases": 10,
+          "pass": 10,
+          "fail": 0,
+          "checks": 70,
+          "checksPass": 70,
+          "checksFail": 0
+        },
+        "caseCount": 10,
+        "cases": [
+          {
+            "name": "D01-T01",
+            "pass": true
+          },
+          {
+            "name": "D01-T02",
+            "pass": true
+          },
+          {
+            "name": "D01-T03",
+            "pass": true
+          },
+          {
+            "name": "D01-T04",
+            "pass": true
+          },
+          {
+            "name": "D01-T05",
+            "pass": true
+          },
+          {
+            "name": "D01-T06",
+            "pass": true
+          },
+          {
+            "name": "D01-T07",
+            "pass": true
+          },
+          {
+            "name": "D01-T08",
+            "pass": true
+          },
+          {
+            "name": "D01-T09",
+            "pass": true
+          },
+          {
+            "name": "D01-T10",
+            "pass": true
+          }
+        ]
+      },
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-d01-real-browser.stdout.log"
+    },
+    {
+      "id": "run-all-seeded-and-J",
+      "pass": false,
+      "exitCode": 1,
+      "tap": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "cancelled": null
+      },
+      "durationMs": 448352,
+      "summary": {
+        "allPass": false,
+        "headSha": "4e702866536b25963f3aed87d26d0e4175c73e84",
+        "sourceTree": "5bd3b46c808fe4337545a1483d67aa81a9502936",
+        "A": {
+          "status": "PARTIAL_WITH_EXPLICIT_GAPS",
+          "statusCounts": {
+            "PASS": 20,
+            "FAIL": 1,
+            "ENV_BLOCKED": 0,
+            "NOT_RUN": 0
+          },
+          "passFailSkip": {
+            "pass": 20,
+            "fail": 1,
+            "skip": 0
+          }
+        },
+        "B": {
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 13,
+            "fail": 0,
+            "skip": 0
+          }
+        },
+        "JMain": {
+          "pass": 12,
+          "fail": 3,
+          "rows": [
+            {
+              "id": "J01",
+              "status": "PASS",
+              "pass": 13,
+              "fail": 0
+            },
+            {
+              "id": "J02",
+              "status": "PASS",
+              "pass": 2,
+              "fail": 0
+            },
+            {
+              "id": "J03",
+              "status": "PASS",
+              "pass": 3,
+              "fail": 0
+            },
+            {
+              "id": "J04",
+              "status": "PASS",
+              "pass": 3,
+              "fail": 0
+            },
+            {
+              "id": "J05",
+              "status": "FAIL",
+              "pass": 2,
+              "fail": 1
+            },
+            {
+              "id": "J06",
+              "status": "PASS",
+              "pass": 5,
+              "fail": 0
+            },
+            {
+              "id": "J07",
+              "status": "PASS",
+              "pass": 3,
+              "fail": 0
+            },
+            {
+              "id": "J08",
+              "status": "FAIL",
+              "pass": 4,
+              "fail": 1
+            },
+            {
+              "id": "J09",
+              "status": "FAIL",
+              "pass": 0,
+              "fail": 1
+            },
+            {
+              "id": "J10",
+              "status": "PASS",
+              "pass": 5,
+              "fail": 0
+            },
+            {
+              "id": "J11",
+              "status": "PASS",
+              "pass": 6,
+              "fail": 0
+            },
+            {
+              "id": "J12",
+              "status": "PASS",
+              "pass": 2,
+              "fail": 0
+            },
+            {
+              "id": "J13",
+              "status": "PASS",
+              "pass": 4,
+              "fail": 0
+            },
+            {
+              "id": "J14",
+              "status": "PASS",
+              "pass": 9,
+              "fail": 0
+            },
+            {
+              "id": "J15",
+              "status": "PASS",
+              "pass": 3,
+              "fail": 0
+            }
+          ]
+        },
+        "jById": {
+          "J01": {
+            "status": "PASS",
+            "pass": 13,
+            "fail": 0,
+            "skip": 0
+          },
+          "J01-SHELL-IMPORT-ROUTE": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0
+          },
+          "J02": {
+            "status": "PASS",
+            "pass": 2,
+            "fail": 0,
+            "skip": 0
+          },
+          "J03": {
+            "status": "PASS",
+            "pass": 3,
+            "fail": 0,
+            "skip": 0
+          },
+          "J04": {
+            "status": "PASS",
+            "pass": 3,
+            "fail": 0,
+            "skip": 0
+          },
+          "J05": {
+            "status": "FAIL",
+            "pass": 2,
+            "fail": 1,
+            "skip": 0
+          },
+          "J06": {
+            "status": "PASS",
+            "pass": 5,
+            "fail": 0,
+            "skip": 0
+          },
+          "J07": {
+            "status": "PASS",
+            "pass": 3,
+            "fail": 0,
+            "skip": 0
+          },
+          "J08": {
+            "status": "FAIL",
+            "pass": 4,
+            "fail": 1,
+            "skip": 0
+          },
+          "J09": {
+            "status": "FAIL",
+            "pass": 0,
+            "fail": 1,
+            "skip": 0
+          },
+          "J10": {
+            "status": "PASS",
+            "pass": 5,
+            "fail": 0,
+            "skip": 0
+          },
+          "J11": {
+            "status": "PASS",
+            "pass": 6,
+            "fail": 0,
+            "skip": 0
+          },
+          "J12": {
+            "status": "PASS",
+            "pass": 2,
+            "fail": 0,
+            "skip": 0
+          },
+          "J13": {
+            "status": "PASS",
+            "pass": 4,
+            "fail": 0,
+            "skip": 0
+          },
+          "J13-DEFAULT-FEEDBACK-RESTART": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0
+          },
+          "J13-STORE-WIRED-FEEDBACK": {
+            "status": "PASS",
+            "pass": 1,
+            "fail": 0,
+            "skip": 0
+          },
+          "J14": {
+            "status": "PASS",
+            "pass": 9,
+            "fail": 0,
+            "skip": 0
+          },
+          "C12-CROSS-USER-ISOLATION": {
+            "status": "PASS",
+            "pass": 3,
+            "fail": 0,
+            "skip": 0
+          },
+          "J15": {
+            "status": "PASS",
+            "pass": 3,
+            "fail": 0,
+            "skip": 0
+          }
+        }
+      },
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-run-all-seeded-and-J.stdout.log"
+    },
+    {
+      "id": "git-diff-check",
+      "pass": true,
+      "exitCode": 0,
+      "tap": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "cancelled": null
+      },
+      "durationMs": 102,
+      "summary": {
+        "stdout": ""
+      },
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-git-diff-check.stdout.log"
+    },
+    {
+      "id": "git-diff-check-worktree",
+      "pass": true,
+      "exitCode": 0,
+      "tap": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "cancelled": null
+      },
+      "durationMs": 101,
+      "summary": {
+        "stdout": ""
+      },
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-git-diff-check-worktree.stdout.log"
+    },
+    {
+      "id": "task-check",
+      "pass": true,
+      "exitCode": 0,
+      "tap": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "cancelled": null
+      },
+      "durationMs": 555,
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-task-check.stdout.log"
+    },
+    {
+      "id": "check-trailers",
+      "pass": true,
+      "exitCode": 0,
+      "tap": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "cancelled": null
+      },
+      "durationMs": 420,
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-check-trailers.stdout.log"
+    },
+    {
+      "id": "r8.1-sha256sums",
+      "pass": true,
+      "exitCode": 0,
+      "tap": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "cancelled": null
+      },
+      "durationMs": 242,
+      "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-r8.1-sha256sums.stdout.log",
+      "okCount": 219,
+      "totalCount": 219
+    }
+  ]
+}

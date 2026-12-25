@@ -1,0 +1,15 @@
+{
+  "id": "delta-suites-and-regressions",
+  "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe --test --test-reporter=tap tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs tests/v220/nodes/R81/D02C/evidence-priority.test.mjs tests/v220/nodes/R81/D03/workspace-path.test.mjs tests/v220/journeys/r81-delta/supervisor-metadata-resilience.test.mjs tests/v220/journeys/r81-delta/preview-decision-idempotence.test.mjs tests/v220/journeys/r81-delta/scope-priority-and-coverage.test.mjs",
+  "exitCode": 0,
+  "durationMs": 66561,
+  "tap": {
+    "tests": 68,
+    "pass": 68,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-postfix-delta-suites-and-regressions.stdout.log",
+  "errFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-postfix-delta-suites-and-regressions.stderr.log"
+}

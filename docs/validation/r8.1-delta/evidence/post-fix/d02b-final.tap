@@ -1,0 +1,71 @@
+TAP version 13
+# Subtest: D02B-T01 无ADS无任务项目可人工确认候选并经 continuity/Snapshot 持久化且不建任务
+ok 1 - D02B-T01 无ADS无任务项目可人工确认候选并经 continuity/Snapshot 持久化且不建任务
+  ---
+  duration_ms: 2624.9296
+  type: 'test'
+  ...
+# Subtest: D02B-T02 README未完成要求被识别为候选、排除已完成项且敏感内容脱敏
+ok 2 - D02B-T02 README未完成要求被识别为候选、排除已完成项且敏感内容脱敏
+  ---
+  duration_ms: 4010.737
+  type: 'test'
+  ...
+# Subtest: D02B-T03 编辑候选标题与说明后确认，差异可核对且刷新后恢复编辑内容
+ok 3 - D02B-T03 编辑候选标题与说明后确认，差异可核对且刷新后恢复编辑内容
+  ---
+  duration_ms: 3534.0143
+  type: 'test'
+  ...
+# Subtest: D02B-T04 有已有任务时可选择关联，纠正关联保留决定历史与不可变快照历史
+ok 4 - D02B-T04 有已有任务时可选择关联，纠正关联保留决定历史与不可变快照历史
+  ---
+  duration_ms: 4536.5658
+  type: 'test'
+  ...
+# Subtest: D02B-T05 忽略错误候选经 EXCLUDE 持久化，刷新/重复读取不复活且不产生全已核对假象
+ok 5 - D02B-T05 忽略错误候选经 EXCLUDE 持久化，刷新/重复读取不复活且不产生全已核对假象
+  ---
+  duration_ms: 767.1539
+  type: 'test'
+  ...
+# Subtest: D02B-T06 真实Host局部与真实Chrome证明确认/忽略/保留/取消持久化且刷新与重启后恢复
+ok 6 - D02B-T06 真实Host局部与真实Chrome证明确认/忽略/保留/取消持久化且刷新与重启后恢复
+  ---
+  duration_ms: 14418.9738
+  type: 'test'
+  ...
+# realChrome={"version":"159.0.8154.113","phase1":{"ok":true,"phase":"phase1","applyPosts":1,"afterReloadUnmatchedCount":5,"pageErrors":[],"externalUrls":[],"badWrites":[],"chromeVersion":"159.0.8154.113"},"phase2":{"ok":true,"phase":"phase2","applyPosts":0,"requirementUrl":"http://127.0.0.1:52095/\#/requirements?projectId=6ca50bd9-32be-445d-a42d-5449dd5f86ea&versionId=54e09b80-b51b-4ac2-a6ae-a7b8d37544de&repoId=r-d02b-web&ref=main&sourceId=local-candidate%3Ar-d02b-web%3Acand-d3e646ea9ba58a7ffa0c0591","pageErrors":[],"externalUrls":[],"badWrites":[],"chromeVersion":"159.0.8154.113"}}
+# Subtest: D02B-T07 重复导入与重复确认不重复候选、任务或执行，requestId 重放返回原快照
+ok 7 - D02B-T07 重复导入与重复确认不重复候选、任务或执行，requestId 重放返回原快照
+  ---
+  duration_ms: 4843.2457
+  type: 'test'
+  ...
+# Subtest: D02B-T08 取消候选处理与未确认预览均无业务写入或业务状态变化
+ok 8 - D02B-T08 取消候选处理与未确认预览均无业务写入或业务状态变化
+  ---
+  duration_ms: 2708.0078
+  type: 'test'
+  ...
+# Subtest: D02B-T09 跨项目任务键、来源、预览ID与无权限用户均被拒绝且不串写数据
+ok 9 - D02B-T09 跨项目任务键、来源、预览ID与无权限用户均被拒绝且不串写数据
+  ---
+  duration_ms: 3120.6428
+  type: 'test'
+  ...
+# Subtest: D02B-T10 无正式任务创建条件时给出可执行下一步并携带候选上下文进入既有需求/计划流程
+ok 10 - D02B-T10 无正式任务创建条件时给出可执行下一步并携带候选上下文进入既有需求/计划流程
+  ---
+  duration_ms: 2695.0175
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44324.5003

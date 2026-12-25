@@ -1,0 +1,547 @@
+TAP version 13
+# Subtest: D01 CONTROL pure import flow: confirmImport keeps repoId, slash ref and rootRef in selection
+ok 1 - D01 CONTROL pure import flow: confirmImport keeps repoId, slash ref and rootRef in selection
+  ---
+  duration_ms: 399.446
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL ContinuityImport cancel: never calls bind/done, enters cancelled state
+ok 2 - D01 CONTROL ContinuityImport cancel: never calls bind/done, enters cancelled state
+  ---
+  duration_ms: 35.1072
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL client scope: non-main next/state forward repoId+ref while default main next keeps C08 parity
+ok 3 - D01 CONTROL client scope: non-main next/state forward repoId+ref while default main next keeps C08 parity
+  ---
+  duration_ms: 16.4959
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL Resume given explicit non-main scope queries state/next and ProjectActions in that scope
+ok 4 - D01 CONTROL Resume given explicit non-main scope queries state/next and ProjectActions in that scope
+  ---
+  duration_ms: 57.9172
+  type: 'test'
+  ...
+# Subtest: D01 RED pure project switch: selectImportProject must not carry previous project branch ref unchecked into new project
+not ok 5 - D01 RED pure project switch: selectImportProject must not carry previous project branch ref unchecked into new project
+  ---
+  duration_ms: 1.6679
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:200:1'
+  failureType: 'testCodeFailure'
+  error: 'previous project branch ref must not silently carry into another project (import.ts selectImportProject)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'task/tally-i779-r8-web-element-adoption'
+  actual: 'task/tally-i779-r8-web-element-adoption'
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:206:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED ContinuityImport done: confirmed selection repoId and slash ref are lost at done callback boundary
+not ok 6 - D01 RED ContinuityImport done: confirmed selection repoId and slash ref are lost at done callback boundary
+  ---
+  duration_ms: 56.7524
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:209:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    done lost repoId: raw args=["p1","v1"]
+    + actual - expected
+    
+    + undefined
+    - 'repo-r8-web'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'repo-r8-web'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:236:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED shell navigation: navigate({page:workbench}) from branch URL must keep repoId/ref in hash
+not ok 7 - D01 RED shell navigation: navigate({page:workbench}) from branch URL must keep repoId/ref in hash
+  ---
+  duration_ms: 127.8201
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:240:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    shell navigation stripped repoId/ref from hash: actual=#/workbench?projectId=p1&versionId=v1
+    + actual - expected
+    
+    + {}
+    - {
+    -   ref: 'task/tally-i779-r8-web-element-adoption',
+    -   repoId: 'repo-r8-web'
+    - }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    repoId: 'repo-r8-web'
+    ref: 'task/tally-i779-r8-web-element-adoption'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:251:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED registry import initialSelection: URL repoId is dropped while ref is read (isolated URL-init seam)
+not ok 8 - D01 RED registry import initialSelection: URL repoId is dropped while ref is read (isolated URL-init seam)
+  ---
+  duration_ms: 107.4199
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:255:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    initialSelection dropped repoId: {"projectId":"p1","versionId":"v1","ref":"task/tally-i779-r8-web-element-adoption"}
+    + actual - expected
+    
+    + undefined
+    - 'repo-r8-web'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'repo-r8-web'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:264:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED registry task entry: task detail ContinuityResume scope hardcodes ref main and omits repoId (isolated URL seam)
+not ok 9 - D01 RED registry task entry: task detail ContinuityResume scope hardcodes ref main and omits repoId (isolated URL seam)
+  ---
+  duration_ms: 200.5074
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:268:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    task entry hardcoded main ref: scope={"projectId":"p1","versionId":"v1","ref":"main"}
+    + actual - expected
+    
+    + 'main'
+    - 'task/tally-i779-r8-web-element-adoption'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'task/tally-i779-r8-web-element-adoption'
+  actual: 'main'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:283:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repoId/ref and falls back to main (isolated URL seam)
+not ok 10 - D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repoId/ref and falls back to main (isolated URL seam)
+  ---
+  duration_ms: 252.3757
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:287:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Chat Resume scope ref missing/defaulted to main: {"projectId":"p1","versionId":"v1"}
+    + actual - expected
+    
+    + 'main'
+    - 'task/tally-i779-r8-web-element-adoption'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'task/tally-i779-r8-web-element-adoption'
+  actual: 'main'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:306:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED registry onScopeChange: switching project on branch-scoped URL must not write stale repoId/ref onto new project
+not ok 11 - D01 RED registry onScopeChange: switching project on branch-scoped URL must not write stale repoId/ref onto new project
+  ---
+  duration_ms: 146.0294
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:310:1'
+  failureType: 'testCodeFailure'
+  error: 'stale p1 repoId/ref leaked onto switched project p2 URL: hash=#/projects?projectId=p2&versionId=v9&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption scope={"repoId":"repo-r8-web","ref":"task/tally-i779-r8-web-element-adoption"}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:324:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED Resume task links: task table hrefs from branch scope drop repoId/ref
+not ok 12 - D01 RED Resume task links: task table hrefs from branch scope drop repoId/ref
+  ---
+  duration_ms: 37.7487
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:328:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    task link dropped repoId/ref: #/implementation?projectId=p1&versionId=v1&taskId=T_BRANCH
+    + actual - expected
+    
+    + {}
+    - {
+    -   ref: 'task/tally-i779-r8-web-element-adoption',
+    -   repoId: 'repo-r8-web'
+    - }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    repoId: 'repo-r8-web'
+    ref: 'task/tally-i779-r8-web-element-adoption'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:340:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED Resume DAG read: /stage request omits branch repoId/ref even with explicit branch scope prop
+not ok 13 - D01 RED Resume DAG read: /stage request omits branch repoId/ref even with explicit branch scope prop
+  ---
+  duration_ms: 47.1995
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:344:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    /stage query missing branch ref: /stage?projectId=p1&versionId=v1&phase=implementation
+    + actual - expected
+    
+    + undefined
+    - 'task/tally-i779-r8-web-element-adoption'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'task/tally-i779-r8-web-element-adoption'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:358:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED Resume DAG node links: rendered DAG links drop repoId/ref
+not ok 14 - D01 RED Resume DAG node links: rendered DAG links drop repoId/ref
+  ---
+  duration_ms: 54.6547
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:362:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    DAG link dropped repoId/ref: #/implementation?projectId=p1&versionId=v1&taskId=T_BRANCH
+    + actual - expected
+    
+    + {}
+    - {
+    -   ref: 'task/tally-i779-r8-web-element-adoption',
+    -   repoId: 'repo-r8-web'
+    - }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    repoId: 'repo-r8-web'
+    ref: 'task/tally-i779-r8-web-element-adoption'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:376:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED Resume project switch: switching to another project queries it with previous project repoId/ref
+not ok 15 - D01 RED Resume project switch: switching to another project queries it with previous project repoId/ref
+  ---
+  duration_ms: 53.6527
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:380:1'
+  failureType: 'testCodeFailure'
+  error: 'switched project p2 queried with previous project p1 repoId/ref: /continuity/state?projectId=p2&versionId=v9&repoId=repo-r8-web&ref=task%2Ftally-i779-r8-web-element-adoption'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:399:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D01 RED end-to-end import journey (real page confirm, no hand-typed deep links): repoId/ref and branch anchor survive to URL/projects/workbench/task/Chat/DAG
+    # Subtest: precondition: real import form previewed and confirmed selected slash branch and repo
+    ok 1 - precondition: real import form previewed and confirmed selected slash branch and repo
+      ---
+      duration_ms: 0.5376
+      type: 'test'
+      ...
+    # Subtest: Import done passes repoId and ref from confirmed selection
+    not ok 2 - Import done passes repoId and ref from confirmed selection
+      ---
+      duration_ms: 0.4511
+      type: 'test'
+      location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:539:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        done args missing repoId
+        + actual - expected
+        
+        + undefined
+        - 'repo-r8-web'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'repo-r8-web'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:542:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1402:25)
+        Test.start (node:internal/test_runner/test:1262:17)
+        TestContext.test (node:internal/test_runner/test:400:20)
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:539:11)
+        async Test.run (node:internal/test_runner/test:1409:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+      ...
+    # Subtest: URL after import confirmation carries repoId and ref
+    not ok 3 - URL after import confirmation carries repoId and ref
+      ---
+      duration_ms: 0.3535
+      type: 'test'
+      location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:546:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+        + {}
+        - {
+        -   ref: 'task/tally-i779-r8-web-element-adoption',
+        -   repoId: 'repo-r8-web'
+        - }
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        repoId: 'repo-r8-web'
+        ref: 'task/tally-i779-r8-web-element-adoption'
+      actual:
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:548:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1402:25)
+        Test.start (node:internal/test_runner/test:1262:17)
+        TestContext.test (node:internal/test_runner/test:400:20)
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:546:11)
+        async Test.run (node:internal/test_runner/test:1409:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+      ...
+    # Subtest: Projects Continue Resume requests branch scope and renders branch anchor
+    not ok 4 - Projects Continue Resume requests branch scope and renders branch anchor
+      ---
+      duration_ms: 0.3406
+      type: 'test'
+      location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:551:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        projects Resume effective ref=main (expected task/tally-i779-r8-web-element-adoption), scope={"projectId":"p1","versionId":"v1"} stateUrls=["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=main","/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=main"]
+        + actual - expected
+        
+        + 'main'
+        - 'task/tally-i779-r8-web-element-adoption'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'task/tally-i779-r8-web-element-adoption'
+      actual: 'main'
+      operator: 'strictEqual'
+      stack: |-
+        checkAnchorScope (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:522:12)
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:553:5)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1402:25)
+        Test.start (node:internal/test_runner/test:1262:17)
+        TestContext.test (node:internal/test_runner/test:400:20)
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:551:11)
+        async Test.run (node:internal/test_runner/test:1409:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+      ...
+    # Subtest: Workbench navigation keeps branch scope in URL and Resume renders branch anchor
+    not ok 5 - Workbench navigation keeps branch scope in URL and Resume renders branch anchor
+      ---
+      duration_ms: 0.3057
+      type: 'test'
+      location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:556:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        workbench URL lost scope
+        + actual - expected
+        
+        + {}
+        - {
+        -   ref: 'task/tally-i779-r8-web-element-adoption',
+        -   repoId: 'repo-r8-web'
+        - }
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        repoId: 'repo-r8-web'
+        ref: 'task/tally-i779-r8-web-element-adoption'
+      actual:
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:558:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1402:25)
+        Test.start (node:internal/test_runner/test:1262:17)
+        TestContext.test (node:internal/test_runner/test:400:20)
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:556:11)
+        async Test.run (node:internal/test_runner/test:1409:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+      ...
+    # Subtest: Task link and task detail ContinuityResume keep branch scope (not main) and branch anchor
+    not ok 6 - Task link and task detail ContinuityResume keep branch scope (not main) and branch anchor
+      ---
+      duration_ms: 0.3315
+      type: 'test'
+      location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:562:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        task href dropped branch scope
+        + actual - expected
+        
+        + {}
+        - {
+        -   ref: 'task/tally-i779-r8-web-element-adoption',
+        -   repoId: 'repo-r8-web'
+        - }
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        repoId: 'repo-r8-web'
+        ref: 'task/tally-i779-r8-web-element-adoption'
+      actual:
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:564:12)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1402:25)
+        Test.start (node:internal/test_runner/test:1262:17)
+        TestContext.test (node:internal/test_runner/test:400:20)
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:562:11)
+        async Test.run (node:internal/test_runner/test:1409:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+      ...
+    # Subtest: Chat ContinuityResume (opened via real task chat button) keeps branch scope and branch anchor
+    not ok 7 - Chat ContinuityResume (opened via real task chat button) keeps branch scope and branch anchor
+      ---
+      duration_ms: 0.2243
+      type: 'test'
+      location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:569:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        chat Resume effective ref=main (expected task/tally-i779-r8-web-element-adoption), scope={"projectId":"p1","versionId":"v1"} stateUrls=["/continuity/state?projectId=p1&versionId=v1&ref=main"]
+        + actual - expected
+        
+        + 'main'
+        - 'task/tally-i779-r8-web-element-adoption'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'task/tally-i779-r8-web-element-adoption'
+      actual: 'main'
+      operator: 'strictEqual'
+      stack: |-
+        checkAnchorScope (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:522:12)
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:572:5)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1402:25)
+        Test.start (node:internal/test_runner/test:1262:17)
+        TestContext.test (node:internal/test_runner/test:400:20)
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:569:11)
+        async Test.run (node:internal/test_runner/test:1409:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+      ...
+    # Subtest: DAG context on workbench queries stage and links nodes within branch scope
+    not ok 8 - DAG context on workbench queries stage and links nodes within branch scope
+      ---
+      duration_ms: 0.33
+      type: 'test'
+      location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:575:11'
+      failureType: 'testCodeFailure'
+      error: |-
+        DAG /stage lost ref: /stage?projectId=p1&versionId=v1&phase=implementation
+        + actual - expected
+        
+        + null
+        - 'task/tally-i779-r8-web-element-adoption'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: 'task/tally-i779-r8-web-element-adoption'
+      actual: ~
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:579:14)
+        Test.runInAsyncScope (node:async_hooks:227:14)
+        Test.run (node:internal/test_runner/test:1402:25)
+        Test.start (node:internal/test_runner/test:1262:17)
+        TestContext.test (node:internal/test_runner/test:400:20)
+        TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs:575:11)
+        async Test.run (node:internal/test_runner/test:1409:7)
+        async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+      ...
+    1..8
+not ok 16 - D01 RED end-to-end import journey (real page confirm, no hand-typed deep links): repoId/ref and branch anchor survive to URL/projects/workbench/task/Chat/DAG
+  ---
+  duration_ms: 732.7467
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d01-import-scope-routing.test.mjs:405:1'
+  failureType: 'subtestsFailed'
+  error: '7 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# doneArgs=["p1","v1"]
+# hashAfterImport=\#/projects?projectId=p1&versionId=v1
+# {"scope":{"projectId":"p1","versionId":"v1"},"projectsStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=main","/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=main"],"hasBranchHead":false}
+# {"hashAfterWbNav":"\#/workbench?projectId=p1&versionId=v1","wbScope":{"projectId":"p1","versionId":"v1","repoId":"repo-r8-web","ref":"main"},"wbStateUrls":["/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=main","/continuity/state?projectId=p1&versionId=v1&repoId=repo-r8-web&ref=main"]}
+# {"clickedTaskHref":"\#/implementation?projectId=p1&versionId=v1&taskId=T_MAIN","hashAfterTaskClick":"\#/implementation?projectId=p1&versionId=v1&taskId=T_MAIN","taskScope":{"projectId":"p1","versionId":"v1","ref":"main"},"taskStateUrls":["/continuity/state?projectId=p1&versionId=v1&ref=main"]}
+# {"chatScope":{"projectId":"p1","versionId":"v1"},"chatStateUrls":["/continuity/state?projectId=p1&versionId=v1&ref=main"]}
+# {"wbStageUrls":["/stage?projectId=p1&versionId=v1&phase=implementation"],"wbDagLinks":["\#/implementation?projectId=p1&versionId=v1&taskId=T_BRANCH","\#/implementation?projectId=p1&versionId=v1&taskId=T_MAIN"]}
+# Subtest: D01 CONTROL journey default main: confirming default main import lands on projects and resolves main scope
+ok 17 - D01 CONTROL journey default main: confirming default main import lands on projects and resolves main scope
+  ---
+  duration_ms: 245.8237
+  type: 'test'
+  ...
+# Subtest: D01 CONTROL journey cancel: cancelling branch import via real button creates no binding and stays on import URL
+ok 18 - D01 CONTROL journey cancel: cancelling branch import via real button creates no binding and stays on import URL
+  ---
+  duration_ms: 221.6481
+  type: 'test'
+  ...
+1..18
+# tests 26
+# suites 0
+# pass 7
+# fail 19
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3086.8058

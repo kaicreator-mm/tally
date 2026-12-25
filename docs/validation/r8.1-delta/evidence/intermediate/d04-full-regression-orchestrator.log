@@ -1,0 +1,12 @@
+[reg] unseeded-a-b-c-full exit=0 pass=true tap={"tests":3,"pass":3,"fail":0,"skipped":0,"cancelled":0} ms=182283 true
+[reg] local-matrix exit=1 pass=false tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=565721 true
+[reg] delta-node-suites exit=0 pass=true tap={"tests":60,"pass":60,"fail":0,"skipped":0,"cancelled":0} ms=51351 true
+[reg] d03-win-c01-15 exit=0 pass=true tap={"tests":15,"pass":15,"fail":0,"skipped":0,"cancelled":0} ms=590 true
+[reg] d01-real-browser exit=0 pass=true tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=69850 true
+[reg] run-all-seeded-and-J exit=1 pass=false tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=834 true
+[reg] git-diff-check exit=0 pass=true tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=113 true
+[reg] git-diff-check-worktree exit=0 pass=true tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=122 true
+[reg] task-check exit=0 pass=true tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=676 true
+[reg] check-trailers exit=0 pass=true tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=427 true
+[reg] r8.1-sha256sums exit=0 pass=true tap={"tests":null,"pass":null,"fail":null,"skipped":null,"cancelled":null} ms=271 true
+[reg] DONE allPass= false failures= [ 'local-matrix', 'run-all-seeded-and-J' ]

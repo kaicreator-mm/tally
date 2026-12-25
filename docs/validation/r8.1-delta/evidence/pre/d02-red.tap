@@ -1,0 +1,155 @@
+TAP version 13
+# Subtest: D02-A reconcileContinuity: tasks=[] taskIndex=[] with 4 unmatched must not claim evidence all checked
+not ok 1 - D02-A reconcileContinuity: tasks=[] taskIndex=[] with 4 unmatched must not claim evidence all checked
+  ---
+  duration_ms: 17.5305
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d02-material-gap-priority.test.mjs:139:1'
+  failureType: 'testCodeFailure'
+  error: '4 unmatched materials exist; must not say task evidence is currently checked'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '任务证据当前已核对；执行仍请走既有 claim/dispatch 入口'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:156:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# D02-A observed {"unmatchedCount":4,"skippedSources":[],"proposalNext":[{"action":"open-workbench","label":"任务证据当前已核对；执行仍请走既有 claim/dispatch 入口","href":"\#/workbench"}],"candidates":[{"candidateId":"cand-7aa1ddfbd4a9412c40599d27","sourceId":"github:comment:kaicreator-mm/tally:8043808827","title":"github:comment:kaicreator-mm/tally:8043808827","taskKey":null,"executable":false},{"candidateId":"cand-2415005bfa0236befb85033e","sourceId":"github:commit:kaicreator-mm/tally:468e0ecafc231b1ffad8394626d525250949fdb8","title":"feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779)","taskKey":null,"executable":false},{"candidateId":"cand-9d26d12128a59f885623e450","sourceId":"github:commit:kaicreator-mm/tally:eb927157f02a098b7281db537686a9ba7b5769fc","title":"docs: record R8 web checks and outstanding SDK archive verification (\#779)","taskKey":null,"executable":false},{"candidateId":"cand-635d0e177dc889f32840874c","sourceId":"github:issue:kaicreator-mm/tally:779","title":"[v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG","taskKey":null,"executable":false}],"gaps":["ADS_NOT_PRESENT"]}
+# Subtest: D02-A next service: snapshot from 4-unmatched reconcile does not put ready all-checked card first
+not ok 2 - D02-A next service: snapshot from 4-unmatched reconcile does not put ready all-checked card first
+  ---
+  duration_ms: 13.3769
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d02-material-gap-priority.test.mjs:164:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input was expected to not match the regular expression /任务证据当前已核对/. Input:
+    
+    '任务证据当前已核对；执行仍请走既有 claim/dispatch 入口'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '任务证据当前已核对；执行仍请走既有 claim/dispatch 入口'
+  operator: 'doesNotMatch'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:170:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# D02-A next cards[0..2] [{"title":"任务证据当前已核对；执行仍请走既有 claim/dispatch 入口","action":"open-workbench","ready":true,"href":"\#/workbench"}]
+# Subtest: D02-B reconcileContinuity: W02/W04/W06/W10 present locates explicit W02 SDK archive gap first
+not ok 3 - D02-B reconcileContinuity: W02/W04/W06/W10 present locates explicit W02 SDK archive gap first
+  ---
+  duration_ms: 6.0522
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d02-material-gap-priority.test.mjs:177:1'
+  failureType: 'testCodeFailure'
+  error: 'expected first next item to name the explicit W02 SDK archive gap (0.11.11 tgz / settings.test.mjs / SDK 原包) with specific target, got {"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"#/workbench"}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:192:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# D02-B observed {"unmatchedCount":4,"matches":[],"next":[{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"\#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W04"},"href":"\#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W06"},"href":"\#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W10"},"href":"\#/workbench"}],"firstTaskProgress":{"taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"evidenceIds":[],"progress":"UNKNOWN","reconciliation":"CURRENT"}}
+# Subtest: D02-C adding equally-unverified unrelated A01 must not displace explicit W02 SDK gap
+not ok 4 - D02-C adding equally-unverified unrelated A01 must not displace explicit W02 SDK gap
+  ---
+  duration_ms: 7.1239
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d02-material-gap-priority.test.mjs:199:1'
+  failureType: 'testCodeFailure'
+  error: 'explicit W02 SDK gap is still present in next suggestions: [{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"A01"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W04"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W06"},"href":"#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W10"},"href":"#/workbench"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:218:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# D02-C observed first items [{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"A01"},"href":"\#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"\#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W04"},"href":"\#/workbench"}] w02=UNKNOWN/CURRENT a01=UNKNOWN/CURRENT
+# Subtest: D02-C next service: first next card still locates W02 SDK gap after unrelated A01 is added
+not ok 5 - D02-C next service: first next card still locates W02 SDK gap after unrelated A01 is added
+  ---
+  duration_ms: 28.0377
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d02-material-gap-priority.test.mjs:223:1'
+  failureType: 'testCodeFailure'
+  error: 'next service cards must carry explicit SDK gap card, got ["核对检查证据 · A01","核对检查证据 · W02","核对检查证据 · W04","核对检查证据 · W06"]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:231:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# D02-C next cards[0..3] [{"title":"核对检查证据 · A01","action":"review-evidence","href":"\#/implementation?projectId=proj-779&versionId=ver-r8&taskId=A01","taskId":"A01"},{"title":"核对检查证据 · W02","action":"review-evidence","href":"\#/implementation?projectId=proj-779&versionId=ver-r8&taskId=W02","taskId":"W02"},{"title":"核对检查证据 · W04","action":"review-evidence","href":"\#/implementation?projectId=proj-779&versionId=ver-r8&taskId=W04","taskId":"W04"},{"title":"核对检查证据 · W06","action":"review-evidence","href":"\#/implementation?projectId=proj-779&versionId=ver-r8&taskId=W06","taskId":"W06"}]
+# Subtest: D02-D shuffled observations/tasks/taskIndex yield byte-identical deterministic results
+ok 6 - D02-D shuffled observations/tasks/taskIndex yield byte-identical deterministic results
+  ---
+  duration_ms: 20.9026
+  type: 'test'
+  ...
+# D02-D stable (stability PASS) but stable first item is {"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"A01"},"href":"\#/workbench"}
+# Subtest: D02-E failure material in another project scope likewise outranks unrelated A01
+not ok 7 - D02-E failure material in another project scope likewise outranks unrelated A01
+  ---
+  duration_ms: 2.8768
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D00\\d02-material-gap-priority.test.mjs:258:1'
+  failureType: 'testCodeFailure'
+  error: 'failure material must outrank unrelated A01 in other project too'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs:308:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# D02-E observed {"unmatched":["github:commit:other%2Fcheckout:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","github:issue:other%2Fcheckout:512"],"matches":[{"sourceId":"github:comment:other%2Fcheckout:900001","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"CHECKOUT-TIMEOUT-77"},"basis":"SUGGESTED"}],"next":[{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"A01"},"href":"\#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"B02"},"href":"\#/workbench"},{"action":"review-evidence","label":"核对任务证据与验收条件（进度不等于授权或可运行）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"CHECKOUT-TIMEOUT-77"},"href":"\#/workbench"}]}
+# Subtest: D02 guardrails: never auto-freeze/dispatch/VERIFIED, candidates stay non-executable, cross-project materials quarantined
+ok 8 - D02 guardrails: never auto-freeze/dispatch/VERIFIED, candidates stay non-executable, cross-project materials quarantined
+  ---
+  duration_ms: 3.9684
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 2
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 731.8244

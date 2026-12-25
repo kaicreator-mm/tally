@@ -1,0 +1,43 @@
+✔ all current criteria with independent verifier receipts -> VERIFIED + CURRENT + independentVerification.passed (17.4965ms)
+✔ CLAIM evidence and submitter receipt checks never substitute for verifier receipts (CLAIMED_ONLY) (7.8689ms)
+✔ gold 关闭未验证: closed Issue, comments, merged PR, and prose test summaries never prove completion alone (21.0179ms)
+✔ gold 部分通过: some criteria verified by current receipts -> PARTIAL; retained verified parts survive across runs (4.6608ms)
+✔ gold 失败覆盖成功: verifier FAIL overrides CLAIM PASS and stale PASS; contradictory receipts conflict (3.1661ms)
+✔ classifyCriterionEvidence and isIndependentPassEvidence enforce binding, environment, command and kind (0.8534ms)
+✔ quality classifyEvidence contract and experiences integrate without conflating execution or logs with verification (6.42ms)
+✔ three dimensions stay separate: TaskRow/Attempt SUCCEEDED is execution only, never progress VERIFIED or authorization (1.1843ms)
+✔ partial coverage, invisible resources and mappingFrozen block VERIFIED and advance no watermark (3.0545ms)
+✔ empty required criteria never produce VERIFIED; experience records validated and never grant progress (2.4124ms)
+✔ Host buildContinuityPreview combines C02 SourceReadResults and validates C01 Proposal deterministically (61.4387ms)
+✔ Host preview surfaces empty-observation partial coverage (e.g. missing ref) without dropping gaps (2.114ms)
+✔ readContinuityPreview paginates TaskIndex with Host subject, strips client actor spoofing, and reads real C02 sources (6.2841ms)
+✔ readContinuityPreview guards repeated TaskIndex cursors and reports missing requested ports explicitly (1.0685ms)
+✔ real C02 force-push freeze propagates to Host preview without mutating previous snapshot or rewriting anchor (8.7024ms)
+✔ C03 local git source end-to-end through readContinuityPreview (2529.1881ms)
+✔ tryBuildContinuityPreview returns structured refusal for invalid input (0.5216ms)
+✔ writeSetMatchesPath uses segment boundaries and normalizes prefixes; isDocumentationPath classifies docs (2.4195ms)
+✔ computeContinuityImpact propagates path seeds through dependents and retains unrelated tasks (3.0893ms)
+✔ gold 文档增量: unrelated documentation commit keeps VERIFIED tasks CURRENT and evidence retained (31.4148ms)
+✔ code delta affects only write-set owners and transitive dependents; unrelated verified task stays CURRENT (3.097ms)
+✔ incomplete compare paths conservatively affect all in-scope tasks instead of assuming unaffected (0.67ms)
+✔ plan digest and graph impact() reuse compute affected sets (5.0897ms)
+✔ external Issue/PR updates with unchanged HEAD affect only linked tasks (via previousObservations or changedSourceIds) (6.2207ms)
+✔ business root index exports C03 continuity entry points alongside existing contracts (1.6871ms)
+✔ explicit handoff receipt ID and same-domain TaskKey win over registered and suggested links (31.1878ms)
+✔ attempt commit outputs and handoff IDs provide explicit links; registered Issue/PR links are validated (3.3024ms)
+✔ ambiguous registered issue link and same-title suggestions go to conflicts, never auto-matched (7.6209ms)
+✔ multi-version candidates never cross into scope matches; cross-version TaskKey becomes human conflict (3.4913ms)
+✔ suggested path/title/text matches are tagged SUGGESTED, require confirmation, and never inflate progress (2.9103ms)
+✔ unmatched sources and no-ADS imports produce candidates without fabricating TaskKeys (4.2957ms)
+✔ deterministic recomputation: shuffled inputs, repeated runs, and observedAt jitter yield identical decisions (11.918ms)
+✔ out-of-scope observations are quarantined with locatable gaps and never matched (2.4778ms)
+✔ tryReconcileContinuity reports invalid scope/anchor without throwing (0.5623ms)
+✔ pure non-mutation: deeply frozen inputs reconcile cleanly and never map progress to execution rights (2.6788ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3360.8064

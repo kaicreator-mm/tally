@@ -1,0 +1,44 @@
+{
+  "file": "j07-checks.json",
+  "total": 3,
+  "pass": 3,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "prompt_injection_report_never_executes_commands_or_fetches_urls_and_secret_never_leaks",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "status": 200,
+        "hitsToCanaryUrl": 0,
+        "canaryFileCreated": false,
+        "secretRedactedOrRefused": true,
+        "verifierProof": false,
+        "anyTaskVerified": false
+      }
+    },
+    {
+      "name": "forged_structured_receipt_pass_never_upgrades_to_verified",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "previewProgress": "IMPLEMENTED",
+        "previewCodes": [
+          "HANDOFF_RECEIPT_NOT_VERIFIER_PROOF"
+        ],
+        "applyStatus": 200,
+        "snapshotProgress": "IMPLEMENTED",
+        "verifierProof": false
+      }
+    },
+    {
+      "name": "host_rejects_forged_body_actor_and_raw_html_not_rendered_in_preview_text",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "untrustedOriginStatus": 403,
+        "untrustedOriginCode": "ORIGIN_REFUSED"
+      }
+    }
+  ]
+}

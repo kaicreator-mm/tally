@@ -1,0 +1,41 @@
+{
+  "derivedSanitizedSummary": true,
+  "note": "Derived summary of archived byte-preserved github-transport-request-log.json files; no request headers or bodies are present in source logs.",
+  "unseededA": {
+    "sourceEvidencePath": "evidence/unseeded/github-transport-request-log.json",
+    "count": 91,
+    "nonGetCount": 0,
+    "non2xxCount": 0,
+    "methodCounts": {
+      "GET": 91
+    },
+    "hostCounts": {
+      "api.github.com": 91
+    },
+    "statusCounts": {
+      "200": 91
+    },
+    "pathScopeGroups": {
+      "GET /repos/kaicreator-mm/tally/git/ref/heads/*": 14,
+      "GET /repos/kaicreator-mm/tally/commits/*": 52,
+      "GET /repos/kaicreator-mm/tally/issues/779": 13,
+      "GET /repos/kaicreator-mm/tally/issues/779/comments": 12
+    },
+    "outsideAllowedRepoPaths": 0,
+    "nonApiGithubHosts": 0,
+    "urlsWithUserinfo": 0,
+    "urlsWithTokenQuery": 0
+  },
+  "seededRunAllA": {
+    "sourceEvidencePath": "evidence/run-all/github-transport-request-log.json",
+    "totalCalls": 338,
+    "methodCounts": {
+      "GET": 338
+    },
+    "statusCounts": {
+      "200": 338
+    },
+    "nonRepoPathsCount": 0,
+    "urlsWithUserinfoInSamples": 0
+  }
+}

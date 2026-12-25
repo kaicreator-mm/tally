@@ -1,0 +1,289 @@
+TAP version 13
+# Subtest: choices and selection are keyed by identifiers, never merged by same project or repo name
+ok 1 - choices and selection are keyed by identifiers, never merged by same project or repo name
+  ---
+  duration_ms: 3.9293
+  type: 'test'
+  ...
+# Subtest: normal unbound import previews read-only and binds only after explicit confirmation
+ok 2 - normal unbound import previews read-only and binds only after explicit confirmation
+  ---
+  duration_ms: 1.6041
+  type: 'test'
+  ...
+# Subtest: unknown version and repository mismatch are rejected without calling ports
+ok 3 - unknown version and repository mismatch are rejected without calling ports
+  ---
+  duration_ms: 1.6693
+  type: 'test'
+  ...
+# Subtest: cancel produces no binding and confirm without preview or with stale preview is refused
+ok 4 - cancel produces no binding and confirm without preview or with stale preview is refused
+  ---
+  duration_ms: 0.6949
+  type: 'test'
+  ...
+# Subtest: existing binding selection reuses binding without redundant bind writes
+ok 5 - existing binding selection reuses binding without redundant bind writes
+  ---
+  duration_ms: 0.568
+  type: 'test'
+  ...
+# Subtest: importErrorText localizes failure codes
+ok 6 - importErrorText localizes failure codes
+  ---
+  duration_ms: 0.555
+  type: 'test'
+  ...
+# Subtest: ContinuityImport renders unbound guidance, no-ADS preview inventory, escaped text and original create link
+ok 7 - ContinuityImport renders unbound guidance, no-ADS preview inventory, escaped text and original create link
+  ---
+  duration_ms: 323.0585
+  type: 'test'
+  ...
+# Subtest: ProjectList keeps original create page link without adding a form, and links to import
+ok 8 - ProjectList keeps original create page link without adding a form, and links to import
+  ---
+  duration_ms: 55.9261
+  type: 'test'
+  ...
+# Subtest: all five project operations match Chinese and English free-text commands without a model
+ok 9 - all five project operations match Chinese and English free-text commands without a model
+  ---
+  duration_ms: 174.761
+  type: 'test'
+  ...
+# Subtest: explicit action kinds and common aliases are deterministic and business entry re-exports them
+ok 10 - explicit action kinds and common aliases are deterministic and business entry re-exports them
+  ---
+  duration_ms: 408.479
+  type: 'test'
+  ...
+# Subtest: unknown, empty, ambiguous and pasted material ask for clarification instead of dispatching
+ok 11 - unknown, empty, ambiguous and pasted material ask for clarification instead of dispatching
+  ---
+  duration_ms: 3.4985
+  type: 'test'
+  ...
+# Subtest: safe target hrefs, PR URLs and next request/result parsers reject forged or unsafe values
+ok 12 - safe target hrefs, PR URLs and next request/result parsers reject forged or unsafe values
+  ---
+  duration_ms: 6.634
+  type: 'test'
+  ...
+# Subtest: project command Enter sends while ordinary chat keeps R8 Ctrl/Cmd+Enter semantics and IME safety
+ok 13 - project command Enter sends while ordinary chat keeps R8 Ctrl/Cmd+Enter semantics and IME safety
+  ---
+  duration_ms: 3.6415
+  type: 'test'
+  ...
+# Subtest: project command draft key and scope helper keep command draft separate from normal chat draft
+ok 14 - project command draft key and scope helper keep command draft separate from normal chat draft
+  ---
+  duration_ms: 1.6533
+  type: 'test'
+  ...
+# Subtest: explicit router sends normal mode to append and project-command mode to next, never crossing channels
+ok 15 - explicit router sends normal mode to append and project-command mode to next, never crossing channels
+  ---
+  duration_ms: 73.0788
+  type: 'test'
+  ...
+# Subtest: HTTP project action ports post to continuity/next with CSRF and surface refusal codes for retry
+ok 16 - HTTP project action ports post to continuity/next with CSRF and surface refusal codes for retry
+  ---
+  duration_ms: 13.4541
+  type: 'test'
+  ...
+# Subtest: ConversationPage default keeps chat UI and explicit project mode renders separate bilingual composer
+ok 17 - ConversationPage default keeps chat UI and explicit project mode renders separate bilingual composer
+  ---
+  duration_ms: 477.8235
+  type: 'test'
+  ...
+# Subtest: state queries whitelisted continuity/state, parses Snapshot and UNINITIALIZED, and validates scope
+ok 18 - state queries whitelisted continuity/state, parses Snapshot and UNINITIALIZED, and validates scope
+  ---
+  duration_ms: 12.2727
+  type: 'test'
+  ...
+# Subtest: state works with fetchLike over baseUrl and attaches cookie/headers via fetchLike
+ok 19 - state works with fetchLike over baseUrl and attaches cookie/headers via fetchLike
+  ---
+  duration_ms: 0.9663
+  type: 'test'
+  ...
+# Subtest: next reuses C07 transport, parses clarify and ok envelopes, and rejects cross-scope ok results
+ok 20 - next reuses C07 transport, parses clarify and ok envelopes, and rejects cross-scope ok results
+  ---
+  duration_ms: 9.0604
+  type: 'test'
+  ...
+# Subtest: preview sends only allowed Host fields and verifies proposal scope and expectedRevision
+ok 21 - preview sends only allowed Host fields and verifies proposal scope and expectedRevision
+  ---
+  duration_ms: 3.6009
+  type: 'test'
+  ...
+# Subtest: applyPreview whitelists decisions, merges excluded items, keeps requestId stable per identical body
+ok 22 - applyPreview whitelists decisions, merges excluded items, keeps requestId stable per identical body
+  ---
+  duration_ms: 3.8472
+  type: 'test'
+  ...
+# Subtest: apply verifies expectedRevision progression and activeHandoffs/task scope on response
+ok 23 - apply verifies expectedRevision progression and activeHandoffs/task scope on response
+  ---
+  duration_ms: 1.6169
+  type: 'test'
+  ...
+# Subtest: restore validates target and expected revisions before HTTP and sends exact restore body
+ok 24 - restore validates target and expected revisions before HTTP and sends exact restore body
+  ---
+  duration_ms: 2.5529
+  type: 'test'
+  ...
+# Subtest: stage graph reader returns in-scope DAG nodes and refuses foreign scope, tolerates local-only
+ok 25 - stage graph reader returns in-scope DAG nodes and refuses foreign scope, tolerates local-only
+  ---
+  duration_ms: 1.2314
+  type: 'test'
+  ...
+# Subtest: readScopeTasks reads /tasks for exact scope and rejects cross-project rows
+ok 26 - readScopeTasks reads /tasks for exact scope and rejects cross-project rows
+  ---
+  duration_ms: 1.8806
+  type: 'test'
+  ...
+# Subtest: ScopeRequestGuard drops late answers from superseded project scopes and unmount
+ok 27 - ScopeRequestGuard drops late answers from superseded project scopes and unmount
+  ---
+  duration_ms: 0.6322
+  type: 'test'
+  ...
+# Subtest: buildResumeModel separates progress, reconciliation and execution dimensions and keeps exact C07 next order
+ok 28 - buildResumeModel separates progress, reconciliation and execution dimensions and keeps exact C07 next order
+  ---
+  duration_ms: 4.3603
+  type: 'test'
+  ...
+# Subtest: filterResumeTasks and filter serialization round-trip and recover from corrupt storage
+ok 29 - filterResumeTasks and filter serialization round-trip and recover from corrupt storage
+  ---
+  duration_ms: 0.8732
+  type: 'test'
+  ...
+# Subtest: C08 i18n tables are key- and placeholder-aligned and format both locales
+ok 30 - C08 i18n tables are key- and placeholder-aligned and format both locales
+  ---
+  duration_ms: 0.9854
+  type: 'test'
+  ...
+# [36mvite v6.0.7 [32mbuilding for production...[36m[39m
+# transforming...
+# [32m✓[39m 117 modules transformed.
+# rendering chunks...
+# computing gzip size...
+# [2mC:/Users/cc/AppData/Local/Temp/c08-prod-web-Zr9k2a/[22m[32m.vite/manifest.json        [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+# [33m
+# (!) Some chunks are larger than 500 kB after minification. Consider:
+# - Using dynamic import() to code-split the application
+# - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/\#output-manualchunks
+# - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+# [2mC:/Users/cc/AppData/Local/Temp/c08-prod-web-Zr9k2a/[22m[32mindex.html                 [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+# [2mC:/Users/cc/AppData/Local/Temp/c08-prod-web-Zr9k2a/[22m[35massets/index-TWO1bxdV.css  [39m[1m[2m 51.74 kB[22m[1m[22m[2m │ gzip:   9.28 kB[22m
+# [2mC:/Users/cc/AppData/Local/Temp/c08-prod-web-Zr9k2a/[22m[36massets/index-_i9fRO9_.js   [39m[1m[33m525.19 kB[39m[22m[2m │ gzip: 175.81 kB[22m
+# [32m✓ built in 1.94s[39m
+# Subtest: production Web build wires C08 surfaces into registry bundle and is served by real Host HTTP with auth/CSRF gates
+ok 31 - production Web build wires C08 surfaces into registry bundle and is served by real Host HTTP with auth/CSRF gates
+  ---
+  duration_ms: 3118.9336
+  type: 'test'
+  ...
+# Subtest: real HTTP journey via continuity client: takeover -> external receipt -> apply -> next consistency -> process-equivalent store restart -> restore
+ok 32 - real HTTP journey via continuity client: takeover -> external receipt -> apply -> next consistency -> process-equivalent store restart -> restore
+  ---
+  duration_ms: 3662.1024
+  type: 'test'
+  ...
+# Subtest: client failure codes from real HTTP are preserved and stale state never overwrites confirmed snapshot
+ok 33 - client failure codes from real HTTP are preserved and stale state never overwrites confirmed snapshot
+  ---
+  duration_ms: 1196.1898
+  type: 'test'
+  ...
+# Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+#     at Board (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/c08-ssr-1z0dTu/views.mjs:7446:18)
+#     at Workbench (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/c08-ssr-1z0dTu/views.mjs:7388:14)
+# Warning: useLayoutEffect does nothing on the server, because its effect cannot be encoded into the server renderer's output format. This will lead to a mismatch between the initial, non-hydrated UI and the intended UI. To avoid this, useLayoutEffect should only be used in components that render exclusively on the client. See https://reactjs.org/link/uselayouteffect-ssr for common fixes.
+#     at Board (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/c08-ssr-1z0dTu/views.mjs:7446:18)
+#     at Workbench (file:///D:/xDev/tally/tally-i780-k3/apps/tally-web/node_modules/.cache/c08-ssr-1z0dTu/views.mjs:7388:14)
+# Subtest: Resume SSR renders all seven first-screen sections from real-shaped Snapshot and C07 next order
+ok 34 - Resume SSR renders all seven first-screen sections from real-shaped Snapshot and C07 next order
+  ---
+  duration_ms: 442.6589
+  type: 'test'
+  ...
+# Subtest: Resume SSR escapes untrusted task and suggestion text and never renders raw HTML
+ok 35 - Resume SSR escapes untrusted task and suggestion text and never renders raw HTML
+  ---
+  duration_ms: 4.2451
+  type: 'test'
+  ...
+# Subtest: Resume SSR handles UNINITIALIZED and clarification states honestly
+ok 36 - Resume SSR handles UNINITIALIZED and clarification states honestly
+  ---
+  duration_ms: 3.7544
+  type: 'test'
+  ...
+# Subtest: Workbench keeps original SSR byte shape without continuity and renders Resume when continuity given
+ok 37 - Workbench keeps original SSR byte shape without continuity and renders Resume when continuity given
+  ---
+  duration_ms: 11.0264
+  type: 'test'
+  ...
+# Subtest: shell.css provides C08 layout, dark-token and narrow-viewport rules without touching R8 task-filters contract
+ok 38 - shell.css provides C08 layout, dark-token and narrow-viewport rules without touching R8 task-filters contract
+  ---
+  duration_ms: 1.2271
+  type: 'test'
+  ...
+# Subtest: next.ts first suggestion card for W02 directly locates check route/label without implying acceptance
+ok 39 - next.ts first suggestion card for W02 directly locates check route/label without implying acceptance
+  ---
+  duration_ms: 22.4454
+  type: 'test'
+  ...
+# Subtest: next.ts first suggestion card for SDK-DIGEST-CHECK-42 directly locates check route/label without implying acceptance
+ok 40 - next.ts first suggestion card for SDK-DIGEST-CHECK-42 directly locates check route/label without implying acceptance
+  ---
+  duration_ms: 1.692
+  type: 'test'
+  ...
+# Subtest: parseContinuityHashScope extracts repoId and ref safely from hash query (client.ts export)
+ok 41 - parseContinuityHashScope extracts repoId and ref safely from hash query (client.ts export)
+  ---
+  duration_ms: 2.2271
+  type: 'test'
+  ...
+# Subtest: client.next forwards explicit repoId/ref on scope and omits them when not given (default parity preserved)
+ok 42 - client.next forwards explicit repoId/ref on scope and omits them when not given (default parity preserved)
+  ---
+  duration_ms: 7.9245
+  type: 'test'
+  ...
+# Subtest: slow-switch guard invalidates prior scope token when ref-scoped scopeKey changes (slow-switch protection non-regression)
+ok 43 - slow-switch guard invalidates prior scope token when ref-scoped scopeKey changes (slow-switch protection non-regression)
+  ---
+  duration_ms: 0.5138
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15843.7497

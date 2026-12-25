@@ -1,0 +1,79 @@
+{
+  "file": "j11-checks.json",
+  "total": 5,
+  "pass": 5,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "bare_start_mjs_child_bind_and_seed_initial_snapshot_via_receipt_apply",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "bindStatus": 202,
+        "handoffId": "ho-18c5ab50c9c13cad916eb439504535df",
+        "appliedRevision": 1,
+        "stateRevision": 1
+      }
+    },
+    {
+      "name": "cli_subprocess_status_next_preview_handoff_parity_and_no_implicit_write",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "statusMatchesHttp": true,
+        "nextCardIdsEqual": true,
+        "nextCardCount": 2,
+        "previewExitCode": 0,
+        "previewKeptActiveRevision": true,
+        "handoffReadMatchesHttp": true
+      }
+    },
+    {
+      "name": "cli_negative_unknown_apply_credential_flag_unauthenticated_bad_args",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "applyCommandExit": 2,
+        "credentialFlagExit": 2,
+        "credentialNotEchoed": true,
+        "badScopeExit": 1,
+        "unauthExit": 1,
+        "unauthErrorCode": "SESSION_REQUIRED"
+      }
+    },
+    {
+      "name": "mcp_stdio_initialize_tools_list_call_matches_web_and_handoff_read_only_db_unchanged",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "initializeProtocol": "2025-03-26",
+        "tools": [
+          "handoff",
+          "next",
+          "status"
+        ],
+        "statusEqualsHttp": true,
+        "handoffReadFound": true,
+        "missingHandoffIsError": true,
+        "unknownApplyToolCode": -32602,
+        "extraArgCode": -32602,
+        "unknownMethodCode": -32601,
+        "pingAfterErrorsOk": true,
+        "activeSnapshotUnchanged": true,
+        "stdoutPureJsonRpc": true
+      }
+    },
+    {
+      "name": "mcp_unauthenticated_and_timeout_return_structured_tool_errors_and_keep_protocol_alive",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "unauthIsError": true,
+        "unauthPingAfterErrorOk": true,
+        "timeoutIsError": true,
+        "timeoutCodeFound": true,
+        "timeoutElapsedMs": 215
+      }
+    }
+  ]
+}

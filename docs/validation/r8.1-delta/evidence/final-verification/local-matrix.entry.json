@@ -1,0 +1,15 @@
+{
+  "id": "local-matrix",
+  "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\25100_1798215433415\\node.exe D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\local-matrix.mjs --work D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\postfix-final-verification\\local-matrix",
+  "exitCode": 0,
+  "durationMs": 585088,
+  "tap": {
+    "tests": null,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "cancelled": null
+  },
+  "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-postfix-local-matrix.stdout.log",
+  "errFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-postfix-local-matrix.stderr.log"
+}

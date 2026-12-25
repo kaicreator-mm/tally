@@ -1,0 +1,28 @@
+✔ CLI five subcommands as real child processes match Web same-scope results with pure JSON stdout (9340.6363ms)
+✔ CLI auto requestId is deterministic so identical handoff and receipt commands do not duplicate rows (6035.0688ms)
+✔ CLI unauthenticated and invalid cookie are refused by real Host with pure JSON SESSION_REQUIRED (6268.9072ms)
+✔ CLI authenticates via env username/password and bootstraps CSRF from session cookie without argv secrets (3863.1766ms)
+✔ CLI refuses credential argv flags, dangerous commands and invalid params with pure JSON and no side effects or leaks (7167.5892ms)
+✔ CLI timeout fires on blackhole server and non-loopback host URLs are refused before network (1164.6479ms)
+✔ CLI permissions match Web for read-only member, non-member and handoff cross-project isolation (6050.941ms)
+✔ CLI also accepts a trailing JSON object argument and --json flag while keeping pure stdout (3143.7448ms)
+✔ normalizeLoopbackOrigin accepts only loopback http(s) origins without userinfo, path, query or hash (2.7845ms)
+✔ normalizeSessionCookie accepts cookie pair, Set-Cookie string or bare token and blocks header injection (0.5869ms)
+✔ client error serialization never echoes upstream messages, raw bodies or secrets (92.6211ms)
+✔ shared client runs over real Host HTTP with session/CSRF and timeout aborts blackhole cleanly (1818.8533ms)
+✔ MCP tool surface is exactly read-only status/next/handoff and handoff never calls create (5.1577ms)
+✔ MCP stdio initialize / notifications / ping / tools/list replay: read-only tools only, clean shutdown, protocol-only stdout (4455.9882ms)
+✔ MCP tools/call status/next/handoff read-only match Web scope results with zero implicit DB/git writes (3882.1031ms)
+✔ MCP invalid args, unknown tools/methods, malformed JSON and credential-in-args never break protocol or leak secrets (3784.1768ms)
+✔ MCP unauthenticated and invalid/missing Host config return structured tool errors while initialize and tools/list still work (4899.3554ms)
+✔ MCP timeout on unresponsive Host returns TIMEOUT error result and server keeps serving protocol (564.9286ms)
+✔ MCP permissions match Web per session (read-only member, outsider, live session revocation) (5212.6809ms)
+✔ MCP status accepts scope object and credential argv flags exit non-zero with zero stdout bytes and no leak (4019.8594ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44313.2331

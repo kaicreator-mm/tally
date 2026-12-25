@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: supervisor records failed startup (not stale starting) across transient FileShare.None lock on state.json
+not ok 1 - supervisor records failed startup (not stale starting) across transient FileShare.None lock on state.json
+  ---
+  duration_ms: 1659.9673
+  type: 'test'
+  location: 'D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\probe\\sup-test-against-orig.test.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    supervisor exited 1 but left stale state.state=starting error=undefined stderr=
+    + actual - expected
+    
+    + 'starting'
+    - 'failed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'failed'
+  actual: 'starting'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/_tmp/tally-i780-r81-delta/d04/probe/sup-test-against-orig.test.mjs:71:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: supervisor retries transient state lock on initial childPid write and still persists failed state
+not ok 2 - supervisor retries transient state lock on initial childPid write and still persists failed state
+  ---
+  duration_ms: 1697.8058
+  type: 'test'
+  location: 'D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\probe\\sup-test-against-orig.test.mjs:81:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    stale state after lock contention: {"state":"starting","childPid":29488}
+    + actual - expected
+    
+    + 'starting'
+    - 'failed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'failed'
+  actual: 'starting'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/_tmp/tally-i780-r81-delta/d04/probe/sup-test-against-orig.test.mjs:98:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3508.1371

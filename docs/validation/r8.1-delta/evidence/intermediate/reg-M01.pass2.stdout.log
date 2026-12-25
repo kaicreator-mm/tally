@@ -1,0 +1,49 @@
+✔ relocated production tree starts without a model, retains the project and refuses modified bytes (18984.8052ms)
+ℹ nativeSource=staged-child-process
+✔ a relocated installation accepts trusted planning ports and never reads grants from HTTP (22281.641ms)
+ℹ nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+✔ installed open refuses a full data-directory restore to an earlier revision (12967.5252ms)
+ℹ nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+✔ isolation blocks installed profile, repository and design writes before side effects (11940.65ms)
+ℹ nativeSource=repo-alias; Windows keeps an in-process native addon mapped until exit; staged native is exercised separately by child-process smoke tests
+✔ concurrent staging produces identical independent packages and removes private bundles (16337.3ms)
+✔ supervisor publishes ownership metadata and stops only on a matching control-file request (850.079ms)
+✔ supervisor refuses an existing state file without touching it or spawning a child (108.5216ms)
+✖ supervisor records a failed startup and exits without leaving a ready instance (160.6291ms)
+✔ supervisor records raw input paths beside canonical paths for aliased callers (378.9013ms)
+✔ PowerShell lifecycle scripts parse without syntax errors (1043.5403ms)
+✔ PowerShell lifecycle scripts manage a harmless HTTP fixture from another cwd (23283.0795ms)
+✔ project-name uniqueness backfills after cutover and survives another cold reopen (108.1081ms)
+✔ legacy normalized-name collisions isolate the upgrade without changing project rows (109.3389ms)
+✔ ordered additive migrations open while unknown or reordered histories stay isolated (69.835ms)
+✔ R1 and R2 runs are indexed during upgrade, including duplicates, after two cold opens (280.4134ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82689.4048
+
+✖ failing tests:
+
+test at tests\v220\nodes\M01\local-launcher.test.mjs:232:1
+✖ supervisor records a failed startup and exits without leaving a ready instance (160.6291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'starting'
+  - 'failed'
+  
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/M01/local-launcher.test.mjs:245:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'starting',
+    expected: 'failed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

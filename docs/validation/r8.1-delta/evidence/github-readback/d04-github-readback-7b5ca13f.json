@@ -1,0 +1,221 @@
+{
+  "branch": "task/tally-v220-r81-continuity",
+  "outDir": "D:/xDev/_tmp/tally-i780-r81-delta/d04/readback-7b5ca13f",
+  "basePrereq": "50b4c4ad2177fe78648d2f4b01294f9611d17bdd",
+  "commitCount": 10,
+  "refObjectSha": "7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7",
+  "commitSha": "7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7",
+  "treeSha": "1346eeb400ac2b018f0ed3153169aa268eef4bf9",
+  "parentSha": "b93ddc121b472c23b827b146ea6566911b5f71cb",
+  "commitChain": [
+    {
+      "sha": "3334aae19bcc29cf51e16927d40cea74723c27c7",
+      "tree": "671d276374abe528b564b3b50005592993713ca9",
+      "parent": "50b4c4ad2177fe78648d2f4b01294f9611d17bdd",
+      "title": "fix(r81): preserve card link scope and receipt candidate confirmation",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    },
+    {
+      "sha": "44ec8ef85bbe7f1eaa1ed717827cd480008bd0c8",
+      "tree": "074a38eee3c406542026f871663c2d65ef0b9a68",
+      "parent": "3334aae19bcc29cf51e16927d40cea74723c27c7",
+      "title": "test(r81): verify unseeded project takeover and external handoff",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    },
+    {
+      "sha": "4e702866536b25963f3aed87d26d0e4175c73e84",
+      "tree": "5bd3b46c808fe4337545a1483d67aa81a9502936",
+      "parent": "44ec8ef85bbe7f1eaa1ed717827cd480008bd0c8",
+      "title": "fix(r81): keep github excerpt helper inside adapter boundary",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    },
+    {
+      "sha": "3a797a219918c051182b59be9cc17e9a9c8d6985",
+      "tree": "f1b1ae09aa657ae796a720fade93ddc95ce86d5f",
+      "parent": "4e702866536b25963f3aed87d26d0e4175c73e84",
+      "title": "fix(r81): retry transient supervisor state renames on Windows",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    },
+    {
+      "sha": "ae541c402972d57295828443c0138633c9362fe5",
+      "tree": "a34742827d4c7adcb1b6a838279e228f4cdcc03f",
+      "parent": "3a797a219918c051182b59be9cc17e9a9c8d6985",
+      "title": "test(r81): verify supervisor metadata resilience under file locks",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    },
+    {
+      "sha": "116f8b6511c7139f480d23b5bed994ad0b8a7124",
+      "tree": "3dc7a1eeddad97e14e07b5938f7aaadf3558ace5",
+      "parent": "ae541c402972d57295828443c0138633c9362fe5",
+      "title": "fix(r81): bind decision-projected preview identity and known sources",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    },
+    {
+      "sha": "feb29ecadbdb0657e055a1db80e9ff9e274a6b1e",
+      "tree": "01f4eb8814edca4339e642187f7aa8fbc33b0cb8",
+      "parent": "116f8b6511c7139f480d23b5bed994ad0b8a7124",
+      "title": "test(r81): verify preview decision idempotence and staged isolation",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    },
+    {
+      "sha": "0f3cc1720c83b1cec9e4e74b33482a97457d5f0c",
+      "tree": "3e28e79a49abb1b1b1171e3830c78af4677aba04",
+      "parent": "feb29ecadbdb0657e055a1db80e9ff9e274a6b1e",
+      "title": "fix(r81): rank task review above unlinked material and lead focused task next",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    },
+    {
+      "sha": "b93ddc121b472c23b827b146ea6566911b5f71cb",
+      "tree": "a534b224fab3afdab65b1624300416cbdd08d5ed",
+      "parent": "0f3cc1720c83b1cec9e4e74b33482a97457d5f0c",
+      "title": "fix(r81): isolate current read coverage from historical observation stamps",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    },
+    {
+      "sha": "7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7",
+      "tree": "1346eeb400ac2b018f0ed3153169aa268eef4bf9",
+      "parent": "b93ddc121b472c23b827b146ea6566911b5f71cb",
+      "title": "test(r81): cover scope next priority and historical coverage isolation",
+      "localMatches": true,
+      "localTreeMatches": true,
+      "trailerLocal": true,
+      "trailerGithub": true
+    }
+  ],
+  "localHead": "7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7",
+  "localTree": "1346eeb400ac2b018f0ed3153169aa268eef4bf9",
+  "shaMatchesLocal": true,
+  "treeMatchesLocal": true,
+  "parentChainVerified": true,
+  "trailersVerified": true,
+  "treeTruncated": false,
+  "remoteEntryCount": 3340,
+  "localEntryCount": 3340,
+  "mismatches": 0,
+  "mismatchSamples": [],
+  "changedPaths": [
+    "apps/tally-host/src/adapters/github/body-excerpt.ts",
+    "apps/tally-host/src/adapters/github/read.ts",
+    "apps/tally-host/src/continuity/service.ts",
+    "apps/tally-web/src/features/v220/continuity/Resume.tsx",
+    "packages/tally-engineering-business/src/continuity/material-brief.ts",
+    "packages/tally-engineering-business/src/continuity/reconcile.ts",
+    "scripts/v220/package/local-host.mjs",
+    "tests/v220/journeys/r81-delta/browser-d04.py",
+    "tests/v220/journeys/r81-delta/d04-lib.mjs",
+    "tests/v220/journeys/r81-delta/preview-decision-idempotence.test.mjs",
+    "tests/v220/journeys/r81-delta/scope-priority-and-coverage.test.mjs",
+    "tests/v220/journeys/r81-delta/supervisor-metadata-resilience.test.mjs",
+    "tests/v220/journeys/r81-delta/unseeded-a-b-c.test.mjs"
+  ],
+  "changedBlobs": [
+    {
+      "path": "apps/tally-host/src/adapters/github/body-excerpt.ts",
+      "localBlob": "780b3f6933fb26504a6cdc07ed6a46dccd679894",
+      "remoteBlob": "780b3f6933fb26504a6cdc07ed6a46dccd679894",
+      "match": true
+    },
+    {
+      "path": "apps/tally-host/src/adapters/github/read.ts",
+      "localBlob": "88b96e13df31cf1a08d979b71bad77a70d5d2a45",
+      "remoteBlob": "88b96e13df31cf1a08d979b71bad77a70d5d2a45",
+      "match": true
+    },
+    {
+      "path": "apps/tally-host/src/continuity/service.ts",
+      "localBlob": "9552acf26f24be286e19626ffcc4fd2ba53912bb",
+      "remoteBlob": "9552acf26f24be286e19626ffcc4fd2ba53912bb",
+      "match": true
+    },
+    {
+      "path": "apps/tally-web/src/features/v220/continuity/Resume.tsx",
+      "localBlob": "1d4d478b2ede38b4d7a7420d44038a60a1114748",
+      "remoteBlob": "1d4d478b2ede38b4d7a7420d44038a60a1114748",
+      "match": true
+    },
+    {
+      "path": "packages/tally-engineering-business/src/continuity/material-brief.ts",
+      "localBlob": "c5c0bdd83eecab7c9554e59552ef6a6a2d0824f4",
+      "remoteBlob": "c5c0bdd83eecab7c9554e59552ef6a6a2d0824f4",
+      "match": true
+    },
+    {
+      "path": "packages/tally-engineering-business/src/continuity/reconcile.ts",
+      "localBlob": "dc5d361af70b24deed49f117eae61ea3a483644b",
+      "remoteBlob": "dc5d361af70b24deed49f117eae61ea3a483644b",
+      "match": true
+    },
+    {
+      "path": "scripts/v220/package/local-host.mjs",
+      "localBlob": "22a8f741c889f68a7983d13d4f6f96b994c93c02",
+      "remoteBlob": "22a8f741c889f68a7983d13d4f6f96b994c93c02",
+      "match": true
+    },
+    {
+      "path": "tests/v220/journeys/r81-delta/browser-d04.py",
+      "localBlob": "cd489f14ac93c20d4bc436db4aa915c48934332e",
+      "remoteBlob": "cd489f14ac93c20d4bc436db4aa915c48934332e",
+      "match": true
+    },
+    {
+      "path": "tests/v220/journeys/r81-delta/d04-lib.mjs",
+      "localBlob": "7f6fd0a2d1de3e1b98cbc37ea358e701c1153c5f",
+      "remoteBlob": "7f6fd0a2d1de3e1b98cbc37ea358e701c1153c5f",
+      "match": true
+    },
+    {
+      "path": "tests/v220/journeys/r81-delta/preview-decision-idempotence.test.mjs",
+      "localBlob": "65ed88b78abdeb026fff9862038550826c11c9a9",
+      "remoteBlob": "65ed88b78abdeb026fff9862038550826c11c9a9",
+      "match": true
+    },
+    {
+      "path": "tests/v220/journeys/r81-delta/scope-priority-and-coverage.test.mjs",
+      "localBlob": "d97919a7b98725a7688440efa8b47328e6e03531",
+      "remoteBlob": "d97919a7b98725a7688440efa8b47328e6e03531",
+      "match": true
+    },
+    {
+      "path": "tests/v220/journeys/r81-delta/supervisor-metadata-resilience.test.mjs",
+      "localBlob": "332a4de5b7e39e3694de1b315d8c026aa79f231a",
+      "remoteBlob": "332a4de5b7e39e3694de1b315d8c026aa79f231a",
+      "match": true
+    },
+    {
+      "path": "tests/v220/journeys/r81-delta/unseeded-a-b-c.test.mjs",
+      "localBlob": "c81c895b72eed92995000ed25e9037d41c7401ab",
+      "remoteBlob": "c81c895b72eed92995000ed25e9037d41c7401ab",
+      "match": true
+    }
+  ],
+  "docsR81Unchanged": true,
+  "upstreamLocalMatchesHead": true,
+  "verified": true
+}

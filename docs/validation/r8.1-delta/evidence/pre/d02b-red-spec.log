@@ -1,0 +1,186 @@
+✖ D02B-T01 无ADS无任务项目可人工确认候选并经 continuity/Snapshot 持久化且不建任务 (1050.6008ms)
+✖ D02B-T02 README未完成要求被识别为候选、排除已完成项且敏感内容脱敏 (1079.3755ms)
+✖ D02B-T03 编辑候选标题与说明后确认，差异可核对且刷新后恢复编辑内容 (1000.5138ms)
+✖ D02B-T04 有已有任务时可选择关联，纠正关联保留决定历史与不可变快照历史 (1015.9841ms)
+✖ D02B-T05 忽略错误候选经 EXCLUDE 持久化，刷新/重复读取不复活且不产生全已核对假象 (499.232ms)
+✖ D02B-T06 真实Host局部与真实Chrome证明确认/忽略/保留/取消持久化且刷新与重启后恢复 (623.2664ms)
+✖ D02B-T07 重复导入与重复确认不重复候选、任务或执行，requestId 重放返回原快照 (1002.0746ms)
+✖ D02B-T08 取消候选处理与未确认预览均无业务写入或业务状态变化 (1023.4658ms)
+✖ D02B-T09 跨项目任务键、来源、预览ID与无权限用户均被拒绝且不串写数据 (1096.7132ms)
+✖ D02B-T10 无正式任务创建条件时给出可执行下一步并携带候选上下文进入既有需求/计划流程 (1302.5988ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10591.7695
+
+✖ failing tests:
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:138:1
+✖ D02B-T01 无ADS无任务项目可人工确认候选并经 continuity/Snapshot 持久化且不建任务 (1050.6008ms)
+  Error: INVALID_INPUT
+      at invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+      at Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+      at async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+      at async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:144:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    status: 422,
+    code: 'INVALID_INPUT',
+    retryable: false,
+    actions: [],
+    path: 'includeCandidates'
+  }
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:187:1
+✖ D02B-T02 README未完成要求被识别为候选、排除已完成项且敏感内容脱敏 (1079.3755ms)
+  AssertionError [ERR_ASSERTION]: unchecked - [ ] item extracted: 
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:213:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:246:1
+✖ D02B-T03 编辑候选标题与说明后确认，差异可核对且刷新后恢复编辑内容 (1000.5138ms)
+  Error: INVALID_INPUT
+      at invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+      at Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+      at async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+      at async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:248:19)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    status: 422,
+    code: 'INVALID_INPUT',
+    retryable: false,
+    actions: [],
+    path: 'includeCandidates'
+  }
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:313:1
+✖ D02B-T04 有已有任务时可选择关联，纠正关联保留决定历史与不可变快照历史 (1015.9841ms)
+  Error: INVALID_INPUT
+      at invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+      at Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+      at async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+      at async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:328:19)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    status: 422,
+    code: 'INVALID_INPUT',
+    retryable: false,
+    actions: [],
+    path: 'includeCandidates'
+  }
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:387:1
+✖ D02B-T05 忽略错误候选经 EXCLUDE 持久化，刷新/重复读取不复活且不产生全已核对假象 (499.232ms)
+  Error: INVALID_INPUT
+      at invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+      at Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:426:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    status: 422,
+    code: 'INVALID_INPUT',
+    retryable: false,
+    actions: [],
+    path: 'includeCandidates'
+  }
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:471:1
+✖ D02B-T06 真实Host局部与真实Chrome证明确认/忽略/保留/取消持久化且刷新与重启后恢复 (623.2664ms)
+  AssertionError [ERR_ASSERTION]: inventory candidate found for 浏览器候选甲
+      at invFind (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:486:12)
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:490:8)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:699:1
+✖ D02B-T07 重复导入与重复确认不重复候选、任务或执行，requestId 重放返回原快照 (1002.0746ms)
+  Error: INVALID_INPUT
+      at invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+      at Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+      at async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:707:19)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    status: 422,
+    code: 'INVALID_INPUT',
+    retryable: false,
+    actions: [],
+    path: 'includeCandidates'
+  }
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:742:1
+✖ D02B-T08 取消候选处理与未确认预览均无业务写入或业务状态变化 (1023.4658ms)
+  Error: INVALID_INPUT
+      at invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+      at Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async previewWithDetail (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:114:13)
+      at async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:753:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    status: 422,
+    code: 'INVALID_INPUT',
+    retryable: false,
+    actions: [],
+    path: 'includeCandidates'
+  }
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:808:1
+✖ D02B-T09 跨项目任务键、来源、预览ID与无权限用户均被拒绝且不串写数据 (1096.7132ms)
+  Error: INVALID_INPUT
+      at invalid (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:120:30)
+      at Object.preview (file:///D:/xDev/tally/tally-i780-k3/apps/tally-host/src/continuity/service.ts:584:73)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:830:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    status: 422,
+    code: 'INVALID_INPUT',
+    retryable: false,
+    actions: [],
+    path: 'includeCandidates'
+  }
+
+test at tests\v220\nodes\R81\D02B\manual-confirmation.test.mjs:893:1
+✖ D02B-T10 无正式任务创建条件时给出可执行下一步并携带候选上下文进入既有需求/计划流程 (1302.5988ms)
+  AssertionError [ERR_ASSERTION]: {"error":{"code":"INVALID_INPUT","traceId":"81dec9e4-949b-4855-b135-832952d6e2d6","retryable":false,"actions":[],"path":"includeCandidates"}}
+  
+  422 !== 200
+  
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs:947:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

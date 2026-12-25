@@ -1,0 +1,4 @@
+[d01] running real stage.mjs -> D:\xDev\_tmp\tally-i780-r81-delta\d01\run-xdTKoM\stage-out
+[d01] stage OK pin= da5d1d7058137daf9ee9ee8d98cf9979b458d4cf3d3a0279344de27063c83b56 files= 863
+[d01] plan graph stage & task detail preflight OK
+[d01] P_other main snapshot preseed OK head= a00c4e68ef6e392551393742518d27c8a98c0223 tasks= 2

@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: D02C-T01 six-tier priority follows evidence tiers; lexical task id order never overrides evidence
+ok 1 - D02C-T01 six-tier priority follows evidence tiers; lexical task id order never overrides evidence
+  ---
+  duration_ms: 76.859
+  type: 'test'
+  ...
+# D02C-T01 indices {"iUnkExec":0,"iFail":1,"iClaim":2,"iPart":3,"iHintCand":4,"iUnrel":5,"next":["执行状态未知 · Y-UNKEXEC-7 · 执行终态不明，先查外部执行/租约与回执 · 禁止盲目重发，只读核对不派发","明确失败检查/缺证核对 · Z-FAIL-99 · 失败条件 c1 · 缺当前通过回执 · 只读不派发","外部完成声明未核实 · A-CLAIM-01 · 缺独立验证者回执，声明不等于验收 · 只读核对不派发","部分实现/未完成待核对 · B-PART-02 · 已有部分进度信号，待补齐剩余实现与验收证据 · 只读不派发","待核对材料 · 评论 \#777 · 讨论备忘：界面说明可能涉及 B-PART-02 的背景信息，供人工核对归属 · 需人工归类","核对任务证据与验收条件 · A-ORD-00 · 普通未核对（进度不等于授权或可运行，不派发）"]}
+# Subtest: D02C-T02 failure material outranks unrelated tasks whether clue taskId sorts before or after them
+ok 2 - D02C-T02 failure material outranks unrelated tasks whether clue taskId sorts before or after them
+  ---
+  duration_ms: 7.3787
+  type: 'test'
+  ...
+# Subtest: D02C-T03 multiple same-class failure materials tie-break deterministically across all shuffles
+ok 3 - D02C-T03 multiple same-class failure materials tie-break deterministically across all shuffles
+  ---
+  duration_ms: 18.7462
+  type: 'test'
+  ...
+# Subtest: D02C-T04 makeObservation preserves >600-char failure window without secrets; next restores order & hrefs stably
+ok 4 - D02C-T04 makeObservation preserves >600-char failure window without secrets; next restores order & hrefs stably
+  ---
+  duration_ms: 8.0694
+  type: 'test'
+  ...
+# Subtest: D02C-T05 D02B manual confirm / EXCLUDE never revive candidates and keep surviving priority order & edited title
+ok 5 - D02C-T05 D02B manual confirm / EXCLUDE never revive candidates and keep surviving priority order & edited title
+  ---
+  duration_ms: 10.6933
+  type: 'test'
+  ...
+# Subtest: D02C-T06 real Host legacy apply EXCLUDE + SQLite restart keeps Snapshot suggestions and next cardIds stable
+ok 6 - D02C-T06 real Host legacy apply EXCLUDE + SQLite restart keeps Snapshot suggestions and next cardIds stable
+  ---
+  duration_ms: 2147.0141
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3389.5679

@@ -1,0 +1,4 @@
+699abbb4c807d2dde3970d1e7405b300d734b5f37df0bef016f1be2831027b37  apps/tally-host/src/continuity/scope.ts
+1805da62f538c46980e689e85133b2d1177d0424451352bf08692e18881c8adc  tests/v220/nodes/R81/C01/host-scope.test.mjs
+5662f12cd9f250ba36bd430fb6fa05c0bdd6ba81bbff1483f8d1df199a05c466  tests/v220/nodes/R81/C01/inventory.test.mjs
+c827f5f6651c457d737a340b7329aeac46a192d25d6a366c6af37ab9c57db67a  tests/v220/nodes/R81/D03/workspace-path.test.mjs

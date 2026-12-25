@@ -1,0 +1,1406 @@
+[
+  {
+    "id": "tsc-contracts",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "typecheck-tsc",
+    "inputSummary": "packages/tally-contracts tsconfig.json",
+    "expected": "tsc --noEmit exit 0",
+    "observed": {
+      "lastStdoutLine": "",
+      "durationMs": 1656,
+      "stdoutBytes": 0,
+      "exitCode": 0
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\node_modules\\typescript\\bin\\tsc --noEmit -p D:\\xDev\\tally\\tally-i780-k3\\packages\\tally-contracts\\tsconfig.json"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "tsc-contracts.stdout.log",
+      "tsc-contracts.stderr.log"
+    ]
+  },
+  {
+    "id": "tsc-business",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "typecheck-tsc",
+    "inputSummary": "packages/tally-engineering-business tsconfig.json",
+    "expected": "tsc --noEmit exit 0",
+    "observed": {
+      "lastStdoutLine": "",
+      "durationMs": 5965,
+      "stdoutBytes": 0,
+      "exitCode": 0
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\node_modules\\typescript\\bin\\tsc --noEmit -p D:\\xDev\\tally\\tally-i780-k3\\packages\\tally-engineering-business\\tsconfig.json"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "tsc-business.stdout.log",
+      "tsc-business.stderr.log"
+    ]
+  },
+  {
+    "id": "tsc-host",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "typecheck-tsc",
+    "inputSummary": "apps/tally-host tsconfig.json",
+    "expected": "tsc --noEmit exit 0",
+    "observed": {
+      "lastStdoutLine": "",
+      "durationMs": 8044,
+      "stdoutBytes": 0,
+      "exitCode": 0
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\node_modules\\typescript\\bin\\tsc --noEmit -p D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-host\\tsconfig.json"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "tsc-host.stdout.log",
+      "tsc-host.stderr.log"
+    ]
+  },
+  {
+    "id": "tsc-web",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "typecheck-tsc",
+    "inputSummary": "apps/tally-web tsconfig.json",
+    "expected": "tsc --noEmit exit 0",
+    "observed": {
+      "lastStdoutLine": "",
+      "durationMs": 9760,
+      "stdoutBytes": 0,
+      "exitCode": 0
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\node_modules\\typescript\\bin\\tsc --noEmit -p D:\\xDev\\tally\\tally-i780-k3\\apps\\tally-web\\tsconfig.json"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "tsc-web.stdout.log",
+      "tsc-web.stderr.log"
+    ]
+  },
+  {
+    "id": "web-npm-test",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "web-unit-tests",
+    "inputSummary": "apps/tally-web npm run test",
+    "expected": "Web unit tests all pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 171,
+      "pass": 171,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 2422
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node_modules\\npm\\bin\\npm-cli.js run test"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 171,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "web-npm-test.stdout.log",
+      "web-npm-test.stderr.log"
+    ]
+  },
+  {
+    "id": "web-npm-build",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "web-production-build",
+    "inputSummary": "apps/tally-web npm run build (production registry build)",
+    "expected": "production build exit 0",
+    "observed": {
+      "lastStdoutLine": "✓ built in 1.95s",
+      "durationMs": 2992,
+      "stdoutBytes": 464,
+      "exitCode": 0
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node_modules\\npm\\bin\\npm-cli.js run build"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "web-npm-build.stdout.log",
+      "web-npm-build.stderr.log"
+    ]
+  },
+  {
+    "id": "verify-W01",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "verify.mjs-registered-target",
+    "inputSummary": "node scripts/v220/verify.mjs --task W01 (registered in targets.json)",
+    "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+    "observed": {
+      "verifyMode": "full",
+      "reason": "SOURCE_CHECKS_PASSED",
+      "discovered": 97,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ]
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W01"
+    ],
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "passFailSkip": {
+      "pass": 97,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "verify-W01.stdout.log",
+      "verify-W01.stderr.log"
+    ]
+  },
+  {
+    "id": "verify-W02",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "verify.mjs-registered-target",
+    "inputSummary": "node scripts/v220/verify.mjs --task W02 (registered in targets.json)",
+    "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+    "observed": {
+      "verifyMode": "full",
+      "reason": "SOURCE_CHECKS_PASSED",
+      "discovered": 15,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ]
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W02"
+    ],
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "passFailSkip": {
+      "pass": 15,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "verify-W02.stdout.log",
+      "verify-W02.stderr.log"
+    ]
+  },
+  {
+    "id": "verify-W04",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "verify.mjs-registered-target",
+    "inputSummary": "node scripts/v220/verify.mjs --task W04 (registered in targets.json)",
+    "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+    "observed": {
+      "verifyMode": "full",
+      "reason": "SOURCE_CHECKS_PASSED",
+      "discovered": 4,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ]
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W04"
+    ],
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "passFailSkip": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "verify-W04.stdout.log",
+      "verify-W04.stderr.log"
+    ]
+  },
+  {
+    "id": "verify-W06",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "verify.mjs-registered-target",
+    "inputSummary": "node scripts/v220/verify.mjs --task W06 (registered in targets.json)",
+    "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+    "observed": {
+      "verifyMode": "full",
+      "reason": "SOURCE_CHECKS_PASSED",
+      "discovered": 5,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ]
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W06"
+    ],
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "passFailSkip": {
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "verify-W06.stdout.log",
+      "verify-W06.stderr.log"
+    ]
+  },
+  {
+    "id": "verify-W10",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "verify.mjs-registered-target",
+    "inputSummary": "node scripts/v220/verify.mjs --task W10 (registered in targets.json)",
+    "expected": "probe node tests and package checks PASS (exitCode 0, SOURCE_CHECKS_PASSED)",
+    "observed": {
+      "verifyMode": "full",
+      "reason": "SOURCE_CHECKS_PASSED",
+      "discovered": 3,
+      "checks": [
+        {
+          "name": "node:test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web test",
+          "exit": 0
+        },
+        {
+          "name": "apps/tally-web build",
+          "exit": 0
+        }
+      ]
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task W10"
+    ],
+    "exitCodes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "passFailSkip": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "verify-W10.stdout.log",
+      "verify-W10.stderr.log"
+    ]
+  },
+  {
+    "id": "verify-R8-unregistered-contract",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "verify.mjs-boundary-check",
+    "inputSummary": "node scripts/v220/verify.mjs --task R8 (R8 not in targets.json)",
+    "expected": "exit 2 UNKNOWN_TASK; C12 runs R8 via direct node --test instead of impersonating an old ID",
+    "observed": {
+      "verifyMode": "full",
+      "reason": "UNKNOWN_TASK",
+      "discovered": 0,
+      "checks": [],
+      "exitCode": 2
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task R8"
+    ],
+    "exitCodes": [
+      2
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "verify-R8-unregistered-contract.stdout.log",
+      "verify-R8-unregistered-contract.stderr.log"
+    ]
+  },
+  {
+    "id": "verify-C12-unregistered-contract",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "verify.mjs-boundary-check",
+    "inputSummary": "node scripts/v220/verify.mjs --task C12 (Cxx not in targets.json)",
+    "expected": "exit 2 UNKNOWN_TASK; C12 never impersonates an old task ID",
+    "observed": {
+      "verifyMode": "full",
+      "reason": "UNKNOWN_TASK",
+      "discovered": 0,
+      "checks": [],
+      "exitCode": 2
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\verify.mjs --task C12"
+    ],
+    "exitCodes": [
+      2
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "verify-C12-unregistered-contract.stdout.log",
+      "verify-C12-unregistered-contract.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C01",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C01/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 3174
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C01/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 35,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C01.stdout.log",
+      "local-C01.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C02",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C02/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 11361
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C02/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 33,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C02.stdout.log",
+      "local-C02.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C03",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C03/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 2748
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C03/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 35,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C03.stdout.log",
+      "local-C03.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C04",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C04/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 30,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 4077
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C04/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 30,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C04.stdout.log",
+      "local-C04.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C05",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C05/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 5059
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C05/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 25,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C05.stdout.log",
+      "local-C05.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C06",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C06/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 30,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 84620
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C06/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 30,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C06.stdout.log",
+      "local-C06.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C07",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C07/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 15372
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C07/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 19,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C07.stdout.log",
+      "local-C07.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C08",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C08/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 30903
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C08/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 23,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C08.stdout.log",
+      "local-C08.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C09",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C09/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 39924
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C09/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 20,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C09.stdout.log",
+      "local-C09.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C10",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C10/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 12236
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C10/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 23,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C10.stdout.log",
+      "local-C10.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C11",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-local-node-test",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C11/*.test.mjs\" (L3 local command)",
+    "expected": "all tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 29,
+      "pass": 29,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 7999
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C11/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 29,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C11.stdout.log",
+      "local-C11.stderr.log"
+    ]
+  },
+  {
+    "id": "local-C12",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R81-C12-node-tests",
+    "inputSummary": "node --test \"tests/v220/nodes/R81/C12/*.test.mjs\" (C12 new tests incl. gate +/- tests, domain/Store checks, staged install/CLI/MCP/Chrome, acceptance fix regressions)",
+    "expected": "all C12 tests pass, 0 fail, 0 skip",
+    "observed": {
+      "tests": 28,
+      "pass": 28,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 88843
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R81/C12/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 28,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "local-C12.stdout.log",
+      "local-C12.stderr.log"
+    ]
+  },
+  {
+    "id": "R8-node-tests",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "R8-node-regression",
+    "inputSummary": "node --test \"tests/v220/nodes/R8/*.test.mjs\" (R8 direct, unregistered in targets.json)",
+    "expected": "R8 node tests 5/5 pass",
+    "observed": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 394
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/R8/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 5,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "R8-node-tests.stdout.log",
+      "R8-node-tests.stderr.log"
+    ]
+  },
+  {
+    "id": "R8-W01-W02-W04-W06-W10-node-sum",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "derived-aggregate",
+    "inputSummary": "Aggregate node test counts from verify probe results W01+W02+W04+W06+W10 plus R8 node tests",
+    "expected": "historical R8 128/129 missing-W02 package gap resolved on current tree with original SDK tgz; historical denominator recorded separately",
+    "observed": {
+      "lastStdoutLine": "aggregate derived from recorded probe results",
+      "durationMs": 126,
+      "stdoutBytes": 46,
+      "wProbePassed": 124,
+      "wProbeSum": "97+15+4+5+3",
+      "r8NodePassed": 5,
+      "totalPassed": 129,
+      "totalFail": 0,
+      "totalSkip": 0,
+      "historicalR8Reference": "128/129 node (missing W02 tgz on historical run), Web 167/167, browser scripts 8/8 — historical numbers preserved unchanged"
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --input-type=module -e console.log(\"aggregate derived from recorded probe results\")"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 129,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "R8-W01-W02-W04-W06-W10-node-sum.stdout.log",
+      "R8-W01-W02-W04-W06-W10-node-sum.stderr.log"
+    ]
+  },
+  {
+    "id": "reg-A02",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "affected-node-regression",
+    "inputSummary": "contracts A02 root surface",
+    "expected": "affected node regression passes",
+    "observed": {
+      "tests": 38,
+      "pass": 38,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 700
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/A02/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 38,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "reg-A02.stdout.log",
+      "reg-A02.stderr.log"
+    ]
+  },
+  {
+    "id": "reg-A01",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "affected-node-regression",
+    "inputSummary": "A01 runtime-gate contract tests",
+    "expected": "affected node regression passes",
+    "observed": {
+      "tests": 39,
+      "pass": 39,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 3517
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/A01/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 39,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "reg-A01.stdout.log",
+      "reg-A01.stderr.log"
+    ]
+  },
+  {
+    "id": "reg-H04",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "affected-node-regression",
+    "inputSummary": "H04 GitHub adapters",
+    "expected": "affected node regression passes",
+    "observed": {
+      "tests": 68,
+      "pass": 67,
+      "fail": 1,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 10581
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/H04/*.test.mjs"
+    ],
+    "exitCodes": [
+      1
+    ],
+    "passFailSkip": {
+      "pass": 67,
+      "fail": 1,
+      "skip": 0
+    },
+    "status": "FAIL",
+    "_logs": [
+      "reg-H04.stdout.log",
+      "reg-H04.stderr.log"
+    ]
+  },
+  {
+    "id": "reg-K03",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "affected-node-regression",
+    "inputSummary": "K03 migrations tail order",
+    "expected": "affected node regression passes",
+    "observed": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 4722
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/K03/*.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 12,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "reg-K03.stdout.log",
+      "reg-K03.stderr.log"
+    ]
+  },
+  {
+    "id": "reg-M01",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "affected-node-regression",
+    "inputSummary": "M01 migrations/install/launcher (cutover fence)",
+    "expected": "affected node regression passes",
+    "observed": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 92226
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe --test tests/v220/nodes/M01/migrations.test.mjs tests/v220/nodes/M01/install.test.mjs tests/v220/nodes/M01/local-launcher.test.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 15,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "reg-M01.stdout.log",
+      "reg-M01.stderr.log"
+    ]
+  },
+  {
+    "id": "reg-business-unit",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "business-unit-regression",
+    "inputSummary": "packages/tally-engineering-business npm test (unit test/*.test.mjs)",
+    "expected": "business unit tests all pass",
+    "observed": {
+      "tests": 196,
+      "pass": 196,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 1432
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node_modules\\npm\\bin\\npm-cli.js test"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 196,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "reg-business-unit.stdout.log",
+      "reg-business-unit.stderr.log"
+    ]
+  },
+  {
+    "id": "cutover-smoke-real-stage",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "cutover-smoke-real-stage",
+    "inputSummary": "node tests/v220/cutover/smoke.mjs (calls unmodified stage.mjs + staged start.mjs child)",
+    "expected": "real stage, integrity pin, init/open, drift refusal PASS",
+    "observed": {
+      "lastStdoutLine": "{\"pin\":\"75e5b41d1ed9e16c8134913c66288e4bca6620b1f40d3d4a0e66aeab3f2a7a80\",\"files\":865,\"browser\":false,\"restored\":true,\"driftRefused\":true}",
+      "durationMs": 16819,
+      "stdoutBytes": 139
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe tests/v220/cutover/smoke.mjs"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "cutover-smoke-real-stage.stdout.log",
+      "cutover-smoke-real-stage.stderr.log"
+    ]
+  },
+  {
+    "id": "cutover-smoke-browser-real-stage",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "cutover-smoke-real-stage-browser",
+    "inputSummary": "node tests/v220/cutover/smoke.mjs --browser (real stage + staged child + Chrome first-run journey; env shim only supplies Python user-site path stripped by isolatedEnv)",
+    "expected": "unmodified smoke.mjs --browser exit 0 with driftRefused and FIRST_RUN journey pass",
+    "observed": {
+      "lastStdoutLine": "{\"pin\":\"75e5b41d1ed9e16c8134913c66288e4bca6620b1f40d3d4a0e66aeab3f2a7a80\",\"files\":865,\"browser\":true,\"restored\":false,\"driftRefused\":true}",
+      "durationMs": 20544,
+      "stdoutBytes": 139,
+      "exitCode": 0,
+      "resultLine": "{\"pin\":\"75e5b41d1ed9e16c8134913c66288e4bca6620b1f40d3d4a0e66aeab3f2a7a80\",\"files\":865,\"browser\":true,\"restored\":false,\"driftRefused\":true}",
+      "envShimNote": "PATH python.exe copy with python._pth pointing to existing user-site Playwright only; isolatedEnv and smoke scripts unmodified"
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe tests/v220/cutover/smoke.mjs --browser"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "cutover-smoke-browser-real-stage.stdout.log",
+      "cutover-smoke-browser-real-stage.stderr.log"
+    ]
+  },
+  {
+    "id": "browser-W02-browser",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "browser-script-regression-real-chrome",
+    "inputSummary": "python tests/v220/nodes/W02/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+    "expected": "Chromium script exit 0 on real Chrome",
+    "observed": {
+      "lastStdoutLine": "W02 Chromium assertions passed",
+      "durationMs": 3443,
+      "stdoutBytes": 32,
+      "exitCode": 0
+    },
+    "commands": [
+      "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W02\\browser.py"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "browser-W02-browser.stdout.log",
+      "browser-W02-browser.stderr.log"
+    ]
+  },
+  {
+    "id": "browser-W02-project-create-browser",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "browser-script-regression-real-chrome",
+    "inputSummary": "python tests/v220/nodes/W02/project-create-browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+    "expected": "Chromium script exit 0 on real Chrome",
+    "observed": {
+      "lastStdoutLine": "VALID_REPOSITORY_CREATE_PASS",
+      "durationMs": 3117,
+      "stdoutBytes": 125,
+      "exitCode": 0
+    },
+    "commands": [
+      "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W02\\project-create-browser.py"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "browser-W02-project-create-browser.stdout.log",
+      "browser-W02-project-create-browser.stderr.log"
+    ]
+  },
+  {
+    "id": "browser-W02-settings-preferences-browser",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "browser-script-regression-real-chrome",
+    "inputSummary": "python tests/v220/nodes/W02/settings-preferences-browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+    "expected": "Chromium script exit 0 on real Chrome",
+    "observed": {
+      "lastStdoutLine": "SYSTEM_TO_AGENT_USES_LATEST_CONCURRENCY_PASS",
+      "durationMs": 3430,
+      "stdoutBytes": 179,
+      "exitCode": 0
+    },
+    "commands": [
+      "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W02\\settings-preferences-browser.py"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "browser-W02-settings-preferences-browser.stdout.log",
+      "browser-W02-settings-preferences-browser.stderr.log"
+    ]
+  },
+  {
+    "id": "browser-W04-browser",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "browser-script-regression-real-chrome",
+    "inputSummary": "python tests/v220/nodes/W04/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+    "expected": "Chromium script exit 0 on real Chrome",
+    "observed": {
+      "lastStdoutLine": "",
+      "durationMs": 2760,
+      "stdoutBytes": 0,
+      "exitCode": 0
+    },
+    "commands": [
+      "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W04\\browser.py"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "browser-W04-browser.stdout.log",
+      "browser-W04-browser.stderr.log"
+    ]
+  },
+  {
+    "id": "browser-W06-browser",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "browser-script-regression-real-chrome",
+    "inputSummary": "python tests/v220/nodes/W06/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+    "expected": "Chromium script exit 0 on real Chrome",
+    "observed": {
+      "lastStdoutLine": "",
+      "durationMs": 3155,
+      "stdoutBytes": 0,
+      "exitCode": 0
+    },
+    "commands": [
+      "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W06\\browser.py"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "browser-W06-browser.stdout.log",
+      "browser-W06-browser.stderr.log"
+    ]
+  },
+  {
+    "id": "browser-W10-browser",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "browser-script-regression-real-chrome",
+    "inputSummary": "python tests/v220/nodes/W10/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+    "expected": "Chromium script exit 0 on real Chrome",
+    "observed": {
+      "lastStdoutLine": "W10_BROWSER_PASS",
+      "durationMs": 4058,
+      "stdoutBytes": 18,
+      "exitCode": 0
+    },
+    "commands": [
+      "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\W10\\browser.py"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "browser-W10-browser.stdout.log",
+      "browser-W10-browser.stderr.log"
+    ]
+  },
+  {
+    "id": "browser-R8-browser",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "browser-script-regression-real-chrome",
+    "inputSummary": "python tests/v220/nodes/R8/browser.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+    "expected": "Chromium script exit 0 on real Chrome",
+    "observed": {
+      "lastStdoutLine": "390 PASS",
+      "durationMs": 5836,
+      "stdoutBytes": 21,
+      "exitCode": 0
+    },
+    "commands": [
+      "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R8\\browser.py"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "browser-R8-browser.stdout.log",
+      "browser-R8-browser.stderr.log"
+    ]
+  },
+  {
+    "id": "browser-R8-production",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "browser-script-regression-real-chrome",
+    "inputSummary": "python tests/v220/nodes/R8/production.py via win_esbuild_runner.py (only .bin/esbuild argv[0] rewritten for Win32)",
+    "expected": "Chromium script exit 0 on real Chrome",
+    "observed": {
+      "lastStdoutLine": "PRODUCTION_ROUTES_PASS",
+      "durationMs": 3485,
+      "stdoutBytes": 24,
+      "exitCode": 0
+    },
+    "commands": [
+      "python D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\win_esbuild_runner.py D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R8\\production.py"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "browser-R8-production.stdout.log",
+      "browser-R8-production.stderr.log"
+    ]
+  },
+  {
+    "id": "stage-mjs-final",
+    "environment": "win32 x64 native, Node v24.21.0",
+    "sourceCategory": "real-stage-gate",
+    "inputSummary": "node scripts/v220/package/stage.mjs D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\regression-work\\local-matrix\\stage-out-final (fresh OUT)",
+    "expected": "RUNTIME_GATE PASS, integrity pin emitted, exit 0",
+    "observed": {
+      "lastStdoutLine": "{\"pin\":\"75e5b41d1ed9e16c8134913c66288e4bca6620b1f40d3d4a0e66aeab3f2a7a80\",\"files\":865,\"platform\":\"win32\",\"arch\":\"x64\"}",
+      "durationMs": 11787,
+      "stdoutBytes": 845
+    },
+    "commands": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\scripts\\v220\\package\\stage.mjs D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\regression-work\\local-matrix\\stage-out-final"
+    ],
+    "exitCodes": [
+      0
+    ],
+    "passFailSkip": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "status": "PASS",
+    "_logs": [
+      "stage-mjs-final.stdout.log",
+      "stage-mjs-final.stderr.log"
+    ]
+  }
+]

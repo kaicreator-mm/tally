@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: D04-A unseeded real Tally R8 branch takeover on real GitHub + real Chrome
+ok 1 - D04-A unseeded real Tally R8 branch takeover on real GitHub + real Chrome
+  ---
+  duration_ms: 124962.0904
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 158973.3106

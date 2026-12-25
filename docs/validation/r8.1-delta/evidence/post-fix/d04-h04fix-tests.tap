@@ -1,0 +1,750 @@
+TAP version 13
+# Subtest: an edge runs from the task that blocks to the task it blocks: A01 → A02 is A02 blocked by A01
+ok 1 - an edge runs from the task that blocks to the task it blocks: A01 → A02 is A02 blocked by A01
+  ---
+  duration_ms: 9.4291
+  type: 'test'
+  ...
+# Subtest: the loop is closed only where both ends were read: an edge seen from one end is named, not counted
+ok 2 - the loop is closed only where both ends were read: an edge seen from one end is named, not counted
+  ---
+  duration_ms: 1.448
+  type: 'test'
+  ...
+# Subtest: a task whose pages could not be read is a gap in the loop, and nothing that touches it is counted
+ok 3 - a task whose pages could not be read is a gap in the loop, and nothing that touches it is counted
+  ---
+  duration_ms: 0.4461
+  type: 'test'
+  ...
+# Subtest: the complete dependency is every task up the chain, each once, and the open ones are named
+ok 4 - the complete dependency is every task up the chain, each once, and the open ones are named
+  ---
+  duration_ms: 0.8253
+  type: 'test'
+  ...
+# Subtest: a cycle is found and named by its path: a task that blocks itself through others is never ready
+ok 5 - a cycle is found and named by its path: a task that blocks itself through others is never ready
+  ---
+  duration_ms: 0.3258
+  type: 'test'
+  ...
+# Subtest: a blocker whose own pages could not be read stops the walk and is named: the dependency is not whole
+ok 6 - a blocker whose own pages could not be read stops the walk and is named: the dependency is not whole
+  ---
+  duration_ms: 0.2551
+  type: 'test'
+  ...
+# Subtest: the readiness table resolves in a fixed order, one rule at a time, each with where it is repaired
+ok 7 - the readiness table resolves in a fixed order, one rule at a time, each with where it is repaired
+  ---
+  duration_ms: 0.8461
+  type: 'test'
+  ...
+# Subtest: a writer is ready when every rule passed; the revision it must state is the sum of the generations it saw
+ok 8 - a writer is ready when every rule passed; the revision it must state is the sum of the generations it saw
+  ---
+  duration_ms: 0.4567
+  type: 'test'
+  ...
+# Subtest: a task that writes nothing is ready without a lease, whoever holds one
+ok 9 - a task that writes nothing is ready without a lease, whoever holds one
+  ---
+  duration_ms: 0.3993
+  type: 'test'
+  ...
+# Subtest: the first rule that applies wins: each rule is placed above the ones it outranks
+ok 10 - the first rule that applies wins: each rule is placed above the ones it outranks
+  ---
+  duration_ms: 0.6739
+  type: 'test'
+  ...
+# Subtest: a local task with no native issue judges no native dependency
+ok 11 - a local task with no native issue judges no native dependency
+  ---
+  duration_ms: 0.3496
+  type: 'test'
+  ...
+# Subtest: a caller whose view is older than the resources takes nothing over: the revision is judged once no lease is in force
+ok 12 - a caller whose view is older than the resources takes nothing over: the revision is judged once no lease is in force
+  ---
+  duration_ms: 0.4832
+  type: 'test'
+  ...
+# Subtest: assess is pure and reads the facts only
+ok 13 - assess is pure and reads the facts only
+  ---
+  duration_ms: 0.389
+  type: 'test'
+  ...
+# Subtest: a list is read to its last page: every page is asked for, the terminus is recorded
+ok 14 - a list is read to its last page: every page is asked for, the terminus is recorded
+  ---
+  duration_ms: 6.7275
+  type: 'test'
+  ...
+# Subtest: a list that fits one page is asked for once, and an empty list is still a complete page
+ok 15 - a list that fits one page is asked for once, and an empty list is still a complete page
+  ---
+  duration_ms: 1.0883
+  type: 'test'
+  ...
+# Subtest: a page that fails on the way is a gap: what was read is not handed over as the whole list
+ok 16 - a page that fails on the way is a gap: what was read is not handed over as the whole list
+  ---
+  duration_ms: 1.1416
+  type: 'test'
+  ...
+# Subtest: the answers of the service are named and say whether asking again can help
+ok 17 - the answers of the service are named and say whether asking again can help
+  ---
+  duration_ms: 1.9324
+  type: 'test'
+  ...
+# Subtest: a transport that cannot be reached, answers something that is not JSON, or is cut off is a retryable gap
+ok 18 - a transport that cannot be reached, answers something that is not JSON, or is cut off is a retryable gap
+  ---
+  duration_ms: 34.5237
+  type: 'test'
+  ...
+# Subtest: an issue is checked for the repository it belongs to: the same number in another repository is not the target
+ok 19 - an issue is checked for the repository it belongs to: the same number in another repository is not the target
+  ---
+  duration_ms: 10.0888
+  type: 'test'
+  ...
+# Subtest: an issue keeps what readiness needs: its state and why it closed, never its body or its labels
+ok 20 - an issue keeps what readiness needs: its state and why it closed, never its body or its labels
+  ---
+  duration_ms: 3.0821
+  type: 'test'
+  ...
+# Subtest: a branch head is read as it is now, as a full object id; a ref that is not a commit is not a head
+ok 21 - a branch head is read as it is now, as a full object id; a ref that is not a commit is not a head
+  ---
+  duration_ms: 6.7698
+  type: 'test'
+  ...
+# Subtest: a target is judged before any request: a repository, a number or a ref that is not one is refused without a call
+ok 22 - a target is judged before any request: a repository, a number or a ref that is not one is refused without a call
+  ---
+  duration_ms: 1.4411
+  type: 'test'
+  ...
+# Subtest: what a failure says is a reason: the text of a transport, a header or a body never passes through
+ok 23 - what a failure says is a reason: the text of a transport, a header or a body never passes through
+  ---
+  duration_ms: 0.6319
+  type: 'test'
+  ...
+# Subtest: the transport sends GET with the API version and the authorization handed over for this request, and follows no redirect
+ok 24 - the transport sends GET with the API version and the authorization handed over for this request, and follows no redirect
+  ---
+  duration_ms: 7.5322
+  type: 'test'
+  ...
+# Subtest: a fetch that throws, or does not answer in time, is given up on without a word of why, and reads as unreachable
+ok 25 - a fetch that throws, or does not answer in time, is given up on without a word of why, and reads as unreachable
+  ---
+  duration_ms: 124.7886
+  type: 'test'
+  ...
+# Subtest: one git branch admits one writer across short and fully qualified ref spellings
+ok 26 - one git branch admits one writer across short and fully qualified ref spellings
+  ---
+  duration_ms: 694.0101
+  type: 'test'
+  ...
+# Subtest: a dependency cycle below the starting issue blocks acquisition even with closed blockers
+ok 27 - a dependency cycle below the starting issue blocks acquisition even with closed blockers
+  ---
+  duration_ms: 91.9462
+  type: 'test'
+  ...
+# Subtest: a claim is one lease per resource: who holds it, since when, until when, and the revision the next writer must state
+ok 28 - a claim is one lease per resource: who holds it, since when, until when, and the revision the next writer must state
+  ---
+  duration_ms: 733.8421
+  type: 'test'
+  ...
+# Subtest: a task that writes nothing claims nothing: no lease and no claim, whoever holds a lease; its command is kept like any command
+ok 29 - a task that writes nothing claims nothing: no lease and no claim, whoever holds a lease; its command is kept like any command
+  ---
+  duration_ms: 143.6818
+  type: 'test'
+  ...
+# Subtest: the same request delivered again reads the original claim and adds nothing; from another process it says who holds it
+ok 30 - the same request delivered again reads the original claim and adds nothing; from another process it says who holds it
+  ---
+  duration_ms: 123.7025
+  type: 'test'
+  ...
+# Subtest: an explicit retry is another attempt of the request: it is refused while the first attempt holds the lease, and takes it once that one is released
+ok 31 - an explicit retry is another attempt of the request: it is refused while the first attempt holds the lease, and takes it once that one is released
+  ---
+  duration_ms: 148.0308
+  type: 'test'
+  ...
+# Subtest: the same branch holds one writer: another user, another version and another task all meet the lease
+ok 32 - the same branch holds one writer: another user, another version and another task all meet the lease
+  ---
+  duration_ms: 137.6277
+  type: 'test'
+  ...
+# Subtest: path aliases are the same resource: case, separators and a holding directory; a sibling is not
+ok 33 - path aliases are the same resource: case, separators and a holding directory; a sibling is not
+  ---
+  duration_ms: 170.5034
+  type: 'test'
+  ...
+# Subtest: permission is read again at the claim: access withdrawn meanwhile is a 404, read-only access a 403
+ok 34 - permission is read again at the claim: access withdrawn meanwhile is a 404, read-only access a 403
+  ---
+  duration_ms: 340.0406
+  type: 'test'
+  ...
+# Subtest: the head is read at the claim: a branch that moved is a conflict, one that cannot be read is a retryable failure
+ok 35 - the head is read at the claim: a branch that moved is a conflict, one that cannot be read is a retryable failure
+  ---
+  duration_ms: 207.3961
+  type: 'test'
+  ...
+# Subtest: a task that depends on an unfinished task, on a missed page, or on a cycle does not claim; once the blocker finishes it does
+ok 36 - a task that depends on an unfinished task, on a missed page, or on a cycle does not claim; once the blocker finishes it does
+  ---
+  duration_ms: 403.7955
+  type: 'test'
+  ...
+# Subtest: the task must belong to the repository the project is bound to: another repository is not the target, by id, by its issue, or by a missing issue
+ok 37 - the task must belong to the repository the project is bound to: another repository is not the target, by id, by its issue, or by a missing issue
+  ---
+  duration_ms: 175.1118
+  type: 'test'
+  ...
+# Subtest: a request that is not a request is refused before anything is read, and names the place
+ok 38 - a request that is not a request is refused before anything is read, and names the place
+  ---
+  duration_ms: 80.5464
+  type: 'test'
+  ...
+# Subtest: the native edges of one issue are read from both ends to the last page, and what could not be read is named
+ok 39 - the native edges of one issue are read from both ends to the last page, and what could not be read is named
+  ---
+  duration_ms: 188.1222
+  type: 'test'
+  ...
+# Subtest: what a task blocks is read once and not followed: a task is judged on the chain it waits on, and nothing else is asked
+ok 40 - what a task blocks is read once and not followed: a task is judged on the chain it waits on, and nothing else is asked
+  ---
+  duration_ms: 96.4702
+  type: 'test'
+  ...
+# Subtest: a local task with no native issue claims on the local facts alone
+ok 41 - a local task with no native issue claims on the local facts alone
+  ---
+  duration_ms: 102.6935
+  type: 'test'
+  ...
+# Subtest: the revision is a condition: a claim that states a revision the resources are not at is a conflict
+ok 42 - the revision is a condition: a claim that states a revision the resources are not at is a conflict
+  ---
+  duration_ms: 99.9633
+  type: 'test'
+  ...
+# Subtest: the revision is read again inside the transaction: a resource that moved on while the claim was judged is a conflict
+ok 43 - the revision is read again inside the transaction: a resource that moved on while the claim was judged is a conflict
+  ---
+  duration_ms: 173.4248
+  type: 'test'
+  ...
+# Subtest: a lease whose holder died is taken over under the revision it was seen at; the old claim is marked taken
+ok 44 - a lease whose holder died is taken over under the revision it was seen at; the old claim is marked taken
+  ---
+  duration_ms: 164.2891
+  type: 'test'
+  ...
+# Subtest: a lease that ran out while its holder still runs is not bypassed, and neither is one whose holder cannot be checked
+ok 45 - a lease that ran out while its holder still runs is not bypassed, and neither is one whose holder cannot be checked
+  ---
+  duration_ms: 174.9287
+  type: 'test'
+  ...
+# Subtest: only the holder renews or releases: a lease is extended from now, and a released one is free
+ok 46 - only the holder renews or releases: a lease is extended from now, and a released one is free
+  ---
+  duration_ms: 181.581
+  type: 'test'
+  ...
+# Subtest: readiness says why a task is not ready and who holds what, and reads nothing else when it is
+ok 47 - readiness says why a task is not ready and who holds what, and reads nothing else when it is
+  ---
+  duration_ms: 108.8553
+  type: 'test'
+  ...
+# Subtest: no route of this module takes a claim: the contract binds a command to the route it was sent to, and a task route states no project or version
+ok 48 - no route of this module takes a claim: the contract binds a command to the route it was sent to, and a task route states no project or version
+  ---
+  duration_ms: 2.8361
+  type: 'test'
+  ...
+# Subtest: a project the host itself bound is a target: the binding is read as the host wrote it
+ok 49 - a project the host itself bound is a target: the binding is read as the host wrote it
+  ---
+  duration_ms: 221.8502
+  type: 'test'
+  ...
+# Subtest: the surfaces of the two modules are exactly these snapshots (types are erased at runtime)
+ok 50 - the surfaces of the two modules are exactly these snapshots (types are erased at runtime)
+  ---
+  duration_ms: 182.488
+  type: 'test'
+  ...
+# Subtest: the modules import the contracts by their public roots and the host only through what H01 and H02 published
+ok 51 - the modules import the contracts by their public roots and the host only through what H01 and H02 published
+  ---
+  duration_ms: 16.913
+  type: 'test'
+  ...
+# Subtest: the network is reached in the transport of the GitHub adapter alone
+ok 52 - the network is reached in the transport of the GitHub adapter alone
+  ---
+  duration_ms: 9.8072
+  type: 'test'
+  ...
+# Subtest: the host manifest and lock gained nothing
+ok 53 - the host manifest and lock gained nothing
+  ---
+  duration_ms: 1.1473
+  type: 'test'
+  ...
+# Subtest: the host source as a whole, this task included, breaks no gate rule and keeps erasable syntax
+ok 54 - the host source as a whole, this task included, breaks no gate rule and keeps erasable syntax
+  ---
+  duration_ms: 90.2837
+  type: 'test'
+  ...
+# Subtest: the tests of this task stand in for nothing that stores or races: the store is the SDK element H02 opens, and the race is real processes
+ok 55 - the tests of this task stand in for nothing that stores or races: the store is the SDK element H02 opens, and the race is real processes
+  ---
+  duration_ms: 1.5356
+  type: 'test'
+  ...
+# Subtest: two processes contend for one resource at the same moment: exactly one holds the lease, the other is refused
+ok 56 - two processes contend for one resource at the same moment: exactly one holds the lease, the other is refused
+  ---
+  duration_ms: 1213.9414
+  type: 'test'
+  ...
+# Subtest: five processes, two of them another user: still one lease, and four refusals
+ok 57 - five processes, two of them another user: still one lease, and four refusals
+  ---
+  duration_ms: 829.668
+  type: 'test'
+  ...
+# Subtest: the same request delivered by three processes: one lease, and each process is told whether it is the holder
+ok 58 - the same request delivered by three processes: one lease, and each process is told whether it is the holder
+  ---
+  duration_ms: 695.8556
+  type: 'test'
+  ...
+# Subtest: a holder that still runs is not bypassed once its lease ran out; when it dies, the lease is taken over under the revision it was seen at
+ok 59 - a holder that still runs is not bypassed once its lease ran out; when it dies, the lease is taken over under the revision it was seen at
+  ---
+  duration_ms: 2816.2205
+  type: 'test'
+  ...
+# Subtest: a recursive write set cannot be treated as a literal filename
+ok 60 - a recursive write set cannot be treated as a literal filename
+  ---
+  duration_ms: 657.7478
+  type: 'test'
+  ...
+# Subtest: a path is normalized to one form: separators, empty and current segments, a trailing slash
+ok 61 - a path is normalized to one form: separators, empty and current segments, a trailing slash
+  ---
+  duration_ms: 3.7047
+  type: 'test'
+  ...
+# Subtest: a path that leaves the repository, names a machine or is not a path is invalid input, named where it is wrong
+ok 62 - a path that leaves the repository, names a machine or is not a path is invalid input, named where it is wrong
+  ---
+  duration_ms: 0.6926
+  type: 'test'
+  ...
+# Subtest: a path is spelled in one Unicode form, so that a composed name and a decomposed one are one resource
+ok 63 - a path is spelled in one Unicode form, so that a composed name and a decomposed one are one resource
+  ---
+  duration_ms: 0.5062
+  type: 'test'
+  ...
+# Subtest: the resource key binds the repository and the branch: the same path elsewhere is another resource
+ok 64 - the resource key binds the repository and the branch: the same path elsewhere is another resource
+  ---
+  duration_ms: 1.6775
+  type: 'test'
+  ...
+# Subtest: path aliases are one resource: case, separators and a trailing slash
+ok 65 - path aliases are one resource: case, separators and a trailing slash
+  ---
+  duration_ms: 5.2095
+  type: 'test'
+  ...
+# Subtest: two paths overlap when one holds the other: a file and its directory, never two siblings
+ok 66 - two paths overlap when one holds the other: a file and its directory, never two siblings
+  ---
+  duration_ms: 0.4122
+  type: 'test'
+  ...
+# Subtest: exclusive names the first resource two write sets share, or nothing
+ok 67 - exclusive names the first resource two write sets share, or nothing
+  ---
+  duration_ms: 0.6046
+  type: 'test'
+  ...
+# Subtest: a write set is judged as a set: duplicates and aliases of one path are one resource, and the order is stable
+ok 68 - a write set is judged as a set: duplicates and aliases of one path are one resource, and the order is stable
+  ---
+  duration_ms: 10.3259
+  type: 'test'
+  ...
+# Subtest: classifyHeadChange: initial, unchanged, fast-forward, divergence, rewind, missing and unconfirmed
+ok 69 - classifyHeadChange: initial, unchanged, fast-forward, divergence, rewind, missing and unconfirmed
+  ---
+  duration_ms: 21.4734
+  type: 'test'
+  ...
+# Subtest: combineCoverage merges unique lists, keeps deleted/invisible disjoint and respects C01 coverage rules
+ok 70 - combineCoverage merges unique lists, keeps deleted/invisible disjoint and respects C01 coverage rules
+  ---
+  duration_ms: 1.422
+  type: 'test'
+  ...
+# Subtest: canonicalJson and digestOf are key-order independent and sha256Hex is 64 lowercase hex
+ok 71 - canonicalJson and digestOf are key-order independent and sha256Hex is 64 lowercase hex
+  ---
+  duration_ms: 2.6494
+  type: 'test'
+  ...
+# Subtest: observationFacts reads structured facts from a valid Observation changeSummary and rejects prose
+ok 72 - observationFacts reads structured facts from a valid Observation changeSummary and rejects prose
+  ---
+  duration_ms: 6.7542
+  type: 'test'
+  ...
+# Subtest: extension port is independent and reads full commit SHA, Tree SHA and branch head
+ok 73 - extension port is independent and reads full commit SHA, Tree SHA and branch head
+  ---
+  duration_ms: 10.8451
+  type: 'test'
+  ...
+# Subtest: compare reads ancestry status, ahead/behind counts, merge base, commits and changed files
+ok 74 - compare reads ancestry status, ahead/behind counts, merge base, commits and changed files
+  ---
+  duration_ms: 1.5942
+  type: 'test'
+  ...
+# Subtest: PRs, issues and comments are parsed across real Link pages; PRs excluded from issue list; drafts flagged
+ok 75 - PRs, issues and comments are parsed across real Link pages; PRs excluded from issue list; drafts flagged
+  ---
+  duration_ms: 12.541
+  type: 'test'
+  ...
+# Subtest: comment-only update via since returns edited comment with new revision timestamp
+ok 76 - comment-only update via since returns edited comment with new revision timestamp
+  ---
+  duration_ms: 1.4476
+  type: 'test'
+  ...
+# Subtest: bidirectional dependencies are read to last page in both directions
+ok 77 - bidirectional dependencies are read to last page in both directions
+  ---
+  duration_ms: 2.3847
+  type: 'test'
+  ...
+# Subtest: repeated page loops are detected immediately without exhausting MAX_PAGES or leaking partial lists
+ok 78 - repeated page loops are detected immediately without exhausting MAX_PAGES or leaking partial lists
+  ---
+  duration_ms: 2.3043
+  type: 'test'
+  ...
+# Subtest: mid-list failure and rate limit refuse to hand over a cut-short list; reasons are named and retryable
+ok 79 - mid-list failure and rate limit refuse to hand over a cut-short list; reasons are named and retryable
+  ---
+  duration_ms: 1.3883
+  type: 'test'
+  ...
+# Subtest: foreign repository items, cross-repo links and unreachable/timeout transports are refused safely
+ok 80 - foreign repository items, cross-repo links and unreachable/timeout transports are refused safely
+  ---
+  duration_ms: 38.4186
+  type: 'test'
+  ...
+# Subtest: first read outputs Observation[] + Coverage + watermarkCandidate with SHA/Tree, PR head/merge, comments and bidirectional dependencies
+ok 81 - first read outputs Observation[] + Coverage + watermarkCandidate with SHA/Tree, PR head/merge, comments and bidirectional dependencies
+  ---
+  duration_ms: 38.4947
+  type: 'test'
+  ...
+# Subtest: 无变化: incremental read at unchanged head with no newer updates advances cleanly with zero commit delta and stable digest
+ok 82 - 无变化: incremental read at unchanged head with no newer updates advances cleanly with zero commit delta and stable digest
+  ---
+  duration_ms: 9.5028
+  type: 'test'
+  ...
+# Subtest: 仅评论变化: HEAD unchanged, comment edit refreshes comment revision and cursor without moving head watermark
+ok 83 - 仅评论变化: HEAD unchanged, comment edit refreshes comment revision and cursor without moving head watermark
+  ---
+  duration_ms: 13.3277
+  type: 'test'
+  ...
+# Subtest: 强推: diverged / rewound / unreachable base freezes mapping, preserves baseSha and never advances watermark
+ok 84 - 强推: diverged / rewound / unreachable base freezes mapping, preserves baseSha and never advances watermark
+  ---
+  duration_ms: 39.1656
+  type: 'test'
+  ...
+# Subtest: fast-forward delta: new commits emit commit observations with full SHA/Tree and advance watermark
+ok 85 - fast-forward delta: new commits emit commit observations with full SHA/Tree and advance watermark
+  ---
+  duration_ms: 22.0945
+  type: 'test'
+  ...
+# Subtest: 重复页: repeated pages stop promptly, mark truncated partial coverage and never advance watermark or infer deletions
+ok 86 - 重复页: repeated pages stop promptly, mark truncated partial coverage and never advance watermark or infer deletions
+  ---
+  duration_ms: 5.8231
+  type: 'test'
+  ...
+# Subtest: 限流: rate limit mid-list or on head or on comments blocks watermark advance with RATE_LIMITED gap
+ok 87 - 限流: rate limit mid-list or on head or on comments blocks watermark advance with RATE_LIMITED gap
+  ---
+  duration_ms: 12.9242
+  type: 'test'
+  ...
+# Subtest: 删除与草稿单列 vs 不可见: explicit 404 recorded in deleted without blocking watermark; 403 invisible blocks watermark
+ok 88 - 删除与草稿单列 vs 不可见: explicit 404 recorded in deleted without blocking watermark; 403 invisible blocks watermark
+  ---
+  duration_ms: 16.0588
+  type: 'test'
+  ...
+# Subtest: explicit commit/pr/comment sources are read directly; cross-repo and invalid scope refused before network
+ok 89 - explicit commit/pr/comment sources are read directly; cross-repo and invalid scope refused before network
+  ---
+  duration_ms: 8.3432
+  type: 'test'
+  ...
+# Subtest: secrets and control characters in commit messages, titles and bodies never break Observation or leak
+ok 90 - secrets and control characters in commit messages, titles and bodies never break Observation or leak
+  ---
+  duration_ms: 4.755
+  type: 'test'
+  ...
+# Subtest: dependency list cut short by failure blocks watermark and marks issue dependencies incomplete
+ok 91 - dependency list cut short by failure blocks watermark and marks issue dependencies incomplete
+  ---
+  duration_ms: 5.4701
+  type: 'test'
+  ...
+# Subtest: real createFetchTransport drives head/commit/compare/pulls/issues/comments end-to-end over loopback HTTP
+ok 92 - real createFetchTransport drives head/commit/compare/pulls/issues/comments end-to-end over loopback HTTP
+  ---
+  duration_ms: 200.2319
+  type: 'test'
+  ...
+# Subtest: real HTTP transport paginates Link headers across requests
+ok 93 - real HTTP transport paginates Link headers across requests
+  ---
+  duration_ms: 31.0508
+  type: 'test'
+  ...
+# Subtest: 脏树: real worktree reports staged/unstaged/untracked metadata, keeps raw bytes in workspace and never mutates repo or runs hooks/scripts
+ok 94 - 脏树: real worktree reports staged/unstaged/untracked metadata, keeps raw bytes in workspace and never mutates repo or runs hooks/scripts
+  ---
+  duration_ms: 2725.2112
+  type: 'test'
+  ...
+# Subtest: 无变化: clean worktree incremental read at same HEAD is complete, deterministic and has zero commit delta
+ok 95 - 无变化: clean worktree incremental read at same HEAD is complete, deterministic and has zero commit delta
+  ---
+  duration_ms: 1546.4474
+  type: 'test'
+  ...
+# Subtest: local fast-forward delta reports committed range paths and commits without touching worktree
+ok 96 - local fast-forward delta reports committed range paths and commits without touching worktree
+  ---
+  duration_ms: 1985.4004
+  type: 'test'
+  ...
+# Subtest: 强推: local history rewrite / non-ancestor previous HEAD freezes mapping and holds watermark on real repo
+ok 97 - 强推: local history rewrite / non-ancestor previous HEAD freezes mapping and holds watermark on real repo
+  ---
+  duration_ms: 2086.2504
+  type: 'test'
+  ...
+# Subtest: unregistered aliases and path-like aliases are refused before any git invocation or disk read
+ok 98 - unregistered aliases and path-like aliases are refused before any git invocation or disk read
+  ---
+  duration_ms: 420.9574
+  type: 'test'
+  ...
+# Subtest: filesystem root, non-git dir, subdirectory root and branch mismatch are refused without advancing watermark
+ok 99 - filesystem root, non-git dir, subdirectory root and branch mismatch are refused without advancing watermark
+  ---
+  duration_ms: 1244.4234
+  type: 'test'
+  ...
+# Subtest: unborn HEAD and failing git status produce explicit partial coverage without watermark advancement
+ok 100 - unborn HEAD and failing git status produce explicit partial coverage without watermark advancement
+  ---
+  duration_ms: 1059.413
+  type: 'test'
+  ...
+# Subtest: default and wrapped runner only execute read-only git subcommands (no checkout/fetch/clean/reset/pull/push/commit)
+ok 101 - default and wrapped runner only execute read-only git subcommands (no checkout/fetch/clean/reset/pull/push/commit)
+  ---
+  duration_ms: 707.0614
+  type: 'test'
+  ...
+# Subtest: D02-A reconcileContinuity: tasks=[] taskIndex=[] with 4 unmatched must not claim evidence all checked
+ok 102 - D02-A reconcileContinuity: tasks=[] taskIndex=[] with 4 unmatched must not claim evidence all checked
+  ---
+  duration_ms: 32.1293
+  type: 'test'
+  ...
+# D02-A observed {"unmatchedCount":4,"skippedSources":[],"proposalNext":[{"action":"review-candidates","label":"待核对材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 来源待核对 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-candidates","label":"待核对材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"},{"action":"review-candidates","label":"待核对材料 · feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779) · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3A468e0ecafc231b1ffad8394626d525250949fdb8"},{"action":"review-candidates","label":"待核对材料 · [v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Aissue%3Akaicreator-mm%2Ftally%3A779"}],"candidates":[{"candidateId":"cand-7aa1ddfbd4a9412c40599d27","sourceId":"github:comment:kaicreator-mm/tally:8043808827","sourceKind":"comment","locator":"repos/kaicreator-mm%2Ftally/issues/comments/8043808827","title":"评论 \#779 · R8 Web 独立分支交付 · IMPLEMENTATION_READY","summary":"\#\# R8 Web 独立分支交付 · IMPLEMENTATION_READY [分支](https://github.com/kaicreator-mm/tally … - 聚焦 Node 128/129。仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。未关闭任务、未合并或发布。","sourceHref":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827","externalUrl":"https://github.com/kaicreator-mm/tally/issues/779\#issuecomment-8043808827","possibleTaskIds":[],"possibleTaskKeys":[],"reasonCode":"NO_TASKS_IN_SCOPE","reason":"当前范围尚无任务节点，材料无法可靠关联到具体任务。","nextStep":"打开来源预览人工归类、关联或排除并显式确认；不自动冻结、不升级进度、不派发执行。","action":"review-candidates","taskKey":null,"executable":false},{"candidateId":"cand-2415005bfa0236befb85033e","sourceId":"github:commit:kaicreator-mm/tally:468e0ecafc231b1ffad8394626d525250949fdb8","sourceKind":"commit","locator":"repos/kaicreator-mm%2Ftally/commits/468e0ecafc231b1ffad8394626d525250949fdb8","title":"feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779)","summary":"feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779)","sourceHref":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3A468e0ecafc231b1ffad8394626d525250949fdb8","externalUrl":"https://github.com/kaicreator-mm/tally/commit/468e0ecafc231b1ffad8394626d525250949fdb8","possibleTaskIds":[],"possibleTaskKeys":[],"reasonCode":"NO_TASKS_IN_SCOPE","reason":"当前范围尚无任务节点，材料无法可靠关联到具体任务。","nextStep":"打开来源预览人工归类、关联或排除并显式确认；不自动冻结、不升级进度、不派发执行。","action":"review-candidates","taskKey":null,"executable":false},{"candidateId":"cand-9d26d12128a59f885623e450","sourceId":"github:commit:kaicreator-mm/tally:eb927157f02a098b7281db537686a9ba7b5769fc","sourceKind":"commit","locator":"repos/kaicreator-mm%2Ftally/commits/eb927157f02a098b7281db537686a9ba7b5769fc","title":"docs: record R8 web checks and outstanding SDK archive verification (\#779)","summary":"docs: record R8 web checks and outstanding SDK archive verification (\#779)","sourceHref":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc","externalUrl":"https://github.com/kaicreator-mm/tally/commit/eb927157f02a098b7281db537686a9ba7b5769fc","possibleTaskIds":[],"possibleTaskKeys":[],"reasonCode":"NO_TASKS_IN_SCOPE","reason":"当前范围尚无任务节点，材料无法可靠关联到具体任务。","nextStep":"打开来源预览人工归类、关联或排除并显式确认；不自动冻结、不升级进度、不派发执行。","action":"review-candidates","taskKey":null,"executable":false},{"candidateId":"cand-635d0e177dc889f32840874c","sourceId":"github:issue:kaicreator-mm/tally:779","sourceKind":"issue","locator":"repos/kaicreator-mm%2Ftally/issues/779","title":"[v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG","summary":"\#\# R8 · 独立 Web 增量 用户已指派 Codex 完成。目标版本 version/v2.2.0，工作分支基于 R7 证据提交 7bc3b9e3e0ce3c1 … 主授权检查。 - E 依赖 B/C/D。类型检查、生产构建、浏览器宽窄屏交互、负例和证据。复用准则与缺口回写。 \#\# 边界 写集限定 apps/tally-web、Web 测试、R8 文档和本任务回执。禁止更改模型、派发、历史实验或授权规则。独立分支交付，不合并、发布","sourceHref":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Aissue%3Akaicreator-mm%2Ftally%3A779","externalUrl":"https://github.com/kaicreator-mm/tally/issues/779","possibleTaskIds":[],"possibleTaskKeys":[],"reasonCode":"NO_TASKS_IN_SCOPE","reason":"当前范围尚无任务节点，材料无法可靠关联到具体任务。","nextStep":"打开来源预览人工归类、关联或排除并显式确认；不自动冻结、不升级进度、不派发执行。","action":"review-candidates","taskKey":null,"executable":false}],"gaps":["ADS_NOT_PRESENT","UNMATCHED_MATERIALS_PENDING"]}
+# Subtest: D02-A next service: snapshot from 4-unmatched reconcile does not put ready all-checked card first
+ok 103 - D02-A next service: snapshot from 4-unmatched reconcile does not put ready all-checked card first
+  ---
+  duration_ms: 21.3826
+  type: 'test'
+  ...
+# D02-A next cards[0..2] [{"title":"核对未匹配材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 来源待核对","action":"review-candidates","ready":false,"href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"title":"核对未匹配材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验","action":"review-candidates","ready":false,"href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"},{"title":"核对未匹配材料 · feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779)","action":"review-candidates","ready":false,"href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3A468e0ecafc231b1ffad8394626d525250949fdb8"}]
+# Subtest: D02-B reconcileContinuity: W02/W04/W06/W10 present locates explicit W02 SDK archive gap first
+ok 104 - D02-B reconcileContinuity: W02/W04/W06/W10 present locates explicit W02 SDK archive gap first
+  ---
+  duration_ms: 10.5012
+  type: 'test'
+  ...
+# D02-B observed {"unmatchedCount":4,"matches":[],"next":[{"action":"review-candidates","label":"待核对材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 线索 W02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-evidence","label":"明确失败检查/缺证核对 · W02 · 源材料 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W02&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-candidates","label":"待核对材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"},{"action":"review-candidates","label":"待核对材料 · feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779) · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3A468e0ecafc231b1ffad8394626d525250949fdb8"},{"action":"review-candidates","label":"待核对材料 · [v2.2.0 R8] Web Usability & Element Adoption · 项目列表、持续对话、Task DAG · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Aissue%3Akaicreator-mm%2Ftally%3A779"},{"action":"review-evidence","label":"核对任务证据与验收条件 · W04 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W04"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W04"},{"action":"review-evidence","label":"核对任务证据与验收条件 · W06 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W06"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W06"},{"action":"review-evidence","label":"核对任务证据与验收条件 · W10 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W10"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W10"}],"firstTaskProgress":{"taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"evidenceIds":[],"progress":"UNKNOWN","reconciliation":"CURRENT"}}
+# Subtest: D02-C adding equally-unverified unrelated A01 must not displace explicit W02 SDK gap
+ok 105 - D02-C adding equally-unverified unrelated A01 must not displace explicit W02 SDK gap
+  ---
+  duration_ms: 13.1106
+  type: 'test'
+  ...
+# D02-C observed first items [{"action":"review-candidates","label":"待核对材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 线索 W02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-evidence","label":"明确失败检查/缺证核对 · W02 · 源材料 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发","taskKey":{"projectId":"proj-779","versionId":"ver-r8","phase":"implementation","taskId":"W02"},"href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W02&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"action":"review-candidates","label":"待核对材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"}] w02=UNKNOWN/CURRENT a01=UNKNOWN/CURRENT
+# Subtest: D02-C next service: first next card still locates W02 SDK gap after unrelated A01 is added
+ok 106 - D02-C next service: first next card still locates W02 SDK gap after unrelated A01 is added
+  ---
+  duration_ms: 34.7301
+  type: 'test'
+  ...
+# D02-C next cards[0..3] [{"title":"核对未匹配材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 线索 W02 待确认","action":"review-candidates","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"},{"title":"明确失败检查/缺证核对 · W02 · 源材料 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺当前通过回执 · 来源线索未确认关联 · 只读不派发","action":"review-evidence","href":"\#/implementation?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&taskId=W02&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827","taskId":"W02"},{"title":"核对未匹配材料 · docs: record R8 web checks and outstanding SDK archive verification (\#779) · 缺证待补验","action":"review-candidates","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3Aeb927157f02a098b7281db537686a9ba7b5769fc"},{"title":"核对未匹配材料 · feat(web): adopt Domain Elements for lists, conversations and task graph navigation (\#779)","action":"review-candidates","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acommit%3Akaicreator-mm%2Ftally%3A468e0ecafc231b1ffad8394626d525250949fdb8"}]
+# Subtest: D02-D shuffled observations/tasks/taskIndex yield byte-identical deterministic results
+ok 107 - D02-D shuffled observations/tasks/taskIndex yield byte-identical deterministic results
+  ---
+  duration_ms: 21.5654
+  type: 'test'
+  ...
+# D02-D stable (stability PASS) but stable first item is {"action":"review-candidates","label":"待核对材料 · 仅 W02 SDK 原包摘要测试因缺少原始 0.11.11 tgz 失败。需有原包的本地环境按文档仅复验该项并在此回报。 · 缺独立通过证据 · 线索 W02 待确认 · 需人工归类","href":"\#/workbench?projectId=proj-779&versionId=ver-r8&repoId=repo-tally&ref=task%2Ftally-i779-r8-web-element-adoption&sourceId=github%3Acomment%3Akaicreator-mm%2Ftally%3A8043808827"}
+# Subtest: D02-E failure material in another project scope likewise outranks unrelated A01
+ok 108 - D02-E failure material in another project scope likewise outranks unrelated A01
+  ---
+  duration_ms: 4.042
+  type: 'test'
+  ...
+# D02-E observed {"unmatched":["github:commit:other%2Fcheckout:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","github:issue:other%2Fcheckout:512"],"matches":[{"sourceId":"github:comment:other%2Fcheckout:900001","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"CHECKOUT-TIMEOUT-77"},"basis":"SUGGESTED"}],"next":[{"action":"review-evidence","label":"明确失败检查/缺证核对 · CHECKOUT-TIMEOUT-77 · 源材料 独立复验失败：CHECKOUT-TIMEOUT-77 在 node --test tests/checkout/timeout.test.mjs 下 FAIL（断言超时 ASSERT_TIMEOUT），需先核对失败原因。 · 缺当前通过回执 · 建议关联线索未确认 · 只读不派发","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"CHECKOUT-TIMEOUT-77"},"href":"\#/testing?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&taskId=CHECKOUT-TIMEOUT-77&sourceId=github%3Acomment%3Aother%252Fcheckout%3A900001"},{"action":"review-candidates","label":"待核对材料 · fix(checkout): candidate under verification · 需人工归类","href":"\#/workbench?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&sourceId=github%3Acommit%3Aother%252Fcheckout%3Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"action":"review-candidates","label":"待核对材料 · Checkout timeout tracking · 需人工归类","href":"\#/workbench?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&sourceId=github%3Aissue%3Aother%252Fcheckout%3A512"},{"action":"review-evidence","label":"核对任务证据与验收条件 · A01 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"A01"},"href":"\#/testing?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&taskId=A01"},{"action":"review-evidence","label":"核对任务证据与验收条件 · B02 · 普通未核对（进度不等于授权或可运行，不派发）","taskKey":{"projectId":"proj-other-checkout","versionId":"ver-30","phase":"testing","taskId":"B02"},"href":"\#/testing?projectId=proj-other-checkout&versionId=ver-30&repoId=repo-other&ref=release%2F3.0&taskId=B02"}]}
+# Subtest: D02 guardrails: never auto-freeze/dispatch/VERIFIED, candidates stay non-executable, cross-project materials quarantined
+ok 109 - D02 guardrails: never auto-freeze/dispatch/VERIFIED, candidates stay non-executable, cross-project materials quarantined
+  ---
+  duration_ms: 6.7375
+  type: 'test'
+  ...
+# Subtest: D02A-T01 0 tasks 0 materials is genuinely all-checked while 0 tasks with materials is not
+ok 110 - D02A-T01 0 tasks 0 materials is genuinely all-checked while 0 tasks with materials is not
+  ---
+  duration_ms: 55.5219
+  type: 'test'
+  ...
+# Subtest: D02A-T02 0 tasks with 4 unmatched materials exposes source links, summary, possible work, reason and next action across reconcile/next/Web and isolates foreign scope
+ok 111 - D02A-T02 0 tasks with 4 unmatched materials exposes source links, summary, possible work, reason and next action across reconcile/next/Web and isolates foreign scope
+  ---
+  duration_ms: 564.0471
+  type: 'test'
+  ...
+# Subtest: D02A-T03 upstream GitHub excerpt is bounded+redacted, keeps char-666 W02 gap, and reconcile reads body/text/excerpt without opaque titles
+ok 112 - D02A-T03 upstream GitHub excerpt is bounded+redacted, keeps char-666 W02 gap, and reconcile reads body/text/excerpt without opaque titles
+  ---
+  duration_ms: 24.0238
+  type: 'test'
+  ...
+# Subtest: D02A-T04 tasks all unmatched and partially matched scopes surface pending materials without claiming all-checked or auto-VERIFIED
+ok 113 - D02A-T04 tasks all unmatched and partially matched scopes surface pending materials without claiming all-checked or auto-VERIFIED
+  ---
+  duration_ms: 40.18
+  type: 'test'
+  ...
+# Subtest: D02A-T05 all existing tasks VERIFIED+CURRENT but unrelated unmatched materials still block all-checked and ready/no-blockers first cards
+ok 114 - D02A-T05 all existing tasks VERIFIED+CURRENT but unrelated unmatched materials still block all-checked and ready/no-blockers first cards
+  ---
+  duration_ms: 6.1278
+  type: 'test'
+  ...
+# Subtest: D02A-T06 incomplete source coverage or source read gaps never show all-checked or put ready all-checked card first
+ok 115 - D02A-T06 incomplete source coverage or source read gaps never show all-checked or put ready all-checked card first
+  ---
+  duration_ms: 8.613
+  type: 'test'
+  ...
+# Subtest: D02A-T07 repeated imports dedupe stably and real Host local source/snapshot recovery survives restart, repeated sync and restore without cross-project leakage
+ok 116 - D02A-T07 repeated imports dedupe stably and real Host local source/snapshot recovery survives restart, repeated sync and restore without cross-project leakage
+  ---
+  duration_ms: 803.896
+  type: 'test'
+  ...
+# Subtest: D02C-T01 six-tier priority follows evidence tiers; lexical task id order never overrides evidence
+ok 117 - D02C-T01 six-tier priority follows evidence tiers; lexical task id order never overrides evidence
+  ---
+  duration_ms: 83.1622
+  type: 'test'
+  ...
+# D02C-T01 indices {"iUnkExec":0,"iFail":1,"iClaim":2,"iPart":3,"iHintCand":4,"iUnrel":5,"next":["执行状态未知 · Y-UNKEXEC-7 · 执行终态不明，先查外部执行/租约与回执 · 禁止盲目重发，只读核对不派发","明确失败检查/缺证核对 · Z-FAIL-99 · 失败条件 c1 · 缺当前通过回执 · 只读不派发","外部完成声明未核实 · A-CLAIM-01 · 缺独立验证者回执，声明不等于验收 · 只读核对不派发","部分实现/未完成待核对 · B-PART-02 · 已有部分进度信号，待补齐剩余实现与验收证据 · 只读不派发","待核对材料 · 评论 \#777 · 讨论备忘：界面说明可能涉及 B-PART-02 的背景信息，供人工核对归属 · 需人工归类","核对任务证据与验收条件 · A-ORD-00 · 普通未核对（进度不等于授权或可运行，不派发）"]}
+# Subtest: D02C-T02 failure material outranks unrelated tasks whether clue taskId sorts before or after them
+ok 118 - D02C-T02 failure material outranks unrelated tasks whether clue taskId sorts before or after them
+  ---
+  duration_ms: 8.3277
+  type: 'test'
+  ...
+# Subtest: D02C-T03 multiple same-class failure materials tie-break deterministically across all shuffles
+ok 119 - D02C-T03 multiple same-class failure materials tie-break deterministically across all shuffles
+  ---
+  duration_ms: 18.5727
+  type: 'test'
+  ...
+# Subtest: D02C-T04 makeObservation preserves >600-char failure window without secrets; next restores order & hrefs stably
+ok 120 - D02C-T04 makeObservation preserves >600-char failure window without secrets; next restores order & hrefs stably
+  ---
+  duration_ms: 10.053
+  type: 'test'
+  ...
+# Subtest: D02C-T05 D02B manual confirm / EXCLUDE never revive candidates and keep surviving priority order & edited title
+ok 121 - D02C-T05 D02B manual confirm / EXCLUDE never revive candidates and keep surviving priority order & edited title
+  ---
+  duration_ms: 12.4701
+  type: 'test'
+  ...
+# Subtest: D02C-T06 real Host legacy apply EXCLUDE + SQLite restart keeps Snapshot suggestions and next cardIds stable
+ok 122 - D02C-T06 real Host legacy apply EXCLUDE + SQLite restart keeps Snapshot suggestions and next cardIds stable
+  ---
+  duration_ms: 2429.9843
+  type: 'test'
+  ...
+1..122
+# tests 122
+# suites 0
+# pass 122
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13055.9401

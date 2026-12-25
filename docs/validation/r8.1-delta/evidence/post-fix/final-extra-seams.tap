@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: route-port roundtrips slash ref + repoId and sameRoute distinguishes ref-only changes
+ok 1 - route-port roundtrips slash ref + repoId and sameRoute distinguishes ref-only changes
+  ---
+  duration_ms: 411.9584
+  type: 'test'
+  ...
+# Subtest: appendScopeParams handles query-less base, replaces duplicates and validates via parseContinuityHashScope
+ok 2 - appendScopeParams handles query-less base, replaces duplicates and validates via parseContinuityHashScope
+  ---
+  duration_ms: 1.1372
+  type: 'test'
+  ...
+# Subtest: ConversationPage passes non-main repoId/ref to ProjectActions and main stays default {projectId,versionId}
+ok 3 - ConversationPage passes non-main repoId/ref to ProjectActions and main stays default {projectId,versionId}
+  ---
+  duration_ms: 36.9768
+  type: 'test'
+  ...
+# Subtest: ProjectActions editing projectId masks previous repoId/ref on next command while versionId-only keeps them
+ok 4 - ProjectActions editing projectId masks previous repoId/ref on next command while versionId-only keeps them
+  ---
+  duration_ms: 78.5909
+  type: 'test'
+  ...
+# Subtest: real createShell updates route.ref on ref-only hash changes, keeps on selectVersion, drops on selectProject
+ok 5 - real createShell updates route.ref on ref-only hash changes, keeps on selectVersion, drops on selectProject
+  ---
+  duration_ms: 310.64
+  type: 'test'
+  ...
+# Subtest: AppShell real SSR nav & breadcrumb links carry branch repoId/ref on scoped URL
+ok 6 - AppShell real SSR nav & breadcrumb links carry branch repoId/ref on scoped URL
+  ---
+  duration_ms: 413.295
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1613.5261

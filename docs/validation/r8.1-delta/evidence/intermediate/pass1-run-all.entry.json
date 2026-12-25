@@ -1,0 +1,19 @@
+{
+  "id": "run-all-seeded-and-J",
+  "command": "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\24940_1798208343027\\node.exe D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81\\run-all.mjs --work D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\regression-work\\run-all-work --evidence D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\regression-work\\run-all-ev",
+  "cwd": "D:/xDev/tally/tally-i780-k3",
+  "exitCode": 1,
+  "signal": null,
+  "durationMs": 834,
+  "tap": {
+    "tests": null,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "cancelled": null
+  },
+  "outFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-run-all-seeded-and-J.stdout.log",
+  "errFile": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\logs\\d04-reg-run-all-seeded-and-J.stderr.log",
+  "pass": false,
+  "summaryError": "ENOENT: no such file or directory, open 'D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\regression-work\\run-all-ev\\run-all-summary.json'"
+}

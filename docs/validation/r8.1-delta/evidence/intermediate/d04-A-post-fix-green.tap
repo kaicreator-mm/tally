@@ -1,0 +1,92 @@
+TAP version 13
+# Subtest: D04-A unseeded real Tally R8 branch takeover on real GitHub + real Chrome
+not ok 1 - D04-A unseeded real Tally R8 branch takeover on real GitHub + real Chrome
+  ---
+  duration_ms: 120483.2057
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\journeys\\r81-delta\\unseeded-a-b-c.test.mjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D04-A failed: {
+      "browserTotals": {
+        "total": 10,
+        "pass": 9,
+        "fail": 1
+      },
+      "failedCases": [
+        {
+          "name": "A02_真实GitHub材料同步零任务首项直达W02-SDK缺口及来源且历史声明不判VERIFIED",
+          "pass": false,
+          "error": "name 'nxi' is not defined"
+        }
+      ],
+      "exitCode": 1,
+      "nodeChecks": {
+        "stagePin": "75e5b41d1ed9e16c8134913c66288e4bca6620b1f40d3d4a0e66aeab3f2a7a80",
+        "stageFiles": 865,
+        "stageReusedEnv": false,
+        "liveGitHubChainVerified": true,
+        "branchAndMainDistinct": true,
+        "branchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "branchTree": "b8661bdbb08e9394187d4a6c3a4d0857c9b8d275",
+        "mainHead": "52e99678ed3decef8ea6cee3f49da9beaa8549a3",
+        "localBranchHead": "eb927157f02a098b7281db537686a9ba7b5769fc",
+        "localCheckoutHeadUnchangedByHost": true,
+        "w02VerifierPass": true,
+        "w02Tap": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0
+        },
+        "githubTransportGetOnly": true,
+        "githubTransportRequests": 91,
+        "githubTransportHttpErrorCount": 0,
+        "provideForbiddenPortsAbsent": true,
+        "aVerifyEngCalls": 0,
+        "ownerAccountId": "43e20535-10f6-45c3-ac7c-7dae00fd5584",
+        "finalDb": {
+          "planEvents": 0,
+          "snapshotCount": 8,
+          "revisions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "decisionCount": 1,
+          "attempts": 0,
+          "dispatches": 0,
+          "claims": 0,
+          "handoffs": 0
+        },
+        "browserExitCode": 1,
+        "browserResultsPath": "D:\\xDev\\_tmp\\tally-i780-r81-delta\\d04\\runs\\d04-a-Am6XRC\\browser-a\\results.json"
+      },
+      "stderrTail": ""
+    }
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/journeys/r81-delta/unseeded-a-b-c.test.mjs:254:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 153307.6486

@@ -1,0 +1,162 @@
+TAP version 13
+# Subtest: D02A-T01 0 tasks 0 materials is genuinely all-checked while 0 tasks with materials is not
+not ok 1 - D02A-T01 0 tasks 0 materials is genuinely all-checked while 0 tasks with materials is not
+  ---
+  duration_ms: 23.9355
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02A\\unmatched-evidence.test.mjs:248:1'
+  failureType: 'testCodeFailure'
+  error: 'reconcile next must not claim 任务证据当前已核对: [{"action":"open-workbench","label":"任务证据当前已核对；执行仍请走既有 claim/dispatch 入口","href":"#/workbench"}]'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    assertNoAllChecked (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:161:10)
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:263:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: D02A-T02 0 tasks with 4 unmatched materials exposes source links, summary, possible work, reason and next action across reconcile/next/Web and isolates foreign scope
+not ok 2 - D02A-T02 0 tasks with 4 unmatched materials exposes source links, summary, possible work, reason and next action across reconcile/next/Web and isolates foreign scope
+  ---
+  duration_ms: 1.9086
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02A\\unmatched-evidence.test.mjs:273:1'
+  failureType: 'testCodeFailure'
+  error: 'title must not be raw stableId'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'github:comment:kaicreator-mm/tally:8043808827'
+  actual: 'github:comment:kaicreator-mm/tally:8043808827'
+  operator: 'notStrictEqual'
+  stack: |-
+    assertBriefShape (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:171:10)
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:280:33)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: D02A-T03 upstream GitHub excerpt is bounded+redacted, keeps char-666 W02 gap, and reconcile reads body/text/excerpt without opaque titles
+not ok 3 - D02A-T03 upstream GitHub excerpt is bounded+redacted, keeps char-666 W02 gap, and reconcile reads body/text/excerpt without opaque titles
+  ---
+  duration_ms: 9.0278
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02A\\unmatched-evidence.test.mjs:345:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    comment facts carries bounded excerpt field
+    + actual - expected
+    
+    + 'undefined'
+    - 'string'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'string'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:370:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02A-T04 tasks all unmatched and partially matched scopes surface pending materials without claiming all-checked or auto-VERIFIED
+not ok 4 - D02A-T04 tasks all unmatched and partially matched scopes surface pending materials without claiming all-checked or auto-VERIFIED
+  ---
+  duration_ms: 24.7473
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02A\\unmatched-evidence.test.mjs:430:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(rAll.proposal.next.some(n => n.action === UNMATCHED_ACTION && sourceIdFromHref(n.href)))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:439:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02A-T05 all existing tasks VERIFIED+CURRENT but unrelated unmatched materials still block all-checked and ready/no-blockers first cards
+not ok 5 - D02A-T05 all existing tasks VERIFIED+CURRENT but unrelated unmatched materials still block all-checked and ready/no-blockers first cards
+  ---
+  duration_ms: 2.3623
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02A\\unmatched-evidence.test.mjs:473:1'
+  failureType: 'testCodeFailure'
+  error: 'title must not be raw stableId'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'github:comment:kaicreator-mm/tally:930001'
+  actual: 'github:comment:kaicreator-mm/tally:930001'
+  operator: 'notStrictEqual'
+  stack: |-
+    assertBriefShape (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:171:10)
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:490:33)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02A-T06 incomplete source coverage or source read gaps never show all-checked or put ready all-checked card first
+not ok 6 - D02A-T06 incomplete source coverage or source read gaps never show all-checked or put ready all-checked card first
+  ---
+  duration_ms: 5.867
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02A\\unmatched-evidence.test.mjs:506:1'
+  failureType: 'testCodeFailure'
+  error: 'stale all-checked suggestion suppressed when snapshot coverage is incomplete'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:529:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: D02A-T07 repeated imports dedupe stably and real Host local source/snapshot recovery survives restart, repeated sync and restore without cross-project leakage
+not ok 7 - D02A-T07 repeated imports dedupe stably and real Host local source/snapshot recovery survives restart, repeated sync and restore without cross-project leakage
+  ---
+  duration_ms: 558.6927
+  type: 'test'
+  location: 'D:\\xDev\\tally\\tally-i780-k3\\tests\\v220\\nodes\\R81\\D02A\\unmatched-evidence.test.mjs:555:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(p1.next.some(n => n.action === UNMATCHED_ACTION))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/xDev/tally/tally-i780-k3/tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs:613:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 0
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11151.4361

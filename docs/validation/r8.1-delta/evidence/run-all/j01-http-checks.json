@@ -1,0 +1,57 @@
+{
+  "file": "j01-http-checks.json",
+  "total": 3,
+  "pass": 3,
+  "fail": 0,
+  "checks": [
+    {
+      "name": "cancel_preview_never_creates_binding_or_revision",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "previewStatus": 200,
+        "bindingAfterPreviewAndCancel": null,
+        "projectRevisionUnchanged": true,
+        "unboundApplyStatus": 409,
+        "unboundApplyCode": "BINDING_REQUIRED"
+      }
+    },
+    {
+      "name": "same_name_repositories_distinct_repo_scope_never_merged",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "repoA": "r-same-a",
+        "repoB": "r-same-b",
+        "headA": "e730a10af4fdccb6461c212b44a6f9c745a58384",
+        "headB": "28b965e10000e6251a787356077b1ca02d3f5c92",
+        "repoDisplayNameSame": "acme/same-name",
+        "tasksA": [
+          "T_SAME_A"
+        ],
+        "tasksB": [
+          "T_SAME_B"
+        ]
+      }
+    },
+    {
+      "name": "explicit_binding_through_existing_service_unique_scope",
+      "ok": true,
+      "expected": "",
+      "detail": {
+        "binding": {
+          "repoId": "r-same-a",
+          "rootRef": "ws-same-a",
+          "executor": "local-codex",
+          "environment": "local",
+          "revision": 1,
+          "boundBy": "405c80ed-caa7-40f7-8279-e36d02651ffe",
+          "boundAt": "2026-12-25T16:14:11.785Z"
+        },
+        "bindingRevision": 1,
+        "otherRepoPreviewStatus": 422,
+        "otherRepoCode": "REPOSITORY_OUT_OF_SCOPE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,357 @@
+{
+  "verifiedAt": "2026-12-25T16:51:17.009Z",
+  "branch": "task/tally-v220-r81-continuity",
+  "refObjectSha": "34f0885edfcc3da43772f66d6b258ba9bfe46ca3",
+  "commitSha": "34f0885edfcc3da43772f66d6b258ba9bfe46ca3",
+  "treeSha": "e9c82045932a671c907dc174b233603b906a555f",
+  "parentSha": "7b5ca13f38c1880b91b5f1d9edeaaf8ea45c8be7",
+  "matchesExpectedSourceSha": true,
+  "matchesExpectedSourceTree": true,
+  "refMatchesSourceSha": true,
+  "compareBaseToSource": {
+    "status": "ahead",
+    "aheadBy": 16,
+    "behindBy": 0,
+    "totalCommits": 16,
+    "mergeBaseSha": "4cabf9fda82335a6975c26412619b8d4f9ddc430",
+    "filesCount": 48,
+    "changedPaths": [
+      {
+        "filename": "apps/tally-host/src/adapters/github/body-excerpt.ts",
+        "status": "added",
+        "sha": "780b3f6933fb26504a6cdc07ed6a46dccd679894",
+        "additions": 78,
+        "deletions": 0
+      },
+      {
+        "filename": "apps/tally-host/src/adapters/github/ports.ts",
+        "status": "modified",
+        "sha": "cb87f3886a79b10b094a2c98e103d05845cb1348",
+        "additions": 4,
+        "deletions": 1
+      },
+      {
+        "filename": "apps/tally-host/src/adapters/github/read.ts",
+        "status": "modified",
+        "sha": "88b96e13df31cf1a08d979b71bad77a70d5d2a45",
+        "additions": 8,
+        "deletions": 1
+      },
+      {
+        "filename": "apps/tally-host/src/continuity/delta.ts",
+        "status": "modified",
+        "sha": "980c36f71bf1e403c5ddf8098ff77804e242e272",
+        "additions": 8,
+        "deletions": 2
+      },
+      {
+        "filename": "apps/tally-host/src/continuity/next.ts",
+        "status": "modified",
+        "sha": "782c36c7a0dba1af483642e286567c51318a4aad",
+        "additions": 133,
+        "deletions": 9
+      },
+      {
+        "filename": "apps/tally-host/src/continuity/routes.ts",
+        "status": "modified",
+        "sha": "9d061b2d3a96837c18d4b034ecfad22f8dc0f56b",
+        "additions": 4,
+        "deletions": 0
+      },
+      {
+        "filename": "apps/tally-host/src/continuity/scope.ts",
+        "status": "modified",
+        "sha": "4123ea8f79e113085cabcfb4be32dbfd1c06149f",
+        "additions": 6,
+        "deletions": 3
+      },
+      {
+        "filename": "apps/tally-host/src/continuity/service.ts",
+        "status": "modified",
+        "sha": "9552acf26f24be286e19626ffcc4fd2ba53912bb",
+        "additions": 195,
+        "deletions": 9
+      },
+      {
+        "filename": "apps/tally-host/src/continuity/sources/github.ts",
+        "status": "modified",
+        "sha": "828c5df25c037976cd12e97b127e725170237267",
+        "additions": 7,
+        "deletions": 2
+      },
+      {
+        "filename": "apps/tally-host/src/continuity/store.ts",
+        "status": "modified",
+        "sha": "fc5a3059cf09555764f715f8d7921ff2a3b9438d",
+        "additions": 49,
+        "deletions": 3
+      },
+      {
+        "filename": "apps/tally-host/src/routes/index.ts",
+        "status": "modified",
+        "sha": "e56fec5173df0427ac4d9f93b8648b98a11bc5ea",
+        "additions": 3,
+        "deletions": 1
+      },
+      {
+        "filename": "apps/tally-web/src/features/v220/continuity/Actions.tsx",
+        "status": "modified",
+        "sha": "8c302f4dd6e5fe3c7b45d969c513c2a59014c231",
+        "additions": 3,
+        "deletions": 1
+      },
+      {
+        "filename": "apps/tally-web/src/features/v220/continuity/Import.tsx",
+        "status": "modified",
+        "sha": "319e1d94f4076067faabb6d4d27619bdc6fb6388",
+        "additions": 65,
+        "deletions": 3
+      },
+      {
+        "filename": "apps/tally-web/src/features/v220/continuity/Preview.tsx",
+        "status": "modified",
+        "sha": "aec40f0ab1a0a027ca068987835af699d37497fb",
+        "additions": 131,
+        "deletions": 15
+      },
+      {
+        "filename": "apps/tally-web/src/features/v220/continuity/RequirementContext.tsx",
+        "status": "added",
+        "sha": "f63ba7f48cbd7d6af7e6f89dd9f6487ce4ebf0bb",
+        "additions": 50,
+        "deletions": 0
+      },
+      {
+        "filename": "apps/tally-web/src/features/v220/continuity/Resume.tsx",
+        "status": "modified",
+        "sha": "1d4d478b2ede38b4d7a7420d44038a60a1114748",
+        "additions": 118,
+        "deletions": 34
+      },
+      {
+        "filename": "apps/tally-web/src/features/v220/continuity/client.ts",
+        "status": "modified",
+        "sha": "1f669b73c325fc190860e0f5187e4341483713f3",
+        "additions": 144,
+        "deletions": 6
+      },
+      {
+        "filename": "apps/tally-web/src/features/v220/conversations/ConversationPage.tsx",
+        "status": "modified",
+        "sha": "03b5ddfe3e6628e8b9b5537534119aa32cf74375",
+        "additions": 7,
+        "deletions": 2
+      },
+      {
+        "filename": "apps/tally-web/src/features/v220/projects/import.ts",
+        "status": "modified",
+        "sha": "125bfcec06dedb2fe65cc093fb639ef13da4b3b5",
+        "additions": 2,
+        "deletions": 2
+      },
+      {
+        "filename": "apps/tally-web/src/features/v220/workbench/index.ts",
+        "status": "modified",
+        "sha": "afc756fdfafe4996de56de8d522ea719b8720ffc",
+        "additions": 8,
+        "deletions": 2
+      },
+      {
+        "filename": "apps/tally-web/src/shell/controller.ts",
+        "status": "modified",
+        "sha": "41dd45489bc103f907445b7beb7be28c805c83af",
+        "additions": 14,
+        "deletions": 3
+      },
+      {
+        "filename": "apps/tally-web/src/shell/registry.ts",
+        "status": "modified",
+        "sha": "0363515c98f9f429bb6955cf215b290207afb22f",
+        "additions": 40,
+        "deletions": 14
+      },
+      {
+        "filename": "apps/tally-web/src/shell/route-port.ts",
+        "status": "modified",
+        "sha": "128fb3cad96543850f3a888bd4d47c3afe1b8bfc",
+        "additions": 14,
+        "deletions": 4
+      },
+      {
+        "filename": "apps/tally-web/src/shell/views/AppShell.tsx",
+        "status": "modified",
+        "sha": "a9a937a98b5d53fc3f970aafac547c98baf3e324",
+        "additions": 9,
+        "deletions": 3
+      },
+      {
+        "filename": "packages/tally-engineering-business/src/continuity/candidate-confirmation.ts",
+        "status": "added",
+        "sha": "ea7f83568f7b204298776beddb63672938005ca9",
+        "additions": 614,
+        "deletions": 0
+      },
+      {
+        "filename": "packages/tally-engineering-business/src/continuity/inventory.ts",
+        "status": "modified",
+        "sha": "8376fc6b6eca47f181e3613e27c335868d9c5a97",
+        "additions": 30,
+        "deletions": 4
+      },
+      {
+        "filename": "packages/tally-engineering-business/src/continuity/material-brief.ts",
+        "status": "added",
+        "sha": "c5c0bdd83eecab7c9554e59552ef6a6a2d0824f4",
+        "additions": 770,
+        "deletions": 0
+      },
+      {
+        "filename": "packages/tally-engineering-business/src/continuity/reconcile.ts",
+        "status": "modified",
+        "sha": "dc5d361af70b24deed49f117eae61ea3a483644b",
+        "additions": 237,
+        "deletions": 29
+      },
+      {
+        "filename": "packages/tally-engineering-business/src/continuity/report.ts",
+        "status": "modified",
+        "sha": "eba7fa0749a8b2ac7f90f771c2cc561f85e95325",
+        "additions": 9,
+        "deletions": 7
+      },
+      {
+        "filename": "packages/tally-engineering-business/src/index.ts",
+        "status": "modified",
+        "sha": "4bf315e3696f8c89f9a25f9f880eb1453219df7e",
+        "additions": 17,
+        "deletions": 0
+      },
+      {
+        "filename": "scripts/v220/package/local-host.mjs",
+        "status": "modified",
+        "sha": "22a8f741c889f68a7983d13d4f6f96b994c93c02",
+        "additions": 19,
+        "deletions": 4
+      },
+      {
+        "filename": "tests/v220/journeys/r81-delta/browser-d04.py",
+        "status": "added",
+        "sha": "cd489f14ac93c20d4bc436db4aa915c48934332e",
+        "additions": 1700,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/journeys/r81-delta/d04-lib.mjs",
+        "status": "added",
+        "sha": "7f6fd0a2d1de3e1b98cbc37ea358e701c1153c5f",
+        "additions": 322,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/journeys/r81-delta/preview-decision-idempotence.test.mjs",
+        "status": "added",
+        "sha": "65ed88b78abdeb026fff9862038550826c11c9a9",
+        "additions": 96,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/journeys/r81-delta/scope-priority-and-coverage.test.mjs",
+        "status": "added",
+        "sha": "d97919a7b98725a7688440efa8b47328e6e03531",
+        "additions": 290,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/journeys/r81-delta/supervisor-metadata-resilience.test.mjs",
+        "status": "added",
+        "sha": "332a4de5b7e39e3694de1b315d8c026aa79f231a",
+        "additions": 104,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/journeys/r81-delta/unseeded-a-b-c.test.mjs",
+        "status": "added",
+        "sha": "c81c895b72eed92995000ed25e9037d41c7401ab",
+        "additions": 662,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D00/d01-harness.mjs",
+        "status": "added",
+        "sha": "e320241114823864a137c3505d4e1db0bbe2c4a9",
+        "additions": 324,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs",
+        "status": "added",
+        "sha": "afc862c83ca032ccf826f115bc52fc9bc631305b",
+        "additions": 646,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D00/d01-world.mjs",
+        "status": "added",
+        "sha": "84d445d71373aab86c59afd00b72647dda267aab",
+        "additions": 186,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs",
+        "status": "added",
+        "sha": "0d8a907482d479b07f5e1347883ea7023bfb9b79",
+        "additions": 331,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D00/d02-r8-materials.mjs",
+        "status": "added",
+        "sha": "44267c6213d7ebd1142a3dcff62cad49f9e8be7a",
+        "additions": 92,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D02A/unmatched-evidence.test.mjs",
+        "status": "added",
+        "sha": "60312de15f010732129120df47653922e35fa3c7",
+        "additions": 684,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D02B/browser.py",
+        "status": "added",
+        "sha": "5243a6f11fd0bc711337d3e3a81fdb74cde24e82",
+        "additions": 221,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D02B/manual-confirmation.test.mjs",
+        "status": "added",
+        "sha": "b291f4a788f11f6ffbefa3de8515b1f1db923486",
+        "additions": 1124,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D02B/runner-bundle.mjs",
+        "status": "added",
+        "sha": "79e46c756747517f79b4fa20e74afc90550c1366",
+        "additions": 113,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D02C/evidence-priority.test.mjs",
+        "status": "added",
+        "sha": "21e9675c0b9519af88b09e39158bbf4df5e7de8d",
+        "additions": 409,
+        "deletions": 0
+      },
+      {
+        "filename": "tests/v220/nodes/R81/D03/workspace-path.test.mjs",
+        "status": "added",
+        "sha": "aec2f4733290490ba5d4d894bc95140bc56baeab",
+        "additions": 54,
+        "deletions": 0
+      }
+    ]
+  }
+}
