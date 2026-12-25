@@ -24,6 +24,14 @@ import type {
   ProjectNextTarget,ProjectNextClarifyReason,ClarificationOption,RecentPullItem,ProjectNextOk,
 } from '../../../../packages/tally-engineering-business/src/index.ts'
 import {observationFactsOf} from '../../../../packages/tally-engineering-business/src/continuity/reconcile.ts'
+import {
+  scheduleCoordination,summarizeSchedule,encodeScheduleBasis,
+} from '../../../../packages/tally-engineering-business/src/continuity/schedule.ts'
+import type {SchedulePrerequisiteChange,ScheduleTaskDecision} from '../../../../packages/tally-engineering-business/src/continuity/schedule.ts'
+import {readContinuityResources} from './resources.ts'
+import type {PassiveTaskSpec} from './resources.ts'
+import type {Store} from '../storage/store.ts'
+import type {Liveness} from '../claims/service.ts'
 import type {ContinuityService,ContinuityUninitializedState,SourcePort} from './service.ts'
 import type {GithubSourceInput} from './sources/index.ts'
 
@@ -45,6 +53,16 @@ export type ContinuityNextPorts={
   github?:SourcePort<GithubSourceInput>
   repositorySlug?:(scope:Scope)=>MaybePromise<string|null>
   clock?:()=>string
+  // R8.1 C10 optional read-only coordination ports (passive SQL via store or injected read-only ports).
+  store?:Pick<Store,'select'>
+  liveness?:Pick<Liveness,'probe'>
+  listResources?:(subject:Id,scope:Scope)=>MaybePromise<readonly unknown[]>
+  listLeases?:(subject:Id,scope:Scope)=>MaybePromise<readonly unknown[]>
+  listRuns?:(subject:Id,scope:Scope)=>MaybePromise<readonly unknown[]>
+  agentConcurrency?:number|((subject:Id,scope:Scope)=>MaybePromise<number|null|undefined>)
+  prerequisiteChanges?:(subject:Id,scope:Scope)=>MaybePromise<readonly SchedulePrerequisiteChange[]>
+  resourceTtlMs?:number
+  stateTtlMs?:number
 }
 
 export type ContinuityNextOptions={
@@ -524,6 +542,74 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
         return gaps
       }
 
+      // R8.1 C10 pure multi-executor / passive resource coordination over already-read facts.
+      // Read-only: never claims/releases leases, never hits GitHub network, never dispatches.
+      let scheduleResult:import('../../../../packages/tally-engineering-business/src/continuity/schedule.ts').ScheduleResult|null=null
+      const scheduleByKey=new Map<string,ScheduleTaskDecision>()
+      const coordExtraGaps:string[]=[]
+      if(initialized&&snapshot&&(intentKind==='continue_next'||intentKind==='view_blockers')){
+        try{
+          const nowIso=ports.clock?ports.clock():new Date().toISOString()
+          const facts=await readContinuityResources({
+            ...(ports.store?{store:ports.store}:{}),
+            ...(ports.liveness?{liveness:ports.liveness}:{}),
+            ...(ports.listResources?{listResources:ports.listResources}:{}),
+            ...(ports.listLeases?{listLeases:ports.listLeases}:{}),
+            ...(ports.listRuns?{listRuns:ports.listRuns}:{}),
+            ...(ports.agentConcurrency!==undefined?{agentConcurrency:ports.agentConcurrency}:{}),
+            ...(ports.clock?{clock:ports.clock}:{}),
+          },{subject,scope,now:nowIso,snapshot})
+          for(const g of facts.gaps)coordExtraGaps.push(g)
+          const storeSpecById=new Map<string,PassiveTaskSpec>()
+          for(const ss of facts.storeSpecs)if(!storeSpecById.has(taskKeyId(ss.taskKey)))storeSpecById.set(taskKeyId(ss.taskKey),ss)
+          const schedTasks=snapTasks.map(t=>{
+            const kId=taskKeyId(t.taskKey)
+            const spec=specById.get(kId) as PassiveTaskSpec|undefined
+            const sSpec=storeSpecById.get(kId)
+            const writeSet=spec?.writeSet?.length?spec.writeSet:(sSpec?.writeSet??spec?.writeSet)
+            const dependsOn=spec?.dependsOn!==undefined?spec.dependsOn:sSpec?.dependsOn
+            const capabilities=spec?.capabilities??sSpec?.capabilities
+            const resources=spec?.resources??sSpec?.resources
+            const requiresGpu=spec?.requiresGpu??sSpec?.requiresGpu
+            const revSpec=spec?.rev??sSpec?.rev
+            return {
+              taskKey:t.taskKey,progress:t.progress,reconciliation:t.reconciliation,
+              ...(writeSet!==undefined?{writeSet}:{}),
+              ...(dependsOn!==undefined?{dependsOn}:{}),
+              ...(capabilities!==undefined?{capabilities}:{}),
+              ...(resources!==undefined?{resources}:{}),
+              ...(requiresGpu!==undefined?{requiresGpu}:{}),
+              ...(revSpec!==undefined?{rev:revSpec}:{}),
+            }
+          })
+          let prereqChanges:readonly SchedulePrerequisiteChange[]=[]
+          if(ports.prerequisiteChanges){
+            try{prereqChanges=await ports.prerequisiteChanges(subject,scope)??[]}
+            catch(e){
+              if(e instanceof Refusal&&(e.status===401||e.status===403))throw e
+              runtimeGaps.push('PREREQUISITE_SOURCE_READ_FAILED')
+            }
+          }
+          scheduleResult=scheduleCoordination({
+            scope:{projectId:String(scope.projectId),versionId:String(scope.versionId),repoId:String(scope.repoId),ref:String(scope.ref)},
+            now:nowIso,lang:en?'en':'zh',agentConcurrency:facts.agentConcurrency,
+            tasks:schedTasks,
+            leases:facts.leases,leaseStateKnown:facts.leaseStateKnown,leaseRefs:facts.leaseRefs,
+            runs:facts.runs,handoffs:facts.handoffs,resourceStates:facts.resourceStates,
+            prerequisiteChanges:prereqChanges,
+            ...(ports.resourceTtlMs!==undefined?{resourceTtlMs:ports.resourceTtlMs}:{}),
+            ...(ports.stateTtlMs!==undefined?{stateTtlMs:ports.stateTtlMs}:{}),
+          })
+          for(const d of [...scheduleResult.parallel,...scheduleResult.restricted])scheduleByKey.set(taskKeyId(d.taskKey),d)
+        }catch(e){
+          if(e instanceof Refusal&&(e.status===401||e.status===403))throw e
+          scheduleResult=null
+          scheduleByKey.clear()
+          runtimeGaps.push('SCHEDULE_COORDINATION_UNAVAILABLE')
+        }
+      }
+      for(const g of coordExtraGaps)runtimeGaps.push(g)
+
       if(intentKind==='continue_next'){
         if(!initialized||!snapshot){
           const baseG=uninitGaps()
@@ -570,9 +656,17 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
           const openTasks=snapTasks.filter(t=>!(t.progress==='VERIFIED'&&t.reconciliation==='CURRENT'))
           const candidateRows=openTasks.map(t=>{
             const spec=specById.get(taskKeyId(t.taskKey))
+            const handoffCount=handoffCounts.get(taskKeyId(t.taskKey))??0
+            const sItem=scheduleByKey.get(taskKeyId(t.taskKey))
+            if(sItem){
+              const blockers=[...sItem.blockers]
+              const basis=[`progress=${t.progress}`,`reconciliation=${t.reconciliation}`,`handoffs=${handoffCount}`,`snapshot.revision=${snapshot.revision}`,...sItem.basis.filter(b=>!b.startsWith('progress=')&&!b.startsWith('reconciliation='))]
+              const reasons=sItem.reasons.length?sItem.reasons:[en?`Task progress ${t.progress}, reconciliation ${t.reconciliation}.`:`任务进度 ${t.progress}，核对状态 ${t.reconciliation}。`]
+              return {t,blockers:[...new Set(blockers)],ready:blockers.length===0,basis:[...new Set(basis)].slice(0,50),reasons}
+            }
+            // Fallback C07 candidate judgement when coordination summary is unavailable.
             const dep=specDepsUnverified(spec)
             const tGaps=taskProgressGaps(t)
-            const handoffCount=handoffCounts.get(taskKeyId(t.taskKey))??0
             const blockers=[...new Set([...tGaps,...(dep.unverified.length?['DEPENDENCY_UNVERIFIED']:[]),...(handoffCount>0?['ACTIVE_HANDOFF_CHECK_REQUIRED']:[])])]
             const overlapNotes:string[]=[]
             for(const other of openTasks){
@@ -699,20 +793,24 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
             const kId=taskKeyId(t.taskKey)
             const spec=specById.get(kId)
             const dep=specDepsUnverified(spec)
+            const sItem=scheduleByKey.get(kId)
             const gaps=new Set<string>(taskProgressGaps(t))
             if(dep.unverified.length)gaps.add('DEPENDENCY_UNVERIFIED')
             if(dep.crossScope.length)gaps.add('CROSS_SCOPE_DEPENDENCY')
             if((handoffCounts.get(kId)??0)>0)gaps.add('EXTERNAL_HANDOFF_OPEN_CHECK_REQUIRED')
             if(t.evidenceIds.length===0&&t.progress!=='VERIFIED')gaps.add('EVIDENCE_REFS_EMPTY')
+            if(sItem)for(const b of sItem.blockers)gaps.add(b)
             if(!gaps.size)continue
             const basis=[`progress=${t.progress}`,`reconciliation=${t.reconciliation}`,`snapshot.revision=${snapshot.revision}`,...dep.unverified.map(d=>`dependsOnUnverified=${d.phase}/${d.taskId}`)]
+            if(sItem)for(const b of sItem.basis)if(!basis.includes(b))basis.push(b)
             const reasons=[en?`Blockers recorded for ${t.taskKey.taskId} in confirmed snapshot.`:`已确认快照中 ${t.taskKey.taskId} 记录的阻塞原因如下。`]
             if(dep.unverified.length)reasons.push(en?'Unverified dependencies: '+dep.unverified.map(d=>`${d.phase}/${d.taskId}`).join(', '):'未通过核实的前置依赖：'+dep.unverified.map(d=>`${d.phase}/${d.taskId}`).join('、'))
             if((handoffCounts.get(kId)??0)>0)reasons.push(en?'Open handoff exists: reconcile external execution before any new dispatch (never redispatch blindly).':'存在已记录的交接：派发前先核对是否有外部执行，禁止盲目重发。')
+            if(sItem)for(const r of sItem.reasons)if(!reasons.includes(r))reasons.push(r)
             const href=taskHref(t.taskKey)
             pushCard({
               action:'inspect-task-blockers',kind:'task-blocker',title:(en?'Blockers for ':'阻塞详情 · ')+t.taskKey.taskId,
-              summary:[...gaps].join(' · '),priority:2,ready:false,basis,reasons,evidenceRefs:t.evidenceIds.map(String),gaps:[...gaps],href,
+              summary:[...gaps].slice(0,8).join(' · '),priority:2,ready:false,basis:basis.slice(0,50),reasons:reasons.slice(0,12),evidenceRefs:t.evidenceIds.map(String),gaps:[...gaps],href,
               target:{kind:'task',href,projectId:scope.projectId,versionId:scope.versionId,taskKey:{...t.taskKey}},
               c06Method:'GET',c06Path:'/api/v1/continuity/state',taskKey:{...t.taskKey},
             })
@@ -937,14 +1035,22 @@ export function createContinuityNextService(ports:ContinuityNextPorts,options:Co
       }
       const prsOut:RecentPullItem[]=intentKind==='recent_prs'?recentPrItems.map(x=>({...x})):[]
 
-      return {
+      for(const g of coordExtraGaps)overallGaps.add(g)
+      const baseResult:ProjectNextOk={
         schemaVersion:1,kind:'NEXT_RECOMMENDATION',status:'ok',intent:intentKind,intentLabel:projectIntentLabel(intentKind,lang),
         scope:clone(scope),revision:rev,requestedRevision,initialized,anchor:anchor?clone(anchor):null,
         suggestions,next:suggestions.map(s=>({...s,...(s.taskKey?{taskKey:{...s.taskKey}}:{})})),cards:uniqueCards,
-        basis,gaps:[...overallGaps].sort(),href:resultHref,target:resultTarget,prs:prsOut,handoff:handoffSummary,clarification:null,
+        basis:[...basis],gaps:[...overallGaps].sort(),href:resultHref,target:resultTarget,prs:prsOut,handoff:handoffSummary,clarification:null,
         traceId,...(p.requestId?{requestId:p.requestId}:{}),
         readOnly:true,dispatched:false,executed:false,
       }
+      if(scheduleResult){
+        const schedSummary=summarizeSchedule(scheduleResult)
+        baseResult.basis.push(encodeScheduleBasis(schedSummary))
+        baseResult.basis.push('c10.agentConcurrency='+schedSummary.agentConcurrency,'c10.parallel='+(schedSummary.parallelTaskIds.join(',')||'none'),'c10.restricted='+schedSummary.restrictedTaskIds.length)
+        return Object.assign({},baseResult,{schedule:schedSummary})
+      }
+      return baseResult
     },
   }
 }

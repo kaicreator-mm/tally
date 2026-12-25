@@ -8,6 +8,8 @@ import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index
 import type {Proposal, Scope} from '../../../../../../packages/tally-contracts/src/continuity/index.ts'
 import {isSafeTargetHref} from '../../../../../../packages/tally-engineering-business/src/continuity/intent.ts'
 import type {ClarificationOption, ProjectNextResult} from '../../../../../../packages/tally-engineering-business/src/continuity/intent.ts'
+import {scheduleSummaryOf} from '../../../../../../packages/tally-engineering-business/src/continuity/schedule.ts'
+import type {ScheduleSummary} from '../../../../../../packages/tally-engineering-business/src/continuity/schedule.ts'
 import type {ReceiptClientPorts} from '../../../../../../packages/tally-engineering-business/src/continuity/report.ts'
 import {ContinuityPreview} from './Preview.tsx'
 import type {PreviewConfirmPayload} from './Preview.tsx'
@@ -536,6 +538,10 @@ export function ContinuityResume(props: ContinuityResumeProps) {
   const nextView = current?.next ?? null
   const nextCardsView = nextView && nextView.status === 'ok' ? nextView.cards : []
   const primaryNextView = nextCardsView[0] ?? null
+  // R8.1 C10 coordination summary (raw schedule field or lossless c10.schedule= basis entry).
+  const coordination: ScheduleSummary | null = nextView && nextView.status === 'ok' ? scheduleSummaryOf(nextView) : null
+  const enC10 = intentLang === 'en'
+  const itemKey = (k: TaskKey, prefix: string) => `${prefix}:${k.projectId}/${k.versionId}/${k.phase}/${k.taskId}`
 
   return <section
     className={'c08-resume continuity-resume' + (props.compact ? ' compact' : '') + (props.className ? ' ' + props.className : '')}
@@ -745,6 +751,85 @@ export function ContinuityResume(props: ContinuityResumeProps) {
           {' '}<code>{tk.reconciliation}</code> / <code>{tk.progress}</code>
         </li>)}
       </ul> : <p className="list-empty">{t('emptyBlocked')}</p>}
+    </section>
+
+    <section
+      className="c08-section c10-coordination"
+      data-testid="resume-coordination"
+      data-summary-state={coordination ? 'ready' : 'unavailable'}
+      data-stale-state={coordination?.staleState ? 'true' : 'false'}
+      data-agent-concurrency={coordination ? String(coordination.agentConcurrency) : ''}
+      aria-label={enC10 ? 'Multi-executor and resource coordination' : '多执行者与资源协调'}
+    >
+      <h3>{enC10 ? 'Multi-executor and resource coordination' : '多执行者与资源协调'}</h3>
+      <p className="c08-hint">
+        {enC10
+          ? 'Read-only coordination view: never auto-dispatches, never releases leases, never starts computation. Actual execution re-checks through existing claim/dispatch.'
+          : '只读协调视图：不自动派发、不释放租约、不启动计算；实际执行仍经既有 claim/dispatch 重新检查。'}
+      </p>
+
+      {coordination ? <>
+        {coordination.staleState && <p role="status" data-testid="resume-coordination-stale" className="c08-status">
+          {enC10 ? 'Coordination state is stale; refresh and reconcile before running.' : '协调状态已过期，请先刷新核对再执行。'}
+        </p>}
+
+        <p className="c08-hint" data-testid="resume-agent-concurrency">
+          {enC10 ? 'agentConcurrency' : '并发上限 agentConcurrency'}: <code>{coordination.agentConcurrency}</code>
+          {' · '}{enC10 ? 'active executors' : '活跃执行者'}: <code>{coordination.activeExecutorCount}</code>
+          {' · '}{enC10 ? 'available slots' : '可用槽位'}: <code>{coordination.availableSlots}</code>
+          {' · '}{enC10 ? 'active leases' : '活跃租约'}: <code>{coordination.leases.active}</code>
+        </p>
+
+        <div className="c08-hint" data-testid="resume-resource-states">
+          {enC10 ? 'Passive resources: ' : '被动资源状态：'}
+          {coordination.resources.map((r, idx) => <span key={r.resource}>
+            {idx > 0 ? ' · ' : ''}<code data-resource={r.resource} data-status={r.status}>{r.resource}:{r.status}</code>
+            {r.holder ? ' (' + r.holder + ')' : ''}
+          </span>)}
+        </div>
+
+        <p className="c08-hint" data-testid="resume-handoff-recheck">
+          {enC10
+            ? `Handoff state is separate from execution: ${coordination.handoffs.open} open handoff(s). Handoff only changes handoff state; actual execution must still be re-checked (execution assumed: false).`
+            : `交接状态与执行分开：当前 ${coordination.handoffs.open} 个开放交接。转交只改变交接状态，实际执行仍需重新检查（不假定外部执行已开始或完成）。`}
+        </p>
+
+        <h4>{enC10 ? 'Parallel independent tasks' : '可并行的独立任务'} ({coordination.parallel.length})</h4>
+        <p className="c08-hint">
+          {enC10 ? 'Recommended work (does not depend on restricted items): ' : '推荐先做（不依赖受限项）：'}
+          <code data-testid="resume-recommended-ids">{coordination.recommendedTaskIds.length ? coordination.recommendedTaskIds.join(', ') : '—'}</code>
+        </p>
+        <ul className="c08-blocked-list" data-testid="resume-parallel-tasks" style={{margin: '4px 0', paddingLeft: 18, maxWidth: '100%'}}>
+          {coordination.parallel.map(item => <li key={itemKey(item.taskKey, 'par')} data-testid="resume-parallel-task" data-task-id={item.taskId} data-task-label={item.label}>
+            <a href={safeTaskHref(item.taskKey)} onClick={e => openLink(e, safeTaskHref(item.taskKey))}>{item.label}</a>
+            <div className="c08-hint"><code>{item.resources.join(', ')}</code>{' · '}<code>{item.executionStatus}</code></div>
+          </li>)}
+        </ul>
+        {coordination.parallel.length === 0 && <p className="list-empty">
+          {enC10 ? 'No parallel-safe task in this snapshot (see restricted blockers below).' : '当前快照无可直接并行任务（受限原因见下方阻塞依据）。'}
+        </p>}
+
+        <h4>{enC10 ? 'Restricted tasks (with blocking basis)' : '受限任务（含阻塞依据）'} ({coordination.restricted.length})</h4>
+        <ul className="c08-blocked-list" data-testid="resume-restricted-tasks" style={{margin: '4px 0', paddingLeft: 18, maxWidth: '100%'}}>
+          {coordination.restricted.map(item => <li key={itemKey(item.taskKey, 'res')} data-testid="resume-restricted-task" data-task-id={item.taskId} data-blockers={item.blockers.join(',')} data-handoff-id={item.handoffId ?? ''}>
+            <strong>{item.label}</strong>{item.handoffId ? <> · <code>{item.handoffId}</code></> : null}
+            {item.blockers.length > 0 && <div><code>{item.blockers.join(' · ')}</code></div>}
+            {item.reasons.slice(0, 3).map((r, i) => <div key={i} className="c08-hint">{r}</div>)}
+            {item.basis.length > 0 && <p className="c08-card-gaps"><code>{item.basis.slice(0, 5).join(' · ')}</code></p>}
+          </li>)}
+        </ul>
+        {coordination.restricted.length === 0 && <p className="list-empty">
+          {enC10 ? 'No restricted open tasks recorded.' : '当前未记录受限未完成任务。'}
+        </p>}
+      </> : <>
+        <p className="c08-hint" data-testid="resume-coordination-unavailable">
+          {enC10
+            ? 'Coordination summary not present in next result; refresh next to read leases, resources and parallel suggestions (never inferred from snapshot alone).'
+            : '当前下一项结果未携带协调摘要，刷新后可读取租约、资源与可并行建议（不从快照臆测并行任务）。'}
+        </p>
+        <ul className="c08-blocked-list" data-testid="resume-parallel-tasks"/>
+        <ul className="c08-blocked-list" data-testid="resume-restricted-tasks"/>
+      </>}
     </section>
 
     <section className="c08-section" data-testid="resume-next" aria-label={t('next')}>
