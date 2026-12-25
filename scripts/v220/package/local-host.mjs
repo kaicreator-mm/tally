@@ -85,11 +85,25 @@ async function main(){
  }
  claimed=true
 
+ let saveSeq=0
+ const sleepCell=new Int32Array(new SharedArrayBuffer(4))
+ const TRANSIENT_SAVE_CODES=new Set(['EPERM','EBUSY','EACCES'])
  function saveState(patch){
-  Object.assign(state,patch)
-  const temporary=stateFile+'.tmp-'+process.pid
-  writeFileSync(temporary,JSON.stringify(state,null,2)+'\n',{mode:0o600})
-  renameSync(temporary,stateFile)
+  const deadline=Date.now()+4000
+  for(let attempt=0;;attempt++){
+   const previous={...state}
+   Object.assign(state,patch)
+   const temporary=stateFile+'.tmp-'+process.pid+'-'+String(++saveSeq)
+   try{
+    writeFileSync(temporary,JSON.stringify(state,null,2)+'\n',{mode:0o600})
+    renameSync(temporary,stateFile)
+    return
+   }catch(e){
+    try{unlinkSync(temporary)}catch{}
+    if(!TRANSIENT_SAVE_CODES.has(String(e?.code??''))||Date.now()>=deadline)throw e
+    Atomics.wait(sleepCell,0,0,50)
+   }
+  }
  }
  function delay(ms){return new Promise(r=>setTimeout(r,ms))}
 
@@ -299,6 +313,7 @@ main().catch(error=>{
   try{
    // Best effort record; never overwrite another instance's state.
    if(child&&!childExit){try{child.kill()}catch{}}
+   if(state.state==='starting')saveState({state:'failed',error:'SUPERVISOR_FATAL '+message.slice(0,500),failedAt:new Date().toISOString()})
   }catch{}
  }
  process.stderr.write(message+'\n')
