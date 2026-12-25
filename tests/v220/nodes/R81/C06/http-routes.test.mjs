@@ -66,7 +66,7 @@ async function httpJson(url,init){
   return {status:r.status,body,raw:text}
 }
 
-test('registerRoutes mounts all C06 continuity endpoints with /api/v1 paths and leaves next for C07',async t=>{
+test('registerRoutes mounts all C06 continuity endpoints with /api/v1 paths including C07 next',async t=>{
   const dir=tempDir(t,'c06-http-reg-')
   const {host}=await launchHost(t,{directory:dir,migrations:withCutover(CUTOVER),mode:'init',workspacePath:()=>null})
   const keys=host.routes.map(r=>r.method+' '+r.path)
@@ -81,7 +81,7 @@ test('registerRoutes mounts all C06 continuity endpoints with /api/v1 paths and 
     'POST /api/v1/continuity/restore',
     'GET /api/v1/continuity/apply',
   ])assert.ok(keys.includes(expected),'missing route '+expected+'; got '+keys.join(', '))
-  assert.ok(!keys.includes('POST /api/v1/continuity/next'),'C07 owns continuity/next')
+  assert.ok(keys.includes('POST /api/v1/continuity/next'),'POST /api/v1/continuity/next is mounted for C07')
 })
 
 test('real HTTP serveWeb + registerRoutes run session/CSRF, project bind, preview/apply/state/handoff/receipt/restore and receipt lookup',async t=>{
