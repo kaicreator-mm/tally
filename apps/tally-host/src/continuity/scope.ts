@@ -186,9 +186,12 @@ export function cancelImportScope(res:ResolvedImportScope):{cancelled:true,bindi
 export function assertWorkspaceContainment(workspaceRoot:string,relativePath:string):string{
   try{
     const real=realpathSync.native(workspaceRoot)
-    if(typeof relativePath!=='string'||!relativePath||isAbsolute(relativePath)||relativePath.startsWith('/')
-      ||relativePath.includes('://')||/[\x00-\x1f]/.test(relativePath))throw new Error('bad path')
-    const target=resolve(real,relativePath)
+    if(typeof relativePath!=='string')throw new Error('bad path')
+    // Canonical relative convention uses '/': backslashes are separators, never literal POSIX filename chars.
+    const rel=relativePath.replace(/\\/g,'/')
+    if(!rel||isAbsolute(rel)||rel.startsWith('/')||/^[A-Za-z]:/.test(rel)
+      ||rel.includes('://')||/[\x00-\x1f]/.test(rel))throw new Error('bad path')
+    const target=resolve(real,rel)
     if(!insideRoot(real,target))throw new Error('escape')
     if(existsSync(target)&&!insideRoot(real,realpathSync.native(target)))throw new Error('symlink escape')
     return target
