@@ -8,6 +8,10 @@ import {
   unwrapReceiptPreview, projectPreviewDecisions, previewUiLang, previewCopy, categoryLabel,
 } from '../../../../../../packages/tally-engineering-business/src/continuity/report.ts'
 import {handoffPlanDigest} from '../../../../../../packages/tally-engineering-business/src/continuity/handoff.ts'
+import {
+  CANDIDATE_REASON_MARK, decodeCandidateDecisionReason, encodeCandidateDecisionReason,
+  buildCandidateConfirmationDiff, candidateTitleForItem, requirementHrefForSource,
+} from '../../../../../../packages/tally-engineering-business/src/continuity/candidate-confirmation.ts'
 
 export type PreviewConfirmPayload = {
   previewId: string
@@ -74,6 +78,9 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
   const unwrapped = useMemo(() => unwrapReceiptPreview(source), [source])
   const [localDecisions, setLocalDecisions] = useState<PreviewDecision[]>(() => unwrapped.decisions)
   const [selectedTargets, setSelectedTargets] = useState<Record<string, string>>({})
+  const [titleDrafts, setTitleDrafts] = useState<Record<string, string>>({})
+  const [notesDrafts, setNotesDrafts] = useState<Record<string, string>>({})
+  const [keptIds, setKeptIds] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
 
@@ -84,6 +91,9 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
   useEffect(() => {
     setLocalDecisions(unwrapped.decisions)
     setSelectedTargets({})
+    setTitleDrafts({})
+    setNotesDrafts({})
+    setKeptIds([])
     // Reset local unsaved edits only when a new base result arrives from the Host.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sourceIdentity])
@@ -107,15 +117,16 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
     }
   }, [unwrapped, dirtyLocal, localDecisions])
 
-  const applyLocal = (sourceId: string, action: PreviewDecision['action'], taskKeys: TaskKey[]) => {
+  const applyLocal = (sourceId: string, action: PreviewDecision['action'], taskKeys: TaskKey[], customReason?: string) => {
     if (!view.proposal) return
     const decidedBy = String(view.proposal.scope.actor ?? 'local-user')
-    const reason = action === 'EXCLUDE' ? (en ? 'Manual exclude' : '人工排除')
-      : action === 'REMAP' ? (en ? 'Manual rebind' : '人工改绑')
-        : action === 'CLASSIFY' ? (en ? 'Manual classify' : '人工归类') : (en ? 'Manual include' : '人工选取')
+    const reason = customReason !== undefined ? customReason
+      : action === 'EXCLUDE' ? (en ? 'Manual exclude' : '人工排除')
+        : action === 'REMAP' ? (en ? 'Manual rebind' : '人工改绑')
+          : action === 'CLASSIFY' ? (en ? 'Manual classify' : '人工归类') : (en ? 'Manual include' : '人工选取')
     const nextDec: PreviewDecision = {
       decisionId: ('pd-local-' + handoffPlanDigest({
-        sourceId, action, taskKeys: taskKeys.map(taskKeyValue),
+        sourceId, action, taskKeys: taskKeys.map(taskKeyValue), reason,
       }).slice(0, 20)) as PreviewDecision['decisionId'],
       sourceId: sourceId as PreviewDecision['sourceId'],
       action,
@@ -127,6 +138,7 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
     }
     const nextList = [...localDecisions.filter(d => String(d.sourceId) !== sourceId), nextDec]
     setLocalDecisions(nextList)
+    setKeptIds(cur => cur.filter(id => id !== sourceId))
     try {
       const projected = projectPreviewDecisions({
         proposal: unwrapped.proposal ?? view.proposal,
@@ -140,8 +152,36 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
     }
   }
 
+  const titleDraftFor = (item: ReceiptPreviewItem): string => titleDrafts[item.sourceId] ?? (candidateTitleForItem(item) || '')
+  const notesDraftFor = (item: ReceiptPreviewItem): string => notesDrafts[item.sourceId]
+    ?? (item.decision && item.decision.reason.startsWith(CANDIDATE_REASON_MARK) ? decodeCandidateDecisionReason(item.decision.reason).notes : '')
+
   const runExclude = (item: ReceiptPreviewItem) => {
-    applyLocal(item.sourceId, 'EXCLUDE', [])
+    const encoded = encodeCandidateDecisionReason({title: titleDraftFor(item), notes: notesDraftFor(item)})
+    applyLocal(item.sourceId, 'EXCLUDE', [], encoded || undefined)
+  }
+
+  const runCandidateLink = (item: ReceiptPreviewItem, wantedKey: string, opts: TaskKey[]) => {
+    const target = opts.find(k => taskKeyValue(k) === wantedKey) ?? opts[0]
+    if (!target) {
+      setStatus(en ? 'No existing task in scope to link; use manual confirmation or requirement flow.' : '当前范围没有可关联的已有任务，可选择人工确认或进入需求流程')
+      return
+    }
+    const reason = encodeCandidateDecisionReason({title: titleDraftFor(item), notes: notesDraftFor(item)}, en ? 'Manual link' : '人工关联')
+    applyLocal(item.sourceId, 'CLASSIFY', [target], reason)
+  }
+
+  const runCandidateConfirmUnlinked = (item: ReceiptPreviewItem) => {
+    const reason = encodeCandidateDecisionReason({title: titleDraftFor(item), notes: notesDraftFor(item)}, en ? 'Manual confirm' : '人工确认')
+    applyLocal(item.sourceId, 'CLASSIFY', [], reason)
+  }
+
+  const runCandidateKeep = (item: ReceiptPreviewItem) => {
+    setLocalDecisions(cur => cur.filter(d => String(d.sourceId) !== item.sourceId))
+    setKeptIds(cur => (cur.includes(item.sourceId) ? cur : [...cur, item.sourceId]))
+    setStatus(en
+      ? 'Marked to keep pending; persisted as unresolved source only on explicit footer confirmation.'
+      : '已标记暂不确认保留；点击底部确认后仅持久化来源，不记为已确认归类。')
   }
 
   const runRebind = (item: ReceiptPreviewItem) => {
@@ -159,21 +199,26 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
   }
 
   const runConfirm = async () => {
-    if (!view.proposal || busy) return
+    if (!unwrapped.proposal || busy) return
     setBusy(true)
     try {
-      const proposal = view.proposal
+      // Always bind Host confirmation to the server-staged previewId/sourceDigest (never local projected IDs).
+      const baseP = unwrapped.proposal
       const payload: PreviewConfirmPayload = {
-        previewId: String(proposal.previewId),
-        sourceDigest: proposal.sourceDigest,
-        expectedRevision: proposal.expectedRevision,
-        scope: proposal.scope,
+        previewId: String(baseP.previewId),
+        sourceDigest: baseP.sourceDigest,
+        expectedRevision: baseP.expectedRevision,
+        scope: baseP.scope,
         decisions: localDecisions,
-        excludedSourceIds: view.items.filter(i => i.excluded).map(i => i.sourceId),
+        excludedSourceIds: view.items
+          .filter(i => i.excluded && !localDecisions.some(d => String(d.sourceId) === String(i.sourceId)))
+          .map(i => i.sourceId),
         items: view.items.map(i => ({sourceId: i.sourceId, excluded: i.excluded, taskKeys: i.taskKeys})),
       }
       if (props.onConfirm) await props.onConfirm(payload)
-      setStatus(en ? 'Decision preview prepared (not applied to project progress).' : '决定已整理（尚未写入项目进度，需走 apply 生效）。')
+      setStatus(props.onConfirm
+        ? (en ? 'Submitted to Host confirmation; Snapshot/progress authority stays with Host (no auto-dispatch).' : '已提交确认（持久化与进度以 Host 快照为准；不自动授权或派发）。')
+        : (en ? 'Decision preview prepared (not applied to project progress).' : '决定已整理（尚未写入项目进度，需走 apply 生效）。'))
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       setStatus((en ? 'Decision confirm failed: ' : '确认失败：') + msg.slice(0, 120))
@@ -185,6 +230,9 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
   const runCancel = () => {
     setLocalDecisions(unwrapped.decisions)
     setSelectedTargets({})
+    setTitleDrafts({})
+    setNotesDrafts({})
+    setKeptIds([])
     setStatus('')
     props.onCancel?.()
   }
@@ -202,6 +250,14 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
     maxWidth: '100%', boxSizing: 'border-box' as const, overflowWrap: 'anywhere' as const,
   }
   const btnRowStyle = {display: 'flex', flexWrap: 'wrap' as const, gap: '8px', alignItems: 'center', maxWidth: '100%'}
+  const diffView = buildCandidateConfirmationDiff(unwrapped.items, view.items, {
+    decisions: localDecisions, keptSourceIds: keptIds, titleBySource: titleDrafts, notesBySource: notesDrafts,
+    lang: en ? 'en' : 'zh',
+  })
+  const linkOptionText = (k: TaskKey): string => {
+    const opt = (props.tasks ?? []).find(t => taskKeyValue(t.taskKey) === taskKeyValue(k))
+    return opt?.title ? `${k.phase}/${k.taskId} · ${opt.title}` : taskKeyValue(k)
+  }
 
   return <section
     className={props.compact ? 'continuity-preview compact' : 'continuity-preview'}
@@ -293,7 +349,7 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
         </div> : null}
 
         <div className="preview-decision-actions" style={{marginTop: '8px', ...btnRowStyle}}>
-          <button type="button" disabled={item.excluded} onClick={() => runExclude(item)}>{t.exclude}</button>
+          <button type="button" data-role="candidate-ignore" disabled={item.excluded} onClick={() => runExclude(item)}>{t.exclude}</button>
           {item.excluded ? <span data-field="excluded" className="preview-excluded-state">{t.excluded}</span> : null}
           <select
             data-role="rebind-target"
@@ -309,11 +365,71 @@ export function ContinuityPreview(props: ContinuityPreviewProps) {
           {item.rebound ? <span data-field="rebound" className="preview-rebound-state">{t.rebound}</span> : null}
         </div>
 
+        <div className="candidate-editor" data-role="candidate-editor" data-source-id={item.sourceId} style={{marginTop: '8px', borderTop: '1px dashed #ddd', paddingTop: '8px'}}>
+          <div data-field="candidate-locator" style={{fontSize: '12px'}}>
+            <strong>{en ? 'Source locator' : '来源位置'}</strong>：<code>{item.locator}</code>
+          </div>
+          <div data-field="candidate-current-title" style={{fontSize: '13px', marginTop: '4px'}}>
+            <strong>{en ? 'Candidate title' : '候选标题'}</strong>：{candidateTitleForItem(item) || '—'}
+          </div>
+          {item.decision && item.decision.reason.startsWith(CANDIDATE_REASON_MARK) && decodeCandidateDecisionReason(item.decision.reason).notes
+            ? <div data-field="candidate-decision-notes" style={{fontSize: '12px'}}>{en ? 'Notes: ' : '说明：'}{decodeCandidateDecisionReason(item.decision.reason).notes}</div>
+            : null}
+          <label style={{display: 'block', fontSize: '12px', marginTop: '4px'}}>{en ? 'Edit title' : '编辑标题'}
+            <input type="text" maxLength={120} data-role="candidate-title-input" aria-label={(en ? 'Candidate title ' : '候选标题 ') + item.sourceId}
+              value={titleDrafts[item.sourceId] ?? (candidateTitleForItem(item) || '')}
+              onChange={e => setTitleDrafts(cur => ({...cur, [item.sourceId]: e.target.value}))}
+              style={{width: '100%', boxSizing: 'border-box'}}/>
+          </label>
+          <label style={{display: 'block', fontSize: '12px', marginTop: '4px'}}>{en ? 'Notes' : '必要说明'}
+            <input type="text" maxLength={320} data-role="candidate-notes-input" aria-label={(en ? 'Candidate notes ' : '候选说明 ') + item.sourceId}
+              value={notesDrafts[item.sourceId] ?? (item.decision && item.decision.reason.startsWith(CANDIDATE_REASON_MARK) ? decodeCandidateDecisionReason(item.decision.reason).notes : '')}
+              onChange={e => setNotesDrafts(cur => ({...cur, [item.sourceId]: e.target.value}))}
+              style={{width: '100%', boxSizing: 'border-box'}}/>
+          </label>
+          <div style={{marginTop: '6px', ...btnRowStyle}}>
+            <button type="button" data-role="candidate-confirm-link" disabled={opts.length === 0}
+              onClick={() => runCandidateLink(item, defaultSelectVal, opts)}>{en ? 'Link existing task' : '关联已有任务'}</button>
+            <select data-role="candidate-link-select" aria-label={(en ? 'Link target task ' : '关联目标任务 ') + item.sourceId}
+              value={defaultSelectVal} onChange={e => setSelectedTargets(cur => ({...cur, [item.sourceId]: e.target.value}))}
+              style={{maxWidth: '100%', boxSizing: 'border-box'}}>
+              {opts.length === 0 ? <option value="">{en ? 'No existing tasks in scope' : '暂无可关联的已有任务'}</option> : null}
+              {opts.map(k => <option key={taskKeyValue(k)} value={taskKeyValue(k)}>{linkOptionText(k)}</option>)}
+            </select>
+            <button type="button" data-role="candidate-confirm-unlinked" onClick={() => runCandidateConfirmUnlinked(item)}>
+              {en ? 'Confirm manually (no task link)' : '人工确认（暂不关联任务）'}
+            </button>
+            <button type="button" data-role="candidate-keep" onClick={() => runCandidateKeep(item)}>{en ? 'Keep pending' : '暂不确认保留'}</button>
+          </div>
+          {!item.excluded && !item.pendingClassification && item.decision && item.decision.action !== 'EXCLUDE' && item.taskKeys.length === 0 && scope
+            ? <p style={{marginBottom: 0}}><a data-testid="candidate-requirements-link"
+                href={requirementHrefForSource({projectId: scope.projectId, versionId: scope.versionId, repoId: scope.repoId, ref: scope.ref}, item.sourceId)}>
+                {en ? 'Continue to requirement generation flow' : '进入既有需求生成流程（携带候选上下文）'}
+              </a></p>
+            : null}
+        </div>
+
         {item.decision ? <div data-field="decision-source" className="preview-decision-source" style={{fontSize: '12px', marginTop: '4px'}}>
           {t.decisionSource}：<code>{item.decision.decidedBy}</code> · {item.decision.reason} · {item.decision.decidedAt}
         </div> : null}
       </article>
     })}
+
+    {proposal ? <section className="candidate-diff-panel" data-testid="candidate-diff" data-changed-count={diffView.changedCount}
+      style={{border: '1px solid #d0d7de', borderRadius: '4px', padding: '8px', marginTop: '10px', fontSize: '12px'}}>
+      <strong>{en ? 'Confirmation before / after difference' : '确认前后差异（预览，未自动写入进度）'}</strong>
+      <div>{en ? 'Changed items' : '变更项数'}: <span data-field="diff-changed-count">{diffView.changedCount}</span>
+        {' · '}{en ? 'Before pending' : '确认前待归类'}: {diffView.summary.beforePending} · {en ? 'After pending' : '确认后待归类'}: {diffView.summary.afterPending}
+        {' · '}{en ? 'Excluded' : '忽略'}: {diffView.summary.excluded}</div>
+      <ul>
+        {diffView.rows.slice(0, 100).map(row => <li key={row.sourceId} data-source-id={row.sourceId} data-changed={row.changed ? 'true' : 'false'}>
+          <div><code>{row.sourceId}</code>{row.changed ? ' *' : ''}</div>
+          <div>{en ? 'Title' : '标题'}：{row.beforeTitle || '—'} → {row.afterTitle || '—'}</div>
+          <div>{en ? 'Status' : '状态'}：{row.beforeStatus} → {row.afterStatus}</div>
+          {row.beforeNotes || row.afterNotes ? <div>{en ? 'Notes' : '说明'}：{row.beforeNotes || '—'} → {row.afterNotes || '—'}</div> : null}
+        </li>)}
+      </ul>
+    </section> : null}
 
     {unwrapped.unverifiedLinks.length > 0 ? <div className="preview-unverified-links" style={{fontSize: '12px'}}>
       <strong>{t.unverifiedLinks}</strong>

@@ -75,6 +75,10 @@ export function continuityRoutes(deps:ContinuityRoutesDeps):Step[]{
   return [
     exact('POST','/api/v1/continuity/next',async ctx=>({status:200,body:await runNext(ctx,ctx.request.body??{})})),
     exact('POST','/api/v1/continuity/preview',async ctx=>({status:200,body:await service.preview(ctx,ctx.request.body??{})})),
+    exact('GET','/api/v1/continuity/preview',async ctx=>{
+      if(typeof service.getPreview!=='function')throw new Refusal(503,'PREVIEW_DETAIL_UNAVAILABLE')
+      return {status:200,body:await service.getPreview(ctx,queryOf(ctx))}
+    }),
     exact('POST','/api/v1/continuity/inventory',async ctx=>{
       if(typeof service.inventory!=='function')throw new Refusal(503,'INVENTORY_PORT_UNAVAILABLE')
       return {status:200,body:await service.inventory(ctx,ctx.request.body??{})}

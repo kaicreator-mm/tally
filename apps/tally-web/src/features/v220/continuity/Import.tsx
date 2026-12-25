@@ -5,12 +5,22 @@ import {
 } from '../projects/import.ts'
 import type {ImportProject,ImportFlowState,ImportPreviewView,ImportPreviewPort,ImportBindPort} from '../projects/import.ts'
 import type {Lang} from '../../../i18n/v220/W02/index.ts'
+import {ContinuityPreview} from './Preview.tsx'
+import type {PreviewConfirmPayload} from './Preview.tsx'
+import type {CandidatePreviewDetail, ContinuityClient} from './client.ts'
+
+export type ImportCandidatePorts={
+  preview:ContinuityClient['preview']
+  getPreview:NonNullable<ContinuityClient['getPreview']>
+  apply:ContinuityClient['apply']
+}
 
 export type ContinuityImportPorts={
   preview:ImportPreviewPort
   bind:ImportBindPort
   cancel?:()=>void
   done?:(projectId:string,versionId:string,scope?:{repoId?:string,ref?:string})=>void
+  candidates?:ImportCandidatePorts
 }
 export type ContinuityImportProps={
   projects:readonly ImportProject[]
@@ -31,9 +41,53 @@ export function ContinuityImport({projects,lang,initialSelection,initialPreview,
     return initialPreview?{...base,preview:initialPreview,stage:'previewed'}:base
   })
   const [busy,lock]=useState(false)
+  const [candDetail,setCandDetail]=useState<CandidatePreviewDetail|null>(null)
+  const [candBusy,setCandBusy]=useState(false)
+  const [candNotice,setCandNotice]=useState('')
   const project=projects.find(p=>p.projectId===state.selection.projectId)
   const fallback=en?'Import action was not confirmed. Check selection and permissions.':'操作未确认，请核对选择、权限与绑定状态。'
   const previewState=state.preview?.bindingState??(project?.binding?'BOUND':'UNBOUND')
+
+  const fetchCandidateDetail=async()=>{
+    const cp=ports.candidates
+    if(!cp)throw new Error('CANDIDATE_PORT_UNAVAILABLE')
+    const sel=state.selection
+    const scope={projectId:sel.projectId,versionId:sel.versionId,repoId:sel.repoId,ref:sel.ref}
+    const rootRef=sel.rootRef?.trim()||(project?.binding&&project.binding.repoId===sel.repoId?project.binding.rootRef:'')
+    const p=await cp.preview({scope,...(rootRef?{rootRef}:{}),github:false,includeCandidates:true})
+    return cp.getPreview({previewId:String(p.previewId),scope})
+  }
+  const runLoadCandidates=async()=>{
+    if(!ports.candidates||candBusy)return
+    setCandBusy(true)
+    try{setCandDetail(await fetchCandidateDetail());setCandNotice('')}
+    catch(e){setCandNotice((en?'Candidate preview failed: ':'候选预览失败：')+(e instanceof Error?e.message:String(e)).slice(0,120))}
+    finally{setCandBusy(false)}
+  }
+  const runCandidateApply=async(payload:PreviewConfirmPayload)=>{
+    const cp=ports.candidates
+    if(!cp)throw new Error('CANDIDATE_PORT_UNAVAILABLE')
+    const sel=state.selection
+    const scope={projectId:sel.projectId,versionId:sel.versionId,repoId:sel.repoId,ref:sel.ref}
+    // New binding only via existing project binding service; never fabricate task keys or skip binding checks.
+    if(!project?.binding||project.binding.repoId!==sel.repoId){
+      if(!sel.rootRef?.trim())throw new Error('ROOT_REF')
+      const next=await confirmImport(state,projects,ports)
+      setState(cur=>({...next,stage:'previewed',preview:cur.preview}))
+    }
+    // Fresh preview after any binding change so bindingRevision / expectedRevision match Store.
+    const p=await cp.preview({scope,...(sel.rootRef?{rootRef:sel.rootRef}:{}),github:false,includeCandidates:true})
+    const snap=await cp.apply({
+      scope,previewId:String(p.previewId),sourceDigest:p.sourceDigest,expectedRevision:p.expectedRevision,
+      decisions:payload.decisions as unknown as Record<string,unknown>[],
+    })
+    setCandNotice((en?'Persisted via continuity apply, Snapshot revision r':'候选处理已持久化到接管快照，修订 r')+String(snap.revision))
+    try{setCandDetail(await fetchCandidateDetail())}catch{/* keep confirmed detail on reload failure */}
+  }
+  const runCandidateCancel=()=>{
+    // Pure local cancel: Preview resets its local decisions; no apply/bind ports called.
+    setCandNotice(en?'Candidate edits cancelled. No business state changed.':'已取消候选本地修改，未产生任何业务变更。')
+  }
 
   const runPreview=async()=>{
     lock(true)
@@ -146,8 +200,16 @@ export function ContinuityImport({projects,lang,initialSelection,initialPreview,
       </section>
       <section>
         <h4>{en?'Candidates':'候选清单'}</h4>
-        {pv.candidates.length?<ul>{pv.candidates.map(c=><li key={c.candidateId} data-candidate-id={c.candidateId}>{c.title} ({c.sourcePath})</li>)}</ul>
+        {pv.candidates.length?<ul>{pv.candidates.map(c=><li key={c.candidateId} data-candidate-id={c.candidateId}>{c.title} ({c.sourcePath}){c.excerpt?<div style={{fontSize:'12px'}}>{c.excerpt}</div>:null}</li>)}</ul>
           :<p>{en?'No candidates discovered':'未发现候选线索'}</p>}
+        {ports.candidates?<div className="import-candidate-review" data-testid="import-candidate-review">
+          <p><button type="button" data-testid="import-load-candidates" disabled={candBusy||busy} onClick={()=>void runLoadCandidates()}>
+            {en?'Load candidate review (classify / link / ignore)':'处理候选（编辑 / 关联 / 确认 / 忽略）'}
+          </button></p>
+          {candDetail?<ContinuityPreview value={candDetail} tasks={candDetail.tasks} lang={lang} compact
+            onConfirm={runCandidateApply} onCancel={runCandidateCancel}/>:null}
+          {candNotice?<p role="status" data-testid="import-candidate-status">{candNotice}</p>:null}
+        </div>:null}
       </section>
     </div>:null}
 

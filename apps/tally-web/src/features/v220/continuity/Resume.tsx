@@ -31,7 +31,7 @@ import {
   createContinuityClient, buildResumeModel, filterResumeTasks, initialResumeFilter,
   parseResumeFilter, createScopeRequestGuard, isInitializedSnapshot, appendScopeParams, parseContinuityHashScope,
 } from './client.ts'
-import type {ContinuityClient, ContinuityScopeInput, ContinuityState, ScopeTaskRow} from './client.ts'
+import type {ContinuityClient, ContinuityScopeInput, ContinuityState, ScopeTaskRow, CandidatePreviewDetail} from './client.ts'
 
 export type ResumeProjectOption = {
   projectId: string
@@ -212,9 +212,10 @@ export function ContinuityResume(props: ContinuityResumeProps) {
     nextError: '', tasksError: '',
   }))
   const current = bundle.scopeKey === scopeKey ? bundle : null
-  const [previewBox, setPreviewBox] = useState<{scopeKey: string, proposal: Proposal} | null>(
+  const [previewBox, setPreviewBox] = useState<{scopeKey: string, proposal: Proposal, detail?: CandidatePreviewDetail | null} | null>(
     props.initialPreview ? {scopeKey, proposal: props.initialPreview} : null)
   const previewProposal = previewBox && previewBox.scopeKey === scopeKey ? previewBox.proposal : null
+  const previewDetail = previewBox && previewBox.scopeKey === scopeKey ? (previewBox.detail ?? null) : null
 
   const [loadBusy, setLoadBusy] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -347,9 +348,16 @@ export function ContinuityResume(props: ContinuityResumeProps) {
     setPreviewBusy(true)
     setPreviewError('')
     try {
-      const p = await ops.preview({scope: stateScope})
+      // Default Host-backed client uses D02B candidate preview (source briefs, prior decisions, local README
+      // candidates, existing task options); injected custom preview stubs keep legacy Proposal-only behavior.
+      const useRich = !props.ports?.preview
+      const p = await ops.preview({scope: stateScope, ...(useRich ? {includeCandidates: true} : {})})
+      let detail: CandidatePreviewDetail | null = null
+      if (useRich && httpClient.getPreview) {
+        try { detail = await httpClient.getPreview({previewId: String(p.previewId), scope: stateScope}) } catch { detail = null }
+      }
       if (seq !== previewSeq.current || scopeKeyRef.current !== reqKey) return
-      setPreviewBox({scopeKey: reqKey, proposal: p})
+      setPreviewBox({scopeKey: reqKey, proposal: detail?.proposal ?? p, detail})
     } catch (e) {
       if (seq !== previewSeq.current || scopeKeyRef.current !== reqKey) return
       setPreviewError(codeOf(e))
@@ -693,7 +701,8 @@ export function ContinuityResume(props: ContinuityResumeProps) {
         <p>{t('pendingDecisionsLabel')}: {model?.external.pendingDecisions ?? 0} · {t('activeHandoffsLabel')}: {model?.external.activeHandoffs ?? 0} · {t('coverageLabel')}: <code>{model?.external.coverageGaps.join(', ') || '—'}</code></p>
       </div>}
       {previewProposal && <div className="c08-preview-wrap" data-testid="resume-preview-panel">
-        <ContinuityPreview value={previewProposal} lang={locale} compact
+        <ContinuityPreview value={previewDetail ?? previewProposal} lang={locale} compact
+          tasks={previewDetail ? previewDetail.tasks : (current?.tasks ?? []).map(r => ({taskKey: r.key}))}
           onConfirm={handlePreviewConfirm}
           onCancel={() => { setPreviewBox(cur => (cur && cur.scopeKey === scopeKey ? null : cur)); setPreviewError('') }}/>
       </div>}

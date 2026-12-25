@@ -31,8 +31,9 @@ import type {TaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import {ContinuityResume} from '../features/v220/continuity/Resume.tsx'
 import type {ContinuityResumeProps, ResumeProjectOption} from '../features/v220/continuity/Resume.tsx'
 import {ContinuityImport} from '../features/v220/continuity/Import.tsx'
+import {RequirementContext} from '../features/v220/continuity/RequirementContext.tsx'
 import type {ImportProject} from '../features/v220/projects/import.ts'
-import {parseContinuityHashScope,appendScopeParams} from '../features/v220/continuity/client.ts'
+import {parseContinuityHashScope,appendScopeParams,createContinuityClient} from '../features/v220/continuity/client.ts'
 import {isSafeTargetHref} from '../../../../packages/tally-engineering-business/src/continuity/intent.ts'
 
 type Chat=Parameters<typeof ConversationPage>[0]['initial']
@@ -260,10 +261,16 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      versions:(initial[i]?.versions??[]).map(v=>({versionId:v.versionId,name:v.name})),
      binding:hd.binding?{repoId:String(hd.binding.repoId),rootRef:rootRefOf(hd.binding)}:null}))
     const contScope=parseContinuityHashScope(hash)
+    const cc=createContinuityClient({http:shellHttp,csrfToken})
     return h(ContinuityImport,{projects:importProjects,lang:language,
      initialSelection:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(contScope.repoId?{repoId:contScope.repoId}:{}),...(contScope.ref?{ref:contScope.ref}:{})},
      ports:{
       preview:async sel=>request('continuity/inventory',{projectId:sel.projectId,versionId:sel.versionId,repoId:sel.repoId,ref:sel.ref,...(sel.rootRef?{rootRef:sel.rootRef}:{})}),
+      candidates:{
+       preview:input=>cc.preview(input),
+       getPreview:input=>cc.getPreview!(input),
+       apply:input=>cc.apply(input),
+      },
       bind:async input=>{
        if(!input.rootRef)throw Error('ROOT_REF')
        const rows=(await request<{data:{projectId:string,revision:number}[]}>('projects')).data
@@ -594,7 +601,13 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   }},h('code',null,suffix),h('select',{name:'action'},...['review','approve','freeze'].map(value=>h('option',{value,key:value},value))),
     h('input',{name:'reason',required:true,placeholder:message('决策依据','Reason')}),h('button',null,message('提交','Submit'))))
   if(mode)return head(load(async()=>h('pre',null,(await request<{value:string}>('refs/'+enc(suffix))).value)))
-  return head(btn(message('流程会话','Stage chat'),()=>openChat()),
+  const reqSourceId=(()=>{try{return new URLSearchParams(hash.split('?')[1]??'').get('sourceId')??''}catch{return ''}})()
+  const reqContScope=parseContinuityHashScope(hash)
+  const reqCandidateContext=page==='requirements'&&reqSourceId&&p&&v&&!mode
+   ?h(RequirementContext,{projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),branchRef:reqContScope.ref||'main',sourceId:reqSourceId,lang:language==='en'?'en':'zh-CN',
+    loadState:()=>createContinuityClient({http:shellHttp,csrfToken}).state({projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref||'main'})})
+   :null
+  return head(reqCandidateContext,btn(message('流程会话','Stage chat'),()=>openChat()),
    btn(message('设计与蓝图','Specifications'),()=>go('spec')),
    page==='testing'?btn(message('测试证据','Test evidence'),()=>go('quality')):null,
    page==='operations'?btn(message('交付与运行','Release and runtime'),()=>go('delivery')):null,

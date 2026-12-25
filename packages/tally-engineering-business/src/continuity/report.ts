@@ -1154,7 +1154,7 @@ export function normalizeDecisionInputs(raw: unknown, options: {
       if (rawKeys.length > 0) return {ok: false, error: {code: 'INVALID_DECISION', path: basePath + '.taskKeys'}}
       taskKeys = []
     } else {
-      if (rawKeys.length === 0 || rawKeys.length > 50) return {ok: false, error: {code: 'INVALID_DECISION', path: basePath + '.taskKeys'}}
+      if ((rawKeys.length === 0 && act !== 'CLASSIFY') || rawKeys.length > 50) return {ok: false, error: {code: 'INVALID_DECISION', path: basePath + '.taskKeys'}}
       const parsedKeys: TaskKey[] = []
       for (let j = 0; j < rawKeys.length; j++) {
         const tk = parseTaskKey(rawKeys[j])
@@ -1245,6 +1245,7 @@ export type ReceiptPreviewItem = {
   } | null
   clueId: string | null
   verifierProof: false
+  candidateTitle?: string
 }
 
 export type PendingClue = {
@@ -2433,7 +2434,7 @@ function finalizeProjectedView(input: {
     }
     if (d.action !== 'EXCLUDE') {
       const keys = Array.isArray(d.taskKeys) ? d.taskKeys : []
-      let bad = keys.length === 0
+      let bad = keys.length === 0 && d.action !== 'CLASSIFY'
       for (const k of keys) {
         const p = parseTaskKey(k)
         if (!p.ok || p.value.projectId !== scope.projectId || p.value.versionId !== scope.versionId) bad = true
@@ -2523,7 +2524,7 @@ function finalizeProjectedView(input: {
   const conflictSourceIds = new Set(conflicts.map(c => String(c.sourceId)))
 
   const unmatched = [...allItemIds]
-    .filter(id => !matchedSourceIds.has(id) && !conflictSourceIds.has(id) && !excludedSourceIds.has(id))
+    .filter(id => !matchedSourceIds.has(id) && !conflictSourceIds.has(id) && !excludedSourceIds.has(id) && !mappingDecisionSourceIds.has(id))
     .sort(cmpStr)
     .map(s => s as Id)
 
@@ -2590,10 +2591,10 @@ function finalizeProjectedView(input: {
       clone.excluded = false
       clone.taskKeys = uniqueTaskKeys(d.taskKeys)
       clone.taskKey = clone.taskKeys[0] ?? null
-      clone.rebound = d.action === 'REMAP' || d.action === 'CLASSIFY' ? true : !sameKeyList(clone.taskKeys, baseTaskKeys)
+      clone.rebound = d.action === 'REMAP' || (d.action === 'CLASSIFY' && clone.taskKeys.length > 0) ? true : !sameKeyList(clone.taskKeys, baseTaskKeys)
       clone.pendingClassification = false
       clone.pendingReason = null
-      clone.basis = 'EXPLICIT'
+      clone.basis = clone.taskKeys.length > 0 ? 'EXPLICIT' : null
       clone.decision = decisionSummaryOf(d)
       clone.reasons = sortedUnique([...clone.reasons, `人工${d.action === 'REMAP' ? '改绑' : d.action === 'CLASSIFY' ? '归类' : '选取'}（来源可追踪）：` + d.reason])
     } else {
@@ -2619,7 +2620,7 @@ function finalizeProjectedView(input: {
       }
       clone.pendingClassification = false
     } else if (d) {
-      clone.category = clone.rebound || d.action === 'REMAP' || d.action === 'CLASSIFY' ? 'REBOUND' : 'MATCHED'
+      clone.category = clone.rebound || d.action === 'REMAP' || (d.action === 'CLASSIFY' && clone.taskKeys.length > 0) ? 'REBOUND' : 'MATCHED'
       clone.conflicted = false
       clone.conflicts = []
       clone.candidates = clone.taskKeys
@@ -2986,7 +2987,7 @@ function normalizeUiItem(raw: unknown): ReceiptPreviewItem | null {
     locator: typeof raw.locator === 'string' ? raw.locator : 'sources/' + encodeURIComponent(raw.sourceId),
     urls: strArrOf(raw.urls).filter(u => /^https:\/\//i.test(u)),
     taskKey: isObj(raw.taskKey) ? (() => { const r = parseTaskKey(raw.taskKey); return r.ok ? r.value : (taskKeys[0] ?? null) })() : (taskKeys[0] ?? null),
-    taskKeys: taskKeys.length > 0 ? taskKeys : (Array.isArray(raw.previousTaskKeys) ? raw.previousTaskKeys.flatMap(k => { const r = parseTaskKey(k); return r.ok ? [r.value] : [] }) : []),
+    taskKeys: taskKeys,
     previousTaskKeys: Array.isArray(raw.previousTaskKeys) ? raw.previousTaskKeys.flatMap(k => { const r = parseTaskKey(k); return r.ok ? [r.value] : [] }) : taskKeys,
     candidates: Array.isArray(raw.candidates) ? raw.candidates.flatMap(k => { const r = parseTaskKey(k); return r.ok ? [r.value] : [] }) : [],
     pendingClassification: raw.pendingClassification === true,
@@ -3019,6 +3020,7 @@ function normalizeUiItem(raw: unknown): ReceiptPreviewItem | null {
     decision,
     clueId: typeof raw.clueId === 'string' ? raw.clueId : null,
     verifierProof: false,
+    ...(typeof raw.candidateTitle === 'string' && raw.candidateTitle ? {candidateTitle: raw.candidateTitle} : {}),
   }
 }
 

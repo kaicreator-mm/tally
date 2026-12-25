@@ -6,12 +6,13 @@ import type {SQLiteTransaction} from '@kaicreator/domain-harness'
 import {migration} from '../storage/migrations.ts'
 import type {Migration} from '../storage/migrations.ts'
 import type {Store} from '../storage/store.ts'
-import type {Id} from '../../../../packages/tally-contracts/src/index.ts'
+import type {Id,TaskKey} from '../../../../packages/tally-contracts/src/index.ts'
+import {parseTaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import {parseSnapshot,parseObservation} from '../../../../packages/tally-contracts/src/continuity/index.ts'
 import type {
   Scope,Anchor,Coverage,Snapshot,SnapshotTask,Handoff,Evidence,Observation,NextSuggestion,PendingDecision,Proposal,
 } from '../../../../packages/tally-contracts/src/continuity/index.ts'
-import type {PreviewDecision,PendingClue,ReceiptPreviewItem,ClaimConflict} from '../../../../packages/tally-engineering-business/src/index.ts'
+import type {PreviewDecision,PendingClue,ReceiptPreviewItem,ClaimConflict,UnmatchedCandidate} from '../../../../packages/tally-engineering-business/src/index.ts'
 import type {HandoffStoragePort,StoredHandoffRecord} from './handoff.ts'
 import type {ReceiptPreviewStore,StoredReceiptRequestRecord} from './receipt.ts'
 import type {SourceReadResult,WatermarkCandidate,GithubSourceInput,LocalGitInput} from './sources/index.ts'
@@ -109,6 +110,9 @@ export type StagedContinuityPreview={
   items:ReceiptPreviewItem[]
   claimConflicts:ClaimConflict[]
   allClaimConflicts:ClaimConflict[]
+  candidateMode?:boolean
+  candidateBriefs?:UnmatchedCandidate[]
+  taskOptions?:{taskKey:TaskKey,title?:string}[]
   sourceReads:SourceReadResult[]
   githubRecheckInput:GithubSourceInput|null
   localRecheckInput:LocalGitInput|null
@@ -203,7 +207,7 @@ export type ContinuityStore={
   getReceipt:(requestKey:string)=>StoredContinuityReceipt|null
   getWatermark:(scopeKey:string,kind:string)=>WatermarkCandidate|null
   listObservations?:(scopeKey:string)=>Observation[]
-  listAppliedDecisions?:(scopeKey:string)=>{sourceId:string,action:string}[]
+  listAppliedDecisions?:(scopeKey:string)=>PreviewDecision[]
   applyCommit:(args:ApplyCommitArgs)=>{snapshot:Snapshot,replayed:boolean}
   restoreCommit:(args:RestoreCommitArgs)=>{snapshot:Snapshot,replayed:boolean}
 }
@@ -382,15 +386,26 @@ export function createContinuityStore(store:Store):ContinuityStore{
       return [...byStable.entries()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([,o])=>o)
     },
     listAppliedDecisions(scopeKey){
-      const out:{sourceId:string,action:string}[]=[]
-      const rows=store.select<BodyRow>('SELECT body FROM continuity_decisions WHERE scope_key=? ORDER BY seq ASC LIMIT 100000',[String(scopeKey)],100000)
+      const out:PreviewDecision[]=[]
+      const actionSet=new Set(['INCLUDE','EXCLUDE','REMAP','CLASSIFY'])
+      const rows=store.select<BodyRow&{decided_by?:string}>('SELECT body,decided_by FROM continuity_decisions WHERE scope_key=? ORDER BY seq ASC LIMIT 100000',[String(scopeKey)],100000)
       for(const r of rows){
         try{
           const v:unknown=JSON.parse(r.body)
-          if(v&&typeof v==='object'){
-            const rec=v as {sourceId?:unknown,action?:unknown}
-            if(typeof rec.sourceId==='string'&&typeof rec.action==='string')out.push({sourceId:rec.sourceId,action:rec.action})
-          }
+          if(!v||typeof v!=='object')continue
+          const rec=v as Record<string,unknown>
+          if(typeof rec.sourceId!=='string'||typeof rec.action!=='string'||!actionSet.has(rec.action))continue
+          const action=rec.action as PreviewDecision['action']
+          const taskKeys=(Array.isArray(rec.taskKeys)?rec.taskKeys:[]).flatMap(k=>{const p=parseTaskKey(k);return p.ok?[p.value]:[]})
+          out.push({
+            decisionId:(typeof rec.decisionId==='string'&&rec.decisionId?rec.decisionId:'pd-stored') as Id,
+            sourceId:rec.sourceId as Id,action,
+            taskKeys:action==='EXCLUDE'?[]:taskKeys,
+            decidedBy:(typeof rec.decidedBy==='string'&&rec.decidedBy?rec.decidedBy:String(r.decided_by??'unknown')) as Id,
+            origin:'HUMAN',
+            reason:typeof rec.reason==='string'?rec.reason:'',
+            decidedAt:typeof rec.decidedAt==='string'&&rec.decidedAt?rec.decidedAt:'1970-01-01T00:00:00.000Z',
+          })
         }catch{/* skip unreadable row */}
       }
       return out

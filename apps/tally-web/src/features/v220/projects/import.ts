@@ -23,7 +23,7 @@ export type ImportPreviewView={
     ads:{present:boolean,version:string|null,capabilities?:readonly string[],gaps:readonly string[]}
     gaps:readonly string[]
   }
-  candidates:readonly {candidateId:string,title:string,sourcePath:string,repoId?:string}[]
+  candidates:readonly {candidateId:string,title:string,sourcePath:string,repoId?:string,kind?:string,excerpt?:string,ref?:string|null}[]
 }
 
 export type ImportPreviewPort=(input:{projectId:string,versionId:string,repoId:string,ref:string,rootRef?:string})=>Promise<ImportPreviewView>

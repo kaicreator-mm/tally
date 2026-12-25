@@ -20,8 +20,9 @@ import {
 } from '../../../../packages/tally-contracts/src/continuity/index.ts'
 import {
   normalizeDecisionInputs,ExternalInputError,
+  projectCandidateConfirmation,localCandidateObservation,materialBriefsFromProposal,
 } from '../../../../packages/tally-engineering-business/src/index.ts'
-import type {PreviewDecision,ContinuityTaskSpec,TaskIndexTaskEntry} from '../../../../packages/tally-engineering-business/src/index.ts'
+import type {PreviewDecision,ContinuityTaskSpec,TaskIndexTaskEntry,UnmatchedCandidate,ReceiptPreviewItem,MaterialBriefView} from '../../../../packages/tally-engineering-business/src/index.ts'
 import {buildContinuityPreview} from './preview.ts'
 import {resolveImportScope} from './scope.ts'
 import {inventoryDirectory,previewInventory} from '../../../../packages/tally-engineering-business/src/continuity/inventory.ts'
@@ -97,8 +98,24 @@ export type ApplyReceiptView={
   snapshot:Snapshot
 }
 
+export type ContinuityPreviewDetailView={
+  schemaVersion:1
+  kind:'CONTINUITY_PREVIEW_DETAIL'
+  proposal:Proposal
+  items:ReceiptPreviewItem[]
+  decisions:PreviewDecision[]
+  decisionHistory:PreviewDecision[]
+  candidates:(UnmatchedCandidate|MaterialBriefView)[]
+  tasks:{taskKey:TaskKey,title?:string}[]
+  pendingDecisions:PendingDecision[]
+  coverage:Coverage
+  mappingFrozen:boolean
+  readyForConfirmation:boolean
+}
+
 export type ContinuityService={
   preview:(ctx:Context,input:unknown)=>Promise<Proposal>
+  getPreview?:(ctx:Context,query:unknown)=>Promise<ContinuityPreviewDetailView>
   inventory?:(ctx:Context,input:unknown)=>Promise<unknown>
   apply:(ctx:Context,input:unknown)=>Promise<Snapshot>
   state:(ctx:Context,query:unknown)=>Promise<Snapshot|ContinuityUninitializedState>
@@ -580,8 +597,10 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
       try{
         const subject=await subjectOf(ctx,'write')
         if(!isObj(input))throw invalid('$')
-        const allowed=['projectId','versionId','repoId','ref','taskKey','scope','rootRef','sources','github','local','revision','expectedRevision','decisions','repository']
+        const allowed=['projectId','versionId','repoId','ref','taskKey','scope','rootRef','sources','github','local','revision','expectedRevision','decisions','repository','includeCandidates']
         for(const k of Object.keys(input))if(!allowed.includes(k))throw invalid(k)
+        if(input.includeCandidates!==undefined&&typeof input.includeCandidates!=='boolean')throw invalid('includeCandidates')
+        const candidateMode=input.includeCandidates===true
         const rawScope=extractScopeInput(input)
         const auth=await authorizeScope(subject,rawScope,'preview')
         const {scope,scopeKey,binding,bindingRevision}=auth
@@ -728,12 +747,9 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
           return typeof n==='number'&&Number.isSafeInteger(n)?[{taskKey:t.taskKey,issue:n,...(slug?{repository:slug}:{})}]:[]
         })
 
-        // Carry previously persisted undecided observations for this exact scope_key that incremental
-        // source reads (since cursor / head unchanged) did not return, so unresolved materials are neither
-        // silently dropped nor duplicated on repeated sync. Sources already human-decided in apply are skipped.
         const freshObsIds=new Set(sourceReads.flatMap(r=>r.observations).map(o=>String(o.stableId)))
         const carriedObservations:Observation[]=[]
-        if(cs.listObservations){
+        if(!candidateMode&&cs.listObservations){
           const decidedSourceIds=new Set<string>()
           if(cs.listAppliedDecisions)for(const d of cs.listAppliedDecisions(scopeKey))decidedSourceIds.add(String(d.sourceId))
           for(const o of cs.listObservations(scopeKey)){
@@ -744,9 +760,45 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
           }
         }
 
+        // Candidate confirmation mode (D02B opt-in via includeCandidates=true):
+        // - derives server-side local workspace candidates (README unfinished items, task docs) from the
+        //   approved bound workspacePath alias — never from client-supplied observations;
+        // - carries all prior stored observations in this exact scope (including decided ones so users can
+        //   review/correct them) deduped against fresh source reads and local candidates by stableId;
+        // - projects prior applied PreviewDecisions from Store plus current preview input decisions.
+        let candidateInputObs:Observation[]=[]
+        let localCandidateObs:Observation[]=[]
+        let priorAppliedDecisions:PreviewDecision[]=[]
+        if(candidateMode){
+          const candAlias=localAlias??(typeof input.rootRef==='string'&&HANDLE.test(input.rootRef)?input.rootRef:(binding?.rootRef?String(binding.rootRef):null))
+          const localReadDisabled=input.local===false||(localObj!==null&&localObj.read===false)
+          if(candAlias&&!localReadDisabled&&ports.workspacePath&&await aliasApproved(scope.repoId,candAlias)){
+            const wsRoot=ports.workspacePath(scope.repoId,candAlias)
+            if(typeof wsRoot==='string'&&wsRoot){
+              try{
+                const inv=inventoryDirectory(wsRoot,{repoId:String(scope.repoId),rootAlias:candAlias,ref:scope.ref})
+                for(const c of inv.candidates.slice(0,200))localCandidateObs.push(localCandidateObservation(scope,{...c}, {observedAt:nowIso()}))
+              }catch{localCandidateObs=[]}
+            }
+          }
+          const localIds=new Set(localCandidateObs.map(o=>String(o.stableId)))
+          const obsMap=new Map<string,Observation>()
+          if(cs.listObservations){
+            for(const o of cs.listObservations(scopeKey)){
+              const sid=String(o.stableId)
+              if(freshObsIds.has(sid)||localIds.has(sid))continue
+              if(o.scope.projectId!==scope.projectId||o.scope.versionId!==scope.versionId||o.scope.repoId!==scope.repoId)continue
+              obsMap.set(sid,o)
+            }
+          }
+          for(const o of localCandidateObs)obsMap.set(String(o.stableId),o)
+          candidateInputObs=[...obsMap.values()]
+          priorAppliedDecisions=cs.listAppliedDecisions?cs.listAppliedDecisions(scopeKey):[]
+        }
+
         const built=buildContinuityPreview({
           scope:scopeWithActor,anchor,
-          observations:carriedObservations,
+          observations:candidateMode?candidateInputObs:carriedObservations,
           sourceReads,taskIndex:taskIndexRows,tasks:taskSpecs,evidence,
           handoffs:(await activeHandoffsForScope(scopeWithActor)),
           nativeIssues,
@@ -766,7 +818,50 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
         const withGaps=parseProposal({...proposalBase,gaps:mergedGaps})
         if(!withGaps.ok)throw new Refusal(422,'INVALID_PROPOSAL',{path:withGaps.error.path})
         let proposal=withGaps.value
-        if(normDec.decisions.length>0){
+        let stagedDecisions=normDec.decisions
+        let stagedItems:ReceiptPreviewItem[]=[]
+        let stagedObservations=sourceReads.flatMap(r=>r.observations)
+        let stagedPending=built.pendingDecisions
+        let candidateBriefs:import('../../../../packages/tally-engineering-business/src/index.ts').UnmatchedCandidate[]|undefined
+        let taskOptions:{taskKey:TaskKey,title?:string}[]|undefined
+
+        if(candidateMode){
+          const obsAllMap=new Map<string,Observation>()
+          for(const o of candidateInputObs)obsAllMap.set(String(o.stableId),o)
+          for(const r of sourceReads)for(const o of r.observations)obsAllMap.set(String(o.stableId),o)
+          const allObsForPreview=[...obsAllMap.values()]
+          const known=new Set<string>([
+            ...allObsForPreview.map(o=>String(o.stableId)),
+            ...proposal.matches.map(m=>String(m.sourceId)),...proposal.unmatched.map(String),
+            ...proposal.conflicts.map(c=>String(c.sourceId)),
+          ])
+          for(const d of normDec.decisions)if(!known.has(String(d.sourceId)))throw new Refusal(422,'DECISION_SOURCE_UNKNOWN',{path:'decisions'})
+          const priorForScope=priorAppliedDecisions.filter(d=>known.has(String(d.sourceId)))
+          const titleOfKey=(k:TaskKey):string=>
+            taskSpecs.find(t=>t.taskKey.phase===k.phase&&t.taskKey.taskId===k.taskId)?.title
+            ??taskIndexRows.find(r=>r.key.phase===k.phase&&r.key.taskId===k.taskId)?.name
+            ??String(k.taskId)
+          const taskMap=new Map<string,TaskKey>()
+          for(const k of allowedTaskKeys){
+            if(k.projectId!==scope.projectId||k.versionId!==scope.versionId)continue
+            const key=JSON.stringify([k.projectId,k.versionId,k.phase,k.taskId])
+            if(!taskMap.has(key))taskMap.set(key,k)
+          }
+          taskOptions=[...taskMap.values()]
+            .sort((a,b)=>String(a.phase+'/'+a.taskId).localeCompare(String(b.phase+'/'+b.taskId)))
+            .map(k=>({taskKey:{...k},title:titleOfKey(k)}))
+          const proj=projectCandidateConfirmation({
+            proposal:withGaps.value,observations:allObsForPreview,briefs:built.candidates,
+            decisions:[...priorForScope,...normDec.decisions],priorDecisions:priorForScope,
+            scope:scopeWithActor,tasks:taskOptions,
+          })
+          proposal=proj.proposal
+          stagedDecisions=proj.decisions
+          stagedItems=proj.items
+          stagedObservations=allObsForPreview
+          stagedPending=pendingFromConflicts(proposal.conflicts)
+          candidateBriefs=built.candidates
+        }else if(normDec.decisions.length>0){
           const known=new Set<string>([
             ...proposal.matches.map(m=>String(m.sourceId)),...proposal.unmatched.map(String),
             ...proposal.conflicts.map(c=>String(c.sourceId)),...sourceReads.flatMap(r=>r.observations.map(o=>String(o.stableId))),
@@ -783,9 +878,10 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
           coverage:built.coverage,mappingFrozen:built.mappingFrozen,
           readyForConfirmation:built.readyForConfirmation,
           snapshotTasks:built.snapshotTasks,
-          observations:sourceReads.flatMap(r=>r.observations),evidence,
-          decisions:normDec.decisions,pendingDecisions:built.pendingDecisions,
-          items:[],claimConflicts:[],allClaimConflicts:[],
+          observations:stagedObservations,evidence,
+          decisions:stagedDecisions,pendingDecisions:stagedPending,
+          items:stagedItems,claimConflicts:[],allClaimConflicts:[],
+          ...(candidateMode?{candidateMode:true,candidateBriefs:candidateBriefs??[],taskOptions:taskOptions??[]}:{}),
           sourceReads,githubRecheckInput,localRecheckInput,
           githubHeadSha:githubResult?.headSha??null,githubSourceDigest:githubResult?.sourceDigest??null,
           localHeadSha:localResult?.headSha??null,localSourceDigest:localResult?.sourceDigest??null,
@@ -950,10 +1046,21 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
           ...staged.proposal.conflicts.map(c=>String(c.sourceId)),
           ...staged.items.map(i=>String(i.sourceId)),
           ...staged.observations.map(o=>String(o.stableId)),
+          ...(staged.candidateMode?staged.decisions.map(d=>String(d.sourceId)):[]),
         ])
         // Decisions on sources that had prior human decisions (from earlier previews of same material) are
         // also restricted to staged known sources.
-        const projected=projectDecisions(staged.proposal,merged,knownSources)
+        let projected:{proposal:Proposal,conflictsRemaining:Proposal['conflicts']}
+        if(staged.candidateMode===true){
+          for(const d of normD.decisions)if(!knownSources.has(String(d.sourceId)))throw new Refusal(422,'DECISION_SOURCE_UNKNOWN',{path:'decisions'})
+          const proj=projectCandidateConfirmation({
+            proposal:staged.proposal,observations:staged.observations,briefs:staged.candidateBriefs??[],
+            decisions:merged,priorDecisions:staged.decisions,scope:scopeWithActor,tasks:staged.taskOptions??[],
+          })
+          projected={proposal:proj.proposal,conflictsRemaining:proj.proposal.conflicts}
+        }else{
+          projected=projectDecisions(staged.proposal,merged,knownSources)
+        }
         if(projected.conflictsRemaining.length>0)
           throw new Refusal(409,'CONFLICT_UNRESOLVED',{path:'decisions'})
 
@@ -1016,6 +1123,42 @@ export function createContinuityService(ports:ContinuityServicePorts,options:Con
         if(active)return active
         const bRev=binding&&binding.repoId===scopeP.value.repoId?(binding.revision??0):0
         return mkUninit(scopeP.value.repoId,scopeP.value.ref,bRev)
+      }catch(e){mapDomainError(e)}
+    },
+
+    async getPreview(ctx,query){
+      try{
+        const subject=await subjectOf(ctx,'read')
+        if(!isObj(query))throw invalid('$')
+        for(const k of Object.keys(query))if(!['projectId','versionId','repoId','ref','previewId'].includes(k))throw invalid(k)
+        if(typeof query.projectId!=='string'||!query.projectId.trim())throw invalid('projectId')
+        if(typeof query.versionId!=='string'||!query.versionId.trim())throw invalid('versionId')
+        if(typeof query.previewId!=='string'||!query.previewId.trim()||query.previewId.length>200)throw invalid('previewId')
+        if(query.repoId!==undefined&&typeof query.repoId!=='string')throw invalid('repoId')
+        if(query.ref!==undefined&&typeof query.ref!=='string')throw invalid('ref')
+        const {versions}=await loadProject(query.projectId,subject,false)
+        if(!versions.some(v=>v.versionId===query.versionId))throw new Refusal(422,'VERSION_UNKNOWN',{path:'versionId'})
+        const staged=cs.getPreview(query.previewId)
+        if(!staged)throw new Refusal(404,'PREVIEW_NOT_FOUND',{path:'previewId'})
+        if(staged.scope.projectId!==query.projectId||staged.scope.versionId!==query.versionId)
+          throw new Refusal(422,'SCOPE_MISMATCH',{path:'scope'})
+        if(query.repoId!==undefined&&staged.scope.repoId!==query.repoId)
+          throw new Refusal(422,'SCOPE_MISMATCH',{path:'repoId'})
+        if(query.ref!==undefined&&staged.scope.ref!==query.ref)
+          throw new Refusal(422,'SCOPE_MISMATCH',{path:'ref'})
+        const proposal=staged.proposal
+        const unmatchedSet=new Set(proposal.unmatched.map(String))
+        const candidates=staged.candidateBriefs
+          ?staged.candidateBriefs.filter(b=>unmatchedSet.has(b.sourceId))
+          :materialBriefsFromProposal(proposal)
+        const decisionHistory=cs.listAppliedDecisions?cs.listAppliedDecisions(staged.scopeKey):[]
+        return {
+          schemaVersion:1,kind:'CONTINUITY_PREVIEW_DETAIL',
+          proposal,items:staged.items,decisions:staged.decisions,decisionHistory,
+          candidates,tasks:staged.taskOptions??[],
+          pendingDecisions:staged.pendingDecisions,coverage:staged.coverage,
+          mappingFrozen:staged.mappingFrozen,readyForConfirmation:staged.readyForConfirmation,
+        }
       }catch(e){mapDomainError(e)}
     },
 

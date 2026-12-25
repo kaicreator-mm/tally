@@ -4,11 +4,11 @@
 import {parseRead, parseTaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 import {parseProposal, parseSnapshot} from '../../../../../../packages/tally-contracts/src/continuity/index.ts'
-import type {ImportSource, NextSuggestion, Proposal, Snapshot, SnapshotTask} from '../../../../../../packages/tally-contracts/src/continuity/index.ts'
+import type {ImportSource, NextSuggestion, Proposal, Snapshot, SnapshotTask, Coverage, PendingDecision} from '../../../../../../packages/tally-contracts/src/continuity/index.ts'
 import {parseProjectNextResult, isSafeTargetHref} from '../../../../../../packages/tally-engineering-business/src/continuity/intent.ts'
 import type {ProjectIntentKind, ProjectNextCard, ProjectNextRequest, ProjectNextResult} from '../../../../../../packages/tally-engineering-business/src/continuity/intent.ts'
-import {createHttpReceiptPorts} from '../../../../../../packages/tally-engineering-business/src/continuity/report.ts'
-import type {ReceiptClientPorts} from '../../../../../../packages/tally-engineering-business/src/continuity/report.ts'
+import {createHttpReceiptPorts, unwrapReceiptPreview} from '../../../../../../packages/tally-engineering-business/src/continuity/report.ts'
+import type {ReceiptClientPorts, PreviewDecision, ReceiptPreviewItem} from '../../../../../../packages/tally-engineering-business/src/continuity/report.ts'
 import {createHttpProjectActionPorts} from '../conversations/continuity.ts'
 import {createHttpHandoffPorts} from '../task-detail/handoff.ts'
 import {
@@ -80,6 +80,19 @@ export type PreviewClientInput = {
   rootRef?: string
   decisions?: readonly Record<string, unknown>[]
   repository?: string
+  includeCandidates?: boolean
+}
+
+export type CandidatePreviewDetail = {
+  proposal: Proposal
+  items: ReceiptPreviewItem[]
+  decisions: PreviewDecision[]
+  decisionHistory: PreviewDecision[]
+  candidates: readonly Record<string, unknown>[]
+  tasks: {taskKey: TaskKey, title?: string}[]
+  pendingDecisions: readonly PendingDecision[]
+  readyForConfirmation: boolean
+  coverage: Coverage | null
 }
 
 export type ApplyClientInput = {
@@ -115,6 +128,8 @@ export type ContinuityClient = {
   state(input: {projectId: string, versionId: string, repoId?: string, ref?: string}): Promise<ContinuityState>
   next(input: ProjectNextRequest): Promise<ProjectNextResult>
   preview(input: PreviewClientInput): Promise<Proposal>
+  getPreview?(input: {previewId: string, scope: ContinuityScopeInput}): Promise<CandidatePreviewDetail>
+  previewDetail?(input: PreviewClientInput): Promise<CandidatePreviewDetail>
   apply(input: ApplyClientInput): Promise<Snapshot>
   applyPreview(payload: ApplyPreviewLike, options?: {requestId?: string}): Promise<Snapshot>
   restore(input: RestoreClientInput): Promise<Snapshot>
@@ -262,7 +277,8 @@ export function cleanApplyDecisions(
       rawKeys.push(...item.taskKeys)
     }
     if (item.taskKey !== undefined) rawKeys.push(item.taskKey)
-    if (!rawKeys.length || rawKeys.length > 50) throw new Error('DECISION_TASK_REQUIRED')
+    if (!rawKeys.length && act !== 'CLASSIFY') throw new Error('DECISION_TASK_REQUIRED')
+    if (rawKeys.length > 50) throw new Error('DECISION_TASK_REQUIRED')
     const parsed: TaskKey[] = []
     for (const rk of rawKeys) {
       const pk = parseTaskKey(rk)
@@ -364,6 +380,52 @@ export function createContinuityClient(options: ContinuityHttpOptions = {}): Con
     return parsed.value
   }
 
+  async function getPreviewImpl(input: {previewId: string, scope: ContinuityScopeInput}): Promise<CandidatePreviewDetail> {
+    const scopeBody = scopeBodyForState(input.scope)
+    const previewId = cleanIdText(input.previewId)
+    if (!previewId || previewId.length > 200) throw new Error('INVALID_PREVIEW_ID')
+    const params = new URLSearchParams({projectId: scopeBody.projectId, versionId: scopeBody.versionId, ref: scopeBody.ref, previewId})
+    if (scopeBody.repoId) params.set('repoId', scopeBody.repoId)
+    const raw = await send('GET', '/continuity/preview?' + params.toString())
+    if (!isObj(raw)) throw new Error('INVALID_PREVIEW_DETAIL')
+    const u = unwrapReceiptPreview(raw)
+    if (!u.proposal) throw new Error('INVALID_PROPOSAL')
+    const p = u.proposal
+    if (p.scope.projectId !== scopeBody.projectId || p.scope.versionId !== scopeBody.versionId) throw new Error('SCOPE_MISMATCH')
+    if (scopeBody.repoId && p.scope.repoId !== scopeBody.repoId) throw new Error('SCOPE_MISMATCH')
+    if (p.scope.ref !== scopeBody.ref) throw new Error('SCOPE_MISMATCH')
+    const tasks: {taskKey: TaskKey, title?: string}[] = []
+    if (Array.isArray(raw.tasks)) {
+      for (const t of raw.tasks) {
+        if (!isObj(t)) continue
+        const pk = parseTaskKey(t.taskKey)
+        if (!pk.ok || pk.value.projectId !== scopeBody.projectId || pk.value.versionId !== scopeBody.versionId) continue
+        tasks.push({taskKey: pk.value, ...(typeof t.title === 'string' ? {title: t.title} : {})})
+      }
+    }
+    const decisions: PreviewDecision[] = u.decisions
+    const decisionHistory = Array.isArray(raw.decisionHistory)
+      ? raw.decisionHistory.flatMap(d => (isObj(d) && typeof d.sourceId === 'string' ? [{
+        decisionId: String(d.decisionId ?? '') as PreviewDecision['decisionId'],
+        sourceId: String(d.sourceId) as PreviewDecision['sourceId'],
+        action: (DECISION_ACTIONS as readonly string[]).includes(String(d.action)) ? d.action as PreviewDecision['action'] : 'CLASSIFY',
+        taskKeys: Array.isArray(d.taskKeys) ? d.taskKeys.flatMap(k => { const r = parseTaskKey(k); return r.ok ? [r.value] : [] }) : [],
+        decidedBy: String(d.decidedBy ?? '') as PreviewDecision['decidedBy'],
+        origin: 'HUMAN' as const,
+        reason: typeof d.reason === 'string' ? d.reason : '',
+        decidedAt: typeof d.decidedAt === 'string' ? d.decidedAt : p.anchor.observedAt,
+      }] : []))
+      : []
+    return {
+      proposal: p, items: u.items, decisions, decisionHistory,
+      candidates: Array.isArray(raw.candidates) ? raw.candidates.filter(isObj) : [],
+      tasks,
+      pendingDecisions: Array.isArray(raw.pendingDecisions) ? raw.pendingDecisions as PendingDecision[] : [],
+      readyForConfirmation: u.readyForConfirmation,
+      coverage: isObj(raw.coverage) ? raw.coverage as unknown as Coverage : null,
+    }
+  }
+
   const client: ContinuityClient = {
     async state(input) {
       const scopeBody = scopeBodyForState(input)
@@ -416,6 +478,7 @@ export function createContinuityClient(options: ContinuityHttpOptions = {}): Con
       else if (input.revision !== undefined) body.revision = input.revision
       if (input.decisions !== undefined) body.decisions = cleanApplyDecisions(input.decisions, undefined, scopeBody)
       if (input.repository) body.repository = input.repository
+      if (input.includeCandidates !== undefined) body.includeCandidates = input.includeCandidates === true
       const raw = await send('POST', '/continuity/preview', body)
       const parsed = parseProposal(raw)
       if (!parsed.ok) throw new Error('INVALID_PROPOSAL')
@@ -426,6 +489,13 @@ export function createContinuityClient(options: ContinuityHttpOptions = {}): Con
       if (input.expectedRevision !== undefined && p.expectedRevision !== input.expectedRevision) throw new Error('REVISION_CONFLICT')
       if (input.revision !== undefined && p.expectedRevision !== input.revision) throw new Error('REVISION_CONFLICT')
       return p
+    },
+
+    getPreview: getPreviewImpl,
+
+    async previewDetail(input) {
+      const p = await client.preview({...input, includeCandidates: true})
+      return getPreviewImpl({previewId: String(p.previewId), scope: input.scope})
     },
 
     async apply(input) {

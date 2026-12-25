@@ -44,6 +44,18 @@ export {
 } from './continuity/material-brief.ts'
 export type {MaterialBriefView} from './continuity/material-brief.ts'
 
+// R8.1 D02B manual candidate confirmation projection, reason codec and diff helpers (pure, browser-safe).
+export {
+  CANDIDATE_REQUIREMENTS_ACTION,CANDIDATE_REASON_MARK,LOCAL_CANDIDATE_SOURCE_PREFIX,
+  encodeCandidateDecisionReason,decodeCandidateDecisionReason,localCandidateSourceId,localCandidateObservation,
+  requirementHrefForSource,candidateTitleForItem,projectCandidateConfirmation,
+  buildCandidateConfirmationDiff,candidateRequirementContextFromState,
+} from './continuity/candidate-confirmation.ts'
+export type {
+  CandidateDecisionEdit,LocalCandidateLike,CandidateTaskOption,ProjectCandidateConfirmationInput,
+  ProjectCandidateConfirmationResult,CandidateDiffRow,
+} from './continuity/candidate-confirmation.ts'
+
 // R8.1 C04/C06 continuity handoff package pure domain exports (via the original Business entry).
 export {
   HANDOFF_RETURN_FORMAT,HANDOFF_MODES,HANDOFF_GAP_CODES,

@@ -9,6 +9,7 @@ import {resolve,parse,isAbsolute,sep} from 'node:path'
 import type {Id} from '../../../tally-contracts/src/values.ts'
 import {parseScope,parseProposal} from '../../../tally-contracts/src/continuity/index.ts'
 import type {Scope,Anchor,Proposal} from '../../../tally-contracts/src/continuity/index.ts'
+import {sanitizeExcerptField} from './material-brief.ts'
 
 export type InventoryEntry={name:string,kind:'file'|'dir'|'symlink'|'other'}
 export type InventoryReader={
@@ -37,10 +38,12 @@ export type InventoryCandidate={
   candidateId:string
   title:string
   sourcePath:string
-  kind:'task-doc'|'tasks-json'
+  kind:'task-doc'|'tasks-json'|'readme-item'
   ref:string|null
   repoId:string
   executable:false
+  excerpt?:string
+  line?:number
 }
 export type DirectoryInventory={
   schemaVersion:1
@@ -130,13 +133,35 @@ export function inventoryFromReader(
     testSeen.add(command)
     testEntries.push({kind:'test',name,command,source})
   }
-  const addCandidate=(title:string,sourcePath:string,kind:InventoryCandidate['kind'],ref:string|null,key:string)=>{
+  const candidateKeys=new Set<string>()
+  const addCandidate=(title:string,sourcePath:string,kind:InventoryCandidate['kind'],ref:string|null,key:string,extra?:{excerpt?:string,line?:number}):void=>{
     if(candidates.length>=maxCandidates)return
+    const candidateId='cand-'+sha256(repoId+'\0'+sourcePath+'\0'+key).slice(0,24)
+    if(candidateKeys.has(candidateId))return
+    candidateKeys.add(candidateId)
     const clean=cleanLine(title,200)||sourcePath
     candidates.push({
-      candidateId:'cand-'+sha256(repoId+'\0'+sourcePath+'\0'+key).slice(0,24),
-      title:clean,sourcePath,kind,ref,repoId,executable:false,
+      candidateId,title:clean,sourcePath,kind,ref,repoId,executable:false,
+      ...(extra?.excerpt?{excerpt:extra.excerpt}:{}),...(extra?.line?{line:extra.line}:{}),
     })
+  }
+  const extractReadmeCandidates=(text:string,sourcePath:string):void=>{
+    const lines=text.split(/\r?\n/).slice(0,4000)
+    let count=0
+    for(let i=0;i<lines.length&&count<50;i++){
+      const raw=lines[i]
+      if(!raw)continue
+      const mc=/^\s{0,4}(?:[-*+]|\d+[.)])\s+\[ \]\s+(\S.*)$/.exec(raw)
+      const mt=/^\s{0,4}(?:[-*+]|\d+[.)])\s+(?:TODO|FIXME|未完成|待完成|待办)\s*[:：]?\s+(\S.*)$/i.exec(raw)
+      const picked=mc?.[1]??mt?.[1]
+      if(!picked)continue
+      const itemText=cleanLine(picked,200).replace(/<!--.*?-->/g,' ').replace(/\s+/g,' ').trim()
+      if(itemText.length<2)continue
+      const excerpt=sanitizeExcerptField(itemText,240)||itemText.slice(0,120)
+      const title=sanitizeExcerptField(itemText,120)||itemText.slice(0,80)
+      addCandidate(title,sourcePath,'readme-item',null,'readme:'+itemText,{excerpt,line:i+1})
+      count++
+    }
   }
 
   // Directory walk (breadth-first, bounded, never enters SKIP_DIRS or symlink entries).
@@ -170,6 +195,7 @@ export function inventoryFromReader(
         const text=readBounded(child)
         docs.push({path:child,kind:isReadme?'readme':isAgents?'agents':isContrib?'contributing':'guide',
           title:markdownTitle(text),bytes:text===null?0:Buffer.byteLength(text,'utf8')})
+        if(isReadme&&text)extractReadmeCandidates(text,child)
       }
       if((relDir==='tasks'||relDir==='docs/tasks'||relDir.endsWith('/tasks'))&&lower.endsWith('.md')){
         const text=readBounded(child)
