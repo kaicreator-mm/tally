@@ -5,9 +5,11 @@ import {taskHref,change,initial,loadTasks,countTasks,completedAtFor,taskStatusTe
 import type {Filter,Project,Query,Row} from './index.ts'
 import {DataTable} from '../list/index.ts'
 import type {Column} from '../list/index.ts'
+import {ContinuityResume} from '../continuity/Resume.tsx'
+import type {ContinuityResumeProps} from '../continuity/Resume.tsx'
 import './workbench.css'
 
-export type WorkbenchProps={locale?:keyof typeof messages,subject:string,projects:Project[],http:Http,timeZone:string}
+export type WorkbenchProps={locale?:keyof typeof messages,subject:string,projects:Project[],http:Http,timeZone:string,continuity?:ContinuityResumeProps|null}
 type Page=Awaited<ReturnType<typeof loadTasks>>
 type Result={key:string,page?:Page,error?:string,total?:number,overall?:number}
 function restore(subject:string):Query{
@@ -20,7 +22,10 @@ function restore(subject:string):Query{
 }
 
 export function Workbench(props:WorkbenchProps){
-  return <Board key={props.subject} {...props}/>
+  if(!props.continuity)return <Board key={props.subject} {...props}/>
+  const c=props.continuity
+  const key=JSON.stringify([c.scope?.projectId??c.projectId??'',c.scope?.versionId??c.versionId??''])
+  return <><ContinuityResume key={key} {...c} lang={c.lang??props.locale??'zh-CN'}/><Board key={props.subject} {...props}/></>
 }
 type ResultsProps={page:Page,query:Query,locale?:keyof typeof messages,timeZone:string,total:number|null,overall?:number|null,
   tableRef?:React.RefObject<HTMLTableElement>,onOpen?:(href:string)=>void,onSwap?:(next:Query)=>void}

@@ -28,6 +28,9 @@ import {VersionRecord} from '../features/v220/versions/index.tsx'
 import type {VersionRecordData} from '../features/v220/versions/index.tsx'
 import {parseTaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import type {TaskKey} from '../../../../packages/tally-contracts/src/index.ts'
+import {ContinuityResume} from '../features/v220/continuity/Resume.tsx'
+import type {ContinuityResumeProps, ResumeProjectOption} from '../features/v220/continuity/Resume.tsx'
+import {isSafeTargetHref} from '../../../../packages/tally-engineering-business/src/continuity/intent.ts'
 
 type Chat=Parameters<typeof ConversationPage>[0]['initial']
 type Task=Parameters<typeof TaskPage>[0]
@@ -107,6 +110,22 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   const recordReturn=React.useRef('')
   const [hash,setHash]=React.useState(()=>location.hash)
   React.useEffect(()=>{const read=()=>setHash(location.hash);window.addEventListener('hashchange',read);return ()=>window.removeEventListener('hashchange',read)},[])
+  const httpSessionKey=s.session.phase==='signed-in'?s.session.session.sessionId+'|'+s.session.session.csrfToken:''
+  const shellHttp=React.useMemo(()=>({
+   read:async(path:string)=>{
+    const r=await http.read(path),active=shell.getState().session
+    if(active.phase!=='signed-in'||httpSessionKey!==active.session.sessionId+'|'+active.session.csrfToken)throw Error('SESSION')
+    if(!r.ok)shell.sessionFailure?.(r.failure)
+    return r
+   },
+   write:async(path:string,body?:unknown,csrf?:string,method?:'POST'|'DELETE')=>{
+    const r=await http.write(path,body,csrf??(httpSessionKey?httpSessionKey.split('|').slice(1).join('|'):undefined),method)
+    const active=shell.getState().session
+    if(active.phase!=='signed-in'||httpSessionKey!==active.session.sessionId+'|'+active.session.csrfToken)throw Error('SESSION')
+    if(!r.ok)shell.sessionFailure?.(r.failure)
+    return r
+   },
+  }),[http,shell,httpSessionKey])
   if(s.session.phase!=='signed-in')return null
   const login=s.session.session
   if(!caches.has(login))caches.set(login,{files:new Map(),messages:new Map()})
@@ -129,6 +148,12 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   }
   const btn=(title:string,click:()=>void)=>h('button',{type:'button',onClick:click},title)
   const go=(name:string)=>{fail(false);change(name);refresh(x=>x+1)}
+  const openHref=(href:string)=>{
+   if(!isSafeTargetHref(href)||!href.startsWith('#/'))return
+   go('')
+   if(location.hash===href)refresh(x=>x+1)
+   else location.hash=href
+  }
   const load=(fn:()=>Promise<Node>,deps:readonly unknown[]=[])=>h(Resource,{key:JSON.stringify([mode,seq,hash]),load:fn,deps})
   const open=(kind:string,id:string)=>go(kind+'/'+id)
   const back=btn(message('返回','Back'),()=>{const target=mode.startsWith('record/')?recordReturn.current:'';if(mode.startsWith('record/'))recordReturn.current='';go(target)})
@@ -215,7 +240,13 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   if(page==='projects'){
    return load(async()=>{
     const list=await headers(),initial=await Promise.all(list.map(project))
-   return h('section',null,h('p',null,message('仓库名仅作登记，执行需单独授权。运行和交付状态请到运维页核验。','Repository names require separate authorization. Verify deployments under Operations.')),
+    const resumeProjects:ResumeProjectOption[]=list.map((hd,i)=>({projectId:hd.projectId,name:hd.name,repository:initial[i]?.repository??'',
+     binding:hd.binding?{repoId:String(hd.binding.repoId)}:null,
+     versions:(initial[i]?.versions??[]).map(v=>({versionId:v.versionId,name:v.name}))}))
+    const resume=h(ContinuityResume,{scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{})},projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,
+     autoLoad:Boolean(p),showActions:true,compact:true,draftStore:cache.messages,onOpenTarget:openHref,
+     onScopeChange:(projectId:string,versionId:string)=>{location.hash=formatLocation({page:'projects',...(projectId?{projectId}:{}),...(versionId?{versionId}:{})})}})
+   return h('div',{className:'c08-projects-view'},h('section',null,h('p',null,message('仓库名仅作登记，执行需单独授权。运行和交付状态请到运维页核验。','Repository names require separate authorization. Verify deployments under Operations.')),
     h(ProjectList,{initial,restore:cache.project,lang:language,ports:{
      completeGoal:async(id,versionId,goal)=>{
       await request('project-detail',{projectId:id,versionId,content:goal})
@@ -253,12 +284,22 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
       return {projectId,versionId}
      },
      confirmed:(projectId,versionId)=>{location.hash=formatLocation({page:'requirements',projectId,versionId});location.reload()}
-    }}))
+    }})),resume)
    })
   }
   if(page==='workbench')return load(async()=>{
    const projects=await Promise.all((await headers()).map(async x=>({...x,versions:(await request<{data:Version[]}>('projects/'+enc(x.projectId)+'/versions')).data})))
-   return h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language})
+   const resumeProjects:ResumeProjectOption[]=projects.map(x=>({projectId:x.projectId,name:x.name,
+    binding:x.binding?{repoId:String(x.binding.repoId)}:null,
+    versions:x.versions.map(v=>({versionId:v.versionId,canonicalVersion:v.canonicalVersion,name:v.canonicalVersion}))}))
+   const selectedRepo=p?projects.find(x=>x.projectId===p)?.binding?.repoId:undefined
+   const continuity:ContinuityResumeProps={
+    scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(selectedRepo?{repoId:String(selectedRepo)}:{}),ref:'main'},
+    projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,autoLoad:Boolean(p),showActions:true,
+    draftStore:cache.messages,onOpenTarget:openHref,
+    onScopeChange:(projectId:string,versionId:string)=>{location.hash=formatLocation({page:'workbench',...(projectId?{projectId}:{}),...(versionId?{versionId}:{})})},
+   }
+   return h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,continuity})
   })
   if(page==='settings'){
    const background=pref?.background??'system',agentConcurrency=pref?.agentConcurrency??3
@@ -287,14 +328,20 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    const expected=requested.current
    if(!expected||initial.id!==mode.slice(5)||initial.subject!==subject||
      (['id','subject','projectId','versionId','phase','taskId'] as const).some(k=>initial[k]!==expected[k]))throw Error('THREAD')
+   let candidateVersions=(s.catalog.versions[initial.projectId]??[]).map(x=>x.versionId)
+   if(!candidateVersions.length)candidateVersions=await request<{data:Version[]}>('projects/'+enc(initial.projectId)+'/versions').then(r=>r.data.map(x=>x.versionId)).catch(()=>[] as string[])
    let last=initial.last
-   return h(ConversationPage,{initial,drafts:cache.messages,lang,ports:{append:async(id,revision,message)=>{
+   const tkParsed=initial.taskId?parseTaskKey({projectId:initial.projectId,versionId:initial.versionId,phase:initial.phase??'',taskId:initial.taskId}):null
+   const chatTaskKey:TaskKey|undefined=tkParsed&&tkParsed.ok?tkParsed.value:undefined
+   return h('div',{className:'c08-chat-view'},h(ConversationPage,{initial,drafts:cache.messages,lang,continuityHttp:shellHttp,continuityCsrf:csrfToken,candidateVersions,onOpenTarget:openHref,ports:{append:async(id,revision,message)=>{
      const next=await request<Chat>('threads/'+enc(id)+'/messages',{revision,after:last,message})
      if((['id','subject','projectId','versionId','phase','taskId'] as const).some(k=>next[k]!==expected[k])||next.revision<=revision||next.last<=last)throw Error('THREAD')
      last=next.last
      return next
     },
-    finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}})
+    finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}}),
+    h(ContinuityResume,{key:'c08-chat-'+initial.id,scope:{projectId:initial.projectId,versionId:initial.versionId},...(chatTaskKey?{taskKey:chatTaskKey}:{}),subject,lang,http:shellHttp,csrfToken,
+     autoLoad:false,showActions:false,compact:true,onOpenTarget:openHref}))
   }))
   if(page==='me')return load(async()=>{
    type PreferencesResult=Parameters<typeof MePage>[0]['preferences']
@@ -387,7 +434,10 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
       !plan.frozen?btn(message('查看审核','Review'),()=>open('review',plan.digest)):null):null,
      page==='testing'?btn(message('任务测试与验收','Tests and acceptance'),()=>open('quality',taskId)):null,
      page==='operations'?btn(message('交付审批与恢复','Release and recovery'),()=>go('delivery')):null,
-     page==='requirements'||page==='architecture'?btn(message('设计与蓝图','Specifications'),()=>go('spec')):null)
+     page==='requirements'||page==='architecture'?btn(message('设计与蓝图','Specifications'),()=>go('spec')):null,
+     h('div',{className:'c08-resume-taskbox'},h(ContinuityResume,{key:JSON.stringify(['c08-task',key.projectId,key.versionId,key.phase,key.taskId]),
+      scope:{projectId:key.projectId,versionId:key.versionId,ref:'main'},taskKey:key,subject,lang,http:shellHttp,csrfToken,
+      autoLoad:false,showActions:true,compact:true,draftStore:cache.messages,onOpenTarget:openHref})))
     if(detail.status==='DRAFT'||detail.status==='PLANNED')return h('article',null,
      h('h2',null,taskId,' · ',detail.status==='DRAFT'?message('草案','Draft'):message('待执行','Planned')),
      h('p',null,detail.goal),h('p',null,message('暂无执行记录','No runs yet')),
@@ -402,6 +452,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      if(cursor){if(seen.has(cursor))throw Error('CURSOR');seen.add(cursor)}
     }while(cursor)
     return h(TaskPage,{extensions,target:key,status:detail.status,attempts,lang,chat:openChat,edit:k=>open('edit',k.taskId),
+     handoff:{http:shellHttp,csrfToken,autoLoad:false},
      load:async(id,group,cursor)=>{
       const r=await request<{data:(Row&{ref?:Row,entry?:{ref:Row}})[],nextCursor?:string}>('runs/'+enc(id)+'/'+group+(cursor?query({cursor}):''))
       return {rows:r.data.map(x=>{const ref=x.ref??x.entry?.ref;return {...x,label:ref?.label??x.commit??x.kind,refId:ref?.refId,digest:ref?.digest}}),next:r.nextCursor??null}
