@@ -14,13 +14,14 @@ export type MaterialPreviewProps = {
   initialPreview?: unknown
   ports?: MaterialPreviewBrowserClient
   scope?: {projectId: string, versionId: string, repoId?: string, ref?: string}
-  onConfirmed?: (snapshot: unknown) => void
+  onConfirmed?: (snapshot: unknown, result: Record<string, unknown>) => void
   onCancel?: () => void
+  confirmedRevision?: number
 }
 
 type PreviewObj = Record<string, unknown>
 
-export function MaterialPreview({lang, initialPreview, ports, scope, onConfirmed, onCancel}: MaterialPreviewProps) {
+export function MaterialPreview({lang, initialPreview, ports, scope, onConfirmed, onCancel, confirmedRevision: initialConfirmedRevision}: MaterialPreviewProps) {
   const zh = lang !== 'en'
   const fallback = useRef<MaterialPreviewBrowserClient | null>(null)
   if (!fallback.current) fallback.current = createMaterialPreviewClient()
@@ -36,9 +37,10 @@ export function MaterialPreview({lang, initialPreview, ports, scope, onConfirmed
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const [problem, setProblem] = useState('')
+  const [confirmedRevision, setConfirmedRevision] = useState<number | null>(initialConfirmedRevision ?? null)
 
   async function runConfirm() {
-    if (!view || busy) return
+    if (!view || busy || confirmedRevision !== null) return
     setBusy(true); setProblem(''); setStatus(zh ? '正在确认…' : 'Confirming…')
     try {
       const candidates = Array.isArray(view.candidates) ? view.candidates as Record<string, unknown>[] : []
@@ -54,8 +56,9 @@ export function MaterialPreview({lang, initialPreview, ports, scope, onConfirmed
         decisions,
       }
       const res = await client.confirm(body)
+      setConfirmedRevision(Number(res.snapshotRevision ?? res.revision ?? 0))
       setStatus(zh ? `已写入 Snapshot 修订 r${String(res.revision ?? '')}（未派发、未改工作树）。` : `Wrote Snapshot revision r${String(res.revision ?? '')} (no dispatch, worktree untouched).`)
-      onConfirmed?.(res.snapshot)
+      onConfirmed?.(res.snapshot, res)
     } catch (e) {
       setProblem(zh ? '确认未通过（可能修订过期、冲突或权限不足），请重新预览后重试。' : 'Confirm refused (stale revision, conflict or permission); re-preview and retry.')
     } finally { setBusy(false) }
@@ -82,7 +85,7 @@ export function MaterialPreview({lang, initialPreview, ports, scope, onConfirmed
   const candidates = Array.isArray(view?.candidates) ? view.candidates as Record<string, unknown>[] : []
   const codeFiles = code && Array.isArray(code.files) ? code.files as Record<string, unknown>[] : []
 
-  return <section aria-label={zh ? '材料分类预览与接管' : 'Material classification preview'}>
+  return <section aria-label={zh ? '材料分类预览与接管' : 'Material classification preview'} data-testid="exchange-material-preview">
     <h3>{zh ? '材料分类、预览与接管' : 'Material classification, preview and takeover'}</h3>
     <p>{zh ? '所有材料内容均视为未核实数据：预览不执行脚本或钩子、不安装依赖、不修改工作树；只有人工确认才通过既有 Snapshot 流程登记。' : 'All material is treated as unverified data: preview never executes scripts/hooks, installs dependencies or modifies worktree; only human confirmation records via Snapshot.'}</p>
     {view ? <div>
@@ -101,21 +104,21 @@ export function MaterialPreview({lang, initialPreview, ports, scope, onConfirmed
       </section> : null}
       {candidates.length > 0 ? <section>
         <h4>{zh ? '可编辑候选（确认后进入需求流程，不自动建任务）' : 'Editable candidate (enters requirements flow, never creates tasks automatically)'}</h4>
-        <label>{zh ? '候选标题' : 'Candidate title'}<input name="candidateTitle" value={title} onChange={e => setTitle(e.target.value)}/></label>
+        <label>{zh ? '候选标题' : 'Candidate title'}<input data-testid="material-candidate-title" name="candidateTitle" value={title} disabled={confirmedRevision !== null} onChange={e => setTitle(e.target.value)}/></label>
       </section> : null}
       <label>{zh ? '手工归类' : 'Manual category'}
-        <select value={pickCat} onChange={e => setPickCat(e.target.value)}>
+        <select data-testid="material-category-select" value={pickCat} disabled={confirmedRevision !== null} onChange={e => setPickCat(e.target.value)}>
           {MATERIAL_CATEGORIES.map(c => <option key={c} value={c}>{formatMaterialCategory(c, lang)}</option>)}
         </select>
       </label>
-      <button type="button" disabled={busy} onClick={() => { void runManualCategory() }}>{zh ? '按此类别重新预览' : 'Re-preview as category'}</button>
+      <button type="button" data-testid="material-repreview-btn" disabled={busy || confirmedRevision !== null} onClick={() => { void runManualCategory() }}>{zh ? '按此类别重新预览' : 'Re-preview as category'}</button>
       <div>
-        <button type="button" disabled={busy} onClick={() => { void runConfirm() }}>{zh ? '确认并写入 Snapshot' : 'Confirm into Snapshot'}</button>
-        <button type="button" disabled={busy} onClick={() => { setStatus(zh ? '已取消本次预览，未产生业务写入。' : 'Cancelled preview; no business write made.'); onCancel?.() }}>{zh ? '取消' : 'Cancel'}</button>
+        <button type="button" data-testid="material-confirm-btn" disabled={busy || confirmedRevision !== null} onClick={() => { void runConfirm() }}>{confirmedRevision !== null ? (zh ? '已确认' : 'Confirmed') : (zh ? '确认并写入 Snapshot' : 'Confirm into Snapshot')}</button>
+        <button type="button" data-testid="material-cancel-btn" disabled={busy} onClick={() => { setStatus(zh ? '已取消本次预览，未产生业务写入。' : 'Cancelled preview; no business write made.'); onCancel?.() }}>{zh ? '取消' : 'Cancel'}</button>
       </div>
     </div> : <p>{zh ? '尚无预览材料。' : 'No material preview loaded.'}</p>}
-    <p role="status">{status}</p>
-    {problem ? <p role="alert">{problem}</p> : null}
+    <p role="status" data-testid="material-status">{status}</p>
+    {problem ? <p role="alert" data-testid="material-error">{problem}</p> : null}
   </section>
 }
 

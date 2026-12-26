@@ -14,6 +14,8 @@ export type WorkspaceScope = {projectId?: string, versionId?: string, repoId?: s
 
 export type WorkspaceListItem = {id: string, label: string, detail: string}
 export type KnownOperationRef = {operationId: string, packageId: string}
+export type StagedMaterialRef = {stagingId: string, name: string, source: string, size: number}
+export type MaterialConfirmationRef = {stagingId: string, previewId: string, snapshotRevision: number}
 
 export type ExchangeWorkspaceMemory = {
   contextPreviewId: string
@@ -31,6 +33,8 @@ export type ExchangeWorkspaceMemory = {
   mappingInboxId: string
   mappingOutboxId: string
   stagedIds: string[]
+  stagedMaterials: StagedMaterialRef[]
+  materialConfirmations: MaterialConfirmationRef[]
   lastRef: string
   outboxState: string
   inboxSummary: WorkspaceListItem[]
@@ -65,7 +69,7 @@ function sanitizeMemory(raw: unknown): ExchangeWorkspaceMemory {
   const out: ExchangeWorkspaceMemory = {
     contextPreviewId: '', exportId: '', approvedDigest: '', operationId: '', packageId: '', handoffId: '', commitSha: '',
     treeSha: '', packageRef: '', launchText: '', contextMarkdown: '', notes: '', mappingInboxId: '', mappingOutboxId: '',
-    stagedIds: [], lastRef: '', outboxState: '', inboxSummary: [], inboxIssues: [], knownOperations: [],
+    stagedIds: [], stagedMaterials: [], materialConfirmations: [], lastRef: '', outboxState: '', inboxSummary: [], inboxIssues: [], knownOperations: [],
   }
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     const rec = raw as Record<string, unknown>
@@ -77,6 +81,16 @@ function sanitizeMemory(raw: unknown): ExchangeWorkspaceMemory {
       }
     }
     if (Array.isArray(rec.stagedIds)) out.stagedIds = rec.stagedIds.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 128).slice(0, 64)
+    if (Array.isArray(rec.stagedMaterials)) {
+      out.stagedMaterials = rec.stagedMaterials.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object' && typeof (x as {stagingId?: unknown}).stagingId === 'string'))
+        .slice(0, 64).map(x => ({stagingId: String(x.stagingId).slice(0, 128), name: String(x.name ?? x.stagingId).slice(0, 240),
+          source: String(x.source ?? 'inbox').slice(0, 240), size: Math.max(0, Number(x.size) || 0)}))
+    }
+    if (Array.isArray(rec.materialConfirmations)) {
+      out.materialConfirmations = rec.materialConfirmations.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object' && typeof (x as {stagingId?: unknown}).stagingId === 'string'))
+        .slice(0, 64).map(x => ({stagingId: String(x.stagingId).slice(0, 128), previewId: String(x.previewId ?? '').slice(0, 160),
+          snapshotRevision: Math.max(0, Number(x.snapshotRevision) || 0)}))
+    }
     out.inboxSummary = sanitizeListItems(rec.inboxSummary)
     out.inboxIssues = sanitizeListItems(rec.inboxIssues)
     if (Array.isArray(rec.knownOperations)) {

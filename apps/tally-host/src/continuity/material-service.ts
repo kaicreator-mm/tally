@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto'
+import {createHash, randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {basename} from 'node:path'
 import {Refusal, asId} from '../ports/index.ts'
@@ -294,7 +294,7 @@ export function createMaterialIntakeService(ports: MaterialIntakePorts, options:
       // commits, never throw CANCELLED afterwards: complete registry write and return committed result.
       if (extra.signal?.aborted) throw cancelledError()
       const anchor = buildAnchor(typedScope, expectedRevision, bindingRevision, loaded.materialSha256)
-      const receiptRequestId = 'matrcpt-' + sha256Hex(`${String(actor)}:${loaded.materialSha256}:${expectedRevision}:${p.stagingId}`).slice(0, 28)
+      const receiptRequestId = 'matrcpt-' + randomUUID().replace(/-/g, '')
       const receipt = await ports.continuityService.receipt(ctx, {
         projectId: scope.projectId, versionId: scope.versionId, repoId: scope.repoId, ref: scope.ref,
         text, requestId: receiptRequestId, anchor, expectedRevision,

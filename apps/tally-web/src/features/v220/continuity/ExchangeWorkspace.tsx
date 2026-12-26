@@ -4,6 +4,9 @@ import {formatOutboxSummary, copyLaunchTextWithFallback} from './outbox.ts'
 import {summarizeScanState, formatInboxStatus} from './exchange-inbox.ts'
 import type {InboxUiScan} from './exchange-inbox.ts'
 import {StageView} from '../tasks/StageView.tsx'
+import {MaterialPreview} from './MaterialPreview.tsx'
+import {createMaterialPreviewClient} from './material-preview.ts'
+import type {MaterialPreviewBrowserClient} from './material-preview.ts'
 import {
   createExchangeWorkspaceClient, loadWorkspaceMemory, saveWorkspaceMemory,
   scopeKeyOfWorkspace, buildWorkspaceEntrySummary, buildWorkbenchBuckets,
@@ -27,6 +30,7 @@ export type ExchangeDialogProps = {
   lang?: string
   taskKey?: TaskKey
   client?: ExchangeWorkspaceClient
+  materialClient?: MaterialPreviewBrowserClient
   returnFocusRef?: RefObject<HTMLElement | null>
   onMemoryChange?: (memory: ExchangeWorkspaceMemory) => void
 }
@@ -39,12 +43,15 @@ function makeRequestId(): string {
 
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex="0"]'
 
-export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode, lang = 'zh-CN', taskKey, client: injectedClient, returnFocusRef, onMemoryChange}: ExchangeDialogProps) {
+export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode, lang = 'zh-CN', taskKey, client: injectedClient, materialClient: injectedMaterialClient, returnFocusRef, onMemoryChange}: ExchangeDialogProps) {
   const zh = lang !== 'en'
   const langNorm: 'zh-CN' | 'en' = zh ? 'zh-CN' : 'en'
   const clientRef = useRef<ExchangeWorkspaceClient | null>(null)
   if (!injectedClient && !clientRef.current) clientRef.current = createExchangeWorkspaceClient()
   const client = injectedClient ?? clientRef.current!
+  const materialClientRef = useRef<MaterialPreviewBrowserClient | null>(null)
+  if (!injectedMaterialClient && !materialClientRef.current) materialClientRef.current = createMaterialPreviewClient()
+  const materialClient = injectedMaterialClient ?? materialClientRef.current!
 
   const scopeKey = scopeKeyOfWorkspace(scope)
   const [memory, setMemory] = useState<ExchangeWorkspaceMemory>(() => loadWorkspaceMemory(null, scopeKey))
@@ -57,7 +64,7 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
   const [outboxMappingId, setOutboxMappingId] = useState('')
   const [scan, setScan] = useState<InboxUiScan | null>(null)
   const [selectedKeys, setSelectedKeys] = useState<string[]>([])
-  const [stagedIds, setStagedIds] = useState<string[]>([])
+  const [stagedIds, setStagedIds] = useState<string[]>(() => memory.stagedIds)
   const [contextPreviewId, setContextPreviewId] = useState('')
   const [notes, setNotes] = useState('')
   const [attachmentText, setAttachmentText] = useState('')
@@ -67,6 +74,8 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
   const [replyStagingId, setReplyStagingId] = useState('')
   const [replyTo, setReplyTo] = useState('')
   const [replyListCount, setReplyListCount] = useState<number | null>(null)
+  const [materialPreview, setMaterialPreview] = useState<Record<string, unknown> | null>(null)
+  const [materialStagingId, setMaterialStagingId] = useState('')
 
   const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -90,6 +99,8 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
     setSendState(m.outboxState)
     setProblem('')
     setStatusMsg('')
+    setMaterialPreview(null)
+    setMaterialStagingId('')
   }, [open, scopeKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Focus entry, focus restoration, Escape and Tab trap are managed on the dialog container.
@@ -175,9 +186,18 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
     try { await work() } catch (e) { setProblem(formatWorkspaceClientProblem(e, langNorm)) } finally { setBusy(false) }
   }
 
+  async function loadMaterialPreview(stagingId: string) {
+    const res = await materialClient.preview({...scopeBase, ref: currentBranch, stagingId})
+    setMaterialStagingId(stagingId)
+    setMaterialPreview(res)
+  }
+
   const summaryEntry = buildWorkspaceEntrySummary({scope: {...scope, ref: currentBranch}, memory, entryPoint, mode: activeMode, lang: langNorm})
   const displayPackage = memory.packageId || summaryEntry.packageText || (zh ? '尚未生成包' : 'No package yet')
   const summaryFmt = preparedSummary ? formatOutboxSummary(preparedSummary, langNorm) : null
+  const stagedRows = stagedIds.map(stagingId => memory.stagedMaterials.find(m => m.stagingId === stagingId) ?? {
+    stagingId, name: stagingId, source: inboxMappingId ? `inbox:${inboxMappingId}` : 'inbox', size: 0,
+  })
 
   function downloadBlob(filename: string, bytes: Uint8Array | string, mime: string) {
     const data = typeof bytes === 'string' ? new Blob([bytes], {type: mime}) : new Blob([new Uint8Array(bytes)], {type: mime})
@@ -240,17 +260,49 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
             setStatusMsg(zh ? `扫描完成：${res.items.length} 项可见。` : `Scan complete: ${res.items.length} items visible.`)
           }) }}>{zh ? '扫描收件预览' : 'Scan inbox preview'}</button>
           <button type="button" data-testid="exchange-download-btn" disabled={busy || !selectedKeys.length || !inboxMappingId} onClick={() => { void runAction(async () => {
-            const res = await client.downloadInbox({...scopeBase, ref: currentBranch, mappingId: inboxMappingId, itemIds: selectedKeys, requestId: makeRequestId()}) as {items?: Array<{stagingId?: string}>, count?: number}
-            const ids = (res.items ?? []).map(i => String(i.stagingId ?? '')).filter(Boolean)
+            const res = await client.downloadInbox({...scopeBase, ref: currentBranch, mappingId: inboxMappingId, itemIds: selectedKeys, requestId: makeRequestId()}) as {items?: Array<{stagingId?: string, itemId?: string, bytes?: number}>, count?: number}
+            const downloaded = (res.items ?? []).filter(i => String(i.stagingId ?? '')).map(i => {
+              const stagingId = String(i.stagingId)
+              const scanned = scan?.items.find(item => item.itemKey === String(i.itemId ?? ''))
+              return {stagingId, name: scanned?.name ?? stagingId, source: `inbox:${inboxMappingId}`, size: Number(i.bytes ?? scanned?.size ?? 0)}
+            })
+            const ids = downloaded.map(i => i.stagingId)
             const merged = [...new Set([...stagedIds, ...ids])]
+            const mergedMaterials = [...memory.stagedMaterials.filter(m => !downloaded.some(d => d.stagingId === m.stagingId)), ...downloaded]
             setStagedIds(merged)
             setAttachmentText(merged.join(', '))
-            commitMemory({stagedIds: merged})
+            commitMemory({stagedIds: merged, stagedMaterials: mergedMaterials})
             setSelectedKeys([])
             setStatusMsg(zh ? `已下载 ${ids.length} 项到私有暂存（未核实，未应用到任务）。` : `Downloaded ${ids.length} item(s) to private staging (unverified).`)
           }) }}>{zh ? '下载选中到私有暂存' : 'Download selected to staging'}</button>
         </div>
-        <div data-testid="exchange-staged-info">{zh ? `已暂存 ${stagedIds.length} 项附件候选` : `Staged attachment candidates: ${stagedIds.length}`}</div>
+        <div data-testid="exchange-staged-info">{zh ? `已暂存 ${stagedIds.length} 项未核实材料` : `Staged unverified materials: ${stagedIds.length}`}</div>
+        {stagedRows.length ? <ul aria-label={zh ? '私有暂存材料' : 'Private staged materials'}>
+          {stagedRows.map(item => {
+            const confirmation = memory.materialConfirmations.find(c => c.stagingId === item.stagingId)
+            return <li key={item.stagingId} data-testid="exchange-staged-material" data-staging-id={item.stagingId}>
+              <span>{item.name} · {zh ? '来源' : 'Source'} {item.source} · {item.size} B</span>
+              <button type="button" data-testid="exchange-material-open" disabled={busy || !scope.projectId || !scope.versionId}
+                onClick={() => { void runAction(async () => {
+                  await loadMaterialPreview(item.stagingId)
+                  setStatusMsg(zh ? '已打开未核实材料预览；未执行内容、未写 Snapshot。' : 'Unverified material preview opened; nothing executed or written to Snapshot.')
+                }) }}>{zh ? '预览 / 接管' : 'Preview / take over'}</button>
+              {confirmation ? <span data-testid="exchange-material-snapshot">Snapshot r{confirmation.snapshotRevision} · {zh ? '下一步：到需求/进度流程核对；分支未改。' : 'Next: review in requirements/progress; branch unchanged.'}</span> : null}
+            </li>
+          })}
+        </ul> : null}
+        {materialPreview && materialStagingId && scope.projectId && scope.versionId ? <div data-testid="exchange-material-takeover">
+          <MaterialPreview key={materialStagingId + ':' + String(materialPreview.previewId ?? '')} lang={langNorm} initialPreview={materialPreview}
+            ports={materialClient} scope={{projectId: scope.projectId, versionId: scope.versionId, ...(scope.repoId ? {repoId: scope.repoId} : {}), ref: currentBranch}}
+            confirmedRevision={memory.materialConfirmations.find(c => c.stagingId === materialStagingId)?.snapshotRevision}
+            onCancel={() => { setMaterialPreview(null); setMaterialStagingId(''); setStatusMsg(zh ? '已取消材料预览，Snapshot 与工作树均未修改。' : 'Material preview cancelled; Snapshot and worktree unchanged.') }}
+            onConfirmed={(_snapshot, result) => {
+              const confirmation = {stagingId: materialStagingId, previewId: String(result.previewId ?? materialPreview.previewId ?? ''), snapshotRevision: Number(result.snapshotRevision ?? result.revision ?? 0)}
+              const confirmations = [...memory.materialConfirmations.filter(c => c.stagingId !== materialStagingId), confirmation]
+              commitMemory({materialConfirmations: confirmations})
+              setStatusMsg(zh ? `已确认到 Snapshot r${confirmation.snapshotRevision}；下一步到需求/进度流程核对，分支 ${currentBranch} 未改。` : `Confirmed into Snapshot r${confirmation.snapshotRevision}; review requirements/progress next; branch ${currentBranch} unchanged.`)
+            }} />
+        </div> : null}
         {scan ? <>
           <p role="status">{summarizeScanState(scan, langNorm)}</p>
           <ul>{scan.items.map(item => <li key={item.itemKey} data-testid="exchange-inbox-item" data-item-key={item.itemKey}>
@@ -364,14 +416,19 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
             setReplyListCount(Number(res.count ?? 0))
           }) }}>{zh ? '读取已关联回交（只读）' : 'Load linked replies (read-only)'}</button>
           <button type="button" data-testid="exchange-associate-btn" disabled={busy || !replyStagingId.trim()} onClick={() => { void runAction(async () => {
+            const stagingId = replyStagingId.trim()
             const res = await client.associateReply({
-              ...scopeBase, requestId: makeRequestId(), stagingId: replyStagingId.trim(),
+              ...scopeBase, requestId: makeRequestId(), stagingId,
               ...(memory.handoffId ? {handoffId: memory.handoffId} : {}),
               ...(replyTo.trim() ? {replyTo: replyTo.trim()} : {}), partial: true,
             })
             setStatusMsg(res.linked === false
               ? (zh ? '回交缺少可匹配 ID：请补手选交接或正确 replyTo 后重试。' : 'Reply lacks a matching ID; choose target manually.')
               : (zh ? `已关联第 ${String(res.round ?? '')} 轮回交（未核实材料，未写 Snapshot）。` : `Linked reply round ${String(res.round ?? '')}.`))
+            if (res.linked !== false) {
+              setActiveMode('inbox')
+              await loadMaterialPreview(stagingId)
+            }
           }) }}>{zh ? '关联回交（人工点击）' : 'Link reply (explicit click)'}</button>
         </div>
         {replyListCount !== null ? <p data-testid="exchange-replies-count">{zh ? `已关联 ${replyListCount} 轮` : `${replyListCount} linked rounds`}</p> : null}
