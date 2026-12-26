@@ -4,6 +4,7 @@ import {createRequire} from 'node:module'
 import {mkdirSync, rmSync, writeFileSync} from 'node:fs'
 import {dirname, join} from 'node:path'
 import {fileURLToPath, pathToFileURL} from 'node:url'
+import {scopeKeyOfWorkspace} from '../../../../../apps/tally-web/src/features/v220/continuity/exchange-workspace.ts'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..', '..', '..', '..', '..')
@@ -28,7 +29,7 @@ async function renderDialog() {
     getItem: key => values.get(key) ?? null,
     setItem: (key, value) => { values.set(key, value) },
   }
-  const scopeKey = JSON.stringify(['p', 'v'])
+  const scopeKey = scopeKeyOfWorkspace({projectId: 'p', versionId: 'v', repoId: 'r', ref: 'task/a'})
   values.set('t06-exchange-memory:' + scopeKey, JSON.stringify({stagedIds: ['s-text'], notes: ''}))
   const html = renderToStaticMarkup(React.createElement(mod.ExchangeWorkspaceDialog, {
     open: true, onClose: () => {}, scope: {projectId: 'p', versionId: 'v', repoId: 'r', ref: 'task/a'},

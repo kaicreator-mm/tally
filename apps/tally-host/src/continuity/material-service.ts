@@ -132,7 +132,7 @@ export function createMaterialIntakeService(ports: MaterialIntakePorts, options:
     view?: {entryKind?: string, sourceId?: string | null, weakIdentity?: boolean},
   }
 
-  function loadVerifiedStaged(stagingId: string, actor: Id, expectedScope: {projectId: string, versionId: string}) {
+  function loadVerifiedStaged(stagingId: string, actor: Id, expectedScope: {projectId: string, versionId: string, repoId: string, ref: string}) {
     const rec = inboxStore.getDownload<StagedDownloadRow>(stagingId)
     if (!rec) throw new ExchangeError(404, 'NOT_FOUND', {path: 'stagingId', next: '未找到该私有暂存材料；请先在收件箱选中下载。', actions: ['select-staging']})
     if (String(rec.owner) !== String(actor)) {
@@ -140,10 +140,12 @@ export function createMaterialIntakeService(ports: MaterialIntakePorts, options:
     }
     let parts: unknown[] = []
     try { parts = JSON.parse(rec.scopeKey) as unknown[] } catch { parts = [] }
-    if (!Array.isArray(parts) || parts.length < 5 || String(parts[1]) !== expectedScope.projectId || String(parts[2]) !== expectedScope.versionId) {
+    const normalizeRef = (value: unknown) => String(value ?? '').replace(/^refs\/heads\//, '').replace(/^heads\//, '')
+    if (!Array.isArray(parts) || parts.length < 5 || String(parts[1]) !== expectedScope.projectId || String(parts[2]) !== expectedScope.versionId
+      || String(parts[3]) !== expectedScope.repoId || !normalizeRef(parts[4]) || normalizeRef(parts[4]) !== normalizeRef(expectedScope.ref)) {
       throw new ExchangeError(409, 'OUT_OF_SCOPE', {
         reason: 'STAGING_SCOPE_MISMATCH', path: 'stagingId',
-        next: '该暂存材料绑定在其他项目或版本范围下；请在原范围操作或为当前范围单独下载。', actions: ['switch-scope'],
+        next: '该暂存材料绑定在其他项目、版本、仓库或分支范围下；请在原范围操作或为当前范围单独下载。', actions: ['switch-scope'],
       })
     }
     let bytes: Buffer
@@ -157,7 +159,7 @@ export function createMaterialIntakeService(ports: MaterialIntakePorts, options:
         next: '私有暂存内容摘要与下载回执不符，禁止预览；请删除后重新下载。', actions: ['redownload-staging'],
       })
     }
-    const repoIdPart = String(parts[3] ?? ''), refPart = String(parts[4] ?? 'main')
+    const repoIdPart = String(parts[3] ?? ''), refPart = String(parts[4] ?? '')
     const fileName = basename(rec.localPath) || 'material.txt'
     return {
       rec, bytes, materialSha256: actualSha, fileName,
@@ -204,9 +206,9 @@ export function createMaterialIntakeService(ports: MaterialIntakePorts, options:
     let scopeKeyParts: unknown[] = []
     try { scopeKeyParts = JSON.parse(stagedMeta.scopeKey) as unknown[] } catch { scopeKeyParts = [] }
     const stagedRepoId = Array.isArray(scopeKeyParts) && scopeKeyParts.length >= 5 ? String(scopeKeyParts[3]) : ''
-    const stagedRef = Array.isArray(scopeKeyParts) && scopeKeyParts.length >= 5 ? String(scopeKeyParts[4]) : 'main'
+    const stagedRef = Array.isArray(scopeKeyParts) && scopeKeyParts.length >= 5 ? String(scopeKeyParts[4]) : ''
     const repoId = p.repoId !== undefined ? String(p.repoId) : (stagedRepoId || (project.binding?.repoId ? String(project.binding.repoId) : '') || 'repo-exchange')
-    const ref = p.ref ?? stagedRef ?? 'main'
+    const ref = p.ref ?? stagedRef
     const scope: ScopeLike = {projectId: String(p.projectId), versionId: String(p.versionId), repoId, ref}
 
     const loaded = loadVerifiedStaged(p.stagingId, actor, scope)
@@ -479,15 +481,19 @@ export function createMaterialIntakeService(ports: MaterialIntakePorts, options:
       })
     }
     await authorizeProject(actor, pProject, pVersion, true)
-    const scopeForHash = {projectId: String(staged.scope.projectId), versionId: String(staged.scope.versionId)}
+    const repoId = req.repoId !== undefined ? String(req.repoId) : String(staged.scope.repoId)
+    const ref = req.ref ?? String(staged.scope.ref)
+    const scopeForHash = {projectId: String(staged.scope.projectId), versionId: String(staged.scope.versionId), repoId, ref}
+    const expectedScopeKey = JSON.stringify([scopeForHash.projectId, scopeForHash.versionId, scopeForHash.repoId, scopeForHash.ref])
+    if (String(mrec.scopeKey) !== expectedScopeKey) {
+      throw new ExchangeError(409, 'OUT_OF_SCOPE', {reason: 'PREVIEW_SCOPE_MISMATCH', path: 'previewId', next: '材料预览属于其他仓库或分支，禁止跨范围确认。', actions: ['switch-scope']})
+    }
     const nowStaged = loadVerifiedStaged(mrec.stagingId, actor, scopeForHash)
     if (mrec.materialSha256 !== nowStaged.materialSha256) {
       throw new ExchangeError(409, 'SOURCE_CHANGED', {path: 'stagingId', next: '暂存材料摘要已变化，请重新预览后再确认。', actions: ['repreview-material']})
     }
     if (extra.signal?.aborted) throw cancelledError()
 
-    const repoId = req.repoId !== undefined ? String(req.repoId) : String(staged.scope.repoId)
-    const ref = req.ref ?? String(staged.scope.ref)
     const snapshot: Snapshot = await ports.continuityService.apply(ctx, {
       projectId: pProject, versionId: pVersion, repoId, ref,
       previewId: req.previewId, sourceDigest: req.sourceDigest, expectedRevision: req.expectedRevision,

@@ -132,6 +132,9 @@ def main():
             log_step('click', 'exchange-gen-context-btn (T04 GitHub GET-only context preview)')
             ctx_input = p.get_by_test_id('exchange-context-preview-input')
             expect(ctx_input).not_to_have_value('', timeout=120000)
+            notes_input = p.get_by_test_id('exchange-notes-input')
+            draft_text = '第三轮草稿备注：重点核对导出测试'
+            notes_input.fill(draft_text)
             p.get_by_test_id('exchange-prepare-btn').click()
             log_step('click', 'exchange-prepare-btn (T05 prepare, no upload)')
             launch_area = p.get_by_test_id('exchange-launch-text')
@@ -143,9 +146,7 @@ def main():
             ref_text = p.get_by_test_id('exchange-dialog-ref').inner_text().strip()
             assert args.ref in ref_text, 'branch ref mismatch: %s' % ref_text
 
-            notes_input = p.get_by_test_id('exchange-notes-input')
-            draft_text = '第三轮草稿备注：重点核对导出测试'
-            notes_input.fill(draft_text)
+            assert notes_input.input_value() == draft_text
             snap('04-outbox-prepared-1280.png')
             first_outbox_clicks = ['wb-open-inbox', 'exchange-tab-outbox', 'exchange-gen-context-btn', 'exchange-prepare-btn']
 
@@ -247,7 +248,11 @@ def main():
             pasted_val = notes_input.input_value()
             assert 'START-HERE' in pasted_val or launch_area.input_value()[:24] in pasted_val, 'native Ctrl+V paste into notes failed'
             checks['nativeKeyboardCopyPaste'] = True
-            notes_input.fill(draft_text)  # restore clean draft
+            notes_input.fill(draft_text)  # restore clean draft; this invalidates the edited preview by design
+            p.get_by_test_id('exchange-prepare-btn').click()
+            expect(launch_area).not_to_have_value('', timeout=60000)
+            expect(p.get_by_test_id('exchange-send-btn')).to_be_enabled()
+            package_id = pkg_el.inner_text().strip()
 
             with p.expect_download(timeout=60000) as dl_info:
                 p.get_by_test_id('exchange-download-package').click()
@@ -321,8 +326,15 @@ def main():
             vsel_a.select_option(args.version_a)
             p.get_by_test_id('wb-open-outbox').click()
             expect(p.get_by_test_id('gemini-exchange-dialog')).to_be_visible()
+            assert package_id not in p.get_by_test_id('exchange-dialog-package-id').inner_text(), 'non-main package leaked into default main after project reselection'
+            assert notes_input.input_value() == '', 'non-main draft leaked into default main after project reselection'
+            p.get_by_test_id('gemini-exchange-close').click()
+            p.goto('%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+                args.origin, args.project_a, args.version_a, urllib.parse.quote(args.ref, safe='')))
+            expect(wb).to_be_visible()
+            p.get_by_test_id('wb-open-outbox').click()
             expect(p.get_by_test_id('exchange-dialog-package-id')).to_contain_text(package_id)
-            assert p.get_by_test_id('exchange-notes-input').input_value() == draft_text, 'project A draft not restored after switching back'
+            assert notes_input.input_value() == draft_text, 'project A original-branch draft not restored after returning to its exact scope'
             checks['projectSwitchDraftIsolatedAndRestored'] = True
             p.get_by_test_id('gemini-exchange-close').click()
             log_step('click', 'switch back to project A and version A -> draft and package restored')

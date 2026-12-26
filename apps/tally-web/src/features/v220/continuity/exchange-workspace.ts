@@ -10,7 +10,7 @@ export const EXCHANGE_DIALOG_MODES = ['overview', 'inbox', 'outbox', 'reply'] as
 export type ExchangeDialogMode = typeof EXCHANGE_DIALOG_MODES[number]
 export type WorkspaceLang = 'zh-CN' | 'en' | 'zh'
 
-export type WorkspaceScope = {projectId?: string, versionId?: string, repoId?: string, ref?: string}
+export type WorkspaceScope = {subject?: string, projectId?: string, versionId?: string, repoId?: string, ref?: string}
 
 export type WorkspaceListItem = {id: string, label: string, detail: string}
 export type KnownOperationRef = {operationId: string, packageId: string}
@@ -111,9 +111,15 @@ export function defaultStorage(): StorageLike | null {
   return null
 }
 
-// Keyed by project + version (not branch query param) so ScopePicker hash rewrites never orphan drafts.
+export function normalizeWorkspaceRef(ref: unknown): string {
+  const raw = typeof ref === 'string' && ref.trim() ? ref.trim() : 'main'
+  return raw.replace(/^refs\/heads\//, '').replace(/^heads\//, '')
+}
+
+// Memory belongs to the exact actor and repository/ref scope. Older project/version-only keys are
+// deliberately not migrated: their branch is unknowable and restoring them could authorize a cross-branch send.
 export function scopeKeyOfWorkspace(scope: WorkspaceScope): string {
-  return JSON.stringify([String(scope.projectId ?? ''), String(scope.versionId ?? '')])
+  return JSON.stringify([String(scope.subject ?? ''), String(scope.projectId ?? ''), String(scope.versionId ?? ''), String(scope.repoId ?? ''), normalizeWorkspaceRef(scope.ref)])
 }
 
 export function outboxPreviewFingerprint(input: {
@@ -124,7 +130,7 @@ export function outboxPreviewFingerprint(input: {
   mappingId: string
 }): string {
   return JSON.stringify([
-    String(input.scope.projectId ?? ''), String(input.scope.versionId ?? ''), String(input.scope.repoId ?? ''), String(input.scope.ref ?? ''),
+    String(input.scope.subject ?? ''), String(input.scope.projectId ?? ''), String(input.scope.versionId ?? ''), String(input.scope.repoId ?? ''), normalizeWorkspaceRef(input.scope.ref),
     input.contextPreviewId, [...input.attachmentIds].sort(), input.notes, input.mappingId,
   ])
 }

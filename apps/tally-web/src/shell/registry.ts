@@ -350,7 +350,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     draftStore:cache.messages,onOpenTarget:openHref,
     onScopeChange:(projectId:string,versionId:string)=>{location.hash=scopeChangeHash('workbench',projectId,versionId,resumeProjects,location.hash)},
    }
-   const wbExchangeScope={...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...((contScope.repoId||selectedRepo)?{repoId:contScope.repoId??String(selectedRepo)}:{}),ref:contScope.ref??'main'}
+   const wbExchangeScope={subject,...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...((contScope.repoId||selectedRepo)?{repoId:contScope.repoId??String(selectedRepo)}:{}),ref:contScope.ref??'main'}
    return h('div',{className:'v220-workbench-with-exchange'},h(ExchangeWorkspacePanel,{entryPoint:'workbench',scope:wbExchangeScope,lang:language,subject}),h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,continuity}))
   })
   if(page==='settings'){
@@ -395,7 +395,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      return next
     },
     finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}}),
-    h(ExchangeChatEntry,{scope:{projectId:initial.projectId,versionId:initial.versionId,...(chatContScope.repoId?{repoId:chatContScope.repoId}:{}),ref:chatContScope.ref??s.route.ref??'main'},...(chatTaskKey?{taskKey:chatTaskKey}:{}),lang:language}),
+    h(ExchangeChatEntry,{scope:{subject,projectId:initial.projectId,versionId:initial.versionId,...(chatContScope.repoId?{repoId:chatContScope.repoId}:{}),ref:chatContScope.ref??s.route.ref??'main'},...(chatTaskKey?{taskKey:chatTaskKey}:{}),lang:language}),
     h(ContinuityResume,{key:'c08-chat-'+initial.id,scope:chatScope,...(chatTaskKey?{taskKey:chatTaskKey}:{}),subject,lang,http:shellHttp,csrfToken,
      autoLoad:false,showActions:false,compact:true,onOpenTarget:openHref}))
   }))
@@ -497,7 +497,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      h('div',{className:'c08-resume-taskbox'},h(ContinuityResume,{key:JSON.stringify(['c08-task',key.projectId,key.versionId,key.phase,key.taskId]),
       scope:taskResumeScope,taskKey:key,subject,lang,http:shellHttp,csrfToken,
       autoLoad:false,showActions:true,compact:true,draftStore:cache.messages,onOpenTarget:openHref})))
-    const extensions=h('div',null,h(ExchangeWorkspacePanel,{entryPoint:'task',scope:{projectId:key.projectId,versionId:key.versionId,...(taskContScope.repoId?{repoId:taskContScope.repoId}:{}),ref:taskContScope.ref??'main'},taskKey:key,lang:language}),taskBaseExtensions)
+    const extensions=h('div',null,h(ExchangeWorkspacePanel,{entryPoint:'task',scope:{subject,projectId:key.projectId,versionId:key.versionId,...(taskContScope.repoId?{repoId:taskContScope.repoId}:{}),ref:taskContScope.ref??'main'},taskKey:key,lang:language}),taskBaseExtensions)
     if(detail.status==='DRAFT'||detail.status==='PLANNED')return h('article',null,
      h('h2',null,taskId,' · ',detail.status==='DRAFT'?message('草案','Draft'):message('待执行','Planned')),
      h('p',null,detail.goal),h('p',null,message('暂无执行记录','No runs yet')),
@@ -611,7 +611,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    ?h(RequirementContext,{projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),branchRef:reqContScope.ref||'main',sourceId:reqSourceId,lang:language==='en'?'en':'zh-CN',
     loadState:()=>createContinuityClient({http:shellHttp,csrfToken}).state({projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref||'main'})})
    :null
-  const dagStageExchangeScope={...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref??'main'}
+  const dagStageExchangeScope={subject,...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref??'main'}
   return head(reqCandidateContext,btn(message('流程会话','Stage chat'),()=>openChat()),h(ExchangeWorkspacePanel,{entryPoint:'dag',scope:dagStageExchangeScope,lang:language}),
    btn(message('设计与蓝图','Specifications'),()=>go('spec')),
    page==='testing'?btn(message('测试证据','Test evidence'),()=>go('quality')):null,

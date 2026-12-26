@@ -227,7 +227,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     return {project, repoId}
   }
 
-  function loadOwnStaged(stagingId: string, actor: Id, projectId: string, versionId: string): StagedInfo {
+  function loadOwnStaged(stagingId: string, actor: Id, projectId: string, versionId: string, repoId: string, expectedRef?: string): StagedInfo {
     if (!stagingId || stagingId.length > 128 || /[\x00-\x1f\x7f]/.test(stagingId)) throw invalidInput('stagingId')
     const rec = inboxStore.getDownload<StagedDownloadRecord>(stagingId)
     if (!rec || String(rec.owner) !== String(actor)) {
@@ -238,9 +238,9 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     const pId = Array.isArray(parts) && typeof parts[1] === 'string' ? parts[1] : ''
     const vId = Array.isArray(parts) && typeof parts[2] === 'string' ? parts[2] : ''
     const rId = Array.isArray(parts) && typeof parts[3] === 'string' ? parts[3] : ''
-    const ref = Array.isArray(parts) && typeof parts[4] === 'string' ? parts[4] : 'main'
-    if (pId !== projectId || vId !== versionId) {
-      throw new ExchangeError(409, 'OUT_OF_SCOPE', {reason: 'STAGING_SCOPE_MISMATCH', next: '暂存材料不属于当前项目或版本。', actions: ['choose-scope-staging']})
+    const ref = Array.isArray(parts) && typeof parts[4] === 'string' ? parts[4] : ''
+    if (pId !== projectId || vId !== versionId || rId !== repoId || !ref || (expectedRef !== undefined && normScopeRef(ref) !== normScopeRef(expectedRef))) {
+      throw new ExchangeError(409, 'OUT_OF_SCOPE', {reason: 'STAGING_SCOPE_MISMATCH', next: '暂存材料不属于当前项目、版本、仓库或分支；请在原范围使用或为当前范围重新下载。', actions: ['choose-scope-staging']})
     }
     return {rec, projectId: pId, versionId: vId, repoId: rId, ref}
   }
@@ -252,11 +252,11 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     }
   }
 
-  async function loadAttachmentCandidates(attachmentIds: readonly string[], actor: Id, projectId: string, versionId: string): Promise<AttachmentPlanCandidate[]> {
+  async function loadAttachmentCandidates(attachmentIds: readonly string[], actor: Id, projectId: string, versionId: string, repoId: string, ref: string): Promise<AttachmentPlanCandidate[]> {
     const cands: AttachmentPlanCandidate[] = []
     for (const rawId of attachmentIds) {
       const sid = strField(rawId, 'attachmentIds', 128)
-      const info = loadOwnStaged(sid, actor, projectId, versionId)
+      const info = loadOwnStaged(sid, actor, projectId, versionId, repoId, ref)
       const entryKind = String(info.rec.view?.entryKind ?? 'loose')
       const lp = info.rec.localPath
       if (!lp) throw new ExchangeError(404, 'NOT_FOUND', {next: '暂存文件不存在，请重新下载。'})
@@ -486,7 +486,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     if (attachmentIdsSorted.length !== req.attachmentIds.length) {
       throw new ExchangeError(409, 'CONFLICT', {reason: 'DUPLICATE_ATTACHMENT', next: 'attachmentIds 中存在重复项，请去重后重新预览。'})
     }
-    const candidates = await loadAttachmentCandidates(attachmentIdsSorted, actor, req.projectId, req.versionId)
+    const candidates = await loadAttachmentCandidates(attachmentIdsSorted, actor, req.projectId, req.versionId, repoId, String(ref))
     const plan = buildAttachmentPlan({candidates, maxFiles: maxAttachmentFiles, maxArtifactBytes, maxTotalBytes})
     if (plan.conflicts.length > 0) {
       throw new ExchangeError(409, 'CONFLICT', {reason: 'ATTACHMENT_CONFLICT', next: '附件路径或 ID 冲突：' + plan.conflicts.join('; '), actions: ['fix-attachments']})
@@ -1111,6 +1111,12 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     if (String(row.scope.projectId) !== projectId || String(row.scope.versionId) !== versionId) {
       throw new ExchangeError(404, 'NOT_FOUND', {next: '发件预览不属于当前项目或版本。'})
     }
+    const requestRepoId = input.repoId !== undefined ? strField(input.repoId, 'repoId', 128) : String(row.scope.repoId)
+    const requestRef = input.ref !== undefined ? strField(input.ref, 'ref', 256) : String(row.scope.ref)
+    if (String(row.owner) !== String(actor)) throw new ExchangeError(404, 'NOT_FOUND', {next: '发件操作不属于当前主体。'})
+    if (requestRepoId !== String(row.scope.repoId) || normScopeRef(requestRef) !== normScopeRef(String(row.scope.ref))) {
+      throw new ExchangeError(409, 'OUT_OF_SCOPE', {reason: 'OPERATION_SCOPE_MISMATCH', next: '发件操作属于其他仓库或分支；请回到原范围，或在当前范围重新生成预览。', actions: ['switch-scope']})
+    }
     await authorizeProject(actor, projectId, versionId, String(row.scope.repoId))
 
     if (row.manifestSha256.toLowerCase() !== approvedDigest && row.approvedDigest.toLowerCase() !== approvedDigest) {
@@ -1416,7 +1422,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     const {repoId: authRepoId} = await authorizeProject(actor, projectId, versionId, repoIdIn)
     const repoId = repoIdIn ?? authRepoId
 
-    const infos = stagingIds.map(sid => loadOwnStaged(sid, actor, projectId, versionId))
+    const infos = stagingIds.map(sid => loadOwnStaged(sid, actor, projectId, versionId, repoId, refIn))
     const hasPkg = infos.some(i => String(i.rec.view?.entryKind) === 'package')
     if (hasPkg && infos.length > 1) {
       throw new ExchangeError(422, 'INVALID_INPUT', {reason: 'MIXED_PACKAGE_AND_LOOSE', next: '整包回交请单独选择一个包 stagingId，散件可多选但需同类型。'})
@@ -1556,7 +1562,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     }
     try {
       const listFn = cs.handoffs.listByScope
-      const hList = listFn ? await listFn.call(cs.handoffs, {projectId: projectId as Id, versionId: versionId as Id, repoId: repoId as Id, ref: refIn ?? 'main'}) : []
+      const hList = listFn ? await listFn.call(cs.handoffs, {projectId: projectId as Id, versionId: versionId as Id, repoId: repoId as Id, ref: refIn ?? infos[0]!.ref}) : []
       for (const h of hList) {
         const hh = h?.handoff
         if (!hh || String(hh.scope.projectId) !== projectId || String(hh.scope.versionId) !== versionId || seenHandoff.has(hh.handoffId)) continue

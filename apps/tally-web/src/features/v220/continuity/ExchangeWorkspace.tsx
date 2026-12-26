@@ -10,7 +10,7 @@ import type {MaterialPreviewBrowserClient} from './material-preview.ts'
 import {
   createExchangeWorkspaceClient, loadWorkspaceMemory, saveWorkspaceMemory,
   scopeKeyOfWorkspace, buildWorkspaceEntrySummary, buildWorkbenchBuckets,
-  formatWorkspaceClientProblem, outboxPreviewFingerprint,
+  formatWorkspaceClientProblem, outboxPreviewFingerprint, normalizeWorkspaceRef,
 } from './exchange-workspace.ts'
 import type {
   ExchangeWorkspaceClient, ExchangeEntryPoint, ExchangeDialogMode, ExchangeWorkspaceMemory, WorkspaceScope,
@@ -84,6 +84,8 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
   onCloseRef.current = onClose
   const previewGenerationRef = useRef(0)
   const currentFingerprintRef = useRef('')
+  const currentScopeKeyRef = useRef(scopeKey)
+  currentScopeKeyRef.current = scopeKey
 
   // Sync form state from session-persisted memory each time dialog opens or scope changes.
   useEffect(() => {
@@ -140,8 +142,12 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
     client.listMappings({projectId: scope.projectId, versionId: scope.versionId}).then(rows => {
       if (!live) return
       const cur = loadWorkspaceMemory(null, scopeKey)
-      const inMap = rows.find(r => String(r.direction) === 'inbox')
-      const outMap = rows.find(r => String(r.direction) === 'outbox')
+      const sameScope = (row: Record<string, unknown>) => {
+        const rowScope = row.scope && typeof row.scope === 'object' ? row.scope as Record<string, unknown> : {}
+        return String(rowScope.repoId ?? '') === String(scope.repoId ?? '') && normalizeWorkspaceRef(rowScope.ref) === normalizeWorkspaceRef(scope.ref)
+      }
+      const inMap = rows.find(r => String(r.direction) === 'inbox' && sameScope(r))
+      const outMap = rows.find(r => String(r.direction) === 'outbox' && sameScope(r))
       const nextIn = cur.mappingInboxId || (inMap ? String(inMap.mappingId ?? '') : '')
       const nextOut = cur.mappingOutboxId || (outMap ? String(outMap.mappingId ?? '') : '')
       setInboxMappingId(nextIn)
@@ -161,7 +167,7 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
     ...(scope.versionId ? {versionId: scope.versionId} : {}),
     ...(scope.repoId ? {repoId: scope.repoId} : {}),
   }
-  const currentBranch = scope.ref || memory.lastRef || memory.packageRef || 'main'
+  const currentBranch = normalizeWorkspaceRef(scope.ref)
   const attachmentIdsNow = attachmentText.split(',').map(s => s.trim()).filter(Boolean)
   const currentPreviewFingerprint = outboxPreviewFingerprint({
     scope: {...scope, ref: currentBranch}, contextPreviewId, attachmentIds: attachmentIdsNow, notes, mappingId: outboxMappingId,
@@ -212,7 +218,12 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
   }
 
   async function loadMaterialPreview(stagingId: string) {
+    const requestScopeKey = scopeKey, requestGeneration = previewGenerationRef.current
     const res = await materialClient.preview({...scopeBase, ref: currentBranch, stagingId})
+    if (requestScopeKey !== currentScopeKeyRef.current || requestGeneration !== previewGenerationRef.current) {
+      setStatusMsg(zh ? '已丢弃其他范围的迟到材料预览。' : 'Discarded a late material preview from another scope.')
+      return
+    }
     setMaterialStagingId(stagingId)
     setMaterialPreview(res)
   }
@@ -285,7 +296,12 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
             setStatusMsg(zh ? `扫描完成：${res.items.length} 项可见。` : `Scan complete: ${res.items.length} items visible.`)
           }) }}>{zh ? '扫描收件预览' : 'Scan inbox preview'}</button>
           <button type="button" data-testid="exchange-download-btn" disabled={busy || !selectedKeys.length || !inboxMappingId} onClick={() => { void runAction(async () => {
+            const requestScopeKey = scopeKey, requestGeneration = previewGenerationRef.current
             const res = await client.downloadInbox({...scopeBase, ref: currentBranch, mappingId: inboxMappingId, itemIds: selectedKeys, requestId: makeRequestId()}) as {items?: Array<{stagingId?: string, itemId?: string, bytes?: number}>, count?: number}
+            if (requestScopeKey !== currentScopeKeyRef.current || requestGeneration !== previewGenerationRef.current) {
+              setStatusMsg(zh ? '已丢弃其他范围的迟到下载回执；未把材料并入当前分支。' : 'Discarded a late download receipt from another scope; materials not merged into this branch.')
+              return
+            }
             const downloaded = (res.items ?? []).filter(i => String(i.stagingId ?? '')).map(i => {
               const stagingId = String(i.stagingId)
               const scanned = scan?.items.find(item => item.itemKey === String(i.itemId ?? ''))
@@ -344,10 +360,15 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
         </label>
         <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '8px 0'}}>
           <button type="button" data-testid="exchange-gen-context-btn" disabled={busy || !scope.projectId || !scope.versionId} onClick={() => { void runAction(async () => {
+            const requestScopeKey = scopeKey, requestGeneration = previewGenerationRef.current
             const res = await client.contextPreview({
               ...scopeBase, ref: currentBranch, ...(taskKey ? {taskKey} : {}), revision: 0,
               requestId: makeRequestId(), lang: langNorm,
             })
+            if (requestScopeKey !== currentScopeKeyRef.current || requestGeneration !== previewGenerationRef.current) {
+              setStatusMsg(zh ? '已丢弃其他分支的迟到上下文预览。' : 'Discarded a late context preview from another branch.')
+              return
+            }
             const pid = String(res.previewId ?? '')
             const md = typeof res.contextMarkdown === 'string' ? res.contextMarkdown : ''
             commitMemory({
@@ -388,12 +409,13 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
           <button type="button" data-testid="exchange-prepare-btn" disabled={busy || !contextPreviewId} onClick={() => { void runAction(async () => {
             const attachmentIds = [...attachmentIdsNow]
             const requestFingerprint = currentPreviewFingerprint
+            const requestScopeKey = scopeKey
             const requestGeneration = previewGenerationRef.current
             const res = await client.prepareOutbox({
               ...scopeBase, ref: currentBranch, contextPreviewId, attachmentIds, notes,
               ...(outboxMappingId ? {mappingId: outboxMappingId} : {}), lang: langNorm, locale: langNorm,
             })
-            if (requestGeneration !== previewGenerationRef.current || requestFingerprint !== currentFingerprintRef.current) {
+            if (requestScopeKey !== currentScopeKeyRef.current || requestGeneration !== previewGenerationRef.current || requestFingerprint !== currentFingerprintRef.current) {
               setPreparedSummary(null)
               setStatusMsg(zh ? '已丢弃迟到预览：附件、备注或目标已改变，未恢复旧发送授权。' : 'Late preview discarded: attachments, notes or target changed; old send authorization not restored.')
               return
@@ -427,10 +449,15 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
         <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '6px 0'}}>
           <button type="button" data-testid="exchange-send-btn" disabled={busy || !previewCurrent} onClick={() => { void runAction(async () => {
             if (!previewCurrent) return
+            const requestScopeKey = scopeKey, requestGeneration = previewGenerationRef.current
             const res = await client.sendOutbox({
               ...scopeBase, ref: currentBranch, exportId: memory.exportId, operationId: memory.operationId,
               approvedDigest: memory.approvedDigest, ...(outboxMappingId ? {mappingId: outboxMappingId} : {}),
             })
+            if (requestScopeKey !== currentScopeKeyRef.current || requestGeneration !== previewGenerationRef.current) {
+              setStatusMsg(zh ? '已丢弃其他范围的迟到发送回执；请读取当前状态后再操作。' : 'Discarded a late send receipt from another scope; refresh current status before acting.')
+              return
+            }
             const st = String(res.state ?? '')
             const opId = String(res.operationId ?? memory.operationId)
             const pkgId = String(res.packageId ?? memory.packageId)
