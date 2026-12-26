@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "label": "TALLY_V220_R82_WEB_DELTA_DELIVERY",
+  "acceptance": "IMPLEMENTER_SELF_TEST_INDEPENDENT_FINAL_ACCEPTANCE_NOT_SIGNED",
+  "baseSha": "8cffa48719a742e080cab74915b98164ae8b0928",
+  "sourceSha": "4551fedb18aae799f5cc5bfdd5c703554aa3494b",
+  "sourceTree": "80702485b45a5451d7e74467d61cfb10d23dd61b",
+  "productSourceSha": "c861115a",
+  "testHarnessSha": "4551fedb18aae799f5cc5bfdd5c703554aa3494b",
+  "fixes": {
+    "W01": {
+      "commit": "c80e5bfe",
+      "status": "PASS",
+      "red": "No staged-material rows or preview action; repeated text preview returned RECEIPT_REQUEST_CONFLICT.",
+      "green": "Real GUI text/data/patch preview/cancel/confirm/reload; installed Host restart PASS."
+    },
+    "W02": {
+      "commit": "caa450fb",
+      "status": "PASS",
+      "red": "Download auto-filled attachmentIds; after clearing attachments and editing notes, send remained enabled.",
+      "green": "Explicit selections only; payload/target edits invalidate approval; real manifests audited."
+    },
+    "W03": {
+      "commit": "c861115a",
+      "status": "PASS",
+      "red": "Same P/V refs shared one memory key; Host accepted cross-ref send and branch-A attachments on branch B.",
+      "green": "Subject/P/V/repo/ref memory and operation scope; A→B→A, reload, DAG sharing and late response PASS."
+    }
+  },
+  "tests": {
+    "finalW01W03": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0,
+      "breakdown": {
+        "W01": 2,
+        "W02": 2,
+        "W03": 5
+      }
+    },
+    "installedBrowser": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cases": 3,
+      "stagePin": "6da480e9ccd25fb88c582388ce3379338bd462f262062b98ffea6fc7be46b796",
+      "files": 909
+    },
+    "materialT03": {
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "skipped": 0
+    },
+    "outboxT05": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0
+    },
+    "workspaceT06": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "note": "One mobile-menu Escape timing failure preserved; unchanged-code rerun PASS."
+    },
+    "webUnit": {
+      "tests": 171,
+      "pass": 171,
+      "fail": 0,
+      "skipped": 0
+    },
+    "webTypecheckExit": 0,
+    "hostTypecheckExit": 0,
+    "productionBuildExit": 0
+  },
+  "installed": {
+    "stage": {
+      "pin": "6da480e9ccd25fb88c582388ce3379338bd462f262062b98ffea6fc7be46b796",
+      "files": 909,
+      "platform": "win32",
+      "arch": "x64"
+    },
+    "trustedProvider": "startInstalled provide()=>({exchange, githubAuthorization}); HTTP/Web receive logical mapping IDs only",
+    "w01": {
+      "ok": true,
+      "hostRestarted": true,
+      "confirmRequests": 3,
+      "cancelConfirmRequests": 0,
+      "confirmedAfterReload": 3,
+      "refAfterReload": "task/tally-v220-r82-exchange",
+      "viewports": [
+        "1280x900",
+        "390x844"
+      ]
+    },
+    "w02": {
+      "ok": true,
+      "autoAttachment": "",
+      "sendEnabledAfterChanges": false,
+      "packageAudit": [
+        {
+          "packageId": "pkg-04a4d2d9aeaffd514938",
+          "files": [
+            "START-HERE.md",
+            "attachments.json",
+            "context.md",
+            "expected-output.md",
+            "prompt.md",
+            "references/01-notes.txt",
+            "task.json"
+          ]
+        },
+        {
+          "packageId": "pkg-71e158ab0e1dab4e22db",
+          "files": [
+            "START-HERE.md",
+            "attachments.json",
+            "context.md",
+            "expected-output.md",
+            "prompt.md",
+            "task.json"
+          ]
+        }
+      ]
+    },
+    "w03": {
+      "ok": true,
+      "packageA": "pkg-709df493902d6525aca2",
+      "packageB": "pkg-1913fe7d0bfba8db2003",
+      "bSawPackageA": false,
+      "bSawStagingA": false,
+      "aRestored": true,
+      "bReloadRestored": true,
+      "dagSharedA": true,
+      "lateResponseDiscarded": true,
+      "sendRefs": [
+        "task/tally-v220-r82-exchange",
+        "main"
+      ]
+    }
+  },
+  "external": {
+    "realDrive": "NOT_RUN",
+    "humanGeminiWeb": "NOT_RUN",
+    "modelApiCalls": 0,
+    "realDriveCalls": 0,
+    "github": "GET_ONLY"
+  },
+  "boundaries": {
+    "historicalEvidenceModified": false,
+    "domainElementsReimplemented": false,
+    "mergeReleaseDeploy": false
+  }
+}

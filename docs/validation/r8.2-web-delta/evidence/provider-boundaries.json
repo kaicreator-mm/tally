@@ -1,0 +1,25 @@
+{
+  "operator": "Trusted installer/embedding supplies exchange through startInstalled provider on init and every open.",
+  "hostOnlyFields": [
+    "executable",
+    "configPath",
+    "homeDir",
+    "tempDir",
+    "staging",
+    "stagingRoot",
+    "runner",
+    "githubAuthorization"
+  ],
+  "webFields": [
+    "mappingId",
+    "remoteKey",
+    "rootKey",
+    "ref"
+  ],
+  "roots": [
+    "inbox/outbox logical aliases mapped to isolated local rclone backends"
+  ],
+  "hostPathsExposedToWeb": false,
+  "realDrive": false,
+  "externalNetworkWrites": false
+}

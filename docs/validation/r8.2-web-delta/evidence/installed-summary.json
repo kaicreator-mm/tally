@@ -1,0 +1,515 @@
+{
+  "ok": true,
+  "stage": {
+    "pin": "6da480e9ccd25fb88c582388ce3379338bd462f262062b98ffea6fc7be46b796",
+    "files": 909,
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "trustedProvider": "startInstalled provide()=>({exchange, githubAuthorization}); HTTP/Web receive logical mapping IDs only",
+  "realDriveCalls": 0,
+  "geminiCalls": 0,
+  "cases": [
+    {
+      "name": "w01",
+      "ok": true,
+      "hostRestarted": true,
+      "summary": {
+        "ok": true,
+        "realUserOperations": "GUI only; no page.evaluate, direct HTTP or route mock",
+        "materials": [
+          "notes.txt",
+          "sample.csv",
+          "change.diff"
+        ],
+        "cancelConfirmRequests": 0,
+        "confirmRequests": 3,
+        "confirmedAfterReload": 3,
+        "refAfterReload": "task/tally-v220-r82-exchange",
+        "hostRestarted": true,
+        "snapshots": [
+          "01-staged-text-data-patch-1280.png",
+          "02-text-confirmed-snapshot.png",
+          "03-all-materials-confirmed.png",
+          "04-mobile-390-materials-reloaded.png"
+        ],
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/api/v1/session"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/session"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/account/preferences"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/7bbfa64b-07ff-4ee9-9a7b-7f18ffe70541/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/7bbfa64b-07ff-4ee9-9a7b-7f18ffe70541/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/7bbfa64b-07ff-4ee9-9a7b-7f18ffe70541/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/7bbfa64b-07ff-4ee9-9a7b-7f18ffe70541/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/7bbfa64b-07ff-4ee9-9a7b-7f18ffe70541/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/state"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/tasks"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/tasks"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/next"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/mappings"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/session"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/scan"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/download"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/session"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/material-preview"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/material-preview"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/material-classify"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/material-confirm"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/material-preview"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/material-confirm"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/material-preview"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/material-confirm"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/material-preview"
+          }
+        ]
+      }
+    },
+    {
+      "name": "w02",
+      "ok": true,
+      "hostRestarted": false,
+      "summary": {
+        "ok": true,
+        "autoAttachment": "",
+        "sendEnabledAfterChanges": false,
+        "emptyPackageReady": true,
+        "selectedPackageReady": true,
+        "emptyPackage": "pkg-71e158ab0e1dab4e22db",
+        "selectedPackage": "pkg-04a4d2d9aeaffd514938",
+        "realUserOperations": "GUI only",
+        "requests": [
+          {
+            "method": "GET",
+            "path": "/api/v1/session"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/session"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/account/preferences"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/5f327441-5b59-4e7a-af40-155590a9f4e1/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/5f327441-5b59-4e7a-af40-155590a9f4e1/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/5f327441-5b59-4e7a-af40-155590a9f4e1/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/5f327441-5b59-4e7a-af40-155590a9f4e1/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/projects/5f327441-5b59-4e7a-af40-155590a9f4e1/versions"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/state"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/tasks"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/tasks"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/next"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/mappings"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/session"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/scan"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/download"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/context-preview"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/prepare"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/prepare"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/mappings"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/prepare"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/send"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/prepare"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/prepare"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "POST",
+            "path": "/api/v1/continuity/exchange/send"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          },
+          {
+            "method": "GET",
+            "path": "/api/v1/continuity/exchange/status"
+          }
+        ],
+        "snapshots": [
+          "01-removed-attachment-stale-preview.png",
+          "02-empty-selection-package-ready.png",
+          "03-explicit-selection-package-ready.png",
+          "04-mobile-390-outbox-selection.png"
+        ],
+        "packageAudit": [
+          {
+            "packageId": "pkg-04a4d2d9aeaffd514938",
+            "files": [
+              "START-HERE.md",
+              "attachments.json",
+              "context.md",
+              "expected-output.md",
+              "prompt.md",
+              "references/01-notes.txt",
+              "task.json"
+            ]
+          },
+          {
+            "packageId": "pkg-71e158ab0e1dab4e22db",
+            "files": [
+              "START-HERE.md",
+              "attachments.json",
+              "context.md",
+              "expected-output.md",
+              "prompt.md",
+              "task.json"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "w03",
+      "ok": true,
+      "hostRestarted": false,
+      "summary": {
+        "ok": true,
+        "packageA": "pkg-709df493902d6525aca2",
+        "packageB": "pkg-1913fe7d0bfba8db2003",
+        "bSawPackageA": false,
+        "bSawStagingA": false,
+        "aRestored": true,
+        "bReloadRestored": true,
+        "dagSharedA": true,
+        "lateResponseDiscarded": true,
+        "aReady": true,
+        "bReady": true,
+        "sendRefs": [
+          "task/tally-v220-r82-exchange",
+          "main"
+        ],
+        "realUserOperations": "GUI only; CDP latency changes timing, not responses",
+        "snapshots": [
+          "01-branch-a-ready.png",
+          "02-branch-b-isolated-ready.png",
+          "03-dag-same-a-scope.png",
+          "04-late-a-response-discarded-on-b.png",
+          "05-mobile-390-a-stale-after-late-response.png"
+        ]
+      }
+    }
+  ]
+}
