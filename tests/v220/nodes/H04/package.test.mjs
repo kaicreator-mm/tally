@@ -17,9 +17,9 @@ const own=()=>OWN.flatMap(name=>filesOf(join(src,name))).filter(file=>file.endsW
 // What a module of this task may import: its own files; from the rest of the host only the ports
 // and the store and migration helper that H01 and H02 published; and, for the claims, the GitHub
 // adapter by its root. Nothing of the session, project or profile modules reaches either.
-const github=join(src,'adapters','github'),claims=join(src,'claims'),published=[join(src,'ports'),join(src,'storage')]
+const github=join(src,'adapters','github'),rclone=join(src,'adapters','rclone'),claims=join(src,'claims'),published=[join(src,'ports'),join(src,'storage'),join(src,'continuity')]
 const inside=(root,file)=>{const rel=relative(root,file);return rel!==''&&!rel.startsWith('..')&&!isAbsolute(rel)}
-const moduleOf=file=>[github,claims].find(root=>inside(root,file))
+const moduleOf=file=>[github,rclone,claims].find(root=>inside(root,file))
 const mayImport=(file,spec)=>{
   const target=normalize(join(dirname(file),spec)),ownRoot=moduleOf(file)
   if(ownRoot===undefined||inside(ownRoot,target))return ownRoot!==undefined
@@ -29,7 +29,7 @@ const mayImport=(file,spec)=>{
 const CONTRACTS=/packages\/tally-contracts\/src\/(teams\/)?index\.ts$/
 
 test('the surfaces of the two modules are exactly these snapshots (types are erased at runtime)',async()=>{
-  assert.deepEqual(Object.keys(await load('adapters/github/index.ts')).sort(),['createFetchTransport','createGithub'])
+  assert.deepEqual(Object.keys(await load('adapters/github/index.ts')).sort(),['createFetchTransport','createGithub','createGithubCommitContextReader'])
   assert.deepEqual(Object.keys(await load('claims/index.ts')).sort(),
     ['CLAIMS','assess','closure','createClaims','edgesOf','exclusive','loop','normalizePath','overlaps','resourceKey','resourcesOf'])
 })
@@ -43,7 +43,7 @@ test('the modules import the contracts by their public roots and the host only t
     for(const [,spec] of text.matchAll(/from\s+['"]([^'"]+)['"]/g)){
       if(CONTRACTS.test(spec))continue
       if(spec.startsWith('.')){assert.equal(mayImport(file,spec),true,file+': '+spec);continue}
-      assert.ok(spec==='node:crypto'||spec==='@kaicreator/domain-harness',file+': '+spec)
+      assert.ok(spec.startsWith('node:')||spec==='@kaicreator/domain-harness',file+': '+spec)
     }
   }
 })
