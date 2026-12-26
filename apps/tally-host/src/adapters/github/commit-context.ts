@@ -94,7 +94,7 @@ function isoOrNull(value: unknown): string | null {
 }
 
 function statusFailure(status: number, headers: Record<string, string>): {reason: string, retryable: boolean, status: number} {
-  if (status === 404) return {reason: 'NOT_FOUND', retryable: false, status}
+  if (status === 404 || status === 422) return {reason: 'NOT_FOUND', retryable: false, status}
   if (status === 401) return {reason: 'UNAUTHORIZED', retryable: false, status}
   if (status === 403) {
     if (headers['x-ratelimit-remaining'] === '0' || headers['retry-after'] !== undefined) return {reason: 'RATE_LIMITED', retryable: true, status}
