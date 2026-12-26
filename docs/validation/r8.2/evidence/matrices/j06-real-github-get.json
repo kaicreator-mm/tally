@@ -1,0 +1,27 @@
+{
+  "layer": "real-github-get",
+  "branchRef": "task/tally-v220-r82-exchange",
+  "liveBranchHead": "8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e",
+  "branchHeadEqualsT07": false,
+  "t07CommitSha": "e166f86afb3c1fe4fa27dcd3ddcd49a0e061a5b2",
+  "t07TreeSha": "bd213ad929d97218205e063776349ab4d1a7ee92",
+  "t07TreeEntryCount": 38,
+  "t07ReachableFromBranch": true,
+  "latestPreviewSha": "8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e",
+  "unpushedPreviewStatus": 422,
+  "unpushedPreviewCode": "NOT_FOUND",
+  "unpushedPreviewReason": "REMOTE_COMMIT_MISSING",
+  "unpushedPrepareStatus": 422,
+  "serviceGithubGetsCount": 5,
+  "crossProjPrepareStatus": 404,
+  "contextVerifyStatus": 200,
+  "nonHistoryMovedStatus": 409,
+  "cancelState": "CANCELLED",
+  "sendAfterCancelStatus": 409,
+  "remoteOutboxFilesAfterAllRefusals": 0,
+  "realGithubGets": 10,
+  "realGithubNonGetRequests": 0,
+  "methodTotals": {
+    "GET": 10
+  }
+}

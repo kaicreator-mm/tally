@@ -1,0 +1,58 @@
+{
+  "title": "Domain Elements E04 P1 overwrite: real rclone RED on --immutable to GREEN on --ignore-existing + Host SHA-256 readback",
+  "repository": "https://github.com/kaicreator-mm/domain-elements",
+  "branch": "task/domain-elements-r4-exchange",
+  "fixCommit": "c0b03c7362f665f5b3ec2837173e9ea341631660",
+  "fixCommitTree": "4d540012d87e3aa8bc4f06650a5b8ff5c3dd1fcc",
+  "fixParentCommit": "752486f875518efb5f90f484184af7568d8a6487",
+  "evidenceCommit": "de32a60b05a3168ea8bf459d733b3fed3ae67672",
+  "evidenceTree": "b6bd98e6f0aa62ee4fb3f6ca3f78c63577eff954",
+  "links": {
+    "fixCommit": "https://github.com/kaicreator-mm/domain-elements/commit/c0b03c7362f665f5b3ec2837173e9ea341631660",
+    "evidenceCommit": "https://github.com/kaicreator-mm/domain-elements/commit/de32a60b05a3168ea8bf459d733b3fed3ae67672",
+    "report": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/REPORT.md",
+    "resultsJson": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/results.json",
+    "experienceJsonl": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/experience.jsonl",
+    "redEvidenceRawUpstream": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/evidence/overwrite-red.txt",
+    "greenEvidenceUpstream": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/evidence/overwrite-green.json",
+    "upstreamBranch": "https://github.com/kaicreator-mm/domain-elements/tree/de32a60b05a3168ea8bf459d733b3fed3ae67672",
+    "issue": "https://github.com/kaicreator-mm/domain-elements/issues/1"
+  },
+  "red": {
+    "layer": "real-rclone-local",
+    "rcloneVersion": "v1.75.1",
+    "exitCode": 1,
+    "argvFlagObserved": "copyto --immutable --max-transfer 104857600",
+    "observed": {
+      "putAOk": true,
+      "secondPutBOk": true,
+      "secondPutBErrorCode": null,
+      "overwrittenByB": true,
+      "remoteStillByteIdenticalToA": false,
+      "remoteShaAfterFirstPut": "6469e5a41909e019eac17bbc6031d0718645d80da238ab9b4aca537939e4c87e",
+      "remoteShaAfterSecondPut": "961055dddf9a79eaf70dd4a09730e6d9b7312acb590b23bca826dd8c290e68bb"
+    },
+    "assertionFailure": "non-overwrite violated: second different-bytes put replaced remote content (source 752486f before c0b03c7 fix)"
+  },
+  "green": {
+    "layer": "real-rclone-local",
+    "rcloneVersion": "v1.75.1",
+    "exitCode": 0,
+    "argvFlagAfterFix": "copyto --ignore-existing --max-transfer 104857600 (shell:false)",
+    "observed": {
+      "secondPutBSkippedByRemoteExitZero": true,
+      "exitZeroAloneNotTreatedAsContentProof": true,
+      "remoteStillByteIdenticalToA": true,
+      "hostReadbackDetectsConflictForB": true,
+      "sameBytesSecondPutDedupeKeepsA": true,
+      "pullFirstOk": true,
+      "pullSecondSameTargetPreflightCode": "CONFLICT",
+      "pulledLocalUnchanged": true
+    },
+    "upstreamSuitesPass": {
+      "e01ToE04Focused": "104/104 PASS",
+      "fullNpmCheck": "226/226 PASS"
+    },
+    "designConclusion": "rclone copyto exit 0 with --ignore-existing only proves target was skipped, never byte equality; Host MUST read back SHA-256 and match against local manifest/payload hash before READY. Same-bytes repeat dedupes, different-bytes existing target is never overwritten and raises CONFLICT on Host readback."
+  }
+}

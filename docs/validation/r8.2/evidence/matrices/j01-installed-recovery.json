@@ -1,0 +1,9 @@
+{
+  "cleanChildUnconfiguredProbeCode": "UNCONFIGURED",
+  "cleanChildR81HandoffOk": true,
+  "missingExecutableProbeStatus": 422,
+  "missingExecutableProbeErrorCode": "UNCONFIGURED",
+  "recoveredProbeVersion": "v1.75.1",
+  "recoveredMappingBound": true,
+  "rcloneExe": "<RCLONE_EXE>"
+}

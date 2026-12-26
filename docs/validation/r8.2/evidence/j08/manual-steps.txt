@@ -1,0 +1,19 @@
+R8.2 J08 真实 Gemini Web 人工交接步骤（本次状态：NOT_RUN — 人工会话尚未启动）
+==============================================
+
+1. 操作者在本地查看 launch-text.txt 与 minimal-package.zip（或 minimal-package/ 展开目录）。
+2. 由操作者本人登录已授权的 Gemini Web 账号；自行将 minimal-package.zip（或其中的 START-HERE.md 等材料）通过 Gemini 附件或本人获准的 Drive 目录提供给 Gemini。Tally 不会自动上传、不会自动登录 Gemini、不会推断 Drive 许可。
+3. 在 Gemini Web 对话中粘贴 launch-text.txt 全文并发送（模板含 START-HERE.md、prompt.md 目标、基线 commit、replyPath 与 handoffId）。
+4. 等待 Gemini 输出一个真实回复文档或文件（含结果与未完成项）。人工导出的 Gemini Docs/文本/文件保存到本地后，使用 Tally 既有收件目录（inbox scan + 明确选择 download）或 R8.1 回交文本入口导入本人暂存；本步骤必须真人操作。
+5. 在 Tally 回交预览中核对来源、差异、缺 READY/冲突与待确认项（POST /api/v1/continuity/exchange/material-preview 或 /continuity/receipt）。预览不会执行材料、不会改工作树。
+6. 操作者显式点击确认后，走既有 material-confirm / /continuity/apply 提交一次 Snapshot；回复关联可调用 POST /api/v1/continuity/exchange/reply-associate 指定原 handoffId=ho-286b53290d77231006601685f877b5e9（只有真实回复到达后才可关联）。
+7. 将人工会话说明、返回文件 SHA-256 与操作者确认写入由操作者指定的回执 JSON（字段 humanConfirmed/openedDriveMaterials/geminiReturnedArtifact/returnedFileSha256/operatorNote），在 TALLY_R82_GEMINI_HUMAN_RECEIPT 中给出路径后重放，由人工核对结果更新 J08 层级状态；绝不以人工仿造回复充当 Gemini 端到端通过。
+
+最小包 packageId: pkg-e4188abcc80d7a67f86a
+handoffId: ho-286b53290d77231006601685f877b5e9
+replyPath: AgentExchange/p-d81348c1ed2a3231/v-1853f8a19698a6e7/inbox/gemini/pkg-e4188abcc80d7a67f86a-reply/
+manifestSha256: a6c56bc78eca6cd7e4195488fad20cfff0bb444d1ea31ead5c74859ce991973e
+minimal-package.zip SHA-256: 8bf33dcacd9ddf4bf06ee84f32de4cc6326f70572cf563b8d70650b7192f9400
+
+短启动词全文（亦保存在 launch-text.txt）：
+请从 Drive 打开《T08 最小人工交接验证包 · pkg-e4188abcc80d7a67f86a》或我附加的 START-HERE.md，按 prompt.md 完成 基于已推送 GitHub 提交 e166f86afb3c1fe4fa27dcd3ddcd49a0e061a5b2（分支 task/tally-v220-r82-exchange）继续推进任务 github-context；提交摘要：feat(continuity): add concurrent recovery and undo。基线 e166f86afb3c1fe4fa27dcd3ddcd49a0e061a5b2。无法打开私有仓库时请列出缺少的材料。请把结果和未完成项放在 AgentExchange/p-d81348c1ed2a3231/v-1853f8a19698a6e7/inbox/gemini/pkg-e4188abcc80d7a67f86a-reply/，注明 ho-286b53290d77231006601685f877b5e9。若无法写入，直接返回可保存的正文及文件清单。

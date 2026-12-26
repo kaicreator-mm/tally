@@ -1,0 +1,202 @@
+===== T01 FINAL (command: node --test "tests/v220/nodes/R82/T01/*.test.mjs") =====
+✔ exchange routes are mounted, enforce session/CSRF/origin and reject paths, connection strings and commands over HTTP (2840.852ms)
+✔ probe, bind, project/version mapping, read-only roots, idempotency, CAS and restart recovery on real Store (3369.4419ms)
+✔ missing executable, timeout and cancellation return sanitized actionable feedback through service/HTTP (2686.9752ms)
+✔ probe is read-only, uses E01 argv plans with shell:false, reports version/policy and never returns paths or argv (35.2439ms)
+✔ list parses lsjson entries without fabricating missing SHA-256 hashes and reports weak identity (7.9421ms)
+✔ pull/put verify real local SHA-256 readback, enforce read-only, refuse overwrite and reject bad digest/limits (126.5069ms)
+✔ error classification and timeout/cancellation are bounded, actionable and never leak stderr, paths or secrets (112.5732ms)
+✔ real rclone v1.75.1 isolated local backend: Chinese/space/empty roundtrip, isolation, no-overwrite, bad digest, limit, read-only external and missing READY (no Drive) (17174.4146ms)
+✔ R4 snapshot matches locked source-lock and consumer pin per file SHA-256 and records provenance/license honestly (9.926ms)
+✔ all four R4 IDs run offline via explicit bindings with upstream contract checks and observable receipts (33.6459ms)
+✔ exchange DTO contracts accept logical keys and reject raw paths, connection strings, commands, actor/verifier injection (4.8437ms)
+✔ J11: production adapter and package inspection invoke all four locked R4 IDs observably; disabled exchange keeps R8.1 copy/paste handoff working (3715.4618ms)
+✔ clean offline stage rebuild is deterministic, carries locked R4 pins and five real production dirs, and staged Host matches dev probe and starts without rclone (40415.8828ms)
+✔ Web exchange draft helpers accept only logical keys and never emit raw paths or connection fields (6.0454ms)
+✔ Web normalization strips any accidental path fields and formats safe actionable bilingual errors (1.737ms)
+✔ browser exchange ports fetch CSRF from live session and never forward extra client fields (50.2222ms)
+✔ Settings Drive section renders bilingual logical-key form with no raw path/command inputs and keeps System intact (493.4523ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 97388.4049
+===== T02 FINAL (command: node --test "tests/v220/nodes/R82/T02/*.test.mjs") =====
+✔ T02 contracts accept bounded logical scan/download/poll requests and reject paths, poll bypass and bulk flags (5.8751ms)
+✔ pure inbox classifier yields NEW/UPDATED/IMPORTED/CONFLICT/PARTIAL honestly and collapses unchanged repeat deltas (39.2639ms)
+✔ explicit selection downloads only chosen items into subject-isolated private staging with idempotency and E03 loose dedupe (3031.4169ms)
+✔ Docs explicit export uses fixed format, Drive ID, revision and exported byte SHA-256 metadata (2534.9016ms)
+✔ cancelled download commits zero Store receipts and cleans attempt staging (2503.4769ms)
+✔ poller throttles by clock, prevents overlap, stops cleanly and never runs unless explicitly started (1.9081ms)
+✔ HTTP poll start/stop/status lifecycle, manual and poll share single in-flight scan, manual not poll-throttled, access revocation stops polling (2538.7351ms)
+✔ real rclone v1.75.1 isolated local inbox: manual scan metadata only, selected download and retry without Drive (12957.5767ms)
+✔ review 1: nested child file mutation after its directory was listed blocks watermark until stable retry (2798.0611ms)
+✔ review 2a: package members each under maxBytes but sum above maxBytes refused pre-pull with zero copyto and zero Store writes (2472.1785ms)
+✔ review 2b: actual downloaded byte sum above maxBytes (underreported listing sizes) fails LIMIT and rolls back Store/files (2518.4302ms)
+✔ scan routes mount, empty inbox completes idempotently and never pulls bytes or changes tasks (2718.8527ms)
+✔ scan lists NEW/UPDATED/IMPORTED/PARTIAL, pages snapshot without re-fetching, persists watermark across restart (2766.2597ms)
+✔ missing page, offline, source-change and oversize show partial results without advancing watermark; retry has no duplicates (2610.8413ms)
+✔ duplicate remote name conflict does not advance watermark; version switch isolation and cancel zero business writes (2603.6875ms)
+✔ listing truncated by Host maxEntries is honestly partial coverage, visible partial items and no watermark advance (2475.8934ms)
+✔ Web exchange-inbox pure model normalizes paths out, merges pages without duplicates and formats statuses honestly (5.4461ms)
+✔ browser exchange-inbox client sends logical scope/mapping/itemIds and CSRF, never extra raw fields (58.3212ms)
+✔ ExchangeInbox renders five status buckets, selection checkboxes, default-off poll, disabled download until selected, bilingual and no path inputs (328.6311ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14710.3199
+===== T03 FINAL (command: node --test "tests/v220/nodes/R82/T03/*.test.mjs") =====
+✔ unified diff gives baseline/file changes/test suggestions; baseline mismatch reports conflicts without touching worktree (4121.1811ms)
+✔ malicious ZIP paths never extract outside staging; postinstall script text never executes on preview or confirm (3662.3382ms)
+✔ cancelled preview and cancelled confirm produce zero Store writes and unchanged Snapshot revision (3215.8768ms)
+✔ plain Chinese text routes to existing R8.1 receipt preview and confirms once with idempotent revision and zero dispatch (4226.016ms)
+✔ zero-failure, negation and mixed real-failure texts use failure-first semantics and never elevate verification (3584.85ms)
+✔ documents and prompts produce editable candidates and reuse candidate confirmation into Snapshot (3297.6431ms)
+✔ CSV, JSON and JSONL previews show schema/nulls/duplicates/bad-line numbers and register dataset without training (3331.2949ms)
+✔ binary attachments and unrecognized materials preserve provenance, gaps and manual classification revision (3389.5172ms)
+✔ cross-subject and cross-project previews/confirms are refused without touching Snapshot or worktree (3529.2851ms)
+✔ material DTO parsers enforce staging references, explicit categories and no spoofed verifier/path fields (4.6613ms)
+✔ category detection covers text/document/prompt/data/code/zip/report/binary/unknown and honors manual override (3.4236ms)
+✔ evidence priority reuses D02C zero-failure, negation and real-failure precedence (8.544ms)
+✔ CSV, JSON and JSONL previews show schema/nulls/duplicates/samples and exact JSONL physical bad-line numbers (2.7727ms)
+✔ unified diff and source static previews give baseline, file diffs, conflicts and non-executed test suggestions (5.3291ms)
+✔ ZIP inspection safely reads valid entries in memory and falls back on traversal, symlinks, limits and corrupt archives without executing scripts (6.3748ms)
+✔ real local staging bytes from real rclone v1.75.1 feed T03 preview and Snapshot confirm without Drive or model (7136.9766ms)
+✔ review pre-aborted text and candidate previews do zero Store transactions (pre-commit cancel = zero writes) (3548.2387ms)
+✔ review text abort right after receipt commit returns committed preview (never CANCELLED masking Store writes) (3289.6452ms)
+✔ review candidate abort right after putPreviewIfAbsent returns committed preview with registry written, not CANCELLED (3203.1284ms)
+✔ review manualClassify preview cancel/failure leaves previous override untouched and performs no override Store write (3180.578ms)
+✔ Web material preview pure formatters and client keep provenance safe and summarize failures/datasets/code (10.3731ms)
+✔ MaterialPreview component renders failure-first mixed preview, editable candidates, data/code details and cancel/confirm (490.2413ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22782.5125
+===== T04 FINAL (command: node --test "tests/v220/nodes/R82/T04/*.test.mjs") =====
+✔ commit-context reader: head, commit (files metadata only, no patch), tree and compare over fake transport (13.1234ms)
+✔ commit-context reader: bounded retry on 503, no retry on 404, sanitized secret redaction and strict input refusal (4.084ms)
+✔ commit-context reader over real createFetchTransport loopback HTTP is strictly GET-only, no redirect follow, timeout bounded (154.6214ms)
+✔ default registerRoutes mounts T04 exchange context routes and rejects unauthenticated/CSRF/invalid bodies before any network (2669.1262ms)
+✔ HTTP routes over real session+CSRF: preview, get, pre-send verify, drift STALE with next/reason, scope mismatch 404 and idempotent replay (3184.0461ms)
+✔ contracts: parseExchangeContextPreviewRequest accepts logical scope/manual commit and push receipt, normalizes refs/heads (5.0714ms)
+✔ contracts: strict whitelist rejects paths, actor, verifier, goal/writeSet overrides, push/autoSend and bad ids (1.5438ms)
+✔ contracts: verify and read query parsers require project/version and preview/export/handoff reference (0.9421ms)
+✔ business: evaluateCommitFreshness blocks drifted default export and marks explicit history mode prominently (1.9748ms)
+✔ business: selectContextEvidence includes only RECEIPT evidence on the verified pinned commit+tree and task (1.1903ms)
+✔ business: decorateHandoffPackageForPinnedContext prepends prominent banner without mutating input or handoff JSON (9.7193ms)
+✔ real GitHub GET-only readback: current branch head + T03 pushed commit tree verified via transport and context service (no upload/push) (19805.3263ms)
+✔ review tree boundary: custom githubRead/reader WITHOUT tree port fails closed (TREE_PORT_UNAVAILABLE / UNCONFIGURED), zero Store rows (3153.911ms)
+✔ review tree boundary: custom tree port returning wrong sha, empty object, or missing counts is refused with zero Store rows (2963.6603ms)
+✔ review tree boundary: production createGithubReadPort via githubRead does REAL tree GET and reports real entryCount (not 0 fallback) (2971.4817ms)
+✔ non-main branch manual pushed commit: GitHub GET-only readback generates R8.1 handoff + previewable context, no Snapshot/dispatch/worktree change (3429.59ms)
+✔ push receipt handling: success verified on GitHub, failed/unpushed/wrong-branch/tree-mismatch receipts refused with zero writes (2998.5066ms)
+✔ only evidenced changes and tests: local uncommitted files, unpushed commits, CLAIMs and foreign-task evidence excluded (3304.7929ms)
+✔ cross-repository, wrong repoId, cross-project and stranger refusals never touch other repos or Store (2941.3528ms)
+✔ retry and idempotency: transient fault auto-retried; persistent failure zero Store writes and same requestId retry succeeds; conflict on changed body (2994.3041ms)
+✔ history mode and drift after preview: default refuses drifted export and pre-send send; explicit history mode marked and verified on ref (2985.4096ms)
+✔ cancel: pre-aborted and mid-GitHub-read abort reject CANCELLED with zero Store write transactions or handoff rows (2851.0986ms)
+✔ fake transport: HTTP 422 on commit maps to NOT_FOUND retryable:false with exactly 1 attempt (no retry), while 404/429/503 stay unchanged (4.2987ms)
+✔ HTTP context-preview with fake GitHub 422 returns 422 NOT_FOUND / reason REMOTE_COMMIT_MISSING (never 503) and zero commit retries (2616.6727ms)
+✔ real GitHub read-only counterexample: nonexistent commit returns HTTP 422 -> reader NOT_FOUND in 1 attempt and service preview 422 REMOTE_COMMIT_MISSING; T07 commit positive control (6029.4577ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37401.3078
+===== T05 FINAL (command: node --test "tests/v220/nodes/R82/T05/*.test.mjs") =====
+✔ UNKNOWN_REMOTE: send response-lost enters UNKNOWN_REMOTE; recover retry never uploads blind while offline and inspects before filling missing files (3986.1801ms)
+✔ fake adapter: conflicting pre-existing remote file sets CONFLICT and never overwrites or writes READY (2981.0093ms)
+✔ reply association: missing ID -> NEEDS_MANUAL_LINK with zero rows; idempotency/dedupe/digest conflict; cross-subject & cross-project refusal (6246.3589ms)
+✔ HTTP routes: default registerRoutes mounts T05 paths and enforces session/CSRF/whitelist; custom exchangeRoutes serves full flow (20567.4836ms)
+✔ pure: L2 section 5 launch text template with unique title, baseline commit, replyPath and handoffId (4.7393ms)
+✔ pure: sensitive field scan blocks credential classes without echoing secrets and counts path/link hints (2.3805ms)
+✔ pure: attachment plan keeps explicit text selections, lists metadata-only for binary/oversize/secret and flags collisions (3.1544ms)
+✔ pure: reply association decision handles replyTo, manual target, missing ID, stale baseline, partial package and loose (1.1594ms)
+✔ pure: buildStoredZip emits valid deterministic UTF-8 STORED zip entries with exact bytes (1.3074ms)
+✔ real rclone local: prepare(no upload) -> send -> payload+manifest readback -> READY last+readback -> zip download -> replyTo & multi-round partial replies (38563.5635ms)
+✔ real rclone local: private repo summary-only by default and explicit attachment selection never leaks unselected files (23323.5845ms)
+✔ real rclone local: send refusals (secret, cancel, drive disabled, wrong mapping, branch drift) all produce ZERO uploads (9904.7697ms)
+✔ real rclone local: missing READY package stays PARTIAL (never loose), stale baseline marked, cancel leaves remote files (32153.2904ms)
+✔ review outbox ref: prepare with explicit mappingId bound to another ref rejects via validateOutboxMapping, zero upload (2899.5895ms)
+✔ review outbox ref: send and recover both reject mapping.scope.ref != scope.ref via shared validateOutboxMapping (independent of GitHub drift) (2888.3253ms)
+✔ review outbox ref: normal non-main branch mapping still prepares and uploads on real local rclone (17924.0905ms)
+✔ Web outbox pure helpers: summary shows goal/size/sensitive/replyPath, READY not peer acceptance, clipboard failure fallback (3.9396ms)
+✔ Web outbox HTTP client: CSRF from session, strict field whitelists and sanitized error codes (46.6861ms)
+✔ OutboxHandoff React component renders goal/size/sensitive/reply/launch/copy/download/send and UNKNOWN_REMOTE verify hint (304.5117ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105330.4531
+===== T06 FINAL (command: node --test "tests/v220/nodes/R82/T06/*.test.mjs") =====
+✔ real production Vite entry + real Host HTTP + real Chrome pure GUI journey (390/1280, zh/en, keyboard/focus, reload/back, switch project, draft preserved) (37136.5265ms)
+✔ ExchangeWorkspace.tsx uses document-level Escape on open/cleanup, keeps Tab trap and never double-fires onClose (2.7257ms)
+✔ real Chrome component regression: after recover button unmounts with focus on body, Escape closes dialog once; Escape inside panel calls onClose once; listener cleaned after close; Tab trap intact (3715.6651ms)
+✔ intent.ts: T06 exchange instructions resolve to read-only preview-only actions; never upload/confirm/dispatch (2.2216ms)
+✔ workspace model: all four entry points render identical package, non-default branch and next step (0.7245ms)
+✔ workspace memory: notes draft & package references persist and stay isolated per scope; corrupt storage safe (2.3002ms)
+✔ workspace buckets: inbox / waitingReply / issues classification and empty states (1.4589ms)
+✔ workspace client: lazy (zero calls until invoked), CSRF header, field whitelist and sanitized error (47.6135ms)
+✔ ExchangeWorkspaceDialog static render: closed renders nothing, open renders package/ref/next & no local paths, chat entry has three read-only buttons (278.6623ms)
+✔ Task and DAG node-level triggers render shared entry labels (交给 Gemini / 检查回交) within write-set components (102.7042ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38953.4338
+===== T07 FINAL (command: node --test "tests/v220/nodes/R82/T07/*.test.mjs") =====
+✔ two windows via two real Store handles: concurrent commit same requestId = one business commit; receipt replay after later revision; conflict body refused (2934.9602ms)
+✔ confirm dropped after commit (afterCommit fault): business committed once on disk; retry same requestId replays receipt without new revision (2712.4151ms)
+✔ applied snapshot rollback appends new revision, keeps old history byte-identical, never deletes remote, idempotent replay (2822.2323ms)
+✔ cross-user read-only / non-owner guards and project switch isolation for snapshot commit/rollback and operation recovery (3006.3832ms)
+✔ old reply: duplicate replay across Store restart dedupes, digest conflict preserves original, stale baseline reject option and revoked target guard (6194.6137ms)
+✔ kill between upload and readback (Store closed mid-flight) + real openKnown Store restart -> restart-resume inspects remote first and writes only READY once (43960.2287ms)
+✔ after-real timeout on upload -> UNKNOWN_REMOTE persisted; close + openKnown Store restart -> resume dedupes every already-uploaded file (put count <= 1 per path) (20416.955ms)
+✔ two service instances sending same package concurrently with different window CSRF -> single-writer lease means zero duplicate uploads per path (17930.5784ms)
+✔ revoke unsent survives restart & blocks send; uploaded operation cannot be revoked as unsent (remote never deleted); stop polling aborts in-flight scan; repeated download after restart (21068.0081ms)
+✔ T07 HTTP routes mounted on default registerRoutes and enforce session/CSRF/input whitelist (2440.7597ms)
+✔ pure recovery rules: canonical WIRE dedupe key, resume inspect-first rule, revoke-unsent rule and fencing epoch check (3.1669ms)
+✔ operation store short-tx intent dedupe, lease mutual exclusion, fencing epoch blocks stale writer tx and survives real Store reopen (224.9456ms)
+✔ outboxStore updateCas supports optional fencing check and explicit state (REVOKED) without corrupting reducer history (136.1556ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 127779.1846
+===== T08 FINAL (command: node --test "tests/v220/nodes/R82/T08/*.test.mjs") =====
+✔ J07 real Drive gate requires explicit 4-part approval and never infers gdrive permission from env or user rclone config (3.3077ms)
+✔ J08 Gemini manual gate never accepts API keys/cookies as human execution and requires human receipt fields (0.5123ms)
+✔ J05 MT-Pruning approved-dir gate only accepts explicit variable and read-only sampler never touches forbidden subsets or symlinks (56.1976ms)
+✔ summary and engineering gate enforce mandatory PASS, external-only NOT_RUN with one unique gap, and forbid cross-layer signing (2.925ms)
+✔ R8.2 T08 full layered acceptance journeys replay: J01–J06 & J09–J12 PASS on real layers, J07/J08 external-only NOT_RUN with artifacts, sanitized evidence (327791.7091ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 350850.2556

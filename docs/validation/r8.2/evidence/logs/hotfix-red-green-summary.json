@@ -1,0 +1,87 @@
+{
+  "red": {
+    "github422": {
+      "logCommand": "node --test tests/v220/nodes/R82/T04/status-422.test.mjs (before fix)",
+      "tap": {
+        "tests": 3,
+        "pass": 0,
+        "fail": 3,
+        "skipped": 0
+      },
+      "exitCode": 1,
+      "failedAssertions": [
+        "fake 422 classified UNAVAILABLE instead of NOT_FOUND",
+        "HTTP context-preview returned 503 SOURCE_UNAVAILABLE instead of 422 REMOTE_COMMIT_MISSING",
+        "real GitHub 422 classified UNAVAILABLE instead of NOT_FOUND"
+      ],
+      "rawLogSha256": "08ae8911a520cd40979ef588b3c5676c994123f28d04bac7e4da52eac3c17b55"
+    },
+    "dialogEscape": {
+      "logCommand": "node --test tests/v220/nodes/R82/T06/escape-document-regression.test.mjs (before fix)",
+      "tap": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "skipped": 0
+      },
+      "exitCode": 1,
+      "failedAssertions": [
+        "document-level keydown listener absent (Escape relied on panel onKeyDown only)",
+        "real Chrome after recover button unmounted with focus on body: Escape did not close dialog (expected dialog count 0, actual 1); onClose count assertion never satisfied"
+      ],
+      "rawLogSha256": "e976fd9f67c78cc9f501ca225fefdec72457d9178a19052c28a342dad300ac32"
+    },
+    "writerLock": {
+      "logCommand": "node --test tests/v220/nodes/R81/C12/writer-lock.test.mjs (before fix)",
+      "failedCasesListed": 3,
+      "tapSummaryPresentInRawFile": false,
+      "exitCodeNote": "Raw capture retained only the 3 failing test lines; per node --test semantics failing tests exit non-zero. Failed cases: (1) init -> real SIGKILL -> open same dataDir stale lock recovery + live lock EEXIST refusal, (2) foreign live PID and EPERM lock refusal without deleting lock, (3) legacy empty and malformed lock fail-closed non-deletion. RED failed on missing PID content / non-recovering stale lock before fix.",
+      "failingCaseTitles": [
+        "✖ start.mjs PID lock: init -> real SIGKILL -> open same dataDir recovers stale lock; live lock still refused with EEXIST; clean stop removes lock; graceful reopen works (22446.0958ms)",
+        "✖ start.mjs PID lock: foreign live PID and EPERM permission-unknown locks must refuse and NEVER delete lock (171.5854ms)",
+        "✖ start.mjs PID lock: legacy empty and malformed lock files fail closed and are NEVER blind-deleted (157.8284ms)"
+      ],
+      "rawLogSha256": "b1d022273c8e0e30c75c3a7ca26862cf30fafe810359dd943c97dcd6a8dbe8ea"
+    }
+  },
+  "green": {
+    "exitCode": 0,
+    "passLinesFromFinalRuns": [
+      "✔ fake transport: HTTP 422 on commit maps to NOT_FOUND retryable:false with exactly 1 attempt (no retry), while 404/429/503 stay unchanged (4.2987ms)",
+      "✔ HTTP context-preview with fake GitHub 422 returns 422 NOT_FOUND / reason REMOTE_COMMIT_MISSING (never 503) and zero commit retries (2616.6727ms)",
+      "✔ real GitHub read-only counterexample: nonexistent commit returns HTTP 422 -> reader NOT_FOUND in 1 attempt and service preview 422 REMOTE_COMMIT_MISSING; T07 commit positive control (6029.4577ms)",
+      "✔ ExchangeWorkspace.tsx uses document-level Escape on open/cleanup, keeps Tab trap and never double-fires onClose (2.7257ms)",
+      "✔ real Chrome component regression: after recover button unmounts with focus on body, Escape closes dialog once; Escape inside panel calls onClose once; listener cleaned after close; Tab trap intact (3715.6651ms)",
+      "✔ start.mjs PID lock: init -> real SIGKILL -> open same dataDir recovers stale lock; live lock still refused with EEXIST; clean stop removes lock; graceful reopen works (31984.5013ms)",
+      "✔ start.mjs PID lock: foreign live PID and EPERM permission-unknown locks must refuse and NEVER delete lock (22235.614ms)",
+      "✔ start.mjs PID lock: legacy empty and malformed lock files fail closed and are NEVER blind-deleted (35180.9304ms)"
+    ],
+    "targetedCounts": {
+      "github422File": "3/3 PASS (also inside T04 25/25 PASS)",
+      "dialogEscapeFile": "2/2 PASS (also inside T06 10/10 PASS)",
+      "writerLockFile": "3/3 PASS (inside final local-C12 31/31 PASS and local-matrix 44/44 PASS; old M01 reg-M01 15/15 EEXIST protection PASS)"
+    },
+    "finalT04Tap": {
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0
+    },
+    "finalT06Tap": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "commits": {
+    "github422": "86b9b971b66b8806df007ce5a6cd7d8320bd6537",
+    "dialogEscape": "7abe726a20f49b12de10c21d05061f00333c2b52",
+    "writerLock": "8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e"
+  },
+  "links": {
+    "github422": "https://github.com/kaicreator-mm/tally/commit/86b9b971b66b8806df007ce5a6cd7d8320bd6537",
+    "dialogEscape": "https://github.com/kaicreator-mm/tally/commit/7abe726a20f49b12de10c21d05061f00333c2b52",
+    "writerLock": "https://github.com/kaicreator-mm/tally/commit/8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e"
+  }
+}

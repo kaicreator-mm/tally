@@ -1,0 +1,15 @@
+{
+  "layer": "real-rclone-local",
+  "cleanBaselineMatchHttp": true,
+  "staleBaselineMatchHttp": false,
+  "staleConflictsHttp": 1,
+  "normalZipSafeHttp": true,
+  "evilZipSafeHttp": false,
+  "worktreeHeadUnchanged": true,
+  "worktreeStatusUnchanged": true,
+  "worktreeDirtyStatusNonEmptyBefore": true,
+  "confirmRevisionFirst": 1,
+  "confirmRevisionReplay": 1,
+  "attemptsCreated": 0,
+  "dispatchRowsCreated": 0
+}

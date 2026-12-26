@@ -1,0 +1,74 @@
+{
+  "layer": "real-rclone-local",
+  "scenarios": {
+    "offlinePartialAndRestart": {
+      "preState": "UNKNOWN_REMOTE",
+      "offlineBlindPuts": 0,
+      "restartState": "WAITING_REPLY",
+      "resumeNonReadyPuts": 0,
+      "putCountsByName": {
+        "START-HERE.md": 1,
+        "attachments.json": 1,
+        "context.md": 1,
+        "expected-output.md": 1,
+        "prompt.md": 1,
+        "task.json": 1,
+        "manifest.json": 1,
+        "READY.json": 1
+      },
+      "inspectFirst": true
+    },
+    "readyWrittenThenDrop": {
+      "preState": "UNKNOWN_REMOTE",
+      "readyPresentBeforeResume": true,
+      "resumeState": "WAITING_REPLY",
+      "resumePutCount": 0
+    },
+    "twoWindowConfirm": {
+      "bothOk": true,
+      "totalPutCount": 8,
+      "perFilePutCounts": {
+        "START-HERE.md": 1,
+        "attachments.json": 1,
+        "context.md": 1,
+        "expected-output.md": 1,
+        "prompt.md": 1,
+        "task.json": 1,
+        "manifest.json": 1,
+        "READY.json": 1
+      }
+    },
+    "differentDigest": {
+      "intent409": true,
+      "reducerState": "CONFLICT",
+      "reducerReason": "IDEMPOTENT_DIGEST_CONFLICT",
+      "replyConflict409": true
+    },
+    "conflictRetry": {
+      "sendState": "CONFLICT",
+      "retryStates": [
+        "CONFLICT",
+        "CONFLICT"
+      ],
+      "remoteConflictBytesUnchanged": true,
+      "readyAbsent": true,
+      "cancelRemoteCleaned": false,
+      "remoteFileKeptAfterCancel": true
+    },
+    "duplicateScanDownload": {
+      "scanCommittedRevisions": [
+        1,
+        1
+      ],
+      "downloadReplayed": true,
+      "downloadRowsDeltaOnReplay": 0,
+      "looseSamePathReused": true
+    }
+  },
+  "globalGuards": {
+    "snapshotCommits": 0,
+    "continuityScopeRevision": 0,
+    "attemptsCreated": 0,
+    "dispatchRowsCreated": 0
+  }
+}

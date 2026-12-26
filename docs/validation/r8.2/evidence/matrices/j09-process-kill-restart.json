@@ -1,0 +1,21 @@
+{
+  "pidBeforeCrash": 36052,
+  "pidAfterRestart": 29516,
+  "killedExit": {
+    "code": 1,
+    "signal": null
+  },
+  "restartReadyStoreRevision": 23,
+  "sendSocketDroppedByKill": true,
+  "beforeFileCount": 7,
+  "afterFileCount": 8,
+  "manifestAndStartHerePresentBeforeKill": true,
+  "readyAbsentBeforeRestart": true,
+  "readyPresentAfterResume": true,
+  "payloadBytesUnchanged": true,
+  "resumeState": "WAITING_REPLY",
+  "businessSnapshotRevisionBefore": 0,
+  "businessSnapshotRevisionAfter": 0,
+  "cleanStopExitCode": 0,
+  "stageOutUsed": "staged installation modules + staged web bundle"
+}

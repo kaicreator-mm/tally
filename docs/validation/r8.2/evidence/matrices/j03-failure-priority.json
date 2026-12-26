@@ -1,0 +1,29 @@
+{
+  "layer": "real-rclone-local",
+  "zeroFailure": {
+    "evidenceClass": "completion-claim",
+    "realFailureCount": 0,
+    "verifierProof": false
+  },
+  "negation": {
+    "evidenceClass": "unclassified",
+    "realFailureCount": 0
+  },
+  "mixed": {
+    "evidenceClass": "explicit-failure",
+    "realFailureCount": 1,
+    "firstPriorityKind": "real-failure",
+    "firstPriorityText": "导出测试失败"
+  },
+  "commandText": {
+    "executed": false,
+    "appliedToWorktree": false
+  },
+  "confirm": {
+    "revisionAfterFirst": 1,
+    "revisionAfterReplay": 1,
+    "verifiedTaskCount": 0,
+    "dispatched": false
+  },
+  "localOutboxUploads": 0
+}

@@ -1,0 +1,1409 @@
+{
+  "schemaVersion": 1,
+  "round": "R8.2",
+  "issue": 781,
+  "repository": "https://github.com/kaicreator-mm/tally",
+  "branch": "task/tally-v220-r82-exchange",
+  "generatedAt": "2026-12-26T04:43:17Z",
+  "classification": "IMPLEMENTER_SELF_TEST_SEPARATED_EVIDENCE_NOT_INDEPENDENT_FINAL_ACCEPTANCE",
+  "environment": {
+    "os": "win32",
+    "arch": "x64",
+    "node": "v24.21.0",
+    "rcloneVersion": "rclone v1.75.1 (real binary, isolated local alias backends)",
+    "chrome": "real Chrome via Python Playwright (synthetic projects and local synthetic test fixture only)"
+  },
+  "pins": {
+    "sourceSha": "d4278ec8c45455114a357127b659aaf4b0bfdabd",
+    "sourceTree": "2fc8e840346d6424e737407b740b8f0290cfed63",
+    "sourceRemoteBranchHeadVerifiedByLsRemote": "d4278ec8c45455114a357127b659aaf4b0bfdabd",
+    "t08JourneySourceCommit": "e9cba9601bbd248b2ac8bf052d0383ccdc62827f",
+    "t08JourneySourceTree": "54e24e41221c9a4ba7421336acd1a7490970a0e1",
+    "t08LastFullFivePassRunHeadSha": "8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e",
+    "t08LastFullFivePassRunTree": "34749371111f0df6491bf9a0107064d016948dce",
+    "hotfixes": {
+      "github422": "86b9b971b66b8806df007ce5a6cd7d8320bd6537",
+      "dialogEscape": "7abe726a20f49b12de10c21d05061f00333c2b52",
+      "writerLock": "8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e",
+      "h04PublicDependencyWhitelistTestOnly": "d4278ec8c45455114a357127b659aaf4b0bfdabd"
+    },
+    "nodeCommits": {
+      "T01": "9334bb899ec48f4470f2e27b2b7f2b4f6a683d54",
+      "T02": "81bd8b486cc5a23711866af7744588400eb5329d",
+      "T03": "2e768bdb1183f4730618eb427490c39381713e6d",
+      "T04": "dc7b4bd9cf0f210a28a27b5d225507c7684e67a3",
+      "T05": "4c1beae4c01d6bb42e76585b17f0dda299257d7c",
+      "T06": "ac1ff6a2aee92cd0714db4e88e23d223a913d6db",
+      "T07": "e166f86afb3c1fe4fa27dcd3ddcd49a0e061a5b2",
+      "T08": null
+    },
+    "stage": {
+      "pin": "46b7ac4bbf6dc546a4b9ad5bfc62422b15a3167643b2fc119aeb720bc0a4e222",
+      "files": 909,
+      "exitCode": 0,
+      "verified": true,
+      "command": "node scripts/v220/package/stage.mjs <fresh OUT>",
+      "pinStableAcrossCommits": "46b7ac4bbf6dc546a4b9ad5bfc62422b15a3167643b2fc119aeb720bc0a4e222 identical on T08 final 5/5 run and final R8.1 run-all (later commits e9cba960/d4278ec8 are test-only and do not alter staged runtime bytes)."
+    },
+    "r4Lock": {
+      "commit": "c0b03c7362f665f5b3ec2837173e9ea341631660",
+      "tree": "4d540012d87e3aa8bc4f06650a5b8ff5c3dd1fcc",
+      "package": "@kaicreator/de-exchange@0.1.0-alpha.4",
+      "sourceLockSha256": "765392777d50ea9d3313f705d60fd3d5de810a37e4d5692b564eb1c975eef227"
+    },
+    "deEvidence": {
+      "commit": "de32a60b05a3168ea8bf459d733b3fed3ae67672",
+      "tree": "b6bd98e6f0aa62ee4fb3f6ca3f78c63577eff954",
+      "branch": "task/domain-elements-r4-exchange",
+      "remoteBranchHeadVerifiedByLsRemote": "de32a60b05a3168ea8bf459d733b3fed3ae67672"
+    },
+    "r81Base": {
+      "commit": "d1b8a9f7dd387fc7bfbaf1645c52f70ab8e5b00b",
+      "note": "R8.1 基线提交；原工位与历史 R8.1/R8.1-delta 证据目录与 SHA256SUMS 未修改。"
+    },
+    "sdk": {
+      "package": "@kaicreator/domain-harness@0.11.11",
+      "coreSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+      "verifiedByUnmodifiedCheckBytes": true
+    },
+    "evidenceCommitNote": "本报告不内嵌本证据提交自身的 EVIDENCE_SHA/TREE（避免写入未知值）；由主会话提交并推送本证据后从 GitHub 回读给出。"
+  },
+  "statusSummary": {
+    "nodeTestsT01ToT08": {
+      "tests": 130,
+      "pass": 130,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "r82JourneysJ01ToJ12": {
+      "total": 12,
+      "PASS": 10,
+      "FAIL": 0,
+      "NOT_RUN": 2,
+      "ENV_BLOCKED": 0
+    },
+    "r81LocalMatrixFinal": {
+      "rows": 44,
+      "pass": 44,
+      "fail": 0
+    },
+    "r81RunAllFinal": {
+      "allPass": true,
+      "A": "21/21",
+      "B": "13/13",
+      "JMain": "15/15",
+      "extra": "4/4"
+    },
+    "webUnitTests": {
+      "pass": 171,
+      "fail": 0
+    },
+    "typechecks": {
+      "contracts": 0,
+      "business": 0,
+      "host": 0,
+      "web": 0
+    },
+    "productionBuild": {
+      "exitCode": 0
+    },
+    "realDrive": "NOT_RUN",
+    "humanGeminiWeb": "NOT_RUN"
+  },
+  "nodeTestMatrix": [
+    {
+      "id": "T01",
+      "title": "Drive 配置与 Host 接线",
+      "command": "node --test \"tests/v220/nodes/R82/T01/*.test.mjs\"",
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "status": "PASS",
+      "layers": [
+        "pure",
+        "fake-runner",
+        "real-rclone-local",
+        "installed-host"
+      ],
+      "nodeCommit": "9334bb899ec48f4470f2e27b2b7f2b4f6a683d54"
+    },
+    {
+      "id": "T02",
+      "title": "Drive 收件扫描与私有暂存下载",
+      "command": "node --test \"tests/v220/nodes/R82/T02/*.test.mjs\"",
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "status": "PASS",
+      "layers": [
+        "pure",
+        "fake-runner",
+        "real-rclone-local"
+      ],
+      "nodeCommit": "81bd8b486cc5a23711866af7744588400eb5329d"
+    },
+    {
+      "id": "T03",
+      "title": "材料分类、预览与接管",
+      "command": "node --test \"tests/v220/nodes/R82/T03/*.test.mjs\"",
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "status": "PASS",
+      "layers": [
+        "pure",
+        "fake-runner",
+        "real-rclone-local"
+      ],
+      "nodeCommit": "2e768bdb1183f4730618eb427490c39381713e6d"
+    },
+    {
+      "id": "T04",
+      "title": "GitHub 提交绑定上下文与 422 热修复",
+      "command": "node --test \"tests/v220/nodes/R82/T04/*.test.mjs\"",
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "status": "PASS",
+      "layers": [
+        "pure",
+        "fake-runner",
+        "real-github-get"
+      ],
+      "nodeCommit": "dc7b4bd9cf0f210a28a27b5d225507c7684e67a3",
+      "hotfixCommits": [
+        "86b9b971b66b8806df007ce5a6cd7d8320bd6537"
+      ],
+      "note": "22 pre-hotfix tests + 3 GitHub 422 tests (fake unit, fake HTTP preview, real GitHub read-only counterexample)."
+    },
+    {
+      "id": "T05",
+      "title": "Gemini Web 发件与回交关联",
+      "command": "node --test \"tests/v220/nodes/R82/T05/*.test.mjs\"",
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "status": "PASS",
+      "layers": [
+        "pure",
+        "fake-runner",
+        "real-rclone-local"
+      ],
+      "nodeCommit": "4c1beae4c01d6bb42e76585b17f0dda299257d7c"
+    },
+    {
+      "id": "T06",
+      "title": "共用交接对话框与 Escape 热修复",
+      "command": "node --test \"tests/v220/nodes/R82/T06/*.test.mjs\"",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "status": "PASS",
+      "layers": [
+        "pure",
+        "fake-runner",
+        "installed-browser"
+      ],
+      "nodeCommit": "ac1ff6a2aee92cd0714db4e88e23d223a913d6db",
+      "hotfixCommits": [
+        "7abe726a20f49b12de10c21d05061f00333c2b52"
+      ],
+      "note": "8 pre-hotfix tests + 2 document-Escape tests (source check + real Chrome body-focus Escape / single onClose / Tab trap)."
+    },
+    {
+      "id": "T07",
+      "title": "并发恢复、幂等与未发送撤销",
+      "command": "node --test \"tests/v220/nodes/R82/T07/*.test.mjs\"",
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "status": "PASS",
+      "layers": [
+        "pure",
+        "fake-runner",
+        "real-rclone-local",
+        "installed-host"
+      ],
+      "nodeCommit": "e166f86afb3c1fe4fa27dcd3ddcd49a0e061a5b2"
+    },
+    {
+      "id": "T08",
+      "title": "安装版与分层验收旅程",
+      "command": "node --test \"tests/v220/nodes/R82/T08/*.test.mjs\"",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "status": "PASS",
+      "layers": [
+        "pure",
+        "installed-browser",
+        "real-rclone-local",
+        "real-drive",
+        "human-gemini-web"
+      ],
+      "journeySourceCommit": "e9cba9601bbd248b2ac8bf052d0383ccdc62827f",
+      "journeySourceTree": "54e24e41221c9a4ba7421336acd1a7490970a0e1",
+      "note": "4 pure gating/aggregation tests + 1 full layered journey replay test. Last full 5/5 pass ran at 8b83acd6 (log coordinator-focused-final-3.log); journey source commit e9cba960 and H04 test-only commit d4278ec8 follow without changing staged runtime bytes (identical stage pin)."
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J01",
+      "title": "干净安装，配置缺失与恢复",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 26,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0,
+        0
+      ],
+      "command": "node scripts/v220/package/stage.mjs OUT + staged start.mjs child (no rclone/exchange) init/open + staged startInstalled probe recovery || python tests/v220/journeys/r82/browser_j10.py (Settings Drive tab bad-key probe -> sanitized alert -> corrected probe -> Save mapping GUI)",
+      "expected": "无配置时旧回交可用；连接失败可改配置重试；页面与错误响应不显示本机路径和凭据；分层验证 installed-host 与 installed-browser",
+      "layers": [
+        {
+          "layer": "installed-host",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 18,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "node scripts/v220/package/stage.mjs OUT + staged start.mjs child (no rclone/exchange) init/open + staged startInstalled probe recovery",
+          "expected": "clean installed Host boots without rclone; exchange probe UNCONFIGURED sanitized; R8.1 handoff works; bad executable probe error has no local path/secret; corrected config probe+bind recovers",
+          "reasons": [],
+          "observedHighlights": {
+            "cleanChildUnconfiguredProbeCode": "UNCONFIGURED",
+            "cleanChildR81HandoffOk": true,
+            "missingExecutableProbeStatus": 422,
+            "missingExecutableProbeErrorCode": "UNCONFIGURED",
+            "recoveredProbeVersion": "v1.75.1",
+            "recoveredMappingBound": true,
+            "rcloneExe": "<RCLONE_EXE>"
+          }
+        },
+        {
+          "layer": "installed-browser",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 8,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "python tests/v220/journeys/r82/browser_j10.py (Settings Drive tab bad-key probe -> sanitized alert -> corrected probe -> Save mapping GUI)",
+          "expected": "in installed Host+Chrome Settings GUI, connection failure shows actionable alert without local paths/secrets and corrected logical config recovers probe and saves mapping",
+          "reasons": [],
+          "observedHighlights": {}
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j01-installed-recovery.json"
+      ]
+    },
+    {
+      "id": "J02",
+      "title": "本地真实 rclone 适配",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 20,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0
+      ],
+      "command": "staged createRcloneAdapter (real rclone v1.75.1 isolated local alias) + staged inspectExchangePackage + staged Host T02 scan",
+      "expected": "真实本地 rclone 下中文和空格、空文件、超限、错摘要、缺 READY、不可覆盖及无关文件不变全部满足",
+      "layers": [
+        {
+          "layer": "real-rclone-local",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 20,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "staged createRcloneAdapter (real rclone v1.75.1 isolated local alias) + staged inspectExchangePackage + staged Host T02 scan",
+          "expected": "临时双目录：中文和空格、空文件往返、超限拒绝、错摘要拒绝、缺 READY 为 PARTIAL、不可覆盖冲突、目标已有无关文件内容/mtime 不变",
+          "reasons": [],
+          "observedHighlights": {
+            "layer": "real-rclone-local",
+            "rcloneVersion": "rclone v1.75.1",
+            "chineseRoundtripSha256": "28b49495df45b8a97993f247d572b6a0ce355b25c15d54c160b1d9b968505171",
+            "emptySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "overwriteErrorCode": "CONFLICT",
+            "wrongDigestErrorCode": "INTEGRITY",
+            "overLimitErrorCode": "LIMIT",
+            "readOnlyWriteErrorCode": "DENIED",
+            "missingReadyStatus": "PARTIAL",
+            "wrongManifestExpectedComplete": false,
+            "readyStatus": "CHECKED",
+            "unrelatedFileShaUnchanged": true,
+            "unrelatedFileMtimeUnchanged": true,
+            "overLimitTargetCreated": false
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j02-real-rclone-local.json"
+      ]
+    },
+    {
+      "id": "J03",
+      "title": "导入 Gemini 散件（混合失败文本）",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 14,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0
+      ],
+      "command": "staged Host (real local rclone T02 scan+download -> T03 material-preview/material-confirm HTTP)",
+      "expected": "混合文本失败优先、候选可确认但不提升验证等级、文本指令不执行",
+      "layers": [
+        {
+          "layer": "real-rclone-local",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 14,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "staged Host (real local rclone T02 scan+download -> T03 material-preview/material-confirm HTTP)",
+          "expected": "“列表已完成，171/171，0 失败；导出测试失败”失败优先，0失败为 completion-claim，否定不判真失败，文本含指令不执行，确认不升级验证/不派发",
+          "reasons": [],
+          "observedHighlights": {
+            "layer": "real-rclone-local",
+            "localOutboxUploads": 0
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j03-failure-priority.json"
+      ]
+    },
+    {
+      "id": "J04",
+      "title": "回交代码（同基线/过期 diff/ZIP 越界与工作树不变）",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 20,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0,
+        0
+      ],
+      "command": "staged business previewCodeDiff and inspectZipBytes (pure static checks) || HTTP material-preview/material-confirm (baselineProvider local fixture + default staged registerRoutes ZIP) over real local rclone staging",
+      "expected": "同基线与过期 diff 差异/冲突可读，ZIP 越界安全拦截，预览与确认后工作树 hash/HEAD/status 完全不变",
+      "layers": [
+        {
+          "layer": "pure",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 8,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "staged business previewCodeDiff and inspectZipBytes (pure static checks)",
+          "expected": "同基线 diff baselineMatch true；过期/异基线 diff 冲突明确；普通 ZIP 安全展开；越界/软链接 ZIP 拒绝且不返回提取文件",
+          "reasons": [],
+          "observedHighlights": {
+            "cleanBaselineMatch": true,
+            "staleBaselineMatch": false,
+            "staleConflictCount": 1,
+            "normalZipSafe": true,
+            "evilZipSafe": false,
+            "evilZipExtractedFiles": 0,
+            "unsafeEntryCount": 3,
+            "scriptsExecuted": 0
+          }
+        },
+        {
+          "layer": "real-rclone-local",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 12,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "HTTP material-preview/material-confirm (baselineProvider local fixture + default staged registerRoutes ZIP) over real local rclone staging",
+          "expected": "代码同基线/过期 diff 经 HTTP 预览与确认，普通/越界 ZIP HTTP 预览安全；原工作树 git HEAD、status、文件 hash 前后不变，无派发",
+          "reasons": [],
+          "observedHighlights": {
+            "layer": "real-rclone-local",
+            "cleanBaselineMatchHttp": true,
+            "staleBaselineMatchHttp": false,
+            "staleConflictsHttp": 1,
+            "normalZipSafeHttp": true,
+            "evilZipSafeHttp": false,
+            "worktreeHeadUnchanged": true,
+            "worktreeStatusUnchanged": true,
+            "worktreeDirtyStatusNonEmptyBefore": true,
+            "confirmRevisionFirst": 1,
+            "confirmRevisionReplay": 1,
+            "attemptsCreated": 0,
+            "dispatchRowsCreated": 0
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j04-code-zip-pure.json",
+        "evidence/matrices/j04-http-worktree-invariants.json"
+      ]
+    },
+    {
+      "id": "J05",
+      "title": "回交数据（CSV/JSONL 重复与坏行 + MT-Pruning 独立缺口）",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 8,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0
+      ],
+      "command": "staged Host T02 real local rclone staging -> T03 material-preview/material-confirm HTTP (CSV/JSONL duplicates + exact bad lines)",
+      "expected": "合成 CSV/JSONL 重复与坏行行号数量准确，不训练不回写；未指定获准 MT-Pruning 目录时独立缺口单列",
+      "layers": [
+        {
+          "layer": "real-rclone-local",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 8,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "staged Host T02 real local rclone staging -> T03 material-preview/material-confirm HTTP (CSV/JSONL duplicates + exact bad lines)",
+          "expected": "CSV 坏行列号/数量与重复行准确，JSONL 物理坏行号准确，登记为 candidate-dataset 不可训练，不全称验证通过",
+          "reasons": [],
+          "observedHighlights": {
+            "layer": "real-rclone-local"
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j05-data-preview.json"
+      ]
+    },
+    {
+      "id": "J06",
+      "title": "提交后发件（当前 T07 已推送非 main commit/tree）",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 27,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0,
+        0
+      ],
+      "command": "staged createFetchTransport + createGithubCommitContextReader + staged Host HTTP context-preview/context-verify/prepare/recover (real GitHub GET only) || staged Host HTTP context-preview/prepare/send with simulated GitHub branch head movement (fake Github transport, real local rclone backend)",
+      "expected": "真实 GitHub GET-only 核对 T07 commit/tree；未推送、远端移动、跨项目均拒绝；只读准备零上传、用户可取消；fake 与真实 GitHub 分层不互签",
+      "layers": [
+        {
+          "layer": "real-github-get",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 20,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "staged createFetchTransport + createGithubCommitContextReader + staged Host HTTP context-preview/context-verify/prepare/recover (real GitHub GET only)",
+          "expected": "真实非 main ref 上 T07 已推送 commit e166f86a… 与 tree bd213ad9… 经 GET 核对一致；未推送/跨项目拒绝；只读准备零上传、用户可取消；所有 GitHub 请求仅 GET",
+          "reasons": [],
+          "observedHighlights": {
+            "layer": "real-github-get",
+            "branchRef": "task/tally-v220-r82-exchange",
+            "liveBranchHead": "8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e",
+            "branchHeadEqualsT07": false,
+            "t07CommitSha": "e166f86afb3c1fe4fa27dcd3ddcd49a0e061a5b2",
+            "t07TreeSha": "bd213ad929d97218205e063776349ab4d1a7ee92",
+            "t07TreeEntryCount": 38,
+            "t07ReachableFromBranch": true,
+            "latestPreviewSha": "8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e",
+            "unpushedPreviewStatus": 422,
+            "unpushedPreviewCode": "NOT_FOUND",
+            "unpushedPreviewReason": "REMOTE_COMMIT_MISSING",
+            "unpushedPrepareStatus": 422,
+            "serviceGithubGetsCount": 5,
+            "crossProjPrepareStatus": 404,
+            "contextVerifyStatus": 200,
+            "nonHistoryMovedStatus": 409,
+            "cancelState": "CANCELLED",
+            "sendAfterCancelStatus": 409,
+            "remoteOutboxFilesAfterAllRefusals": 0,
+            "realGithubGets": 10,
+            "realGithubNonGetRequests": 0
+          }
+        },
+        {
+          "layer": "fake-runner",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 7,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "staged Host HTTP context-preview/prepare/send with simulated GitHub branch head movement (fake Github transport, real local rclone backend)",
+          "expected": "prepare 后模拟远端分支 HEAD 移动时 context-verify 与 send 均 409 STALE 拒绝且零上传",
+          "reasons": [],
+          "observedHighlights": {
+            "layer": "fake-runner",
+            "contextVerifyStatus": 409,
+            "contextVerifyCode": "STALE",
+            "sendStatusAfterDrift": 409,
+            "sendErrorCodeAfterDrift": "STALE",
+            "adapterPutCalls": 0,
+            "remoteFilesAfterDrift": 0
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j06-real-github-get.json",
+        "evidence/matrices/j06-branch-drift-fake.json"
+      ]
+    },
+    {
+      "id": "J07",
+      "title": "真实 Drive（仅显式获准专用测试根）",
+      "status": "NOT_RUN",
+      "reasonCode": "REAL_DRIVE_EXPLICIT_APPROVAL_MISSING",
+      "uniqueGaps": [
+        "REAL_DRIVE_EXPLICIT_APPROVAL_MISSING"
+      ],
+      "passFailSkip": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [],
+      "command": "pure gate evaluateRealDriveGate + buildRealDrivePlanIfApproved (no real Drive command executed)",
+      "expected": "仅在操作者显式给出 4 项许可且根为非裸子目录时执行上传/远端回读/列举/重启再拉取/逐字节校验；否则 NOT_RUN 单列唯一外因缺口，绝不推断许可",
+      "layers": [
+        {
+          "layer": "real-drive",
+          "status": "NOT_RUN",
+          "passFailSkip": {
+            "pass": 0,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": null,
+          "command": "real-drive layer NOT_RUN (zero real Drive API/rclone calls made)",
+          "expected": "real Drive upload + readback SHA-256 + list + Store reopen pull + non-overwrite proof on approved subfolder",
+          "reasons": [
+            "Explicit operator-approved real Drive test root and 4-part permission are not provided in this environment; recorded NOT_RUN with single external gap code REAL_DRIVE_EXPLICIT_APPROVAL_MISSING."
+          ],
+          "observedHighlights": {
+            "gateAllowed": false,
+            "gateCode": "REAL_DRIVE_EXPLICIT_APPROVAL_MISSING",
+            "realDriveCallsMade": 0,
+            "uploadedBytes": 0,
+            "userDrivePermissionInferred": false,
+            "userRcloneConfigRead": false
+          }
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "J08",
+      "title": "真实 Gemini Web（人工打开最小材料并交回文件）",
+      "status": "NOT_RUN",
+      "reasonCode": "GEMINI_HUMAN_SESSION_NOT_STARTED",
+      "uniqueGaps": [
+        "GEMINI_HUMAN_SESSION_NOT_STARTED"
+      ],
+      "passFailSkip": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [],
+      "command": "real staged Host T04 context-preview + T05 prepare + package-download (read-only prepare; zero upload) + evaluateGeminiManualGate",
+      "expected": "未启动真实 Gemini 人工会话时 J08 为 NOT_RUN（外因唯一缺口），保留短启动词与最小包与具体待办；绝不人工仿冒回交、绝不使用模型 API 或浏览器自动化登录 Gemini",
+      "layers": [
+        {
+          "layer": "human-gemini-web",
+          "status": "NOT_RUN",
+          "passFailSkip": {
+            "pass": 0,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": null,
+          "command": "human-gemini-web manual session NOT_RUN (no Gemini session started by operator)",
+          "expected": "human opens authorized minimal Drive material in Gemini Web and returns a document/file, then human confirms diff in Tally",
+          "reasons": [
+            "Real Gemini Web human session has not been started in this environment; recorded NOT_RUN under human-gemini-web layer only, never substituted by pure or fake-runner layers."
+          ],
+          "observedHighlights": {
+            "started": false,
+            "humanSimulationPerformed": false,
+            "geminiBrowserAutomationUsed": false,
+            "modelApiCalled": false,
+            "launchTextPreparedAndVerified": false
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/j08/J08-manual-todo.json",
+        "evidence/j08/manual-steps.txt",
+        "evidence/j08/launch-text.txt",
+        "evidence/j08/minimal-package.zip"
+      ]
+    },
+    {
+      "id": "J09",
+      "title": "半包与并发（断网/READY 掉线/两窗口/异摘要/冲突/重复扫描/进程重启）",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 56,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0,
+        0
+      ],
+      "command": "real local rclone + real Store close/openKnown restart across partial-offline, READY-drop, two-window send, digest conflict, remote conflict retry and duplicate scan/download || real child Node process on staged modules serving staged OUT/web -> SIGKILL after manifest upload -> new OS child process openKnown reopen -> HTTP recovery-operation restart-resume",
+      "expected": "断网半包与 READY 掉线恢复幂等、两窗口单写者、异摘要冲突保留原回执、冲突重试不覆盖且取消不删远端、重复扫描/下载幂等、真实子进程 SIGKILL 重启恢复，无重复任务/派发/业务提交/远端删除",
+      "layers": [
+        {
+          "layer": "real-rclone-local",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 36,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "real local rclone + real Store close/openKnown restart across partial-offline, READY-drop, two-window send, digest conflict, remote conflict retry and duplicate scan/download",
+          "expected": "断网不盲传、恢复先查远端、写完 READY 掉线零重写、两窗口单写者不重复上传、异摘要冲突保留原回执、冲突重试不覆盖、重复扫描/下载幂等、零重复任务/派发/业务提交",
+          "reasons": [],
+          "observedHighlights": {
+            "layer": "real-rclone-local"
+          }
+        },
+        {
+          "layer": "installed-host",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 20,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "real child Node process on staged modules serving staged OUT/web -> SIGKILL after manifest upload -> new OS child process openKnown reopen -> HTTP recovery-operation restart-resume",
+          "expected": "真实子进程在 manifest 上传后被 SIGKILL 强杀；新进程 openKnown 重开 Store 后恢复先查远端、READY 验证通过、远端载荷摘要不重复、业务 Snapshot revision 不变",
+          "reasons": [],
+          "observedHighlights": {
+            "pidBeforeCrash": 36052,
+            "pidAfterRestart": 29516,
+            "restartReadyStoreRevision": 23,
+            "sendSocketDroppedByKill": true,
+            "beforeFileCount": 7,
+            "afterFileCount": 8,
+            "manifestAndStartHerePresentBeforeKill": true,
+            "readyAbsentBeforeRestart": true,
+            "readyPresentAfterResume": true,
+            "payloadBytesUnchanged": true,
+            "resumeState": "WAITING_REPLY",
+            "businessSnapshotRevisionBefore": 0,
+            "businessSnapshotRevisionAfter": 0,
+            "cleanStopExitCode": 0,
+            "stageOutUsed": "staged installation modules + staged web bundle"
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j09-part-a-real-rclone.json",
+        "evidence/matrices/j09-process-kill-restart.json"
+      ]
+    },
+    {
+      "id": "J10",
+      "title": "安装版浏览器（真实 staged Host + Chrome 390/1280 中英/非默认分支/切项目/刷新）",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 39,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0
+      ],
+      "command": "node scripts/v220/package/stage.mjs OUT -> startInstalled staged Host -> python tests/v220/journeys/r82/browser_j10.py (real Chrome pure GUI)",
+      "expected": "安装版 staged Host 与真实 Chrome 纯 GUI 从设置到交接和恢复，390/1280、中英文、非默认分支跨入口一致，切项目隔离，刷新一致",
+      "layers": [
+        {
+          "layer": "installed-browser",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 39,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "node scripts/v220/package/stage.mjs OUT -> startInstalled staged Host -> python tests/v220/journeys/r82/browser_j10.py (real Chrome pure GUI)",
+          "expected": "安装版真实 Host+Chrome 从设置到任务交接及恢复（UNKNOWN_REMOTE->recover READY），390/1280、中英文、Chat/工作台/DAG 同非默认分支，切项目不泄漏、刷新后下一步一致",
+          "reasons": [],
+          "observedHighlights": {
+            "layer": "installed-browser",
+            "exitCodeOfPython": 0,
+            "packageId": "pkg-74df983d6855d671b498",
+            "branchRef": "task/tally-v220-r82-exchange",
+            "screenshotsCount": 13,
+            "checksCount": 22,
+            "finalSendStateAfterRecover": "状态：WAITING_REPLY",
+            "exchangeBrowserStillTouched": false,
+            "pureGuiOnly": true,
+            "pageEvaluateUsed": false,
+            "routeMocksUsed": false
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j10-browser-summary.json",
+        "evidence/screenshots/j10-01-settings-probe-error.png",
+        "evidence/screenshots/j10-02-settings-outbox-bound.png",
+        "evidence/screenshots/j10-03-settings-both-mapped.png",
+        "evidence/screenshots/j10-04-workbench-1280-zh-nonmain.png",
+        "evidence/screenshots/j10-05-gui-send-unknown-remote.png",
+        "evidence/screenshots/j10-06-gui-recovered-ready.png",
+        "evidence/screenshots/j10-07-dag-same-branch-package.png",
+        "evidence/screenshots/j10-08-after-reload-consistent.png",
+        "evidence/screenshots/j10-09-chat-nonmain-branch.png",
+        "evidence/screenshots/j10-10-mobile-390-zh.png",
+        "evidence/screenshots/j10-11-project-b-unconfigured-isolated.png",
+        "evidence/screenshots/j10-12-desktop-1280-en.png",
+        "evidence/screenshots/j10-13-mobile-390-en.png"
+      ]
+    },
+    {
+      "id": "J11",
+      "title": "跨仓复用与回退（四个 R4 ID 实际加载与停用回退）",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0,
+        0
+      ],
+      "command": "staged OUT elements.ts verifyLocalR4Snapshot + callElement 4 IDs + staged adapter/package-check observer + staged Host HTTP probe onElementCall || staged startInstalled with exchange.enabled=false -> HTTP exchange/probe + R8.1 POST/GET /continuity/handoff + copy prompt formatter",
+      "expected": "Tally 安装版实际加载 E04/R4 锁定实现并证明四个 ID 生效；停用新功能后 R8.1 复制粘贴交接仍可用",
+      "layers": [
+        {
+          "layer": "installed-host",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 15,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "staged OUT elements.ts verifyLocalR4Snapshot + callElement 4 IDs + staged adapter/package-check observer + staged Host HTTP probe onElementCall",
+          "expected": "Tally（安装版 staged OUT）实际加载锁定 R4 快照并注入可观测结果证明四个 ID 全部生效",
+          "reasons": [],
+          "observedHighlights": {
+            "r4SnapshotOk": true,
+            "r4Commit": "c0b03c7362f665f5b3ec2837173e9ea341631660",
+            "r4Tree": "4d540012d87e3aa8bc4f06650a5b8ff5c3dd1fcc",
+            "r4PackageVersion": "0.1.0-alpha.4",
+            "r4CheckedFiles": 8,
+            "httpProbeStatus": 200,
+            "httpProbeStorageRcloneObserved": true
+          }
+        },
+        {
+          "layer": "installed-host",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 6,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "staged startInstalled with exchange.enabled=false -> HTTP exchange/probe + R8.1 POST/GET /continuity/handoff + copy prompt formatter",
+          "expected": "停用新功能（exchange enabled=false）后 exchange probe 明确 EXCHANGE_DISABLED 拒绝，R8.1 生成交接、读回与复制启动词仍可用",
+          "reasons": [],
+          "observedHighlights": {
+            "exchangeDisabledProbeCode": "EXCHANGE_DISABLED",
+            "handoffCreatedStatus": 200,
+            "handoffReadbackStatus": 200,
+            "handoffId": "ho-2d89543bfe4f216e298dd2cb234e018d",
+            "copyPromptChars": 2074,
+            "copyPromptIncludesTaskId": true
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j11-disabled-fallback.json"
+      ]
+    },
+    {
+      "id": "J12",
+      "title": "旧能力保护（D01/D02C/D03/回交幂等/失联未知不重派/CLI/MCP/打包与类型检查）",
+      "status": "PASS",
+      "reasonCode": null,
+      "uniqueGaps": [],
+      "passFailSkip": {
+        "pass": 30,
+        "fail": 0,
+        "skip": 0
+      },
+      "exitCodes": [
+        0,
+        0,
+        0
+      ],
+      "command": "child node --test --test-reporter=tap over R8.1 D01/D02C/D03/C05/C06/H10/C10/C09 suites with unmodified childEnv() || staged integrity.verify + sdk-digest.checkBytes(core) + start.mjs child init/open + staged Host CLI/MCP parity + tamper copy UNVERIFIED_PACKAGE refusal || node tsc --noEmit -p {packages/tally-contracts,packages/tally-engineering-business,apps/tally-host,apps/tally-web}/tsconfig.json",
+      "expected": "复验 R8.1 D01 分支、D02C 零失败与混合失败、D03 路径、回交幂等、失联未知不重派、CLI/MCP、受影响打包（pin 与篡改拒绝）与四个类型检查全部通过",
+      "layers": [
+        {
+          "layer": "fake-runner",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 6,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "child node --test --test-reporter=tap over R8.1 D01/D02C/D03/C05/C06/H10/C10/C09 suites with unmodified childEnv()",
+          "expected": "D01 分支/scope、D02C 零失败与混合失败、D03 路径、回交幂等、失联未知不重派、CLI/MCP 既有测试全部 PASS（0 fail, 0 skipped）",
+          "reasons": [],
+          "observedHighlights": {
+            "r81SubTestPassTotal": 123,
+            "r81SubTestFailTotal": 0,
+            "r81SubTestSkipTotal": 0
+          }
+        },
+        {
+          "layer": "installed-host",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 20,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "staged integrity.verify + sdk-digest.checkBytes(core) + start.mjs child init/open + staged Host CLI/MCP parity + tamper copy UNVERIFIED_PACKAGE refusal",
+          "expected": "安装包完整性 pin 可验证、SDK 原包 SHA-256 精确匹配、篡改包拒绝启动、安装版 Host 与 CLI/MCP 结果一致且 MCP 只读拒绝 dispatch",
+          "reasons": [],
+          "observedHighlights": {
+            "integrityPinVerified": true,
+            "packagePin": "46b7ac4bbf6dc546a4b9ad5bfc62422b15a3167643b2fc119aeb720bc0a4e222",
+            "packageFiles": 909,
+            "sdkCoreSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+            "sdkCoreBytes": 1412226,
+            "sdkPinMatched": true,
+            "cliStatusExit": 0,
+            "cliPreviewExit": 0,
+            "tamperRefusedExit": 1,
+            "tamperErrorCodeMatched": true
+          }
+        },
+        {
+          "layer": "typecheck",
+          "status": "PASS",
+          "passFailSkip": {
+            "pass": 4,
+            "fail": 0,
+            "skip": 0
+          },
+          "exitCode": 0,
+          "command": "node tsc --noEmit -p {packages/tally-contracts,packages/tally-engineering-business,apps/tally-host,apps/tally-web}/tsconfig.json",
+          "expected": "Contracts、Business、Host、Web 四个 tsc --noEmit 均 exit 0",
+          "reasons": [],
+          "observedHighlights": {
+            "allPass": true
+          }
+        }
+      ],
+      "evidence": [
+        "evidence/matrices/j12-r81-subtests-summary.json",
+        "evidence/matrices/j12-staged-package-and-sdk.json",
+        "evidence/matrices/j12-typechecks.json"
+      ]
+    }
+  ],
+  "byLayer": {
+    "canonical": {
+      "pure": {
+        "layers": 1,
+        "pass": 1,
+        "fail": 0,
+        "notRun": 0,
+        "envBlocked": 0,
+        "skip": 0,
+        "checkPass": 8,
+        "checkFail": 0
+      },
+      "fake-runner": {
+        "layers": 2,
+        "pass": 2,
+        "fail": 0,
+        "notRun": 0,
+        "envBlocked": 0,
+        "skip": 0,
+        "checkPass": 13,
+        "checkFail": 0
+      },
+      "real-rclone-local": {
+        "layers": 5,
+        "pass": 5,
+        "fail": 0,
+        "notRun": 0,
+        "envBlocked": 0,
+        "skip": 0,
+        "checkPass": 90,
+        "checkFail": 0
+      },
+      "real-drive": {
+        "layers": 1,
+        "pass": 0,
+        "fail": 0,
+        "notRun": 1,
+        "envBlocked": 0,
+        "skip": 0,
+        "checkPass": 0,
+        "checkFail": 0
+      },
+      "human-gemini-web": {
+        "layers": 1,
+        "pass": 0,
+        "fail": 0,
+        "notRun": 1,
+        "envBlocked": 0,
+        "skip": 0,
+        "checkPass": 0,
+        "checkFail": 0
+      },
+      "installed-browser": {
+        "layers": 2,
+        "pass": 2,
+        "fail": 0,
+        "notRun": 0,
+        "envBlocked": 0,
+        "skip": 0,
+        "checkPass": 47,
+        "checkFail": 0
+      }
+    },
+    "additional": {
+      "installed-host": {
+        "layers": 5,
+        "pass": 5,
+        "fail": 0,
+        "notRun": 0,
+        "envBlocked": 0,
+        "skip": 0,
+        "checkPass": 79,
+        "checkFail": 0
+      },
+      "real-github-get": {
+        "layers": 1,
+        "pass": 1,
+        "fail": 0,
+        "notRun": 0,
+        "envBlocked": 0,
+        "skip": 0,
+        "checkPass": 20,
+        "checkFail": 0
+      },
+      "typecheck": {
+        "layers": 1,
+        "pass": 1,
+        "fail": 0,
+        "notRun": 0,
+        "envBlocked": 0,
+        "skip": 0,
+        "checkPass": 4,
+        "checkFail": 0
+      }
+    }
+  },
+  "layerSeparationNote": "六个规范层级 pure / fake-runner / real-rclone-local / real-drive / human-gemini-web / installed-browser 分开统计；额外子层 installed-host（安装版非浏览器 Host/CLI 层）、real-github-get（真实 GitHub GET-only 层）与 typecheck（类型检查层）在 byLayer.additional 单列。任何 pure/fake-runner 层结果都未用来代签 real-drive 或 human-gemini-web PASS（layerSigningConsistent=true）。",
+  "r81LocalMatrix": {
+    "firstRunFailure": {
+      "status": "FAIL",
+      "total": 44,
+      "passRows": 42,
+      "failedRows": [
+        {
+          "id": "reg-H04",
+          "tests": 68,
+          "pass": 66,
+          "fail": 2,
+          "exitCode": 1
+        },
+        {
+          "id": "stage-mjs-final",
+          "exitCode": 1,
+          "errorCode": "EEXIST"
+        }
+      ],
+      "headSha": "e9cba9601bbd248b2ac8bf052d0383ccdc62827f",
+      "sourceTree": "54e24e41221c9a4ba7421336acd1a7490970a0e1",
+      "evidence": "evidence/logs/local-matrix-first-and-final-summary.json"
+    },
+    "finalRun": {
+      "status": "PASS",
+      "total": 44,
+      "passRows": 44,
+      "failRows": 0,
+      "exitCode": 0,
+      "headSha": "d4278ec8c45455114a357127b659aaf4b0bfdabd",
+      "sourceTree": "2fc8e840346d6424e737407b740b8f0290cfed63",
+      "h04": "68/68 PASS",
+      "stageMjsFinal": "PASS exit 0",
+      "m01": "15/15 PASS",
+      "evidence": "evidence/logs/local-matrix-first-and-final-summary.json"
+    }
+  },
+  "r81RunAll": {
+    "status": "PASS",
+    "allPass": true,
+    "headSha": "d4278ec8c45455114a357127b659aaf4b0bfdabd",
+    "sourceTree": "2fc8e840346d6424e737407b740b8f0290cfed63",
+    "stagePin": "46b7ac4bbf6dc546a4b9ad5bfc62422b15a3167643b2fc119aeb720bc0a4e222",
+    "stageFiles": 909,
+    "A": {
+      "status": "PASS",
+      "pass": 21,
+      "fail": 0
+    },
+    "B": {
+      "status": "PASS",
+      "pass": 13,
+      "fail": 0
+    },
+    "JMain": {
+      "pass": 15,
+      "fail": 0,
+      "ids": [
+        "J01",
+        "J02",
+        "J03",
+        "J04",
+        "J05",
+        "J06",
+        "J07",
+        "J08",
+        "J09",
+        "J10",
+        "J11",
+        "J12",
+        "J13",
+        "J14",
+        "J15"
+      ]
+    },
+    "extra": {
+      "pass": 4,
+      "fail": 0
+    },
+    "evidence": "evidence/logs/run-all-final-summary.json"
+  },
+  "typecheckWebBuildStageRealLayers": {
+    "fourPackageTscNoEmitExitCodes": {
+      "contracts": 0,
+      "business": 0,
+      "host": 0,
+      "web": 0
+    },
+    "webNpmTest": {
+      "pass": 171,
+      "fail": 0,
+      "skipped": 0
+    },
+    "webNpmBuildExitCode": 0,
+    "stageMjsExitCode": 0,
+    "runtimeGateOk": true,
+    "realChromeVerified": true,
+    "realLocalRcloneVerified": true,
+    "realGithubGetOnlyVerified": true,
+    "sdkCoreOriginalSha256Verified": true
+  },
+  "hotfixes": [
+    {
+      "id": "github-422",
+      "commit": "86b9b971b66b8806df007ce5a6cd7d8320bd6537",
+      "module": "apps/tally-host/src/adapters/github/commit-context.ts",
+      "test": "tests/v220/nodes/R82/T04/status-422.test.mjs",
+      "redTap": {
+        "tests": 3,
+        "pass": 0,
+        "fail": 3,
+        "skipped": 0
+      },
+      "greenTargeted": "3/3 PASS",
+      "t04Full": "25/25 PASS",
+      "link": "https://github.com/kaicreator-mm/tally/commit/86b9b971b66b8806df007ce5a6cd7d8320bd6537",
+      "evidence": "evidence/logs/hotfix-red-green-summary.json"
+    },
+    {
+      "id": "dialog-escape",
+      "commit": "7abe726a20f49b12de10c21d05061f00333c2b52",
+      "module": "apps/tally-web/src/features/v220/continuity/ExchangeWorkspace.tsx",
+      "test": "tests/v220/nodes/R82/T06/escape-document-regression.test.mjs",
+      "redTap": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "skipped": 0
+      },
+      "greenTargeted": "2/2 PASS",
+      "t06Full": "10/10 PASS",
+      "link": "https://github.com/kaicreator-mm/tally/commit/7abe726a20f49b12de10c21d05061f00333c2b52",
+      "evidence": "evidence/logs/hotfix-red-green-summary.json"
+    },
+    {
+      "id": "writer-lock-pid",
+      "commit": "8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e",
+      "module": "scripts/v220/package/start.mjs",
+      "test": "tests/v220/nodes/R81/C12/writer-lock.test.mjs",
+      "redFailedCasesListed": 3,
+      "redTapSummaryInRawFile": false,
+      "greenTargeted": "3/3 PASS (in final local-C12 31/31 and local-matrix 44/44; old M01 EEXIST protection 15/15)",
+      "link": "https://github.com/kaicreator-mm/tally/commit/8b83acd660d9d4da3ca1c82b18f4221bc7c51e9e",
+      "evidence": "evidence/logs/hotfix-red-green-summary.json"
+    }
+  ],
+  "deOverwrite": {
+    "title": "Domain Elements E04 P1 overwrite: real rclone RED on --immutable to GREEN on --ignore-existing + Host SHA-256 readback",
+    "repository": "https://github.com/kaicreator-mm/domain-elements",
+    "branch": "task/domain-elements-r4-exchange",
+    "fixCommit": "c0b03c7362f665f5b3ec2837173e9ea341631660",
+    "fixCommitTree": "4d540012d87e3aa8bc4f06650a5b8ff5c3dd1fcc",
+    "fixParentCommit": "752486f875518efb5f90f484184af7568d8a6487",
+    "evidenceCommit": "de32a60b05a3168ea8bf459d733b3fed3ae67672",
+    "evidenceTree": "b6bd98e6f0aa62ee4fb3f6ca3f78c63577eff954",
+    "links": {
+      "fixCommit": "https://github.com/kaicreator-mm/domain-elements/commit/c0b03c7362f665f5b3ec2837173e9ea341631660",
+      "evidenceCommit": "https://github.com/kaicreator-mm/domain-elements/commit/de32a60b05a3168ea8bf459d733b3fed3ae67672",
+      "report": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/REPORT.md",
+      "resultsJson": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/results.json",
+      "experienceJsonl": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/experience.jsonl",
+      "redEvidenceRawUpstream": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/evidence/overwrite-red.txt",
+      "greenEvidenceUpstream": "https://github.com/kaicreator-mm/domain-elements/blob/de32a60b05a3168ea8bf459d733b3fed3ae67672/docs/r4/validation/evidence/overwrite-green.json",
+      "upstreamBranch": "https://github.com/kaicreator-mm/domain-elements/tree/de32a60b05a3168ea8bf459d733b3fed3ae67672",
+      "issue": "https://github.com/kaicreator-mm/domain-elements/issues/1"
+    },
+    "red": {
+      "layer": "real-rclone-local",
+      "rcloneVersion": "v1.75.1",
+      "exitCode": 1,
+      "argvFlagObserved": "copyto --immutable --max-transfer 104857600",
+      "observed": {
+        "putAOk": true,
+        "secondPutBOk": true,
+        "secondPutBErrorCode": null,
+        "overwrittenByB": true,
+        "remoteStillByteIdenticalToA": false,
+        "remoteShaAfterFirstPut": "6469e5a41909e019eac17bbc6031d0718645d80da238ab9b4aca537939e4c87e",
+        "remoteShaAfterSecondPut": "961055dddf9a79eaf70dd4a09730e6d9b7312acb590b23bca826dd8c290e68bb"
+      },
+      "assertionFailure": "non-overwrite violated: second different-bytes put replaced remote content (source 752486f before c0b03c7 fix)"
+    },
+    "green": {
+      "layer": "real-rclone-local",
+      "rcloneVersion": "v1.75.1",
+      "exitCode": 0,
+      "argvFlagAfterFix": "copyto --ignore-existing --max-transfer 104857600 (shell:false)",
+      "observed": {
+        "secondPutBSkippedByRemoteExitZero": true,
+        "exitZeroAloneNotTreatedAsContentProof": true,
+        "remoteStillByteIdenticalToA": true,
+        "hostReadbackDetectsConflictForB": true,
+        "sameBytesSecondPutDedupeKeepsA": true,
+        "pullFirstOk": true,
+        "pullSecondSameTargetPreflightCode": "CONFLICT",
+        "pulledLocalUnchanged": true
+      },
+      "upstreamSuitesPass": {
+        "e01ToE04Focused": "104/104 PASS",
+        "fullNpmCheck": "226/226 PASS"
+      },
+      "designConclusion": "rclone copyto exit 0 with --ignore-existing only proves target was skipped, never byte equality; Host MUST read back SHA-256 and match against local manifest/payload hash before READY. Same-bytes repeat dedupes, different-bytes existing target is never overwritten and raises CONFLICT on Host readback."
+    }
+  },
+  "externalGaps": [
+    {
+      "journey": "J07",
+      "gapId": "REAL_DRIVE_EXPLICIT_APPROVAL_MISSING",
+      "layer": "real-drive",
+      "status": "NOT_RUN",
+      "externalCause": true,
+      "reason": "Explicit operator-approved real Drive test root and 4-part permission are not provided in this environment; recorded NOT_RUN with single external gap code REAL_DRIVE_EXPLICIT_APPROVAL_MISSING."
+    },
+    {
+      "journey": "J08",
+      "gapId": "GEMINI_HUMAN_SESSION_NOT_STARTED",
+      "layer": "human-gemini-web",
+      "status": "NOT_RUN",
+      "externalCause": true,
+      "reason": "Real Gemini Web human session has not been started in this environment; recorded NOT_RUN under human-gemini-web layer only, never substituted by pure or fake-runner layers.",
+      "todoRelativePath": "J08-manual-todo.json",
+      "launchTextRelativePath": "launch-text.txt",
+      "minimalZipRelativePath": "minimal-package.zip"
+    }
+  ],
+  "independentGaps": [
+    {
+      "journey": "J05",
+      "gapId": "MT_PRUNING_APPROVED_SAMPLE_DIR_NOT_SPECIFIED",
+      "layer": "cross-project-readonly-sample",
+      "status": "NOT_RUN",
+      "independent": true,
+      "doesNotBlockMandatoryJ05": true,
+      "reason": "未指定获准 MT-Pruning 只读样本目录（TALLY_R82_MT_PRUNING_APPROVED_DIR）；按 ACCEPTANCE 作为 J05 独立跨项目抽样缺口单列，不阻塞 J05 合成 CSV/JSONL 必测。"
+    }
+  ],
+  "preparedJ08Artifacts": {
+    "launchText": "evidence/j08/launch-text.txt",
+    "launchTextSha256": "4efea8ed8430bc5ae3027a01399fe412c421bc6b907bc49cda35c6d658fbba49",
+    "minimalZip": "evidence/j08/minimal-package.zip",
+    "minimalZipSha256": "8bf33dcacd9ddf4bf06ee84f32de4cc6326f70572cf563b8d70650b7192f9400",
+    "minimalPackageUnpackedDir": "evidence/j08/minimal-package/",
+    "manualTodo": "evidence/j08/J08-manual-todo.json",
+    "manualSteps": "evidence/j08/manual-steps.txt",
+    "packageId": "pkg-e4188abcc80d7a67f86a",
+    "manifestSha256": "a6c56bc78eca6cd7e4195488fad20cfff0bb444d1ea31ead5c74859ce991973e",
+    "zipIntegrityTestzipOk": true,
+    "uploadedFilesDuringPreparation": 0,
+    "simulatedReplyCreated": false
+  },
+  "screenshots": [
+    "evidence/screenshots/j10-01-settings-probe-error.png",
+    "evidence/screenshots/j10-02-settings-outbox-bound.png",
+    "evidence/screenshots/j10-03-settings-both-mapped.png",
+    "evidence/screenshots/j10-04-workbench-1280-zh-nonmain.png",
+    "evidence/screenshots/j10-05-gui-send-unknown-remote.png",
+    "evidence/screenshots/j10-06-gui-recovered-ready.png",
+    "evidence/screenshots/j10-07-dag-same-branch-package.png",
+    "evidence/screenshots/j10-08-after-reload-consistent.png",
+    "evidence/screenshots/j10-09-chat-nonmain-branch.png",
+    "evidence/screenshots/j10-10-mobile-390-zh.png",
+    "evidence/screenshots/j10-11-project-b-unconfigured-isolated.png",
+    "evidence/screenshots/j10-12-desktop-1280-en.png",
+    "evidence/screenshots/j10-13-mobile-390-en.png"
+  ],
+  "screenshotPolicy": "全部为安装版 J10 纯 GUI 截图，仅含合成项目（“T08 浏览器项目甲/乙”）与本地临时合成测试标签 t08chromeowner，无真实账号、真实邮箱、本机路径、令牌或 Cookie；PNG 仅含 IHDR/IDAT/IEND 块，无文本元数据块。",
+  "evidenceFiles": [
+    ".gitattributes",
+    "REPORT.md",
+    "evidence/de-overwrite-summary.json",
+    "evidence/j08/J08-manual-todo.json",
+    "evidence/j08/launch-text.txt",
+    "evidence/j08/manual-steps.txt",
+    "evidence/j08/minimal-package.zip",
+    "evidence/j08/minimal-package/START-HERE.md",
+    "evidence/j08/minimal-package/attachments.json",
+    "evidence/j08/minimal-package/context.md",
+    "evidence/j08/minimal-package/expected-output.md",
+    "evidence/j08/minimal-package/manifest.json",
+    "evidence/j08/minimal-package/prompt.md",
+    "evidence/j08/minimal-package/task.json",
+    "evidence/logs/hotfix-red-green-summary.json",
+    "evidence/logs/local-matrix-first-and-final-summary.json",
+    "evidence/logs/node-tests-final-summary.txt",
+    "evidence/logs/run-all-final-summary.json",
+    "evidence/logs/t01-t07-red-review-green-summary.json",
+    "evidence/logs/t08-iterations-summary.json",
+    "evidence/matrices/j01-installed-recovery.json",
+    "evidence/matrices/j02-real-rclone-local.json",
+    "evidence/matrices/j03-failure-priority.json",
+    "evidence/matrices/j04-code-zip-pure.json",
+    "evidence/matrices/j04-http-worktree-invariants.json",
+    "evidence/matrices/j05-data-preview.json",
+    "evidence/matrices/j06-branch-drift-fake.json",
+    "evidence/matrices/j06-real-github-get.json",
+    "evidence/matrices/j09-part-a-real-rclone.json",
+    "evidence/matrices/j09-process-kill-restart.json",
+    "evidence/matrices/j10-browser-summary.json",
+    "evidence/matrices/j11-disabled-fallback.json",
+    "evidence/matrices/j12-r81-subtests-summary.json",
+    "evidence/matrices/j12-staged-package-and-sdk.json",
+    "evidence/matrices/j12-typechecks.json",
+    "evidence/screenshots/j10-01-settings-probe-error.png",
+    "evidence/screenshots/j10-02-settings-outbox-bound.png",
+    "evidence/screenshots/j10-03-settings-both-mapped.png",
+    "evidence/screenshots/j10-04-workbench-1280-zh-nonmain.png",
+    "evidence/screenshots/j10-05-gui-send-unknown-remote.png",
+    "evidence/screenshots/j10-06-gui-recovered-ready.png",
+    "evidence/screenshots/j10-07-dag-same-branch-package.png",
+    "evidence/screenshots/j10-08-after-reload-consistent.png",
+    "evidence/screenshots/j10-09-chat-nonmain-branch.png",
+    "evidence/screenshots/j10-10-mobile-390-zh.png",
+    "evidence/screenshots/j10-11-project-b-unconfigured-isolated.png",
+    "evidence/screenshots/j10-12-desktop-1280-en.png",
+    "evidence/screenshots/j10-13-mobile-390-en.png",
+    "experience.jsonl",
+    "results.json"
+  ],
+  "sha256Sums": {
+    "path": "SHA256SUMS",
+    "excludesItselfOnly": true,
+    "expectedEntryCount": 50
+  },
+  "sensitiveScan": {
+    "policy": "All text files, decompressed zip entries and PNG binary/metadata checked; zero local machine paths, usernames, emails, real accounts, tokens, cookies, DB/压缩包文件 or third-party dependency trees included.",
+    "hits": 0
+  }
+}

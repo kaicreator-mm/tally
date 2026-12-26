@@ -1,0 +1,8 @@
+{
+  "exchangeDisabledProbeCode": "EXCHANGE_DISABLED",
+  "handoffCreatedStatus": 200,
+  "handoffReadbackStatus": 200,
+  "handoffId": "ho-2d89543bfe4f216e298dd2cb234e018d",
+  "copyPromptChars": 2074,
+  "copyPromptIncludesTaskId": true
+}

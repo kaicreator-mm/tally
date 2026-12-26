@@ -1,0 +1,2 @@
+# Preserve exact evidence bytes (no EOL normalization on store or checkout) so SHA256SUMS holds on any OS.
+* -text

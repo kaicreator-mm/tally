@@ -1,0 +1,821 @@
+{
+  "firstRunCommand": "node tests/v220/journeys/r81/local-matrix.mjs (R8.1 L3 native matrix)",
+  "firstRun": {
+    "rows": [
+      {
+        "id": "tsc-contracts",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2201
+      },
+      {
+        "id": "tsc-business",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 7823
+      },
+      {
+        "id": "tsc-host",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 11829
+      },
+      {
+        "id": "tsc-web",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 14649
+      },
+      {
+        "id": "web-npm-test",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 171,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2916
+      },
+      {
+        "id": "web-npm-build",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 4027
+      },
+      {
+        "id": "verify-W01",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 97,
+        "fail": 0,
+        "skip": 0,
+        "ms": 11588
+      },
+      {
+        "id": "verify-W02",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 15,
+        "fail": 0,
+        "skip": 0,
+        "ms": 10426
+      },
+      {
+        "id": "verify-W04",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "ms": 7605
+      },
+      {
+        "id": "verify-W06",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 5,
+        "fail": 0,
+        "skip": 0,
+        "ms": 7402
+      },
+      {
+        "id": "verify-W10",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 3,
+        "fail": 0,
+        "skip": 0,
+        "ms": 7717
+      },
+      {
+        "id": "verify-R8-unregistered-contract",
+        "status": "PASS",
+        "exit": 2,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 156
+      },
+      {
+        "id": "verify-C12-unregistered-contract",
+        "status": "PASS",
+        "exit": 2,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 158
+      },
+      {
+        "id": "local-C01",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 35,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3520
+      },
+      {
+        "id": "local-C02",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 33,
+        "fail": 0,
+        "skip": 0,
+        "ms": 10545
+      },
+      {
+        "id": "local-C03",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 35,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2638
+      },
+      {
+        "id": "local-C04",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 30,
+        "fail": 0,
+        "skip": 0,
+        "ms": 4524
+      },
+      {
+        "id": "local-C05",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 25,
+        "fail": 0,
+        "skip": 0,
+        "ms": 5088
+      },
+      {
+        "id": "local-C06",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 30,
+        "fail": 0,
+        "skip": 0,
+        "ms": 89760
+      },
+      {
+        "id": "local-C07",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 19,
+        "fail": 0,
+        "skip": 0,
+        "ms": 13512
+      },
+      {
+        "id": "local-C08",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 23,
+        "fail": 0,
+        "skip": 0,
+        "ms": 30825
+      },
+      {
+        "id": "local-C09",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 20,
+        "fail": 0,
+        "skip": 0,
+        "ms": 34787
+      },
+      {
+        "id": "local-C10",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 23,
+        "fail": 0,
+        "skip": 0,
+        "ms": 12260
+      },
+      {
+        "id": "local-C11",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 29,
+        "fail": 0,
+        "skip": 0,
+        "ms": 7766
+      },
+      {
+        "id": "local-C12",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 31,
+        "fail": 0,
+        "skip": 0,
+        "ms": 124002
+      },
+      {
+        "id": "R8-node-tests",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 5,
+        "fail": 0,
+        "skip": 0,
+        "ms": 400
+      },
+      {
+        "id": "R8-W01-W02-W04-W06-W10-node-sum",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 129,
+        "fail": 0,
+        "skip": 0,
+        "ms": 139
+      },
+      {
+        "id": "reg-A02",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 38,
+        "fail": 0,
+        "skip": 0,
+        "ms": 708
+      },
+      {
+        "id": "reg-A01",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 39,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3384
+      },
+      {
+        "id": "reg-H04",
+        "status": "FAIL",
+        "exit": 1,
+        "pass": 66,
+        "fail": 2,
+        "skip": 0,
+        "ms": 10524
+      },
+      {
+        "id": "reg-K03",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 12,
+        "fail": 0,
+        "skip": 0,
+        "ms": 4053
+      },
+      {
+        "id": "reg-M01",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 15,
+        "fail": 0,
+        "skip": 0,
+        "ms": 89811
+      },
+      {
+        "id": "reg-business-unit",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 196,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2825
+      },
+      {
+        "id": "cutover-smoke-real-stage",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 18684
+      },
+      {
+        "id": "cutover-smoke-browser-real-stage",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 20554
+      },
+      {
+        "id": "browser-W02-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3470
+      },
+      {
+        "id": "browser-W02-project-create-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2980
+      },
+      {
+        "id": "browser-W02-settings-preferences-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3050
+      },
+      {
+        "id": "browser-W04-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2595
+      },
+      {
+        "id": "browser-W06-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2924
+      },
+      {
+        "id": "browser-W10-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 4012
+      },
+      {
+        "id": "browser-R8-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 5638
+      },
+      {
+        "id": "browser-R8-production",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3620
+      },
+      {
+        "id": "stage-mjs-final",
+        "status": "FAIL",
+        "exit": 1,
+        "pass": 0,
+        "fail": 1,
+        "skip": 0,
+        "ms": 3507
+      }
+    ],
+    "summary": {
+      "total": 44,
+      "passRows": 42,
+      "failRowIds": [
+        "reg-H04",
+        "stage-mjs-final"
+      ],
+      "headSha": "e9cba9601bbd248b2ac8bf052d0383ccdc62827f",
+      "sourceTree": "54e24e41221c9a4ba7421336acd1a7490970a0e1"
+    }
+  },
+  "finalRun": {
+    "rows": [
+      {
+        "id": "tsc-contracts",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2195
+      },
+      {
+        "id": "tsc-business",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 6795
+      },
+      {
+        "id": "tsc-host",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 9835
+      },
+      {
+        "id": "tsc-web",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 11591
+      },
+      {
+        "id": "web-npm-test",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 171,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2692
+      },
+      {
+        "id": "web-npm-build",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3330
+      },
+      {
+        "id": "verify-W01",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 97,
+        "fail": 0,
+        "skip": 0,
+        "ms": 10150
+      },
+      {
+        "id": "verify-W02",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 15,
+        "fail": 0,
+        "skip": 0,
+        "ms": 8903
+      },
+      {
+        "id": "verify-W04",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "ms": 7136
+      },
+      {
+        "id": "verify-W06",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 5,
+        "fail": 0,
+        "skip": 0,
+        "ms": 6678
+      },
+      {
+        "id": "verify-W10",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 3,
+        "fail": 0,
+        "skip": 0,
+        "ms": 7339
+      },
+      {
+        "id": "verify-R8-unregistered-contract",
+        "status": "PASS",
+        "exit": 2,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 145
+      },
+      {
+        "id": "verify-C12-unregistered-contract",
+        "status": "PASS",
+        "exit": 2,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 132
+      },
+      {
+        "id": "local-C01",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 35,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3537
+      },
+      {
+        "id": "local-C02",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 33,
+        "fail": 0,
+        "skip": 0,
+        "ms": 10643
+      },
+      {
+        "id": "local-C03",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 35,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2822
+      },
+      {
+        "id": "local-C04",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 30,
+        "fail": 0,
+        "skip": 0,
+        "ms": 4292
+      },
+      {
+        "id": "local-C05",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 25,
+        "fail": 0,
+        "skip": 0,
+        "ms": 5303
+      },
+      {
+        "id": "local-C06",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 30,
+        "fail": 0,
+        "skip": 0,
+        "ms": 85845
+      },
+      {
+        "id": "local-C07",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 19,
+        "fail": 0,
+        "skip": 0,
+        "ms": 13498
+      },
+      {
+        "id": "local-C08",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 23,
+        "fail": 0,
+        "skip": 0,
+        "ms": 30090
+      },
+      {
+        "id": "local-C09",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 20,
+        "fail": 0,
+        "skip": 0,
+        "ms": 36854
+      },
+      {
+        "id": "local-C10",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 23,
+        "fail": 0,
+        "skip": 0,
+        "ms": 12518
+      },
+      {
+        "id": "local-C11",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 29,
+        "fail": 0,
+        "skip": 0,
+        "ms": 7674
+      },
+      {
+        "id": "local-C12",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 31,
+        "fail": 0,
+        "skip": 0,
+        "ms": 129567
+      },
+      {
+        "id": "R8-node-tests",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 5,
+        "fail": 0,
+        "skip": 0,
+        "ms": 473
+      },
+      {
+        "id": "R8-W01-W02-W04-W06-W10-node-sum",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 129,
+        "fail": 0,
+        "skip": 0,
+        "ms": 126
+      },
+      {
+        "id": "reg-A02",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 38,
+        "fail": 0,
+        "skip": 0,
+        "ms": 736
+      },
+      {
+        "id": "reg-A01",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 39,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3779
+      },
+      {
+        "id": "reg-H04",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 68,
+        "fail": 0,
+        "skip": 0,
+        "ms": 10578
+      },
+      {
+        "id": "reg-K03",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 12,
+        "fail": 0,
+        "skip": 0,
+        "ms": 4784
+      },
+      {
+        "id": "reg-M01",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 15,
+        "fail": 0,
+        "skip": 0,
+        "ms": 97781
+      },
+      {
+        "id": "reg-business-unit",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 196,
+        "fail": 0,
+        "skip": 0,
+        "ms": 1615
+      },
+      {
+        "id": "cutover-smoke-real-stage",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 22436
+      },
+      {
+        "id": "cutover-smoke-browser-real-stage",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 21904
+      },
+      {
+        "id": "browser-W02-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3287
+      },
+      {
+        "id": "browser-W02-project-create-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3069
+      },
+      {
+        "id": "browser-W02-settings-preferences-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3476
+      },
+      {
+        "id": "browser-W04-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 2696
+      },
+      {
+        "id": "browser-W06-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3012
+      },
+      {
+        "id": "browser-W10-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 4175
+      },
+      {
+        "id": "browser-R8-browser",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 5959
+      },
+      {
+        "id": "browser-R8-production",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 3823
+      },
+      {
+        "id": "stage-mjs-final",
+        "status": "PASS",
+        "exit": 0,
+        "pass": 1,
+        "fail": 0,
+        "skip": 0,
+        "ms": 13870
+      }
+    ],
+    "summary": {
+      "total": 44,
+      "passRows": 44,
+      "failRowIds": [],
+      "headSha": "d4278ec8c45455114a357127b659aaf4b0bfdabd",
+      "sourceTree": "2fc8e840346d6424e737407b740b8f0290cfed63"
+    }
+  },
+  "note": "Summary-only structured rows (paths and raw tool stdout omitted). First run preserved verbatim from summary output; raw run summaries remain in local _tmp outside deliverable."
+}

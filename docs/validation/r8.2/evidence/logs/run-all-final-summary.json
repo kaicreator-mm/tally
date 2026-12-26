@@ -1,0 +1,156 @@
+{
+  "command": "node tests/v220/journeys/r81/run-all.mjs --work <fresh-work> --evidence <evidence>",
+  "headSha": "d4278ec8c45455114a357127b659aaf4b0bfdabd",
+  "sourceTree": "2fc8e840346d6424e737407b740b8f0290cfed63",
+  "stage": {
+    "exitCode": 0,
+    "pin": "46b7ac4bbf6dc546a4b9ad5bfc62422b15a3167643b2fc119aeb720bc0a4e222",
+    "files": 909,
+    "allFiveProductionDepsRealDirectories": true
+  },
+  "A": {
+    "status": "PASS",
+    "statusCounts": {
+      "PASS": 21,
+      "FAIL": 0,
+      "ENV_BLOCKED": 0,
+      "NOT_RUN": 0
+    },
+    "passFailSkip": {
+      "pass": 21,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "B": {
+    "status": "PASS",
+    "passFailSkip": {
+      "pass": 13,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "JMain": {
+    "pass": 15,
+    "fail": 0,
+    "rows": [
+      {
+        "id": "J01",
+        "status": "PASS",
+        "pass": 13,
+        "fail": 0
+      },
+      {
+        "id": "J02",
+        "status": "PASS",
+        "pass": 2,
+        "fail": 0
+      },
+      {
+        "id": "J03",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      },
+      {
+        "id": "J04",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      },
+      {
+        "id": "J05",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      },
+      {
+        "id": "J06",
+        "status": "PASS",
+        "pass": 5,
+        "fail": 0
+      },
+      {
+        "id": "J07",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      },
+      {
+        "id": "J08",
+        "status": "PASS",
+        "pass": 5,
+        "fail": 0
+      },
+      {
+        "id": "J09",
+        "status": "PASS",
+        "pass": 1,
+        "fail": 0
+      },
+      {
+        "id": "J10",
+        "status": "PASS",
+        "pass": 5,
+        "fail": 0
+      },
+      {
+        "id": "J11",
+        "status": "PASS",
+        "pass": 6,
+        "fail": 0
+      },
+      {
+        "id": "J12",
+        "status": "PASS",
+        "pass": 2,
+        "fail": 0
+      },
+      {
+        "id": "J13",
+        "status": "PASS",
+        "pass": 4,
+        "fail": 0
+      },
+      {
+        "id": "J14",
+        "status": "PASS",
+        "pass": 9,
+        "fail": 0
+      },
+      {
+        "id": "J15",
+        "status": "PASS",
+        "pass": 3,
+        "fail": 0
+      }
+    ]
+  },
+  "extraRows": [
+    {
+      "id": "J01-SHELL-IMPORT-ROUTE",
+      "status": "PASS",
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "id": "J13-DEFAULT-FEEDBACK-RESTART",
+      "status": "PASS",
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "id": "J13-STORE-WIRED-FEEDBACK",
+      "status": "PASS",
+      "pass": 1,
+      "fail": 0
+    },
+    {
+      "id": "C12-CROSS-USER-ISOLATION",
+      "status": "PASS",
+      "pass": 3,
+      "fail": 0
+    }
+  ],
+  "allPass": true
+}

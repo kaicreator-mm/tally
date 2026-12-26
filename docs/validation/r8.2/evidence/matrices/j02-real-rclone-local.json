@@ -1,0 +1,22 @@
+{
+  "layer": "real-rclone-local",
+  "rcloneVersion": "rclone v1.75.1",
+  "chineseRoundtripSha256": "28b49495df45b8a97993f247d572b6a0ce355b25c15d54c160b1d9b968505171",
+  "emptySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "overwriteErrorCode": "CONFLICT",
+  "wrongDigestErrorCode": "INTEGRITY",
+  "overLimitErrorCode": "LIMIT",
+  "readOnlyWriteErrorCode": "DENIED",
+  "missingReadyStatus": "PARTIAL",
+  "wrongManifestExpectedComplete": false,
+  "putOrder": [
+    "中文 结果.txt",
+    "notes 说明.md",
+    "manifest.json",
+    "READY.json"
+  ],
+  "readyStatus": "CHECKED",
+  "unrelatedFileShaUnchanged": true,
+  "unrelatedFileMtimeUnchanged": true,
+  "overLimitTargetCreated": false
+}

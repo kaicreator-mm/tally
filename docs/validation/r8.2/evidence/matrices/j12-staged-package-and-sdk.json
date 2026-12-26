@@ -1,0 +1,20 @@
+{
+  "integrityPinVerified": true,
+  "packagePin": "46b7ac4bbf6dc546a4b9ad5bfc62422b15a3167643b2fc119aeb720bc0a4e222",
+  "packageFiles": 909,
+  "sdkCoreSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+  "sdkCoreBytes": 1412226,
+  "sdkPinMatched": true,
+  "cliStatusExit": 0,
+  "cliPreviewExit": 0,
+  "mcpChecks": {
+    "protocolOk": true,
+    "readOnlyToolsExact": true,
+    "statusMatchesHttp": true,
+    "dispatchToolRefused": true,
+    "pingOk": true,
+    "protocolOnlyStdout": true
+  },
+  "tamperRefusedExit": 1,
+  "tamperErrorCodeMatched": true
+}

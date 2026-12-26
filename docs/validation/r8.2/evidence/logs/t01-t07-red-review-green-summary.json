@@ -1,0 +1,221 @@
+{
+  "T01": {
+    "initialRed": {
+      "command": "node --test \"tests/v220/nodes/R82/T01/*.test.mjs\"",
+      "exitCode": 1,
+      "log": "red.txt",
+      "note": "Before implementation: 6 test files failed module resolution; exit 1."
+    },
+    "iteration1Tap": {
+      "tests": 15,
+      "pass": 8,
+      "fail": 7,
+      "skipped": 0
+    },
+    "stageTestIter2Tap": {
+      "tests": 2,
+      "pass": 1,
+      "fail": 1,
+      "skipped": 0
+    },
+    "greenAttempt1Tap": {
+      "tests": 17,
+      "pass": 16,
+      "fail": 1,
+      "skipped": 0
+    },
+    "finalGreen": {
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "fixCommit": "9334bb899ec48f4470f2e27b2b7f2b4f6a683d54"
+  },
+  "T02": {
+    "initialRed": {
+      "tests": 8,
+      "pass": 0,
+      "fail": 8,
+      "skipped": 0
+    },
+    "minimalT01Fix": {
+      "file": "apps/tally-host/src/continuity/exchange/package-check.ts",
+      "change": "Omit kind when caller did not supply f.kind instead of defaulting to text/file, which falsely mismatched manifest entry kind during descriptor verification.",
+      "scope": "2-field conditional spread only; T01 full 17/17 regression passed after fix."
+    },
+    "reviewRed": {
+      "tests": 19,
+      "pass": 16,
+      "fail": 3,
+      "skipped": 0
+    },
+    "reviewGreen": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0
+    },
+    "fixCommit": "81bd8b486cc5a23711866af7744588400eb5329d"
+  },
+  "T03": {
+    "initialRed": {
+      "file": "red.txt",
+      "exitCode": 1,
+      "tests": 5,
+      "pass": 0,
+      "fail": 5,
+      "note": "Before implementation, T03 modules missing."
+    },
+    "initialGreen": {
+      "exitCode": 0,
+      "tests": 18,
+      "pass": 18,
+      "fail": 0
+    },
+    "reviewRed": {
+      "file": "review-red.txt",
+      "command": "node --test \"tests/v220/nodes/R82/T03/*.test.mjs\"",
+      "exitCode": 1,
+      "tests": 22,
+      "pass": 19,
+      "fail": 3,
+      "note": "Three new review cancel counterexamples failed on exact reported bugs; all prior 18 and pre-aborted zero-write guard passed."
+    },
+    "reviewFix": {
+      "file": "apps/tally-host/src/continuity/material-service.ts",
+      "rules": [
+        "All CANCELLED checks run before entering receipt staging or cs.putPreviewIfAbsent commit; after receipt/putPreview commits, no CANCELLED throw — material_previews registry record is written and committed result returned.",
+        "manualClassify runs previewInternal first, then upserts override with matching category/revision; pre-commit preview cancel/failure leaves old override row/revision and Store global revision unchanged."
+      ],
+      "noDeleteOrHistoryRewrite": true
+    },
+    "reviewGreen": {
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "exitCode": 0
+    },
+    "fixCommit": "2e768bdb1183f4730618eb427490c39381713e6d"
+  },
+  "T04": {
+    "initialRed": {
+      "tests": 5,
+      "pass": 0,
+      "fail": 5,
+      "skipped": 0
+    },
+    "reviewRed": {
+      "tests": 22,
+      "pass": 19,
+      "fail": 3,
+      "skipped": 0
+    },
+    "reviewFix": "createGithubReadPort gained real tree(repo, treeSha) GET /git/trees/{treeSha}; external reader without tree port fails closed (TREE_PORT_UNAVAILABLE / UNCONFIGURED) and malformed tree metadata refused 422 INTEGRITY (never fabricated entryCount 0).",
+    "reviewGreen": {
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "skipped": 0
+    },
+    "fixCommit": "dc7b4bd9cf0f210a28a27b5d225507c7684e67a3"
+  },
+  "T05": {
+    "initialRed": {
+      "tests": 4,
+      "pass": 0,
+      "fail": 4,
+      "skipped": 0
+    },
+    "reviewRed": {
+      "tests": 19,
+      "pass": 16,
+      "fail": 3,
+      "skipped": 0
+    },
+    "reviewFix": "Shared validateOutboxMapping checks mapping.scope.ref === scope.ref (MAPPING_REF_MISMATCH 409 OUT_OF_SCOPE) across prepare, send, recover and auto-selection.",
+    "reviewGreen": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0
+    },
+    "fixCommit": "4c1beae4c01d6bb42e76585b17f0dda299257d7c"
+  },
+  "T06": {
+    "initialRed": {
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "skipped": 0
+    },
+    "browserFirstFailure": "Chrome pure GUI failed on project switch with TimeoutError on input_value of exchange-notes-input (browser.py line 308), 1 test 0 pass 1 fail BROWSER_EXIT=1; followed by shell/registry stageProps wiring and dialog send action iteration, then browser-second 1/1 PASS BROWSER_EXIT=0 and green.txt 8/8 PASS.",
+    "frictionsAndMitigations": [
+      {
+        "issue": "T05 prepare 需要 contextPreviewId（64 位 UUID/ID），手工输入对普通用户很痛",
+        "observedMitigation": "对话框内提供一键“从当前分支生成上下文预览”（调用 T04 只读 GitHub 回读 /context-preview）并自动填入 contextPreviewId；用户无需手抄 ID。",
+        "residual": "仍需两次显式点击（生成上下文预览 -> 生成发件预览）以保证每步都是用户明确触发，不自动串联确认。"
+      },
+      {
+        "issue": "T01/T02 映射 mappingId 为 exm-... 不透明 ID，手工输入易错",
+        "observedMitigation": "对话框打开时仅发只读 GET /mappings 自动预填收件/发件映射 ID（不触发任何 POST 扫描或上传）。",
+        "residual": "无映射项目（如测试项目 B）显示干净空态，填错 mappingId 时给出脱敏 NOT_FOUND 与下一步提示。"
+      },
+      {
+        "issue": "Shell ScopePicker 切换项目时 controller.ts selectProject 重写 hash 会丢 URL ref 查询参数",
+        "observedMitigation": "T06 草稿/包记忆按 projectId+versionId 作键（不按 URL ref 作键，避免键漂移丢草稿）；包的分支 ref 保存在 memory.packageRef 中，跨页与切换回来仍显示非默认分支 task/tally-v220-r82-exchange。",
+        "residual": "切到项目 B 再切回 A 时 URL ref 由 hash 决定，但对话框展示的包分支来自 memory.packageRef 保持不变。"
+      },
+      {
+        "issue": "Me 页面语言偏好保存后 applyPreference 触发 location.reload() 整页刷新，打开的对话框会被卸载",
+        "observedMitigation": "草稿与包 ID/启动词存在 sessionStorage，刷新后重新打开对话框自动恢复（已在 reload 测试与 en 切换测试中实测恢复同一 packageId 与中文草稿）。",
+        "residual": "整页刷新后对话框需重新点击打开（符合 shell 现有刷新语义，不改 shell 控制器）。"
+      },
+      {
+        "issue": "桌面 1280x900 下对话框内容较长，底部复制/下载按钮初始在滚动区下方（首轮截图需滚动才能看到）",
+        "observedMitigation": "终版将对话框 footer 改为 sticky 吸底（position: sticky; bottom: -14px），复制启动词/下载交接包/导出上下文文件常驻可见；终版截图已重新生成验证。",
+        "residual": "无。"
+      }
+    ],
+    "greenBeforeHotfix": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0
+    },
+    "finalGreenAfterHotfix": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    "fixCommit": "ac1ff6a2aee92cd0714db4e88e23d223a913d6db"
+  },
+  "T07": {
+    "initialRed": {
+      "tests": 3,
+      "pass": 0,
+      "fail": 3,
+      "skipped": 0
+    },
+    "iterationGreenRun1": {
+      "tests": 13,
+      "pass": 10,
+      "fail": 3,
+      "skipped": 0
+    },
+    "iterationFailuresAndFixes": [
+      "Production: killed writer left active 20s/120s lease row after Store closed mid-flight so restart-resume lease acquisition timed out; fixed with lease TTL 20s plus lease renewal before every remote I/O and inside fenced updateCas transactions plus expiry-aware lease wait/takeover.",
+      "Production/test integration: none changed to weaken assertions; reviewer fixes kept fencing, revoke and inspect-first assertions.",
+      "Test-side: HTTP test omitted await on async freePort() producing invalid origin ([object Promise]); fixed by awaiting freePort. Poll test queried lazily-created exchange_inbox_state before any baseline commit; fixed with sqlite_master table-existence guard. Poll stop called on wrong service set; fixed by building recovery service bound to inboxSlow instance and writing fault matrices to evidence dir."
+    ],
+    "finalGreen": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0
+    },
+    "fixCommit": "e166f86afb3c1fe4fa27dcd3ddcd49a0e061a5b2"
+  }
+}

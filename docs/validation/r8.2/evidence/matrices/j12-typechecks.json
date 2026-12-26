@@ -1,0 +1,25 @@
+{
+  "runs": [
+    {
+      "key": "contracts",
+      "pkg": "packages/tally-contracts",
+      "exitCode": 0
+    },
+    {
+      "key": "business",
+      "pkg": "packages/tally-engineering-business",
+      "exitCode": 0
+    },
+    {
+      "key": "host",
+      "pkg": "apps/tally-host",
+      "exitCode": 0
+    },
+    {
+      "key": "web",
+      "pkg": "apps/tally-web",
+      "exitCode": 0
+    }
+  ],
+  "allPass": true
+}

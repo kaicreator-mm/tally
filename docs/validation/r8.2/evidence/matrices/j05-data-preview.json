@@ -1,0 +1,31 @@
+{
+  "layer": "real-rclone-local",
+  "csvBadRows": {
+    "rowCount": 2,
+    "duplicateCount": 1,
+    "parseErrorCount": 2,
+    "parseErrorLines": [
+      3,
+      5
+    ]
+  },
+  "csvDupNull": {
+    "rowCount": 3,
+    "duplicateCount": 1,
+    "nullScore": 1
+  },
+  "jsonl": {
+    "rowCount": 3,
+    "duplicateCount": 1,
+    "parseErrorCount": 2,
+    "parseErrorLines": [
+      4,
+      6
+    ]
+  },
+  "confirmRegistration": {
+    "registeredAs": "candidate-dataset",
+    "trainable": false,
+    "trust": "unverified"
+  }
+}

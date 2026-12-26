@@ -1,0 +1,10 @@
+{
+  "cleanBaselineMatch": true,
+  "staleBaselineMatch": false,
+  "staleConflictCount": 1,
+  "normalZipSafe": true,
+  "evilZipSafe": false,
+  "evilZipExtractedFiles": 0,
+  "unsafeEntryCount": 3,
+  "scriptsExecuted": 0
+}

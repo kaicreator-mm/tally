@@ -1,0 +1,48 @@
+{
+  "initialModuleMissingRed": {
+    "tap": {
+      "tests": 2,
+      "pass": 0,
+      "fail": 2,
+      "skipped": 0
+    },
+    "exitCode": 1,
+    "reason": "Journey runner modules did not exist yet (ERR_MODULE_NOT_FOUND for tests/v220/journeys/r82 modules)."
+  },
+  "iteration1AfterFirstFullReplay": {
+    "tap": {
+      "tests": 5,
+      "pass": 4,
+      "fail": 1,
+      "skipped": 0
+    },
+    "exitCode": 1,
+    "reason": "All 12 journeys inside runR82Acceptance ran and engineeringGate.allExpectedMet was true, but journeys-replay.test.mjs line 77 asserted J06.observed.realGithubNonGetRequests === 0 and J06 buildJourneyRow lacked top-level observed merge. Fixed test-side aggregation by passing observed: layers[0] 的 observed to runJ06 buildJourneyRow."
+  },
+  "iteration2AfterObservedFix": {
+    "tap": {
+      "tests": 5,
+      "pass": 4,
+      "fail": 1,
+      "skipped": 0
+    },
+    "exitCode": 1,
+    "reason": "Leak scan inside journeys-replay.test.mjs caught a leftover raw file named coordinator-focused-final.log in the T08 _tmp evidence dir containing machine path <LOCAL_PATH> (assertion message itself: \"evidence sanitization leaks found\"). The deliverable sanitizer did not miss a new leak; an external raw log file had been written into the evidence folder. Fixed by moving raw coordinator logs out of the deliverable evidence folder (kept in sibling _tmp scratch with SHA-256 recorded here) and keeping sanitized red.txt only."
+  },
+  "iteration3Final": {
+    "tap": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    "exitCode": 0,
+    "note": "Final T08 focused node test 5/5 PASS, 0 fail, 0 skipped; internal R8.2 journeys 10 PASS + 2 NOT_RUN and engineeringGate.allExpectedMet=true. J06 layer0 observed in final run: realGithubGets=10, realGithubNonGetRequests=0, unpushedPreviewStatus=422, unpushedPreviewCode=NOT_FOUND, unpushedPreviewReason=REMOTE_COMMIT_MISSING."
+  },
+  "rawLogSha256": {
+    "t08FirstRedLogSha256": "6913636269e3c66dc1bc405097d4d99541c04ec8a4bc93967f18e5ed233a79ea",
+    "t08J06ObservedFailLogSha256": "a8f01c2c8ee34848370e6dcb7417b12de15bf3423c208e3826c232ca92975913",
+    "t08LeakScanFailLogSha256": "5581a6f790e58655fc290c28c7acc15c4d5832bc2a556ea55c823f02e554954a",
+    "t08FinalPassLogSha256": "a868b86f632c34076f64d7b8b68c57b3df6fa6ab81f2776bf1269b33f955e66e"
+  }
+}

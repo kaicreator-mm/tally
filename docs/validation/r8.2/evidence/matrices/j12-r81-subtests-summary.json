@@ -1,0 +1,85 @@
+{
+  "groups": [
+    {
+      "id": "d02c-zero-mixed-failure",
+      "scope": "D02C 零失败与混合失败优先",
+      "files": [
+        "tests/v220/nodes/R81/D02C/evidence-priority.test.mjs",
+        "tests/v220/nodes/R81/D02C/zero-failure.test.mjs",
+        "tests/v220/nodes/R81/D00/d02-material-gap-priority.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "id": "d03-workspace-path",
+      "scope": "D03 路径边界",
+      "files": [
+        "tests/v220/nodes/R81/D03/workspace-path.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "id": "d01-branch-scope",
+      "scope": "D01 分支/scope 路由",
+      "files": [
+        "tests/v220/nodes/R81/D00/d01-import-scope-routing.test.mjs",
+        "tests/v220/nodes/R81/C01/host-scope.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "id": "lost-unknown-no-redispatch",
+      "scope": "失联未知不重派/不盲重试",
+      "files": [
+        "tests/v220/nodes/H10/dispatch.test.mjs",
+        "tests/v220/nodes/R81/C10/schedule.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "id": "receipt-apply-idempotency",
+      "scope": "回交/回执/apply 幂等与丢失确认回执",
+      "files": [
+        "tests/v220/nodes/R81/C05/host-receipt.test.mjs",
+        "tests/v220/nodes/R81/C06/service.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "id": "cli-mcp-parity",
+      "scope": "CLI 子进程与 MCP stdio 合同",
+      "files": [
+        "tests/v220/nodes/R81/C09/cli.test.mjs",
+        "tests/v220/nodes/R81/C09/mcp.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "r81SubTestPassTotal": 123,
+  "r81SubTestFailTotal": 0,
+  "r81SubTestSkipTotal": 0
+}

@@ -1,0 +1,9 @@
+{
+  "layer": "fake-runner",
+  "contextVerifyStatus": 409,
+  "contextVerifyCode": "STALE",
+  "sendStatusAfterDrift": 409,
+  "sendErrorCodeAfterDrift": "STALE",
+  "adapterPutCalls": 0,
+  "remoteFilesAfterDrift": 0
+}

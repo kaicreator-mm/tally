@@ -1,0 +1,182 @@
+{
+  "ok": true,
+  "packageId": "pkg-74df983d6855d671b498",
+  "ref": "task/tally-v220-r82-exchange",
+  "expectedRef": "task/tally-v220-r82-exchange",
+  "nextStep": "下一步：复制启动词或下载交接包交给 Gemini；收到回交后在“核对回报/回交”页关联（READY 不代表对方已读）。",
+  "finalSendStateAfterRecover": "状态：WAITING_REPLY",
+  "viewports": [
+    "1280",
+    "390"
+  ],
+  "locales": [
+    "zh-CN",
+    "en"
+  ],
+  "checks": {
+    "settingsBadProbeAlertShown": true,
+    "settingsBadProbeSanitized": true,
+    "settingsProbeRecoveredAfterFix": true,
+    "settingsOutboxBoundViaGui": true,
+    "settingsInboxBoundViaGui": true,
+    "inboxRealLocalRcloneDownloadViaGui": true,
+    "workbenchRefNonDefault": true,
+    "guiSendReachedUnknownRemote": true,
+    "guiUnknownThenRecoverReady": true,
+    "dagSamePackageBranchNextDraft": true,
+    "reloadNextStepBranchPackageConsistent": true,
+    "chatReadonlyZeroNonGetRequests": true,
+    "chatRefNonDefault": true,
+    "nativeKeyboardCopyPaste": true,
+    "browserDownloadZipOk": true,
+    "workbenchShowsWaitingReplyPackage": true,
+    "workbenchNextStepConsistentWithDagAfterReload": true,
+    "mobile390ZhFitsDialog": true,
+    "mobile390MenuOpenAndClose": true,
+    "projectSwitchDraftIsolatedAndRestored": true,
+    "englishLocaleRenderedAndNonDefaultBranchKept": true,
+    "zeroPageErrors": true
+  },
+  "settingsBadProbeAlertText": "未安装或未配置 rclone，或远端映射未配置。请检查 Host 本机 rclone 配置后重新测试连接。",
+  "frictions": [],
+  "observations": {
+    "mobile390DesignedCloseButtonUsed": true
+  },
+  "screenshots": [
+    "j10-01-settings-probe-error.png",
+    "j10-02-settings-outbox-bound.png",
+    "j10-03-settings-both-mapped.png",
+    "j10-04-workbench-1280-zh-nonmain.png",
+    "j10-05-gui-send-unknown-remote.png",
+    "j10-06-gui-recovered-ready.png",
+    "j10-07-dag-same-branch-package.png",
+    "j10-08-after-reload-consistent.png",
+    "j10-09-chat-nonmain-branch.png",
+    "j10-10-mobile-390-zh.png",
+    "j10-11-project-b-unconfigured-isolated.png",
+    "j10-12-desktop-1280-en.png",
+    "j10-13-mobile-390-en.png"
+  ],
+  "expectedScreenshots": [
+    "j10-01-settings-probe-error.png",
+    "j10-02-settings-outbox-bound.png",
+    "j10-03-settings-both-mapped.png",
+    "j10-04-workbench-1280-zh-nonmain.png",
+    "j10-05-gui-send-unknown-remote.png",
+    "j10-06-gui-recovered-ready.png",
+    "j10-07-dag-same-branch-package.png",
+    "j10-08-after-reload-consistent.png",
+    "j10-09-chat-nonmain-branch.png",
+    "j10-10-mobile-390-zh.png",
+    "j10-11-project-b-unconfigured-isolated.png",
+    "j10-12-desktop-1280-en.png",
+    "j10-13-mobile-390-en.png"
+  ],
+  "apiRequestMethodTotals": {
+    "GET": 147,
+    "POST": 25
+  },
+  "apiRequestTotalsByEndpoint": {
+    "GET /api/v1/account/preferences": 7,
+    "GET /api/v1/cli-status": 1,
+    "GET /api/v1/continuity/exchange/mappings": 16,
+    "GET /api/v1/continuity/exchange/options": 1,
+    "GET /api/v1/continuity/exchange/package-download": 1,
+    "GET /api/v1/continuity/exchange/status": 18,
+    "GET /api/v1/continuity/state": 7,
+    "GET /api/v1/project-detail": 1,
+    "GET /api/v1/projects": 20,
+    "GET /api/v1/projects/a7c19b45-b152-40be-8fc0-1a8f44c55dd2/versions": 17,
+    "GET /api/v1/projects/c42109ba-c9c3-4a0a-94a1-0beed1d183e9/versions": 21,
+    "GET /api/v1/session": 6,
+    "GET /api/v1/settings": 1,
+    "GET /api/v1/stage": 3,
+    "GET /api/v1/tasks": 22,
+    "GET /api/v1/thread-index": 4,
+    "GET /api/v1/threads/52b0c19a-7728-46ab-afda-89ca51297507": 1,
+    "POST /api/v1/account/preferences": 1,
+    "POST /api/v1/continuity/exchange/bind": 2,
+    "POST /api/v1/continuity/exchange/context-preview": 1,
+    "POST /api/v1/continuity/exchange/download": 1,
+    "POST /api/v1/continuity/exchange/prepare": 1,
+    "POST /api/v1/continuity/exchange/probe": 3,
+    "POST /api/v1/continuity/exchange/recover": 1,
+    "POST /api/v1/continuity/exchange/scan": 2,
+    "POST /api/v1/continuity/exchange/send": 1,
+    "POST /api/v1/continuity/next": 10,
+    "POST /api/v1/session": 1,
+    "POST /api/v1/threads": 1
+  },
+  "steps": [
+    {
+      "index": 1,
+      "action": "login",
+      "detail": "GUI login form submit -> .w01-shell visible",
+      "viewport": "1280x900",
+      "hash": ""
+    },
+    {
+      "index": 2,
+      "action": "nav",
+      "detail": "ScopePicker project A -> sidebar Settings -> settings sections nav visible",
+      "viewport": "1280x900",
+      "hash": "/settings?projectId=c42109ba-c9c3-4a0a-94a1-0beed1d183e9&versionId=a3bac05f-7ce0-42cf-b8be-accef903e983"
+    },
+    {
+      "index": 3,
+      "action": "click",
+      "detail": "Settings bad logical keys -> Test connection -> sanitized alert",
+      "viewport": "1280x900",
+      "hash": "/settings?projectId=c42109ba-c9c3-4a0a-94a1-0beed1d183e9&versionId=a3bac05f-7ce0-42cf-b8be-accef903e983"
+    },
+    {
+      "index": 4,
+      "action": "click",
+      "detail": "Settings corrected outbox keys -> probe passed -> Save mapping -> 1 mapping row",
+      "viewport": "1280x900",
+      "hash": "/settings?projectId=c42109ba-c9c3-4a0a-94a1-0beed1d183e9&versionId=a3bac05f-7ce0-42cf-b8be-accef903e983"
+    },
+    {
+      "index": 5,
+      "action": "click",
+      "detail": "Settings inbox mapping bound via GUI (2 mapping rows total)",
+      "viewport": "1280x900",
+      "hash": "/settings?projectId=c42109ba-c9c3-4a0a-94a1-0beed1d183e9&versionId=a3bac05f-7ce0-42cf-b8be-accef903e983"
+    },
+    {
+      "index": 6,
+      "action": "click",
+      "detail": "wb-open-inbox",
+      "viewport": "1280x900",
+      "hash": "/workbench?projectId=c42109ba-c9c3-4a0a-94a1-0beed1d183e9&versionId=a3bac05f-7ce0-42cf-b8be-accef903e983&repoId=r1&ref=task%2Ftally-v220-r82-exchange"
+    },
+    {
+      "index": 7,
+      "action": "recover",
+      "detail": "send timed out to UNKNOWN_REMOTE -> clicked exchange-recover-btn -> 状态：WAITING_REPLY",
+      "viewport": "1280x900",
+      "hash": "/workbench?projectId=c42109ba-c9c3-4a0a-94a1-0beed1d183e9&versionId=a3bac05f-7ce0-42cf-b8be-accef903e983&repoId=r1&ref=task%2Ftally-v220-r82-exchange"
+    },
+    {
+      "index": 8,
+      "action": "click",
+      "detail": "chat-check-updates",
+      "viewport": "1280x900",
+      "hash": "/implementation?projectId=c42109ba-c9c3-4a0a-94a1-0beed1d183e9&versionId=a3bac05f-7ce0-42cf-b8be-accef903e983&repoId=r1&ref=task%2Ftally-v220-r82-exchange"
+    },
+    {
+      "index": 9,
+      "action": "click",
+      "detail": "chat-check-reply",
+      "viewport": "1280x900",
+      "hash": "/implementation?projectId=c42109ba-c9c3-4a0a-94a1-0beed1d183e9&versionId=a3bac05f-7ce0-42cf-b8be-accef903e983&repoId=r1&ref=task%2Ftally-v220-r82-exchange"
+    },
+    {
+      "index": 10,
+      "action": "click",
+      "detail": "wb-open-inbox (390)",
+      "viewport": "390x844",
+      "hash": "/workbench?projectId=c42109ba-c9c3-4a0a-94a1-0beed1d183e9&versionId=a3bac05f-7ce0-42cf-b8be-accef903e983&repoId=r1&ref=task%2Ftally-v220-r82-exchange"
+    }
+  ]
+}
