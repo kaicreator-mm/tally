@@ -713,3 +713,53 @@ export const PROJECT_INTENT_UI_COPY = {
 export function projectIntentUiCopy(lang?: unknown) {
   return PROJECT_INTENT_UI_COPY[intentUiLang(lang)]
 }
+
+// ---- R8.2 T06 Chat exchange read-only instructions (preview-only; never upload/confirm/dispatch) ----
+// Kept separate from R8.1 C07 PROJECT_INTENT_KINDS so existing project-command parity stays intact.
+
+export const EXCHANGE_INSTRUCTION_KINDS = ['exchange_check_updates', 'exchange_prepare_handoff', 'exchange_check_reply'] as const
+export type ExchangeInstructionKind = typeof EXCHANGE_INSTRUCTION_KINDS[number]
+
+export const EXCHANGE_DIALOG_MODE_FOR_INTENT: Readonly<Record<ExchangeInstructionKind, 'inbox' | 'outbox' | 'reply'>> = Object.freeze({
+  exchange_check_updates: 'inbox',
+  exchange_prepare_handoff: 'outbox',
+  exchange_check_reply: 'reply',
+})
+
+export type ExchangeInstructionResolution = {
+  kind: ExchangeInstructionKind | 'none'
+  matched: boolean
+  action: 'open-preview-only' | 'none'
+  openPreview: boolean
+  upload: false
+  confirm: false
+  dispatch: false
+  dialogMode: 'inbox' | 'outbox' | 'reply' | null
+  reason: string
+}
+
+export function exchangeInstructionLabel(kind: ExchangeInstructionKind, lang?: unknown): string {
+  const en = intentUiLang(lang) === 'en'
+  if (kind === 'exchange_check_updates') return en ? 'Check updates' : '检查更新'
+  if (kind === 'exchange_prepare_handoff') return en ? 'Prepare handoff' : '准备交接'
+  return en ? 'Check reply' : '核对回报'
+}
+
+export function resolveExchangeInstruction(input: unknown, options?: {lang?: unknown}): ExchangeInstructionResolution {
+  void options
+  const base = {upload: false as const, confirm: false as const, dispatch: false as const}
+  if (typeof input !== 'string' || !input.trim()) return {...base, kind: 'none', matched: false, action: 'none', openPreview: false, dialogMode: null, reason: 'EMPTY_OR_NON_TEXT'}
+  const s = input.trim().toLowerCase()
+  const has = (...subs: string[]) => subs.some(sub => s.includes(sub))
+
+  if (has('检查更新', '收件更新', '刷新收件', '看看更新', 'check updates', 'check for updates', 'check inbox') || /检查[^更新]{0,12}更新/.test(s)) {
+    return {...base, kind: 'exchange_check_updates', matched: true, action: 'open-preview-only', openPreview: true, dialogMode: 'inbox', reason: 'MATCHED_CHECK_UPDATES'}
+  }
+  if (has('准备交接', '准备发件', '交给 gemini', '交给gemini', '生成发件预览', '准备交接预览', 'prepare handoff', 'prepare package', 'handoff to gemini', 'send to gemini')) {
+    return {...base, kind: 'exchange_prepare_handoff', matched: true, action: 'open-preview-only', openPreview: true, dialogMode: 'outbox', reason: 'MATCHED_PREPARE_HANDOFF'}
+  }
+  if (has('核对回报', '检查回交', '查看回交', '核对回交', '检查回报', 'check reply', 'check replies', 'check return', 'check handback')) {
+    return {...base, kind: 'exchange_check_reply', matched: true, action: 'open-preview-only', openPreview: true, dialogMode: 'reply', reason: 'MATCHED_CHECK_REPLY'}
+  }
+  return {...base, kind: 'none', matched: false, action: 'none', openPreview: false, dialogMode: null, reason: 'NO_EXCHANGE_INSTRUCTION_MATCH'}
+}

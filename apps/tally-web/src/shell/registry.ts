@@ -32,6 +32,7 @@ import {ContinuityResume} from '../features/v220/continuity/Resume.tsx'
 import type {ContinuityResumeProps, ResumeProjectOption} from '../features/v220/continuity/Resume.tsx'
 import {ContinuityImport} from '../features/v220/continuity/Import.tsx'
 import {RequirementContext} from '../features/v220/continuity/RequirementContext.tsx'
+import {ExchangeWorkspacePanel,ExchangeChatEntry,ExchangeDagSection} from '../features/v220/continuity/ExchangeWorkspace.tsx'
 import type {ImportProject} from '../features/v220/projects/import.ts'
 import {parseContinuityHashScope,appendScopeParams,createContinuityClient} from '../features/v220/continuity/client.ts'
 import {isSafeTargetHref} from '../../../../packages/tally-engineering-business/src/continuity/intent.ts'
@@ -349,7 +350,8 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     draftStore:cache.messages,onOpenTarget:openHref,
     onScopeChange:(projectId:string,versionId:string)=>{location.hash=scopeChangeHash('workbench',projectId,versionId,resumeProjects,location.hash)},
    }
-   return h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,continuity})
+   const wbExchangeScope={...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...((contScope.repoId||selectedRepo)?{repoId:contScope.repoId??String(selectedRepo)}:{}),ref:contScope.ref??'main'}
+   return h('div',{className:'v220-workbench-with-exchange'},h(ExchangeWorkspacePanel,{entryPoint:'workbench',scope:wbExchangeScope,lang:language,subject}),h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,continuity}))
   })
   if(page==='settings'){
    const background=pref?.background??'system',agentConcurrency=pref?.agentConcurrency??3
@@ -393,6 +395,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      return next
     },
     finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}}),
+    h(ExchangeChatEntry,{scope:{projectId:initial.projectId,versionId:initial.versionId,...(chatContScope.repoId?{repoId:chatContScope.repoId}:{}),ref:chatContScope.ref??s.route.ref??'main'},...(chatTaskKey?{taskKey:chatTaskKey}:{}),lang:language}),
     h(ContinuityResume,{key:'c08-chat-'+initial.id,scope:chatScope,...(chatTaskKey?{taskKey:chatTaskKey}:{}),subject,lang,http:shellHttp,csrfToken,
      autoLoad:false,showActions:false,compact:true,onOpenTarget:openHref}))
   }))
@@ -475,7 +478,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const taskContScope=parseContinuityHashScope(hash)
     const taskResumeScope={projectId:key.projectId,versionId:key.versionId,
      ...(taskContScope.repoId?{repoId:taskContScope.repoId}:{}),...(taskContScope.ref?{ref:taskContScope.ref}:{})}
-    const extensions=h('section',{'aria-label':message('任务依赖与审核','Dependencies and review')},
+    const taskBaseExtensions=h('section',{'aria-label':message('任务依赖与审核','Dependencies and review')},
      plan?h('div',null,
       h('p',null,'r'+plan.revision+' · '+(plan.frozen?message('已冻结','Frozen'):plan.approved?message('已批准','Approved'):plan.reviewed?message('已审核','Reviewed'):message('待审核','Review pending'))),
       ...plan.dependsOn.map(dep=>{
@@ -494,6 +497,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      h('div',{className:'c08-resume-taskbox'},h(ContinuityResume,{key:JSON.stringify(['c08-task',key.projectId,key.versionId,key.phase,key.taskId]),
       scope:taskResumeScope,taskKey:key,subject,lang,http:shellHttp,csrfToken,
       autoLoad:false,showActions:true,compact:true,draftStore:cache.messages,onOpenTarget:openHref})))
+    const extensions=h('div',null,h(ExchangeWorkspacePanel,{entryPoint:'task',scope:{projectId:key.projectId,versionId:key.versionId,...(taskContScope.repoId?{repoId:taskContScope.repoId}:{}),ref:taskContScope.ref??'main'},taskKey:key,lang:language}),taskBaseExtensions)
     if(detail.status==='DRAFT'||detail.status==='PLANNED')return h('article',null,
      h('h2',null,taskId,' · ',detail.status==='DRAFT'?message('草案','Draft'):message('待执行','Planned')),
      h('p',null,detail.goal),h('p',null,message('暂无执行记录','No runs yet')),
@@ -607,7 +611,8 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    ?h(RequirementContext,{projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),branchRef:reqContScope.ref||'main',sourceId:reqSourceId,lang:language==='en'?'en':'zh-CN',
     loadState:()=>createContinuityClient({http:shellHttp,csrfToken}).state({projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref||'main'})})
    :null
-  return head(reqCandidateContext,btn(message('流程会话','Stage chat'),()=>openChat()),
+  const dagStageExchangeScope={...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref??'main'}
+  return head(reqCandidateContext,btn(message('流程会话','Stage chat'),()=>openChat()),h(ExchangeWorkspacePanel,{entryPoint:'dag',scope:dagStageExchangeScope,lang:language}),
    btn(message('设计与蓝图','Specifications'),()=>go('spec')),
    page==='testing'?btn(message('测试证据','Test evidence'),()=>go('quality')):null,
    page==='operations'?btn(message('交付与运行','Release and runtime'),()=>go('delivery')):null,
@@ -620,7 +625,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     if(!model)return btn(message('生成草案','Generate draft'),()=>{request('plan',phase).then(()=>go(''),()=>fail(true))})
     if(model.kind==='skip'){
      if(!skipScopeMatches(model,{projectId:p,versionId:v,phase:page}))throw Error('SCOPE')
-     return h(SkipStageView,{skip:model,lang,chat:()=>openChat(),review:()=>open('skip-review',model.digest),
+     return h(SkipStageView,{skip:model,lang,chat:()=>openChat(),review:()=>open('review',model.digest),
       reconfirm:async input=>{
        const next=await request<{projectId?:string,versionId?:string,phase?:string,digest?:string,previous?:string|null,review?:unknown,approval?:unknown}>(
         'skip-reconfirm',{...phase,digest:model.digest,...input})
@@ -631,15 +636,22 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     }
     if(model.graph.projectId!==p||model.graph.versionId!==v||model.graph.phase!==page)throw Error('SCOPE')
     const states=model.status as Record<string,{requestId?:string}>
+    const svProps:Parameters<typeof ExchangeDagSection>[0]['stageProps']={
+     ...model,lang,
+     open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
+     action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause')&&key?states[key.taskId]?.requestId:undefined}),
+     reload:async()=>go(''),
+    }
     return h('section',null,
      model.engineering&&!model.engineering.hasVerifier&&['implementation','testing'].includes(page)?
       h('p',{role:'status'},message('当前宿主没有接入验证器。可以生成候选，集成和验收必须等到独立检查接入。','No host verifier. Integration and acceptance require independent checks.')):null,
      model.engineering&&page==='testing'?h('p',null,message('独立复核人核对两份报告后，在 QA 任务会话的自由输入框逐字提交以下指令并完成，不要填入目标字段。','After checking both reports, the independent reviewer enters this exact command in the QA free-text box and completes the task. Leave the goal field empty. '),
       h('code',null,'ACCEPT '+model.engineering.candidate)):null,
-     model.reviewed&&!model.engineering?btn(message('核对 GitHub','Check GitHub'),()=>open('publication',model.digest)):null,h(StageView,{...model,lang,open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
-     action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause')&&key?states[key.taskId]?.requestId:undefined}),
-     reload:async()=>go('')}))
+     model.reviewed&&!model.engineering?btn(message('核对 GitHub','Check GitHub'),()=>open('publication',model.digest)):null,
+     h(ExchangeDagSection,{scope:dagStageExchangeScope,lang:language,stageProps:svProps})
+    )
    }))
  }
+
  return Object.fromEntries(PAGES.map(page=>[page,Root]))
 }

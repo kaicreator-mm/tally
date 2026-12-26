@@ -7,7 +7,8 @@ import {labels} from '../../../i18n/v220/W04/index.ts'
 type Props={graph:Graph,status:Record<string,Status>,gaps:string[],reviewed:boolean,
  diff?:{digest:string,changes:string[],approved:boolean},lang?:keyof typeof labels,
  open:(k:TaskKey)=>void,chat:()=>void,review:()=>void,
- action:(name:'patch'|'run'|'pause'|'observe',revision:number,key?:TaskKey,pin?:string)=>Promise<void>,reload:()=>Promise<void>}
+ action:(name:'patch'|'run'|'pause'|'observe',revision:number,key?:TaskKey,pin?:string)=>Promise<void>,reload:()=>Promise<void>,
+ renderGeminiNodeActions?:(k:TaskKey)=>React.ReactNode}
 type Nodes={rows:NodeSpec[][],item:(n:NodeSpec)=>React.ReactNode,label?:(n:NodeSpec)=>string}
 type Lang=keyof typeof labels
 const text={
@@ -111,7 +112,8 @@ export function StageView(p:Props){
    {!!s?.gaps.length&&gapList(s.gaps)}
    {s?.observe&&<button disabled={busy||error} onClick={()=>send('observe',n.key)}>{lang==='en'?'Check status':'核对状态'}</button>}
    {s?.state==='RUNNING'&&(!s.observe||s.canPause)?<button disabled={busy||error} onClick={()=>send('pause',n.key)}>{t[6]}</button>:
-    !s?.observe&&<button disabled={busy||error||!ready||!s||!canRun(s)} onClick={()=>send('run',n.key)}>{t[5]}</button>}</>
+    !s?.observe&&<button disabled={busy||error||!ready||!s||!canRun(s)} onClick={()=>send('run',n.key)}>{t[5]}</button>}
+   {p.renderGeminiNodeActions?p.renderGeminiNodeActions(n.key):null}</>
  }
  return <section className="task-stage"><h2>{g.phase} · r{g.revision}</h2><button onClick={p.chat}>{t[mode==='empty'?0:1]}</button>
  {!p.reviewed&&<button onClick={p.review}>{t[3]}</button>}
