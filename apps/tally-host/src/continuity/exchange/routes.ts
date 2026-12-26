@@ -11,8 +11,13 @@ import type {ExchangeContextService} from './context-service.ts'
 import {exchangeOutboxRoutes, EXCHANGE_OUTBOX_ROUTE_PATHS} from './outbox-routes.ts'
 import {createExchangeOutboxService} from './outbox-service.ts'
 import type {ExchangeOutboxService} from './outbox-service.ts'
+import {exchangeRecoveryRoutes, EXCHANGE_RECOVERY_ROUTE_PATHS} from './recovery-routes.ts'
+import {createExchangeRecoveryService} from './recovery-service.ts'
+import type {ExchangeRecoveryService} from './recovery-service.ts'
 
 export {exchangeContextRoutes, EXCHANGE_CONTEXT_ROUTE_PATHS}
+export {exchangeRecoveryRoutes, EXCHANGE_RECOVERY_ROUTE_PATHS}
+export type {ExchangeRecoveryService}
 export type {ExchangeContextService}
 export {exchangeOutboxRoutes, EXCHANGE_OUTBOX_ROUTE_PATHS}
 export type {ExchangeOutboxService}
@@ -31,6 +36,7 @@ export const EXCHANGE_ROUTE_PATHS = [
   'POST /api/v1/continuity/exchange/poll',
   ...EXCHANGE_CONTEXT_ROUTE_PATHS,
   ...EXCHANGE_OUTBOX_ROUTE_PATHS,
+  ...EXCHANGE_RECOVERY_ROUTE_PATHS,
 ] as const
 
 function queryOf(ctx: Context): Record<string, string> {
@@ -56,7 +62,7 @@ function problemBody(ctx: Context, e: ExchangeError): {status: number, body: unk
   return {status: e.status, body: {error}}
 }
 
-export function exchangeRoutes(deps: {service: ExchangeService, inbox?: ExchangeInboxService, context?: ExchangeContextService, outbox?: ExchangeOutboxService}): Step[] {
+export function exchangeRoutes(deps: {service: ExchangeService, inbox?: ExchangeInboxService, context?: ExchangeContextService, outbox?: ExchangeOutboxService, recovery?: ExchangeRecoveryService}): Step[] {
   const {service} = deps
   const exact = (method: Step['method'], path: string, run: Step['run']): Step => ({
     method, path,
@@ -121,5 +127,21 @@ export function exchangeRoutes(deps: {service: ExchangeService, inbox?: Exchange
     driveEnabled: cp.enabled !== false,
   }) : undefined)
   if (outboxService) list.push(...exchangeOutboxRoutes({service: outboxService}))
+  if (deps.recovery) {
+    list.push(...exchangeRecoveryRoutes({service: deps.recovery}))
+  } else if (cp && cp.adapter && outboxService) {
+    const recoveryService: ExchangeRecoveryService = createExchangeRecoveryService({
+      store: cp.store, projects: cp.projects, adapter: cp.adapter, roots: cp.roots,
+      ...(cp.sessions ? {sessions: cp.sessions} : {}),
+      outboxService,
+      ...(deps.inbox ? {inboxService: deps.inbox} : {}),
+      ...(contextService ? {contextService} : {}),
+      ...(cp.clock ? {clock: cp.clock} : {}),
+    }, {
+      ...(cp.origin !== undefined ? {origin: cp.origin} : {}),
+      enabled: true,
+    })
+    list.push(...exchangeRecoveryRoutes({service: recoveryService}))
+  }
   return list
 }

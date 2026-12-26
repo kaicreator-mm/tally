@@ -1,6 +1,7 @@
 import type {Scope, TaskKey} from '../../../../../packages/tally-contracts/src/continuity/index.ts'
 import type {Store} from '../../storage/store.ts'
 import {ExchangeError} from './service.ts'
+import {assertLeaseOwnerInTx} from '../../storage/exchange-operation.ts'
 
 // R8.2 T05 outbox operation and reply-link persistence on the formal fenced Store.
 // Lazy DDL inside write transactions only (never modifies R8.1 migrations or storage/ files);
@@ -147,7 +148,7 @@ export function createExchangeOutboxStore(store: Store) {
         [scope.projectId, scope.versionId], 1000).map(r => parseOp(r)).filter((r): r is OutboxOperationRecord => r !== null)
     },
 
-    updateCas(operationId: string, expectedCasRevision: number, mutate: (row: OutboxOperationRecord) => OutboxOperationRecord, nowIso: string): OutboxOperationRecord {
+    updateCas(operationId: string, expectedCasRevision: number, mutate: (row: OutboxOperationRecord) => OutboxOperationRecord, nowIso: string, fencing?: {holder: string, fencingEpoch: number, leaseMs?: number, nowMs?: number}): OutboxOperationRecord {
       return runTx(store, tx => {
         const cur = parseOp(tx.get<BodyRow>('SELECT body FROM exchange_outbox_ops WHERE operation_id=?', [operationId]))
         if (!cur) throw new ExchangeError(404, 'NOT_FOUND', {next: '发件操作不存在或已不可用。', actions: ['refresh-status']})
@@ -157,6 +158,7 @@ export function createExchangeOutboxStore(store: Store) {
             next: '操作状态已被并发更新；请查询最新 status 后重试。', actions: ['refresh-status'],
           })
         }
+        if (fencing) assertLeaseOwnerInTx(tx, operationId, fencing.holder, fencing.fencingEpoch, fencing.leaseMs !== undefined ? {leaseMs: fencing.leaseMs, nowMs: fencing.nowMs ?? Date.now()} : undefined)
         const next = mutate(structuredClone(cur))
         next.casRevision = cur.casRevision + 1
         next.updatedAt = nowIso

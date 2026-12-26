@@ -15,3 +15,5 @@ export {createExchangeMappingStore,createExchangeStore,ExchangeStoreError} from 
 export type {ExchangeMappingStore} from './exchange.ts'
 export {createExchangeInboxStore} from './exchange-inbox.ts'
 export type {ExchangeInboxStore,CommittedInboxState} from './exchange-inbox.ts'
+export {createExchangeOperationStore,ExchangeOperationStoreError,assertLeaseOwnerInTx,ensureLeaseTableInTx} from './exchange-operation.ts'
+export type {ExchangeOperationStore,RecordIntentInput} from './exchange-operation.ts'

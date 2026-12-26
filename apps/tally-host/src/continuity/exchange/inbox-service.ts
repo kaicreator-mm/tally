@@ -197,6 +197,7 @@ export function createExchangeInboxService(ports: ExchangeInboxPorts, options: E
     minIntervalMs: options.pollMinIntervalMs ?? 30000,
     ...(options.pollNow ? {now: options.pollNow} : {}),
   })
+  const pollAborts = new Map<string, AbortController>()
 
   const requireEnabled = () => {
     if (!enabled) {
@@ -1176,6 +1177,9 @@ export function createExchangeInboxService(ports: ExchangeInboxPorts, options: E
     const key = pollingKeyFor(scope, mapping.mappingId)
     if (action === 'stop') {
       poller.stop(key)
+      const ac = pollAborts.get(key)
+      pollAborts.delete(key)
+      ac?.abort()
       return statusViewFor(key)
     }
 
@@ -1184,6 +1188,9 @@ export function createExchangeInboxService(ports: ExchangeInboxPorts, options: E
     const actorId = String(actor)
     const mappingId = mapping.mappingId
     const baseScope = {...scope}
+    pollAborts.get(key)?.abort()
+    const ac = new AbortController()
+    pollAborts.set(key, ac)
     poller.start(key, () => scan({
       request: {method: 'POST', path: '/api/v1/continuity/exchange/scan', ...(options.origin ? {origin: options.origin} : {})},
       traceId: asId('poll-' + randomUUID()) ?? ('poll' as Id),
@@ -1191,7 +1198,7 @@ export function createExchangeInboxService(ports: ExchangeInboxPorts, options: E
     }, {
       projectId: baseScope.projectId, versionId: baseScope.versionId, repoId: baseScope.repoId, ref: baseScope.ref,
       mappingId,
-    }, {internalTrigger: 'poll', trustedActorId: actorId}), options.pollMinIntervalMs)
+    }, {internalTrigger: 'poll', trustedActorId: actorId, signal: ac.signal}), options.pollMinIntervalMs)
     return statusViewFor(key)
   }
 
@@ -1205,6 +1212,8 @@ export function createExchangeInboxService(ports: ExchangeInboxPorts, options: E
   }
 
   function stopPolling(): void {
+    for (const ac of pollAborts.values()) ac.abort()
+    pollAborts.clear()
     poller.stopAll()
   }
 

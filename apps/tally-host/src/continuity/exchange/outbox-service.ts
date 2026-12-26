@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto'
+import {createHash, randomUUID} from 'node:crypto'
 import {readFileSync, writeFileSync, mkdirSync, readdirSync, lstatSync, statSync} from 'node:fs'
 import {dirname, join, relative, sep, basename} from 'node:path'
 
@@ -8,6 +8,7 @@ import type {SessionService} from '../../session/index.ts'
 import type {Store} from '../../storage/store.ts'
 import {createExchangeMappingStore} from '../../storage/exchange.ts'
 import {createExchangeInboxStore} from '../../storage/exchange-inbox.ts'
+import {createExchangeOperationStore, ExchangeOperationStoreError} from '../../storage/exchange-operation.ts'
 import type {ExchangeMappingDto} from '../../../../../packages/tally-contracts/src/continuity/index.ts'
 import {parseScope} from '../../../../../packages/tally-contracts/src/continuity/index.ts'
 import type {Scope, TaskKey} from '../../../../../packages/tally-contracts/src/continuity/index.ts'
@@ -58,6 +59,7 @@ export type ExchangeOutboxPorts = {
   contextService?: OutboxContextServicePort | undefined
   onElementCall?: ElementObserver | undefined
   clock?: (() => string) | undefined
+  nowMs?: (() => number) | undefined
 }
 
 export type ExchangeOutboxOptions = {
@@ -179,6 +181,9 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
 
   const cancelledOps = new Set<string>()
   const inFlightSends = new Map<string, Promise<Record<string, unknown>>>()
+  const opLocks = createExchangeOperationStore(store)
+  const nowMs = () => (ports.nowMs ? ports.nowMs() : Date.now())
+  const WRITE_LEASE_MS = 20000
 
   function requireEnabled(): void {
     if (options.enabled === false) throw new ExchangeError(503, 'EXCHANGE_DISABLED', {next: 'Exchange 已停用；既有 R8.1 交接仍可用。', actions: ['use-continuity-handoff']})
@@ -676,6 +681,8 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
         return '远端存在冲突内容，已停止上传且未覆盖远端；原回执与冲突现场已保留，请重新生成新的包或人工核对。'
       case 'CANCELLED':
         return '已取消后续动作（远端文件不做删除或清理）。如需重新交接请重新生成预览。'
+      case 'REVOKED':
+        return '操作已作为未发送撤销（REVOKED），不会执行上传；远端文件不做删除。'
       case 'REJECTED':
         return '上传被拒绝（权限/配置/限制），未继续执行；请检查映射读写权限或缩小包后重新预览。'
       default:
@@ -723,7 +730,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     ctx: Context,
     mapping: ExchangeMappingDto,
     extra: ExtraOpts,
-    opts: {stopOnUnknownRemote: boolean},
+    opts: {stopOnUnknownRemote: boolean, fencing?: {holder: string, fencingEpoch: number}},
   ): Promise<OutboxOperationRecord & {putCount?: number}> {
     void ctx
     const counters = {putCount: 0, uploadedCount: 0, deduplicatedCount: 0}
@@ -736,6 +743,10 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
       if (!stagingCache) stagingCache = resolveOutboxStaging(ports.adapter, mapping.remoteKey, mapping.rootKey)
       return stagingCache
     }
+    const touchLease = () => {
+      if (opts.fencing) opLocks.renewLease(row.operationId, opts.fencing.holder, opts.fencing.fencingEpoch, WRITE_LEASE_MS, nowMs())
+    }
+    const casFencing = () => (opts.fencing ? {...opts.fencing, leaseMs: WRITE_LEASE_MS, nowMs: nowMs()} : undefined)
 
     const persist = (reduced: ReturnType<typeof callReducer>, lastCode: string | null): OutboxOperationRecord => {
       const nextState = reduced.newState
@@ -755,11 +766,12 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
         receipt: receipt ?? r.receipt, history: hist,
         lastErrorCode: shouldError ? (lastCode ?? String(reduced.reason || state)) : r.lastErrorCode,
         lastErrorAt: shouldError ? nowIso() : r.lastErrorAt,
-      }), nowIso())
+      }), nowIso(), casFencing())
     }
 
     for (let step = 0; step < 48; step++) {
       const fresh = outboxStore.getByOperationId(row.operationId)
+      if (fresh && fresh.state === 'REVOKED') { row = fresh; break }
       if (fresh && fresh.state === 'CANCELLED' && String(row.reducerState.status) !== 'CANCELLED') {
         row = fresh
         event = {type: 'cancel'}
@@ -778,7 +790,8 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
       try {
         row = persist(reduced, null)
       } catch (e) {
-        if (e instanceof ExchangeError && e.code === 'CONFLICT') {
+        if (e instanceof ExchangeOperationStoreError) throw e
+        if (e instanceof ExchangeError && e.code === 'CONFLICT' && e.reason === 'CAS_CONFLICT') {
           const after = outboxStore.getByOperationId(row.operationId)
           if (after) { row = after; continue }
         }
@@ -805,6 +818,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
           const stg = getStaging()
           const items = Array.isArray(effect.items) ? effect.items as Array<{path: string}> : []
           for (const item of items) {
+            touchLease()
             if (cancelledOps.has(row.operationId) || extra.signal?.aborted) throw Object.assign(new Error('local-cancel'), {__localCancel: true})
             const file = row.packageFiles.find(f => f.path === item.path)
             if (!file) throw new ExchangeError(409, 'CONFLICT', {reason: 'PACKAGE_FILE_MISSING', next: '包内文件缺失，未继续上传。'})
@@ -821,6 +835,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
             }
           }
           if (effect.includeManifest !== false) {
+            touchLease()
             if (cancelledOps.has(row.operationId) || extra.signal?.aborted) throw Object.assign(new Error('local-cancel'), {__localCancel: true})
             writeLocalStagingFile(stg.stagingRoot, row.remotePackagePath + '/manifest.json', row.manifestJson)
             await ports.adapter.put({
@@ -831,6 +846,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
           }
           event = {type: 'uploaded'}
         } catch (e) {
+          if (e instanceof ExchangeOperationStoreError) throw e
           if (isObj(e) && e.__localCancel === true) { cancelledOps.add(row.operationId); event = {type: 'cancel'}; continue }
           const code = errorCodeOf(e)
           if (code === 'CANCELLED') { event = {type: 'cancel'}; continue }
@@ -848,6 +864,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
           const filesForVerify: Array<{path: string, kind: string, bytes: number, sha256: string}> = []
           const shaByPath = new Map<string, string>()
           for (const f of row.packageFiles) {
+            touchLease()
             const pulled = await ports.adapter.pull({
               remoteKey: mapping.remoteKey, rootKey: mapping.rootKey, relativePath: row.remotePackagePath + '/' + f.path,
             }, extra.signal ? {signal: extra.signal} : {}) as {localPath?: string} | null
@@ -858,6 +875,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
             filesForVerify.push({path: f.path, kind: f.kind, bytes: buf.byteLength, sha256: sha})
           }
           const allPayloadShaMatch = row.packageFiles.every(f => shaByPath.get(f.path) === f.sha256)
+          touchLease()
           const pm = await ports.adapter.pull({
             remoteKey: mapping.remoteKey, rootKey: mapping.rootKey, relativePath: row.remotePackagePath + '/manifest.json',
           }, extra.signal ? {signal: extra.signal} : {}) as {localPath?: string} | null
@@ -880,13 +898,14 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
               manifestHashMatched: vr.manifestHashMatched, fileCount: row.packageFiles.length,
               byteLength: manifestBuf.byteLength, checkedAt: nowIso(),
             },
-          }), nowIso())
+          }), nowIso(), casFencing())
           event = {
             type: 'readback-verified',
             report: {verified: verifiedOverall, missing: vr.missing ?? [], unexpected: vr.unexpected ?? [], mismatch: vr.mismatch ?? []},
             manifestSha256: row.manifestSha256,
           }
         } catch (e) {
+          if (e instanceof ExchangeOperationStoreError) throw e
           const code = errorCodeOf(e)
           if (code === 'CANCELLED') { event = {type: 'cancel'}; continue }
           event = code === 'TIMEOUT' ? {type: 'timeout'} : code === 'NOT_FOUND' ? {type: 'readback-verified', report: {verified: false, missing: row.packageFiles.map(f => f.path), unexpected: [], mismatch: []}, manifestSha256: row.manifestSha256} : {type: 'failed', error: {code: code === 'CONFLICT' || code === 'INTEGRITY' ? code : 'UNKNOWN_REMOTE'}}
@@ -896,6 +915,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
 
       if (etype === 'write-ready') {
         try {
+          touchLease()
           const stg = getStaging()
           writeLocalStagingFile(stg.stagingRoot, row.remotePackagePath + '/READY.json', row.readyJson)
           await ports.adapter.put({
@@ -905,6 +925,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
           counters.putCount++
           event = {type: 'ready-written'}
         } catch (e) {
+          if (e instanceof ExchangeOperationStoreError) throw e
           const code = errorCodeOf(e)
           if (code === 'CANCELLED') event = {type: 'cancel'}
           else if (code === 'TIMEOUT') event = {type: 'timeout'}
@@ -915,6 +936,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
 
       if (etype === 'readback-ready') {
         try {
+          touchLease()
           const pr = await ports.adapter.pull({
             remoteKey: mapping.remoteKey, rootKey: mapping.rootKey, relativePath: row.remotePackagePath + '/READY.json',
           }, extra.signal ? {signal: extra.signal} : {}) as {localPath?: string} | null
@@ -928,6 +950,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
             manifestSha256: HEX_64.test(mSha) ? mSha : '0'.repeat(64),
           }
         } catch (e) {
+          if (e instanceof ExchangeOperationStoreError) throw e
           const code = errorCodeOf(e)
           event = code === 'CANCELLED' ? {type: 'cancel'} : code === 'NOT_FOUND' ? {type: 'failed', error: {code: 'UNKNOWN_REMOTE'}} : (code === 'TIMEOUT' ? {type: 'timeout'} : {type: 'failed', error: {code: 'UNKNOWN_REMOTE'}})
         }
@@ -937,7 +960,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
       if (etype === 'inspect-remote') {
         inspectAttempts++
         try {
-          const inspected = await inspectRemoteForReducer(row, mapping, extra)
+          const inspected = await inspectRemoteForReducer(row, mapping, extra, touchLease)
           event = inspected
         } catch {
           // Remote still unreadable: stay in persisted UNKNOWN_REMOTE without any write.
@@ -975,8 +998,9 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     })()
   }
 
-  async function inspectRemoteForReducer(row: OutboxOperationRecord, mapping: ExchangeMappingDto, extra: ExtraOpts): Promise<Record<string, unknown>> {
+  async function inspectRemoteForReducer(row: OutboxOperationRecord, mapping: ExchangeMappingDto, extra: ExtraOpts, beforeIo?: () => void): Promise<Record<string, unknown>> {
     const pkgDir = row.remotePackagePath
+    beforeIo?.()
     let rootEntries: Array<{name: string, type: string}> = []
     try {
       const l = await ports.adapter.list({remoteKey: mapping.remoteKey, rootKey: mapping.rootKey, relativePath: pkgDir}, extra.signal ? {signal: extra.signal} : {}) as {entries?: Array<{name: string, type: string}>} | null
@@ -1000,6 +1024,7 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     for (const f of row.packageFiles) {
       if (!relSet.has(f.path)) continue
       try {
+        beforeIo?.()
         const pulled = await pullBytesRemote(mapping, pkgDir + '/' + f.path, extra)
         items.push({path: f.path, bytes: pulled.buf.byteLength, sha256: pulled.sha})
       } catch (e) {
@@ -1011,12 +1036,13 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     let manifestSha: string | undefined
     let manifestPresent = relSet.has('manifest.json')
     if (manifestPresent) {
-      try { manifestSha = (await pullBytesRemote(mapping, pkgDir + '/manifest.json', extra)).sha } catch (e) { if (errorCodeOf(e) !== 'NOT_FOUND') throw e; manifestPresent = false }
+      try { beforeIo?.(); manifestSha = (await pullBytesRemote(mapping, pkgDir + '/manifest.json', extra)).sha } catch (e) { if (errorCodeOf(e) !== 'NOT_FOUND') throw e; manifestPresent = false }
     }
 
     let readyObj: Record<string, unknown> = {present: false}
     if (relSet.has('READY.json')) {
       try {
+        beforeIo?.()
         const pulled = await pullBytesRemote(mapping, pkgDir + '/READY.json', extra)
         const parsed = JSON.parse(pulled.buf.toString('utf8')) as unknown
         readyObj = {
@@ -1031,6 +1057,34 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
       type: 'remote-inspected', items, manifestPresent,
       ...(manifestSha ? {manifestSha256: manifestSha} : {}), ready: readyObj,
     }
+  }
+
+  type FencingToken = {holder: string, fencingEpoch: number}
+  type LeaseAcquireOutcome =
+    | {kind: 'lease', fencing: FencingToken}
+    | {kind: 'ready', row: OutboxOperationRecord}
+    | {kind: 'terminal', row: OutboxOperationRecord}
+    | {kind: 'timeout'}
+
+  // Cross-instance short-tx lease acquisition with coalescing wait. Network work NEVER runs inside the
+  // lease table transaction; lease acquisition uses fencing epoch so stale writers cannot persist.
+  async function acquireOperationLease(operationId: string): Promise<LeaseAcquireOutcome> {
+    const holder = 'outbox-' + randomUUID().replace(/-/g, '')
+    const sleepMs = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms) })
+    for (let round = 0; round < 4; round++) {
+      const got = opLocks.acquireLease(operationId, holder, WRITE_LEASE_MS, nowMs())
+      if (got.acquired) return {kind: 'lease', fencing: {holder, fencingEpoch: got.fencingEpoch}}
+      const start = Date.now()
+      while (Date.now() - start < 25000) {
+        const fresh = outboxStore.getByOperationId(operationId)
+        if (fresh && fresh.readyVerified && (fresh.state === 'READY' || fresh.state === 'WAITING_REPLY')) return {kind: 'ready', row: fresh}
+        if (fresh && (fresh.state === 'CANCELLED' || fresh.state === 'REVOKED' || fresh.state === 'CONFLICT')) return {kind: 'terminal', row: fresh}
+        const curLease = opLocks.getLease(operationId)
+        if (!curLease || curLease.expiresAtMs <= nowMs()) break
+        await sleepMs(80)
+      }
+    }
+    return {kind: 'timeout'}
   }
 
   // ---- send ----
@@ -1065,8 +1119,11 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     if (row.approvedDigest.toLowerCase() !== approvedDigest) {
       throw new ExchangeError(409, 'CONFLICT', {reason: 'APPROVED_DIGEST_MISMATCH', path: 'approvedDigest'})
     }
-    if (row.state === 'CANCELLED') {
-      throw new ExchangeError(409, 'CANCELLED', {reason: 'OPERATION_CANCELLED', next: '该操作已取消，不会执行上传；请重新生成预览。'})
+    if (row.state === 'CANCELLED' || row.state === 'REVOKED') {
+      throw new ExchangeError(409, row.state === 'CANCELLED' ? 'CANCELLED' : 'CONFLICT', {
+        reason: row.state === 'CANCELLED' ? 'OPERATION_CANCELLED' : 'OPERATION_REVOKED_UNSENT',
+        next: row.state === 'CANCELLED' ? '该操作已取消，不会执行上传；请重新生成预览。' : '该操作已按未发送撤销（REVOKED），不会执行上传；请重新生成预览。',
+      })
     }
     if (!driveEnabled) {
       throw new ExchangeError(503, 'EXCHANGE_DISABLED', {reason: 'DRIVE_UPLOAD_DISABLED', next: 'Drive 上传开关已关闭；本地预览、下载与复制仍可用，未执行上传。', actions: ['use-download-copy']})
@@ -1093,21 +1150,39 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     }
 
     cancelledOps.delete(row.operationId)
-    row = outboxStore.updateCas(row.operationId, row.casRevision, r => ({...r, mappingId: mapping.mappingId, remoteKey: mapping.remoteKey, rootKey: mapping.rootKey}), nowIso())
-
-    const st = String(row.reducerState.status ?? row.state)
-    let initialEvent: Record<string, unknown>
-    let stopOnUnknown = true
-    if (st === 'DRAFT') initialEvent = {type: 'approve'}
-    else if (st === 'UNKNOWN_REMOTE' || st === 'PARTIAL' || st === 'RETRYABLE') { initialEvent = {type: 'start-upload'}; stopOnUnknown = false }
-    else if (st === 'APPROVED') { initialEvent = {type: 'start-upload'} }
-    else {
-      throw new ExchangeError(409, 'CONFLICT', {reason: 'OPERATION_STATE_CONFLICT', next: `当前操作状态 ${st} 不可直接 send；请查询 status 或用 recover。`})
+    const leaseRes = await acquireOperationLease(row.operationId)
+    if (leaseRes.kind === 'ready') return {...nextStepResult(leaseRes.row, 0, 0, 0, {replayed: true, alreadyReady: true}), coalesced: true}
+    if (leaseRes.kind === 'terminal') return {...nextStepResult(leaseRes.row, 0, 0, 0, {replayed: true}), coalesced: true}
+    if (leaseRes.kind === 'timeout') {
+      throw new ExchangeError(409, 'CONFLICT', {reason: 'OPERATION_WRITE_IN_PROGRESS', retryable: true, next: '同一发件包正由另一窗口或实例执行写入；请稍后查询 status 或重试，未重复上传。', actions: ['refresh-status', 'retry-later']})
     }
+    const fencing = leaseRes.fencing
+    try {
+      row = outboxStore.getByOperationId(row.operationId) ?? row
+      if (row.state === 'CANCELLED' || row.state === 'REVOKED') {
+        throw new ExchangeError(409, 'CONFLICT', {reason: 'OPERATION_NOT_SENDABLE', next: '操作已处于取消/撤销状态，未执行上传。'})
+      }
+      if (row.readyVerified && (row.state === 'READY' || row.state === 'WAITING_REPLY')) {
+        return nextStepResult(row, 0, 0, 0, {replayed: true, alreadyReady: true})
+      }
+      row = outboxStore.updateCas(row.operationId, row.casRevision, r => ({...r, mappingId: mapping.mappingId, remoteKey: mapping.remoteKey, rootKey: mapping.rootKey}), nowIso(), {...fencing, leaseMs: WRITE_LEASE_MS, nowMs: nowMs()})
 
-    const outRow = await runMachine(row, initialEvent, ctx, mapping, extra, {stopOnUnknownRemote: stopOnUnknown})
-    const counters = (outRow as unknown as {__counters?: {putCount: number, uploadedCount: number, deduplicatedCount: number}}).__counters
-    return buildSendDto(outRow, counters ?? {putCount: 0, uploadedCount: 0, deduplicatedCount: 0}, {})
+      const st = String(row.reducerState.status ?? row.state)
+      let initialEvent: Record<string, unknown>
+      let stopOnUnknown = true
+      if (st === 'DRAFT') initialEvent = {type: 'approve'}
+      else if (st === 'UNKNOWN_REMOTE' || st === 'PARTIAL' || st === 'RETRYABLE') { initialEvent = {type: 'start-upload'}; stopOnUnknown = false }
+      else if (st === 'APPROVED') { initialEvent = {type: 'start-upload'} }
+      else {
+        throw new ExchangeError(409, 'CONFLICT', {reason: 'OPERATION_STATE_CONFLICT', next: `当前操作状态 ${st} 不可直接 send；请查询 status 或用 recover。`})
+      }
+
+      const outRow = await runMachine(row, initialEvent, ctx, mapping, extra, {stopOnUnknownRemote: stopOnUnknown, fencing})
+      const counters = (outRow as unknown as {__counters?: {putCount: number, uploadedCount: number, deduplicatedCount: number}}).__counters
+      return buildSendDto(outRow, counters ?? {putCount: 0, uploadedCount: 0, deduplicatedCount: 0}, {})
+    } finally {
+      opLocks.releaseLease(row.operationId, fencing.holder, fencing.fencingEpoch)
+    }
   }
 
   async function send(ctx: Context, input: unknown, extra: ExtraOpts = {}): Promise<Record<string, unknown>> {
@@ -1205,10 +1280,11 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
     const actor = await subjectOf(ctx, 'write')
     const o = checkBody(input, RECOVER_KEYS, ['projectId', 'versionId'])
     const projectId = strField(o.projectId, 'projectId', 128), versionId = strField(o.versionId, 'versionId', 128)
-    let action: 'retry' | 'cancel' | 'inspect' | null = null
+    let action: 'retry' | 'cancel' | 'inspect' | 'restart-resume' | null = null
     if (o.action !== undefined) {
       const a = strField(o.action, 'action', 16)
       if (a === 'retry' || a === 'cancel') action = a
+      else if (a === 'restart-resume') action = 'restart-resume'
       else if (a === 'inspect' || a === 'verify') action = 'inspect'
       else throw invalidInput('action')
     }
@@ -1247,26 +1323,47 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
       }
     }
 
-    if (row.state === 'CANCELLED') {
-      return {schemaVersion: 1, action, ok: false, operationId: row.operationId, exportId: row.exportId, state: 'CANCELLED', status: 'CANCELLED', remoteCleaned: false, reason: 'CANCELLED_NO_REMOTE_CLEANUP', casRevision: row.casRevision, next: nextForState('CANCELLED')}
+    if (row.state === 'CANCELLED' || row.state === 'REVOKED') {
+      const st0 = row.state
+      return {schemaVersion: 1, action, ok: false, operationId: row.operationId, exportId: row.exportId, state: st0, status: st0, remoteCleaned: false, reason: st0 === 'CANCELLED' ? 'CANCELLED_NO_REMOTE_CLEANUP' : 'REVOKED_UNSENT_NO_UPLOAD', casRevision: row.casRevision, next: nextForState(st0)}
     }
-    if (action === 'retry' && !driveEnabled) {
+    if ((action === 'retry' || action === 'restart-resume') && !driveEnabled) {
       throw new ExchangeError(503, 'EXCHANGE_DISABLED', {next: '上传开关已关闭，不能重试上传；可先执行 inspect 只读查证。'})
     }
     if (row.readyVerified && (row.state === 'READY' || row.state === 'WAITING_REPLY')) {
       return {schemaVersion: 1, action, ok: true, operationId: row.operationId, exportId: row.exportId, state: row.state, status: row.state, ready: true, readyVerified: true, manifestSha256: row.manifestSha256, launchText: row.launchText, alreadyReady: true, casRevision: row.casRevision, next: nextForState(row.state)}
     }
 
-    const mapping = resolveMappingForMachine(row)
-    const st = String(row.reducerState.status ?? row.state)
-    let initialEvent: Record<string, unknown>
-    if (action === 'inspect' || st === 'UNKNOWN_REMOTE' || st === 'PARTIAL' || st === 'RETRYABLE') {
-      initialEvent = {type: 'retry'}
-    } else if (st === 'DRAFT') initialEvent = {type: 'approve'}
-    else initialEvent = {type: 'retry'}
-
+    const leaseRes = await acquireOperationLease(row.operationId)
+    if (leaseRes.kind === 'ready') {
+      const f = leaseRes.row
+      return {schemaVersion: 1, action, ok: true, operationId: f.operationId, exportId: f.exportId, state: f.state, status: f.state, ready: true, readyVerified: true, manifestSha256: f.manifestSha256, launchText: f.launchText, alreadyReady: true, casRevision: f.casRevision, next: nextForState(f.state)}
+    }
+    if (leaseRes.kind === 'terminal') {
+      const f = leaseRes.row
+      return {schemaVersion: 1, action, ok: false, operationId: f.operationId, exportId: f.exportId, state: f.state, status: f.state, ready: f.readyVerified, casRevision: f.casRevision, next: nextForState(f.state)}
+    }
+    if (leaseRes.kind === 'timeout') {
+      return {schemaVersion: 1, action, ok: false, operationId: row.operationId, exportId: row.exportId, state: row.state, status: row.state, ready: row.readyVerified, retryable: true, casRevision: row.casRevision, next: '并发恢复正在进行中，请查询最新状态后重试。'}
+    }
+    const fencing = leaseRes.fencing
     try {
-      const outRow = await runMachine(row, initialEvent, ctx, mapping, extra, {stopOnUnknownRemote: false})
+      row = outboxStore.getByOperationId(row.operationId) ?? row
+      const mapping = resolveMappingForMachine(row)
+      const st = String(row.reducerState.status ?? row.state)
+      let initialEvent: Record<string, unknown>
+      if (action === 'restart-resume') {
+        if (st === 'DRAFT') initialEvent = {type: 'approve'}
+        else if (st === 'APPROVED') initialEvent = {type: 'start-upload'}
+        else if (st === 'UNKNOWN_REMOTE' || st === 'PARTIAL') initialEvent = {type: 'retry'}
+        else if (st === 'RETRYABLE') initialEvent = {type: 'retry'}
+        else initialEvent = {type: 'response-lost'}
+      } else if (action === 'inspect' || st === 'UNKNOWN_REMOTE' || st === 'PARTIAL' || st === 'RETRYABLE') {
+        initialEvent = {type: 'retry'}
+      } else if (st === 'DRAFT') initialEvent = {type: 'approve'}
+      else initialEvent = {type: 'retry'}
+
+      const outRow = await runMachine(row, initialEvent, ctx, mapping, extra, {stopOnUnknownRemote: false, fencing})
       const fresh = outboxStore.getByOperationId(row.operationId) ?? outRow
       return {
         ...buildSendDto(fresh, (outRow as unknown as {__counters?: {putCount: number, uploadedCount: number, deduplicatedCount: number}}).__counters ?? {putCount: 0, uploadedCount: 0, deduplicatedCount: 0}),
@@ -1278,6 +1375,8 @@ export function createExchangeOutboxService(ports: ExchangeOutboxPorts, options:
         return {schemaVersion: 1, action, ok: false, operationId: fresh.operationId, exportId: fresh.exportId, state: fresh.state, status: fresh.state, ready: fresh.readyVerified, retryable: true, casRevision: fresh.casRevision, next: '并发更新导致本次恢复未生效，请查询最新状态后重试。'}
       }
       throw e
+    } finally {
+      opLocks.releaseLease(row.operationId, fencing.holder, fencing.fencingEpoch)
     }
   }
 
