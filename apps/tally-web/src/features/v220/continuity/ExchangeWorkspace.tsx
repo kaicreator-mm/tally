@@ -105,6 +105,19 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
     }
   }, [open, returnFocusRef])
 
+  // Escape is document-level so recovery buttons unmounting does not strand focus or the dialog.
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      onCloseRef.current()
+    }
+    document.addEventListener('keydown', onEscape)
+    return () => { document.removeEventListener('keydown', onEscape) }
+  }, [open])
+
   // Read-only GET /mappings on open to pre-fill logical mapping IDs (never POST, never scan/upload).
   useEffect(() => {
     if (!open || !scope.projectId || !scope.versionId) return
@@ -148,9 +161,6 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
   }
 
   function onKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
-    if (e.key === 'Escape') {
-      e.preventDefault(); e.stopPropagation(); handleClose(); return
-    }
     if (e.key !== 'Tab' || !panelRef.current) return
     const nodes = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => el.offsetParent !== null || el === document.activeElement)
     if (!nodes.length) return
