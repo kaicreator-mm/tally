@@ -35,6 +35,9 @@ export type ExchangeCompositionPorts = {
   store: Store
   projects: Pick<Projects, 'find' | 'versions' | 'access'>
   sessions?: Pick<SessionService, 'live' | 'writer'> | undefined
+  adapter?: RcloneAdapter | undefined
+  roots?: readonly ApprovedRcloneRoot[] | undefined
+  enabled?: boolean | undefined
   origin?: string | undefined
   clock?: (() => string) | undefined
 }
@@ -421,6 +424,8 @@ export function createExchangeService(ports: ExchangeServicePorts, options: Exch
     value: {
       store: ports.store, projects: ports.projects,
       ...(ports.sessions ? {sessions: ports.sessions} : {}),
+      adapter: ports.adapter, roots,
+      enabled,
       ...(options.origin !== undefined ? {origin: options.origin} : {}),
       ...(ports.clock ? {clock: ports.clock} : {}),
     } satisfies ExchangeCompositionPorts,

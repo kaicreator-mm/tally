@@ -8,13 +8,18 @@ import type {ExchangeInboxService} from './inbox-service.ts'
 import {exchangeContextRoutes, EXCHANGE_CONTEXT_ROUTE_PATHS} from './context-routes.ts'
 import {createExchangeContextService} from './context-service.ts'
 import type {ExchangeContextService} from './context-service.ts'
+import {exchangeOutboxRoutes, EXCHANGE_OUTBOX_ROUTE_PATHS} from './outbox-routes.ts'
+import {createExchangeOutboxService} from './outbox-service.ts'
+import type {ExchangeOutboxService} from './outbox-service.ts'
 
 export {exchangeContextRoutes, EXCHANGE_CONTEXT_ROUTE_PATHS}
 export type {ExchangeContextService}
+export {exchangeOutboxRoutes, EXCHANGE_OUTBOX_ROUTE_PATHS}
+export type {ExchangeOutboxService}
 
-// R8.2 exchange HTTP routes under /api/v1/continuity/exchange. T01 configuration/probe/bind plus
-// T02 inbox scan, selected private-staging download and explicit throttled polling plus T04 GitHub
-// commit-bound context preview and pre-send verification. T05 upload/send routes are separate.
+// R8.2 exchange HTTP routes under /api/v1/continuity/exchange. T01 configuration/probe/bind,
+// T02 inbox scan/download/poll, T04 GitHub commit context preview/verify, T05 Gemini Web outbox
+// prepare/send/status/recover/download and reply association.
 
 export const EXCHANGE_ROUTE_PATHS = [
   'POST /api/v1/continuity/exchange/probe',
@@ -25,6 +30,7 @@ export const EXCHANGE_ROUTE_PATHS = [
   'POST /api/v1/continuity/exchange/download',
   'POST /api/v1/continuity/exchange/poll',
   ...EXCHANGE_CONTEXT_ROUTE_PATHS,
+  ...EXCHANGE_OUTBOX_ROUTE_PATHS,
 ] as const
 
 function queryOf(ctx: Context): Record<string, string> {
@@ -50,7 +56,7 @@ function problemBody(ctx: Context, e: ExchangeError): {status: number, body: unk
   return {status: e.status, body: {error}}
 }
 
-export function exchangeRoutes(deps: {service: ExchangeService, inbox?: ExchangeInboxService, context?: ExchangeContextService}): Step[] {
+export function exchangeRoutes(deps: {service: ExchangeService, inbox?: ExchangeInboxService, context?: ExchangeContextService, outbox?: ExchangeOutboxService}): Step[] {
   const {service} = deps
   const exact = (method: Step['method'], path: string, run: Step['run']): Step => ({
     method, path,
@@ -100,5 +106,20 @@ export function exchangeRoutes(deps: {service: ExchangeService, inbox?: Exchange
     enabled: true, // GitHub read-only context generation is independent of Drive rclone configuration.
   }) : undefined)
   if (contextService) list.push(...exchangeContextRoutes({service: contextService}))
+  const cp = service.compositionPorts
+  const outboxService: ExchangeOutboxService | undefined = deps.outbox ?? (cp && cp.adapter ? createExchangeOutboxService({
+    store: cp.store,
+    projects: cp.projects,
+    ...(cp.sessions ? {sessions: cp.sessions} : {}),
+    adapter: cp.adapter,
+    ...(cp.roots ? {roots: cp.roots} : {}),
+    ...(contextService ? {contextService} : {}),
+    ...(cp.clock ? {clock: cp.clock} : {}),
+  }, {
+    ...(cp.origin !== undefined ? {origin: cp.origin} : {}),
+    enabled: true,
+    driveEnabled: cp.enabled !== false,
+  }) : undefined)
+  if (outboxService) list.push(...exchangeOutboxRoutes({service: outboxService}))
   return list
 }
