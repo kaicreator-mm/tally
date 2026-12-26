@@ -1,6 +1,6 @@
 import {fileURLToPath} from 'node:url'
 import {join,resolve,sep,isAbsolute} from 'node:path'
-import {mkdirSync,realpathSync,openSync,closeSync,unlinkSync} from 'node:fs'
+import {mkdirSync,realpathSync,openSync,closeSync,unlinkSync,readFileSync,writeFileSync} from 'node:fs'
 import {once} from 'node:events'
 import {verify} from './integrity.mjs'
 const root=realpathSync.native(fileURLToPath(new URL('../../../',import.meta.url)))
@@ -82,6 +82,30 @@ function services(provide,context){
  return ports
 }
 
+function acquireWriterLock(lock){
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const fd=openSync(lock,'wx',0o600)
+   try{writeFileSync(fd,String(process.pid),'utf8');return fd}catch(e){closeSync(fd);throw e}
+  }catch(e){
+   if(e?.code!=='EEXIST')throw e
+   let text
+   try{text=readFileSync(lock,'utf8').trim()}catch{throw e}
+   if(!/^[1-9]\d{0,9}$/.test(text))throw e
+   const pid=Number(text)
+   try{process.kill(pid,0)}catch(err){
+    if(err?.code==='ESRCH'){
+     try{unlinkSync(lock)}catch(unlinkErr){if(unlinkErr?.code!=='ENOENT')throw unlinkErr}
+     continue
+    }
+    throw e
+   }
+   throw e
+  }
+ }
+ throw Object.assign(new Error('EEXIST'),{code:'EEXIST'})
+}
+
 export const separateContinuity=true
 export async function startInstalled({mode,location,port,pin,rehearsal=false},provide){
  if(process.versions.node.split('.')[0]!=='24'||!['init','open'].includes(mode)||typeof location!=='string'||!location||
@@ -102,7 +126,7 @@ export async function startInstalled({mode,location,port,pin,rehearsal=false},pr
  if(mode==='init')mkdirSync(evidenceDirectory,{mode:0o700})
  if(realpathSync.native(evidenceDirectory)!==evidenceDirectory)throw Error('ALIAS')
  const lock=join(directory,'writer.lock')
- const fd=openSync(lock,'wx',0o600)
+ const fd=acquireWriterLock(lock)
  let store,closed=false
  function finish(){
   if(closed)return
