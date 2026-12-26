@@ -10,7 +10,7 @@ import type {MaterialPreviewBrowserClient} from './material-preview.ts'
 import {
   createExchangeWorkspaceClient, loadWorkspaceMemory, saveWorkspaceMemory,
   scopeKeyOfWorkspace, buildWorkspaceEntrySummary, buildWorkbenchBuckets,
-  formatWorkspaceClientProblem,
+  formatWorkspaceClientProblem, outboxPreviewFingerprint,
 } from './exchange-workspace.ts'
 import type {
   ExchangeWorkspaceClient, ExchangeEntryPoint, ExchangeDialogMode, ExchangeWorkspaceMemory, WorkspaceScope,
@@ -82,10 +82,13 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
   const prevFocusRef = useRef<HTMLElement | null>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
+  const previewGenerationRef = useRef(0)
+  const currentFingerprintRef = useRef('')
 
   // Sync form state from session-persisted memory each time dialog opens or scope changes.
   useEffect(() => {
     if (!open) return
+    previewGenerationRef.current += 1
     const m = loadWorkspaceMemory(null, scopeKey)
     setMemory(m)
     setActiveMode(mode === 'overview' ? 'outbox' : mode)
@@ -94,8 +97,9 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
     setStagedIds(m.stagedIds)
     setContextPreviewId(m.contextPreviewId)
     setNotes(m.notes)
-    setAttachmentText(m.stagedIds.join(', '))
+    setAttachmentText(m.attachmentIds.join(', '))
     setLaunchText(m.launchText)
+    setPreparedSummary(null)
     setSendState(m.outboxState)
     setProblem('')
     setStatusMsg('')
@@ -158,12 +162,33 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
     ...(scope.repoId ? {repoId: scope.repoId} : {}),
   }
   const currentBranch = scope.ref || memory.lastRef || memory.packageRef || 'main'
+  const attachmentIdsNow = attachmentText.split(',').map(s => s.trim()).filter(Boolean)
+  const currentPreviewFingerprint = outboxPreviewFingerprint({
+    scope: {...scope, ref: currentBranch}, contextPreviewId, attachmentIds: attachmentIdsNow, notes, mappingId: outboxMappingId,
+  })
+  currentFingerprintRef.current = currentPreviewFingerprint
+  const previewCurrent = Boolean(memory.approvedDigest && memory.exportId && memory.previewFingerprint === currentPreviewFingerprint)
 
   function commitMemory(patch: Partial<ExchangeWorkspaceMemory>): ExchangeWorkspaceMemory {
     const next = saveWorkspaceMemory(null, scopeKey, patch)
     setMemory(next)
     onMemoryChange?.(next)
     return next
+  }
+
+  function invalidatePreview() {
+    previewGenerationRef.current += 1
+    setPreparedSummary(null)
+    setLaunchText('')
+    setSendState('STALE')
+    commitMemory({exportId: '', operationId: '', approvedDigest: '', previewFingerprint: '', packageId: '', launchText: '', outboxState: 'STALE'})
+  }
+
+  function updateAttachmentIds(ids: string[]) {
+    const unique = [...new Set(ids.map(s => s.trim()).filter(Boolean))]
+    setAttachmentText(unique.join(', '))
+    invalidatePreview()
+    commitMemory({attachmentIds: unique})
   }
 
   function handleClose() {
@@ -270,7 +295,6 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
             const merged = [...new Set([...stagedIds, ...ids])]
             const mergedMaterials = [...memory.stagedMaterials.filter(m => !downloaded.some(d => d.stagingId === m.stagingId)), ...downloaded]
             setStagedIds(merged)
-            setAttachmentText(merged.join(', '))
             commitMemory({stagedIds: merged, stagedMaterials: mergedMaterials})
             setSelectedKeys([])
             setStatusMsg(zh ? `已下载 ${ids.length} 项到私有暂存（未核实，未应用到任务）。` : `Downloaded ${ids.length} item(s) to private staging (unverified).`)
@@ -316,7 +340,7 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
       {activeMode === 'outbox' ? <section aria-label={zh ? '发件预览' : 'Outbox preview'}>
         <label>{zh ? '上下文预览 ID（可由当前分支生成或粘贴）' : 'Context preview ID'}
           <input data-testid="exchange-context-preview-input" name="contextPreviewId" value={contextPreviewId}
-            onChange={e => { setContextPreviewId(e.target.value); commitMemory({contextPreviewId: e.target.value}) }} style={{width: '100%', maxWidth: '420px'}} />
+            onChange={e => { setContextPreviewId(e.target.value); invalidatePreview(); commitMemory({contextPreviewId: e.target.value}) }} style={{width: '100%', maxWidth: '420px'}} />
         </label>
         <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '8px 0'}}>
           <button type="button" data-testid="exchange-gen-context-btn" disabled={busy || !scope.projectId || !scope.versionId} onClick={() => { void runAction(async () => {
@@ -336,21 +360,44 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
         </div>
         <div data-testid="exchange-context-preview-info">{memory.contextPreviewId ? (zh ? `已绑定上下文预览 ${memory.contextPreviewId}${memory.commitSha ? ' · commit ' + memory.commitSha.slice(0, 12) : ''}` : `Bound context ${memory.contextPreviewId}`) : (zh ? '尚未生成上下文预览' : 'No context preview yet')}</div>
 
+        <label>{zh ? '发件目标映射 ID' : 'Outbox target mapping ID'}
+          <input data-testid="exchange-outbox-mapping-input" name="exchangeMappingOutbox" value={outboxMappingId}
+            onChange={e => { setOutboxMappingId(e.target.value); invalidatePreview(); commitMemory({mappingOutboxId: e.target.value}) }} style={{width: '100%', maxWidth: '420px'}} />
+        </label>
+        <p>{zh ? '收件暂存与发件选择已分离；只有此处显式包含的项才进入包。' : 'Inbox staging is separate from outbox selection; only explicitly included items enter the package.'}</p>
+        {stagedRows.length ? <ul aria-label={zh ? '发件附件包含与排除' : 'Outbox attachment inclusion and exclusion'}>
+          {stagedRows.map(item => {
+            const included = attachmentIdsNow.includes(item.stagingId)
+            return <li key={item.stagingId} data-testid="exchange-outbox-attachment-row" data-staging-id={item.stagingId}>
+              <label><input type="checkbox" checked={included} onChange={e => updateAttachmentIds(e.target.checked
+                ? [...attachmentIdsNow, item.stagingId] : attachmentIdsNow.filter(id => id !== item.stagingId))} />
+                {included ? (zh ? '包含' : 'Included') : (zh ? '排除' : 'Excluded')} · {item.name} · {zh ? '来源' : 'Source'} {item.source} · {item.size} B · {zh ? '去向' : 'Destination'} {outboxMappingId || (zh ? '未配置' : 'unconfigured')}</label>
+            </li>
+          })}
+        </ul> : <p>{zh ? '暂存材料为 0；发件附件默认为空。' : 'No staged materials; outbox attachments default to empty.'}</p>}
+
         <label>{zh ? '附件暂存 ID（逗号分隔，仅显式选择）' : 'Attachment staging IDs (comma separated)'}
           <input data-testid="exchange-attachment-ids-input" name="attachmentIdsText" value={attachmentText}
-            onChange={e => setAttachmentText(e.target.value)} style={{width: '100%', maxWidth: '420px'}} />
+            onChange={e => updateAttachmentIds(e.target.value.split(','))} style={{width: '100%', maxWidth: '420px'}} />
         </label>
         <label>{zh ? '发件备注草稿（自动保留）' : 'Outbox notes draft (auto-saved)'}
           <input data-testid="exchange-notes-input" name="exchangeNotes" value={notes}
-            onChange={e => { setNotes(e.target.value); commitMemory({notes: e.target.value}) }} style={{width: '100%', maxWidth: '420px'}} />
+            onChange={e => { setNotes(e.target.value); invalidatePreview(); commitMemory({notes: e.target.value}) }} style={{width: '100%', maxWidth: '420px'}} />
         </label>
         <div style={{margin: '8px 0'}}>
           <button type="button" data-testid="exchange-prepare-btn" disabled={busy || !contextPreviewId} onClick={() => { void runAction(async () => {
-            const attachmentIds = attachmentText.split(',').map(s => s.trim()).filter(Boolean)
+            const attachmentIds = [...attachmentIdsNow]
+            const requestFingerprint = currentPreviewFingerprint
+            const requestGeneration = previewGenerationRef.current
             const res = await client.prepareOutbox({
               ...scopeBase, ref: currentBranch, contextPreviewId, attachmentIds, notes,
               ...(outboxMappingId ? {mappingId: outboxMappingId} : {}), lang: langNorm, locale: langNorm,
             })
+            if (requestGeneration !== previewGenerationRef.current || requestFingerprint !== currentFingerprintRef.current) {
+              setPreparedSummary(null)
+              setStatusMsg(zh ? '已丢弃迟到预览：附件、备注或目标已改变，未恢复旧发送授权。' : 'Late preview discarded: attachments, notes or target changed; old send authorization not restored.')
+              return
+            }
             const pkgId = String(res.packageId ?? '')
             const lt = String(res.launchText ?? '')
             const nextOpId = String(res.operationId ?? '')
@@ -359,9 +406,9 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
             setPreparedSummary(res)
             setSendState('DRAFT')
             commitMemory({
-              exportId: String(res.exportId ?? ''), operationId: nextOpId, approvedDigest: String(res.approvedDigest ?? ''),
+              exportId: String(res.exportId ?? ''), operationId: nextOpId, approvedDigest: String(res.approvedDigest ?? ''), previewFingerprint: requestFingerprint,
               packageId: pkgId, launchText: lt, packageRef: String((res.scope as {ref?: string} | undefined)?.ref ?? currentBranch),
-              outboxState: 'DRAFT', knownOperations: mergedKnown,
+              outboxState: 'DRAFT', knownOperations: mergedKnown, attachmentIds,
             })
             setStatusMsg(zh ? '已生成发件预览（未上传）。' : 'Outbox preview generated (not uploaded).')
           }) }}>{zh ? '生成发件预览（不上传）' : 'Build outbox preview (no upload)'}</button>
@@ -375,11 +422,13 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
         <label>{zh ? '启动词' : 'Launch text'}
           <textarea data-testid="exchange-launch-text" name="launchText" readOnly rows={4} value={launchText} onChange={() => {}} style={{width: '100%', boxSizing: 'border-box'}} />
         </label>
+        {sendState === 'STALE' ? <p role="alert" data-testid="exchange-preview-stale">{zh ? '附件、备注或目标已变化：旧预览已失效，必须重新生成并核对。' : 'Attachments, notes or target changed: the old preview is stale; rebuild and review it.'}</p> : null}
         <p data-testid="exchange-send-state">{zh ? '状态：' : 'State: '}{sendState || (zh ? '待确认上传' : 'Awaiting confirmation')}</p>
         <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '6px 0'}}>
-          <button type="button" data-testid="exchange-send-btn" disabled={busy || !(memory.approvedDigest && memory.exportId)} onClick={() => { void runAction(async () => {
+          <button type="button" data-testid="exchange-send-btn" disabled={busy || !previewCurrent} onClick={() => { void runAction(async () => {
+            if (!previewCurrent) return
             const res = await client.sendOutbox({
-              ...scopeBase, exportId: memory.exportId, operationId: memory.operationId,
+              ...scopeBase, ref: currentBranch, exportId: memory.exportId, operationId: memory.operationId,
               approvedDigest: memory.approvedDigest, ...(outboxMappingId ? {mappingId: outboxMappingId} : {}),
             })
             const st = String(res.state ?? '')
@@ -395,7 +444,7 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
           }) }}>{zh ? '确认并上传（仅本点击上传）' : 'Confirm and upload (only this click uploads)'}</button>
         </div>
         {sendState === 'UNKNOWN_REMOTE' ? <button type="button" data-testid="exchange-recover-btn" disabled={busy} onClick={() => { void runAction(async () => {
-          const res = await client.recoverOutbox({...scopeBase, operationId: memory.operationId, action: 'retry'})
+          const res = await client.recoverOutbox({...scopeBase, ref: currentBranch, operationId: memory.operationId, action: 'retry'})
           const st = String(res.state ?? '')
           setSendState(st)
           commitMemory({outboxState: st})

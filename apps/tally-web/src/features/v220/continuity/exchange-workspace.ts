@@ -21,6 +21,7 @@ export type ExchangeWorkspaceMemory = {
   contextPreviewId: string
   exportId: string
   approvedDigest: string
+  previewFingerprint: string
   operationId: string
   packageId: string
   handoffId: string
@@ -33,6 +34,7 @@ export type ExchangeWorkspaceMemory = {
   mappingInboxId: string
   mappingOutboxId: string
   stagedIds: string[]
+  attachmentIds: string[]
   stagedMaterials: StagedMaterialRef[]
   materialConfirmations: MaterialConfirmationRef[]
   lastRef: string
@@ -49,7 +51,7 @@ export type StorageLike = {
 
 const STORAGE_PREFIX = 't06-exchange-memory:'
 const STRING_FIELDS: ReadonlyArray<string> = [
-  'contextPreviewId', 'exportId', 'approvedDigest', 'operationId', 'packageId', 'handoffId', 'commitSha', 'treeSha', 'packageRef',
+  'contextPreviewId', 'exportId', 'approvedDigest', 'previewFingerprint', 'operationId', 'packageId', 'handoffId', 'commitSha', 'treeSha', 'packageRef',
   'launchText', 'contextMarkdown', 'notes', 'mappingInboxId', 'mappingOutboxId', 'lastRef', 'outboxState',
 ]
 
@@ -67,9 +69,9 @@ function sanitizeListItems(v: unknown): WorkspaceListItem[] {
 
 function sanitizeMemory(raw: unknown): ExchangeWorkspaceMemory {
   const out: ExchangeWorkspaceMemory = {
-    contextPreviewId: '', exportId: '', approvedDigest: '', operationId: '', packageId: '', handoffId: '', commitSha: '',
+    contextPreviewId: '', exportId: '', approvedDigest: '', previewFingerprint: '', operationId: '', packageId: '', handoffId: '', commitSha: '',
     treeSha: '', packageRef: '', launchText: '', contextMarkdown: '', notes: '', mappingInboxId: '', mappingOutboxId: '',
-    stagedIds: [], stagedMaterials: [], materialConfirmations: [], lastRef: '', outboxState: '', inboxSummary: [], inboxIssues: [], knownOperations: [],
+    stagedIds: [], attachmentIds: [], stagedMaterials: [], materialConfirmations: [], lastRef: '', outboxState: '', inboxSummary: [], inboxIssues: [], knownOperations: [],
   }
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     const rec = raw as Record<string, unknown>
@@ -81,6 +83,7 @@ function sanitizeMemory(raw: unknown): ExchangeWorkspaceMemory {
       }
     }
     if (Array.isArray(rec.stagedIds)) out.stagedIds = rec.stagedIds.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 128).slice(0, 64)
+    if (Array.isArray(rec.attachmentIds)) out.attachmentIds = [...new Set(rec.attachmentIds.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 128))].slice(0, 64)
     if (Array.isArray(rec.stagedMaterials)) {
       out.stagedMaterials = rec.stagedMaterials.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object' && typeof (x as {stagingId?: unknown}).stagingId === 'string'))
         .slice(0, 64).map(x => ({stagingId: String(x.stagingId).slice(0, 128), name: String(x.name ?? x.stagingId).slice(0, 240),
@@ -111,6 +114,19 @@ export function defaultStorage(): StorageLike | null {
 // Keyed by project + version (not branch query param) so ScopePicker hash rewrites never orphan drafts.
 export function scopeKeyOfWorkspace(scope: WorkspaceScope): string {
   return JSON.stringify([String(scope.projectId ?? ''), String(scope.versionId ?? '')])
+}
+
+export function outboxPreviewFingerprint(input: {
+  scope: WorkspaceScope
+  contextPreviewId: string
+  attachmentIds: readonly string[]
+  notes: string
+  mappingId: string
+}): string {
+  return JSON.stringify([
+    String(input.scope.projectId ?? ''), String(input.scope.versionId ?? ''), String(input.scope.repoId ?? ''), String(input.scope.ref ?? ''),
+    input.contextPreviewId, [...input.attachmentIds].sort(), input.notes, input.mappingId,
+  ])
 }
 
 export function loadWorkspaceMemory(storage: StorageLike | null | undefined, scopeKey: string): ExchangeWorkspaceMemory {
