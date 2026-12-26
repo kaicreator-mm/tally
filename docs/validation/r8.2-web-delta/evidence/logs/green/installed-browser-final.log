@@ -1,0 +1,14 @@
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: http<LOCAL_PATH>
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+✔ Web Delta real staged installation: trusted provider, GUI W01/W02/W03, W01 Host restart, Chrome 390/1280 and local rclone (144568.67ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144767.7015

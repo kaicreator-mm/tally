@@ -1,0 +1,30 @@
+✔ unified diff gives baseline/file changes/test suggestions; baseline mismatch reports conflicts without touching worktree (3879.4946ms)
+✔ malicious ZIP paths never extract outside staging; postinstall script text never executes on preview or confirm (3645.1774ms)
+✔ cancelled preview and cancelled confirm produce zero Store writes and unchanged Snapshot revision (3251.5647ms)
+✔ plain Chinese text routes to existing R8.1 receipt preview and confirms once with idempotent revision and zero dispatch (3915.7621ms)
+✔ zero-failure, negation and mixed real-failure texts use failure-first semantics and never elevate verification (3613.8539ms)
+✔ documents and prompts produce editable candidates and reuse candidate confirmation into Snapshot (3283.9398ms)
+✔ CSV, JSON and JSONL previews show schema/nulls/duplicates/bad-line numbers and register dataset without training (3255.2685ms)
+✔ binary attachments and unrecognized materials preserve provenance, gaps and manual classification revision (3236.1493ms)
+✔ cross-subject and cross-project previews/confirms are refused without touching Snapshot or worktree (3349.8411ms)
+✔ material DTO parsers enforce staging references, explicit categories and no spoofed verifier/path fields (3.8394ms)
+✔ category detection covers text/document/prompt/data/code/zip/report/binary/unknown and honors manual override (3.0646ms)
+✔ evidence priority reuses D02C zero-failure, negation and real-failure precedence (8.1747ms)
+✔ CSV, JSON and JSONL previews show schema/nulls/duplicates/samples and exact JSONL physical bad-line numbers (3.3423ms)
+✔ unified diff and source static previews give baseline, file diffs, conflicts and non-executed test suggestions (5.1637ms)
+✔ ZIP inspection safely reads valid entries in memory and falls back on traversal, symlinks, limits and corrupt archives without executing scripts (7.2588ms)
+✔ real local staging bytes from real rclone v1.75.1 feed T03 preview and Snapshot confirm without Drive or model (6728.1511ms)
+✔ review pre-aborted text and candidate previews do zero Store transactions (pre-commit cancel = zero writes) (3342.6631ms)
+✔ review text abort right after receipt commit returns committed preview (never CANCELLED masking Store writes) (3285.9169ms)
+✔ review candidate abort right after putPreviewIfAbsent returns committed preview with registry written, not CANCELLED (3211.6556ms)
+✔ review manualClassify preview cancel/failure leaves previous override untouched and performs no override Store write (3081.5924ms)
+✔ Web material preview pure formatters and client keep provenance safe and summarize failures/datasets/code (8.2449ms)
+✔ MaterialPreview component renders failure-first mixed preview, editable candidates, data/code details and cancel/confirm (416.8451ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22065.761

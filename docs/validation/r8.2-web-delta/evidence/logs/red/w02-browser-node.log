@@ -1,0 +1,52 @@
+[36mvite v6.0.7 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 132 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m/?/<LOCAL_PATH>        [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: http<LOCAL_PATH>
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[2m/?/<LOCAL_PATH>                 [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2m/?/<LOCAL_PATH>  [39m[1m[2m 51.74 kB[22m[1m[22m[2m │ gzip:   9.28 kB[22m
+[2m/?/<LOCAL_PATH>   [39m[1m[33m627.09 kB[39m[22m[2m │ gzip: 211.59 kB[22m
+[32m✓ built in 2.54s[39m
+✖ W02 real GUI outbox selection, stale-preview refusal and local rclone package contents (11781.4673ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27248.4561
+
+✖ failing tests:
+
+test at tests\v220\nodes\R82\W02\browser-w02.test.mjs:28:1
+✖ W02 real GUI outbox selection, stale-preview refusal and local rclone package contents (11781.4673ms)
+  AssertionError [ERR_ASSERTION]:
+  Traceback (most recent call last):
+    File "<LOCAL_PATH>", line 129, in <module>
+      main()
+      ~~~~^^
+    File "<LOCAL_PATH>", line 72, in main
+      raise AssertionError('W02 RED reproduced: %s' % red)
+  AssertionError: W02 RED reproduced: {'autoAttachment': 'stg_8cc7436aced242b78ab966586c32', 'sendEnabledAfterChanges': True}
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (fil<LOCAL_PATH>
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

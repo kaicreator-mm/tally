@@ -1,0 +1,27 @@
+✔ UNKNOWN_REMOTE: send response-lost enters UNKNOWN_REMOTE; recover retry never uploads blind while offline and inspects before filling missing files (3797.0836ms)
+✔ fake adapter: conflicting pre-existing remote file sets CONFLICT and never overwrites or writes READY (2932.5129ms)
+✔ reply association: missing ID -> NEEDS_MANUAL_LINK with zero rows; idempotency/dedupe/digest conflict; cross-subject & cross-project refusal (6005.3434ms)
+✔ HTTP routes: default registerRoutes mounts T05 paths and enforces session/CSRF/whitelist; custom exchangeRoutes serves full flow (25499.189ms)
+✔ pure: L2 section 5 launch text template with unique title, baseline commit, replyPath and handoffId (3.9846ms)
+✔ pure: sensitive field scan blocks credential classes without echoing secrets and counts path/link hints (2.0569ms)
+✔ pure: attachment plan keeps explicit text selections, lists metadata-only for binary/oversize/secret and flags collisions (2.7788ms)
+✔ pure: reply association decision handles replyTo, manual target, missing ID, stale baseline, partial package and loose (1.1209ms)
+✔ pure: buildStoredZip emits valid deterministic UTF-8 STORED zip entries with exact bytes (1.2556ms)
+✔ real rclone local: prepare(no upload) -> send -> payload+manifest readback -> READY last+readback -> zip download -> replyTo & multi-round partial replies (43499.1573ms)
+✔ real rclone local: private repo summary-only by default and explicit attachment selection never leaks unselected files (21875.571ms)
+✔ real rclone local: send refusals (secret, cancel, drive disabled, wrong mapping, branch drift) all produce ZERO uploads (9548.8042ms)
+✔ real rclone local: missing READY package stays PARTIAL (never loose), stale baseline marked, cancel leaves remote files (30256.2719ms)
+✔ review outbox ref: prepare with explicit mappingId bound to another ref rejects via validateOutboxMapping, zero upload (2825.3041ms)
+✔ review outbox ref: send and recover both reject mapping.scope.ref != scope.ref via shared validateOutboxMapping (independent of GitHub drift) (2819.783ms)
+✔ review outbox ref: normal non-main branch mapping still prepares and uploads on real local rclone (24452.5305ms)
+✔ Web outbox pure helpers: summary shows goal/size/sensitive/replyPath, READY not peer acceptance, clipboard failure fallback (2.5498ms)
+✔ Web outbox HTTP client: CSRF from session, strict field whitelists and sanitized error codes (52.3839ms)
+✔ OutboxHandoff React component renders goal/size/sensitive/reply/launch/copy/download/send and UNKNOWN_REMOTE verify hint (311.6639ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106516.1244

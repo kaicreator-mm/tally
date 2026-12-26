@@ -1,0 +1,62 @@
+[36mvite v6.0.7 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 132 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m/?/<LOCAL_PATH>        [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: http<LOCAL_PATH>
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[2m/?/<LOCAL_PATH>                 [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2m/?/<LOCAL_PATH>  [39m[1m[2m 51.74 kB[22m[1m[22m[2m │ gzip:   9.28 kB[22m
+[2m/?/<LOCAL_PATH>   [39m[1m[33m630.78 kB[39m[22m[2m │ gzip: 212.89 kB[22m
+[32m✓ built in 2.97s[39m
+✔ W01 real production Web + Host + Chrome + local rclone: GUI text/data/patch preview, cancel, confirm and reload (15879.622ms)
+✔ W01 downloaded staging lists material with an explicit preview/takeover action, not merely an attachment count (447.6195ms)
+[36mvite v6.0.7 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 132 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mnode_modules/.cache/w02-browser-684a8268/dist/[22m[32m.vite/manifest.json        [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[2mnode_modules/.cache/w02-browser-684a8268/dist/[22m[32mindex.html                 [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2mnode_modules/.cache/w02-browser-684a8268/dist/[22m[35massets/index-TWO1bxdV.css  [39m[1m[2m 51.74 kB[22m[1m[22m[2m │ gzip:   9.28 kB[22m
+[2mnode_modules/.cache/w02-browser-684a8268/dist/[22m[36massets/index-CK1u3v_5.js   [39m[1m[33m630.78 kB[39m[22m[2m │ gzip: 212.89 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: http<LOCAL_PATH>
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.97s[39m
+✔ W02 real GUI outbox selection, stale-preview refusal and local rclone package contents (51569.5253ms)
+✔ W02 inbox downloads are not outbox selections; only explicitly chosen attachment IDs persist (3.8709ms)
+[36mvite v6.0.7 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 132 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mnode_modules/.cache/w03-browser-225d2c9c/dist/[22m[32m.vite/manifest.json        [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[2mnode_modules/.cache/w03-browser-225d2c9c/dist/[22m[32mindex.html                 [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2mnode_modules/.cache/w03-browser-225d2c9c/dist/[22m[35massets/index-TWO1bxdV.css  [39m[1m[2m 51.74 kB[22m[1m[22m[2m │ gzip:   9.28 kB[22m
+[2mnode_modules/.cache/w03-browser-225d2c9c/dist/[22m[36massets/index-CK1u3v_5.js   [39m[1m[33m630.78 kB[39m[22m[2m │ gzip: 212.89 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: http<LOCAL_PATH>
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.99s[39m
+✔ W03 real GUI A→B→A, reload, shared entries, late responses and Host scope-safe local sends (56181.2433ms)
+✔ W03 Host send rejects an operation when the active request ref differs; it never falls back to main or uploads (2886.1183ms)
+✔ W03 Host prepare rejects staging downloaded on branch A when preparing the same P/V on branch B (4928.9409ms)
+✔ W03 Host material preview refuses branch A staging under branch B even for the same project/version (4617.456ms)
+✔ W03 memory is isolated by subject, project, version, repository and normalized ref; A→B→A restores only A (4.2842ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58145.0037

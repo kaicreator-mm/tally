@@ -1,0 +1,39 @@
+✖ W03 Host material preview refuses branch A staging under branch B even for the same project/version (4143.317ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5325.1393
+
+✖ failing tests:
+
+test at tests\v220\nodes\R82\W03\host-scope.test.mjs:37:1
+✖ W03 Host material preview refuses branch A staging under branch B even for the same project/version (4143.317ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+
+  Caught error:
+
+  TypeError: ports.sessions.writer is not a function
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (fil<LOCAL_PATH>
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: ports.sessions.writer is not a function
+        at subjectOf (fil<LOCAL_PATH>
+        at previewInternal (fil<LOCAL_PATH>
+        at Object.preview (fil<LOCAL_PATH>
+        at fil<LOCAL_PATH>
+        at waitForActual (node:assert:632:21)
+        at strict.rejects (node:assert:769:31)
+        at TestContext.<anonymous> (fil<LOCAL_PATH>
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    operator: 'rejects',
+    diff: 'simple'
+  }

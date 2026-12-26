@@ -1,0 +1,94 @@
+[36mvite v6.0.7 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 132 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m/?/<LOCAL_PATH>        [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+[2m/?/<LOCAL_PATH>                 [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2m/?/<LOCAL_PATH>  [39m[1m[2m 51.74 kB[22m[1m[22m[2m │ gzip:   9.28 kB[22m
+[2m/?/<LOCAL_PATH>   [39m[1m[33m630.78 kB[39m[22m[2m │ gzip: 212.89 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: http<LOCAL_PATH>
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.73s[39m
+✖ real production Vite entry + real Host HTTP + real Chrome pure GUI journey (390/1280, zh/en, keyboard/focus, reload/back, switch project, draft preserved) (38060.4951ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39757.0592
+
+✖ failing tests:
+
+test at tests\v220\nodes\R82\T06\browser.test.mjs:47:1
+✖ real production Vite entry + real Host HTTP + real Chrome pure GUI journey (390/1280, zh/en, keyboard/focus, reload/back, switch project, draft preserved) (38060.4951ms)
+  AssertionError [ERR_ASSERTION]: browser.py failed exit=1
+  stdout:
+
+  stderr:
+  Traceback (most recent call last):
+    File "<LOCAL_PATH>", line 395, in <module>
+      main()
+      ~~~~^^
+    File "<LOCAL_PATH>", line 289, in main
+      expect(menu_btn).to_have_attribute('aria-expanded', 'false')
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<LOCAL_PATH>", line 22107, in to_have_attribute
+      self._sync(
+      ~~~~~~~~~~^
+          self._impl_obj.to_have_attribute(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      ...<4 lines>...
+          )
+          ^
+      )
+      ^
+    File "<LOCAL_PATH>", line 115, in _sync
+      return task.result()
+             ~~~~~~~~~~~^^
+    File "<LOCAL_PATH>", line 349, in to_have_attribute
+      await self._expect_impl(
+      ...<7 lines>...
+      )
+    File "<LOCAL_PATH>", line 128, in _expect_impl
+      _record_soft_or_raise(
+      ~~~~~~~~~~~~~~~~~~~~~^
+          AssertionError(
+          ^^^^^^^^^^^^^^^
+      ...<2 lines>...
+          self._is_soft,
+          ^^^^^^^^^^^^^^
+      )
+      ^
+    File "<LOCAL_PATH>", line 60, in _record_soft_or_raise
+      raise error
+  AssertionError: Locator expected to have attribute 'false'
+  Actual value: true
+  Call log:
+    - Expect "to_have_attribute" with timeout 5000ms
+    - waiting for locator("button.w01-menu")
+      14 × locator resolved to <button type="button" class="w01-menu" aria-expanded="true" aria-controls="w01-side">菜单</button>
+         - unexpected value "true"
+
+  Aria snapshot:
+  - button "菜单" [expanded]
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (fil<LOCAL_PATH>
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
