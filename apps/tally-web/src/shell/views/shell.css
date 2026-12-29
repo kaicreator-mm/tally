@@ -2398,3 +2398,9 @@ html[data-background="dark"] .c08-resume { color-scheme: dark; }
  .w01-main { padding-inline:24px }
  .w01-body { background:var(--t-paper) }
 }
+.w01-main .r9-chat { max-width:960px; margin:auto }
+.w01-main .r9-chat textarea { display:block; width:100%; margin:18px 0 12px; padding:16px; font:inherit; line-height:1.6; resize:vertical }
+.r9-chat .chat-messages li { white-space:pre-wrap; overflow-wrap:anywhere; padding:16px; line-height:1.6 }
+.r9-chat .chat-messages li:nth-child(even) { background:var(--t-panel);border-left:3px solid var(--t-ink-muted) }
+.r9-element table { width:100%; text-align:left; border-collapse:collapse }
+.r9-element th,.r9-element td { padding:10px; border-bottom:1px solid var(--t-line) }

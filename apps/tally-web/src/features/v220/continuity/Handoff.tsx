@@ -62,6 +62,8 @@ export function ContinuityHandoff(props: HandoffProps) {
     ...(props.initialPackage?.renderContext ?? {}),
     lang: uiLang,
   }))
+  const [question,ask]=useState('')
+  const [notes,append]=useState<string[]>([])
   const [busy, lock] = useState(false)
   const [status, setStatus] = useState('')
   const [previewMode, setPreviewMode] = useState<'execute' | 'review'>(props.mode === 'review' ? 'review' : 'execute')
@@ -116,6 +118,7 @@ export function ContinuityHandoff(props: HandoffProps) {
       if (!alive || nonce !== seqRef.current) return
       const u = unwrapHandoffValue(value)
       if (u.handoff) {
+        append([]);ask('')
         setHandoff(u.handoff)
         setRenderContext(cur => ({...(u.pkg?.renderContext ?? cur), lang: langRef.current}))
       }
@@ -129,6 +132,7 @@ export function ContinuityHandoff(props: HandoffProps) {
   const applyIncoming = (value: unknown): boolean => {
     const u = unwrapHandoffValue(value)
     if (!u.handoff) return false
+    append([]);ask('')
     setHandoff(u.handoff)
     if (u.pkg?.renderContext) setRenderContext({...u.pkg.renderContext, lang: handoffUiLang(props.lang)})
     else setRenderContext(cur => ({...cur, lang: handoffUiLang(props.lang)}))
@@ -176,12 +180,27 @@ export function ContinuityHandoff(props: HandoffProps) {
   }
 
   const prompts = handoff ? handoffPromptTexts(handoff, renderContext, uiLang) : null
-  const previewText = prompts ? (previewMode === 'review' ? prompts.review : prompts.execute) : ''
+  const enriched=(body:string)=>[body,...notes].join('\n\n')
+  const previewText = prompts ? enriched(previewMode === 'review' ? prompts.review : prompts.execute) : ''
+  const en=uiLang.startsWith('en')
+  async function revise(){
+    if(!handoff||!props.http||busy||!question.trim())return
+    lock(true);setStatus('')
+    try{
+      const response=await props.http.write('/handoff/revise',{handoffId:handoff.handoffId,question},props.csrfToken) as {ok:boolean,value?:{answer:string}}
+      if(!response.ok||!response.value?.answer)throw Error()
+      const title=en?'Clarification draft · verify before use':'澄清草稿 · 使用前请核对'
+      const note=title+'\n'+JSON.stringify({question,answer:response.value.answer},null,2)
+      append(prev=>[...prev,note]);ask('');setManual(null)
+      setStatus(en?'Updated the prompt preview. Check before copying.':'已更新完整提示词，请核对后复制。')
+    }catch{setStatus(en?'Check baseline and model connection.':'请核对最新基线和模型连接。')}
+    finally{lock(false)}
+  }
 
   const runCopy = async (kind: 'execute' | 'review') => {
     if (!handoff || !prompts) return
     setPreviewMode(kind)
-    const text = kind === 'execute' ? prompts.execute : prompts.review
+    const text = enriched(kind === 'execute' ? prompts.execute : prompts.review)
     const customCopy = ports.copy
     const res = await copyHandoffText(text, customCopy ? (value => Promise.resolve(customCopy(value))) : undefined)
     if (res.ok) {
@@ -265,6 +284,11 @@ export function ContinuityHandoff(props: HandoffProps) {
       </div> : null}
 
       <pre className="handoff-preview" aria-label={t.promptPreview}>{previewText}</pre>
+      {props.http&&!stale&&<form onSubmit={event=>{event.preventDefault();void revise()}}>
+        <textarea value={question} rows={4} maxLength={6000} disabled={busy} onChange={e=>ask(e.target.value)}
+          aria-label={en?'External questions':'外部疑问'} placeholder={en?'Paste the receiving model’s questions':'粘贴接收方返回的疑问提示词'}/>
+        <button disabled={busy||!question.trim()}>{en?'Clarify and regenerate':'核对疑问并重新生成'}</button>
+      </form>}
       <details className="handoff-json">
         <summary>{t.jsonLabel}</summary>
         <pre>{JSON.stringify(handoff, null, 2)}</pre>

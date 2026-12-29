@@ -9,7 +9,7 @@ type Lang=keyof typeof copy
 type Attempt={attemptId:string,status:string,startedAt:string,exitCode:number|null,adapter?:string,
   attemptNo?:number,endedAt?:string|null,executor?:{adapterId?:string}}
 export type TaskPageProps={extensions?:React.ReactNode,target:TaskKey,status:string,attempts:Attempt[],lang?:Lang,chat:(key:TaskKey)=>void,edit:(key:TaskKey)=>void,
- load:(id:string,group:Group,cursor:string|null)=>Promise<{rows:Row[],next:string|null}>,open:(row:Row)=>Promise<Preview>,handoff?:TaskHandoffOptions}
+ load:(id:string,group:Group,cursor:string|null)=>Promise<{rows:Row[],next:string|null}>,open:(row:Row)=>Promise<Preview>,standaloneHandoff?:boolean,handoff?:TaskHandoffOptions}
 type Props=TaskPageProps
 const groups:Group[]=['logs','commits','context','artifacts']
 export function TaskPage(p:Props){
@@ -18,7 +18,7 @@ export function TaskPage(p:Props){
  <button type="button" onClick={()=>p.chat(k)}>{t[5]}</button><button type="button" onClick={()=>p.edit(k)}>{t[6]}</button>
  {p.extensions}
  <AttemptGroup key={JSON.stringify([k,p.attempts.map(x=>x.attemptId)])} {...p}/>
- <TaskHandoff target={k} lang={p.lang??'zh'} {...(p.handoff?{options:p.handoff}:{})}/></article>
+ {!p.standaloneHandoff&&<TaskHandoff target={k} lang={p.lang??'zh'} {...(p.handoff?{options:p.handoff}:{})}/>}</article>
 }
 export function AttemptGroup({attempts,lang='zh',load,open}:Props){
  const t=copy[lang]

@@ -1,3 +1,5 @@
+import {HandoffChat} from '../features/v220/conversations/HandoffChat.tsx'
+import {TaskHandoff} from '../features/v220/task-detail/TaskHandoff.tsx'
 import {ElementFinder} from '../features/v220/components/ElementFinder.tsx'
 import {rememberLocale,detectLocale} from '../i18n/index.ts'
 import type {Registry,Shell,Http,Locale} from './views/index.tsx'
@@ -123,6 +125,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   const s=shell.getState(),page=s.route.page
   const [mode,change]=React.useState(''),[error,fail]=React.useState(false),[seq,refresh]=React.useState(0)
   const requested=React.useRef<Pick<Chat,'id'|'subject'|'projectId'|'versionId'|'phase'|'taskId'>|null>(null)
+  const handoffRef=React.useRef('')
   const recordReturn=React.useRef('')
   const [hash,setHash]=React.useState(()=>location.hash)
   React.useEffect(()=>{const read=()=>setHash(location.hash);window.addEventListener('hashchange',read);return ()=>window.removeEventListener('hashchange',read)},[])
@@ -342,6 +345,18 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,stage,projectId:p??''})
   })
   if(page==='workbench')return board()
+  if(page==='handoff'&&!mode)return load(async()=>{
+   const projects=await Promise.all((await headers()).map(async x=>({...x,versions:(await request<{data:Version[]}>('projects/'+enc(x.projectId)+'/versions')).data})))
+   return h(HandoffChat,{projects,...scope,en:language==='en',submit:b=>request('handoff/dialog',b),
+    resume:async(key,ref)=>{
+     const thread=await request<Chat>('threads',{kind:'TASK',key})
+     if(thread.subject!==subject||thread.projectId!==key.projectId||thread.versionId!==key.versionId||
+       thread.phase!==key.phase||thread.taskId!==key.taskId)throw Error('THREAD')
+     requested.current=thread
+     handoffRef.current=ref
+     open('chat',thread.id)
+    }})
+  })
   if(page==='exchange')return h(ExchangeWorkspacePanel,{entryPoint:'task',scope:{subject,...scope,
     ...parseContinuityHashScope(hash)},lang:language})
   if(page==='settings'){
@@ -364,7 +379,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    let candidateVersions=(s.catalog.versions[initial.projectId]??[]).map(x=>x.versionId)
    if(!candidateVersions.length)candidateVersions=await request<{data:Version[]}>('projects/'+enc(initial.projectId)+'/versions').then(r=>r.data.map(x=>x.versionId)).catch(()=>[] as string[])
    let last=initial.last
-   const chatContScope=parseContinuityHashScope(hash)
+   const chatContScope=page==='handoff'?{ref:handoffRef.current}:parseContinuityHashScope(hash)
    const chatScope={projectId:initial.projectId,versionId:initial.versionId,
     ...(chatContScope.repoId?{repoId:chatContScope.repoId}:{}),...(chatContScope.ref?{ref:chatContScope.ref}:{})}
    return h('div',{className:'c08-chat-view'},h(ConversationPage,{initial,drafts:cache.messages,lang,continuityHttp:shellHttp,continuityCsrf:csrfToken,candidateVersions,onOpenTarget:openHref,scope:chatScope,ports:{append:async(id,revision,message)=>{
@@ -436,7 +451,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    lockComponent:(b,digest)=>request('component-lock',{...b,digest}),readLock:(s,revision)=>request('component-lock'+query({...s,revision}))}})
   })
   const suffix=mode.slice(mode.indexOf('/')+1)
-  const taskId=mode.startsWith('task/')||mode.startsWith('edit/')?suffix:!mode&&s.route.projectId===p&&s.route.versionId===v?s.route.taskId:null
+  const taskId=mode.startsWith('task/')||mode.startsWith('edit/')||mode.startsWith('outgoing/')?suffix:!mode&&s.route.projectId===p&&s.route.versionId===v?s.route.taskId:null
   if(taskId){
    const parsed=parseTaskKey({...phase,taskId})
    if(!parsed.ok)return head(message('任务标识无效','Invalid task'))
@@ -455,6 +470,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const taskContScope=parseContinuityHashScope(hash)
     const taskResumeScope={projectId:key.projectId,versionId:key.versionId,
      ...(taskContScope.repoId?{repoId:taskContScope.repoId}:{}),...(taskContScope.ref?{ref:taskContScope.ref}:{})}
+    if(mode.startsWith('outgoing/'))return h(TaskHandoff,{key:JSON.stringify([key,taskResumeScope]),target:key,lang,options:{http:shellHttp,csrfToken,...taskResumeScope,autoLoad:false}})
     const taskBaseExtensions=h('section',{'aria-label':message('任务依赖与审核','Dependencies and review')},
      plan?h('div',null,
       h('p',null,'r'+plan.revision+' · '+(plan.frozen?message('已冻结','Frozen'):plan.approved?message('已批准','Approved'):plan.reviewed?message('已审核','Reviewed'):message('待审核','Review pending'))),
@@ -471,6 +487,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      page==='testing'?btn(message('任务测试与验收','Tests and acceptance'),()=>open('quality',taskId)):null,
      page==='operations'?btn(message('交付审批与恢复','Release and recovery'),()=>go('delivery')):null,
      page==='requirements'||page==='architecture'?btn(message('设计与蓝图','Specifications'),()=>go('spec')):null,
+     btn(message('交出任务','Hand off task'),()=>open('outgoing',taskId)),
      h('a',{href:formatLocation({page:'project-resume',...taskResumeScope})},message('项目接续','Project continuity')))
     const extensions=taskBaseExtensions
     if(detail.status==='DRAFT'||detail.status==='PLANNED')return h('article',null,
@@ -487,7 +504,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      if(cursor){if(seen.has(cursor))throw Error('CURSOR');seen.add(cursor)}
     }while(cursor)
     return h(TaskPage,{extensions,target:key,status:detail.status,attempts,lang,chat:openChat,edit:k=>open('edit',k.taskId),
-     handoff:{http:shellHttp,csrfToken,autoLoad:false},
+     standaloneHandoff:true,
      load:async(id,group,cursor)=>{
       const r=await request<{data:(Row&{ref?:Row,entry?:{ref:Row}})[],nextCursor?:string}>('runs/'+enc(id)+'/'+group+(cursor?query({cursor}):''))
       return {rows:r.data.map(x=>{const ref=x.ref??x.entry?.ref;return {...x,label:ref?.label??x.commit??x.kind,refId:ref?.refId,digest:ref?.digest}}),next:r.nextCursor??null}
@@ -586,7 +603,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    ?h(RequirementContext,{projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),branchRef:reqContScope.ref||'main',sourceId:reqSourceId,lang:language==='en'?'en':'zh-CN',
     loadState:()=>createContinuityClient({http:shellHttp,csrfToken}).state({projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref||'main'})})
    :null
-  return head(reqCandidateContext,btn(message('流程会话','Stage chat'),()=>openChat()),
+  return head(reqCandidateContext,page==='implementation'?h('a',{href:formatLocation({page:'handoff',...scope})},message('任务交接','Task handoff')):null,btn(message('流程会话','Stage chat'),()=>openChat()),
    btn(message('设计与蓝图','Specifications'),()=>go('spec')),
    page==='testing'?btn(message('测试证据','Test evidence'),()=>go('quality')):null,
    page==='operations'?btn(message('交付与运行','Release and runtime'),()=>go('delivery')):null,
