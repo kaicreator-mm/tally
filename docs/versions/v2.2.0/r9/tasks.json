@@ -3,7 +3,7 @@
   "version": "v2.2.0",
   "round": "R9",
   "repository": "kaicreator-mm/tally",
-  "status": "PLANNING_DRAFT",
+  "status": "IMPLEMENTATION_IN_PROGRESS",
   "baseline": "666dd24d7a9403940a1729968891763960bba7cb",
   "baselineTree": "69baa1bb05619124caa4781cc0c69aeb1ccef73f",
   "baselineIssue": 781,
@@ -22,10 +22,49 @@
         "tests/v220/nodes/R9/A01/"
       ],
       "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
-      "steps": "固定九个一级入口、页面与路由矩阵、服务引用、待办读模型、交接事件和 Host 端口。以真实安装入口和旧测试定位接缝，给出工作台、实现列表、接收交接三张桌面线框。",
+      "steps": "固定九个一级入口、页面与路由矩阵、服务引用、待办读模型、交接事件和 Host 端口。以真实安装入口和旧测试定位接缝，给出工作台、实现列表、接收交接三张桌面线框。以 R7 契约为基线重构。",
       "acceptance": "契约样例覆盖无项目、同名跨项目任务、非 main、临时会话和拒绝执行。列出旧用例替代断言与写集。无新增一级入口。",
       "evidence": "A01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
       "test": "node --test \"tests/v220/nodes/R9/A01/*.test.mjs\""
+    },
+    {
+      "id": "E01",
+      "title": "R7 固定运行依赖",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "A01"
+      ],
+      "write": [
+        "apps/tally-web/src/elements/r7/",
+        "apps/tally-host/src/integrations/r7/",
+        "apps/tally-web/tools/check-r7.mjs",
+        "tests/v220/nodes/R9/E01/"
+      ],
+      "inputs": "Domain Elements R7 固定提交",
+      "steps": "锁定 R7 最小依赖闭包，保留 R3 历史索引和 R4 传输锁。",
+      "acceptance": "逐文件摘要对照上游，漂移即拒绝。",
+      "evidence": "固定依赖、聚焦验证及运行接线",
+      "test": "node --test \"tests/v220/nodes/R9/E01/*.test.mjs\""
+    },
+    {
+      "id": "E02",
+      "title": "React 与 R7 接口",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "E01"
+      ],
+      "write": [
+        "apps/tally-web/src/elements/adapters/",
+        "apps/tally-web/src/elements/views.ts",
+        "tests/v220/nodes/R9/E02/"
+      ],
+      "inputs": "Domain Elements R7 固定提交",
+      "steps": "统一 React 挂载、更新、销毁和只读投影。",
+      "acceptance": "身份切换后释放控件，旧回调不得写回。",
+      "evidence": "固定依赖、聚焦验证及运行接线",
+      "test": "node --test \"tests/v220/nodes/R9/E02/*.test.mjs\""
     },
     {
       "id": "U01",
@@ -55,7 +94,8 @@
       "repository": "kaicreator-mm/tally",
       "priority": "P0",
       "dependsOn": [
-        "A01"
+        "A01",
+        "E02"
       ],
       "write": [
         "apps/tally-web/src/features/v220/list/",
@@ -63,7 +103,7 @@
         "tests/v220/nodes/R9/U02/"
       ],
       "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
-      "steps": "扩展 ListPage、DataTable、useList。左侧筛选，弹性空位，右侧 0–3 个快捷入口紧邻搜索。统一标题层级、行操作、加载、空态、错误、键盘焦点。",
+      "steps": "扩展 ListPage、DataTable、useList。左侧筛选，弹性空位，右侧 0–3 个快捷入口紧邻搜索。统一标题层级、行操作、加载、空态、错误、键盘焦点。使用 R7 Collection。",
       "acceptance": "零按钮无占位，第四个入口拒绝且没有更多菜单。按账户、页面、范围隔离查询，详情返回恢复筛选、排序、分页和滚动。桌面中英文可读，主操作不截断。",
       "evidence": "U02 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
       "test": "node --test \"tests/v220/nodes/R9/U02/*.test.mjs\""
@@ -79,7 +119,8 @@
       "write": [
         "apps/tally-host/src/read-model/r9/",
         "packages/tally-engineering-business/src/r9/queues/",
-        "tests/v220/nodes/R9/B01/"
+        "tests/v220/nodes/R9/B01/",
+        "apps/tally-host/src/task-index/"
       ],
       "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
       "steps": "复用 tasks、task-count 和权限范围。工作台按可处理事项聚合待审核、待确认、可执行、需干预的阻塞与已回交。阶段列表补齐无执行记录的计划节点，保留组件公共目录和项目锁的区别。",
@@ -150,7 +191,8 @@
       "repository": "kaicreator-mm/tally",
       "priority": "P0",
       "dependsOn": [
-        "A01"
+        "A01",
+        "E01"
       ],
       "write": [
         "packages/tally-engineering-business/src/continuity/handoff/",
@@ -170,7 +212,8 @@
       "priority": "P0",
       "dependsOn": [
         "H01",
-        "S01"
+        "S01",
+        "E01"
       ],
       "write": [
         "apps/tally-host/src/continuity/handoff/analysis/",
@@ -178,7 +221,7 @@
         "tests/v220/nodes/R9/H02/"
       ],
       "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
-      "steps": "通过共享 LLM 解析外部完整提示词，复用 R8.1 快照及 GitHub/ADS 证据，输出已完成、进度、剩余、依赖、阻塞和下一步。反向据原任务生成自包含提示词，收到疑问后重查并重发全文。",
+      "steps": "通过共享 LLM 解析外部完整提示词，复用 R8.1 快照及 GitHub/ADS 证据，输出已完成、进度、剩余、依赖、阻塞和下一步。反向据原任务生成自包含提示词，收到疑问后重查并重发全文。用 Candidate 校验模型输出。",
       "acceptance": "项目、版本、仓库、分支、HEAD、DAG 节点、目标、约束、证据及轮次可往返。范围冲突、缺证、旧 HEAD、虚报完成生成可复制疑问并阻止确认。模型不可用可保留原文重试，模型输出不直接执行。",
       "evidence": "H02 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
       "test": "node --test \"tests/v220/nodes/R9/H02/*.test.mjs\""
@@ -271,7 +314,7 @@
         "tests/v220/nodes/R9/W03/"
       ],
       "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
-      "steps": "需求、架构、实现、测试、运维默认展示对应对象集合。列表→详情→独立功能，保留审核、运行、测试证据和交付路径。实现快捷入口为新建任务、任务交接、任务 DAG。",
+      "steps": "需求、架构、实现、测试、运维默认展示对应对象集合。列表→详情→独立功能，保留审核、运行、测试证据和交付路径。实现快捷入口为新建任务、任务交接、任务 DAG。适配 graph.v1 与 validateDag。",
       "acceptance": "无全局选择可检索各阶段。DAG 独立 URL，必要时页内选定项目和版本。任务会话、交出任务、审核从详情可达。保留图依赖、跳阶段审批和原数据权限。",
       "evidence": "W03 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
       "test": "node --test \"tests/v220/nodes/R9/W03/*.test.mjs\""
@@ -307,7 +350,8 @@
       "dependsOn": [
         "U01",
         "U02",
-        "H01"
+        "H01",
+        "E02"
       ],
       "write": [
         "apps/tally-web/src/features/v220/conversations/",
@@ -317,7 +361,7 @@
         "tests/v220/nodes/R9/W05/"
       ],
       "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
-      "steps": "复用 ConversationPage 和历史。实现→任务交接仅项目、版本、提示词编辑框、提交。详情或现有会话→交出。消息内展示分析、复制疑问、贴回新全文、确认继续及可选材料卡。",
+      "steps": "复用 ConversationPage 和历史。实现→任务交接仅项目、版本、提示词编辑框、提交。详情或现有会话→交出。消息内展示分析、复制疑问、贴回新全文、确认继续及可选材料卡。复用 R7 消息模型。",
       "acceptance": "无 Task ID 可开始，多任务确认后原会话继续且不篡改已绑定 Thread。交出方收到疑问再生成完整提示词。纯文本可闭环，不依赖 Drive。附件显选、预览与上传分离，草稿跨账号、项目、版本、分支隔离。",
       "evidence": "W05 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
       "test": "node --test \"tests/v220/nodes/R9/W05/*.test.mjs\""
@@ -391,7 +435,7 @@
         "tests/v220/nodes/R9/V01/"
       ],
       "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
-      "steps": "真实构建加 Host 回放九入口、双标签、浏览器返回、无项目创建、待办处理、DAG 及双向多轮交接。更新已变更的旧路由期望，保留原覆盖点。",
+      "steps": "真实构建加 Host 回放九入口、双标签、浏览器返回、无项目创建、待办处理、DAG 及双向多轮交接。更新已变更的旧路由期望，保留原覆盖点。核对生产入口消费锁定组件。",
       "acceptance": "1024、1280、1440 宽桌面截证，验证中英文、键盘、单行工具栏及内容不遮挡。复验 R8.1 分支与证据、R8.2 W01–03。记录脚本、版本、实际结果、截图与未执行项。",
       "evidence": "V01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
       "test": "node --test \"tests/v220/nodes/R9/V01/*.test.mjs\""
@@ -436,5 +480,11 @@
       "evidence": "Z01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
       "test": "node --test \"tests/v220/nodes/R9/Z01/*.test.mjs\""
     }
-  ]
+  ],
+  "revision": 2,
+  "elements": {
+    "repository": "kaicreator-mm/domain-elements",
+    "commit": "2eff2a152b984f6005b93f92201e65e3942938db",
+    "version": "0.1.0-alpha.10"
+  }
 }

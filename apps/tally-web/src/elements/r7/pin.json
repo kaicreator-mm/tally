@@ -1,0 +1,20 @@
+{
+  "repository": "kaicreator-mm/domain-elements",
+  "commit": "2eff2a152b984f6005b93f92201e65e3942938db",
+  "version": "0.1.0-alpha.10",
+  "sha256": {
+    "core/index.mjs": "a8e0d2f2ea60858eab4a4755251e41a17524ad0f10881e93f5868ea430727169",
+    "core/graph.mjs": "9e9f0e2ab012d4f3ae4ebedf644bb95c10bc37074534a577d4a545005e80a4fc",
+    "core/dag.mjs": "70b4a3dc07c3327d453395f2dfef15a0e59da3ecee6bb8cff17b9e02e29a3653",
+    "ui/index.mjs": "cad4b468f18281bbcd349cba84cb8264f93e8ae63e6a57210774bbab7988b2e9",
+    "ui/collection.mjs": "c8bc1082613e538343253fc495925ae7a325ede741f17cdde70be063cc2b5a14",
+    "ui/lifecycle.mjs": "80924beec9c4ef855b813482babc8738e3c50875250130da87c7af0852560ff7",
+    "ui/shared.mjs": "9678f39b2e234b37c2b47e8e59ea55a06925f9bfdc97554a7a5fd669922043fc",
+    "ui/messages.mjs": "2f34c030e70ea358dab76215b3aadf65837c4069b6776851b180d75028d4ec9c",
+    "ui/browser.mjs": "9229f94f2fccbabb30e042a6578e9c81772bea8bbb722e5e67f3758bd08bcb2f",
+    "ui/editor.mjs": "1f6c474eed1a208dc3adaa117802be49c7055b4e14cf45941b9905049cf507f4",
+    "ui/form.mjs": "095f4908f5dd157c1b5241d9e2918baa02dfec4dd1ac556c1e81ed88b5d488a3",
+    "ui/draft-kernel.mjs": "82595fbfc3362045ddb3178f27b5c3d2cf2ff2008603b8ff97a048fcd958dc46",
+    "agent/candidate.mjs": "0bede8001e3c556676a19a987ab2ffbcfa3f3149817698609a71a0b9e78798a7"
+  }
+}

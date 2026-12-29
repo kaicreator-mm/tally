@@ -1,4 +1,4 @@
-import {dagPage} from '../../../elements/r3/ui.mjs'
+import {validateDag} from '../../../elements/r7/core/dag.mjs'
 import type {TaskKey} from "../../../../../../packages/tally-contracts/src/index.ts"
 export type Executor={mode?:string,adapterId?:string,profileRevision?:number,capabilities?:string[],writeSet?:string[]}
 export type NodeSpec={key:TaskKey,goal:string,dependsOn:TaskKey[],rev?:number,inputs?:unknown[],expected?:unknown[],criteria?:unknown[],executor?:Executor}
@@ -7,9 +7,14 @@ export function layout(nodes:NodeSpec[]){
  const pending=new Map<string,NodeSpec>(nodes.map(n=>[n.key.taskId,n])),seen=new Set<string>(),rows:NodeSpec[][]=[]
  if(pending.size!==nodes.length)throw Error('DUPLICATE')
  // Use the shared topology only. Readiness and authorization remain Host facts.
- if(nodes.length<=1000&&nodes.every(n=>n.dependsOn.length<=128)){
-  const {layers}=dagPage(nodes.map(n=>({id:n.key.taskId,label:n.goal??n.key.taskId,
-   status:'pending',dependsOn:n.dependsOn.map(k=>k.taskId)})))
+ if(nodes.length<=10000&&nodes.reduce((n,x)=>n+x.dependsOn.length,0)<=40000){
+  const {layers}=validateDag({
+   schema:'graph.v1',ref:{host:'tally',scope:'view',graphId:'layout',revision:'local'},sourceDigest:'presentation-only',
+   nodes:nodes.map(n=>({id:n.key.taskId,label:n.key.taskId,ports:[]})),
+   edges:nodes.flatMap((n,i)=>n.dependsOn.map((dep,j)=>({
+    id:i+'-'+j,kind:'control',from:{node:dep.taskId},to:{node:n.key.taskId}
+   })))
+  })
   const order=new Map<string,number>(nodes.map((n,i)=>[n.key.taskId,i]))
   for(const layer of layers)rows.push(layer.sort((a,b)=>order.get(a)!-order.get(b)!).map(id=>pending.get(id)!))
  }else while(pending.size){

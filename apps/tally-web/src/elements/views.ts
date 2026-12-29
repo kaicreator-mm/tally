@@ -1,4 +1,4 @@
-import {chatPage,listPage} from './r3/ui.mjs'
+import {chatPage,listPage} from './r7/ui/index.mjs'
 
 // Keep full objects and identifiers in the caller. Only display values enter the index.
 export function pageOf<T>(rows:readonly T[],project:(row:T)=>Record<string,string|number|boolean>,

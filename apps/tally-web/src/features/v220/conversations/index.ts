@@ -1,4 +1,4 @@
-import {reconcileDraft} from '../../../elements/r3/core.mjs'
+import {reconcileDraft} from '../../../elements/r7/core/index.mjs'
 import {parseTaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 export type Thread={id:string,subject:string,projectId:string,versionId:string,phase?:string,taskId:string,updated:number,
