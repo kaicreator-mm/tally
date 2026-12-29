@@ -9,10 +9,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {
-  copyFileSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,writeFileSync,existsSync,constants,lstatSync,
+  copyFileSync,mkdirSync,mkdtempSync,rmSync,readFileSync,readdirSync,realpathSync,writeFileSync,existsSync,constants,lstatSync,
 } from 'node:fs'
 import {tmpdir} from 'node:os'
-import {join,dirname} from 'node:path'
+import {join,dirname,sep} from 'node:path'
 import {once} from 'node:events'
 import {createInterface} from 'node:readline'
 import {pathToFileURL,fileURLToPath} from 'node:url'
@@ -81,7 +81,7 @@ function copyProductionClosure(out){
     const [name,fromRoot]=queue.shift()
     if(done.has(name))continue
     done.add(name)
-    const root=fromRoot?lookupDep(fromRoot,name):index.get(name)
+    const root=lookupDep(fromRoot??nmRoot,name)
     if(!root)continue
     copyFreshDir(root,join(out,'node_modules',...name.split('/')))
     const manifest=JSON.parse(readFileSync(join(root,'package.json'),'utf8'))
@@ -113,6 +113,8 @@ async function buildControlledStage(){
     const srcRoot=join(repoRoot,pkg,'src'),dstRoot=join(out,pkg,'src')
     copyFreshDir(srcRoot,dstRoot,src=>{
       if(src===simulationAcceptance)return true
+      if(src===join(repoRoot,'apps/tally-host/src/integrations/r7/agent/candidate.mjs'))return true
+      if(src.startsWith(join(repoRoot,'apps/tally-host/src/elements/r4')+sep)&&/\.(mjs|json|md)$/.test(src))return true
       if(src.endsWith('.test.ts'))return false
       if(src.endsWith('.ts'))return true
       const norm=src.replaceAll('\\','/')
@@ -164,7 +166,7 @@ test('controlled test staging: integrity pin enforced and unmodified stage.mjs g
 
 test('controlled test staging: startInstalled composition root with real ports, restart, CSRF, binding and offline capability reporting',{timeout:180000},async t=>{
   const s=await controlledStage(t)
-  const work=tempDir(t,'c06-ctrl-run-')
+  const work=realpathSync(mkdtempSync(join(tmpdir(),'c06-ctrl-run-')))
   const location=join(work,'data')
   const port=await freePort()
   const localRepo=makeLocalGitRepo(t)
@@ -200,7 +202,7 @@ test('controlled test staging: startInstalled composition root with real ports, 
   app=await startStaged({out:s.out,pin:s.pin,mode:'open',location,port:String(port),provide})
   let closed=false
   const stopApp=async()=>{if(closed)return;closed=true;await app.stop()}
-  t.after(stopApp)
+  t.after(async()=>{await stopApp();rmSync(work,{recursive:true,force:true})})
   const origin=app.origin
   let cookie='',csrf=''
   const headers=(extra={})=>({origin,'content-type':'application/json','connection':'close',...(cookie?{cookie}:{}),...(csrf?{'x-csrf-token':csrf}:{}),...extra})

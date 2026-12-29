@@ -12,6 +12,7 @@ const require=createRequire(join(webDir,'package.json'))
 const TMP_BASE=process.env.C01_TMP_BASE||'D:/xDev/_tmp/tally-i780-r81/c01-test-work'
 
 test('C01 import flow runs in a real Chromium/Chrome browser (preview without ADS, cancel no binding, confirm binds once)',{timeout:90000},async t=>{
+  mkdirSync(TMP_BASE,{recursive:true})
   const dir=mkdtempSync(join(TMP_BASE,'browser-'))
   t.after(()=>{try{rmSync(dir,{recursive:true,force:true})}catch{/* ignore */}})
   const bundlePath=join(dir,'app.js')

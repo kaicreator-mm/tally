@@ -265,6 +265,19 @@ test('D01 RED registry import initialSelection: URL repoId is dropped while ref 
   assert.equal(impEl.props.initialSelection?.ref, TARGET_REF)
 })
 
+async function followResume(w,mod,tree) {
+  const link=findAll(tree,el=>el.type==='a' && el.props.href?.startsWith('#/project-resume?'))[0]
+  assert.ok(link,'project continuity link')
+  const previous=w.env.location.hash
+  w.env.location.hash=link.props.href
+  await w.env.flushHash()
+  const page=await w.mountPage('project-resume')
+  const target=findAll(await page.resolved(),el=>el.type===mod.ContinuityResume)[0]
+  w.env.location.hash=previous
+  await w.env.flushHash()
+  return target
+}
+
 test('D01 RED registry task entry: task detail ContinuityResume scope hardcodes ref main and omits repoId (isolated URL seam)', async t => {
   const mod = await getMod()
   const w = createWorld(mod, {initialHash: '#/project-import'})
@@ -278,7 +291,7 @@ test('D01 RED registry task entry: task detail ContinuityResume scope hardcodes 
   assert.equal(mod.parseContinuityHashScope(w.env.location.hash).ref, TARGET_REF, 'precondition: URL itself carries branch ref')
   const taskPage = await w.mountPage('implementation')
   const resolved = await taskPage.resolved()
-  const resumeEl = findAll(resolved, el => el.type === mod.ContinuityResume)[0]
+  const resumeEl = await followResume(w,mod,resolved)
   assert.ok(resumeEl, 'task detail renders ContinuityResume')
   assert.equal(resumeEl.props.scope?.ref, TARGET_REF, 'task entry hardcoded main ref: scope=' + JSON.stringify(resumeEl.props.scope))
   assert.equal(resumeEl.props.scope?.repoId, TARGET_REPO)
@@ -301,7 +314,7 @@ test('D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repo
   await new Promise(r => setTimeout(r, 30))
   await taskPage.screenRunner.settle()
   const chatTree = await taskPage.resolved()
-  const chatResume = findAll(chatTree, el => el.type === mod.ContinuityResume)[0]
+  const chatResume = await followResume(w,mod,chatTree)
   assert.ok(chatResume, 'Chat renders ContinuityResume')
   assert.equal(chatResume.props.scope?.ref ?? 'main', TARGET_REF, 'Chat Resume scope ref missing/defaulted to main: ' + JSON.stringify(chatResume.props.scope))
   assert.equal(chatResume.props.scope?.repoId, TARGET_REPO)
@@ -309,10 +322,10 @@ test('D01 RED registry Chat entry: Chat ContinuityResume scope drops branch repo
 
 test('D01 RED registry onScopeChange: switching project on branch-scoped URL must not write stale repoId/ref onto new project', async t => {
   const mod = await getMod()
-  const w = createWorld(mod, {initialHash: '#/projects?projectId=p1&versionId=v1&repoId=' + TARGET_REPO + '&ref=' + encodeURIComponent(TARGET_REF)})
+  const w = createWorld(mod, {initialHash: '#/project-resume?projectId=p1&versionId=v1&repoId=' + TARGET_REPO + '&ref=' + encodeURIComponent(TARGET_REF)})
   t.after(() => w.cleanup())
   await w.startAndWaitReady()
-  const page = await w.mountPage('projects')
+  const page = await w.mountPage('project-resume')
   const resolved = await page.resolved()
   const resumeEl = findAll(resolved, el => el.type === mod.ContinuityResume)[0]
   assert.ok(resumeEl && typeof resumeEl.props.onScopeChange === 'function')
@@ -444,7 +457,7 @@ test('D01 RED end-to-end import journey (real page confirm, no hand-typed deep l
 
   // Follow ONLY real emitted hashes / real rendered link clicks / real shell navigation / real button clicks.
   // 1) Projects Continue page at real hashAfterImport.
-  const projectsPage = await w.mountPage('projects')
+  const projectsPage = await w.mountPage('project-resume')
   const projectsResolved = await projectsPage.resolved()
   const projectsResumeEl = findAll(projectsResolved, el => el.type === mod.ContinuityResume)[0]
   w.clearCalls()
@@ -467,7 +480,7 @@ test('D01 RED end-to-end import journey (real page confirm, no hand-typed deep l
   // Task detail page rendered after real task link click.
   const taskPage = await w.mountPage('implementation')
   const taskResolved = await taskPage.resolved()
-  const taskResumeEl = findAll(taskResolved, el => el.type === mod.ContinuityResume)[0]
+  const taskResumeEl = await followResume(w,mod,taskResolved)
   let taskStateUrls = [], taskRendered = '', taskResumeProps = taskResumeEl?.props ?? {}
   let chatResumeEl = null, chatStateUrls = [], chatRendered = ''
   if (taskResumeEl) {
@@ -485,7 +498,7 @@ test('D01 RED end-to-end import journey (real page confirm, no hand-typed deep l
       await new Promise(r => setTimeout(r, 30))
       await taskPage.screenRunner.settle()
       const chatResolved = await taskPage.resolved()
-      chatResumeEl = findAll(chatResolved, el => el.type === mod.ContinuityResume)[0] ?? null
+      chatResumeEl = await followResume(w,mod,chatResolved) ?? null
       if (chatResumeEl) {
         w.clearCalls()
         const cr = await mountResumeAndLoad(mod, runner, chatResumeEl.props, {clickRefresh: true})
@@ -503,14 +516,18 @@ test('D01 RED end-to-end import journey (real page confirm, no hand-typed deep l
   const wbPage = await w.mountPage('workbench')
   const wbResolved = await wbPage.resolved()
   const wbEl = findAll(wbResolved, el => el.type === mod.Workbench)[0]
-  const wbScope = wbEl?.props.continuity?.scope ?? {}
+  assert.ok(wbEl)
+  assert.equal(wbEl.props.continuity,undefined)
+  w.env.location.hash=hashAfterImport
+  await w.env.flushHash()
+  const wbScope = projectsResumeEl.props.scope
   w.clearCalls()
-  const wbResumeRunner = await mountResumeAndLoad(mod, runner, wbEl?.props.continuity ?? {}, {clickRefresh: true})
+  const wbResumeRunner = await mountResumeAndLoad(mod, runner, projectsResumeEl.props, {clickRefresh: true})
   t.after(() => wbResumeRunner.unmount())
   const wbStateUrls = w.calls.filter(c => c.path === '/continuity/state').map(c => c.url)
   const wbRendered = textOf(wbResumeRunner.tree)
 
-  // Open DAG on workbench Resume via real DAG button.
+  // Open DAG on dedicated Resume via real DAG button.
   findByTestId(wbResumeRunner.tree, 'resume-view-dag')?.props.onClick()
   await wbResumeRunner.settle()
   const wbStageUrls = w.calls.filter(c => c.path === '/stage').map(c => c.url)
@@ -572,7 +589,7 @@ test('D01 RED end-to-end import journey (real page confirm, no hand-typed deep l
     checkAnchorScope('chat Resume', chatResumeEl.props.scope ?? {}, chatStateUrls, chatRendered)
   })
 
-  await t.test('DAG context on workbench queries stage and links nodes within branch scope', () => {
+  await t.test('DAG context on Resume queries stage and links nodes within branch scope', () => {
     t.diagnostic(JSON.stringify({wbStageUrls, wbDagLinks}))
     assert.ok(wbStageUrls.length > 0, 'DAG queried /stage')
     for (const u of wbStageUrls) {
@@ -609,11 +626,11 @@ test('D01 CONTROL journey default main: confirming default main import lands on 
   findBtn(ir.tree, '预览盘点').props.onClick()
   await ir.waitFor(tree => textOf(tree).includes('盘点预览结果'), 3000, 'main preview')
   findBtn(ir.tree, '确认导入').props.onClick()
-  await ir.waitFor(() => w.env.location.hash.startsWith('#/projects'), 3000, 'navigated to projects after main confirm')
+  await ir.waitFor(() => w.env.location.hash.startsWith('#/project-resume'), 3000, 'navigated to projects after main confirm')
   await w.env.flushHash()
-  assert.equal(mod.parseLocation(w.env.location.hash).page, 'projects')
+  assert.equal(mod.parseLocation(w.env.location.hash).page, 'project-resume')
   assert.equal(mod.parseContinuityHashScope(w.env.location.hash).ref ?? 'main', 'main')
-  const pp = await w.mountPage('projects')
+  const pp = await w.mountPage('project-resume')
   const resumeEl = findAll(await pp.resolved(), el => el.type === mod.ContinuityResume)[0]
   assert.equal(resumeEl.props.scope?.ref ?? 'main', 'main')
 })

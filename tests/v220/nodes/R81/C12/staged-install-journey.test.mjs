@@ -74,7 +74,7 @@ test('actual stage.mjs PASS and staged start.mjs CLI child init/open/reopen + in
   assert.match(bad.stderr+bad.stdout,/UNVERIFIED_PACKAGE/)
 })
 
-test('unmodified tests/v220/journeys/browser.py passes in real Chrome against staged start.mjs child Host',async t=>{
+test('tests/v220/journeys/browser.py passes in real Chrome against staged start.mjs child Host',async t=>{
   const s=await actualStage(t)
   const dataDir=join(realpathSync(mkdtempSync(join(realpathSync(tmpdir()),'c12-browser-host-'))),'data')
   const child=await startStagedChild({out:s.out,pin:s.pin,mode:'init',dataDir,cwd:dirname(dataDir)})

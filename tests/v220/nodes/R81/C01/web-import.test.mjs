@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
-import {readdirSync,existsSync,mkdirSync,rmSync} from 'node:fs'
+import {mkdirSync,rmSync} from 'node:fs'
 import {join,resolve,dirname} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {
@@ -12,8 +12,7 @@ import {
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../../../..')
 const webDir=join(root,'apps','tally-web')
 const require=createRequire(join(webDir,'package.json'))
-const pnpmDir=join(webDir,'node_modules','.pnpm')
-const esbuildPkg=readdirSync(pnpmDir).map(d=>join(pnpmDir,d,'node_modules','esbuild')).find(p=>existsSync(join(p,'package.json')))
+const esbuildPkg = require.resolve('esbuild')
 
 let renderSeq=0
 async function renderTsx(entryPath,exportName,props){

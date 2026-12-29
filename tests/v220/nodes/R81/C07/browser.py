@@ -1,3 +1,4 @@
+import os
 import json
 import subprocess
 from pathlib import Path
@@ -144,7 +145,7 @@ esbuild.buildSync({
     subprocess.run(['node', '-e', build_code, str(entry_tsx), str(bundle_js)], cwd=str(web), check=True)
 
     with sync_playwright() as api:
-        b = api.chromium.launch()
+        b = api.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
         try:
             for width in (1280, 390):
                 p = b.new_page(viewport={'width': width, 'height': 900})

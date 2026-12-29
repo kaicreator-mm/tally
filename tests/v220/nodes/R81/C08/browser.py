@@ -56,7 +56,7 @@ def run_shell():
             errors = []
             p.on('pageerror', lambda e: errors.append(str(e)))
             p.route('**/*', route_handler)
-            p.goto('http://localhost/app/#/workbench?projectId=P1&versionId=V1')
+            p.goto('http://localhost/app/#/project-resume?projectId=P1&versionId=V1')
             p.evaluate('(opts) => { window.__mountC08(opts); }', {'locale': 'zh-CN', 'background': 'light'})
 
             resume = p.get_by_test_id('continuity-resume')
@@ -134,9 +134,9 @@ def run_shell():
             assert 'T_P2_WORK' in next_after and 'T_PART' not in next_after, next_after
             p.evaluate('window.__c08.delayStateByProject = {}')
 
-            # Shell top ScopePicker also switches cleanly.
-            p.get_by_label('项目', exact=True).select_option('P1')
-            p.get_by_label('版本', exact=True).select_option('V1')
+            # Resume scope picker also switches cleanly.
+            p.get_by_test_id('resume-project-select').select_option('P1')
+            p.get_by_test_id('resume-version-select').select_option('V1')
             expect(resume).to_have_attribute('data-project-id', 'P1')
             expect(resume).to_have_attribute('data-version-id', 'V1')
             expect(resume).to_have_attribute('data-initialized', 'true')
@@ -169,7 +169,7 @@ def run_shell():
             expect(panel).to_have_count(0)
 
             # 7. Keyboard: W01 A6 arrival focus on main; W01 A8 skip link Enter -> main + #w01-main (not a route page).
-            p.goto('http://localhost/app/?fresh=1#/workbench?projectId=P1&versionId=V1')
+            p.goto('http://localhost/app/?fresh=1#/project-resume?projectId=P1&versionId=V1')
             p.evaluate('(opts) => { window.__mountC08(opts); }', {'locale': 'zh-CN', 'background': 'light'})
             expect(p.get_by_test_id('continuity-resume')).to_have_attribute('data-initialized', 'true')
             expect(p.locator('#w01-main')).to_be_focused()
@@ -177,8 +177,8 @@ def run_shell():
             expect(p.locator('a.w01-skip')).to_be_focused()
             p.keyboard.press('Enter')
             p.wait_for_function('document.activeElement && document.activeElement.id === "w01-main" && location.hash === "#w01-main"')
-            assert p.evaluate('window.__shellC08.getState().route.page') == 'workbench', 'skip fragment must not be parsed as route page'
-            p.evaluate('location.hash = "#/workbench?projectId=P1&versionId=V1"')
+            assert p.evaluate('window.__shellC08.getState().route.page') == 'project-resume', 'skip fragment must not be parsed as route page'
+            p.evaluate('location.hash = "#/project-resume?projectId=P1&versionId=V1"')
             expect(p.get_by_test_id('continuity-resume')).to_be_visible()
             p.get_by_test_id('resume-view-dag').focus()
             p.keyboard.press('Enter')
@@ -189,7 +189,7 @@ def run_shell():
 
             # 8. English + dark mode at 390 without horizontal overflow.
             p.set_viewport_size({'width': 390, 'height': 844})
-            p.evaluate('location.hash = "#/workbench?projectId=P1&versionId=V1"')
+            p.evaluate('location.hash = "#/project-resume?projectId=P1&versionId=V1"')
             p.evaluate('(opts) => window.__mountC08(opts)', {'locale': 'en', 'background': 'dark'})
             expect(p.get_by_test_id('continuity-resume')).to_have_attribute('data-initialized', 'true')
             expect(p.get_by_test_id('resume-baseline')).to_contain_text('Last baseline')
@@ -289,7 +289,7 @@ def run_real():
             p.on('pageerror', lambda e: errors.append(str(e)))
             p.on('response', lambda r: responses.append((r.url, r.status)))
 
-            wb_url = lambda o, sc: f"{o}/app/#/workbench?projectId={sc['projectId']}&versionId={sc['versionId']}"
+            wb_url = lambda o, sc: f"{o}/app/#/project-resume?projectId={sc['projectId']}&versionId={sc['versionId']}"
             print('REAL_STEP open workbench', origin, flush=True)
             try:
                 p.goto(wb_url(origin, A))
@@ -354,6 +354,9 @@ def run_real():
             assert wb_ids and wb_ids[0] == wb_primary
 
             p.locator('ul.w01-nav a[href*="#/implementation"]').first.click()
+            p.locator('.task-board select').nth(0).select_option(A['projectId'])
+            p.locator('.task-board select').nth(1).select_option(A['versionId'])
+            p.get_by_role('link', name='任务 DAG').click()
             p.get_by_role('button', name='流程会话', exact=True).first.click()
             conv = p.locator('section.conversation')
             conv.wait_for(state='visible')
@@ -424,7 +427,7 @@ def run_real():
             expect(p.locator('a.w01-skip')).to_be_focused()
             p.keyboard.press('Enter')
             p.wait_for_function('document.activeElement && document.activeElement.id === "w01-main" && location.hash === "#w01-main"')
-            p.evaluate('(h) => { location.hash = h; }', '#/workbench?projectId=' + A['projectId'] + '&versionId=' + A['versionId'])
+            p.evaluate('(h) => { location.hash = h; }', '#/project-resume?projectId=' + A['projectId'] + '&versionId=' + A['versionId'])
             p.get_by_test_id('resume-refresh').focus()
             p.keyboard.press('Enter')
             expect(p.get_by_test_id('resume-baseline')).to_have_attribute('data-revision', '3')

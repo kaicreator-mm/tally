@@ -123,7 +123,7 @@ test('Resume SSR handles UNINITIALIZED and clarification states honestly', async
   assert.ok(html.includes('data-version-id="V2"'))
 })
 
-test('Workbench keeps original SSR byte shape without continuity and renders Resume when continuity given', async () => {
+test('Workbench keeps project continuity on its own route even when supplied legacy props', async () => {
   const {render} = await views()
   const catalog = [{projectId: 'P', name: 'P', versions: [{versionId: 'v1', canonicalVersion: '2.2.0'}]}]
   const props = {
@@ -134,7 +134,7 @@ test('Workbench keeps original SSR byte shape without continuity and renders Res
   globalThis.history = {state: null}
   const plain = render('Workbench', props)
   assert.equal((plain.match(/<label>/g) ?? []).length, 6)
-  assert.equal((plain.match(/<button/g) ?? []).length, 2)
+  assert.equal((plain.match(/<button/g) ?? []).length, 3)
 
   const withCont = render('Workbench', {
     ...props,
@@ -145,9 +145,9 @@ test('Workbench keeps original SSR byte shape without continuity and renders Res
       initialNext: nextOkOf({scope: scopeOf('P', 'v1')}),
     },
   })
-  assert.ok(withCont.includes('data-testid="continuity-resume"'))
-  assert.ok(withCont.includes('task-board'), 'R8 task board still rendered alongside continuity')
-  assert.ok(withCont.includes('resume-baseline') && withCont.includes('resume-next'))
+  assert.equal(withCont,plain)
+  assert.ok(plain.includes('task-board'))
+  assert.ok(!plain.includes('continuity-resume'))
 })
 
 test('shell.css provides C08 layout, dark-token and narrow-viewport rules without touching R8 task-filters contract', async () => {
