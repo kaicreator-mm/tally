@@ -29,10 +29,10 @@ import type {VersionRecordData} from '../features/v220/versions/index.tsx'
 import {parseTaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import type {TaskKey} from '../../../../packages/tally-contracts/src/index.ts'
 import {ContinuityResume} from '../features/v220/continuity/Resume.tsx'
-import type {ContinuityResumeProps, ResumeProjectOption} from '../features/v220/continuity/Resume.tsx'
+import type {ResumeProjectOption} from '../features/v220/continuity/Resume.tsx'
 import {ContinuityImport} from '../features/v220/continuity/Import.tsx'
 import {RequirementContext} from '../features/v220/continuity/RequirementContext.tsx'
-import {ExchangeWorkspacePanel,ExchangeChatEntry,ExchangeDagSection} from '../features/v220/continuity/ExchangeWorkspace.tsx'
+import {ExchangeWorkspacePanel} from '../features/v220/continuity/ExchangeWorkspace.tsx'
 import type {ImportProject} from '../features/v220/projects/import.ts'
 import {parseContinuityHashScope,appendScopeParams,createContinuityClient} from '../features/v220/continuity/client.ts'
 import {isSafeTargetHref} from '../../../../packages/tally-engineering-business/src/continuity/intent.ts'
@@ -47,7 +47,7 @@ type Detail={version:string,content:string,acceptance?:string|null}
 type Local={kind:'local-only',name:string,page:string,projectId:string,versionId?:string,version?:string,goal?:string,
  access:string,repository:string|null,reason:string,rounds?:number,messages?:number,checkpoint?:number,lockRevision?:number|null}
 const isLocal=(x:unknown):x is Local=>!!x&&typeof x==='object'&&'kind' in x&&x.kind==='local-only'
-const scopeChangeHash=(page:'projects'|'workbench',projectId:string,versionId:string,opts:readonly ResumeProjectOption[],currentHash:string):string=>{
+const scopeChangeHash=(page:'project-resume',projectId:string,versionId:string,opts:readonly ResumeProjectOption[],currentHash:string):string=>{
  const live=parseContinuityHashScope(currentHash)
  let currentPid:string|null=null
  try{currentPid=new URLSearchParams(currentHash.split('?')[1]??'').get('projectId')}catch{currentPid=null}
@@ -286,18 +286,17 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      }})
    })
   }
-  if(page==='projects'){
+  if(page==='projects'||page==='project-resume'){
    return load(async()=>{
     const list=await headers(),initial=await Promise.all(list.map(project))
     const resumeProjects:ResumeProjectOption[]=list.map((hd,i)=>({projectId:hd.projectId,name:hd.name,repository:initial[i]?.repository??'',
      binding:hd.binding?{repoId:String(hd.binding.repoId)}:null,
      versions:(initial[i]?.versions??[]).map(v=>({versionId:v.versionId,name:v.name}))}))
     const contScope=parseContinuityHashScope(hash)
-    const resume=h(ContinuityResume,{scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(contScope.repoId?{repoId:contScope.repoId}:{}),...(contScope.ref?{ref:contScope.ref}:{})},projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,
+    if(page==='project-resume')return h(ContinuityResume,{scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(contScope.repoId?{repoId:contScope.repoId}:{}),...(contScope.ref?{ref:contScope.ref}:{})},projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,
      autoLoad:Boolean(p),showActions:true,compact:true,draftStore:cache.messages,onOpenTarget:openHref,
-     onScopeChange:(projectId:string,versionId:string)=>{location.hash=scopeChangeHash('projects',projectId,versionId,resumeProjects,location.hash)}})
-   return h('div',{className:'c08-projects-view'},h('section',null,h('p',null,message('仓库名仅作登记，执行需单独授权。运行和交付状态请到运维页核验。','Repository names require separate authorization. Verify deployments under Operations.')),
-    h(ProjectList,{initial,restore:cache.project,lang:language,ports:{
+     onScopeChange:(projectId:string,versionId:string)=>{location.hash=scopeChangeHash('project-resume',projectId,versionId,resumeProjects,location.hash)}})
+    return h(ProjectList,{initial,restore:cache.project,lang:language,ports:{
      completeGoal:async(id,versionId,goal)=>{
       await request('project-detail',{projectId:id,versionId,content:goal})
       return get(id)
@@ -334,45 +333,27 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
       return {projectId,versionId}
      },
      confirmed:(projectId,versionId)=>{location.hash=formatLocation({page:'requirements',projectId,versionId});location.reload()}
-    }})),resume)
+    }})
    })
   }
-  if(page==='workbench')return load(async()=>{
+  const board=(stage?:string)=>load(async()=>{
    const projects=await Promise.all((await headers()).map(async x=>({...x,versions:(await request<{data:Version[]}>('projects/'+enc(x.projectId)+'/versions')).data})))
-   const resumeProjects:ResumeProjectOption[]=projects.map(x=>({projectId:x.projectId,name:x.name,
-    binding:x.binding?{repoId:String(x.binding.repoId)}:null,
-    versions:x.versions.map(v=>({versionId:v.versionId,canonicalVersion:v.canonicalVersion,name:v.canonicalVersion}))}))
-   const selectedRepo=p?projects.find(x=>x.projectId===p)?.binding?.repoId:undefined
-   const contScope=parseContinuityHashScope(hash)
-   const continuity:ContinuityResumeProps={
-    scope:{...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...((contScope.repoId||selectedRepo)?{repoId:contScope.repoId??String(selectedRepo)}:{}),ref:contScope.ref??'main'},
-    projects:resumeProjects,subject,lang,http:shellHttp,csrfToken,autoLoad:Boolean(p),showActions:true,
-    draftStore:cache.messages,onOpenTarget:openHref,
-    onScopeChange:(projectId:string,versionId:string)=>{location.hash=scopeChangeHash('workbench',projectId,versionId,resumeProjects,location.hash)},
-   }
-   const wbExchangeScope={subject,...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...((contScope.repoId||selectedRepo)?{repoId:contScope.repoId??String(selectedRepo)}:{}),ref:contScope.ref??'main'}
-   return h('div',{className:'v220-workbench-with-exchange'},h(ExchangeWorkspacePanel,{entryPoint:'workbench',scope:wbExchangeScope,lang:language,subject}),h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,continuity}))
+   return h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},
+    timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,stage,projectId:p??''})
   })
+  if(page==='workbench')return board()
+  if(page==='exchange')return h(ExchangeWorkspacePanel,{entryPoint:'task',scope:{subject,...scope,
+    ...parseContinuityHashScope(hash)},lang:language})
   if(page==='settings'){
    const background=pref?.background??'system',agentConcurrency=pref?.agentConcurrency??3
-   if(!p)return head(load(async()=>{
-    const cliValue=await request<unknown>('cli-status').catch(()=>null)
-    return h(Settings,{projectId:'',subject,lang:language,ports,profiles:[],background,agentConcurrency,
-     accountName:login.name,...(cliValue===null?{cliFailed:true}:{cli:cliValue})})
-   },[pref]))
    return head(load(async()=>{
-    const [profileValue,cliValue,projects,details]=await Promise.all([
-     request<Parameters<typeof Settings>[0]['profiles']|Local>('settings'+query({projectId:p})),
-     request<unknown>('cli-status').catch(()=>null),
-     headers().catch(():Header[]=>[]),
-     request<Detail[]>('project-detail'+query({projectId:p})).catch(():Detail[]=>[])
-    ])
-    const localInfo=isLocal(profileValue)?profileValue:null,header=projects.find(x=>x.projectId===p)
-    const repository=localInfo?.repository??header?.binding?.repoId??details.find(x=>x.version==='')?.content??null
-    const project={name:localInfo?.name??header?.name,repository,access:localInfo?.access??header?.access}
-    const profiles=localInfo?[]:profileValue as Parameters<typeof Settings>[0]['profiles']
-    return h(Settings,{projectId:p,subject,lang:language,ports,profiles,background,agentConcurrency,project,
-     accountName:login.name,...(localInfo?{localOnly:true}:{}),...(cliValue===null?{cliFailed:true}:{cli:cliValue})})
+    const [profiles,cli]=await Promise.all([
+     request<Parameters<typeof Settings>[0]['profiles']>('shared/services').catch(()=>null),
+     request<unknown>('cli-status').catch(()=>null)])
+    const shared:Ports={...ports,probe:c=>request('shared/check',c),save:c=>request('shared/services',c),
+     instances:()=>request('agent-instances'),repositories:()=>request('shared/repositories')}
+    return h(Settings,{projectId:p??'',shared:true,subject,lang:language,ports:shared,profiles:profiles??[],background,agentConcurrency,
+     accountName:login.name,...(profiles===null?{localOnly:true}:{}),...(cli===null?{cliFailed:true}:{cli})})
    },[pref]))
   }
   if(mode.startsWith('chat/'))return head(load(async()=>{
@@ -383,8 +364,6 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    let candidateVersions=(s.catalog.versions[initial.projectId]??[]).map(x=>x.versionId)
    if(!candidateVersions.length)candidateVersions=await request<{data:Version[]}>('projects/'+enc(initial.projectId)+'/versions').then(r=>r.data.map(x=>x.versionId)).catch(()=>[] as string[])
    let last=initial.last
-   const tkParsed=initial.taskId?parseTaskKey({projectId:initial.projectId,versionId:initial.versionId,phase:initial.phase??'',taskId:initial.taskId}):null
-   const chatTaskKey:TaskKey|undefined=tkParsed&&tkParsed.ok?tkParsed.value:undefined
    const chatContScope=parseContinuityHashScope(hash)
    const chatScope={projectId:initial.projectId,versionId:initial.versionId,
     ...(chatContScope.repoId?{repoId:chatContScope.repoId}:{}),...(chatContScope.ref?{ref:chatContScope.ref}:{})}
@@ -395,9 +374,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      return next
     },
     finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}}),
-    h(ExchangeChatEntry,{scope:{subject,projectId:initial.projectId,versionId:initial.versionId,...(chatContScope.repoId?{repoId:chatContScope.repoId}:{}),ref:chatContScope.ref??s.route.ref??'main'},...(chatTaskKey?{taskKey:chatTaskKey}:{}),lang:language}),
-    h(ContinuityResume,{key:'c08-chat-'+initial.id,scope:chatScope,...(chatTaskKey?{taskKey:chatTaskKey}:{}),subject,lang,http:shellHttp,csrfToken,
-     autoLoad:false,showActions:false,compact:true,onOpenTarget:openHref}))
+    h('a',{href:formatLocation({page:'exchange',...chatScope})},message('交接材料','Handoff materials')))
   }))
   if(page==='me')return load(async()=>{
    type PreferencesResult=Parameters<typeof MePage>[0]['preferences']
@@ -450,7 +427,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    }while(cursor)
    return h(HistorySearch,{rows,subject,lang,open:id=>{requested.current=rows.find(row=>row.id===id)??null;open('chat',id)}})
   })
-  if(!p||!v)return page==='components'?h('p',null,message('请先选择项目和版本。','Select project and version.')):null
+  if(!p||!v)return page==='components'?h(ElementFinder,{en:language==='en'}):board(page)
   if(page==='components')return load(async()=>{
    const first=await request<Local|Awaited<ReturnType<Parameters<typeof Catalog>[0]['ports']['load']>>>('components'+query(scope))
    if(isLocal(first))return h('section',{},local(first),h(ElementFinder,{en:language==='en'}))
@@ -494,10 +471,8 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      page==='testing'?btn(message('任务测试与验收','Tests and acceptance'),()=>open('quality',taskId)):null,
      page==='operations'?btn(message('交付审批与恢复','Release and recovery'),()=>go('delivery')):null,
      page==='requirements'||page==='architecture'?btn(message('设计与蓝图','Specifications'),()=>go('spec')):null,
-     h('div',{className:'c08-resume-taskbox'},h(ContinuityResume,{key:JSON.stringify(['c08-task',key.projectId,key.versionId,key.phase,key.taskId]),
-      scope:taskResumeScope,taskKey:key,subject,lang,http:shellHttp,csrfToken,
-      autoLoad:false,showActions:true,compact:true,draftStore:cache.messages,onOpenTarget:openHref})))
-    const extensions=h('div',null,h(ExchangeWorkspacePanel,{entryPoint:'task',scope:{subject,projectId:key.projectId,versionId:key.versionId,...(taskContScope.repoId?{repoId:taskContScope.repoId}:{}),ref:taskContScope.ref??'main'},taskKey:key,lang:language}),taskBaseExtensions)
+     h('a',{href:formatLocation({page:'project-resume',...taskResumeScope})},message('项目接续','Project continuity')))
+    const extensions=taskBaseExtensions
     if(detail.status==='DRAFT'||detail.status==='PLANNED')return h('article',null,
      h('h2',null,taskId,' · ',detail.status==='DRAFT'?message('草案','Draft'):message('待执行','Planned')),
      h('p',null,detail.goal),h('p',null,message('暂无执行记录','No runs yet')),
@@ -611,8 +586,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    ?h(RequirementContext,{projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),branchRef:reqContScope.ref||'main',sourceId:reqSourceId,lang:language==='en'?'en':'zh-CN',
     loadState:()=>createContinuityClient({http:shellHttp,csrfToken}).state({projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref||'main'})})
    :null
-  const dagStageExchangeScope={subject,...(p?{projectId:p}:{}),...(v?{versionId:v}:{}),...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref??'main'}
-  return head(reqCandidateContext,btn(message('流程会话','Stage chat'),()=>openChat()),h(ExchangeWorkspacePanel,{entryPoint:'dag',scope:dagStageExchangeScope,lang:language}),
+  return head(reqCandidateContext,btn(message('流程会话','Stage chat'),()=>openChat()),
    btn(message('设计与蓝图','Specifications'),()=>go('spec')),
    page==='testing'?btn(message('测试证据','Test evidence'),()=>go('quality')):null,
    page==='operations'?btn(message('交付与运行','Release and runtime'),()=>go('delivery')):null,
@@ -636,7 +610,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     }
     if(model.graph.projectId!==p||model.graph.versionId!==v||model.graph.phase!==page)throw Error('SCOPE')
     const states=model.status as Record<string,{requestId?:string}>
-    const svProps:Parameters<typeof ExchangeDagSection>[0]['stageProps']={
+    const svProps:Stage={
      ...model,lang,
      open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
      action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause')&&key?states[key.taskId]?.requestId:undefined}),
@@ -648,7 +622,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      model.engineering&&page==='testing'?h('p',null,message('独立复核人核对两份报告后，在 QA 任务会话的自由输入框逐字提交以下指令并完成，不要填入目标字段。','After checking both reports, the independent reviewer enters this exact command in the QA free-text box and completes the task. Leave the goal field empty. '),
       h('code',null,'ACCEPT '+model.engineering.candidate)):null,
      model.reviewed&&!model.engineering?btn(message('核对 GitHub','Check GitHub'),()=>open('publication',model.digest)):null,
-     h(ExchangeDagSection,{scope:dagStageExchangeScope,lang:language,stageProps:svProps})
+     h(StageView,svProps)
     )
    }))
  }

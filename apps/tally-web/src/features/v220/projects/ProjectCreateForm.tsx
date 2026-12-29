@@ -23,7 +23,7 @@ export function ProjectCreateForm({projects,lang,ports}:{projects:readonly Creat
   <p><a href="#/projects">{lang==='en'?'Back to projects':'返回项目列表'}</a></p>
   <form onSubmit={e=>{e.preventDefault();void create(new FormData(e.currentTarget))}}>
    <label>{t[5]}<input name="name" required/></label>
-   <label>{lang==='en'?'Repository (optional, owner/repo)':'仓库（可选，owner/repo）'}<input placeholder="owner/repo" name="repository"/></label>
+   <label>{lang==='en'?'Repository (optional, owner/repo)':'仓库（可选，owner/repo）'}<input placeholder="owner/repo" name="repository" defaultValue={typeof location==='undefined'?'':new URLSearchParams(location.hash.split('?')[1]).get('repository')??''}/></label>
    <button disabled={busy}>{t[1]}</button>
   </form>
   <p role="status">{error}</p>

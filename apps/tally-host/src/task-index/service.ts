@@ -27,7 +27,7 @@ export type TaskIndexDeps={store:Store,clock:Clock,log:Log,projects:Projects,run
   enrich?:(subject:Id,rows:readonly TaskRow[])=>Promise<Map<string,TaskMetadata>>}
 export type TaskIndexOptions={timeZone?:string,pageSize?:number}
 export type TaskDetail=TaskRow&{current:RunRow|null,runs:RunRow[],gaps:Id[]}
-export type TaskQuery={projectId:Id|null,versionId:Id|null,phase:Phase|null,status:TaskStatus|null,from:unknown,until:unknown,limit:number,
+export type TaskQuery={todo:boolean,search:string,projectId:Id|null,versionId:Id|null,phase:Phase|null,status:TaskStatus|null,from:unknown,until:unknown,limit:number,
   cursor:unknown}
 export type TaskIndex={
   // The zone local days are judged in: the one the host runs in unless one is given.
@@ -38,7 +38,7 @@ export type TaskIndex={
 }
 
 const DEFAULT_PAGE=50,MAX_PAGE=200
-const QUERY_KEYS=['projectId','versionId','phase','status','from','until','limit','cursor']
+const QUERY_KEYS=['todo','search','projectId','versionId','phase','status','from','until','limit','cursor']
 const RETRY='retry' as Id
 // The name of a run list that could not be read, as the Runs port names it and a refusal judges it.
 const RUNS_ATTEMPTS='runs:attempts' as Id
@@ -61,9 +61,12 @@ function parsedQuery(input:unknown,pageSize:number):TaskQuery{
       need(value===null||(typeof value==='string'&&among.includes(value as T)),name)
       return value as T|null
     }
+    const search=stated('search')??''
+    need(typeof search==='string'&&search.length<=200,'search')
+    const todo=choice('todo',['1'])==='1'
     const limit=stated('limit')
     need(limit===null||(Number.isSafeInteger(limit)&&Number(limit)>=1&&Number(limit)<=MAX_PAGE),'limit')
-    return {projectId:idOf('projectId'),versionId:idOf('versionId'),phase:choice('phase',PHASES),status:choice('status',TASK_STATUSES),
+    return {todo,search:String(search).trim().toLowerCase(),projectId:idOf('projectId'),versionId:idOf('versionId'),phase:choice('phase',PHASES),status:choice('status',TASK_STATUSES),
       from:stated('from'),until:stated('until'),limit:limit===null?pageSize:Number(limit),cursor:stated('cursor')}
   })
   if(!result.ok)throw invalid(result.error.path)
@@ -131,7 +134,7 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
       :{kind:'PROJECT' as const,projectId:owner.projectId,versionId:version?.versionId??null}
     // What a cursor is bound to: the query (its dates as the instants they mean in the zone of this
     // index) and the set of projects the subject sees.
-    const snapshot=digest({query:{projectId:query.projectId,versionId:query.versionId,phase:query.phase,status:query.status,
+    const snapshot=digest({query:{todo:query.todo,search:query.search,projectId:query.projectId,versionId:query.versionId,phase:query.phase,status:query.status,
       from:interval.value.from,until:interval.value.until,limit:query.limit},seen:seen.projects.map(item=>item.projectId)})
     const issued=query.cursor===null?null:decodeCursor(query.cursor)
     const resume=issued!==null&&issued.snapshot===snapshot?issued.position:null
@@ -140,25 +143,33 @@ export function createTaskIndex(deps:TaskIndexDeps,options:TaskIndexOptions={}):
     const projected=loaded.gaps.includes(RUNS_ATTEMPTS)?{rows:[] as TaskRow[],facts:new Map<string,TaskFacts>(),gaps:[] as Id[]}
       :projectFacts(loaded.facts,seen.projects)
     const gaps=[...seen.gaps,...loaded.gaps,...projected.gaps].sort()
-    const selected=selectRows(projected.rows,row=>projected.facts.get(rowKey(row.key))??{requests:[],attempts:[]},
+    let selected=selectRows(projected.rows,row=>projected.facts.get(rowKey(row.key))??{requests:[],attempts:[]},
       {projectId:owner?.projectId??null,versionId:version?.versionId??null,phase:query.phase,status:query.status},interval.value)
-    const start=resume===null?0:selected.findIndex(row=>afterPosition(row,resume))
-    const from=start<0?selected.length:start
-    const page=selected.slice(from,from+query.limit)
-    // Optional metadata is attached only where a real source supplied it; a row without it keeps
-    // exactly the columns the projection knows.
-    let data=page
-    if(metadata&&enrich&&page.length){
-      const extra=await enrich(subject,page)
-      data=page.map(row=>{
+    async function annotate(rows:TaskRow[]){
+      if(!enrich||!rows.length)return rows
+      const extra=await enrich(subject,rows)
+      return rows.map(row=>{
         const meta=extra.get(rowKey(row.key))
         if(!meta)return row
         const next={...row}
-        if(typeof meta.name==='string'&&meta.name.trim()!=='')next.name=meta.name
-        if(typeof meta.waitingReason==='string'&&meta.waitingReason.trim()!=='')next.waitingReason=meta.waitingReason
+        if(meta.name?.trim())next.name=meta.name
+        if(meta.waitingReason?.trim())next.waitingReason=meta.waitingReason
         return next
       })
     }
+    // Evaluate membership before slicing. Count and page share this projection.
+    const needsMetadata=query.todo||!!query.search
+    if(query.todo)selected=selected.filter(r=>r.status==='REQUESTED'||r.status==='FAILED')
+    if(needsMetadata){
+      selected=await annotate(selected)
+      if(query.todo)selected=selected.filter(r=>r.status==='FAILED'||!['DEPENDENCY','NOTES_ONLY','DELETED'].includes(r.waitingReason??''))
+      if(query.search)selected=selected.filter(r=>[r.projectName,r.canonicalVersion,r.key.taskId,r.name]
+        .some(x=>x?.toLowerCase().includes(query.search)))
+    }
+    const start=resume===null?0:selected.findIndex(row=>afterPosition(row,resume))
+    const from=start<0?selected.length:start
+    const page=selected.slice(from,from+query.limit)
+    const data=metadata&&!needsMetadata?await annotate(page):page
     const answer:Read<TaskRow>={data,scope,revision:store.snapshot().revision,observedAt:clock.now(),
       completeness:gaps.length===0?{status:'complete'}:{status:'partial',gaps},allowedActions:[]}
     if(from+query.limit<selected.length)answer.nextCursor=encodeCursor({snapshot,position:positionOf(page[page.length-1] as TaskRow)})

@@ -3,7 +3,7 @@
 // what it needs selected before it can show anything.
 import {appendScopeParams,parseContinuityHashScope} from '../features/v220/continuity/client.ts'
 
-export const PAGES=['architecture','components','implementation','me','operations','project-new','project-import','projects','requirements','sessions',
+export const PAGES=['architecture','components','implementation','me','operations','project-new','project-resume','project-import','handoff','exchange','projects','requirements','sessions',
   'settings','testing','workbench'] as const
 export type Page=typeof PAGES[number]
 export type Route={page:Page,projectId?:string,versionId?:string,taskId?:string,component?:string,release?:string,repoId?:string,ref?:string}

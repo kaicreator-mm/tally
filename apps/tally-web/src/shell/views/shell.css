@@ -2375,3 +2375,26 @@ html[data-background="dark"] .c08-resume { color-scheme: dark; }
   .c08-resume button { padding: 6px 8px; font-size: 12px; }
   .c08-resume code { word-break: break-all; }
 }
+
+/* R9: the top bar only describes the page. */
+.w01-top .w01-crumbs { padding:0; min-width:0; flex:1 }
+.w01-main .r9-context { margin:0 0 16px; width:fit-content }
+.w01-main .r9-tools,.r9-actions,.r9-search { display:flex;align-items:center;gap:8px }
+.w01-main .r9-tools { margin:0 0 14px;flex-wrap:nowrap }
+.w01-main .r9-tools input[type=search] { flex:0 1 215px;min-width:95px }
+.r9-actions,.r9-search { margin-left:auto;white-space:nowrap }
+.r9-actions a,.r9-action { padding:7px 10px;border-radius:6px;background:var(--t-button);border:1px solid var(--t-line);text-decoration:none;white-space:nowrap }
+.w01-main .task-filters.r9-tools { align-items:flex-end;gap:8px;flex-wrap:wrap }
+.w01-main .task-filters.r9-tools > label { min-width:66px;flex:1 1 75px }
+.w01-main .task-filters.r9-tools label:has(input[type=date]) { flex:0 0 128px }
+.w01-main .r9-tools label input,.w01-main .r9-tools label select { width:100%;min-width:0 }
+.w01-main .r9-search input[type=search] { width:135px }
+.w01-main .task-filters.r9-tools button { padding-inline:9px }
+.w01-main .r9-tools .r9-actions:empty { display:none }
+.w01-main .r9-tools .r9-actions:empty+input { margin-left:auto }
+.w01-main .r9-tools a:hover { background:var(--t-button-hover) }
+@media (min-width:1024px) {
+ .w01-shell { min-width:1024px }
+ .w01-main { padding-inline:24px }
+ .w01-body { background:var(--t-paper) }
+}

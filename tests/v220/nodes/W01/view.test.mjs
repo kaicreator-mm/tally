@@ -90,9 +90,7 @@ test('signed in: one main landmark, one heading, a breadcrumb, the left navigati
   assert.deepEqual(order,[...order].sort((a,b)=>a-b))
   assert.ok(html.indexOf('>会话<')<html.indexOf('>我的<'))
   assert.match(html,/<a[^>]*href="#\/me"[^>]*>我的<\/a>/)
-  // The project and the version are chosen in the top bar; the version only once a project is.
-  assert.match(html,/<select[^>]*aria-label="项目"/)
-  assert.match(html,/<select[^>]*aria-label="版本"[^>]*disabled|<select[^>]*disabled[^>]*aria-label="版本"/)
+  assert.doesNotMatch(html.match(/<header class="w01-top">.*?<\/header>/s)[0],/<select/)
   assert.match(html,/>alice</)
   // The first thing the keyboard reaches skips to the main view, and names it by its identifier.
   assert.match(html,/^<a class="w01-skip" href="#w01-main">跳到主要内容<\/a>/)
@@ -138,8 +136,8 @@ test('the version picker and the breadcrumb name a version by its canonical vers
   assert.match(html,/<option value="id_043">D2</)
   assert.match(html,/<nav class="w01-crumbs"[^>]*>(?:(?!<\/nav>).)*<li>v1<\/li>/)
   assert.doesNotMatch(html,/>id_04\d</)
-  // The link out of the page still names the identifier, which is what the location is made of.
-  assert.match(html,/href="#\/testing\?projectId=p&amp;versionId=id_042"/)
+  assert.match(html,/href="#\/testing"/)
+  assert.match(html,/href="#\/projects\?projectId=p"/)
 })
 
 test('a page whose view is not registered yet says so: the registry is wired elsewhere',async()=>{
@@ -226,7 +224,7 @@ test('a host answering outside the contract: one main view naming the code, with
   assert.match(main(html),/<button[^>]*type="button"[^>]*>重试/)
 })
 
-test('a link of the navigation, of the breadcrumb and of the account names the page and what is selected',async()=>{
+test('a link of the navigation, of the breadcrumb and of the account resets the list scope independently',async()=>{
   const {app,http}=await signedIn()
   http.on('GET','/projects/p/versions',ok(versionsRead('p','p-v1')))
   app.selectProject('p')
@@ -234,7 +232,7 @@ test('a link of the navigation, of the breadcrumb and of the account names the p
   app.selectVersion('p-v1')
   app.navigate({page:'requirements'})
   const html=await render(app)
-  const selected='\\?projectId=p&amp;versionId=p-v1"'
+  const selected='"'
   assert.match(html,new RegExp('<a[^>]*href="#/testing'+selected+'[^>]*>测试<'))
   assert.match(html,new RegExp('<a[^>]*href="#/workbench'+selected+'[^>]*>工作台<'))
   assert.match(html,new RegExp('<a[^>]*href="#/sessions'+selected+'[^>]*>会话<'))

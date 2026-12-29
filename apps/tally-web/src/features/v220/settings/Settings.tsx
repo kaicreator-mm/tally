@@ -1,3 +1,5 @@
+import {Instances,type InstanceReport} from './Instances.tsx'
+import {Repositories,type Repos} from './Repositories.tsx'
 import {useEffect,useRef,useState} from 'react'
 import {labels} from '../../../i18n/v220/W02/index.ts'
 import type {Lang} from '../../../i18n/v220/W02/index.ts'
@@ -9,6 +11,7 @@ import {createBrowserExchangePorts} from './exchange.ts'
 import type {ExchangeBrowserPorts} from './exchange.ts'
 import {DriveExchange} from './DriveExchange.tsx'
 export type Ports={
+ repositories?:()=>Promise<Repos>,instances?:()=>Promise<InstanceReport>,
  probe:(value:Config)=>Promise<Probe>,save:(value:ReturnType<typeof saveConfig>)=>Promise<Config>,
  preferences?:(language:Lang,background:string,agentConcurrency:number)=>Promise<void>,
  rotate?:(old:string,next:string)=>Promise<void>,bindRepository?:(repository:string)=>Promise<void>,
@@ -44,7 +47,7 @@ export function Account({ports,lang,background='system',agentConcurrency=3,onPre
 }
 export type SettingsProject={name?:string,repository?:string|null,access?:string}
 type Section=typeof kinds[number]|'System'|'Drive'
-type Props={projectId:string,subject:string,lang:Lang,profiles:Config[],ports:Ports,background?:string,agentConcurrency?:number,
+type Props={shared?:boolean,projectId:string,subject:string,lang:Lang,profiles:Config[],ports:Ports,background?:string,agentConcurrency?:number,
  localOnly?:boolean,project?:SettingsProject,cli?:CliStatus[]|unknown,cliFailed?:boolean,initialKind?:Section|'Account',accountName?:string}
 export function Settings(p:Props){
  return <Panel key={JSON.stringify([p.subject,p.projectId,p.profiles.map(x=>x.revision),p.localOnly,p.initialKind])} {...p}/>
@@ -63,7 +66,7 @@ function CliList({rows,lang,failed,notLoaded,ids}:{rows:CliStatus[],lang:Lang,fa
   <DataTable rows={shown} columns={columns} rowKey={row=>row.id}/>
   <p>{en?'Only fixed host-approved executable paths are probed; paths are never shown or accepted from the browser.':'仅探测 Host 固定的白名单可执行路径；不显示路径，也不接受浏览器传入路径。'}</p></section>
 }
-function Panel({projectId,subject,lang,profiles,ports,background='system',agentConcurrency:initialConcurrency=3,
+function Panel({shared=false,projectId:contextProject,subject,lang,profiles,ports,background='system',agentConcurrency:initialConcurrency=3,
  localOnly=false,project,cli,cliFailed,initialKind,accountName}:Props){
  const t=labels[lang],en=lang==='en'
  const [kind,choose]=useState<string>(initialKind==='Account'?'System':initialKind??'LLM')
@@ -77,6 +80,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
  // back, and dropped once the save is confirmed or the section changes.
  const [llmKey,setLlmKey]=useState(''),[removeKey,setRemoveKey]=useState(false)
  const current=useRef(0)
+ const projectId=shared?'@services':contextProject
  const hasProject=!!projectId
  // The LLM kind is configurable from nothing: with no stored row the form starts from the
  // implicit revision-0 draft the host also accepts. Every other kind stays honestly disabled.
@@ -85,7 +89,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
   (data.find(x=>x.kind===kind&&x.projectId===projectId)??(kind==='LLM'?draft:undefined))
  const view:Config=a??{projectId,kind:(kind as Config['kind']),alias:'',address:'',port:443,credential:'host',policy:'OFF',revision:0}
  const cliRows=normalizeCli(cli),notLoaded=cli===undefined&&cliFailed!==true
- const links=projectLinks(projectId)
+ const links=projectLinks(contextProject)
  function invalidate(){current.current++;setProbe(null);set('')}
  function edit(change:Partial<Config>){
   invalidate()
@@ -172,7 +176,8 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
  return <section><h2>{hasProject?`${t[21]} · ${projectId}`:t[21]}</h2><nav aria-label={en?'Settings sections':'设置分组'}>{tabs.map(k=>
   <button type="button" key={k} aria-pressed={kind===k} disabled={busy} onClick={()=>{invalidate();setLlmKey('');setRemoveKey(false);choose(k)}}>{k==='System'?t[4]:k}</button>)}</nav>
  {!hasProject?<p role="status">{en?'No project selected. Project-scoped profile fields stay disabled until you choose a project; CLI inventory, SDK information, CI/GitHub guidance and System account remain available.':'未选择项目。项目配置字段在选择项目前不可用；仍可查看 CLI 清单、SDK 信息、CI/GitHub 指引与系统账户。'}</p>:null}
-  {localOnly&&kind!=='LLM'&&kind!=='Drive'?<p role="status">{en?'Project profile service is not connected (local-only). Project sections stay available for inspection and repair; account preferences can still be saved.':'项目配置服务未连接（local-only）。项目分组仍可查看与排查，账户偏好仍可保存。'}</p>:null}
+  {shared&&localOnly&&<p role="alert">{en?'Shared services unavailable':'共享服务不可用，请检查 Host 连接和账户权限'}</p>}
+ {!shared&&localOnly&&kind!=='LLM'&&kind!=='Drive'?<p role="status">{en?'Project profile service is not connected (local-only). Project sections stay available for inspection and repair; account preferences can still be saved.':'项目配置服务未连接（local-only）。项目分组仍可查看与排查，账户偏好仍可保存。'}</p>:null}
  {kind==='System'?<section><h3>{en?'System account':'系统账户'}</h3>
   <dl><div><dt>{en?'Account':'账号'}</dt><dd>{accountName??subject}</dd></div><div><dt>{en?'Account ID':'账户标识'}</dt><dd>{subject}</dd></div></dl>
   <Account ports={ports} lang={lang} background={backgroundValue} agentConcurrency={concurrency} onPreferences={(nextBackground,nextConcurrency)=>{setBackgroundValue(nextBackground);setConcurrency(nextConcurrency)}}/></section>
@@ -193,6 +198,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
     onChange={e=>setConcurrency(Number(e.target.value))}>{concurrencyRange.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
     <button type="submit" disabled={prefBusy||!ports.preferences}>{en?'Save concurrency':'保存并发设置'}</button>
     <p role="status">{prefStatus}</p></form>
+   {ports.instances&&<Instances subject={subject} read={ports.instances} en={en}/>}
    <CliList rows={cliRows} lang={lang} failed={cliFailed===true} notLoaded={notLoaded}/></section>:null}
   {kind==='CI'?<section><h3>CI</h3><dl>
    <div><dt>{en?'CI provider':'CI 服务'}</dt><dd>Woodpecker</dd></div>
@@ -200,7 +206,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
    <div><dt>{en?'Pipeline file':'流水线文件'}</dt><dd>{ci.pipeline??(en?'Unconfigured':'未配置')}</dd></div>
    <div><dt>{en?'Enabled state':'启用状态'}</dt><dd>{ci.configured?(ci.enabled?(en?'Enabled':'已启用'):(en?'Disabled':'已停用')):(en?'Unconfigured':'未配置')}</dd></div></dl>
    <p>{en?'Implementation tasks run unit tests; integration, system and smoke tasks share this build service.':'实现任务运行单元测试。集成、系统测试和冒烟任务使用同一构建服务。'}</p></section>:null}
-  {kind==='GitHub'?<section><h3>GitHub</h3><dl>
+  {kind==='GitHub'&&shared&&ports.repositories?<Repositories read={ports.repositories} en={en}/>:kind==='GitHub'?<section><h3>GitHub</h3><dl>
    <div><dt>{en?'GitHub repository':'GitHub 仓库'}</dt><dd>{boundRepo||(en?'Unbound':'未绑定')}</dd></div>
    <div><dt>{en?'Project':'项目'}</dt><dd>{project?.name??(projectId||(en?'No project selected':'未选择项目'))}</dd></div>
    <div><dt>{en?'Device auth':'设备认证'}</dt><dd>{authStatus}</dd></div></dl>
@@ -231,7 +237,7 @@ function Panel({projectId,subject,lang,profiles,ports,background='system',agentC
    <div><dt>{en?'Lock integrity':'锁完整性'}</dt><dd><code>{sdkInfo.integrity}</code></dd></div></dl>
    <p>{en?'The SDK is managed as an independent project and supports the same five engineering phases.':'SDK 以独立项目管理，支持相同的五个工程环节。'}</p>
    <nav aria-label={en?'SDK links':'SDK 链接'}><a href={links.projects}>{en?'Open projects':'进入项目'}</a>{' · '}<a href={links.components}>{en?'Open components':'进入组件库'}</a></nav></section>:null}
-  {kind==='Drive'?<DriveExchange projectId={projectId} lang={lang} ports={drivePorts} repoId={project?.repository??''} {...(ports.expired?{onExpired:ports.expired}:{})}/>:kind==='LLM'?llmForm:profileForm}
+  {kind==='Drive'?<DriveExchange projectId={contextProject} lang={lang} ports={drivePorts} repoId={project?.repository??''} {...(ports.expired?{onExpired:ports.expired}:{})}/>:kind==='LLM'?llmForm:shared&&!a?null:profileForm}
  </>}
  <footer>{ports.reload?<button type="button" disabled={busy} onClick={()=>ports.reload?.()}>{en?'Refresh':'刷新'}</button>:null}
   <button type="button" disabled={busy||!ports.back} onClick={()=>ports.back?.()}>{t[17]}</button></footer></section>

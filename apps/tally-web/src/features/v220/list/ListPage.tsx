@@ -8,10 +8,10 @@ export function ListPage({title,actions,hint,children,label}:
  {title:ReactNode,actions?:ReactNode,hint?:ReactNode,children:ReactNode,label?:string}){
   const headingId=useId()
   return <section className="list-page" {...(label?{'aria-label':label}:{'aria-labelledby':headingId})}>
-    <header className="list-head">
+    {title!=null&&<header className="list-head">
       <h2 id={headingId}>{title}</h2>
       {actions&&<div className="list-actions">{actions}</div>}
-    </header>
+    </header>}
     {hint&&<p className="list-hint">{hint}</p>}
     {children}
   </section>

@@ -212,9 +212,11 @@ export function createDirectLlm(options:DirectLlmOptions):DirectLlm{
   if(typeof projectId!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(projectId))throw new Refusal(404,'NOT_FOUND')
   if(typeof phase!=='string'||!phase.trim()||phase.length>64)throw new Refusal(422,'INVALID_INPUT')
   if(typeof input!=='string'||!input.trim()||input.length>32768)throw new Refusal(422,'INVALID_INPUT')
-  const row=rowOf(projectId)
+  // Existing project credentials remain isolated. No automatic promotion.
+  const service=rowOf(projectId)?projectId:'@services'
+  const row=rowOf(service)
   if(!row)throw new Refusal(503,'SOURCE_UNAVAILABLE')
-  const resolved=resolve(projectId)
+  const resolved=resolve(service)
   if(!resolved)throw new Refusal(503,'SOURCE_UNAVAILABLE')
   let parsed:ReturnType<typeof parseCompletion>
   try{

@@ -32,7 +32,7 @@ test('one tool row: six filters and the reset/refresh pair as one group, table i
   http:{read:async()=>{throw Error('not needed on the server')}},timeZone:'Asia/Yangon',locale:'zh-CN'})
  assert.equal((html.match(/<label>/g)??[]).length,6,'project, version, phase, status and the two dates')
  assert.match(html,/<div class="task-tools"><button type="button"[^>]*>重置<\/button><button type="button"[^>]*>刷新<\/button><\/div>/)
- assert.equal((html.match(/<button/g)??[]).length,2,'the pair renders as one group, nothing else on the row')
+ assert.equal((html.match(/<button/g)??[]).length,3,'reset and refresh plus the search submit button')
  const css=readFileSync(join(web,'src/shell/views/shell.css'),'utf8')
  assert.match(css,/\.w01-main \.task-filters \{[^}]*flex-wrap: nowrap;/)
  assert.match(css,/\.w01-main \.task-filters > \.task-tools \{[^}]*flex: 0 0 auto;/)

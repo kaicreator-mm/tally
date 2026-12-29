@@ -5,11 +5,10 @@ import {taskHref,change,initial,loadTasks,countTasks,completedAtFor,taskStatusTe
 import type {Filter,Project,Query,Row} from './index.ts'
 import {DataTable} from '../list/index.ts'
 import type {Column} from '../list/index.ts'
-import {ContinuityResume} from '../continuity/Resume.tsx'
-import type {ContinuityResumeProps} from '../continuity/Resume.tsx'
+import {collection} from '../../../elements/r7/ui/collection.mjs'
 import './workbench.css'
 
-export type WorkbenchProps={locale?:keyof typeof messages,subject:string,projects:Project[],http:Http,timeZone:string,continuity?:ContinuityResumeProps|null}
+export type WorkbenchProps={locale?:keyof typeof messages,subject:string,projects:Project[],http:Http,timeZone:string,stage?:string,projectId?:string}
 type Page=Awaited<ReturnType<typeof loadTasks>>
 type Result={key:string,page?:Page,error?:string,total?:number,overall?:number}
 function restore(subject:string):Query{
@@ -22,10 +21,7 @@ function restore(subject:string):Query{
 }
 
 export function Workbench(props:WorkbenchProps){
-  if(!props.continuity)return <Board key={props.subject} {...props}/>
-  const c=props.continuity
-  const key=JSON.stringify([c.scope?.projectId??c.projectId??'',c.scope?.versionId??c.versionId??''])
-  return <><ContinuityResume key={key} {...c} lang={c.lang??props.locale??'zh-CN'}/><Board key={props.subject} {...props}/></>
+  return <Board key={JSON.stringify([props.subject,props.stage,props.projectId])} {...props}/>
 }
 type ResultsProps={page:Page,query:Query,locale?:keyof typeof messages,timeZone:string,total:number|null,overall?:number|null,
   tableRef?:React.RefObject<HTMLTableElement>,onOpen?:(href:string)=>void,onSwap?:(next:Query)=>void}
@@ -46,7 +42,7 @@ export function TaskResults({page,query,locale='zh-CN',timeZone,total,overall,ta
   ]
   return <>
     <p className="task-count" role="status">{t.count(total,overall===undefined?total:overall)}</p>
-    <DataTable rows={page.data} columns={columns} rowKey={row=>taskHref(row.key)} className="task-grid" tableRef={tableRef}
+    <DataTable rows={page.data} columns={query.todo?columns.slice(0,5):columns} rowKey={row=>taskHref(row.key)} className="task-grid" tableRef={tableRef}
       empty={page.completeness.status==='complete'?t.empty:undefined}/>
     <nav aria-label={t.pages}>
       <button type="button" disabled={!query.back.length} onClick={()=>onSwap?.({
@@ -59,9 +55,16 @@ export function TaskResults({page,query,locale='zh-CN',timeZone,total,overall,ta
     </nav>
   </>
 }
-function Board({subject,projects,http,timeZone,locale='zh-CN'}:WorkbenchProps){
+function Board({subject,projects,http,timeZone,stage,projectId='',locale='zh-CN'}:WorkbenchProps){
   const t=messages[locale],{columns,phases,statuses}=t
-  const [query,setQuery]=useState(()=>restore(subject))
+  const identity=JSON.stringify([subject,stage,projectId])
+  const defaults=()=>({...initial(),phase:stage??'',projectId:stage?projectId:'',todo:stage?'':'1'})
+  const [query,setQuery]=useState(()=>{
+    const saved=restore(identity)
+    return {...saved,phase:stage??saved.phase,projectId:stage?projectId:saved.projectId,todo:stage?'':'1'}
+  })
+  const [text,edit]=useState(query.search)
+  const [requests]=useState(collection)
   const [answer,setAnswer]=useState<Result>()
   const [reload,retry]=useState(0)
   const list=useRef<HTMLTableElement>(null)
@@ -69,15 +72,17 @@ function Board({subject,projects,http,timeZone,locale='zh-CN'}:WorkbenchProps){
   const versions=projects.find(p=>p.projectId===query.projectId)?.versions??[]
   // Clear data on any authorization or filter change, even before the effect runs.
   const key=JSON.stringify([query,subject,projects,reload,locale,timeZone])
-  const filterKey=JSON.stringify([query.projectId,query.versionId,query.phase,query.status,query.from,query.until,
+  const filterKey=JSON.stringify([query.search,query.projectId,query.versionId,query.phase,query.status,query.from,query.until,
     subject,projects,reload,locale,timeZone])
   const overallKey=JSON.stringify([subject,projects,reload,locale,timeZone])
   const current=answer?.key===key?answer:undefined
   const page=current?.page
   useEffect(()=>{
+    requests.reset({scope:'tasks',authEpoch:subject,filter:key,sort:'host',timeZone,size:200,snapshot:null})
+    const token=requests.request()
     let active=true
     if(query.projectId&&!projects.some(p=>p.projectId===query.projectId)){
-      setQuery(initial())
+      setQuery(defaults())
       return
     }
     if(query.versionId&&!versions.some(v=>v.versionId===query.versionId)){
@@ -87,29 +92,32 @@ function Board({subject,projects,http,timeZone,locale='zh-CN'}:WorkbenchProps){
     const read=(path:string)=>http.read(path)
     loadTasks(read,query,projects,timeZone).then(page=>{
       if(!active)return
+      if(!requests.accept(token,{kind:'cursor',snapshot:null,next:page.nextCursor??null,
+        rows:page.data.map((row,i)=>({id:String(i),row}))}))return
+      const filtered=requests.request('filteredCount'),authorized=requests.request('authorizedCount')
       let total=totals.current.get(filterKey)
       if(total===undefined&&!page.nextCursor&&query.back.length===0&&!query.cursor){
         total=page.data.length
         totals.current.set(filterKey,total)
       }
       if(total!==undefined&&!totals.current.has(overallKey)&&
-        ![query.projectId,query.versionId,query.phase,query.status,query.from,query.until].some(Boolean))totals.current.set(overallKey,total)
+        ![query.search,query.projectId,query.versionId,query.phase,query.status,query.from,query.until].some(Boolean))totals.current.set(overallKey,total)
       setAnswer({key,page,total,overall:totals.current.get(overallKey)})
       if(total===undefined){
         countTasks(read,{...query,cursor:'',back:[],focus:'',scroll:0},projects,timeZone).then(count=>{
-          if(!active)return
+          if(!active||!requests.accept(filtered,count))return
           totals.current.set(filterKey,count)
           setAnswer(a=>a?.key===key?{...a,total:count}:a)
         },()=>{/* total stays unknown; the count shows an ellipsis rather than a guessed value */})
       }
       if(!totals.current.has(overallKey)){
-        countTasks(read,initial(),projects,timeZone).then(count=>{
-          if(!active)return
+        countTasks(read,defaults(),projects,timeZone).then(count=>{
+          if(!active||!requests.accept(authorized,count))return
           totals.current.set(overallKey,count)
           setAnswer(a=>a?.key===key?{...a,overall:count}:a)
         },()=>{/* an unknown denominator is never replaced with the current page size */})
       }
-    },e=>{
+    }).catch(e=>{
       if(active)setAnswer({key,error:e?.message==='OFFLINE'?t.offline:e?.message==='DATES'?t.dates:t.failure})
     })
     return ()=>{active=false}
@@ -121,7 +129,7 @@ function Board({subject,projects,http,timeZone,locale='zh-CN'}:WorkbenchProps){
     window.scrollTo(0,query.scroll)
   },[page,query])
   const swap=(next:Query)=>{
-    history.replaceState({...history.state,tallyTasks:{subject,query:next}},'')
+    history.replaceState({...history.state,tallyTasks:{subject:identity,query:next}},'')
     setQuery(next)
   }
   function select(field:Filter,label:string,options:Record<string,string>){
@@ -131,21 +139,25 @@ function Board({subject,projects,http,timeZone,locale='zh-CN'}:WorkbenchProps){
     </select></label>
   }
   const openRow=(href:string)=>{
-    history.replaceState({...history.state,tallyTasks:{subject,query:{...query,focus:href,scroll:window.scrollY}}},'')
+    history.replaceState({...history.state,tallyTasks:{subject:identity,query:{...query,focus:href,scroll:window.scrollY}}},'')
   }
   return <section className="task-board" aria-label={t.title}>
-    <div className="task-filters">
-      {select('projectId',columns[0]!,Object.fromEntries(projects.map(p=>[p.projectId,p.name])))}
-      {select('versionId',columns[1]!,Object.fromEntries(versions.map(v=>[v.versionId,v.canonicalVersion])))}
-      {select('phase',columns[2]!,phases)}{select('status',t.status,statuses)}
+    <form className="task-filters r9-tools" onSubmit={e=>{e.preventDefault();swap(change(query,'search',text.trim()))}}>
+      {!stage&&select('projectId',columns[0]!,Object.fromEntries(projects.map(p=>[p.projectId,p.name])))}
+      {!stage&&select('versionId',columns[1]!,Object.fromEntries(versions.map(v=>[v.versionId,v.canonicalVersion])))}
+      {!stage&&select('phase',columns[2]!,phases)}{select('status',t.status,stage?statuses:{REQUESTED:statuses.REQUESTED,FAILED:statuses.FAILED})}
       <label>{t.from}<input type="date" value={query.from} onChange={e=>swap(change(query,'from',e.target.value))}/></label>
       <label>{t.until}<input type="date" value={query.until} onChange={e=>swap(change(query,'until',e.target.value))}/></label>
       <div className="task-tools">
-        <button type="button" onClick={()=>swap(initial())}>{t.reset}</button>
+        <button type="button" onClick={()=>{edit('');swap(defaults())}}>{t.reset}</button>
         <button type="button" onClick={()=>retry(n=>n+1)}>{t.refresh}</button>
       </div>
-    </div>
-    <p>{t.info} {timeZone}</p>
+      {stage==='implementation'&&<a className="r9-action" href={projectId?'#/handoff?projectId='+encodeURIComponent(projectId):'#/handoff'}>{locale==='en'?'Task handoff':'任务交接'}</a>}
+      <div className="r9-search">
+       <input type="search" maxLength={200} aria-label={locale==='en'?'Find tasks':'搜索任务'} value={text} onChange={e=>edit(e.target.value)} placeholder={locale==='en'?'Task or project':'任务或项目'}/>
+       <button type="submit">{locale==='en'?'Search':'搜索'}</button>
+      </div>
+    </form>
     {!current&&<p role="status">{t.busy}</p>}
     {current?.error&&<p role="alert">{current.error}</p>}
     {page?.completeness.status==='partial'&&<p role="status">{t.partial}</p>}

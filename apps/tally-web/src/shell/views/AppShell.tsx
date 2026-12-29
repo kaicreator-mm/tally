@@ -1,7 +1,3 @@
-// AppShell: the page around the one main view. On top, the project with its version, then the sessions
-// link and the account; on the left, the navigation in the order of the design; above the view, the
-// breadcrumb. A page that needs a project or a version says so until one is selected; the actions of
-// the scope are offered only where the host allowed them; what could not be read is named.
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {NAVIGATION,contextOf,formatLocation} from '../index.ts'
 import type {Context,Page,ReadEntry,Shell} from '../index.ts'
@@ -47,11 +43,7 @@ export function AppShell({registry}:{registry:Registry}){
     :context==='version'&&state.selection.versionId===null?'version':null
   const View=registry[page]
   let last:'workbench'|'engineering'|'resources'|null=null
-  // A link of the shell names the page and what is selected, so that moving between pages keeps it.
-  const scopeParams=state.selection.projectId!==null&&state.route.projectId===state.selection.projectId?{
-    ...(state.route.repoId?{repoId:state.route.repoId}:{}),...(state.route.ref?{ref:state.route.ref}:{}),
-  }:{}
-  const to=(target:Page)=>formatLocation({page:target,...state.selection,...scopeParams})
+  const to=(page:Page)=>formatLocation({page})
   return <>
     <a className="w01-skip" href="#w01-main">{t('nav.skip')}</a>
     <div className="w01-shell">
@@ -83,7 +75,7 @@ export function AppShell({registry}:{registry:Registry}){
         <header className="w01-top">
           <button ref={menuButton} type="button" className="w01-menu" aria-expanded={menu} aria-controls="w01-side"
             onClick={()=>setMenu(!menu)}>{t('nav.menu')}</button>
-          <ScopePicker/>
+          <Breadcrumbs/>
           <div className="w01-account">
             <a href={to('sessions')}>{t('nav.sessions')}</a>
             <a href={to('me')} aria-current={page==='me'?'page':undefined}>{t('session.me')}</a>
@@ -91,11 +83,11 @@ export function AppShell({registry}:{registry:Registry}){
             <button type="button" onClick={()=>{void shell.logout()}}>{t('session.signOut')}</button>
           </div>
         </header>
-        <Breadcrumbs/>
         <main id="w01-main" className="w01-main" tabIndex={-1}>
           <h1>{t('nav.'+page)}</h1>
-          {need==='project'?<Notice title={t('scope.needProject')} hint={t('scope.needProject.hint')} link="projects"/>
-            :need==='version'?<Notice title={t('scope.needVersion')} hint={t('scope.needVersion.hint')}/>:null}
+          {!state.route.taskId&&context!=='none'&&<PageFilters/>}
+          {!View&&need==='project'?<Notice title={t('scope.needProject')} hint={t('scope.needProject.hint')} link="projects"/>
+            :!View&&need==='version'?<Notice title={t('scope.needVersion')} hint={t('scope.needVersion.hint')}/>:null}
           {!View&&context!=='none'&&<Actions context={context}/>}
           <Reads/>
           {View?<View shell={shell}/>:<section className="w01-unregistered">
@@ -108,11 +100,11 @@ export function AppShell({registry}:{registry:Registry}){
   </>
 }
 
-function ScopePicker(){
+function PageFilters(){
   const shell=useShell(),state=useShellState(),t=useT()
   const {projectId,versionId}=state.selection
   const versions=projectId===null?[]:state.catalog.versions[projectId]??[]
-  return <div className="w01-scope" role="group" aria-label={t('scope.label')}>
+  return <div className="w01-scope r9-context" role="group" aria-label={t('scope.label')}>
     <select aria-label={t('scope.project')} value={projectId??''} disabled={state.catalog.phase!=='ready'}
       onChange={event=>{void shell.selectProject(event.target.value===''?null:event.target.value)}}>
       <option value="">{state.catalog.phase==='ready'?t('scope.chooseProject'):t('common.loading')}</option>
@@ -137,7 +129,7 @@ function Breadcrumbs(){
   const scopeParams=projectId!==null&&state.route.projectId===projectId?{
     ...(state.route.repoId?{repoId:state.route.repoId}:{}),...(state.route.ref?{ref:state.route.ref}:{}),
   }:{}
-  const to=(target:Page)=>formatLocation({page:target,...state.selection,...scopeParams})
+  const to=(page:Page)=>formatLocation({page})
   return <nav className="w01-crumbs" aria-label={t('nav.breadcrumb')}>
     <ol>
       <li><a href={to('workbench')}>{t('nav.workspace')}</a></li>

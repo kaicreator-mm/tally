@@ -16,7 +16,10 @@ const repo=(s:string)=>s.length===0||s.length<=4096&&/^[a-z\d_-][a-z\d._-]*\/[a-
 export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:string,version:string},initial:Project[],lang:Lang,ports:Actions}){
  const t=labels[lang],[rows,replace]=useState(initial),[id,open]=useState(restore?.projectId??'')
  const en=lang==='en'
- const list=useList(rows,{en,search:en?'Find project or repository':'搜索项目或仓库',sorts:{name:t[5],versions:t[20]},
+ const list=useList(rows,{en,actions:[
+  <a key="new" href="#/project-new">{t[1]}</a>,
+  <a key="import" href="#/project-import">{en?'Import existing project':'导入已有项目'}</a>,
+  <a key="resume" href="#/project-resume">{en?'Resume':'项目接续'}</a>],search:en?'Find project or repository':'搜索项目或仓库',sorts:{name:t[5],versions:t[20]},
   project:r=>({name:r.name,repository:r.repository??'',live:r.live??'',versions:r.versions.length})})
  const p=rows.find(x=>x.projectId===id)
  if(p)return <><button onClick={()=>open('')}>{t[0]}</button>
@@ -27,7 +30,7 @@ export function ProjectList({initial,lang,ports,restore}:{restore?:{projectId:st
   {key:'live',header:t[22],cell:r=>r.live??'—'},
   {key:'repository',header:t[26],cell:r=>r.repository,wrap:true},
  ]
- return <ListPage title={t[0]} actions={<><a href="#/project-new">{t[1]}</a> <a href="#/project-import">{en?'Import existing project':'导入已有项目'}</a></>}>
+ return <ListPage label={t[0]} title={null}>
   {list.toolbar}
   <DataTable rows={list.items} columns={columns} rowKey={r=>r.projectId}
    empty={rows.length?(en?'No matches':'没有匹配的项目'):lang==='en'?'No projects yet. Create one to begin.':'还没有项目，先新建一个。'}/>

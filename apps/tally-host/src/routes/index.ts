@@ -1,3 +1,5 @@
+import {processMonitor} from '../integrations/agent-discovery/index.ts'
+import {repositories} from '../integrations/repositories.ts'
 import {projectWorkflows,type VerifyEngineering} from './project.ts'
 import {serviceRoutes} from './services.ts'
 import {AsyncLocalStorage} from 'node:async_hooks'
@@ -408,6 +410,27 @@ export function registerRoutes(store:Store,opts:Options){
    }})
   }
   // Read-only inventory from host-approved executable paths. HTTP input never reaches the probe.
+  async function checkOwner(ctx:Context,actor:Id,write=false){
+   const {account,session}=await (write?sessions.writer(ctx):sessions.live(ctx))
+   if(actor!==account.accountId||!account.roles.some(r=>r==='owner'))throw new Refusal(403,'FORBIDDEN')
+   return session.sessionId
+  }
+  for(const [method,path,op] of [['GET','shared/services','read'],['POST','shared/check','check'],['POST','shared/services','save']] as const){
+   route(method,path,async(who,_id,input,ctx)=>{
+    const recheck=()=>checkOwner(ctx,who,method!=='GET')
+    await recheck()
+    if(!profiles)throw new Refusal(503,'SOURCE_UNAVAILABLE')
+    const value=await services.settings(who,'@services',input,op,recheck)
+    await recheck()
+    return value
+   })
+  }
+  const monitor=processMonitor()
+  void monitor()
+  route('GET','agent-instances',async(who,_id,_body,ctx)=>{
+   await checkOwner(ctx,who)
+   return monitor()
+  })
   route('GET','cli-status',()=>cliInventory(opts.cli??{}))
   route('GET','tasks',(who,_id,_b,ctx)=>{
    const {timeZone,...filters}=queryOf(ctx)
@@ -525,6 +548,7 @@ export function registerRoutes(store:Store,opts:Options){
    for(const path of paths)route(method,path,async(actor,_id,b,ctx)=>{
     const input=method==='GET'?queryOf(ctx):b
     const project=input.projectId
+    if(project==='@services')throw new Refusal(403,'FORBIDDEN')
     const pid=asId(project)
     if(!pid)throw new Refusal(422,'INVALID_INPUT')
     const role=await ports.projects.access(pid,actor)
@@ -779,14 +803,21 @@ export function registerRoutes(store:Store,opts:Options){
    if(!opts.workspacePath)return null
    try{return opts.workspacePath(repoId,rootRef)??null}catch{return null}
   }
+  const githubTransport=opts.githubTransport??createFetchTransport({
+   authorization:async()=>{
+    const raw=opts.githubAuthorization?await opts.githubAuthorization():(process.env.GITHUB_TOKEN??process.env.GH_TOKEN??null)
+    if(typeof raw!=='string'||!raw.trim())return null
+    return /^bearer\s/i.test(raw)?raw:'Bearer '+raw
+   },
+  })
+  route('GET','shared/repositories',async(who,_id,_body,ctx)=>{
+   await checkOwner(ctx,who)
+   const result=await repositories(githubTransport).catch(()=>{throw new Refusal(503,'SOURCE_UNAVAILABLE')})
+   await checkOwner(ctx,who)
+   return result
+  })
   const continuitySources=createContinuitySources({
-   githubTransport:opts.githubTransport??createFetchTransport({
-    authorization:async()=>{
-     const raw=opts.githubAuthorization?await opts.githubAuthorization():(process.env.GITHUB_TOKEN??process.env.GH_TOKEN??null)
-     if(typeof raw!=='string'||!raw.trim())return null
-     return /^bearer\s/i.test(raw)?raw:'Bearer '+raw
-    },
-   }),
+   githubTransport,
    localGit:{workspacePath:(repoId,rootRef)=>continuityWorkspacePath(repoId,String(rootRef))},
   })
   const resolveContinuityTasks=async(subject:Id,scope:ContinuityScope):Promise<ContinuityTaskSpec[]>=>{

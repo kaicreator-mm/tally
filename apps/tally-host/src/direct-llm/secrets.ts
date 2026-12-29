@@ -11,7 +11,7 @@ export type Secrets={read(projectId:string):string|null,write(projectId:string,k
  remove(projectId:string):void,available(projectId:string):boolean}
 
 const idFile=(directory:string,projectId:string)=>join(directory,
- 'direct-llm-'+projectId.replace(/[^A-Za-z0-9_-]/g,'_')+'.json')
+ projectId==='@services'?'shared-llm.json':'direct-llm-'+projectId.replace(/[^A-Za-z0-9_-]/g,'_')+'.json')
 
 function parse(content:string):string|null{
  try{

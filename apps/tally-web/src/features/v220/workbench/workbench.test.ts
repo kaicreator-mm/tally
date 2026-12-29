@@ -113,7 +113,9 @@ test('the tool row keeps the six filters and the reset/refresh pair on one line'
   });
   assert.equal((html.match(/<label>/g) ?? []).length, 6, 'project, version, phase, status and the two dates');
   assert.match(html, /<div class="task-tools"><button type="button"[^>]*>重置<\/button><button type="button"[^>]*>刷新<\/button><\/div>/);
-  assert.equal((html.match(/<button/g) ?? []).length, 2, 'the pair renders as one group, nothing else on the row');
+  assert.equal((html.match(/<button/g) ?? []).length, 3, 'reset, refresh and search only');
+  assert.match(html,/type="search".*type="submit".*搜索/)
+  assert.doesNotMatch(html,/交接|接续|已完成|执行中/)
   // The one-line layout is owned by the stylesheet: nowrap on the desktop, an explicit breakpoint
   // below it, and the pair never split from itself.
   const css = readFileSync(join(root, 'src/shell/views/shell.css'), 'utf8');

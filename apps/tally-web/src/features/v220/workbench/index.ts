@@ -25,8 +25,8 @@ export function completedAtFor(row:Pick<Row,'status'|'completedAt'>):string|null
   return row.status==='SUCCEEDED'?row.completedAt:null
 }
 
-export type Filter='projectId'|'versionId'|'phase'|'status'|'from'|'until'
-export const initial=()=>({projectId:'',versionId:'',phase:'',status:'',from:'',until:'',cursor:'',back:[] as string[],focus:'',scroll:0})
+export type Filter='search'|'projectId'|'versionId'|'phase'|'status'|'from'|'until'
+export const initial=()=>({todo:'',search:'',projectId:'',versionId:'',phase:'',status:'',from:'',until:'',cursor:'',back:[] as string[],focus:'',scroll:0})
 export type Query=ReturnType<typeof initial>
 export function change(q:Query,field:Filter,value:string):Query{
   const next={...q,[field]:value,cursor:'',back:[],focus:'',scroll:0}
@@ -35,7 +35,7 @@ export function change(q:Query,field:Filter,value:string):Query{
 }
 export function requestPath(q:Query,timeZone?:string):string{
   const params=new URLSearchParams()
-  for(const k of ['projectId','versionId','status','phase','from','until','cursor'] as const)if(q[k])params.set(k,q[k])
+  for(const k of ['todo','search','projectId','versionId','status','phase','from','until','cursor'] as const)if(q[k])params.set(k,q[k])
   if(timeZone&&(q.from||q.until))params.set('timeZone',timeZone)
   return '/tasks'+(params.size?'?'+params.toString():'')
 }

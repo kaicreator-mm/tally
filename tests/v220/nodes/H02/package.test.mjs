@@ -23,7 +23,8 @@ const holdsOwn=names=>{const mine=names.filter(name=>OWN.includes(name));return 
 test('the storage surface is exactly this snapshot (types are erased at runtime)',async()=>{
   const surface=await load()
   assert.deepEqual(Object.keys(surface).sort(),
-    ['DuplicateVersion','EvidenceDamaged','HOST_CORE','SourceUnavailable','createNew','createSdkStore','migration','openKnown',
+    ['DuplicateVersion','EvidenceDamaged','ExchangeOperationStoreError','ExchangeStoreError','HOST_CORE','SourceUnavailable',
+      'assertLeaseOwnerInTx','createExchangeInboxStore','createExchangeMappingStore','createExchangeOperationStore','createExchangeStore','createNew','createSdkStore','ensureLeaseTableInTx','migration','openKnown',
       'openKnownSdkStore','sameIdentity','sqlitePorts'])
 })
 
@@ -42,7 +43,9 @@ test('storage composes the SDK from its public root only: no driver, no deep pat
       if(spec.startsWith('.')) {
         assert.equal(spec.endsWith('.ts'),true,'a relative import names its file: '+spec)
         // Inside storage, or the ports of H01: nothing else of the host.
-        assert.equal(/^\.\/[^/]+$/.test(spec)||spec==='../ports/index.ts',true,'unexpected import '+spec+' in '+file)
+        assert.equal(/^\.\/[^/]+$/.test(spec)||spec==='../ports/index.ts'||
+          (file===join(dir,'exchange.ts')&&spec==='../../../../packages/tally-contracts/src/continuity/index.ts'&&
+           readFileSync(file,'utf8').includes("import type {ExchangeMappingDto, ExchangeScope, ExchangeDirection} from '"+spec+"'")),true,'unexpected import '+spec+' in '+file)
       } else if(spec!==SDK&&!spec.startsWith('node:'))assert.fail('unexpected bare import '+spec+' in '+file)
     }
   }
