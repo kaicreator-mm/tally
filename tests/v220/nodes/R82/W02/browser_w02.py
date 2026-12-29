@@ -55,7 +55,7 @@ def main():
             page.locator('#w01-password').fill('password-123')
             page.locator('form.w01-login button[type="submit"]').click()
             page.locator('.w01-shell').wait_for(state='visible')
-            page.goto('%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+            page.goto('%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
                 args.origin, args.project, args.version, urllib.parse.quote(args.ref, safe='')))
             page.get_by_test_id('wb-open-inbox').click()
             page.get_by_test_id('exchange-scan-btn').click()

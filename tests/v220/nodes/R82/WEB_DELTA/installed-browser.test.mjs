@@ -1,3 +1,4 @@
+import {tmpdir} from 'node:os'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync, spawn} from 'node:child_process'
@@ -13,7 +14,7 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..', '..', '..', '..', '..')
-const work = join('D:/xDev/_tmp/TALLY_V220_R82_WEB_DELTA', 'installed-work-' + randomUUID().slice(0, 8))
+const work = join(tmpdir(), 'installed-work-' + randomUUID().slice(0, 8))
 const evidence = 'D:/xDev/_tmp/TALLY_V220_R82_WEB_DELTA/installed-browser'
 const REF_A = 'task/tally-v220-r82-exchange', REF_B = 'main'
 const fwd = p => p.replaceAll('\\', '/')

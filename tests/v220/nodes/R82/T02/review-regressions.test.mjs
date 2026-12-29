@@ -14,7 +14,7 @@ const downloadRows = store => store.select('SELECT staging_id FROM exchange_down
 
 async function setupHost(t, dir, store, sim, limits = {maxBytes: 4096, maxEntries: 100, timeoutMs: 5000}) {
   const exchange = {
-    executable: 'C:\\approved\\rclone.exe', runner: sim.runner,
+    executable: process.platform==='win32'?'C:\\approved\\rclone.exe':'/opt/Host Approved/rclone', runner: sim.runner,
     roots: [{remoteKey: 'drive', rootKey: 'inbox', label: 'Inbox', target: 'drive:Inbox', mode: 'readwrite'}],
     stagingRoot: join(dir, 'exchange-staging'),
     limits, pollMinIntervalMs: 60000,

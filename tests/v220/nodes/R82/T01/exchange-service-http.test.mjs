@@ -12,7 +12,7 @@ import {makeTemp, openStore, launchHttpHost, loginClient, createProjectWithVersi
 
 function exchangeConfig(dir, fake, extra = {}) {
   return {
-    executable: 'C:\\HostApproved\\rclone.exe',
+    executable: process.platform==='win32'?'C:\\HostApproved\\rclone.exe':'/opt/Host Approved/rclone',
     runner: fake.runner,
     roots: [
       {remoteKey: 'drive_main', rootKey: 'exchange', label: 'Drive Exchange', target: 'drive:AgentExchange', mode: 'readwrite'},
@@ -269,7 +269,7 @@ test('missing executable, timeout and cancellation return sanitized actionable f
 
   // Direct service cancellation signal -> CANCELLED with next step and no side effects.
   const adapter = createRcloneAdapter({
-    executable: 'C:\\approved\\rclone.exe', runner: fake.runner,
+    executable: process.platform==='win32'?'C:\\approved\\rclone.exe':'/opt/Host Approved/rclone', runner: fake.runner,
     roots: exchangeConfig(dir, fake).roots, stagingRoot: join(dir, 'svc-priv'),
   })
   const service = createExchangeService({

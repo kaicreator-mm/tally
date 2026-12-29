@@ -39,7 +39,7 @@ def main():
                 snapshots.append(name)
 
             def scope_url(ref):
-                return '%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+                return '%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
                     args.origin, args.project, args.version, urllib.parse.quote(ref, safe=''))
 
             def open_outbox():
@@ -115,8 +115,10 @@ def main():
             a_restored = package_a in page.get_by_test_id('exchange-dialog-package-id').inner_text() and page.get_by_test_id('exchange-notes-input').input_value() == 'A draft'
             assert a_restored
             page.get_by_test_id('gemini-exchange-close').click()
-            page.locator('ul.w01-nav a[href*="#/implementation"]').first.click()
-            page.get_by_test_id('dag-gemini-prepare').click()
+            page.goto(scope_url(args.ref_a).replace('#/exchange?', '#/implementation?'))
+            page.get_by_role('link',name='任务 DAG').click()
+            page.get_by_role('link',name='交接材料').click()
+            open_outbox()
             dag_shared_a = package_a in page.get_by_test_id('exchange-dialog-package-id').inner_text() and page.get_by_test_id('exchange-notes-input').input_value() == 'A draft'
             assert dag_shared_a
             snap('03-dag-same-a-scope.png')

@@ -25,7 +25,7 @@ async function setupReviewHarness(t, files) {
   seedRegistry(realStore)
   const sim = makeInboxSim()
   const exchange = {
-    executable: 'C:/approved/rclone.exe', runner: sim.runner,
+    executable: process.platform==='win32'?'C:/approved/rclone.exe':'/opt/Host Approved/rclone', runner: sim.runner,
     roots: [{remoteKey: 'drive', rootKey: 'inbox', label: 'Inbox', target: 'drive:Inbox', mode: 'readwrite'}],
     stagingRoot: join(dir, 'exchange-staging'),
     limits: {maxBytes: 10485760, maxEntries: 200, timeoutMs: 10000},

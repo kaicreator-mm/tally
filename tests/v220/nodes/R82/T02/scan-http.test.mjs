@@ -32,7 +32,7 @@ async function bindInbox(client, scope, extra = {}) {
 
 function setupExchange(dir, sim, extra = {}) {
   return {
-    executable: 'C:\\approved\\rclone.exe', runner: sim.runner,
+    executable: process.platform==='win32'?'C:\\approved\\rclone.exe':'/opt/Host Approved/rclone', runner: sim.runner,
     roots: [{remoteKey: 'drive', rootKey: 'inbox', label: 'Inbox root', target: 'drive:Inbox', mode: 'readwrite'}],
     stagingRoot: join(dir, 'exchange-staging'),
     limits: {maxBytes: 4096, maxEntries: 100, timeoutMs: 5000},

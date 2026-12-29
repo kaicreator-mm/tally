@@ -34,7 +34,7 @@ import {ContinuityResume} from '../features/v220/continuity/Resume.tsx'
 import type {ResumeProjectOption} from '../features/v220/continuity/Resume.tsx'
 import {ContinuityImport} from '../features/v220/continuity/Import.tsx'
 import {RequirementContext} from '../features/v220/continuity/RequirementContext.tsx'
-import {ExchangeWorkspacePanel} from '../features/v220/continuity/ExchangeWorkspace.tsx'
+import {ExchangeChatEntry,ExchangeWorkspacePanel} from '../features/v220/continuity/ExchangeWorkspace.tsx'
 import type {ImportProject} from '../features/v220/projects/import.ts'
 import {parseContinuityHashScope,appendScopeParams,createContinuityClient} from '../features/v220/continuity/client.ts'
 import {isSafeTargetHref} from '../../../../packages/tally-engineering-business/src/continuity/intent.ts'
@@ -359,8 +359,12 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      open('chat',thread.id)
     }})
   })
-  if(page==='exchange')return h(ExchangeWorkspacePanel,{key:hash,entryPoint:'workbench',scope:{subject,...scope,
-    ...parseContinuityHashScope(hash)},lang:language})
+  if(page==='exchange'){
+   if(!p||!v)return h('p',null,message('选择项目和版本后查看交接材料。','Choose a project and version to open handoff materials.'))
+   const props={key:hash,scope:{subject,...scope,...parseContinuityHashScope(hash)},lang:language}
+   return new URLSearchParams(hash.split('?')[1]??'').get('view')==='chat'
+    ?h(ExchangeChatEntry,props):h(ExchangeWorkspacePanel,{...props,entryPoint:'workbench'})
+  }
   if(page==='settings'){
    const background=pref?.background??'system',agentConcurrency=pref?.agentConcurrency??3
    return head(load(async()=>{
@@ -369,7 +373,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      request<unknown>('cli-status').catch(()=>null)])
     const shared:Ports={...ports,probe:c=>request('shared/check',c),save:c=>request('shared/services',c),
      instances:()=>request('agent-instances'),repositories:()=>request('shared/repositories')}
-    return h(Settings,{projectId:p??'',shared:true,subject,lang:language,ports:shared,profiles:profiles??[],background,agentConcurrency,
+    return h(Settings,{driveProjects:s.catalog.projects,projectId:p??'',shared:true,subject,lang:language,ports:shared,profiles:profiles??[],background,agentConcurrency,
      accountName:login.name,...(profiles===null?{localOnly:true}:{}),...(cli===null?{cliFailed:true}:{cli})})
    },[pref]))
   }
@@ -392,7 +396,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     },
     finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}}),
     h('a',{href:formatLocation({page:'project-resume',...chatScope})},message('项目接续','Project continuity')),
-    h('a',{href:formatLocation({page:'exchange',...chatScope})},message('交接材料','Handoff materials')))
+    h('a',{href:formatLocation({page:'exchange',...chatScope})+'&view=chat'},message('交接材料','Handoff materials')))
   }))
   if(page==='me')return load(async()=>{
    type PreferencesResult=Parameters<typeof MePage>[0]['preferences']

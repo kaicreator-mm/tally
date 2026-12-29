@@ -40,7 +40,7 @@ async function seedDownloadRemote(sim) {
 
 async function setupDownloadHost(t, {dir, store, sim, exchangeExtra = {}, closeStore = true}) {
   const exchange = {
-    executable: 'C:\\approved\\rclone.exe', runner: sim.runner,
+    executable: process.platform==='win32'?'C:\\approved\\rclone.exe':'/opt/Host Approved/rclone', runner: sim.runner,
     roots: [{remoteKey: 'drive', rootKey: 'inbox', label: 'Inbox root', target: 'drive:Inbox', mode: 'readwrite'}],
     stagingRoot: join(dir, 'exchange-staging'),
     limits: {maxBytes: 1048576, maxEntries: 100, timeoutMs: 10000},
@@ -343,7 +343,7 @@ test('HTTP poll start/stop/status lifecycle, manual and poll share single in-fli
   }
 
   const exchange = {
-    executable: 'C:\\approved\\rclone.exe', runner: wrappedRunner,
+    executable: process.platform==='win32'?'C:\\approved\\rclone.exe':'/opt/Host Approved/rclone', runner: wrappedRunner,
     roots: [{remoteKey: 'drive', rootKey: 'inbox', label: 'Inbox', target: 'drive:Inbox', mode: 'readwrite'}],
     stagingRoot: join(dir, 'exchange-staging'), limits: {maxBytes: 4096, maxEntries: 100, timeoutMs: 5000},
     pollMinIntervalMs: 10000, pollNow: () => nowMs,

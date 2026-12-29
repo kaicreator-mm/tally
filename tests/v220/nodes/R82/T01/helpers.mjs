@@ -10,7 +10,7 @@ import {serveWeb} from '../../../../../apps/tally-host/src/routes/http.ts'
 import {freePort, httpCall, loginHttp} from '../../../journeys/r81/lib/common.mjs'
 
 export const REPO_ROOT = new URL('../../../../../', import.meta.url)
-export const EVIDENCE_DIR = 'D:/xDev/_tmp/TALLY_V220_R82/tally/T01'
+export const EVIDENCE_DIR = process.env.TALLY_R82_T01_EVIDENCE ?? (process.platform==='win32'?'D:/xDev/_tmp/TALLY_V220_R82/tally/T01':join(tmpdir(),'tally-r82-t01'))
 
 export function makeTemp(t, prefix = 'tally-t01-') {
   const dir = realpathSync(mkdtempSync(join(realpathSync(tmpdir()), prefix)))

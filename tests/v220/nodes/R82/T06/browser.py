@@ -92,7 +92,7 @@ def main():
             log_step('login', 'GUI login form submit -> .w01-shell visible')
 
             # 2. Workbench on non-default branch.
-            p.goto('%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+            p.goto('%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
                 args.origin, args.project_a, args.version_a, urllib.parse.quote(args.ref, safe='')))
             wb = p.get_by_test_id('exchange-workbench-panel')
             expect(wb).to_be_visible()
@@ -157,13 +157,15 @@ def main():
             log_step('key', 'Escape closed dialog; focus returned to wb-open-inbox')
             checks['escapeFocusReturned'] = True
 
-            # 5. Navigate to DAG/implementation stage via real nav link; same package, branch, next step, draft.
-            p.locator('ul.w01-nav a[href*="#/implementation"]').first.click()
-            dag_panel = p.get_by_test_id('exchange-dag-panel')
+            # 5. Open materials from the independent DAG.
+            p.goto(p.url.replace('#/exchange?', '#/implementation?'))
+            p.get_by_role('link',name='任务 DAG').click()
+            p.get_by_role('link',name='交接材料').click()
+            dag_panel = p.get_by_test_id('exchange-workbench-panel')
             expect(dag_panel).to_be_visible()
-            dag_prepare_btn = p.get_by_test_id('dag-gemini-prepare')
+            dag_prepare_btn = p.get_by_test_id('wb-open-outbox')
             dag_prepare_btn.click()
-            log_step('click', 'nav implementation -> dag-gemini-prepare')
+            log_step('click', 'DAG -> materials -> prepare')
             expect(pkg_el).to_contain_text(package_id)
             assert p.get_by_test_id('exchange-dialog-next-step').inner_text().strip() == next_step
             assert notes_input.input_value() == draft_text, 'draft note lost between workbench and DAG'
@@ -179,15 +181,15 @@ def main():
 
             # Browser Back / Forward then reload: state & draft recover from sessionStorage.
             p.go_back()
-            expect(wb).to_be_visible()
-            log_step('browser', 'go_back -> workbench')
+            expect(p.get_by_role('link',name='交接材料')).to_be_visible()
+            log_step('browser', 'go_back -> DAG')
             p.go_forward()
             expect(dag_panel).to_be_visible()
             log_step('browser', 'go_forward -> implementation dag panel')
             p.reload()
             p.locator('.w01-shell').wait_for(state='visible')
             expect(dag_panel).to_be_visible()
-            p.get_by_test_id('dag-gemini-prepare').click()
+            dag_prepare_btn.click()
             expect(pkg_el).to_contain_text(package_id)
             assert notes_input.input_value() == draft_text, 'draft note lost after page reload'
             snap('06-after-reload-preserved.png')
@@ -195,8 +197,10 @@ def main():
             p.keyboard.press('Escape')
 
             # 6. Chat entry: read-only instructions ONLY open preview (network-verified zero writes).
+            p.go_back()
             p.get_by_role('button', name='流程会话', exact=True).first.click()
             log_step('click', '流程会话 button -> chat thread')
+            p.get_by_role('link',name='交接材料').click()
             chat_entry = p.get_by_test_id('chat-exchange-entry')
             expect(chat_entry).to_be_visible(timeout=30000)
             chat_before = len(requests_log)
@@ -273,7 +277,7 @@ def main():
             assert 'WAITING_REPLY' in final_state_text or ('READY' in final_state_text and 'UNKNOWN' not in final_state_text), 'send did not reach READY: %s' % final_state_text
             snap('08-after-confirmed-send-ready.png')
             p.keyboard.press('Escape')
-            p.goto('%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+            p.goto('%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
                 args.origin, args.project_a, args.version_a, urllib.parse.quote(args.ref, safe='')))
             expect(wb).to_be_visible()
             expect(p.get_by_test_id('exchange-wb-waiting')).to_contain_text(package_id, timeout=60000)
@@ -329,7 +333,7 @@ def main():
             assert package_id not in p.get_by_test_id('exchange-dialog-package-id').inner_text(), 'non-main package leaked into default main after project reselection'
             assert notes_input.input_value() == '', 'non-main draft leaked into default main after project reselection'
             p.get_by_test_id('gemini-exchange-close').click()
-            p.goto('%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+            p.goto('%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
                 args.origin, args.project_a, args.version_a, urllib.parse.quote(args.ref, safe='')))
             expect(wb).to_be_visible()
             p.get_by_test_id('wb-open-outbox').click()
@@ -350,7 +354,7 @@ def main():
             p.locator('.w01-shell').wait_for(state='visible', timeout=60000)
             expect(p.locator('html')).to_have_attribute('lang', 'en', timeout=30000)
 
-            p.goto('%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+            p.goto('%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
                 args.origin, args.project_a, args.version_a, urllib.parse.quote(args.ref, safe='')))
             expect(p.get_by_test_id('exchange-workbench-panel')).to_be_visible()
             p.get_by_test_id('wb-open-outbox').click()

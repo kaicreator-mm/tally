@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync} from 'node:fs'
@@ -10,7 +11,7 @@ import {
   resolveRealRcloneExe, sha256, T02_EVIDENCE_DIR,
 } from './helpers.mjs'
 
-test('real rclone v1.75.1 isolated local inbox: manual scan metadata only, selected download and retry without Drive', {timeout: 240000}, async t => {
+test('real rclone isolated local inbox: manual scan metadata only, selected download and retry without Drive', {timeout: 240000}, async t => {
   const realExe = resolveRealRcloneExe()
   const work = makeTemp(t, 't02-real-rclone-')
   const remoteRoot = join(work, 'remote inbox 本地')
@@ -132,9 +133,10 @@ test('real rclone v1.75.1 isolated local inbox: manual scan metadata only, selec
   }, dl1.body.items[0].stagingId)
   assert.equal(sha256(readBack), shaLoose)
 
+  mkdirSync(T02_EVIDENCE_DIR,{recursive:true})
   writeFileSync(join(T02_EVIDENCE_DIR, 'real-rclone-inbox.json'), JSON.stringify({
     layer: 'real-rclone-local',
-    version: 'v1.75.1',
+    version: execFileSync(realExe,['version'],{encoding:'utf8'}).split(/\s+/)[1],
     scan: {state: scan1.body.state, total: scan1.body.total, partialPackageStatus: pkgHalf.status, completePackageStatus: pkgGood.status, scanCreatedStagingFiles: false},
     repeatScan: {watermarkUnchanged: repeatScan.body.watermark === scan1.body.watermark, newCount: repeatScan.body.counts.new},
     downloads: {

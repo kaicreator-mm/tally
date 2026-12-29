@@ -43,7 +43,7 @@ test('J11: production adapter and package inspection invoke all four locked R4 I
   const fake = makeFakeRemoteRunner()
   fake.files.set('drive:AgentExchange/a.txt', Buffer.from('abc'))
   const adapter = createRcloneAdapter({
-    executable: 'C:\\rclone\\rclone.exe', runner: fake.runner, onElementCall,
+    executable: process.platform==='win32'?'C:\\rclone\\rclone.exe':'/opt/Host Approved/rclone', runner: fake.runner, onElementCall,
     roots: [{remoteKey: 'r', rootKey: 'k', target: 'drive:AgentExchange'}],
     stagingRoot: join(dir, 'priv'),
   })
@@ -215,7 +215,7 @@ test('clean offline stage rebuild is deterministic, carries locked R4 pins and f
   // Reopen staged Host with injected exchange ports via startInstalled provide (embedding seam) and compare probe DTO with dev composition.
   const fake = makeFakeRemoteRunner()
   const exchangeProvide = {
-    executable: 'C:\\HostApproved\\rclone.exe', runner: fake.runner,
+    executable: process.platform==='win32'?'C:\\HostApproved\\rclone.exe':'/opt/Host Approved/rclone', runner: fake.runner,
     roots: [{remoteKey: 'drive_main', rootKey: 'exchange', label: 'Approved root', target: 'drive:AgentExchange', mode: 'readwrite'}],
     stagingRoot: join(stageParent, 'staged-private'),
   }

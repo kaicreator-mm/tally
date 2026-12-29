@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,type ReactNode} from 'react'
+import {useLayoutEffect,useEffect,useRef,useState,type ReactNode} from 'react'
 import {NAVIGATION,contextOf,formatLocation} from '../index.ts'
 import type {Context,Page,ReadEntry,Shell} from '../index.ts'
 import {failureText,ShellContext,useShell,useShellState,useT} from './context.tsx'
@@ -35,7 +35,7 @@ export function AppShell({registry}:{registry:Registry}){
   },[page])
   // The narrow menu opened: the keyboard is in it, on its first link. The navigation comes before the
   // menu button in the order of the page, so Tab from the button would have gone past it.
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(menu)navigation.current?.querySelector('a')?.focus()
   },[menu])
   const context=contextOf(page)??'none'
@@ -85,7 +85,7 @@ export function AppShell({registry}:{registry:Registry}){
         </header>
         <main id="w01-main" className="w01-main" tabIndex={-1}>
           <h1>{t('nav.'+page)}</h1>
-          {!state.route.taskId&&(page==='components'||!View&&context!=='none')&&<PageFilters/>}
+          {!state.route.taskId&&(page==='components'||page==='exchange'||!View&&context!=='none')&&<PageFilters/>}
           {!View&&need==='project'?<Notice title={t('scope.needProject')} hint={t('scope.needProject.hint')} link="projects"/>
             :!View&&need==='version'?<Notice title={t('scope.needVersion')} hint={t('scope.needVersion.hint')}/>:null}
           {!View&&context!=='none'&&<Actions context={context}/>}

@@ -47,7 +47,7 @@ export function Account({ports,lang,background='system',agentConcurrency=3,onPre
 }
 export type SettingsProject={name?:string,repository?:string|null,access?:string}
 type Section=typeof kinds[number]|'System'|'Drive'
-type Props={shared?:boolean,projectId:string,subject:string,lang:Lang,profiles:Config[],ports:Ports,background?:string,agentConcurrency?:number,
+type Props={driveProjects?:readonly {projectId:string,name:string}[],shared?:boolean,projectId:string,subject:string,lang:Lang,profiles:Config[],ports:Ports,background?:string,agentConcurrency?:number,
  localOnly?:boolean,project?:SettingsProject,cli?:CliStatus[]|unknown,cliFailed?:boolean,initialKind?:Section|'Account',accountName?:string}
 export function Settings(p:Props){
  return <Panel key={JSON.stringify([p.subject,p.projectId,p.profiles.map(x=>x.revision),p.localOnly,p.initialKind])} {...p}/>
@@ -66,7 +66,7 @@ function CliList({rows,lang,failed,notLoaded,ids}:{rows:CliStatus[],lang:Lang,fa
   <DataTable rows={shown} columns={columns} rowKey={row=>row.id}/>
   <p>{en?'Only fixed host-approved executable paths are probed; paths are never shown or accepted from the browser.':'仅探测 Host 固定的白名单可执行路径；不显示路径，也不接受浏览器传入路径。'}</p></section>
 }
-function Panel({shared=false,projectId:contextProject,subject,lang,profiles,ports,background='system',agentConcurrency:initialConcurrency=3,
+function Panel({driveProjects,shared=false,projectId:contextProject,subject,lang,profiles,ports,background='system',agentConcurrency:initialConcurrency=3,
  localOnly=false,project,cli,cliFailed,initialKind,accountName}:Props){
  const t=labels[lang],en=lang==='en'
  const [kind,choose]=useState<string>(initialKind==='Account'?'System':initialKind??'LLM')
@@ -80,6 +80,7 @@ function Panel({shared=false,projectId:contextProject,subject,lang,profiles,port
  // back, and dropped once the save is confirmed or the section changes.
  const [llmKey,setLlmKey]=useState(''),[removeKey,setRemoveKey]=useState(false)
  const current=useRef(0)
+ const [driveId,selectDrive]=useState(contextProject)
  const projectId=shared?'@services':contextProject
  const hasProject=!!projectId
  // The LLM kind is configurable from nothing: with no stored row the form starts from the
@@ -237,7 +238,14 @@ function Panel({shared=false,projectId:contextProject,subject,lang,profiles,port
    <div><dt>{en?'Lock integrity':'锁完整性'}</dt><dd><code>{sdkInfo.integrity}</code></dd></div></dl>
    <p>{en?'The SDK is managed as an independent project and supports the same five engineering phases.':'SDK 以独立项目管理，支持相同的五个工程环节。'}</p>
    <nav aria-label={en?'SDK links':'SDK 链接'}><a href={links.projects}>{en?'Open projects':'进入项目'}</a>{' · '}<a href={links.components}>{en?'Open components':'进入组件库'}</a></nav></section>:null}
-  {kind==='Drive'?<DriveExchange projectId={contextProject} lang={lang} ports={drivePorts} repoId={project?.repository??''} {...(ports.expired?{onExpired:ports.expired}:{})}/>:kind==='LLM'?llmForm:shared&&!a?null:profileForm}
+  {kind==='Drive'?<>
+   {driveProjects&&<label>{en?'Mapping project':'映射项目'}
+    <select value={driveId} onChange={e=>selectDrive(e.target.value)}>
+     <option value="">{en?'Choose project':'选择项目'}</option>
+     {driveProjects.map(x=><option key={x.projectId} value={x.projectId}>{x.name}</option>)}
+    </select>
+   </label>}
+   <DriveExchange key={driveId} projectId={driveId} lang={lang} ports={drivePorts} repoId={driveId===contextProject?project?.repository??'':''} {...(ports.expired?{onExpired:ports.expired}:{})}/></>:kind==='LLM'?llmForm:shared&&!a?null:profileForm}
  </>}
  <footer>{ports.reload?<button type="button" disabled={busy} onClick={()=>ports.reload?.()}>{en?'Refresh':'刷新'}</button>:null}
   <button type="button" disabled={busy||!ports.back} onClick={()=>ports.back?.()}>{t[17]}</button></footer></section>

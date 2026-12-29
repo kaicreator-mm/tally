@@ -27,7 +27,7 @@ function setupAdapter(t, extra = {}) {
     {remoteKey: 'external_data', rootKey: 'mt-readonly', label: 'External read-only dataset', target: 'drive:MTPruning', mode: 'readonly', readOnly: true, external: true},
   ]
   const adapter = createRcloneAdapter({
-    executable: 'C:\\Program Files\\rclone\\rclone.exe',
+    executable: process.platform==='win32'?'C:\\Program Files\\rclone\\rclone.exe':'/opt/Host Approved/rclone',
     runner: extra.runner ?? fake.runner,
     roots: extra.roots ?? roots,
     staging: {
@@ -104,7 +104,7 @@ test('list parses lsjson entries without fabricating missing SHA-256 hashes and 
 
   const noHash = makeFakeRemoteRunner({noHashes: true, withIds: false, files: fake.files, dirs: fake.dirs})
   const adapter2 = createRcloneAdapter({
-    executable: 'C:\\rclone\\rclone.exe', runner: noHash.runner,
+    executable: process.platform==='win32'?'C:\\rclone\\rclone.exe':'/opt/Host Approved/rclone', runner: noHash.runner,
     roots: [{remoteKey: 'r', rootKey: 'k', target: 'drive:AgentExchange'}],
     staging: {work: stagingRoot}, stagingRoot: join(stagingRoot, 'priv'),
   })
@@ -158,7 +158,7 @@ test('pull/put verify real local SHA-256 readback, enforce read-only, refuse ove
   // Corrupted transfer readback is caught even with exit code 0 from copyto.
   const corruptFake = makeFakeRemoteRunner({behavior: 'corrupt-readback'})
   const corruptAdapter = createRcloneAdapter({
-    executable: 'C:\\rclone\\rclone.exe', runner: corruptFake.runner,
+    executable: process.platform==='win32'?'C:\\rclone\\rclone.exe':'/opt/Host Approved/rclone', runner: corruptFake.runner,
     roots: [{remoteKey: 'drive_main', rootKey: 'exchange', target: 'drive:AgentExchange'}],
     staging: {work: stagingRoot}, stagingRoot: join(stagingRoot, 'corrupt-private'),
   })
@@ -230,7 +230,7 @@ test('error classification and timeout/cancellation are bounded, actionable and 
   let called = 0
   const countingRunner = async (...args) => { called++; return {exitCode: 0, stdout: '[]', stderr: ''} }
   const cancelAdapter = createRcloneAdapter({
-    executable: 'C:\\rclone\\rclone.exe', runner: countingRunner,
+    executable: process.platform==='win32'?'C:\\rclone\\rclone.exe':'/opt/Host Approved/rclone', runner: countingRunner,
     roots: [{remoteKey: 'r', rootKey: 'k', target: 'drive:AgentExchange'}],
   })
   const ac1 = new AbortController()
@@ -246,7 +246,7 @@ test('error classification and timeout/cancellation are bounded, actionable and 
   const started = new Promise(r => { markStarted = r })
   const slowRunner = (exe, argv, opts) => new Promise(() => { opts.signal.addEventListener('abort', () => {}, {once: true}); markStarted() })
   const cancelAdapter2 = createRcloneAdapter({
-    executable: 'C:\\rclone\\rclone.exe', runner: slowRunner,
+    executable: process.platform==='win32'?'C:\\rclone\\rclone.exe':'/opt/Host Approved/rclone', runner: slowRunner,
     roots: [{remoteKey: 'r', rootKey: 'k', target: 'drive:AgentExchange'}],
   })
   const ac2 = new AbortController()

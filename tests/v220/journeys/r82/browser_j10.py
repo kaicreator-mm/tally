@@ -94,17 +94,13 @@ def main():
             p.locator('.w01-shell').wait_for(state='visible')
             log_step('login', 'GUI login form submit -> .w01-shell visible')
 
-            # 2. Select project A in ScopePicker then Settings Drive tab (pure GUI Settings entry).
-            scope_selects = p.locator('.w01-scope select')
-            scope_selects.nth(0).select_option(args.project_a)
-            vsel_a0 = scope_selects.nth(1)
-            expect(vsel_a0).to_be_enabled(timeout=20000)
-            vsel_a0.select_option(args.version_a)
+            # Choose the project in the Drive mapping page.
             p.locator('ul.w01-nav a[href*="#/settings"]').first.click()
             p.locator('nav[aria-label="设置分组"]').wait_for(state='visible', timeout=30000)
             log_step('nav', 'ScopePicker project A -> sidebar Settings -> settings sections nav visible')
 
             p.get_by_role('button', name='Drive', exact=True).first.click()
+            p.get_by_label('映射项目').select_option(args.project_a)
             sec = p.locator('section[aria-label="Drive 文件交换"]')
             expect(sec).to_be_visible(timeout=30000)
 
@@ -164,7 +160,7 @@ def main():
             log_step('click', 'Settings inbox mapping bound via GUI (2 mapping rows total)')
 
             # 3. Workbench on non-default branch: inbox scan/download and outbox context+prepare.
-            p.goto('%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+            p.goto('%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
                 args.origin, args.project_a, args.version_a, urllib.parse.quote(args.ref, safe='')))
             wb = p.get_by_test_id('exchange-workbench-panel')
             expect(wb).to_be_visible()
@@ -231,10 +227,12 @@ def main():
             expect(p.get_by_test_id('gemini-exchange-dialog')).to_have_count(0)
 
             # 5. DAG/implementation: same package, same non-default branch, same next step and draft.
-            p.locator('ul.w01-nav a[href*="#/implementation"]').first.click()
-            dag_panel = p.get_by_test_id('exchange-dag-panel')
+            p.goto(p.url.replace('#/exchange?', '#/implementation?'))
+            p.get_by_role('link',name='任务 DAG').click()
+            p.get_by_role('link',name='交接材料').click()
+            dag_panel = p.get_by_test_id('exchange-workbench-panel')
             expect(dag_panel).to_be_visible()
-            dag_prepare_btn = p.get_by_test_id('dag-gemini-prepare')
+            dag_prepare_btn = p.get_by_test_id('wb-open-outbox')
             dag_prepare_btn.click()
             expect(pkg_el).to_contain_text(package_id)
             assert p.get_by_test_id('exchange-dialog-next-step').inner_text().strip() == next_step
@@ -247,13 +245,13 @@ def main():
 
             # Browser Back/Forward/reload: consistent next step, non-default branch, draft & package.
             p.go_back()
-            expect(wb).to_be_visible()
+            expect(p.get_by_role('link',name='交接材料')).to_be_visible()
             p.go_forward()
             expect(dag_panel).to_be_visible()
             p.reload()
             p.locator('.w01-shell').wait_for(state='visible')
             expect(dag_panel).to_be_visible()
-            p.get_by_test_id('dag-gemini-prepare').click()
+            dag_prepare_btn.click()
             expect(pkg_el).to_contain_text(package_id)
             assert notes_input.input_value() == draft_text
             assert p.get_by_test_id('exchange-dialog-next-step').inner_text().strip() == next_step
@@ -263,7 +261,9 @@ def main():
             p.keyboard.press('Escape')
 
             # 6. Chat entry: read-only instructions only issue GET and share package and non-default ref.
+            p.go_back()
             p.get_by_role('button', name='流程会话', exact=True).first.click()
+            p.get_by_role('link',name='交接材料').click()
             chat_entry = p.get_by_test_id('chat-exchange-entry')
             expect(chat_entry).to_be_visible(timeout=30000)
             chat_before = len(requests_log)
@@ -323,7 +323,7 @@ def main():
             p.keyboard.press('Escape')
 
             # Workbench 等回交 shows READY/WAITING_REPLY package after recovery.
-            p.goto('%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+            p.goto('%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
                 args.origin, args.project_a, args.version_a, urllib.parse.quote(args.ref, safe='')))
             expect(wb).to_be_visible()
             expect(p.get_by_test_id('exchange-wb-waiting')).to_contain_text(package_id, timeout=60000)
@@ -395,7 +395,7 @@ def main():
             p.locator('.w01-shell').wait_for(state='visible', timeout=60000)
             expect(p.locator('html')).to_have_attribute('lang', 'en', timeout=30000)
 
-            p.goto('%s/app/#/workbench?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+            p.goto('%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
                 args.origin, args.project_a, args.version_a, urllib.parse.quote(args.ref, safe='')))
             expect(p.get_by_test_id('exchange-workbench-panel')).to_be_visible()
             p.get_by_test_id('wb-open-outbox').click()

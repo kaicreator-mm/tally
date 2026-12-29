@@ -29,7 +29,7 @@ async function setupCodeHost(t, files, limits = {maxBytes: 20971520, maxEntries:
   seedRegistry(store)
   const sim = makeInboxSim()
   const exchange = {
-    executable: 'C:/approved/rclone.exe', runner: sim.runner,
+    executable: process.platform==='win32'?'C:/approved/rclone.exe':'/opt/Host Approved/rclone', runner: sim.runner,
     roots: [{remoteKey: 'drive', rootKey: 'inbox', label: 'Inbox', target: 'drive:Inbox', mode: 'readwrite'}],
     stagingRoot: join(dir, 'exchange-staging'),
     limits,
