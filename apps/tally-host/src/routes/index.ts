@@ -1,3 +1,4 @@
+import {engineering as domainRoute,engineeringMigration} from './engineering.ts'
 import {readContinuityResources} from '../continuity/resources.ts'
 import {DIALOG,dialog,blockers} from '../continuity/handoff/dialog.ts'
 import {createGithubReadPort} from '../adapters/github/read.ts'
@@ -72,7 +73,7 @@ const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE,
 const AFTER_CUTOVER_IDS=new Set(AFTER_CUTOVER.map(item=>item.id))
 // The direct LLM facts land after the cutover fence, so a fresh install and an upgraded one store
 // the same columns; the key value itself is never among them.
-const AFTER_CUTOVER_LAST=[DIRECT_LLM,VERIFIER_RUNS,DIALOG]
+const AFTER_CUTOVER_LAST=[DIRECT_LLM,VERIFIER_RUNS,DIALOG,engineeringMigration]
 const AFTER_CUTOVER_LAST_IDS=new Set(AFTER_CUTOVER_LAST.map(item=>item.id))
 
 export function registerMigrations(){
@@ -546,8 +547,8 @@ export function registerRoutes(store:Store,opts:Options){
    if(typeof b.old!=='string'||typeof b.next!=='string')throw new Refusal(422,'INVALID_INPUT')
    account.rotatePassword(who,store.snapshot().revision,b.old,b.next);return {closed:true}
   })
-  for(const [method,paths] of [['GET',['project-detail','version-record','stage','publication','components','component-lock','settings','evidence','runtime','specifications','workspace']],
-   ['POST',['project-detail','plan','patches','review','publish','dispatch','pause','component-preview','component-lock','check','settings','qa-action','reconcile','spec-action','switch','recover','rollback','skip-reconfirm']]] as const){
+  for(const [method,paths] of [['GET',['engineering','project-detail','version-record','stage','publication','components','component-lock','settings','evidence','runtime','specifications','workspace']],
+   ['POST',['engineering','project-detail','plan','patches','review','publish','dispatch','pause','component-preview','component-lock','check','settings','qa-action','reconcile','spec-action','switch','recover','rollback','skip-reconfirm']]] as const){
    for(const path of paths)route(method,path,async(actor,_id,b,ctx)=>{
     const input=method==='GET'?queryOf(ctx):b
     const project=input.projectId
@@ -561,6 +562,11 @@ export function registerRoutes(store:Store,opts:Options){
      const {account,session}=await sessions.writer(ctx)
      if(account.accountId!==actor||await ports.projects.access(pid,actor)!=='write')throw new Refusal(403,'FORBIDDEN')
      return session.sessionId
+    }
+    if(path==='engineering'){
+     const version=asId(input.versionId)
+     if(!version)throw new Refusal(422,'INVALID_INPUT')
+     return domainRoute(store,actor,{project:pid,version},input,method==='POST',recheck)
     }
     if(path==='settings'&&method==='POST'&&input.action==='bind'&&opts.bindRepository)
      return services.settings(actor,pid,input,'bind',recheck)

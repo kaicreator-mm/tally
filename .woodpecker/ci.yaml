@@ -306,6 +306,10 @@ steps:
             - 'apps/tally-host/**'
             - 'apps/tally-web/**'
             - 'packages/tally-contracts/**'
+            - 'packages/tally-software-business/**'
+            - 'packages/tally-model-business/**'
+            - 'packages/tally-data-business/**'
+            - 'packages/tally-research-business/**'
             - 'packages/tally-engineering-business/**'
             - 'tests/v220/**'
       - event: [manual]

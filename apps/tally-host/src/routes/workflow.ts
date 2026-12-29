@@ -1,3 +1,4 @@
+import {waiting} from './engineering.ts'
 import {ledgerWrite,verificationBarrier} from '../dispatch/verifier-runs.ts'
 import {latestProof,type RunProof} from './receipts.ts'
 import {dispatcher} from '../dispatch/index.ts'
@@ -95,6 +96,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   return Object.fromEntries(graph.nodes.map(node=>{
    const id=controlled(node.key),d=s.dispatch
    const blocked=(reason:string,state='BLOCKED')=>[node.key.taskId,{state,ready:false,reviewed,gaps:[reason]}] as const
+   if(waiting(db,node.key)&&(!id||!db.select('SELECT id FROM dispatch_requests WHERE id=?',[id],1).length))return blocked('PROJECT_DEPENDENCY')
    if(!id||!d||!reviewed)return blocked(!reviewed?'REVIEW':!d?'RUN_AUTHORITY':'NO_REQUEST')
    try{
     const cp=source(id)
@@ -131,6 +133,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    const f=structuredClone(d.facts(request))
    if(!seal)return f
    const current=planner?.read()
+   if(!seal.observe&&waiting(db,target.key))throw deny()
    if(!seal.observe&&(!eligible(cp)||digest(f)!==seal.facts)||request!==id||controlled(target.key)!==id||f.revision!==seal.revision||f.graphDigest!==seal.graph||
       digest(f.proposal.node)!==seal.node||planner&&(!current?.frozen||!current.review||!current.approval||
       graphDigest(current.graph)!==seal.graph))throw deny()
@@ -285,6 +288,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
       const barrier=verificationBarrier({get:(sql,params)=>db.select(sql,params,1)[0]},node.key,id)
       if(barrier)return blocked(barrier)
      }
+     if(waiting(db,node.key))return blocked('PROJECT_DEPENDENCY')
      if(!dependenciesTerminal(plan,node))return blocked('DEPENDENCIES')
      // prepare is read-only. Never offer a retry that dispatch would decline.
      if(project&&node.executor.mode==='agent'){
@@ -310,7 +314,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    const current=rowOf(id)
    // A terminal or in-flight row is the whole answer: no second external effect, no auto replay.
    if(current)return {id,state:current.state,reason:current.reason,attemptId:current.attempt,requestId:id}
-   if(!dependenciesTerminal(plan,node))throw deny()
+   if(waiting(db,node.key)||!dependenciesTerminal(plan,node))throw deny()
    const job=jobFor(node,cp,plan)
    const prepared=project?.prepare(job)
    if(prepared?.blocked)return {id,state:'WAITING',reason:prepared.blocked,requestId:id}

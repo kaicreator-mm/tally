@@ -1,0 +1,13 @@
+.eng91 {max-width:960px;overflow-wrap:anywhere;color:inherit}
+.eng91 header,.eng91 footer,.eng91 form {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 0}
+.eng91 header {justify-content:space-between;border-bottom:1px solid #8394aa55}
+.eng91 header span {font:13px monospace}
+.eng91 fieldset {min-width:0;border:0;padding:0}
+.eng91 summary {cursor:pointer;padding:14px 0;border-top:1px solid #8394aa55}
+.eng91 label {display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:100%}
+.eng91 :is(input,select,textarea){padding:8px;max-width:100%;border:1px solid #889ab1;border-radius:6px}
+.eng91 textarea,.eng91 pre {width:100%;min-height:8rem;box-sizing:border-box;white-space:pre-wrap;overflow:auto;max-height:25rem}
+.eng91 pre {background:#879db214;padding:12px}
+.eng91 button {cursor:pointer;padding:7px 12px;border:1px solid #8196ad;border-radius:6px;background:transparent;color:inherit}
+.eng91 button:hover:enabled,.eng91 form button {background:#165a77;color:white}
+.eng91 button:disabled {opacity:.55;cursor:default}

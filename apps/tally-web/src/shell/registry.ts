@@ -1,3 +1,4 @@
+import {Engineering} from '../features/v220/engineering/index.tsx'
 import {HandoffChat} from '../features/v220/conversations/HandoffChat.tsx'
 import {TaskHandoff} from '../features/v220/task-detail/TaskHandoff.tsx'
 import {ElementFinder} from '../features/v220/components/ElementFinder.tsx'
@@ -451,7 +452,36 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   })
   const stageParams=new URLSearchParams(hash.split('?')[1]??'')
   const graphPage=stageParams.get('view')==='dag'||stageParams.has('sourceId')
-  if(page!=='components'&&!mode&&!s.route.taskId&&!graphPage)return board(page)
+  if(page!=='components'&&!mode&&!s.route.taskId&&!graphPage){
+   const domain=stageParams.get('view')==='engineering'||page==='operations'
+   if(!domain)return head(btn(message('领域工作流','Domain workflow'),()=>openHref(formatLocation({page,...scope})+(p?'&':'?')+'view=engineering')),board(page))
+   return load(async()=>{
+    const all=await Promise.all((await headers()).map(project))
+    const choices=all.flatMap(x=>x.versions.map(y=>({project:x.projectId,version:y.versionId,name:x.name+' · '+y.name,goal:y.goal,acceptance:y.acceptance??''})))
+    const navigate=(page:string,x:{project:string,version:string})=>openHref(formatLocation({page,projectId:x.project,versionId:x.version})+'&view=engineering')
+    const picker=h('label',null,message('项目与版本 ','Project version '),h('select',{value:v??'',onChange:(e:React.ChangeEvent<HTMLSelectElement>)=>{
+     const item=choices.find(x=>x.version===e.target.value)
+     if(item)navigate(page,item)
+    }},h('option',{value:'',disabled:true},message('选择版本','Select version')),...choices.map(x=>h('option',{key:x.version,value:x.version},x.name))))
+    if(!p||!v)return head(picker)
+    type Snapshot=Parameters<typeof Engineering>[0]['initial']
+    const read=()=>request<Snapshot>('engineering'+query(scope))
+    const initial=await read()
+    return head(picker,page==='operations'?null:btn(message('任务列表','Task list'),()=>openHref(formatLocation({page,...scope}))),
+     h(Engineering,{choices,scope:{project:p,version:v},initial,en:language==='en',view:page,navigate,
+      save:async body=>{await request('engineering',{...scope,...body});return read()},
+      follow:async(row,name,goal)=>{
+       const {projectId}=await createProject(name,'')
+       const versionId=await command('projects/'+enc(projectId)+'/versions','createVersion',projectId,{canonicalVersion:'v1'})
+       await request('project-detail',{projectId,versionId,content:goal,acceptance:message('核验输入与目标成果','Verify inputs and deliverables')})
+       const fit=row.kind==='dataset'
+       await request('engineering',{projectId,versionId,revision:0,action:'configure',domains:fit?['engineering','model']:['engineering']})
+       await request('engineering',{projectId,versionId,revision:1,action:'link',source:p,sourceVersion:v,kind:row.kind,id:row.id,task:fit?'recipe':'report'})
+       navigate('architecture',{project:projectId,version:versionId})
+       location.reload() // Refresh the shell's project catalog before it validates the new scope.
+      }}))
+   })
+  }
   if(!p||!v)return page==='components'?h(ElementFinder,{en:language==='en'}):board(page)
   if(page==='components')return load(async()=>{
    const first=await request<Local|Awaited<ReturnType<Parameters<typeof Catalog>[0]['ports']['load']>>>('components'+query(scope))

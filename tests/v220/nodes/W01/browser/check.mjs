@@ -225,7 +225,7 @@ try{
   want('A6','signed in: one main view with the focus on it, the account named, the session cookie not readable by the page',signed,
     {h1:['工作台'],mains:1,navs:2,active:'w01-main',account:['会话','我的','owner','退出登录'],cookie:'',overflow:0})
   want('A7','nothing to choose yet: the navigation in the order of the design, the breadcrumb, the project picker open and the version picker closed',signed,
-    {nav:['工作台','项目','需求','架构','实现','测试','运维','组件库','设置'],current:['工作台'],crumbs:['工作空间','工作台'],
+    {nav:['工作台','项目','需求','方案','执行','验证','成果','资源','设置'],current:['工作台'],crumbs:['工作空间','工作台'],
       project:{disabled:false,value:'',options:['选择项目']},version:{disabled:true,value:'',options:['未选择项目']}})
   await screenshot('1440-workbench')
   // The skip link is the first thing the keyboard reaches; Enter follows it to the main view, and
@@ -237,7 +237,7 @@ try{
     {active:'w01-main',hash:'#w01-main',h1:['工作台'],current:['工作台']})
   const wideOrder=await tabOrder(14)
   want('A9','the tab order at 1440 after the skip link: the navigation, the project picker, the session, me, the sign-out, the breadcrumb, then the page',{order:wideOrder},
-    {order:['A:工作台','A:项目','A:需求','A:架构','A:实现','A:测试','A:运维','A:组件库','A:设置','SELECT:项目','A:会话','A:我的','BUTTON:退出登录','A:工作空间']})
+    {order:['A:工作台','A:项目','A:需求','A:方案','A:执行','A:验证','A:成果','A:资源','A:设置','SELECT:项目','A:会话','A:我的','BUTTON:退出登录','A:工作空间']})
 
   // ---- B. two projects, two versions, by keyboard ----
   made=(await control({op:'seed',password:PASSWORD})).made
@@ -287,9 +287,9 @@ try{
   await versionsIn(2)
   want('B10','coming back to P does not refill the version: it lists v1 and D2 and selects none',await show(),
     {project:{value:P.projectId},version:{value:'',options:['选择版本','v1','D2']},hash:pHash('requirements')})
-  await walk('A:架构')
+  await walk('A:方案')
   await press('Enter')
-  await at('架构')
+  await at('方案')
   want('B11','a link of the navigation keeps the project that is selected',await show(),
     {project:{value:P.projectId},hash:pHash('architecture')})
 
@@ -314,20 +314,20 @@ try{
 
   // ---- D. a link that names a selection ----
   await visit(mount.url+pHash('implementation',d2))
-  await at('实现')
+  await at('执行')
   await versionsIn(2)
   want('D1','a link naming P and its second version restores both, after the host showed them',await show(),
-    {h1:['实现'],project:{value:P.projectId},version:{value:d2},crumbs:['工作空间','P','D2','实现'],hash:pHash('implementation',d2)})
+    {h1:['执行'],project:{value:P.projectId},version:{value:d2},crumbs:['工作空间','P','D2','执行'],hash:pHash('implementation',d2)})
   await visit(mount.url+'#/implementation?projectId='+P.projectId+'&versionId=not-there')
   await hashIs(pHash('implementation'))
   const unknown=await show()
   want('D2','a link naming a version P does not hold selects the project alone, and the location forgets the version',unknown,
-    {project:{value:P.projectId},version:{value:''},crumbs:['工作空间','P','实现'],hash:pHash('implementation')})
+    {project:{value:P.projectId},version:{value:''},crumbs:['工作空间','P','执行'],hash:pHash('implementation')})
   check('D3','the page says a version is needed',unknown.mainText.includes('先选择版本'),unknown.mainText)
   await visit(mount.url+'#/implementation?projectId=ghost&versionId=x')
   await hashIs('#/implementation')
   want('D4','a link naming a project the host does not show selects nothing, not the project selected before, and the location forgets it',await show(),
-    {project:{value:''},version:{disabled:true},crumbs:['工作空间','实现'],hash:'#/implementation'})
+    {project:{value:''},version:{disabled:true},crumbs:['工作空间','执行'],hash:'#/implementation'})
   // With a version selected before it, a link naming another version P does not hold does not leave
   // that version selected in its place; nor a link naming another project the project selected before.
   await visit(mount.url+pHash('requirements',v1))
@@ -335,13 +335,13 @@ try{
   await visit(mount.url+'#/implementation?projectId='+P.projectId+'&versionId=not-there')
   await hashIs(pHash('implementation'))
   want('D5','a link naming a version P does not hold does not leave the version selected before it in its place',await show(),
-    {project:{value:P.projectId},version:{value:''},crumbs:['工作空间','P','实现'],hash:pHash('implementation')})
+    {project:{value:P.projectId},version:{value:''},crumbs:['工作空间','P','执行'],hash:pHash('implementation')})
   await visit(mount.url+pHash('requirements',v1))
   await at('需求')
   await visit(mount.url+'#/implementation?projectId=ghost&versionId=x')
   await hashIs('#/implementation')
   want('D6','a link naming a project the host does not show does not leave the project and version selected before it in their place',await show(),
-    {project:{value:''},version:{disabled:true},crumbs:['工作空间','实现'],hash:'#/implementation'})
+    {project:{value:''},version:{disabled:true},crumbs:['工作空间','执行'],hash:'#/implementation'})
 
   // ---- E. a refused sign-in ----
   await walk('BUTTON:退出登录')
