@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "version": "v2.2.0",
+  "round": "R9",
+  "repository": "kaicreator-mm/tally",
+  "status": "PLANNING_DRAFT",
+  "baseline": "666dd24d7a9403940a1729968891763960bba7cb",
+  "baselineTree": "69baa1bb05619124caa4781cc0c69aeb1ccef73f",
+  "baselineIssue": 781,
+  "planBranch": "plan/tally-v220-r9-ux",
+  "implementationBranch": "task/tally-v220-r9-ux",
+  "nodes": [
+    {
+      "id": "A01",
+      "title": "范围、页面与契约基线",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [],
+      "write": [
+        "packages/tally-contracts/src/r9/",
+        "docs/versions/v2.2.0/r9/contracts.md",
+        "tests/v220/nodes/R9/A01/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "固定九个一级入口、页面与路由矩阵、服务引用、待办读模型、交接事件和 Host 端口。以真实安装入口和旧测试定位接缝，给出工作台、实现列表、接收交接三张桌面线框。",
+      "acceptance": "契约样例覆盖无项目、同名跨项目任务、非 main、临时会话和拒绝执行。列出旧用例替代断言与写集。无新增一级入口。",
+      "evidence": "A01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/A01/*.test.mjs\""
+    },
+    {
+      "id": "U01",
+      "title": "路由、顶部与上下文隔离",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "A01"
+      ],
+      "write": [
+        "apps/tally-web/src/shell/route-port.ts",
+        "apps/tally-web/src/shell/state.ts",
+        "apps/tally-web/src/shell/controller.ts",
+        "apps/tally-web/src/shell/views/AppShell.tsx",
+        "apps/tally-web/src/i18n/v220/W01/",
+        "tests/v220/nodes/R9/U01/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "移除 ScopePicker 与顶栏全局选择依赖，保留面包屑、账户、退出及现有会话可达性。区分集合、对象和动作路由，更新导航、深链、历史和缓存键。",
+      "acceptance": "九入口顺序不变。无选择可打开列表、组件库、设置。详情依对象恢复项目、版本、阶段、仓库及 ref。双标签、切换账号、后退与迟到响应不串数据。旧有效链接可用，缺范围不默认 main 或第一个项目。",
+      "evidence": "U01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/U01/*.test.mjs\""
+    },
+    {
+      "id": "U02",
+      "title": "桌面列表与工具栏 Element",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "A01"
+      ],
+      "write": [
+        "apps/tally-web/src/features/v220/list/",
+        "apps/tally-web/src/shell/views/shell.css",
+        "tests/v220/nodes/R9/U02/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "扩展 ListPage、DataTable、useList。左侧筛选，弹性空位，右侧 0–3 个快捷入口紧邻搜索。统一标题层级、行操作、加载、空态、错误、键盘焦点。",
+      "acceptance": "零按钮无占位，第四个入口拒绝且没有更多菜单。按账户、页面、范围隔离查询，详情返回恢复筛选、排序、分页和滚动。桌面中英文可读，主操作不截断。",
+      "evidence": "U02 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/U02/*.test.mjs\""
+    },
+    {
+      "id": "B01",
+      "title": "待办及阶段集合查询",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "A01"
+      ],
+      "write": [
+        "apps/tally-host/src/read-model/r9/",
+        "packages/tally-engineering-business/src/r9/queues/",
+        "tests/v220/nodes/R9/B01/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "复用 tasks、task-count 和权限范围。工作台按可处理事项聚合待审核、待确认、可执行、需干预的阻塞与已回交。阶段列表补齐无执行记录的计划节点，保留组件公共目录和项目锁的区别。",
+      "acceptance": "纯运行中、单纯等待回复、已完成不进待办。按完整任务键及动作去重后分页，数量同源。项目 A/B 同 ID 不串，权限收回后不泄露，部分来源失败不显示为零。",
+      "evidence": "B01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/B01/*.test.mjs\""
+    },
+    {
+      "id": "S01",
+      "title": "全局服务与项目引用迁移",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "A01"
+      ],
+      "write": [
+        "apps/tally-host/src/shared-services/core/",
+        "apps/tally-host/src/direct-llm/",
+        "apps/tally-host/src/storage/r9-services/",
+        "tests/v220/nodes/R9/S01/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "LLM、Agent、Woodpecker、GitHub 配置移出 projectId 主键。全局服务保留可见性和使用权限，项目只引用服务及策略。迁移现有直连配置和外接 profiles，保留个人偏好与项目仓库绑定。",
+      "acceptance": "零项目可配置。两个项目共用一个服务，第三个无权项目不可读取。相同配置按授权边界复用，冲突显式选择，禁止静默扩大密钥授权。重复升级幂等，故障回滚，旧项目可继续解析，Web 不回显密钥。",
+      "evidence": "S01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/S01/*.test.mjs\""
+    },
+    {
+      "id": "S02",
+      "title": "GitHub 身份、组织与仓库发现",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "S01"
+      ],
+      "write": [
+        "apps/tally-host/src/shared-services/github/",
+        "apps/tally-web/src/features/v220/projects/repository-picker/",
+        "tests/v220/nodes/R9/S02/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "按已授权账号读取个人及组织可见仓库，支持分页、搜索、同步。复用项目导入与绑定流程，组织作为仓库所有者。",
+      "acceptance": "同一组织两个仓库分别导入或绑定到两个项目，连接只配置一次。多个身份重复仓库去重并保留授权来源。撤权或未连接不给出假成功，切换身份不自动重绑。",
+      "evidence": "S02 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/S02/*.test.mjs\""
+    },
+    {
+      "id": "S03",
+      "title": "本机 Codex 与 ZCode 实例检测",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "A01"
+      ],
+      "write": [
+        "apps/tally-host/src/integrations/agent-discovery/",
+        "tests/v220/nodes/R9/S03/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "保留 cliInventory 安装与版本信息，新增 Host 本机受限进程快照。启动、打开设置、可见时定时、手动刷新和派发前复核。Windows 原生优先，Linux 适配。",
+      "acceptance": "覆盖已装未运行、多实例、包装进程去重、退出及 PID 复用、权限不足。按 PID 和启动时间辨别实例，外部实例可见但不接管。只有已验证管理通道才可派发。响应不含完整命令行、环境变量或密钥。",
+      "evidence": "S03 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/S03/*.test.mjs\""
+    },
+    {
+      "id": "H01",
+      "title": "双向交接协议与持久化",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "A01"
+      ],
+      "write": [
+        "packages/tally-engineering-business/src/continuity/handoff/",
+        "apps/tally-host/src/storage/r9-handoff/",
+        "tests/v220/nodes/R9/H01/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "复用原 DAG 和 TaskKey。交接独立保存方向、轮次、范围、证据、疑问及完整提示词版本。接收前无 Task ID 可建立临时上下文，关联一个或多个现有节点。",
+      "acceptance": "接收→待澄清→重提→待确认→已接收，以及交出→收到疑问→重发均可重启恢复。旧轮失效，重复消息幂等。交出、复制、提问不改完成态或执行权。",
+      "evidence": "H01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/H01/*.test.mjs\""
+    },
+    {
+      "id": "H02",
+      "title": "LLM 解析、证据核对与提示词生成",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "H01",
+        "S01"
+      ],
+      "write": [
+        "apps/tally-host/src/continuity/handoff/analysis/",
+        "packages/tally-engineering-business/src/continuity/handoff-analysis/",
+        "tests/v220/nodes/R9/H02/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "通过共享 LLM 解析外部完整提示词，复用 R8.1 快照及 GitHub/ADS 证据，输出已完成、进度、剩余、依赖、阻塞和下一步。反向据原任务生成自包含提示词，收到疑问后重查并重发全文。",
+      "acceptance": "项目、版本、仓库、分支、HEAD、DAG 节点、目标、约束、证据及轮次可往返。范围冲突、缺证、旧 HEAD、虚报完成生成可复制疑问并阻止确认。模型不可用可保留原文重试，模型输出不直接执行。",
+      "evidence": "H02 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/H02/*.test.mjs\""
+    },
+    {
+      "id": "H03",
+      "title": "确认接收与原任务继续执行",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "H02",
+        "S03"
+      ],
+      "write": [
+        "apps/tally-host/src/continuity/handoff/confirm/",
+        "packages/tally-engineering-business/src/continuity/handoff-confirm/",
+        "tests/v220/nodes/R9/H03/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "将确认绑定到当前轮次、任务集合与证据版本。复核权限、依赖、Claim、当前提交并通过既有执行入口继续可执行节点。派发前检查受管执行能力。",
+      "acceptance": "确认前无任务变更或派发。过期重核、重复确认只派发一次，现有 Writer 冲突或依赖未满足不抢占。确认后派发失败可恢复，未派发不报运行中。无重复建任务或自动验收。",
+      "evidence": "H03 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/H03/*.test.mjs\""
+    },
+    {
+      "id": "W01",
+      "title": "工作台只保留待办列表",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "U01",
+        "U02",
+        "B01"
+      ],
+      "write": [
+        "apps/tally-web/src/features/v220/workbench/",
+        "apps/tally-web/src/i18n/v220/W03/",
+        "tests/v220/nodes/R9/W01/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "复用现有筛选和行链接，默认可见项目全部待办。按项目、版本、类型、状态及搜索过滤，行操作直达详情或待处理动作。",
+      "acceptance": "无统计面板、交接区、接续表单、恢复区及 DAG。完成处理后待办消失，返回保持位置，撤权刷新生效。空列表和查询失败有不同提示。",
+      "evidence": "W01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/W01/*.test.mjs\""
+    },
+    {
+      "id": "W02",
+      "title": "项目和组件库列表、详情与独立操作",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P1",
+      "dependsOn": [
+        "U01",
+        "U02",
+        "S02"
+      ],
+      "write": [
+        "apps/tally-web/src/features/v220/projects/index.tsx",
+        "apps/tally-web/src/features/v220/projects/ProjectCreateForm.tsx",
+        "apps/tally-web/src/features/v220/components/",
+        "apps/tally-web/src/features/v220/versions/",
+        "apps/tally-web/src/features/v220/continuity/Import.tsx",
+        "apps/tally-web/src/features/v220/continuity/Resume.tsx",
+        "tests/v220/nodes/R9/W02/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "项目列表→详情→版本、导入、仓库关联、项目接续或恢复页面。接入共享仓库选择器。组件库默认可浏览公共能力，项目锁定操作显式选择范围。",
+      "acceptance": "无项目可导入首个项目与查看公共组件。项目列表不嵌接续，恢复仅在独立页显式确认，原非 main 绑定和版本历史不变。",
+      "evidence": "W02 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/W02/*.test.mjs\""
+    },
+    {
+      "id": "W03",
+      "title": "五阶段列表、任务详情和 DAG",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "U01",
+        "U02",
+        "B01"
+      ],
+      "write": [
+        "apps/tally-web/src/features/v220/tasks/",
+        "apps/tally-web/src/features/v220/task-detail/",
+        "apps/tally-web/src/features/v220/specifications/",
+        "apps/tally-web/src/features/v220/quality/",
+        "apps/tally-web/src/features/v220/delivery/",
+        "apps/tally-web/src/features/v220/editor/",
+        "apps/tally-web/src/features/v220/governance/",
+        "apps/tally-web/src/i18n/v220/W04/",
+        "tests/v220/nodes/R9/W03/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "需求、架构、实现、测试、运维默认展示对应对象集合。列表→详情→独立功能，保留审核、运行、测试证据和交付路径。实现快捷入口为新建任务、任务交接、任务 DAG。",
+      "acceptance": "无全局选择可检索各阶段。DAG 独立 URL，必要时页内选定项目和版本。任务会话、交出任务、审核从详情可达。保留图依赖、跳阶段审批和原数据权限。",
+      "evidence": "W03 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/W03/*.test.mjs\""
+    },
+    {
+      "id": "W04",
+      "title": "全局设置与 Agent 实例视图",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "U01",
+        "U02",
+        "S01",
+        "S02",
+        "S03"
+      ],
+      "write": [
+        "apps/tally-web/src/features/v220/settings/",
+        "apps/tally-web/src/i18n/v220/W02/",
+        "tests/v220/nodes/R9/W04/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "按分类独立导航至 LLM、Agent、CI、GitHub。展示连接及引用项目，Agent 详情区分安装、运行、受管和可调度。保留 SDK、个人偏好、Drive 原有映射范围。",
+      "acceptance": "未建项目可读取、检测、保存共享服务。可查账号与组织下的仓库，配置一次可复用。实例变化自动刷新，未知不显示为空闲。切换项目不改变全局配置。",
+      "evidence": "W04 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/W04/*.test.mjs\""
+    },
+    {
+      "id": "W05",
+      "title": "Task Chat 接收、交出与澄清",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "U01",
+        "U02",
+        "H01"
+      ],
+      "write": [
+        "apps/tally-web/src/features/v220/conversations/",
+        "apps/tally-web/src/features/v220/continuity/ExchangeWorkspace.tsx",
+        "apps/tally-web/src/features/v220/continuity/handoff/",
+        "apps/tally-web/src/i18n/v220/W06/",
+        "tests/v220/nodes/R9/W05/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "复用 ConversationPage 和历史。实现→任务交接仅项目、版本、提示词编辑框、提交。详情或现有会话→交出。消息内展示分析、复制疑问、贴回新全文、确认继续及可选材料卡。",
+      "acceptance": "无 Task ID 可开始，多任务确认后原会话继续且不篡改已绑定 Thread。交出方收到疑问再生成完整提示词。纯文本可闭环，不依赖 Drive。附件显选、预览与上传分离，草稿跨账号、项目、版本、分支隔离。",
+      "evidence": "W05 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/W05/*.test.mjs\""
+    },
+    {
+      "id": "I01",
+      "title": "Host 路由、存储及真实适配器接线",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "B01",
+        "S02",
+        "S03",
+        "H03"
+      ],
+      "write": [
+        "apps/tally-host/src/routes/",
+        "apps/tally-host/src/storage/index.ts",
+        "apps/tally-host/src/storage/schema.ts",
+        "apps/tally-host/src/entry.ts",
+        "apps/tally-host/src/integrations/index.ts",
+        "packages/tally-contracts/src/index.ts",
+        "packages/tally-engineering-business/src/index.ts",
+        "scripts/v220/package/",
+        "tests/v220/nodes/R9/I01/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "单一 Writer 挂接查询、服务、实例、交接和调度端口，注册新旧安装迁移。保留项目 bind、既有 CLI 及原有审计路径。",
+      "acceptance": "从真实 Host 入口验证新装与旧库升级、全局服务配置、两项目授权、跨版本隔离、确认重试和拒绝路径。安装包不能只用 mock provider。",
+      "evidence": "I01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/I01/*.test.mjs\""
+    },
+    {
+      "id": "I02",
+      "title": "Web 生产注册、旧入口退出",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05"
+      ],
+      "write": [
+        "apps/tally-web/src/shell/registry.ts",
+        "apps/tally-web/src/client/",
+        "apps/tally-web/src/features/v220/continuity/client.ts",
+        "apps/tally-web/src/app/",
+        "tests/v220/nodes/R9/I02/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "单一 Writer 拆分生产注册，连接列表、独立页、Chat 与新端口。撤下工作台、项目、DAG、任务及会话中的旧接续和交换面板，保留原材料查看、交接和恢复的可达链接。",
+      "acceptance": "用实际 build.mjs 产物访问 /app/。旧链接按原范围转到新入口，不重置分支。无项目可进入各集合。无重叠面板、重复标题或并行旧写通道。",
+      "evidence": "I02 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/I02/*.test.mjs\""
+    },
+    {
+      "id": "V01",
+      "title": "桌面生产旅程与回归",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "I01",
+        "I02"
+      ],
+      "write": [
+        "tests/v220/journeys/r9/",
+        "tests/v220/nodes/R8/production.py",
+        "docs/validation/r9/web/",
+        "tests/v220/nodes/R9/V01/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "真实构建加 Host 回放九入口、双标签、浏览器返回、无项目创建、待办处理、DAG 及双向多轮交接。更新已变更的旧路由期望，保留原覆盖点。",
+      "acceptance": "1024、1280、1440 宽桌面截证，验证中英文、键盘、单行工具栏及内容不遮挡。复验 R8.1 分支与证据、R8.2 W01–03。记录脚本、版本、实际结果、截图与未执行项。",
+      "evidence": "V01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/V01/*.test.mjs\""
+    },
+    {
+      "id": "V02",
+      "title": "原生 Agent 和真实项目交接",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P1",
+      "dependsOn": [
+        "I01",
+        "I02"
+      ],
+      "write": [
+        "tests/v220/native/r9/",
+        "docs/validation/r9/native/",
+        "tests/v220/nodes/R9/V02/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "Windows 原生 Host 核对 Codex、ZCode 启停和外部实例，Linux 复核检测。用已授权 GitHub 组织两个项目和已配置模型验证纯文本交接，至少一次真实受管 Agent 接续。",
+      "acceptance": "按系统和工具分别留证，真实外部 LLM→Tally→疑问→修订→确认及反向交出可追溯。隔离任务只写测试范围。缺工具或模型标为 ENV_BLOCKED，不用模拟通过替代。",
+      "evidence": "V02 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/V02/*.test.mjs\""
+    },
+    {
+      "id": "Z01",
+      "title": "独立复核与范围结论",
+      "repository": "kaicreator-mm/tally",
+      "priority": "P0",
+      "dependsOn": [
+        "V01",
+        "V02"
+      ],
+      "write": [
+        "docs/validation/r9/review/",
+        "docs/research/v2/OUTPUT_LEDGER.md",
+        "tests/v220/nodes/R9/Z01/"
+      ],
+      "inputs": "固定基线与直接前驱交付，见 README.md 的代码锚点及执行规则",
+      "steps": "独立上下文对同一候选源码 SHA 核对验收、差异、迁移回退和历史证据。反馈归原 Writer，按影响复验。",
+      "acceptance": "逐项列出 PASS、FAIL、NOT_RUN、ENV_BLOCKED 和证据链接。P0 或必要实机证据缺失不签全量通过。仅出 R9 评审结论，不自动合并、发布或部署。",
+      "evidence": "Z01 的候选源码 SHA、聚焦测试结果、变更路径及验收证据；原生与模拟分开记录",
+      "test": "node --test \"tests/v220/nodes/R9/Z01/*.test.mjs\""
+    }
+  ]
+}
