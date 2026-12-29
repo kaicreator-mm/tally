@@ -1,3 +1,4 @@
+import {tmpdir as systemTemp} from 'node:os'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdirSync,mkdtempSync,rmSync,writeFileSync,symlinkSync,realpathSync} from 'node:fs'
@@ -5,7 +6,7 @@ import {join} from 'node:path'
 import {assertWorkspaceContainment} from '../../../../../apps/tally-host/src/continuity/scope.ts'
 import {Refusal} from '../../../../../apps/tally-host/src/ports/index.ts'
 
-const BASE=process.env.C01_TMP_BASE||'D:/xDev/_tmp/tally-i780-r81/c01-test-work'
+const BASE=process.env.C01_TMP_BASE||join(systemTemp(),'tally-i780-r81','c01-test-work')
 mkdirSync(BASE,{recursive:true})
 
 function workspace(t){

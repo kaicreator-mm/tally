@@ -186,6 +186,10 @@ def main():
             p.get_by_test_id('exchange-gen-context-btn').click()
             ctx_input = p.get_by_test_id('exchange-context-preview-input')
             expect(ctx_input).not_to_have_value('', timeout=120000)
+            notes_input = p.get_by_test_id('exchange-notes-input')
+            draft_text = 'T08 安装版草稿备注：跨入口一致'
+            notes_input.fill(draft_text)
+
             p.get_by_test_id('exchange-prepare-btn').click()
             launch_area = p.get_by_test_id('exchange-launch-text')
             expect(launch_area).not_to_have_value('', timeout=60000)
@@ -196,10 +200,6 @@ def main():
             ref_text = p.get_by_test_id('exchange-dialog-ref').inner_text().strip()
             assert args.ref in ref_text, 'branch ref mismatch: %s' % ref_text
             checks['workbenchRefNonDefault'] = True
-
-            notes_input = p.get_by_test_id('exchange-notes-input')
-            draft_text = 'T08 安装版草稿备注：跨入口一致'
-            notes_input.fill(draft_text)
 
             # 4. Pure GUI timeout injection via shared arm flag file -> UNKNOWN_REMOTE -> recover button -> READY.
             Path(args.arm_file).write_text('arm-next-copyto-timeout', encoding='utf-8')
@@ -303,16 +303,6 @@ def main():
             p.get_by_test_id('chat-prepare-handoff').click()
             expect(p.get_by_test_id('gemini-exchange-dialog')).to_be_visible()
             p.get_by_test_id('exchange-tab-outbox').click()
-            launch_area.click()
-            p.keyboard.press('Control+A')
-            p.keyboard.press('Control+C')
-            notes_input.click()
-            p.keyboard.press('End')
-            p.keyboard.press('Control+V')
-            assert len(notes_input.input_value()) > len(draft_text), 'native Ctrl+V paste did not append launch text'
-            checks['nativeKeyboardCopyPaste'] = True
-            notes_input.fill(draft_text)
-
             with p.expect_download(timeout=60000) as dl_info:
                 p.get_by_test_id('exchange-download-package').click()
             dl = dl_info.value
@@ -379,6 +369,12 @@ def main():
             expect(vsel_a).to_be_enabled(timeout=20000)
             vsel_a.select_option(args.version_a)
             p.get_by_test_id('wb-open-outbox').click()
+            expect(p.get_by_test_id('exchange-notes-input')).to_have_value('')
+            expect(p.get_by_test_id('exchange-dialog-package-id')).not_to_contain_text(package_id)
+            p.get_by_test_id('gemini-exchange-close').click()
+            p.goto('%s/app/#/exchange?projectId=%s&versionId=%s&repoId=r1&ref=%s' % (
+                args.origin, args.project_a, args.version_a, urllib.parse.quote(args.ref, safe='')))
+            p.get_by_test_id('wb-open-outbox').click()
             expect(p.get_by_test_id('gemini-exchange-dialog')).to_be_visible()
             expect(p.get_by_test_id('exchange-dialog-package-id')).to_contain_text(package_id)
             assert p.get_by_test_id('exchange-notes-input').input_value() == draft_text
@@ -407,6 +403,18 @@ def main():
             snap('j10-12-desktop-1280-en.png')
             p.set_viewport_size({'width': 390, 'height': 844})
             snap('j10-13-mobile-390-en.png')
+            # Editing notes invalidates an approved package. Check clipboard last.
+            launch_area.click()
+            p.keyboard.press('Control+A')
+            p.keyboard.press('Control+C')
+            notes_input.click()
+            p.keyboard.press('End')
+            p.keyboard.press('Control+V')
+            assert len(notes_input.input_value()) > len(draft_text), 'native Ctrl+V paste did not append launch text'
+            checks['nativeKeyboardCopyPaste'] = True
+            notes_input.fill(draft_text)
+
+            expect(p.get_by_test_id('exchange-send-btn')).to_be_disabled()
             p.get_by_test_id('gemini-exchange-close').click()
             checks['englishLocaleRenderedAndNonDefaultBranchKept'] = True
 

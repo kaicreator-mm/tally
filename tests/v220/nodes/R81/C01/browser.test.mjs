@@ -1,3 +1,4 @@
+import {tmpdir as systemTemp} from 'node:os'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
@@ -9,7 +10,7 @@ import {spawnSync} from 'node:child_process'
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../../../..')
 const webDir=join(root,'apps','tally-web')
 const require=createRequire(join(webDir,'package.json'))
-const TMP_BASE=process.env.C01_TMP_BASE||'D:/xDev/_tmp/tally-i780-r81/c01-test-work'
+const TMP_BASE=process.env.C01_TMP_BASE||join(systemTemp(),'tally-i780-r81','c01-test-work')
 
 test('C01 import flow runs in a real Chromium/Chrome browser (preview without ADS, cancel no binding, confirm binds once)',{timeout:90000},async t=>{
   mkdirSync(TMP_BASE,{recursive:true})

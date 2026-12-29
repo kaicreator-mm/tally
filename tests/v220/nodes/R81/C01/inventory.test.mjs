@@ -1,3 +1,4 @@
+import {tmpdir as systemTemp} from 'node:os'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync,rmSync,readdirSync,readFileSync,statSync,symlinkSync,mkdtempSync} from 'node:fs'
@@ -8,7 +9,7 @@ import {
 } from '../../../../../packages/tally-engineering-business/src/continuity/inventory.ts'
 import {parseProposal} from '../../../../../packages/tally-contracts/src/continuity/index.ts'
 
-const BASE=process.env.C01_TMP_BASE||'D:/xDev/_tmp/tally-i780-r81/c01-test-work'
+const BASE=process.env.C01_TMP_BASE||join(systemTemp(),'tally-i780-r81','c01-test-work')
 mkdirSync(BASE,{recursive:true})
 const tempDir=t=>{
   const dir=mkdtempSync(join(BASE,'inv-'))
