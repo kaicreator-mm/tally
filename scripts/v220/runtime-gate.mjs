@@ -10,7 +10,11 @@ const here=resolve(dirname(fileURLToPath(import.meta.url)),'../..')
 export const SDK=SDK_ID.sdk
 const CORE_TGZ=/^file:.*\/kaicreator-domain-harness-0\.11\.11\.tgz$/
 // 'root' = static import of the SDK package root only; 'none' = must not load the SDK at all.
-export const SCOPE={'packages/tally-contracts/src':'none','packages/tally-engineering-business/src':'root',
+export const SCOPE={'packages/tally-software-business/src':'none',
+'packages/tally-model-business/src':'none',
+'packages/tally-data-business/src':'none',
+'packages/tally-research-business/src':'none',
+'packages/tally-contracts/src':'none','packages/tally-engineering-business/src':'root',
   'apps/tally-host/src':'root','apps/tally-web/src':'none'}
 const SOURCE=/\.(?:[cm]?[jt]sx?)$/
 const CREDENTIAL=/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/

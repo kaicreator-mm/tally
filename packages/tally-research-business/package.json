@@ -1,0 +1,1 @@
+{"name":"@kaicreator/tally-research-business","type":"module","private":true,"exports":"./src/index.ts","scripts":{"test":"node --test ../../tests/v220/nodes/R91/domains.test.mjs"}}
