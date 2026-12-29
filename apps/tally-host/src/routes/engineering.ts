@@ -25,12 +25,29 @@ function profiles(db:Store){
  return db.select<Profile>('SELECT * FROM engineering_profiles',[],10000).map(parse)
 }
 const same=(a:Scope,b:Scope)=>a.project===b.project&&a.version===b.version
-function profile(db:Store,s:Scope){
+export function profile(db:Store,s:Scope){
  const row=db.select<Profile>('SELECT * FROM engineering_profiles WHERE project=? AND version=?',[s.project,s.version],1)[0]
  return row?parse(row):{...s,revision:0,domains:['engineering','software'],links:[] as Link[]}
 }
-export function waiting(db:Store,key:{projectId:string,versionId:string,taskId:string}){
- return profile(db,{project:key.projectId,version:key.versionId}).links.some(l=>l.task===key.taskId&&!l.id)
+export function waiting(db:Store,key:{projectId:string,versionId:string,taskId:string},actor?:string){
+ const current=profile(db,{project:key.projectId,version:key.versionId})
+ return current.links.some(l=>{
+  if(l.task!==key.taskId)return false
+  if(!l.id)return true
+  if(actor)artifact(db,actor,l)
+  return false
+ })
+}
+// Only stable identities enter a prompt. Access to the source body stays with its own project.
+export function businessContext(db:Store,actor:string,s:Scope,task:string){
+ const config=profile(db,s)
+ const selected=compose(config.domains)
+ const inputs=config.links.filter(l=>l.task===task&&l.id).map(l=>{
+  const r=artifact(db,actor,l)
+  return {artifact:r.id,kind:r.kind,sha:r.sha}
+ })
+ if(!inputs.length&&config.domains.join(',')==='engineering,software')return []
+ return [JSON.stringify({domains:selected.domains,rules:selected.rules,inputs})]
 }
 function readable(db:Store,actor:string,s:Scope){
  return !!db.select('SELECT 1 FROM versions v JOIN grants g ON v.project_id=g.project_id WHERE g.account_id=? AND v.project_id=? AND v.version_id=? AND g.access IN (\'read\',\'write\')',[actor,s.project,s.version],1).length
@@ -57,7 +74,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  const action=input.action
  let links=current.links,domains=current.domains
  let output:Row|undefined,review:string|undefined
- const names=['report','dataset','recipe','software']
+ const names=['report','dataset','recipe','model','software','milestone']
  if(action==='configure'){
   try{domains=compose(input.domains as string[]).domains}catch{return fail()}
  }else if(action==='link'){
@@ -75,7 +92,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   links=links.filter((_,i)=>i!==index)
  }else if(action==='produce'){
   const task=text(input.task),label=text(input.label)
-  if(!state.steps.includes(task)||!['report','screen-fit','recipe','compare','QA'].includes(task))return fail()
+  if(!state.steps.includes(task)||!['report','milestone','screen-fit','recipe','model-ref','compare','QA'].includes(task))return fail()
   const required=links.filter(l=>l.task===task)
   if(required.some(l=>!l.id))return fail(409)
   const inputs=required.map(l=>artifact(db,actor,l))
@@ -93,7 +110,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   }else{
    const raw=text(input.body,32768)
    evidence={input:hash(raw)}
-   if(task==='report')body=raw
+   if(task==='report'||task==='milestone'){body=raw;kind=task}
    else if(task==='compare'){
     try{body=JSON.stringify(compare(raw))}catch{return fail()}
    }else{
@@ -106,6 +123,8 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
      kind=screened(report)?'dataset':'report'
      body=kind==='dataset'?rows.map(r=>JSON.stringify(r)).join('\n'):JSON.stringify(report)
      evidence={worker:result.sha256,screen:report}
+    }else if(task==='model-ref'){
+     kind='model';body=JSON.stringify(result.value)
     }else{
      kind='recipe';body=JSON.stringify({...result.value,fit})
     }
@@ -117,6 +136,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  }else if(action==='accept'){
   const row=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=?',[project,version,text(input.id)],1)[0]
   if(!row||row.review||input.sha!==row.sha||hash(row.body)!==row.sha)return fail(409)
+  if(!state.steps.includes(row.task)||JSON.stringify(JSON.parse(row.proof).domains)!==JSON.stringify(domains))return fail(409)
   if(row.inputs!==JSON.stringify(links.filter(l=>l.task===row.task)))return fail(409)
   review=JSON.stringify({actor,reason:text(input.reason,2048),sha:row.sha,time:new Date().toISOString(),method:'manual'})
  }else return fail()
@@ -124,6 +144,21 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  const revision=db.snapshot().revision
  if(profile(db,scope).revision!==current.revision)return fail(409)
  for(const l of links)if(!readable(db,actor,l))return fail(403)
+ if(review||output){
+  const record=output??db.select<Row>('SELECT * FROM engineering_outputs WHERE id=?',[String(input.id)],1)[0]!
+  for(const l of JSON.parse(record.inputs) as Link[])artifact(db,actor,l)
+  if(record.task==='QA'){
+   const qa=latestProof(db,{projectId:project as Id,versionId:version as Id,phase:'testing',taskId:'QA' as Id})
+   const e=JSON.parse(record.proof).evidence
+   if(qa?.state!=='CHANGED'||qa.candidate!==e.candidate||qa.requestId!==e.request)return fail(409)
+   for(const task of ['D1','IT','Q1','Q2','Q3']){
+    const proof=latestProof(db,{projectId:project as Id,versionId:version as Id,phase:['IT','D1'].includes(task)?'implementation':'testing',taskId:task as Id})
+    if(proof?.state!=='CHANGED'||proof.candidate!==qa.candidate||
+       (task.startsWith('Q')&&proof.plan!==qa.plan)||(task==='D1'&&hash(proof.output)!==record.sha))return fail(409)
+   }
+  }
+ }
+ if(output&&db.select('SELECT id FROM engineering_outputs WHERE project=? AND version=? AND label=?',[project,version,output.label],1).length)return fail(409)
  if(action==='link'&&links.some(l=>!l.id&&waitingCycle(profiles(db),scope,l)))return fail(409)
  const result=db.transact(revision,tx=>{
   if(output)tx.run('INSERT INTO engineering_outputs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',

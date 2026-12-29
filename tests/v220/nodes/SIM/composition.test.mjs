@@ -1,3 +1,4 @@
+import {engineeringMigration} from '../../../../apps/tally-host/src/routes/engineering.ts'
 // The simulation composition: the five rehearsal stages (spec, review, build, test, deploy) driven
 // end to end through the composition's own workflows providers, then the operations chain switched
 // through the real operations engine on an arbitrary free port. Real planner, real conversations,
@@ -20,7 +21,7 @@ import {targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts
 import {createSimulationComposition} from '../../../../apps/tally-host/src/simulation-project/composition.ts'
 import {fakeModel,specEnvelopeText,implEnvelopeText,validFiles} from './fixtures.mjs'
 
-const MIGRATIONS=[...CONVERSATIONS,...PLANNING,...DISPATCH,...ATTEMPTS,...OPERATIONS_RUNTIME]
+const MIGRATIONS=[...CONVERSATIONS,...PLANNING,...DISPATCH,engineeringMigration,...ATTEMPTS,...OPERATIONS_RUNTIME]
 
 // A scripted scenario: one store, one archive, one composition over a runDir under the scratch
 // directory, and a conversations service able to mint one REQUESTED checkpoint per planned task.

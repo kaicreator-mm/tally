@@ -109,10 +109,12 @@ async function buildControlledStage(){
   copyFreshDir(webTmp,join(out,'web'),src=>/\.(html|css|js|svg)$/.test(src))
 
   const simulationAcceptance=join(repoRoot,'apps/tally-host/src/simulation-project/host-acceptance/orders-csv.test.mjs')
-  for(const pkg of ['apps/tally-host','packages/tally-engineering-business','packages/tally-contracts']){
+  for(const pkg of ['apps/tally-host','packages/tally-engineering-business','packages/tally-contracts','packages/tally-software-business','packages/tally-data-business','packages/tally-model-business','packages/tally-research-business']){
     const srcRoot=join(repoRoot,pkg,'src'),dstRoot=join(out,pkg,'src')
     copyFreshDir(srcRoot,dstRoot,src=>{
       if(src===simulationAcceptance)return true
+      if(src.startsWith(join(repoRoot,'apps/tally-host/src/elements/r8')+sep)&&src.endsWith('.mjs'))return true
+      if(src.startsWith(join(repoRoot,'apps/tally-host/src/specialization')+sep)&&src.endsWith('.py'))return true
       if(src===join(repoRoot,'apps/tally-host/src/integrations/r7/agent/candidate.mjs'))return true
       if(src.startsWith(join(repoRoot,'apps/tally-host/src/elements/r4')+sep)&&/\.(mjs|json|md)$/.test(src))return true
       if(src.endsWith('.test.ts'))return false

@@ -4,11 +4,11 @@ type Scope={project:string,version:string}
 type Choice=Scope&{name:string,goal:string,acceptance:string}
 type Link=Scope&{kind:string,id:string,task:string}
 type Output=Link&{label:string,body:string,sha:string,review:string|null,proof:string,inputs:string,created:string}
-type Snapshot={domains:string[],steps:string[],rules:string[],links:Link[],outputs:Output[],catalog:Output[],refs:Link[],revision:number}
+type Snapshot={domains:string[],steps:string[],rules:string[],links:Link[],outputs:Output[],catalog:Pick<Output,"project"|"version"|"label"|"id"|"kind"|"sha">[],refs:Link[],revision:number}
 type Props={choices:Choice[],scope:Scope,en:boolean,view:string,initial:Snapshot,
  save:(body:object)=>Promise<Snapshot>,follow:(row:Output,name:string,goal:string)=>Promise<void>,
  navigate:(page:string,scope:Scope)=>void}
-const tasks=['report','screen-fit','recipe','compare','QA']
+const tasks=['report','milestone','screen-fit','recipe','model-ref','compare','QA']
 const sample:Record<string,string>={
  recipe:'{"rank":8,"max_steps":100,"max_new_tokens":64}',compare:'[[12,14],[19,17]]',
  'screen-fit':'{"role":"FIT","origin":"local","id":"1","group":"g","direction":"zh-my","source":"你好","target":"မင်္ဂလာပါ"}'
@@ -21,7 +21,7 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  const selected=choices.find(x=>x.project===scope.project&&x.version===scope.version)
  const others=choices.filter(x=>x.project!==scope.project||x.version!==scope.version)
  const options=data.steps.filter(x=>tasks.includes(x))
- const labels:Record<string,string>={report:t('研究报告','Report'),recipe:t('LoRA 训练配方','LoRA recipe'),compare:t('配对指标对比','Paired comparison'),'screen-fit':t('筛选中缅 FIT 数据','Screen FIT data'),QA:t('提取独立验收的软件','Collect verified software')}
+ const labels:Record<string,string>={milestone:t('里程碑证据','Milestone evidence'),'model-ref':t('登记模型与独立评测引用','Register model references'),report:t('研究报告','Report'),recipe:t('LoRA 训练配方','LoRA recipe'),compare:t('配对指标对比','Paired comparison'),'screen-fit':t('筛选中缅 FIT 数据','Screen FIT data'),QA:t('提取独立验收的软件','Collect verified software')}
  const action=(fn:(d:FormData)=>Promise<unknown>)=>async(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault()
   if(busy)return
@@ -33,7 +33,9 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  const post=async(body:object)=>set(await save({...body,revision:data.revision}))
  const link=(x:Scope,kind:string,id:string,task:string)=>post({action:'link',source:x.project,sourceVersion:x.version,kind,id,task})
  const waiting=data.links.some(x=>x.task===task&&!x.id)
+ const purpose=(x:Output)=>x.kind==='dataset'?t('基于数据集制定训练方案','Plan training from dataset'):x.kind==='model'?t('验证模型兼容性并设计部署方案','Validate model compatibility and plan deployment'):x.kind==='software'?t('制定软件部署与回滚方案','Plan deployment and rollback'):t('使用已交付成果','Consume output')
  const visible=data.outputs.filter(x=>view==='operations'?!!x.review:!x.review)
+ const rules:Record<string,string>={engineering:'记录目标、依据、局限与验收证据。',software:'独立验收必须绑定实际构建候选。',data:'只筛选 FIT 数据，检查重复、冲突及评测集重叠。',model:'隔离训练与验证数据，使用可比预算并保留独立评测。',research:'记录每组差异和退化，不从开发集推断泛化效果。'}
  const names=[['software','软件工程'],['data','数据工程'],['model','模型工程'],['research','研究与实验']]
  return <section className="eng91">
  <header><strong>{title(scope)}</strong><span>{data.domains.join(' · ')}</span></header>
@@ -49,7 +51,7 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  {view==='architecture'&&<>
  <h3>{t('工作流与输入','Workflow and inputs')}</h3>
  <p>{data.steps.join(' · ')}</p>
- <ul>{data.rules.map(rule=><li key={rule}>{rule}</li>)}</ul>
+ <ul>{data.rules.map((rule,i)=><li key={rule}>{en?rule:rules[data.domains[i]!]}</li>)}</ul>
  {data.links.map(l=><form key={JSON.stringify(l)} onSubmit={action(()=>post({action:'unlink',source:l.project,sourceVersion:l.version,kind:l.kind,id:l.id,task:l.task}))}>
  <span>{l.task} ← {title(l)} · {l.kind} · {data.catalog.find(c=>c.id===l.id)?.label??(l.id?t('不可用','Unavailable'):t('等待交付','Waiting'))}</span>
  <button>{t('解除依赖','Remove')}</button></form>)}
@@ -62,7 +64,7 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  <option value={i}>{o.name} · {t('等待预期成果','Wait for output')}</option>
  {data.catalog.filter(c=>c.project===o.project&&c.version===o.version).map(c=><option key={c.id} value={i+':'+c.id}>{o.name} · {c.kind} · {c.label}</option>)}
  </optgroup>)}</select></label>
- <label>{t('预期类型','Expected kind')}<select name="kind">{['dataset','report','recipe','software'].map(x=><option key={x}>{x}</option>)}</select></label>
+ <label>{t('预期类型','Expected kind')}<select name="kind">{['dataset','report','recipe','model','software','milestone'].map(x=><option key={x}>{x}</option>)}</select></label>
  <label>{t('消费任务 ID','Consumer task ID')}<input name="task" required list="eng-steps" defaultValue={options.includes('recipe')?'recipe':'report'}/></label>
  <datalist id="eng-steps">{data.steps.map(x=><option key={x}>{x}</option>)}</datalist>
  <button>{t('建立依赖','Add dependency')}</button></form>}
@@ -71,6 +73,8 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  <label>{t('专业任务','Domain task')}<select value={task} onChange={e=>select(e.target.value)}>{options.map(x=><option value={x} key={x}>{labels[x]}</option>)}</select></label>
  <label>{t('本版本内唯一名称','Unique output name')}<input name="label" required maxLength={128}/></label>
  {task!=='QA'&&<textarea key={task} name="body" aria-label={t('输入','Input')} required maxLength={32768} placeholder={sample[task]??t('报告正文','Report text')}/>}
+ {task==='screen-fit'&&<p>{t('每行一个 FIT 对象。需复核或拒绝的数据只生成报告。','One FIT object per line. Flagged rows produce a report only.')}</p>}
+ {task==='model-ref'&&<p>{t('输入 xModel-Ext 的 model 和 evaluation 对象。仅核对引用关系，权重与独立评测结果需另行查验。','Supply model and evaluation objects. Verify weights and actual evaluation separately.')}</p>}
  {task==='recipe'&&<p>{t('在方案中将数据集绑定到 recipe。仅校验训练参数，不启动训练。','Bind a dataset to recipe in Design. Validates parameters only.')}</p>}
  {waiting&&<p>{t('等待上游成果，请在方案中绑定已交付版本。','Waiting for a pinned input in Design.')}</p>}
  <button disabled={waiting}>{t('生成候选','Produce candidate')}</button></form>}
@@ -79,6 +83,8 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  {!visible.length&&<p>{t('当前版本没有记录。','No records for this version.')}</p>}
  {visible.map(x=><details key={x.id}><summary>{x.label} · {x.kind} · {x.created.slice(0,10)}</summary>
  <p>SHA-256 · {x.sha}</p>
+ {x.kind==='model'&&<p>{t('本页核对的是模型与评测的引用。摘要对应清单，未在此读取模型权重。','References only. The digest covers the manifest. Model weights have not been inspected.')}</p>}
+ {x.kind==='recipe'&&<p>{t('设计配方，尚未训练。','Recipe design only. No training run.')}</p>}
  <pre>{x.body}</pre>
  <details><summary>{t('输入与验证证据','Inputs and evidence')}</summary><pre>{JSON.stringify([JSON.parse(x.inputs),JSON.parse(x.proof),x.review&&JSON.parse(x.review)],null,2)}</pre></details>
  {!x.review?<form onSubmit={action(d=>post({action:'accept',id:x.id,sha:x.sha,reason:d.get('reason')}))}>
@@ -88,7 +94,7 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  {data.refs.filter(r=>r.id===x.id).map(r=><p key={r.version+r.task}>{t('引用','Used by')} · {title(r)} · {r.task}</p>)}
  <form onSubmit={action(d=>follow(x,String(d.get('name')),String(d.get('goal'))))}>
  <label>{t('后续项目','New project')}<input name="name" required/></label>
- <label>{t('目标','Goal')}<input name="goal" required defaultValue={t('使用 ','Use ')+x.label}/></label>
+ <label>{t('目标','Goal')}<input name="goal" required defaultValue={purpose(x)+' · '+x.label}/></label>
  <button>{t('基于成果创建项目','Create from output')}</button></form></>}
  </details>)}</>}
  </fieldset>

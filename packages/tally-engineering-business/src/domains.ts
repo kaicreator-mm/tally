@@ -3,7 +3,7 @@ import {model} from '../../tally-model-business/src/index.ts'
 import {research} from '../../tally-research-business/src/index.ts'
 import {data} from '../../tally-data-business/src/index.ts'
 
-const engineering={id:'engineering',steps:['report'],outputs:['report'],rule:'Record the objective, supporting facts, limits and acceptance evidence.'}
+const engineering={id:'engineering',steps:['report','milestone'],outputs:['report','milestone'],rule:'Record the objective, supporting facts, limits and acceptance evidence.'}
 export const available=[engineering,software,data,model,research]
 export function compose(ids:string[]){
  if(!Array.isArray(ids)||!ids.includes('engineering')||new Set(ids).size!==ids.length)throw Error('DOMAIN')
