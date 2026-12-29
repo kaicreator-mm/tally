@@ -31,7 +31,8 @@ function copy(from,to,keep=()=>true){
 }
 const simulationAcceptance=join(source,'apps','tally-host','src','simulation-project','host-acceptance','orders-csv.test.mjs')
 const r4Snapshot=join(source,'apps/tally-host/src/elements/r4')+sep
-const keepSource=f=>f===simulationAcceptance||!f.endsWith('.test.ts')&&(f.endsWith('.ts')||
+const r7Candidate=join(source,'apps/tally-host/src/integrations/r7/agent/candidate.mjs')
+const keepSource=f=>f===r7Candidate||f===simulationAcceptance||!f.endsWith('.test.ts')&&(f.endsWith('.ts')||
  (f.startsWith(r4Snapshot)&&!f.endsWith('.d.mts')&&/\.(mjs|json|md)$/.test(f))||
  (f.startsWith(join(source,'packages/tally-engineering-business/src/knowledge/import/sources')+sep)&&/\.(json|tsv)$/.test(f)))
 for(const pkg of ['apps/tally-host','packages/tally-engineering-business','packages/tally-contracts']){

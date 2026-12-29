@@ -29,6 +29,7 @@ with sync_playwright() as p:
   a.locator('form:has(input[name=version]) button').click()
   a.locator('input[type=radio]').check()
   click('确认选择|Confirm selection')
+  a.get_by_role('link',name=re.compile('任务 DAG|Task DAG')).click()
   click('流程会话|Stage chat')
   a.fill('textarea','Recover rows')
   click('^发送$|^Send$')

@@ -1,6 +1,6 @@
 """Production Vite output with in-browser synthetic HTTP fixtures."""
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit,parse_qs
 from playwright.sync_api import sync_playwright,expect
 import os
 
@@ -44,6 +44,10 @@ def respond(route):
             path=(dist/(u.path[5:] or 'index.html')).resolve()
             if path.is_relative_to(dist) and path.is_file():
                 return route.fulfill(path=path)
+        if u.path in ['/api/v1/tasks','/api/v1/task-count']:
+            q=parse_qs(u.query)
+            view=dict(kind='PROJECT',projectId='p',versionId=q.get('versionId',[None])[0]) if 'projectId' in q else dict(kind='VISIBLE_SET')
+            return route.fulfill(json=read(view,[]) if u.path.endswith('tasks') else dict(total=0,scope=view))
         if u.path.startswith('/api/v1/') and u.path[8:] in api:
             return route.fulfill(json=api[u.path[8:]])
     errors.append(u.path)
@@ -63,12 +67,16 @@ with sync_playwright() as pw:
         expect(p.locator('.w01-top select')).to_have_count(0)
         visit('implementation')
         expect(p.locator('.task-board .r9-action')).to_be_visible()
+        p.locator('.task-board select').first.select_option('p')
+        p.locator('.task-board select').nth(1).select_option('v')
+        expect(p.locator('.task-board .r9-actions > *')).to_have_count(3)
         for width in [1440,1280,1024]:
             p.set_viewport_size(dict(width=width,height=800))
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
-        p.locator('.task-board .r9-action').click()
-        p.locator('.r9-chat select').first.select_option('p')
-        p.locator('.r9-chat select').last.select_option('v')
+            assert p.locator('.task-filters').evaluate('e=>e.scrollWidth<=e.clientWidth'),width
+        p.get_by_role('link',name='任务交接').click()
+        expect(p.locator('.r9-chat select').first).to_have_value('p')
+        expect(p.locator('.r9-chat select').last).to_have_value('v')
         for text in ['incomplete','corrected']:
             p.get_by_label('交接提示词').fill(text)
             p.get_by_role('button',name='提交',exact=True).click()

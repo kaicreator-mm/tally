@@ -284,7 +284,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
        return {projectId:input.projectId,repository:input.repoId}
       },
       done:(projectId:string,versionId:string,scope?:{repoId?:string,ref?:string})=>{
-       location.hash=appendScopeParams(formatLocation({page:'projects',projectId,versionId}),{...(scope?.repoId?{repoId:scope.repoId}:{}),...(scope?.ref?{ref:scope.ref}:{})})
+       location.hash=appendScopeParams(formatLocation({page:'project-resume',projectId,versionId}),{...(scope?.repoId?{repoId:scope.repoId}:{}),...(scope?.ref?{ref:scope.ref}:{})})
       },
      }})
    })
@@ -342,7 +342,9 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   const board=(stage?:string)=>load(async()=>{
    const projects=await Promise.all((await headers()).map(async x=>({...x,versions:(await request<{data:Version[]}>('projects/'+enc(x.projectId)+'/versions')).data})))
    return h(Workbench,{subject,projects,http:{...http,read:async path=>checked(await http.read(path))},
-    timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,stage,projectId:p??''})
+    timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,locale:language,stage,projectId:p??'',versionId:v??'',
+    onScope:(projectId,versionId)=>openHref(formatLocation({page,projectId,versionId})),
+    onNew:()=>openChat(),branchScope:parseContinuityHashScope(hash)})
   })
   if(page==='workbench')return board()
   if(page==='handoff'&&!mode)return load(async()=>{
@@ -357,7 +359,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      open('chat',thread.id)
     }})
   })
-  if(page==='exchange')return h(ExchangeWorkspacePanel,{entryPoint:'task',scope:{subject,...scope,
+  if(page==='exchange')return h(ExchangeWorkspacePanel,{key:hash,entryPoint:'workbench',scope:{subject,...scope,
     ...parseContinuityHashScope(hash)},lang:language})
   if(page==='settings'){
    const background=pref?.background??'system',agentConcurrency=pref?.agentConcurrency??3
@@ -389,6 +391,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      return next
     },
     finish:(id,body)=>request('threads/'+enc(id)+'/complete',body)}}),
+    h('a',{href:formatLocation({page:'project-resume',...chatScope})},message('项目接续','Project continuity')),
     h('a',{href:formatLocation({page:'exchange',...chatScope})},message('交接材料','Handoff materials')))
   }))
   if(page==='me')return load(async()=>{
@@ -442,6 +445,9 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    }while(cursor)
    return h(HistorySearch,{rows,subject,lang,open:id=>{requested.current=rows.find(row=>row.id===id)??null;open('chat',id)}})
   })
+  const stageParams=new URLSearchParams(hash.split('?')[1]??'')
+  const graphPage=stageParams.get('view')==='dag'||stageParams.has('sourceId')
+  if(page!=='components'&&!mode&&!s.route.taskId&&!graphPage)return board(page)
   if(!p||!v)return page==='components'?h(ElementFinder,{en:language==='en'}):board(page)
   if(page==='components')return load(async()=>{
    const first=await request<Local|Awaited<ReturnType<Parameters<typeof Catalog>[0]['ports']['load']>>>('components'+query(scope))
@@ -487,6 +493,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      page==='testing'?btn(message('任务测试与验收','Tests and acceptance'),()=>open('quality',taskId)):null,
      page==='operations'?btn(message('交付审批与恢复','Release and recovery'),()=>go('delivery')):null,
      page==='requirements'||page==='architecture'?btn(message('设计与蓝图','Specifications'),()=>go('spec')):null,
+     h('a',{href:formatLocation({page:'exchange',...taskResumeScope})},message('交接材料','Handoff materials')),
      btn(message('交出任务','Hand off task'),()=>open('outgoing',taskId)),
      h('a',{href:formatLocation({page:'project-resume',...taskResumeScope})},message('项目接续','Project continuity')))
     const extensions=taskBaseExtensions
@@ -603,7 +610,8 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    ?h(RequirementContext,{projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),branchRef:reqContScope.ref||'main',sourceId:reqSourceId,lang:language==='en'?'en':'zh-CN',
     loadState:()=>createContinuityClient({http:shellHttp,csrfToken}).state({projectId:p,versionId:v,...(reqContScope.repoId?{repoId:reqContScope.repoId}:{}),ref:reqContScope.ref||'main'})})
    :null
-  return head(reqCandidateContext,page==='implementation'?h('a',{href:formatLocation({page:'handoff',...scope})},message('任务交接','Task handoff')):null,btn(message('流程会话','Stage chat'),()=>openChat()),
+  return head(h('a',{href:formatLocation({page,...scope,...reqContScope})},message('返回任务列表','Back to tasks')),
+   h('a',{href:formatLocation({page:'exchange',...scope,...reqContScope})},message('交接材料','Handoff materials')),reqCandidateContext,btn(message('流程会话','Stage chat'),()=>openChat()),
    btn(message('设计与蓝图','Specifications'),()=>go('spec')),
    page==='testing'?btn(message('测试证据','Test evidence'),()=>go('quality')):null,
    page==='operations'?btn(message('交付与运行','Release and runtime'),()=>go('delivery')):null,

@@ -85,7 +85,7 @@ export function AppShell({registry}:{registry:Registry}){
         </header>
         <main id="w01-main" className="w01-main" tabIndex={-1}>
           <h1>{t('nav.'+page)}</h1>
-          {!state.route.taskId&&context!=='none'&&<PageFilters/>}
+          {!state.route.taskId&&(page==='components'||!View&&context!=='none')&&<PageFilters/>}
           {!View&&need==='project'?<Notice title={t('scope.needProject')} hint={t('scope.needProject.hint')} link="projects"/>
             :!View&&need==='version'?<Notice title={t('scope.needVersion')} hint={t('scope.needVersion.hint')}/>:null}
           {!View&&context!=='none'&&<Actions context={context}/>}

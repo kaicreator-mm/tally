@@ -2404,3 +2404,17 @@ html[data-background="dark"] .c08-resume { color-scheme: dark; }
 .r9-chat .chat-messages li:nth-child(even) { background:var(--t-panel);border-left:3px solid var(--t-ink-muted) }
 .r9-element table { width:100%; text-align:left; border-collapse:collapse }
 .r9-element th,.r9-element td { padding:10px; border-bottom:1px solid var(--t-line) }
+
+.r9-dates { position:relative;white-space:nowrap }
+.r9-dates summary { cursor:pointer;padding:8px 4px }
+.r9-dates>div { position:absolute;z-index:5;right:0;top:100%;padding:12px;background:var(--t-panel);border:1px solid var(--t-line);border-radius:8px }
+.r9-dates label { display:block;padding:4px }
+.w01-main .r9-actions+.r9-search { margin-left:0 }
+@media(min-width:1024px){
+ .w01-main .task-filters.r9-tools { flex-wrap:nowrap;gap:6px;padding:10px }
+ .w01-main .task-filters.r9-tools>label { min-width:0;flex:1 1 104px;max-width:190px }
+ .w01-main .task-filters.r9-tools .r9-search { min-width:128px;flex:0 1 210px }
+ .w01-main .task-filters.r9-tools .r9-search input { min-width:0;width:100% }
+ .w01-main .task-filters.r9-tools .r9-actions { gap:5px }
+ .task-filters .r9-action { padding:7px 6px }
+}

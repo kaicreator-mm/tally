@@ -1,4 +1,5 @@
-import {DIALOG,dialog} from '../continuity/handoff/dialog.ts'
+import {readContinuityResources} from '../continuity/resources.ts'
+import {DIALOG,dialog,blockers} from '../continuity/handoff/dialog.ts'
 import {createGithubReadPort} from '../adapters/github/read.ts'
 import {processMonitor} from '../integrations/agent-discovery/index.ts'
 import {repositories} from '../integrations/repositories.ts'
@@ -882,7 +883,7 @@ export function registerRoutes(store:Store,opts:Options){
     const spec=(await resolveContinuityTasks(who,scope)).find(t=>digest(t.taskKey)===digest(taskKey))
     if(!head.ok||head.value!==baseSha||!snap||snap.anchor.headSha!==baseSha||
       snap.anchor.bindingRevision!==project.binding.revision||!spec)throw new Refusal(409,'CONFLICT')
-    return {slug,taskKey,baseSha,ref:scope.ref,revision:snap.revision,goal:spec.goal,criteria:spec.criteria}
+    return {slug,taskKey,baseSha,ref:scope.ref,revision:snap.revision,goal:spec.goal??'',criteria:spec.criteria??[]}
    }
    const facts=await check()
    if(!direct)throw new Refusal(503,'SOURCE_UNAVAILABLE')
@@ -923,15 +924,17 @@ export function registerRoutes(store:Store,opts:Options){
     if(!snap||snap.anchor.headSha!==a.head||snap.anchor.bindingRevision!==binding.revision)
      issues.push('请先在项目接续页核对当前提交与已确认基线。')
     const specs=await resolveContinuityTasks(who,scope)
+    const facts=await readContinuityResources({store},{subject:who,scope,snapshot:snap})
     for(const id of a.tasks){
      const matches=specs.filter(t=>t.taskKey.taskId===id)
      if(matches.length!==1){issues.push(id+' 无法唯一关联到当前 DAG。');continue}
      const key=matches[0]!.taskKey
+     issues.push(...blockers(key,matches[0]!.dependsOn??[],snap?.tasks??[],facts))
      const fact=snap?.tasks.find(x=>digest(x.taskKey)===digest(key))
      if(!fact||fact.reconciliation!=='CURRENT'||fact.progress==='VERIFIED')issues.push(id+' 状态需要重新核对。')
      keys.push(key)
     }
-    return {issues,keys,basis:digest([scope,snap?.revision??0,keys,specs.map(t=>[t.taskKey,t.rev??0])])}
+    return {issues,keys,basis:digest([scope,snap?.revision??0,keys,specs.map(t=>[t.taskKey,t.rev??0,t.dependsOn??[],t.writeSet??[]])])}
    }},{scope:{projectId,versionId},id:b.id,expected:b.expected,requestId:b.requestId,
     ...(b.confirm===true?{confirm:true}:{}),...(typeof b.prompt==='string'?{prompt:b.prompt}:{})})
   })

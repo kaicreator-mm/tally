@@ -3,7 +3,7 @@ import {messageStore} from '../../../elements/r7/ui/messages.mjs'
 import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 import {taskHref} from '../workbench/index.ts'
 type Project={projectId:string,name:string,versions:{versionId:string,canonicalVersion:string}[]}
-type Round={revision:number,confirmed:boolean,analysis:{done:string,progress:string,remaining:string,ref:string,head:string},
+type Round={revision:number,confirmed:boolean,analysis:{project:string,version:string,repository:string,tasks:string[],done:string,progress:string,remaining:string,ref:string,head:string},
  evidence:{issues:string[],keys:TaskKey[]}}
 type Props={projects:Project[],projectId:string,versionId:string,en:boolean,submit:(input:object)=>Promise<Round>,resume:(key:TaskKey,ref:string)=>Promise<void>}
 export function HandoffChat(props:Props){
@@ -41,17 +41,21 @@ function Dialog({projectId,versionId,en,submit,resume}:Props){
    if(r.revision!==expected+1||r.confirmed!==confirm)throw Error()
    const {analysis:a,evidence:e}=r
    if(!confirm){
-    const summary=[(en?'Completed':'已完成')+' · '+a.done,(en?'Progress':'当前进度')+' · '+a.progress,
+    const target=[a.project,a.version,a.repository,a.tasks?.join(' / ')].filter(Boolean).join(' · ')
+    const summary=[target,(en?'Completed':'已完成')+' · '+a.done,(en?'Progress':'当前进度')+' · '+a.progress,
      (en?'Next':'后续工作')+' · '+a.remaining,a.ref+' @ '+a.head,e.keys.map(k=>k.taskId).join(' / ')].join('\n')
     const response=e.issues.length?[en?'Please resolve these questions and regenerate the entire handoff.':'请核对以下疑问并重新生成完整交接提示词，保留项目、版本、任务、分支和证据。',
-     ...e.issues.map((q,i)=>(i+1)+'. '+q)].join('\n'):summary
+     target,...e.issues.map((q,i)=>(i+1)+'. '+q)].join('\n'):summary
     const start=log.cursor()
     log.merge([text,response].map((body,i)=>({v:1,conversationId:id,id:String(start+i+1),sequence:start+i+1,
      senderId:i?'Tally':'external',type:'text',payload:{text:body}})))
     edit('')
    }
    set(r)
-   if(confirm&&e.keys.length===1)await resume(e.keys[0],a.ref)
+   if(confirm&&e.keys.length===1){
+    try{await resume(e.keys[0],a.ref)}
+    catch{notify(en?'Received. Open the task link to retry chat.':'已接收，会话打开失败。请从原任务链接重新进入会话。')}
+   }
   }catch{notify(en?'Unable to verify. Check the model, project or current revision.':'暂时无法核对，请检查模型连接、项目权限或最新基线。')}
   finally{lock(false)}
  }

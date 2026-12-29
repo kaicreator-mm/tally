@@ -55,7 +55,7 @@ with sync_playwright() as pw:
         p.locator('.list-page tbody button').first.click()
         p.get_by_label('搜索消息和摘要').fill('hello')
         expect(p.locator('.chat-messages li')).to_have_count(1)
-        visit('testing?projectId=p&versionId=v')
+        visit('testing?projectId=p&versionId=v&view=dag')
         expect(p.locator('.task-canvas article')).to_have_count(3)
         p.get_by_label('任务状态').select_option('ready')
         expect(p.get_by_text('没有匹配的任务')).to_be_visible()
