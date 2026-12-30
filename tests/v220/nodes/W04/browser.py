@@ -51,6 +51,19 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as api:
  stage.get_by_role('button',name='清除筛选').click()
  expect(stage.get_by_role('searchbox')).to_be_focused()
  assert p.evaluate('window.opened')=='testing'
+ # A trace must not expand underneath a pressed task button before pointer release.
+ target=btn('A · A').first
+ target.hover()
+ box=target.bounding_box()
+ p.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2)
+ p.mouse.down()
+ p.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))')
+ assert p.evaluate("window.opened")=='testing'
+ expect(target).to_be_focused()
+ assert stage.locator('.ux-links strong').count()==0
+ p.mouse.up()
+ expect(stage.locator('.ux-links strong')).to_have_text('A')
+ assert p.evaluate('window.opened')=='requirements'
  p.goto('about:blank')
  mount("""
  import {StageView} from './src/features/v220/tasks/StageView.tsx'

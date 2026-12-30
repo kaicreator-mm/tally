@@ -52,7 +52,10 @@ export function DagCanvas({rows,item,label,en=false}:Props){
      const id=n.key.taskId,a=points.get(id)!
      return <article key={id} tabIndex={0} aria-label={label?.(n)??id} data-related={neighbours.has(id)} aria-current={current===n}
       ref={el=>{if(el)cards.current.set(id,el);else cards.current.delete(id)}}
-      onFocus={()=>select(id)} onKeyDown={e=>{
+      onFocus={e=>{
+       // Pointer focus precedes click. Expanding the trace here can move the pressed button.
+       if(e.target===e.currentTarget||e.target.matches(":focus-visible"))select(id)
+      }} onClick={()=>select(id)} onKeyDown={e=>{
        if(e.target!==e.currentTarget)return
        const delta:Record<string,number[]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
        if(!delta[e.key])return
