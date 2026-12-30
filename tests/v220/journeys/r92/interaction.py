@@ -10,18 +10,27 @@ source = """
 import {useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ExchangeWorkspaceDialog} from './src/features/v220/continuity/ExchangeWorkspace.tsx'
+import {VersionRecord} from './src/features/v220/versions/index.tsx'
 import {ProjectList} from './src/features/v220/projects/index.tsx'
 import {ProjectCreateForm} from './src/features/v220/projects/ProjectCreateForm.tsx'
 import {Repositories} from './src/features/v220/settings/Repositories.tsx'
 import {Engineering} from './src/features/v220/engineering/index.tsx'
 const projects=Array.from({length:14},(_,i)=>({projectId:'p'+i,name:'Project '+i,repository:'team/app'+i,live:null,
  versions:[{versionId:'v',name:'v1',goal:'ship',phase:'testing'}]}))
+projects[0].repository=''
+projects[1].versions=[]
+projects[0].versions.push({versionId:'w',name:'v2',goal:'',phase:'testing'})
+const snapshots=['Alpha','Beta'].map((author,i)=>({author,phase:'testing',seq:i+1,state:'DRAFT',revision:1,
+ digest:String(i).repeat(64),tasks:2,review:null,approval:null,graph:{}}))
+const record={projectId:'p0',versionId:'v',project:'Project 0',version:'v1',goal:'First\\n\\n<em>plain</em>',acceptance:'Check',
+ phases:[],runtime:null,snapshots:{items:snapshots,perPhaseLimit:10,truncated:false}}
 const lang=document.documentElement.lang
 const client={listMappings:async()=>[]}
 function App(){
  const [open,toggle]=useState(false)
  return <>
   <ProjectList initial={projects} lang={lang} ports={{}}/>
+  <VersionRecord data={record} lang={lang==='en'?'en':'zh'} onExport={(_,json)=>window.exported=json}/>
   <ProjectCreateForm projects={projects} lang={lang} ports={{create:()=>new Promise((_,reject)=>{
     window.failWrite=()=>reject(Error('NETWORK'))
   })}}/>
@@ -66,6 +75,32 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             expect(search).to_have_value('')
             expect(listing.get_by_role('combobox')).to_have_value('')
             expect(listing.locator('tbody tr')).to_have_count(12)
+            listing.locator('.ux-overview button').nth(2).click()
+            expect(listing.locator('tbody tr')).to_have_count(1)
+            expect(listing.locator('tbody')).to_contain_text('Project 1')
+            listing.get_by_role('button',name='Reset list' if lang=='en' else '重置列表').click()
+            expect(listing.locator('tbody tr')).to_have_count(12)
+            expect(search).to_be_focused()
+            listing.locator('.ux-overview button').nth(1).click()
+            listing.get_by_role('button',name='Project 0',exact=True).click()
+            versions=page.locator('.ux-versions')
+            versions.get_by_label('v1',exact=True).check()
+            versions.locator('.ux-overview button').nth(1).click()
+            expect(versions.locator('tbody tr')).to_have_count(1)
+            expect(versions.locator('tbody')).to_contain_text('v2')
+            expect(versions.locator('.list-hint')).to_contain_text('v1')
+            versions.locator('.ux-overview button').first.click()
+            expect(versions.get_by_label('v1',exact=True)).to_be_checked()
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.get_by_role('button',name='Projects' if lang=='en' else '项目',exact=True).click()
+            record=page.locator('.version-record')
+            expect(record.locator('.ux-brief dd').first.locator('p')).to_have_count(2)
+            expect(record.locator('em')).to_have_count(0)
+            record.get_by_role('searchbox').fill('Beta')
+            expect(record.locator('ol li')).to_have_count(1)
+            expect(record.locator('ol li')).to_contain_text('Beta')
+            record.get_by_role('button',name='Export JSON' if lang=='en' else '导出 JSON').click()
+            assert page.evaluate('JSON.parse(window.exported).snapshots.items.length')==2
             form=page.locator('.project-create')
             name=form.locator('input[name=name]')
             name.fill('Project 1')

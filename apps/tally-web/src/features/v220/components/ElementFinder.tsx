@@ -10,7 +10,7 @@ export function ElementFinder({en}:{en:boolean}){
  const [opened,setOpened]=useState(false)
  return <>
  <details className="element-directory" onToggle={e=>setOpened(e.currentTarget.open)}>
-  <summary>{en?'Component directory':'组件目录'} · R10.5</summary>
+  <summary>{en?'Component directory':'组件目录'} · R10.6</summary>
   {opened&&<Suspense fallback={<p role="status">{en?'Loading…':'正在加载…'}</p>}><Directory en={en}/></Suspense>}
  </details>
  <details className="element-finder">

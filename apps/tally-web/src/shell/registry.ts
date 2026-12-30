@@ -246,7 +246,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
    return head(load(async()=>{
     const data=await request<VersionRecordData>('version-record'+query({projectId:recordProject,versionId:recordVersion}))
     if(data.projectId!==recordProject||data.versionId!==recordVersion)throw Error('SCOPE')
-    return h(VersionRecord,{data,lang:language==='en'?'en':'zh'})
+    return h(VersionRecord,{key:JSON.stringify([recordProject,recordVersion]),data,lang:language==='en'?'en':'zh'})
    }))
   }
   if(page==='project-new'){

@@ -1,5 +1,5 @@
 import {useEffect,useRef} from 'react'
-import {mountProgress} from '../../../elements/r105/ui/progress.mjs'
+import {mountProgress} from '../../../elements/r106/ui/progress.mjs'
 
 // The HTTP write has no cancellation contract. Only show indeterminate progress.
 export function Pending({label}:{label:string}){

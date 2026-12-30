@@ -24,22 +24,22 @@ const http={async read(path){
 const root=createRoot(document.getElementById('root'))
 function paint(){
  root.render(location.hash.includes('taskId=')?<h1>{location.hash}</h1>:
-  <Workbench http={http} subject="reader" projects={projects} timeZone="Asia/Yangon"/>)
+  <Workbench http={http} subject="reader" projects={projects} timeZone="Asia/Yangon" stage={location.hash==="#/implementation"?"implementation":undefined}/>)
 }
 window.onhashchange=paint
 paint()
 """
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     js = pathlib.Path(tmp, "main.js")
-    subprocess.run([str(root / "node_modules/.bin/esbuild"), "--bundle", "--loader=tsx", "--jsx=automatic",
-                    "--outfile=" + str(js)], input=script, cwd=root, text=True, check=True)
+    subprocess.run(['node','-e',"require('esbuild').buildSync({stdin:{contents:require('fs').readFileSync(0,'utf8'),loader:'tsx',resolveDir:process.cwd()},jsx:'automatic',bundle:true,outfile:process.argv[1]})",str(js)], input=script, cwd=root, text=True, check=True)
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     page = browser.new_page()
     page.route("**/*",lambda r: r.fulfill(content_type="text/html", body='<div id="root"></div>'))
     page.goto("http://localhost/#/workbench")
     page.add_style_tag(path=str(js.with_suffix(".css")))
     page.add_script_tag(path=str(js))
-    expect(page.locator("th")).to_have_text(["项目","版本","流程","任务","进度","开始时间","完成时间"])
+    expect(page.locator("th")).to_have_text(["项目","版本","流程","任务","进度"])
+    expect(page.get_by_role("group",name="本页任务").locator("strong")).to_have_text(["2","2","0"])
     expect(page.locator("tbody a")).to_have_count(2)
     project, version = page.locator("select").nth(0),page.locator("select").nth(1)
     project.select_option("P")
@@ -59,5 +59,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.get_by_text("刷新").click()
     expect(page.get_by_role("alert")).to_contain_text("连接中断")
     expect(page.locator("tbody")).to_have_count(0)
+    page.evaluate("window.offline=false")
+    page.get_by_role("button",name="重新读取").click()
+    expect(page.locator("tbody a")).to_have_count(1)
+    page.goto("http://localhost/#/implementation")
+    expect(page.locator("th")).to_have_text(["项目","版本","流程","任务","进度","开始时间","完成时间"])
     browser.close()
     print("W03_BROWSER_PASS")

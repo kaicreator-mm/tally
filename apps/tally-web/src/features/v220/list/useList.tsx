@@ -2,8 +2,8 @@ import {useRef,useState,type ReactNode} from 'react'
 import {pageOf} from '../../../elements/views.ts'
 
 type Options<T>={en:boolean,search?:string,sorts:Record<string,string>,
- project:(row:T)=>Record<string,string|number|boolean>,actions?:ReactNode[],scope?:string}
-export function useList<T>(rows:readonly T[],{en,search,sorts,project,actions=[],scope=''}:Options<T>){
+ project:(row:T)=>Record<string,string|number|boolean>,actions?:ReactNode[],scope?:string,resetScope?:()=>void}
+export function useList<T>(rows:readonly T[],{en,search,sorts,project,actions=[],scope='',resetScope}:Options<T>){
  const [query,find]=useState(''),[order,sort]=useState(''),[position,move]=useState({scope,page:1})
  const field=useRef<HTMLInputElement>(null)
  const orderField=useRef<HTMLSelectElement>(null)
@@ -19,8 +19,8 @@ export function useList<T>(rows:readonly T[],{en,search,sorts,project,actions=[]
    {Object.entries(sorts).flatMap(([key,label])=>['+','-'].map(sign=>
     <option key={sign+key} value={sign+key}>{label} {sign==='+'?'↑':'↓'}</option>))}
   </select>
-  {(query||order)&&<button type="button" onClick={()=>{
-    find('');sort('');go(1);(field.current??orderField.current)?.focus()
+  {(query||order||resetScope)&&<button type="button" onClick={()=>{
+    find('');sort('');resetScope?.();go(1);(field.current??orderField.current)?.focus()
    }}>{en?'Reset list':'重置列表'}</button>}
   <span role="status">{en?total+' results':'共 '+total+' 条'}</span>
   {pages>1&&<>

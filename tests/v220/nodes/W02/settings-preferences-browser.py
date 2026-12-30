@@ -26,7 +26,7 @@ createRoot(document.getElementById('root')).render(<App/>)
 """
 with TemporaryDirectory() as d, sync_playwright() as pw:
     js = Path(d, 'app.js')
-    run(['node', str(root/'node_modules/esbuild/bin/esbuild'), '--bundle', '--loader=tsx', '--jsx=automatic', '--outfile='+str(js)], input=source, cwd=root, text=True, check=True)
+    run(['node','-e',"require('esbuild').buildSync({stdin:{contents:require('fs').readFileSync(0,'utf8'),loader:'tsx',resolveDir:process.cwd()},jsx:'automatic',bundle:true,outfile:process.argv[1]})",str(js)], input=source, cwd=root, text=True, check=True)
     b = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     p = b.new_page()
     p.set_default_timeout(4000)
@@ -34,6 +34,11 @@ with TemporaryDirectory() as d, sync_playwright() as pw:
     p.add_script_tag(path=str(js))
     button = lambda name: p.get_by_role('button', name=name, exact=True)
 
+    p.get_by_label('背景').select_option('light')
+    expect(p.get_by_text('更改尚未保存')).to_be_visible()
+    button('撤销更改').click()
+    expect(p.get_by_label('背景')).to_have_value('system')
+    assert p.evaluate('window.preferenceCalls.length') == 0
     p.get_by_label('语言').select_option('en')
     p.get_by_label('背景').select_option('dark')
     button('保存').click()

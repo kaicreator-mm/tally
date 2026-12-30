@@ -4,8 +4,8 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {dirname,join} from 'node:path'
 import assert from 'node:assert/strict'
-const commit='9dafa58caf7beb205658f4fc600666b855f582d6'
-const out='apps/tally-web/src/elements/r105'
+const commit='08ff01c8d2b8bba5e77e58dba1ff1e6b06c6e8ea'
+const out='apps/tally-web/src/elements/r106'
 const read=p=>execFileSync('git',['-C',process.argv[2],'show',commit+':'+p],{encoding:'utf8'})
 const sha256={}
 function write(name,body){
@@ -14,7 +14,7 @@ function write(name,body){
  writeFileSync(path,body)
  sha256[name]=createHash('sha256').update(body).digest('hex')
 }
-for(const file of ['core/fields','core/graph','ui/lifecycle','ui/shared','ui/progress']){
+for(const file of ['core/fields','core/graph','core/localization','core/config','core/scope','core/kv','core/document','ui/lifecycle','ui/shared','ui/progress']){
  const src=read('packages/'+file+'.mjs')
  write(file+'.mjs',src.replace('@kaicreator/de-core/fields','../core/fields.mjs'))
 }
@@ -38,5 +38,8 @@ write('catalog.json',JSON.stringify(rows,null,2)+'\n')
 const shared='apps/tally-web/src/elements/r7/ui/index.mjs'
 const projections=read('packages/ui/index.mjs')
 assert.equal(readFileSync(shared,'utf8').replaceAll('\r\n','\n'),projections)
+const collection=read("packages/ui/collection.mjs")
+assert.equal(readFileSync("apps/tally-web/src/elements/r7/ui/collection.mjs","utf8").replaceAll("\r\n","\n"),collection)
+const collectionSha256=createHash("sha256").update(collection).digest("hex")
 const projectionsSha256=createHash('sha256').update(projections).digest('hex')
-write('pin.json',JSON.stringify({repository:'kaicreator-mm/domain-elements',commit,count:rows.length,projectionsSha256,sha256},null,2)+'\n')
+write('pin.json',JSON.stringify({repository:'kaicreator-mm/domain-elements',commit,count:rows.length,projectionsSha256,collectionSha256,sha256},null,2)+'\n')

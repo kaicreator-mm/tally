@@ -165,7 +165,7 @@
     "effects": [],
     "layer": "Operation",
     "family": "Artifact",
-    "description": "清单与不可变引用，待支持非 Git 来源"
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
   },
   {
     "id": "core.draft.sync",
@@ -1630,6 +1630,67 @@
     "description": "原生进度与取消请求"
   },
   {
+    "id": "core.localization.localization",
+    "aliases": [],
+    "symbol": "localization",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./localization",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Application",
+    "family": "Localization",
+    "description": "语言回退与 Intl 格式化"
+  },
+  {
+    "id": "core.search.sqliteSearch",
+    "aliases": [],
+    "symbol": "sqliteSearch",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./search",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Data",
+    "family": "Search",
+    "description": "作用域内的 SQLite FTS5 字面子串匹配"
+  },
+  {
+    "id": "core.document.documentBlocks",
+    "aliases": [],
+    "symbol": "documentBlocks",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./document",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Content",
+    "family": "Document",
+    "description": "有界 UTF-8 和 Markdown 来源行块"
+  },
+  {
     "id": "executor.check",
     "aliases": [
       "执行检查",
@@ -1985,7 +2046,7 @@
     ],
     "layer": "Operation",
     "family": "Artifact",
-    "description": "清单与不可变引用，待支持非 Git 来源"
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
   },
   {
     "id": "artifact.inspect",
@@ -2017,7 +2078,7 @@
     ],
     "layer": "Operation",
     "family": "Artifact",
-    "description": "清单与不可变引用，待支持非 Git 来源"
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
   },
   {
     "id": "artifact.verify",
@@ -2052,7 +2113,7 @@
     ],
     "layer": "Operation",
     "family": "Artifact",
-    "description": "清单与不可变引用，待支持非 Git 来源"
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
   },
   {
     "id": "artifact.resolve",
@@ -2084,7 +2145,7 @@
     ],
     "layer": "Operation",
     "family": "Artifact",
-    "description": "清单与不可变引用，待支持非 Git 来源"
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
   },
   {
     "id": "git.status",
