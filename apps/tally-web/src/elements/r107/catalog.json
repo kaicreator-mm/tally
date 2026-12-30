@@ -1691,6 +1691,72 @@
     "description": "有界 UTF-8 和 Markdown 来源行块"
   },
   {
+    "id": "agent.model.generate",
+    "aliases": [],
+    "symbol": "generate",
+    "package": "@kaicreator/de-agent",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./model",
+    "inputs": [],
+    "outputs": [],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "model",
+      "network",
+      "host-callback"
+    ],
+    "layer": "Intelligence",
+    "family": "Model",
+    "description": "由宿主绑定兼容 HTTP 后端，结构化生成并校验"
+  },
+  {
+    "id": "core.dataset.importJsonl",
+    "aliases": [],
+    "symbol": "importJsonl",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./dataset",
+    "inputs": [],
+    "outputs": [],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Data",
+    "family": "Dataset",
+    "description": "JSONL 逐行校验、分批暂存与原始摘要核对"
+  },
+  {
+    "id": "core.media.probeMedia",
+    "aliases": [],
+    "symbol": "probeMedia",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./media",
+    "inputs": [],
+    "outputs": [],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "process",
+      "network",
+      "host-callback"
+    ],
+    "layer": "Content",
+    "family": "Media",
+    "description": "通过 Executor 调用 ffprobe 读取音视频流属性"
+  },
+  {
     "id": "executor.check",
     "aliases": [
       "执行检查",

@@ -800,7 +800,7 @@ export function ContinuityResume(props: ContinuityResumeProps) {
       </div>
       <div data-testid="resume-dag" className="c08-dag">
         {dagLayout.nodes.length === 0 ? <p className="list-empty">{t('noTasks')}</p>
-          : dagLayout.view ? <DagCanvas rows={dagLayout.view.rows} label={n => `${n.key.phase}/${n.key.taskId}`} item={n => {
+          : dagLayout.view ? <DagCanvas en={locale === 'en'} rows={dagLayout.view.rows} label={n => `${n.key.phase}/${n.key.taskId}`} item={n => {
             const href = safeTaskHref(n.key, linkScope)
             const st = [...(model?.completed ?? []), ...(model?.pendingVerification ?? [])].find(x => x.taskKey.taskId === n.key.taskId)
             return <div className="c08-dag-node">

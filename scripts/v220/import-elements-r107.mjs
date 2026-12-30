@@ -4,8 +4,8 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {dirname,join} from 'node:path'
 import assert from 'node:assert/strict'
-const commit='08ff01c8d2b8bba5e77e58dba1ff1e6b06c6e8ea'
-const out='apps/tally-web/src/elements/r106'
+const commit='7901d1d765310d78b94c4691b84f06d847528616'
+const out='apps/tally-web/src/elements/r107'
 const read=p=>execFileSync('git',['-C',process.argv[2],'show',commit+':'+p],{encoding:'utf8'})
 const sha256={}
 function write(name,body){
@@ -14,7 +14,7 @@ function write(name,body){
  writeFileSync(path,body)
  sha256[name]=createHash('sha256').update(body).digest('hex')
 }
-for(const file of ['core/fields','core/graph','core/localization','core/config','core/scope','core/kv','core/document','ui/lifecycle','ui/shared','ui/progress']){
+for(const file of ['core/fields','core/graph','core/localization','core/config','core/scope','core/kv','core/document','ui/lifecycle','ui/shared','ui/progress','ui/graph']){
  const src=read('packages/'+file+'.mjs')
  write(file+'.mjs',src.replace('@kaicreator/de-core/fields','../core/fields.mjs'))
 }
@@ -35,6 +35,7 @@ for(const row of JSON.parse(read('packages/cli/index.json')).descriptors){
 assert.equal(meta.size,0)
 write('catalog.json',JSON.stringify(rows,null,2)+'\n')
 // The existing browser projections are byte-identical. Verify before sharing them.
+assert.equal(readFileSync('apps/tally-web/src/elements/r7/core/dag.mjs','utf8').replaceAll('\r\n','\n'),read('packages/core/dag.mjs'))
 const shared='apps/tally-web/src/elements/r7/ui/index.mjs'
 const projections=read('packages/ui/index.mjs')
 assert.equal(readFileSync(shared,'utf8').replaceAll('\r\n','\n'),projections)

@@ -1,7 +1,7 @@
 import {FilterBar} from '../shared/FilterBar.tsx'
 import {useState} from 'react'
-import catalog from '../../../elements/r106/catalog.json'
-import pin from '../../../elements/r106/pin.json'
+import catalog from '../../../elements/r107/catalog.json'
+import pin from '../../../elements/r107/pin.json'
 
 const indexed=catalog.map(row=>({row,text:[row.id,row.family,row.layer,row.description,row.symbol,
  row.package,row.subpath,row.packageVersion,row.use,...row.aliases,...row.runtime,...row.effects,

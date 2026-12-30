@@ -1,4 +1,4 @@
-import {localization} from '../../../elements/r106/core/localization.mjs'
+import {localization} from '../../../elements/r107/core/localization.mjs'
 
 const zh={
  page:'本页任务',waiting:'等待执行',failed:'失败',projects:'项目概览',all:'全部项目',unbound:'未绑定仓库',noVersion:'暂无版本',

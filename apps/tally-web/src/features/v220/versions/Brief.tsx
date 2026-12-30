@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {documentBlocks} from '../../../elements/r106/core/document.mjs'
+import {documentBlocks} from '../../../elements/r107/core/document.mjs'
 
 // Keep the plain text fallback during parsing, and render no supplied markup.
 function Paragraphs({text}:{text:string}){

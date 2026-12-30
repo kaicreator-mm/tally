@@ -1,4 +1,4 @@
-import {validateSchema} from '../../../elements/r106/core/fields.mjs'
+import {validateSchema} from '../../../elements/r107/core/fields.mjs'
 
 // Validate each pair independently so long, valid lists retain Host compatibility.
 const pair={type:'array',minItems:2,maxItems:2,items:{type:'number'}}

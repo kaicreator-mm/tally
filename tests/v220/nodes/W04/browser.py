@@ -8,7 +8,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as api:
  p.set_default_timeout(4000)
  def mount(src):
   file=Path(tmp,'view.js')
-  subprocess.run([str(root/'node_modules/.bin/esbuild'),'--bundle','--loader=tsx','--jsx=automatic','--outfile='+str(file)],input="import {createRoot} from 'react-dom/client';const root=createRoot(document.getElementById('root'));"+src,text=True,cwd=root,check=True)
+  subprocess.run(['node','-e',"require('esbuild').buildSync({stdin:{contents:require('fs').readFileSync(0,'utf8'),loader:'tsx',resolveDir:process.cwd()},jsx:'automatic',bundle:true,outfile:process.argv[1]})",str(file)],input="import {createRoot} from 'react-dom/client';const root=createRoot(document.getElementById('root'));"+src,text=True,cwd=root,check=True)
   p.set_content('<div id="root"></div>')
   p.add_script_tag(path=str(file))
  btn=lambda title:p.get_by_role("button",name=title,exact=True)
@@ -28,4 +28,43 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as api:
  expect(btn('执行').first).to_be_disabled()
  btn('A · A').nth(3).press('Enter')
  assert p.evaluate('window.opened')=='testing'
+ p.set_viewport_size(dict(width=390,height=820))
+ p.add_style_tag(path=str(root/'src/shell/views/shell.css'))
+ p.locator('#root').evaluate("e=>e.className='w01-main'")
+ stage=p.locator('.task-stage').first
+ stage.get_by_label('定位任务').select_option('C')
+ cards=stage.locator('article')
+ expect(cards.nth(2)).to_be_focused()
+ expect(stage.locator('path[data-trace=true]')).to_have_count(2)
+ cards.nth(2).press('ArrowLeft')
+ expect(cards.first).to_be_focused()
+ stage.get_by_role('button',name='纵向布局').click()
+ cards.first.press('ArrowRight')
+ expect(cards.nth(1)).to_be_focused()
+ cards.nth(1).press('ArrowDown')
+ expect(cards.nth(2)).to_be_focused()
+ stage.locator('.ux-links button').first.click()
+ expect(cards.first).to_be_focused()
+ assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+ stage.get_by_label('任务状态').select_option('active')
+ expect(stage.locator('ol > li')).to_have_count(1)
+ stage.get_by_role('button',name='清除筛选').click()
+ expect(stage.get_by_role('searchbox')).to_be_focused()
+ assert p.evaluate('window.opened')=='testing'
+ p.goto('about:blank')
+ mount("""
+ import {StageView} from './src/features/v220/tasks/StageView.tsx'
+ const scope={projectId:'p',versionId:'v',phase:'implementation'}
+ window.sent=window.reads=0
+ root.render(<StageView lang="en" graph={{...scope,revision:1,nodes:[{key:{...scope,taskId:'A'},goal:'Build',dependsOn:[]}]}}
+  status={{A:{state:'READY',ready:true,reviewed:true,gaps:[]}}} reviewed gaps={[]}
+  action={()=>{window.sent++;return new Promise((_,reject)=>window.rejectRun=reject)}} reload={async()=>{window.reads++}}/>)
+ """)
+ btn('Run').click()
+ expect(btn('Run')).to_be_disabled()
+ expect(p.locator('.ux-pending progress')).to_be_visible()
+ p.evaluate('window.rejectRun()')
+ btn('Reload status').click()
+ expect(btn('Run')).to_be_disabled()
+ assert p.evaluate('[window.sent,window.reads]')==[1,1]
  b.close()

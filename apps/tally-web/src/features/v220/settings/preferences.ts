@@ -1,5 +1,5 @@
-import {config} from '../../../elements/r106/core/config.mjs'
-import {memoryStorage} from '../../../elements/r106/core/kv.mjs'
+import {config} from '../../../elements/r107/core/config.mjs'
+import {memoryStorage} from '../../../elements/r107/core/kv.mjs'
 import type {Lang} from '../../../i18n/v220/W02/index.ts'
 
 export type Preferences={language:Lang,background:string,concurrency:number}

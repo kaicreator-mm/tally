@@ -1,4 +1,7 @@
-import {useState} from 'react'
+import {DagCanvas} from './DagCanvas.tsx'
+export {DagCanvas} from './DagCanvas.tsx'
+import {Pending} from '../shared/Feedback.tsx'
+import {useRef,useState} from 'react'
 import {parseTaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
 import type {Graph,NodeSpec,Status} from './index.ts'
 import type {TaskKey} from '../../../../../../packages/tally-contracts/src/index.ts'
@@ -44,21 +47,14 @@ const text={
    CHANGED:'Ran with changes',NO_CHANGE:'Ran with no changes',EXITED:'Process exited (success unconfirmed)',FAILED:'Failed',UNKNOWN:'Unknown'} as Record<string,string>}
 }
 export function SerialList({rows,item,label}:Nodes){return <ol>{rows.flat().map(n=><li key={n.key.taskId} aria-label={label?.(n)}>{item(n)}</li>)}</ol>}
-export function DagCanvas({rows,item,label}:Nodes){
- const points=new Map<string,{x:number,y:number}>()
- const cardH=210,height=Math.max(1,...rows.map(r=>r.length))*238
- rows.forEach((row,i)=>row.forEach((n,j)=>points.set(n.key.taskId,{x:10+i*312,y:height*(j+.5)/row.length-cardH/2})))
- return <div className="task-canvas" tabIndex={0} style={{overflow:'auto'}}><div style={{width:rows.length*312,height,position:'relative'}}>
- <svg aria-hidden="true" width="100%" height={height}>{rows.flat().map(n=>{
-  const b=points.get(n.key.taskId)!
-  return n.dependsOn.map(k=>{const a=points.get(k.taskId)!
-   return <path key={JSON.stringify([k.taskId,n.key.taskId])} d={'M'+(a.x+266)+' '+(a.y+cardH/2)+' H'+(b.x-26)+' V'+(b.y+cardH/2)+' H'+b.x+' l-7 -4 m7 4 l-7 4'} stroke="currentColor" fill="none"/>})
- })}</svg>{rows.flat().map(n=>{const a=points.get(n.key.taskId)!
- return <article key={n.key.taskId} aria-label={label?.(n)} style={{position:'absolute',left:a.x,top:a.y,padding:12,width:266,height:cardH,overflow:'auto',boxSizing:'border-box'}}>{item(n)}</article>})}
- </div></div>
-}
 export function GraphDiff({changes}:{changes:string[]}){return <ul>{changes.map((c,i)=><li key={i}>{c}</li>)}</ul>}
 export function StageView(p:Props){
+ const {projectId,versionId,phase,revision}=p.graph
+ return <Stage key={JSON.stringify([projectId,versionId,phase,revision])} {...p}/>
+}
+function Stage(p:Props){
+ const field=useRef<HTMLInputElement>(null)
+ const [refreshing,refresh]=useState(false)
  const [busy,set]=useState(false),[error,fail]=useState(false)
  const lang:Lang=p.lang??'zh',t=labels[lang],cx=text[lang]
  const [query,search]=useState(''),[filter,choose]=useState('all')
@@ -91,10 +87,10 @@ export function StageView(p:Props){
  const showGraph=!filtered&&(display??mode)==='dag'
  const matches=filtered?rows.flat().filter(n=>{
   const s=p.status[n.key.taskId]
-  const include=filter==='all'||(filter==='ready'&&ready&&s&&canRun(s)&&!s.observe)||
+  const include=filter==='all'||(filter==='active'&&['RUNNING','PAUSED','PAUSE_REQUESTED','START_REQUESTED','CANCEL_REQUESTED'].includes(s?.state??''))||(filter==='ready'&&ready&&s&&canRun(s)&&!s.observe)||
    (filter==='blocked'&&!isCompleted(s)&&!!(s?.gaps.length||s?.state==='BLOCKED'||s?.state==='FAILED'))||
    (filter==='done'&&isCompleted(s))
-  return include&&[n.key.taskId,n.goal,executorText(n),...(s?.gaps??[])].join(' ').toLowerCase().includes(needle)
+  return include&&[n.key.taskId,n.goal,executorText(n),s?.state,stateText(s),stateHint(s),...n.dependsOn.map(k=>k.taskId),...(children.get(n.key.taskId)??[]),...(s?.gaps??[])].join(' ').toLowerCase().includes(needle)
  }):[]
  async function send(name:'patch'|'run'|'pause'|'cancel'|'observe',key?:TaskKey){
   if(busy||error)return
@@ -125,19 +121,24 @@ export function StageView(p:Props){
  <span>{cx.completed(done,total)}</span></div>
  {p.diff&&<details><summary>{t[2]}</summary><GraphDiff changes={p.diff.changes}/>
  <button disabled={!p.diff.approved||!p.diff.digest||busy||error} onClick={()=>send('patch')}>{t[4]}</button></details>}
- {error&&<p role="alert">{t[10]}</p>}
- {!!total&&<div className="element-tools">
-  <input type="search" placeholder={en?'Task, executor or gap':'搜索任务、执行者或缺口'} aria-label={en?'Find tasks':'搜索任务'} value={query} onChange={e=>search(e.target.value)}/>
+ {(busy||refreshing)&&<Pending label={refreshing?(en?'Refreshing status…':'正在刷新状态…'):(en?'Awaiting host confirmation…':'正在等待宿主确认…')}/>}
+ {error&&<p role="alert">{t[10]} <button disabled={refreshing} onClick={async()=>{
+  refresh(true)
+  try{await p.reload()}catch{/* Keep actions locked until a new snapshot arrives. */}finally{refresh(false)}
+ }}>{en?'Reload status':'重新读取状态'}</button></p>}
+ {!!total&&<div className="element-tools r9-tools ux-list-tools">
+  <input ref={field} type="search" placeholder={en?'Task, executor, status, dependency or gap':'搜索任务、执行者、状态、依赖或缺口'} aria-label={en?'Find tasks':'搜索任务'} value={query} onChange={e=>search(e.target.value)}/>
   <select aria-label={en?'Task status':'任务状态'} value={filter} onChange={e=>choose(e.target.value)}>
    <option value="all">{en?'All tasks':'全部任务'}</option>
    <option value="ready">{en?'Runnable':'可执行'}</option>
+   <option value="active">{en?'In progress or paused':'进行中或已暂停'}</option>
    <option value="blocked">{en?'Gaps or failures':'有缺口或失败'}</option>
    <option value="done">{en?'Completed':'已完成'}</option>
   </select>
   {filtered?<><span role="status">{matches.length} / {total}</span>
-   <button onClick={()=>{choose('all');search('')}}>{en?'Clear filters':'清除筛选'}</button></>:<>
+   <button onClick={()=>{choose('all');search('');field.current?.focus()}}>{en?'Clear filters':'清除筛选'}</button></>:<>
    <button aria-pressed={showGraph} onClick={()=>switchView('dag')}>{en?'Graph':'依赖图'}</button>
    <button aria-pressed={!showGraph} onClick={()=>switchView('list')}>{en?'List':'列表'}</button></>}
  </div>}
- {filtered&&!matches.length?<p>{en?'No matching tasks':'没有匹配的任务'}</p>:showGraph?<DagCanvas rows={rows} item={item} label={cardLabel}/>:<SerialList rows={filtered?[matches]:rows} item={item} label={cardLabel}/>}</section>
+ {filtered&&!matches.length?<p>{en?'No matching tasks':'没有匹配的任务'}</p>:showGraph?<DagCanvas en={en} rows={rows} item={item} label={cardLabel}/>:<SerialList rows={filtered?[matches]:rows} item={item} label={cardLabel}/>}</section>
 }

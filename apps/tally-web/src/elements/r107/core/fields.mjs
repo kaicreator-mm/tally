@@ -127,3 +127,22 @@ export function interactionReply(prompt,response){
   }
   return structuredClone(response)
 }
+
+// JSON.parse accepts duplicate names. Check decoded keys before binding fields.
+export function parseJson(raw){
+  check(typeof raw==='string','INVALID_JSON')
+  let data
+  try{data=JSON.parse(raw)}catch{check(false,'INVALID_JSON')}
+  // JSON syntax is already checked. Decode escaped property names before comparison.
+  const stack=[]
+  for(const [token] of raw.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}]/g)){
+    if(token==='{')stack.push(new Set())
+    else if(token==='}')stack.pop()
+    else if(token.endsWith(':')){
+      const name=JSON.parse(token.slice(0,-1))
+      check(!stack.at(-1).has(name),'DUPLICATE_FIELD')
+      stack.at(-1).add(name)
+    }
+  }
+  return data
+}

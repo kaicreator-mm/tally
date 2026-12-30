@@ -1,11 +1,11 @@
 {
   "repository": "kaicreator-mm/domain-elements",
-  "commit": "08ff01c8d2b8bba5e77e58dba1ff1e6b06c6e8ea",
-  "count": 101,
+  "commit": "7901d1d765310d78b94c4691b84f06d847528616",
+  "count": 104,
   "projectionsSha256": "cad4b468f18281bbcd349cba84cb8264f93e8ae63e6a57210774bbab7988b2e9",
   "collectionSha256": "c8bc1082613e538343253fc495925ae7a325ede741f17cdde70be063cc2b5a14",
   "sha256": {
-    "core/fields.mjs": "ae22883534ac5f967366009382b092121f32dcf21dec2b7fe3e2e6076d8f4033",
+    "core/fields.mjs": "284bbb3a679752640dd09102ff3641049bc0b4933d27d5d9a2573633d4825613",
     "core/graph.mjs": "9e9f0e2ab012d4f3ae4ebedf644bb95c10bc37074534a577d4a545005e80a4fc",
     "core/localization.mjs": "d3a0cbef20793ad213308fe2bb1d563b7281470c1fba4f9596f3fb544ccdd59c",
     "core/config.mjs": "18f0759c888a1c3321be97163f9668fe080f0651772c9e693cf90f4c7ca78ff8",
@@ -15,6 +15,7 @@
     "ui/lifecycle.mjs": "80924beec9c4ef855b813482babc8738e3c50875250130da87c7af0852560ff7",
     "ui/shared.mjs": "9678f39b2e234b37c2b47e8e59ea55a06925f9bfdc97554a7a5fd669922043fc",
     "ui/progress.mjs": "4fc95353e2f3fac46cf16864253e7721bf99ba1d942aad826099d75ec786e791",
-    "catalog.json": "5f91e0c3bcab6913eebd3081461ade022e4ccbc189511bccf063f25ddd02554a"
+    "ui/graph.mjs": "952aa0eff62723aea3b9b5a60affed4514d0440174ca57271abd652198664763",
+    "catalog.json": "1236923e640e0ee0b6d697b4f656dfa442db74eeb546877a429235e13d597284"
   }
 }
