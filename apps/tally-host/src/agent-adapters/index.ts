@@ -80,11 +80,25 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   // reconciliation reads first and only backfills after the executor confirms a real run.
   const managed=io.registerAttempts===true&&!!io.archive.recordAttempt
   let backfill=false,skipArchive=false
+  const finished=(error:unknown)=>!!error&&typeof error==='object'&&'code' in error&&error.code==='ATTEMPT_FINISHED'
+  const record=async(input:Parameters<Attempts['recordAttempt']>[1])=>{
+   try{await io.archive.recordAttempt(permit.claim.subject,input)}catch(error){
+    if(finished(error)){skipArchive=true;return}
+    throw error
+   }
+  }
   if(managed){
    if(!reconcile)await io.archive.recordAttempt(permit.claim.subject,attempt())
    else if(io.archive.listAttempts){
-    const page=await io.archive.listAttempts(permit.claim.subject,permit.proposal.node.key,{limit:200})
-    const found=page.data.find(row=>row.attempt.attemptId===id)
+    let cursor:string|undefined,found:undefined|{finished:boolean}
+    for(let pages=0;pages<100&&!found;pages++){
+     const page=await io.archive.listAttempts(permit.claim.subject,permit.proposal.node.key,{limit:200,...(cursor?{cursor}:{})})
+     const hit=page.data.find(row=>row.attempt.attemptId===id)
+     if(hit)found=hit
+     else cursor=page.nextCursor
+     if(!cursor)break
+    }
+    check(found||!cursor,'ATTEMPT_PAGE_LIMIT')
     skipArchive=found?.finished===true
     backfill=!found
    }else backfill=true
@@ -99,7 +113,7 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   check(receipt.id===id&&receipt.proposal===permit.proposal.digest&&receipt.profile===cmd.profile&&
     receipt.scope.commandPin===cmd.pin&&receipt.scope.workspace===cmd.workspace&&
     receipt.scope.operationId===cmd.operation,'RECEIPT')
-  if(managed&&backfill&&!skipArchive)await io.archive.recordAttempt(permit.claim.subject,attempt())
+  if(managed&&backfill&&!skipArchive)await record(attempt())
   const elapsed=(receipt.endedAt??io.now?.()??Date.now())-receipt.startedAt
   const exit=receipt.tree?.exit
   const result:AgentObservation={id,inputDigest:cmd.inputDigest,driver:cmd.adapter,version:cmd.version,
@@ -107,7 +121,7 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
     first:'NOT_OBSERVABLE',tree:null,changes:0}
   if(receipt.state==='CANCELLED'){
    if(managed&&!skipArchive)
-    await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),contractExitCode(exit?.code??1),[],true))
+    await record(attempt(new Date(receipt.endedAt??Date.now()).toISOString(),contractExitCode(exit?.code??1),[],true))
    return result
   }
   if(receipt.state==='CANCEL_REQUESTED')return result
@@ -127,9 +141,12 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   const bytes=Buffer.from(JSON.stringify(result))
   const logRef={schemaVersion:1 as const,attemptId:id,kind:'log' as const,stream:'executor',seq:1,
    ref:{kind:'text' as const,refId:'cli_'+digest({id,pin:cmd.pin}),digest:sha(bytes),label:'CLI',mediaType:'text/plain',origin:cmd.adapter}}
-  if(!skipArchive)await io.archive.appendResource(permit.claim.subject,logRef,bytes)
+  if(!skipArchive)try{await io.archive.appendResource(permit.claim.subject,logRef,bytes)}catch(error){
+   if(!finished(error))throw error
+   skipArchive=true
+  }
   if(managed&&!skipArchive)
-   await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),contractExitCode(exit.code),[logRef]))
+   await record(attempt(new Date(receipt.endedAt??Date.now()).toISOString(),contractExitCode(exit.code),[logRef]))
   recheck()
   return result
 }

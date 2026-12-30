@@ -154,10 +154,23 @@ test('repeated reconciliation of a finished Attempt is read-only',async t=>{
  const {go,io}=await setup(t)
  await go()
  io.registerAttempts=true
- io.archive.listAttempts=async()=>({data:[{attempt:{attemptId:'att1'},finished:true}]})
+ let pages=0
+ io.archive.listAttempts=async()=>++pages===1?{data:[],nextCursor:'next'}:{data:[{attempt:{attemptId:'att1'},finished:true}]}
  io.archive.recordAttempt=async()=>{throw Error('ATTEMPT_FINISHED')}
  io.archive.appendResource=async()=>{throw Error('ATTEMPT_FINISHED')}
  assert.equal((await go(true)).state,'CHANGED')
+ assert.equal(pages,2)
+})
+test('a concurrent finished transition during backfill is idempotent',async t=>{
+ const {go,io}=await setup(t)
+ await go()
+ io.registerAttempts=true
+ io.archive.listAttempts=async()=>({data:[]})
+ let writes=0
+ io.archive.recordAttempt=async()=>{writes++;throw {code:'ATTEMPT_FINISHED'}}
+ io.archive.appendResource=async()=>{throw Error('unexpected archive write')}
+ assert.equal((await go(true)).state,'CHANGED')
+ assert.equal(writes,1)
 })
 test('a finished cancellation never blocks the terminal cancel observation',async t=>{
  const {f,go,io}=await setup(t)
