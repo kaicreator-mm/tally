@@ -1,6 +1,6 @@
 # Tally v2.2.0 R10 · Business Domain Package 扩展架构
 
-[R10.1–R10.4 实施与验证记录](FOUNDATION.md) · 以下为原始设计基线，当前状态以实施记录为准。
+[R10.1–R10.4 实施与验证记录](FOUNDATION.md) · [Windows 本地联合验证](LOCAL_VALIDATION.md) · [验证经验](EXPERIENCE.md) · 以下为原始设计基线，当前状态以实施记录为准。
 
 [版本 #670](https://github.com/kaicreator-mm/tally/issues/670) · [任务 #783](https://github.com/kaicreator-mm/tally/issues/783) · [草稿 #784](https://github.com/kaicreator-mm/tally/pull/784) · ADS 4.18.0
 

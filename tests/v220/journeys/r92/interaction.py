@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         evidence.mkdir(parents=True,exist_ok=True)
     bundle = Path(tmp)/'interaction.js'
     subprocess.run(['node','-e',"require('esbuild').buildSync({stdin:{contents:require('fs').readFileSync(0,'utf8'),loader:'tsx',resolveDir:process.cwd()},jsx:'automatic',bundle:true,outfile:process.argv[1]})",str(bundle)],
-                   input=source, cwd=web, text=True, check=True)
+                   input=source, cwd=web, text=True, encoding='utf-8', check=True)
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     for width in [390,1280]:
         for lang,theme in [('zh-CN','light'),('en','dark')]:

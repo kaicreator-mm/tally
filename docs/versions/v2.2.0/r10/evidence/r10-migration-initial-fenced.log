@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "<WORKSPACE>\tally\tally-i783-k3\tests\v220\nodes\R10\migration.py", line 133, in start
+    ready = json.loads(first)
+  File "C:\Python314\Lib\json\__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Python314\Lib\json\decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\json\decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WORKSPACE>\tally\tally-i783-k3\tests\v220\nodes\R10\migration.py", line 298, in <module>
+    run()
+    ~~~^^
+  File "<WORKSPACE>\tally\tally-i783-k3\tests\v220\nodes\R10\migration.py", line 212, in run
+    proc, port = start(ROOT, current, upgrade, current_pin)
+                 ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKSPACE>\tally\tally-i783-k3\tests\v220\nodes\R10\migration.py", line 137, in start
+    raise AssertionError({'first': first, 'stdout': out, 'stderr': err})
+AssertionError: {'first': '', 'stdout': '', 'stderr': "file:///<USER>/AppData/Local/Temp/r10-r92-migration-ly8c1892/R10%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:153\n  if(generation.mode!=='ACTIVE'||generation.build!==pin)throw Error('FENCED')\n                                                              ^\n\nError: FENCED\n    at startInstalled (file:///<USER>/AppData/Local/Temp/r10-r92-migration-ly8c1892/R10%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:153:63)\n    at async file:///<USER>/AppData/Local/Temp/r10-r92-migration-ly8c1892/R10%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:187:24\n\nNode.js v24.21.0\n"}

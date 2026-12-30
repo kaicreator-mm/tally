@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<WORKSPACE>\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 535, in <module>
+    run()
+    ~~~^^
+  File "<WORKSPACE>\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 445, in run
+    set_scale(scale)
+    ~~~~~~~~~^^^^^^^
+  File "<WORKSPACE>\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 185, in set_scale
+    result = execute(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+                      scale_driver, '-Scale', scale], timeout=60)
+  File "<WORKSPACE>\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 135, in execute
+    assert result.returncode == expected, entry
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'args': ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '<WORKSPACE>/_tmp/tally-i783-k3/tools/set-display-scale.ps1', '-Scale', '100'], 'exit': 1, 'stdout': '', 'stderr': "DISPLAY_SCALE_COMBOBOX_NOT_FOUND\n\ufffd\ufffd\ufffd\ufffd��\ufffd\ufffd C:\\xDev\\kAiCreator\\_tmp\\tally-i783-k3\\tools\\set-display-scale.ps1:24 \ufffd\u05b7\ufffd: 20\n+ if (-not $combo) { throw 'DISPLAY_SCALE_COMBOBOX_NOT_FOUND' }\n+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : OperationStopped: (DISPLAY_SCALE_COMBOBOX_NOT_FOUND:String) [], RuntimeException\n    + FullyQualifiedErrorId : DISPLAY_SCALE_COMBOBOX_NOT_FOUND\n \n"}

@@ -1,0 +1,21 @@
+✔ isolated service commits once despite lost reply, live owner and interruption while observing (1093.582ms)
+ℹ {"id":"db2d1b689724a204edb34a849317a9e274f3b25f78bf29ffa4a948cdebef71a7","writes":["db2d1b689724a204edb34a849317a9e274f3b25f78bf29ffa4a948cdebef71a7","ccc92d12224e6ce560cb90dfe4f49502e1efa8d57f5b95b6e7f18a8db5b91dc3"],"trace":[["after","identity","",null],["after","start","",null],["after","submit","",null],["live","identity","",null],["live","inspect","RUNNING",5],["live","observe","",null],["live","blocked","OWNER_UNPROVEN",null],["interrupted","identity","",null],["interrupted","inspect","RUNNING",5],["interrupted","observe","",null],["recover","identity","",null],["recover","inspect","RUNNING",5],["recover","observe","",null],["recover","observe","",null],["recover","start","",null],["recover","submit","",null],["recover","observe","",null],["recover","recovered","",null]],"result":{"type":"recovered","proof":{"revision":13,"delivery":"acknowledged","phase":"SUCCEEDED","value":7},"next":{"revision":9,"delivery":"acknowledged","phase":"SUCCEEDED","value":7}}}
+✔ cut before sending stays unresolved, no dispatch to replace an unknown effect (488.7195ms)
+✔ a second process cannot charge the same resource through another run (532.2383ms)
+ℹ [["after","identity","",null],["after","start","",null],["after","submit","",null],["compete","identity","",null],["compete","inspect","RUNNING",5],["compete","start","",null],["compete","blocked","CONTROL_STOPPED",null]]
+✔ known identity alone cannot reopen a missing database or a rolled-back run (1129.8693ms)
+ℹ [["seed","identity","",null],["seed","start","",null],["seed","seeded","",null],["after","identity","",null],["after","inspect","CREATED",0],["after","submit","",null],["live","identity","",null],["live","inspect","RUNNING",5],["live","observe","",null],["live","blocked","OWNER_UNPROVEN",null],["recover","blocked","SDK_REFUSED",null],["recover","identity","",null],["recover","inspect","CREATED",0],["recover","blocked","ROLLBACK",null]]
+✔ lost response, read-only observation and exact receipt handoff (3.5718ms)
+✔ unknown effects, mixed identities and rolled back state stay isolated (0.5064ms)
+✔ default closed without U1 evidence and current execution budget (0.2185ms)
+✔ the SDK can resume an interrupted RUNNING root only after original ID settlement (1.1906ms)
+✔ stale or unbound original IDs cannot spend readback budget (1.0832ms)
+✔ handoff must remain scoped to the same lease across result retrieval (0.3317ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3312.4773
