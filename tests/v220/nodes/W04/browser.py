@@ -60,11 +60,73 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as api:
   status={{A:{state:'READY',ready:true,reviewed:true,gaps:[]}}} reviewed gaps={[]}
   action={()=>{window.sent++;return new Promise((_,reject)=>window.rejectRun=reject)}} reload={async()=>{window.reads++}}/>)
  """)
- btn('Run').click()
+ btn('Run').dblclick()
  expect(btn('Run')).to_be_disabled()
  expect(p.locator('.ux-pending progress')).to_be_visible()
+ assert p.evaluate('window.sent')==1
  p.evaluate('window.rejectRun()')
  btn('Reload status').click()
  expect(btn('Run')).to_be_disabled()
  assert p.evaluate('[window.sent,window.reads]')==[1,1]
+ p.goto('about:blank')
+ mount("""
+ import {StageView} from './src/features/v220/tasks/StageView.tsx'
+ const scope={projectId:'p',versionId:'v',phase:'implementation'}
+ const graph={...scope,revision:1,nodes:[{key:{...scope,taskId:'A'},goal:'Build',dependsOn:[]}]}
+ window.sent=window.reads=0
+ const render=status=>root.render(<StageView lang="en" graph={graph} status={{A:status}} reviewed gaps={[]}
+  action={async()=>{window.sent++;throw new Error('response lost')}} reload={async()=>{window.reads++;render({state:'RUNNING',ready:false,reviewed:true,gaps:[],canPause:true})}}/>)
+ render({state:'READY',ready:true,reviewed:true,gaps:[]})
+ """)
+ btn('Run').click()
+ btn('Reload status').click()
+ expect(btn('Request pause')).to_be_enabled()
+ assert p.evaluate('[window.sent,window.reads]')==[1,1]
+ p.goto('about:blank')
+ mount("""
+ import {StageView} from './src/features/v220/tasks/StageView.tsx'
+ const scope={projectId:'p',versionId:'v',phase:'implementation'}
+ const key={...scope,taskId:'A'}
+ const graph={...scope,revision:7,nodes:[{key,goal:'Controlled build',dependsOn:[]}]}
+ const running={state:'RUNNING',ready:false,reviewed:true,gaps:[],observe:true,canPause:true,canCancel:true}
+ const queue=[
+  {state:'RUNNING',ready:false,reviewed:true,gaps:[],observe:true,canPause:true,canCancel:true},
+  {state:'PAUSED',ready:false,reviewed:true,gaps:[],observe:true,canCancel:true},
+  {state:'CANCELLED',ready:false,reviewed:true,gaps:[],observe:false,canPause:false,canCancel:false}
+ ]
+ window.calls=[];window.reads=0;window.states=[running.state]
+ const view=status=>root.render(<StageView lang="en" graph={graph} status={{A:status}} reviewed gaps={[]}
+  action={async(name,revision,k)=>{window.calls.push({name,revision,key:k})}}
+  reload={async()=>{window.reads++;const next=queue.shift();if(next){window.states.push(next.state);view(next)}await new Promise(r=>setTimeout(r,0))}}/>)
+ view(running)
+ """)
+ task_key={'projectId':'p','versionId':'v','phase':'implementation','taskId':'A'}
+ expect(p.get_by_text('RUNNING',exact=True)).to_be_visible()
+ btn('Check status').click()
+ expect(btn('Request pause')).to_be_enabled()
+ expect(p.locator('.ux-pending')).to_have_count(0)
+ expect(p.get_by_text('RUNNING',exact=True)).to_be_visible()
+ assert p.evaluate('window.calls')==[{'name':'observe','revision':7,'key':task_key}]
+ assert p.evaluate('[window.reads,window.states]')==[1,['RUNNING','RUNNING']]
+ btn('Request pause').click()
+ expect(p.get_by_text('PAUSED',exact=True)).to_be_visible()
+ expect(p.locator('.ux-pending')).to_have_count(0)
+ assert p.evaluate('window.calls')==[
+  {'name':'observe','revision':7,'key':task_key},
+  {'name':'pause','revision':7,'key':task_key},
+ ]
+ assert p.evaluate('[window.reads,window.states]')==[2,['RUNNING','RUNNING','PAUSED']]
+ btn('Cancel run').click()
+ expect(p.get_by_text('CANCELLED',exact=True)).to_be_visible()
+ expect(p.locator('.ux-pending')).to_have_count(0)
+ assert p.evaluate('window.calls')==[
+  {'name':'observe','revision':7,'key':task_key},
+  {'name':'pause','revision':7,'key':task_key},
+  {'name':'cancel','revision':7,'key':task_key},
+ ]
+ assert p.evaluate('[window.reads,window.states]')==[3,['RUNNING','RUNNING','PAUSED','CANCELLED']]
+ expect(btn('Request pause')).to_have_count(0)
+ expect(btn('Cancel run')).to_have_count(0)
+ expect(btn('Run')).to_be_disabled()
+ expect(p.get_by_role('alert')).to_have_count(0)
  b.close()

@@ -55,7 +55,9 @@ export function StageView(p:Props){
 function Stage(p:Props){
  const field=useRef<HTMLInputElement>(null)
  const [refreshing,refresh]=useState(false)
- const [busy,set]=useState(false),[error,fail]=useState(false)
+ const [busy,set]=useState(false),[failedStatus,fail]=useState<Props['status']|null>(null)
+ // Only a fresh Host snapshot releases the observe-only lock for an unconfirmed action.
+ const error=failedStatus===p.status
  const lang:Lang=p.lang??'zh',t=labels[lang],cx=text[lang]
  const [query,search]=useState(''),[filter,choose]=useState('all')
  const [display,switchView]=useState<'dag'|'list'|null>(null)
@@ -95,7 +97,7 @@ function Stage(p:Props){
  async function send(name:'patch'|'run'|'pause'|'cancel'|'observe',key?:TaskKey){
   if(busy||error)return
   set(true)
-  try{await p.action(name,g.revision,key,name==='patch'?p.diff?.digest:undefined);await p.reload()}catch{fail(true)}finally{set(false)}
+  try{await p.action(name,g.revision,key,name==='patch'?p.diff?.digest:undefined);await p.reload()}catch{fail(p.status)}finally{set(false)}
  }
  const item=(n:NodeSpec)=>{
   const s=p.status[n.key.taskId],hint=stateHint(s)
