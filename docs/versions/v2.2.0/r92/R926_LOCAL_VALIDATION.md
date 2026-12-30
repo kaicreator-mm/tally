@@ -71,7 +71,7 @@ R9.2.3 文档指向的原始目录 `D:\xDev\_tmp\tally-i785-r922-ux-k3\r923\` �
 
 材料性尝试保留在 [attempts.json](evidence/r926/attempts.json)：
 
-1. **GitHub 运输**：直连 fetch 连接重置；通过本机代理刷新 bare 镜像后，从本地镜像快进到指定 HEAD/TREE。没有改写分支历史。
+1. **GitHub 运输**：直连 fetch 连接重置；通过本机代理刷新 bare 镜像后，从本地镜像快进到指定 HEAD/TREE。首次代理 push 仍被重置；CC-LAN200 的 gh 预检也发生 TLS 握手超时，因此没有传输 bundle 或凭证。随后本机以 HTTP/1.1 重试 push 成功。没有制造空提交或改写分支历史。
 2. **原生夹具参数**：100% 第一次把 `no_viewport` 误传给 `chromium.launch`，页面尚未启动；改到 `browser.new_page` 后运行。这是测试脚本错误，不是产品缺陷。
 3. **原生坐标取整**：100% 第二次 Q1 按住前后的 y 坐标相差约 0.314 CSS px，追踪栏和打开计数均未变化。保留该失败，将原生 DPI 取整容差设为 1 CSS px；核心“追踪不提前变化、只打开一次、零执行”断言未放宽。
 4. **阶段默认视图**：100% 第三次在 implementation 的两节点串行图仍处产品默认列表视图，脚本直接找 `article` 失败；先实际点击“依赖图”再检查新图状态。未把默认列表行为误报为旧图残留。

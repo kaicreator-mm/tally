@@ -7,6 +7,13 @@
     "productChange": false
   },
   {
+    "area": "transport",
+    "attempt": "initial push and LAN fallback preflight",
+    "result": "FAIL",
+    "detail": "The first proxied push was reset. CC-LAN200 gh preflight then hit a TLS handshake timeout, so no bundle or credentials were transferred. A local HTTP/1.1 push retry succeeded; no empty commit or history rewrite was used.",
+    "productChange": false
+  },
+  {
     "area": "native harness",
     "attempt": "100% attempt 1",
     "result": "FAIL",
