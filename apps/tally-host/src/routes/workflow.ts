@@ -1,4 +1,4 @@
-import {waiting} from './engineering.ts'
+import {waiting,businessDigest,currentProof} from './engineering.ts'
 import {ledgerWrite,verificationBarrier} from '../dispatch/verifier-runs.ts'
 import {latestProof,type RunProof} from './receipts.ts'
 import {dispatcher} from '../dispatch/index.ts'
@@ -240,7 +240,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   const dependenciesTerminal=(plan:Plan,node:Graph['nodes'][number])=>{
    for(const dep of node.dependsOn){
     if(project||node.key.taskId==='QA'){
-     const proof=latestProof(db,dep)
+     const proof=project?currentProof(db,c.actor,dep):latestProof(db,dep)
      if(proof?.plan!==plan.digest||proof.state!=='CHANGED')return false
      continue
     }
@@ -316,6 +316,8 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    if(current)return {id,state:current.state,reason:current.reason,attemptId:current.attempt,requestId:id}
    if(waiting(db,node.key,c.actor)||!dependenciesTerminal(plan,node))throw deny()
    const job=jobFor(node,cp,plan)
+   const businessPin=project?businessDigest(db,c.actor,node.key):undefined
+   if(businessPin===null)throw deny()
    const prepared=project?.prepare(job)
    if(prepared?.blocked)return {id,state:'WAITING',reason:prepared.blocked,requestId:id}
    const kind=project?'engineering':'simulation'
@@ -386,7 +388,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    try{await archive.recordAttempt(c.actor as Id,{...identity,endedAt:new Date().toISOString(),
     exitCode:outcome.ok?0:1,outputs})}
    catch{archiveError=archiveError??'ATTEMPT_FINISH_REFUSED'}
-   proof={task:job.taskId,actor:c.actor,plan:plan.digest,instruction:job.instruction,
+   proof={...(businessPin?{businessDigest:businessPin}:{}),task:job.taskId,actor:c.actor,plan:plan.digest,instruction:job.instruction,
     ...(prepared?.baseInputDigest?{baseInputDigest:prepared.baseInputDigest,correctionUsed:!!prepared.correctionUsed}:{}),
     inputDigest:String(outcome.detail.inputDigest??identity.inputDigest),
     output:String(outcome.detail.output??''),candidate:String(outcome.detail.candidate??''),

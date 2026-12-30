@@ -1,3 +1,4 @@
+import {targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,rmSync} from 'node:fs'
@@ -5,7 +6,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {registerMigrations,registerRoutes} from '../../../../apps/tally-host/src/routes/index.ts'
 import {createNew} from '../../../../apps/tally-host/src/storage/index.ts'
-import {waiting} from '../../../../apps/tally-host/src/routes/engineering.ts'
+import {businessDigest,waiting} from '../../../../apps/tally-host/src/routes/engineering.ts'
 import {browser,ORIGIN,PASSWORD} from '../H01/fixtures.mjs'
 const base='/api/v1/'
 test('two projects, wait, FIT, bound recipe, negative finding and stable provenance',async t=>{
@@ -69,4 +70,38 @@ test('two projects, wait, FIT, bound recipe, negative finding and stable provena
  assert.ok((await read(b)).outputs[0].inputs.includes(m.id))
  await post(c,'produce',{task:'milestone',label:m.label,body:'replaced'},409)
  check(await client.send('POST',base+'engineering',{...a,revision:0,action:'configure',domains:['engineering']}),409)
+
+ // Simulate completed software receipts, then change the inputs after QA.
+ const soft=await make('Software')
+ const candidate='c'.repeat(64)
+ const initial=businessDigest(store,'builder',{...soft,phase:'testing',taskId:'QA'})
+ assert.ok(initial)
+ const inserted=store.transact(store.snapshot().revision,tx=>{
+  for(const task of ['D1','IT','Q1','Q2','Q3','QA']){
+   const key={...soft,phase:['D1','IT'].includes(task)?'implementation':'testing',taskId:task}
+   const proof={businessDigest:initial,actor:task==='QA'?'qa':'builder',instruction:'ACCEPT '+candidate,candidate,task,output:'release',plan:'p',report:'a'.repeat(64),inputDigest:'b'.repeat(64)}
+   tx.run('INSERT INTO chat_thread VALUES(?,?,?,?,?,?,?,?,?)',[task,proof.actor,targetKey({kind:'TASK',key}),'{}',1,1,1,1,1])
+   tx.run('INSERT INTO chat_outbox VALUES(?,?,?,?)',[task,task,1,'{}'])
+   tx.run('INSERT INTO dispatch_requests VALUES(?,?,?,?,?)',[task,task,task,1,JSON.stringify({state:'CHANGED',id:task,proof})])
+  }
+ })
+ assert.equal(inserted.kind,'applied')
+ const release={task:'QA',label:'build-1'}
+ await post(soft,'produce',release)
+ const old=(await read(soft)).outputs[0]
+ const review={id:old.id,sha:old.sha,reason:'review'}
+ const pending={...link,task:'D1'}
+ await post(soft,'link',pending)
+ await post(soft,'accept',review,409)
+ await post(soft,'produce',{...release,label:'build-2'},409)
+ await post(soft,'link',{...pending,id:row.id})
+ await post(soft,'accept',review,409)
+ await post(soft,'produce',{...release,label:'build-3'},409)
+ assert.equal((await read(soft)).outputs[0].review,null)
+ await post(soft,'unlink',{...pending,id:row.id})
+ await post(soft,'link',{...pending,id:row.id,task:'QA'})
+ await post(soft,'produce',{...release,label:'build-4'},409)
+ store.transact(store.snapshot().revision,tx=>tx.run('DELETE FROM grants WHERE project_id=?',[a.projectId]))
+ await post(soft,'produce',{...release,label:'build-5'},403)
+ await post(soft,'produce',{task:'milestone',label:'Unrelated',body:'Independent'})
 })

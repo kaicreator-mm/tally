@@ -3,7 +3,7 @@ import {targetKey,type TaskKey} from '../../../../packages/tally-contracts/src/t
 import type {StageProof} from '../../../../packages/tally-engineering-business/v220.ts'
 
 // Every later attempt supersedes prior evidence, even while pending or failed.
-export type RunProof=StageProof&{baseInputDigest?:string,correctionUsed?:boolean,instruction:string,output:string,inputDigest:string,requestId:string}
+export type RunProof=StageProof&{businessDigest?:string,baseInputDigest?:string,correctionUsed?:boolean,instruction:string,output:string,inputDigest:string,requestId:string}
 export function latestProof(store:Store,key:TaskKey):RunProof|null{
  const row=store.select<{body:string}>(`SELECT r.body FROM dispatch_requests r
   JOIN chat_outbox o ON o.request=r.id JOIN chat_thread t ON t.id=o.thread

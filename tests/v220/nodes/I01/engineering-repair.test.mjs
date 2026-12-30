@@ -132,6 +132,7 @@ test('project graph binds receipts across actual dispatch, retry, independent QA
  assert.equal(outcomes.at(-1).reason,undefined)
  const [saved]=store.select('SELECT body FROM dispatch_requests WHERE id=?',[outcomes.at(-1).id],1)
  assert.equal(JSON.parse(saved.body).reason,null)
+ assert.match(JSON.parse(saved.body).proof.businessDigest,/^[a-f0-9]{64}$/)
  assert.ok(provider(context('operations')))
  assert.equal(checks.length,4)
  const before=provider(context('testing','bob'))

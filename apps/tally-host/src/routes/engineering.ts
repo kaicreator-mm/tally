@@ -6,6 +6,7 @@ import {screened} from '../../../../packages/tally-data-business/src/index.ts'
 import {fitInputs} from '../../../../packages/tally-model-business/src/index.ts'
 import {compare} from '../../../../packages/tally-research-business/src/index.ts'
 import {specialize} from '../elements/r8/port.mjs'
+import type {TaskKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import {latestProof} from './receipts.ts'
 
 export const engineeringMigration=migration('engineering/1',tx=>{
@@ -48,6 +49,30 @@ export function businessContext(db:Store,actor:string,s:Scope,task:string){
  })
  if(!inputs.length&&config.domains.join(',')==='engineering,software')return []
  return [JSON.stringify({domains:selected.domains,rules:selected.rules,inputs})]
+}
+// A later stage consumes earlier stages. Q2 and Q3 are siblings.
+const ancestors:Record<string,string[]>={
+ PRD:[],ARCH:['PRD'],D1:['PRD','ARCH'],IT:['PRD','ARCH','D1'],
+ Q1:['PRD','ARCH','D1','IT'],Q2:['PRD','ARCH','D1','IT','Q1'],
+ Q3:['PRD','ARCH','D1','IT','Q1'],QA:['PRD','ARCH','D1','IT','Q1','Q2','Q3']
+}
+export function businessDigest(db:Store,actor:string,key:TaskKey){
+ const s={project:key.projectId,version:key.versionId}
+ const task=key.taskId
+ const p=profile(db,s)
+ const tasks=new Set([task,...(Object.hasOwn(ancestors,task)?ancestors[task]!:[])])
+ const links=p.links.filter(l=>tasks.has(l.task))
+ if(links.some(l=>!l.id))return null
+ const pins=links.map(l=>[l.task,l.project,l.version,l.kind,l.id,artifact(db,actor,l).sha])
+ return hash(JSON.stringify([p.domains,pins]))
+}
+export function currentProof(db:Store,actor:string,key:TaskKey){
+ const proof=latestProof(db,key)
+ if(!proof)return null
+ const binding=businessDigest(db,actor,key)
+ if(!binding)return null
+ // Legacy runs carry no input binding. Only the original default profile is compatible.
+ return (proof.businessDigest??hash(JSON.stringify([['engineering','software'],[]])))===binding?proof:null
 }
 function readable(db:Store,actor:string,s:Scope){
  return !!db.select('SELECT 1 FROM versions v JOIN grants g ON v.project_id=g.project_id WHERE g.account_id=? AND v.project_id=? AND v.version_id=? AND g.access IN (\'read\',\'write\')',[actor,s.project,s.version],1).length
@@ -98,7 +123,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   const inputs=required.map(l=>artifact(db,actor,l))
   let body='',kind='report',evidence:unknown
   if(task==='QA'){
-   const proof=(phase:'implementation'|'testing',taskId:string)=>latestProof(db,{projectId:project as Id,versionId:version as Id,phase,taskId:taskId as Id})
+   const proof=(phase:'implementation'|'testing',taskId:string)=>currentProof(db,actor,{projectId:project as Id,versionId:version as Id,phase,taskId:taskId as Id})
    const qa=proof('testing','QA'),build=proof('implementation','D1')
    if(!qa||!build||qa.state!=='CHANGED'||build.state!=='CHANGED'||!qa.candidate||qa.candidate!==build.candidate||
       qa.actor===build.actor||qa.instruction!=='ACCEPT '+qa.candidate)return fail(409)
@@ -143,17 +168,21 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  await recheck()
  const revision=db.snapshot().revision
  if(profile(db,scope).revision!==current.revision)return fail(409)
- for(const l of links)if(!readable(db,actor,l))return fail(403)
+ if(action==='link'){
+  const added=links.at(-1)!
+  if(!readable(db,actor,added))return fail(403)
+  if(added.id)artifact(db,actor,added)
+ }
  if(review||output){
   const record=output??db.select<Row>('SELECT * FROM engineering_outputs WHERE id=?',[String(input.id)],1)[0]!
   for(const l of JSON.parse(record.inputs) as Link[])artifact(db,actor,l)
   if(record.task==='QA'){
-   const qa=latestProof(db,{projectId:project as Id,versionId:version as Id,phase:'testing',taskId:'QA' as Id})
+   const qa=currentProof(db,actor,{projectId:project as Id,versionId:version as Id,phase:'testing',taskId:'QA' as Id})
    const e=JSON.parse(record.proof).evidence
-   if(qa?.state!=='CHANGED'||qa.candidate!==e.candidate||qa.requestId!==e.request)return fail(409)
+   if(!qa?.businessDigest||qa.state!=='CHANGED'||qa.candidate!==e.candidate||qa.requestId!==e.request)return fail(409)
    for(const task of ['D1','IT','Q1','Q2','Q3']){
-    const proof=latestProof(db,{projectId:project as Id,versionId:version as Id,phase:['IT','D1'].includes(task)?'implementation':'testing',taskId:task as Id})
-    if(proof?.state!=='CHANGED'||proof.candidate!==qa.candidate||
+    const proof=currentProof(db,actor,{projectId:project as Id,versionId:version as Id,phase:['IT','D1'].includes(task)?'implementation':'testing',taskId:task as Id})
+    if(!proof?.businessDigest||proof.state!=='CHANGED'||proof.candidate!==qa.candidate||
        (task.startsWith('Q')&&proof.plan!==qa.plan)||(task==='D1'&&hash(proof.output)!==record.sha))return fail(409)
    }
   }
