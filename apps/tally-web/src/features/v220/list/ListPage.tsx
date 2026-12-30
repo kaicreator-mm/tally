@@ -27,7 +27,7 @@ export type Column<T>={key:string,header:ReactNode,cell:(row:T)=>ReactNode,width
 export function DataTable<T>({rows,columns,rowKey,empty,className,caption,tableRef}:
  {rows:readonly T[],columns:readonly Column<T>[],rowKey:(row:T,index:number)=>string,empty?:ReactNode,
   className?:string,caption?:string,tableRef?:React.RefObject<HTMLTableElement>}){
-  if(rows.length===0)return empty===undefined?null:<div className="list-empty">{empty}</div>
+  if(rows.length===0)return empty===undefined?null:<div className="list-empty" role="status">{empty}</div>
   return <div className={className?'list-scroll '+className:'list-scroll'}>
     <table ref={tableRef}>{caption?<caption className="list-hint">{caption}</caption>:null}
       <thead><tr>{columns.map(column=><th key={column.key} scope="col"

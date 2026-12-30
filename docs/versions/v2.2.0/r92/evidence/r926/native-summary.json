@@ -1,0 +1,214 @@
+{
+  "status": "PASS",
+  "method": "Windows Settings display scale UIAutomation plus new native Chrome windows with no_viewport=true",
+  "initialDisplayScale": "175%",
+  "restoredDisplayScale": "175%",
+  "chrome": "159.0.8154.113",
+  "scales": [
+    {
+      "status": "PASS",
+      "requestedDisplayScale": 100,
+      "browser": "Windows native Google Chrome",
+      "browserVersion": "159.0.8154.113",
+      "noViewport": true,
+      "display": {
+        "devicePixelRatio": 1,
+        "innerWidth": 1249,
+        "innerHeight": 1437,
+        "outerWidth": 1265,
+        "outerHeight": 1532,
+        "screenWidth": 2560,
+        "screenHeight": 1600
+      },
+      "pointer": [
+        {
+          "taskId": "Q1",
+          "beforeTrace": null,
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        },
+        {
+          "taskId": "Q2",
+          "beforeTrace": "Q1",
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        },
+        {
+          "taskId": "Q3",
+          "beforeTrace": "Q2",
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        },
+        {
+          "taskId": "QA",
+          "beforeTrace": "Q3",
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        }
+      ],
+      "longNodes": {
+        "Q1": {
+          "clientHeight": 208,
+          "scrollHeight": 244
+        },
+        "Q2": {
+          "clientHeight": 208,
+          "scrollHeight": 313
+        }
+      },
+      "horizontalAndVertical": true,
+      "tabShiftTabArrows": true,
+      "keyboardTraceImmediate": true,
+      "phaseStateReset": true,
+      "dispatchActions": 0,
+      "reloadActions": 0,
+      "openCount": 5,
+      "fullTaskKeys": true,
+      "screenshots": [
+        "scale100-horizontal.png",
+        "scale100-vertical.png"
+      ]
+    },
+    {
+      "status": "PASS",
+      "requestedDisplayScale": 125,
+      "browser": "Windows native Google Chrome",
+      "browserVersion": "159.0.8154.113",
+      "noViewport": true,
+      "display": {
+        "devicePixelRatio": 1.25,
+        "innerWidth": 996,
+        "innerHeight": 1119,
+        "outerWidth": 1010,
+        "outerHeight": 1214,
+        "screenWidth": 2048,
+        "screenHeight": 1280
+      },
+      "pointer": [
+        {
+          "taskId": "Q1",
+          "beforeTrace": null,
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        },
+        {
+          "taskId": "Q2",
+          "beforeTrace": "Q1",
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        },
+        {
+          "taskId": "Q3",
+          "beforeTrace": "Q2",
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        },
+        {
+          "taskId": "QA",
+          "beforeTrace": "Q3",
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        }
+      ],
+      "longNodes": {
+        "Q1": {
+          "clientHeight": 208,
+          "scrollHeight": 244
+        },
+        "Q2": {
+          "clientHeight": 208,
+          "scrollHeight": 313
+        }
+      },
+      "horizontalAndVertical": true,
+      "tabShiftTabArrows": true,
+      "keyboardTraceImmediate": true,
+      "phaseStateReset": true,
+      "dispatchActions": 0,
+      "reloadActions": 0,
+      "openCount": 5,
+      "fullTaskKeys": true,
+      "screenshots": [
+        "scale125-horizontal.png",
+        "scale125-vertical.png"
+      ]
+    },
+    {
+      "status": "PASS",
+      "requestedDisplayScale": 150,
+      "browser": "Windows native Google Chrome",
+      "browserVersion": "159.0.8154.113",
+      "noViewport": true,
+      "display": {
+        "devicePixelRatio": 1.5,
+        "innerWidth": 1036,
+        "innerHeight": 905,
+        "outerWidth": 1050,
+        "outerHeight": 1000,
+        "screenWidth": 1707,
+        "screenHeight": 1067
+      },
+      "pointer": [
+        {
+          "taskId": "Q1",
+          "beforeTrace": null,
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        },
+        {
+          "taskId": "Q2",
+          "beforeTrace": "Q1",
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        },
+        {
+          "taskId": "Q3",
+          "beforeTrace": "Q2",
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        },
+        {
+          "taskId": "QA",
+          "beforeTrace": "Q3",
+          "heldRectStable": true,
+          "openedExactlyOnce": true
+        }
+      ],
+      "longNodes": {
+        "Q1": {
+          "clientHeight": 209,
+          "scrollHeight": 244
+        },
+        "Q2": {
+          "clientHeight": 209,
+          "scrollHeight": 313
+        }
+      },
+      "horizontalAndVertical": true,
+      "tabShiftTabArrows": true,
+      "keyboardTraceImmediate": true,
+      "phaseStateReset": true,
+      "dispatchActions": 0,
+      "reloadActions": 0,
+      "openCount": 5,
+      "fullTaskKeys": true,
+      "screenshots": [
+        "scale150-horizontal.png",
+        "scale150-vertical.png"
+      ]
+    }
+  ],
+  "coverage": [
+    "Q1/Q2/Q3/QA first pointer click",
+    "mouse down/two animation frames/mouse up",
+    "no early dependency expansion",
+    "exactly one full TaskKey open per click",
+    "long Chinese and English goals",
+    "horizontal and vertical layouts",
+    "Tab and Shift+Tab",
+    "arrow-key navigation and immediate keyboard trace",
+    "phase-switch graph state reset",
+    "zero dispatch and zero reload actions"
+  ],
+  "sensitiveData": "isolated synthetic fixture only"
+}

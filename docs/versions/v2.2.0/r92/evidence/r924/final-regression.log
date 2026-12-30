@@ -1,0 +1,14 @@
+Final regression summary - 2026-12-30T19:05:02+06:30
+Root: D:/xDev/tally/tally-i785-r922-ux-k3 (Node 24.21.0, pnpm 10.34.5)
+Pre-run git diff sha256 : f510801c820c153ce956f49a57e525c872f8616f29c37c4ef0b4d9816a033064
+Post-run git diff sha256: f510801c820c153ce956f49a57e525c872f8616f29c37c4ef0b4d9816a033064
+01-node-W04-W07-R8        exit=0
+02-node-R81-C08           exit=0
+03-web-unit-test          exit=0
+04-tsc-noEmit             exit=0
+05-web-build-manifest     exit=0
+06-runtime-gate           exit=0
+07-W04-browser            exit=0
+08-W07-browser            exit=0
+09-R8-browser             exit=0
+10-R91-installed          exit=0

@@ -1,0 +1,15 @@
+{
+  "repository": "kaicreator-mm/domain-elements",
+  "commit": "256af868685c7f1c97ff86e5ba825b3fc678d448",
+  "hashes": {
+    "core/graph.mjs": "9e9f0e2ab012d4f3ae4ebedf644bb95c10bc37074534a577d4a545005e80a4fc",
+    "core/fields.mjs": "284bbb3a679752640dd09102ff3641049bc0b4933d27d5d9a2573633d4825613",
+    "core/scope.mjs": "12e319d26c0750539adaad05561626d0a9b4e3f51ac3b2806c2476cf3e312afc",
+    "core/kv.mjs": "440cb7f20c5be64d245d5707c536ede7301922b480107b3ed5150174e589d276",
+    "core/config.mjs": "18f0759c888a1c3321be97163f9668fe080f0651772c9e693cf90f4c7ca78ff8",
+    "core/record.mjs": "7e7ffd68c47096ab33d172d9539612b8d81d57e1d67089166d13489a0b1797a7",
+    "core/search.mjs": "a22b1e9a8df88a56b6046aa42323a4342ba5074efa9757657d11e40f7dd6aa35",
+    "exchange/manifest.mjs": "37853223833e1281a68e8b06bccbfbba5f448af18cd429b139f9ba041731ae19",
+    "artifact/index.mjs": "68aed09ae67faa465a796a5527e4f83ebe8cb2200201e1350d32fb8156ceda9c"
+  }
+}

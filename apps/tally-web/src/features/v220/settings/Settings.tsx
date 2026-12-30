@@ -1,3 +1,6 @@
+import {preferenceDraft} from './preferences.ts'
+import {overview} from '../shared/overview.ts'
+import {Pending} from '../shared/Feedback.tsx'
 import {Instances,type InstanceReport} from './Instances.tsx'
 import {Repositories,type Repos} from './Repositories.tsx'
 import {useEffect,useRef,useState} from 'react'
@@ -18,26 +21,43 @@ export type Ports={
  exchange?:ExchangeBrowserPorts,
  expired?:()=>void,back?:()=>void,reload?:()=>void
 }
-export function Account({ports,lang,background='system',agentConcurrency=3,onPreferences}:{ports:Ports,lang:Lang,background?:string,agentConcurrency?:number,onPreferences?:(background:string,concurrency:number)=>void}){
+export function Account({ports,lang,subject='account',background='system',agentConcurrency=3,onPreferences}:{subject?:string,ports:Ports,lang:Lang,background?:string,agentConcurrency?:number,onPreferences?:(background:string,concurrency:number)=>void}){
  const t=labels[lang],[status,set]=useState(''),[busy,lock]=useState(false)
- const [language,setLanguage]=useState(lang),[backgroundValue,setBackgroundValue]=useState(background),[concurrency,setConcurrency]=useState(agentConcurrency)
- useEffect(()=>{setLanguage(lang);setBackgroundValue(background);setConcurrency(agentConcurrency)},[lang,background,agentConcurrency])
+ const {text}=overview(lang==='en')
+ const createDraft=()=>preferenceDraft(subject,{language:lang,background,concurrency:agentConcurrency})
+ const [draft,replace]=useState(createDraft)
+ const [values,show]=useState(()=>draft.read())
+ const {language,background:backgroundValue,concurrency}=values
+ const dirty=language!==lang||backgroundValue!==background||concurrency!==agentConcurrency
+ useEffect(()=>{
+  const next=createDraft()
+  replace(next);show(next.read())
+ },[subject,lang,background,agentConcurrency])
+ const update=(next:typeof values)=>{set('');show(next)}
  const preferences=ports.preferences,rotate=ports.rotate
  const canPrefs=typeof preferences==='function',canRotate=typeof rotate==='function'
- return <section><h2>{t[4]}</h2><form onSubmit={async e=>{
-  e.preventDefault();const data=new FormData(e.currentTarget)
+ return <section className="ux-account"><h2>{t[4]}</h2><form className="ux-preferences" aria-busy={busy} onSubmit={async e=>{
+  e.preventDefault();if(busy)return;const data=new FormData(e.currentTarget)
   let concurrency:number
   try{concurrency=validateAgentConcurrency(data.get('agentConcurrency'))}catch{set(t[15]);return}
   if(!preferences){set(t[15]);return}
   lock(true)
-  try{await preferences(data.get('language') as Lang,String(data.get('background')),concurrency);onPreferences?.(String(data.get('background')),concurrency);set(t[14])}catch{set(t[15])}finally{lock(false)}
- }}><label>{t[18]}<select name="language" value={language} onChange={e=>setLanguage(e.target.value as Lang)}><option>zh-CN</option><option>en</option></select></label>
- <label>{t[19]}<select name="background" value={backgroundValue} onChange={e=>setBackgroundValue(e.target.value)}><option>system</option><option>dark</option><option>light</option></select></label>
- <label>{lang==='en'?'Max concurrent tasks':'最大并发任务数'}<select name="agentConcurrency" value={String(concurrency)} onChange={e=>setConcurrency(Number(e.target.value))}>
+  try{
+   if(concurrency!==values.concurrency||data.get('language')!==language||data.get('background')!==backgroundValue)throw Error('PREFERENCES')
+   await preferences(language,backgroundValue,concurrency)
+   onPreferences?.(backgroundValue,concurrency);set(t[14])
+  }catch{set(t[15])}finally{lock(false)}
+ }}><label>{t[18]}<select name="language" value={language} disabled={busy} onChange={e=>update(draft.edit('language',e.target.value as Lang))}><option>zh-CN</option><option>en</option></select></label>
+ <label>{t[19]}<select name="background" value={backgroundValue} disabled={busy} onChange={e=>update(draft.edit('background',e.target.value))}><option>system</option><option>dark</option><option>light</option></select></label>
+ <label>{lang==='en'?'Max concurrent tasks':'最大并发任务数'}<select name="agentConcurrency" value={String(concurrency)} disabled={busy} onChange={e=>update(draft.edit('concurrency',Number(e.target.value)))}>
   {concurrencyRange.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
- <button disabled={busy||!canPrefs}>{t[11]}</button></form>
+ <div className="ux-pref-actions">
+ <button type="submit" disabled={busy||!canPrefs}>{t[11]}</button>
+ {dirty&&<><button type="button" disabled={busy} onClick={()=>update(draft.discard())}>{text('undo')}</button><span>{text('dirty')}</span></>}
+ </div></form>
+ {busy&&<Pending label={text('saving')}/>}
  <form onSubmit={async e=>{
-   e.preventDefault();const data=new FormData(e.currentTarget);e.currentTarget.reset()
+   e.preventDefault();if(busy)return;const data=new FormData(e.currentTarget);e.currentTarget.reset()
    if(!rotate){set(t[15]);return}
    lock(true)
    try{await rotate(String(data.get('old')),String(data.get('next')));set(t[24]);ports.expired?.()}catch{set(t[15])}finally{lock(false)}
@@ -174,14 +194,15 @@ function Panel({driveProjects,shared=false,projectId:contextProject,subject,lang
    :en?'The direct provider did not return a profile for this project.':'直连服务未返回该项目的配置。'}</p>:null}
   {status===t[15]?<p role="alert">{en?'The change was not confirmed. Check the session, revision and connection, then retry.':'操作未确认，请核对登录、版本和连接后重试。'}</p>:null}
  </fieldset>:null
- return <section><h2>{hasProject?`${t[21]} · ${projectId}`:t[21]}</h2><nav aria-label={en?'Settings sections':'设置分组'}>{tabs.map(k=>
-  <button type="button" key={k} aria-pressed={kind===k} disabled={busy} onClick={()=>{invalidate();setLlmKey('');setRemoveKey(false);choose(k)}}>{k==='System'?t[4]:k}</button>)}</nav>
+ return <section className="ux-settings"><h2>{shared?overview(en).text('shared'):hasProject?`${t[21]} · ${projectId}`:t[21]}</h2><nav className="ux-settings-sections" aria-label={en?'Settings sections':'设置分组'}>{tabs.map(k=>
+  <button type="button" key={k} aria-pressed={kind===k} disabled={busy||prefBusy||bindBusy} onClick={()=>{invalidate();setLlmKey('');setRemoveKey(false);choose(k)}}>{k==='System'?t[4]:k}</button>)}</nav>
+ {busy&&<Pending label={en?'Checking or saving configuration…':'正在检查或保存配置…'}/>}
  {!hasProject?<p role="status">{en?'No project selected. Project-scoped profile fields stay disabled until you choose a project; CLI inventory, SDK information, CI/GitHub guidance and System account remain available.':'未选择项目。项目配置字段在选择项目前不可用；仍可查看 CLI 清单、SDK 信息、CI/GitHub 指引与系统账户。'}</p>:null}
   {shared&&localOnly&&<p role="alert">{en?'Shared services unavailable':'共享服务不可用，请检查 Host 连接和账户权限'}</p>}
  {!shared&&localOnly&&kind!=='LLM'&&kind!=='Drive'?<p role="status">{en?'Project profile service is not connected (local-only). Project sections stay available for inspection and repair; account preferences can still be saved.':'项目配置服务未连接（local-only）。项目分组仍可查看与排查，账户偏好仍可保存。'}</p>:null}
  {kind==='System'?<section><h3>{en?'System account':'系统账户'}</h3>
   <dl><div><dt>{en?'Account':'账号'}</dt><dd>{accountName??subject}</dd></div><div><dt>{en?'Account ID':'账户标识'}</dt><dd>{subject}</dd></div></dl>
-  <Account ports={ports} lang={lang} background={backgroundValue} agentConcurrency={concurrency} onPreferences={(nextBackground,nextConcurrency)=>{setBackgroundValue(nextBackground);setConcurrency(nextConcurrency)}}/></section>
+  <Account subject={subject} ports={ports} lang={lang} background={backgroundValue} agentConcurrency={concurrency} onPreferences={(nextBackground,nextConcurrency)=>{setBackgroundValue(nextBackground);setConcurrency(nextConcurrency)}}/></section>
  :<>
   {kind==='LLM'?<section><h3>LLM {en?'direct connection':'直连'}</h3><p>{en?'Model requests go straight from this host to the configured provider. The key is written once, kept only on the host and never displayed again; each check verifies the model id against the provider’s live model list.':'模型请求由本机直连所配置的服务。密钥仅写入一次，只保存在 Host 上，之后不再显示；每次检查都会用服务的模型列表核对模型 ID。'}</p></section>:null}
   {kind==='Agent'?<section><h3>Agent CLI</h3>

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {targetKey} from '../../../../packages/tally-contracts/src/teams/index.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -40,9 +41,23 @@ test('two projects, wait, FIT, bound recipe, negative finding and stable provena
  await post(a,'produce',{task:'screen-fit',label:'fit1',body:JSON.stringify(sample)})
  const row=(await read(a)).outputs[0]
  assert.equal(row.kind,'dataset')
+ const manifest={...a,manifest:row.id,sha:row.sha}
+ const rejected=async q=>check(await host.handle({method:'GET',path:base+'engineering',query:q,cookie:client.cookie,origin:ORIGIN}),409)
+ await rejected(manifest)
+ assert.deepEqual((await read({...b,search:'fit1'})).items,[])
  await post(b,'link',{...link,id:row.id},409)
  await post(a,'accept',{id:row.id,sha:'wrong',reason:'review'},409)
  await post(a,'accept',{id:row.id,sha:row.sha,reason:'fixture only'})
+ const found=await read({...b,search:'FIT1'})
+ assert.deepEqual(found.items.map(x=>x.id),[row.id])
+ assert.equal('body' in found.items[0],false)
+ assert.deepEqual((await read({...a,search:'fit1'})).items,[])
+ await rejected({...manifest,...b})
+ await rejected({...manifest,sha:'bad'})
+ const receipt=await read(manifest)
+ assert.equal(receipt.manifest.files[0].sha256,row.sha)
+ assert.equal(receipt.manifest.files[0].bytes,Buffer.byteLength(row.body))
+ assert.equal(receipt.ref.project,a.projectId)
  await post(b,'link',{...link,id:row.id})
  assert.equal(waiting(store,{...b,taskId:'recipe'}),false)
  await post(b,'produce',recipe)
@@ -102,6 +117,80 @@ test('two projects, wait, FIT, bound recipe, negative finding and stable provena
  await post(soft,'link',{...pending,id:row.id,task:'QA'})
  await post(soft,'produce',{...release,label:'build-4'},409)
  store.transact(store.snapshot().revision,tx=>tx.run('DELETE FROM grants WHERE project_id=?',[a.projectId]))
+ assert.deepEqual((await read({...b,search:'fit1'})).items,[])
+ check(await host.handle({method:'GET',path:base+'engineering',query:manifest,cookie:client.cookie,origin:ORIGIN}),403)
  await post(soft,'produce',{...release,label:'build-5'},403)
  await post(soft,'produce',{task:'milestone',label:'Unrelated',body:'Independent'})
+})
+
+test('all artifact kinds preserve exact bytes and search uses only the latest 1000 delivered rows',async t=>{
+ const directory=mkdtempSync(join(tmpdir(),'r925-'))
+ const {store}=createNew({directory,namespace:'tally',migrations:registerMigrations()})
+ t.after(()=>{store.close();rmSync(directory,{recursive:true,force:true})})
+ const host=registerRoutes(store,{origin:ORIGIN}),client=browser(host)
+ const check=(r,status=200)=>{assert.equal(r.status,status,JSON.stringify(r.body));return r.body}
+ check(await client.send('POST',base+'session',{name:'owner',password:PASSWORD,firstRun:true}))
+ const projectId=check(await client.command(base+'projects',{commandId:'r925-project',action:'createProject',scope:{kind:'GLOBAL'},payload:{name:'Manifest matrix'}}),202).evidenceRefs[0]
+ const versionId=check(await client.command(base+'projects/'+projectId+'/versions',{commandId:'r925-v1',action:'createVersion',scope:{kind:'PROJECT',projectId,versionId:null},payload:{canonicalVersion:'v1'}}),202).evidenceRefs[0]
+ const siblingVersion=check(await client.command(base+'projects/'+projectId+'/versions',{commandId:'r925-v2',action:'createVersion',scope:{kind:'PROJECT',projectId,versionId:null},expectedRevision:1,payload:{canonicalVersion:'v2'}}),202).evidenceRefs[0]
+ const scope={projectId,versionId}
+ const read=async(query,status=200)=>check(await host.handle({method:'GET',path:base+'engineering',query,cookie:client.cookie,origin:ORIGIN}),status)
+ const digest=body=>createHash('sha256').update(Buffer.from(body,'utf8')).digest('hex')
+ const kinds=['dataset','report','software','model','recipe','milestone']
+ const bodies=Object.fromEntries(kinds.map(kind=>[kind,kind==='model'
+  ?'{"reference":"model-fixed-id","digest":"abc"}\r\n'
+  :`${kind} 你好 မင်္ဂလာပါ Café\r\nsecond line\r\n`]))
+ const inserted=store.transact(store.snapshot().revision,tx=>{
+  for(const kind of kinds){
+   const body=bodies[kind]
+   tx.run('INSERT INTO engineering_outputs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    [`artifact-${kind}`,projectId,versionId,kind,`Artifact ${kind}`,'milestone','owner','[]',body,digest(body),'{}','{"actor":"owner"}','2026-01-01T00:00:00.000Z'])
+  }
+  for(let i=0;i<=1000;i++){
+   const body=`body-${i}`,label=i===0?'oldest-needle':`common ${i}`
+   tx.run('INSERT INTO engineering_outputs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    [`bulk-${i}`,projectId,versionId,'report',label,'milestone','owner','[]',body,digest(body),'{}','{"actor":"owner"}','2026-01-01T00:00:00.000Z'])
+  }
+ })
+ assert.equal(inserted.kind,'applied')
+ for(const kind of kinds){
+  const id=`artifact-${kind}`,body=bodies[kind],sha=digest(body),query={...scope,manifest:id,sha}
+  const first=await read(query),second=await read(query)
+  assert.deepEqual(second,first)
+  assert.equal(first.manifest.schema,'domain-artifact/v2')
+  assert.equal(first.manifest.packageId,id)
+  assert.equal(first.manifest.handoffId,id)
+  assert.deepEqual(first.manifest.scope,{projectId,versionId})
+  assert.equal(first.manifest.source.id,id)
+  assert.equal(first.manifest.source.version,sha)
+  assert.equal(first.manifest.source.kind,kind==='dataset'?'dataset':'document')
+  assert.equal(first.manifest.files.length,1)
+  assert.equal(first.manifest.files[0].path,kind+(kind==='dataset'?'.jsonl':'.txt'))
+  assert.equal(first.manifest.files[0].kind,kind)
+  assert.equal(first.manifest.files[0].sha256,sha)
+  assert.equal(first.manifest.files[0].bytes,Buffer.byteLength(body,'utf8'))
+  assert.equal(first.ref.project,projectId)
+  assert.equal(first.ref.version,versionId)
+  assert.equal(first.ref.id,id)
+  assert.equal(second.ref.sha256,first.ref.sha256)
+  if(kind==='model'){
+   assert.equal(first.manifest.files[0].path,'model.txt')
+   assert.equal(JSON.stringify(first.manifest).toLowerCase().includes('weight'),false)
+  }
+ }
+ const report=bodies.report
+ await read({...scope,manifest:'artifact-report',sha:'0'.repeat(64)},409)
+ store.transact(store.snapshot().revision,tx=>tx.run('UPDATE engineering_outputs SET body=? WHERE id=?',['tampered','artifact-report']))
+ await read({...scope,manifest:'artifact-report',sha:digest(report)},409)
+ const found=await read({projectId,versionId:siblingVersion,search:'common'})
+ assert.equal(found.items.length,50)
+ assert.equal(found.more,true)
+ assert.equal(found.limited,true)
+ assert.equal(found.items.some(x=>x.id==='bulk-0'),false)
+ const oldest=await read({projectId,versionId:siblingVersion,search:'oldest-needle'})
+ assert.deepEqual(oldest.items,[])
+ assert.equal(oldest.limited,true)
+ const current=await read({...scope,search:'common'})
+ assert.deepEqual(current.items,[])
+ assert.equal(current.limited,false)
 })

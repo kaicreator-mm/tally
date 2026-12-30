@@ -7,6 +7,7 @@ import {once} from 'node:events'
 import {registerMigrations,registerRoutes,serveWeb} from '../../../../apps/tally-host/src/routes/index.ts'
 import {createNew,openKnown} from '../../../../apps/tally-host/src/storage/index.ts'
 import {browser,ORIGIN,PASSWORD} from '../H01/fixtures.mjs'
+import {scryptHasher} from '../../../../apps/tally-host/src/session/index.ts'
 function setup(t){
  const directory=mkdtempSync(join(tmpdir(),'tally-integration-'))
  const options={directory,namespace:'tally',migrations:registerMigrations()}
@@ -14,7 +15,7 @@ function setup(t){
  let store=result.store
  t.after(()=>{store.close();rmSync(directory,{recursive:true,force:true})})
  const mount=()=>registerRoutes(store,{origin:ORIGIN})
- return {host:mount(),reopen:()=>{store.close();store=openKnown(options).store;return mount()}}
+ return {host:mount(),store:()=>store,reopen:()=>{store.close();store=openKnown(options).store;return mount()}}
 }
 test('real HTTP first login and no-model host, unauthenticated requests stay denied',async t=>{
  const {host}=setup(t),server=serveWeb(host)
@@ -113,4 +114,29 @@ test('installed reads distinguish unavailable services from empty evidence and k
  const next=reopen()
  assert.deepEqual({... (await next.handle({method:'GET',path:'/api/v1/account/preferences',cookie:client.cookie})).body},prefs)
  assert.equal((await next.handle({method:'GET',path:'/api/v1/account/preferences'})).status,401)
+})
+
+test('account preferences stay isolated across actors and a cold reopen',async t=>{
+ const {host,reopen,store}=setup(t),owner=browser(host)
+ assert.equal((await owner.send('POST','/api/v1/session',{name:'owner',password:PASSWORD,firstRun:true})).status,200)
+ const db=store()
+ db.transact(db.snapshot().revision,tx=>{
+  tx.run('INSERT INTO accounts(account_id,name,password_hash,roles,session_epoch,created_at) VALUES(?,?,?,?,?,?)',
+   ['acct-reader','reader',scryptHasher().hash(PASSWORD),'[]',0,new Date().toISOString()])
+  return true
+ })
+ const reader=browser(host)
+ assert.equal((await reader.send('POST','/api/v1/session',{name:'reader',password:PASSWORD})).status,200)
+ const save=(client,value)=>client.send('POST','/api/v1/account/preferences',value)
+ const read=client=>client.send('GET','/api/v1/account/preferences')
+ const ownerPrefs={language:'en',background:'dark',agentConcurrency:5}
+ const readerPrefs={language:'zh-CN',background:'light',agentConcurrency:2}
+ assert.equal((await save(owner,ownerPrefs)).status,200)
+ assert.deepEqual((await read(reader)).body,{language:null,background:'system',agentConcurrency:3})
+ assert.equal((await save(reader,readerPrefs)).status,200)
+ assert.deepEqual((await read(owner)).body,ownerPrefs)
+ assert.deepEqual((await read(reader)).body,readerPrefs)
+ const next=reopen()
+ assert.deepEqual((await next.handle({method:'GET',path:'/api/v1/account/preferences',cookie:owner.cookie})).body,ownerPrefs)
+ assert.deepEqual((await next.handle({method:'GET',path:'/api/v1/account/preferences',cookie:reader.cookie})).body,readerPrefs)
 })

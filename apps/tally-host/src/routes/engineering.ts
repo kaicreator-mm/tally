@@ -1,7 +1,12 @@
+import {findOutputs,outputManifest} from '../elements/r108/port.mjs'
 import {createHash,randomUUID} from 'node:crypto'
 import {migration,type Store} from '../storage/index.ts'
 import {Refusal,type Id} from '../ports/index.ts'
-import {compose,waitingCycle,type Link,type Scope} from '../../../../packages/tally-engineering-business/src/domains.ts'
+import {compose} from '../domains/official.ts'
+import {context,registry,resolve,sha,suggest} from '../domains/catalog.ts'
+import {active,dispatchActive,executeOnce,nextAttempt,lessons,locked,valid} from '../domains/state.ts'
+import type {Resolution,ArtifactPin} from '../../../../packages/tally-contracts/src/extensions.ts'
+import {waitingCycle,type Link,type Scope} from '../../../../packages/tally-engineering-business/src/domains.ts'
 import {screened} from '../../../../packages/tally-data-business/src/index.ts'
 import {fitInputs} from '../../../../packages/tally-model-business/src/index.ts'
 import {compare} from '../../../../packages/tally-research-business/src/index.ts'
@@ -47,6 +52,14 @@ export function businessContext(db:Store,actor:string,s:Scope,task:string){
   const r=artifact(db,actor,l)
   return {artifact:r.id,kind:r.kind,sha:r.sha}
  })
+ const pin=locked(db,s)
+ if(pin){
+  if(!valid(pin)||pin.missing.length||inputsDigest(db,actor,config.links)!==pin.inputs)return fail(409)
+  const node=pin.nodes.find(n=>n.id===task)
+  const cards=pin.knowledge.filter(c=>node?.knowledge.includes(c.key)||c.key.includes('.experience.'))
+  return [JSON.stringify({domains:selected.domains,plan:pin.planDigest,skill:node?.skill,
+   advisory:cards,rules:selected.rules,inputs})]
+ }
  if(!inputs.length&&config.domains.join(',')==='engineering,software')return []
  return [JSON.stringify({domains:selected.domains,rules:selected.rules,inputs})]
 }
@@ -64,6 +77,11 @@ export function businessDigest(db:Store,actor:string,key:TaskKey){
  const links=p.links.filter(l=>tasks.has(l.task))
  if(links.some(l=>!l.id))return null
  const pins=links.map(l=>[l.task,l.project,l.version,l.kind,l.id,artifact(db,actor,l).sha])
+ const plan=locked(db,s)
+ if(plan){
+  if(!valid(plan)||plan.missing.length||inputsDigest(db,actor,p.links)!==plan.inputs)return null
+  return sha([p.domains,pins,plan.planDigest])
+ }
  return hash(JSON.stringify([p.domains,pins]))
 }
 export function currentProof(db:Store,actor:string,key:TaskKey){
@@ -83,24 +101,103 @@ function artifact(db:Store,actor:string,l:Link){
  if(!r||hash(r.body)!==r.sha)return fail(409)
  return r
 }
+function inputsDigest(db:Store,actor:string,links:Link[]){
+ const refs=links.map(l=>{
+  if(!l.id)return fail(409)
+  const r=artifact(db,actor,l)
+  if(!r.review||JSON.parse(r.review).sha!==r.sha)return fail(409)
+  const fit=l.task==='recipe'
+  if(fit&&(r.kind!=='dataset'||r.task!=='screen-fit'||!screened(JSON.parse(r.proof).evidence.screen)))return fail(409)
+  const ref:ArtifactPin={project:l.project,version:l.version,id:l.id,kind:l.kind,sha:r.sha,
+   schema:r.kind+'.v1',purpose:l.task,role:fit?'FIT':'REFERENCE',reviewDigest:sha(r.review)}
+  return sha(ref)
+ })
+ return sha(refs.sort())
+}
+function preview(db:Store,actor:string,current:ReturnType<typeof profile>,type:string,facets:string[]){
+ const inputs=inputsDigest(db,actor,current.links)
+ try{
+  const plan=resolve(registry,type,facets,inputs,lessons(db,current))
+  if(current.links.some(l=>!plan.nodes.some(n=>n.id===l.task)))return fail(409)
+  return plan
+ }catch{return fail()}
+}
 export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<string,unknown>,write:boolean,recheck:()=>Promise<unknown>){
  const {project,version}=scope
  const current=profile(db,scope)
  const state=compose(current.domains)
+ const plan=locked(db,scope)
+ const stale=!!plan&&!valid(plan)
+ const projectTypes=registry.packs.flatMap(p=>p.types.map(type=>({type,facets:p.facets,view:p.view})))
  if(!write){
+  if(input.history==='plans'){
+   return db.select<{revision:number,plan:string}>('SELECT revision,plan FROM domain_plans WHERE project=? AND version=? ORDER BY revision DESC LIMIT 50',[project,version],50)
+    .map(r=>{const p=JSON.parse(r.plan) as Resolution|null;return {revision:r.revision,type:p?.type??null,digest:p?.planDigest??null,locks:p?.locks??[]}})
+  }
+  if(input.previewType!==undefined){
+   const proposal=preview(db,actor,current,text(input.previewType),input.facets?text(input.facets).split(','):[])
+   return {type:proposal.type,digest:proposal.planDigest,nodes:proposal.nodes,locks:proposal.locks,missing:proposal.missing,revision:current.revision}
+  }
+  if(input.goal!==undefined)return suggest(text(input.goal,2048))
+  if(input.knowledge!==undefined){
+   if(!plan||stale)return fail(409)
+   return context(plan.knowledge,text(input.knowledge),true)
+  }
+  if(input.manifest!==undefined){
+   if(input.search!==undefined)return fail()
+   const row=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=? AND review IS NOT NULL',
+    [project,version,text(input.manifest)],1)[0]
+   if(!row||row.sha!==input.sha||hash(row.body)!==row.sha)return fail(409)
+   return outputManifest(row)
+  }
+  if(input.search!==undefined){
+   const term=text(input.search,256)
+   if(/[\r\n]/.test(term)||Buffer.from(term).toString()!==term)return fail()
+   const rows=db.select<Pick<Row,'project'|'version'|'id'|'kind'|'label'|'sha'>>(
+    "SELECT o.project,o.version,o.id,o.kind,o.label,o.sha FROM engineering_outputs o JOIN grants g ON g.project_id=o.project WHERE g.account_id=? AND g.access IN ('read','write') AND o.review IS NOT NULL AND NOT(o.project=? AND o.version=?) ORDER BY o.rowid DESC LIMIT 1001",[actor,project,version],1001)
+   return {...findOutputs(actor,rows.slice(0,1000),term),limited:rows.length>1000}
+  }
   const outputs=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? ORDER BY rowid DESC',[project,version],1000)
   const refs=profiles(db).filter(p=>p.links.some(l=>same(l,scope)&&l.id)&&readable(db,actor,p)).flatMap(p=>
     p.links.filter(l=>same(l,scope)&&l.id).map(l=>({project:p.project,version:p.version,task:l.task,id:l.id})))
   const catalog=db.select<Pick<Row,'project'|'version'|'id'|'kind'|'label'|'sha'>>(
    "SELECT o.project,o.version,o.id,o.kind,o.label,o.sha FROM engineering_outputs o JOIN grants g ON g.project_id=o.project WHERE g.account_id=? AND g.access IN ('read','write') AND o.review IS NOT NULL ORDER BY o.rowid DESC",[actor],10000)
-  return {...current,...state,outputs,refs,catalog}
+  return {...current,...state,outputs,refs,catalog,extension:{projectTypes,stale,
+   plan:plan?{type:plan.type,digest:plan.planDigest,missing:plan.missing,locks:plan.locks,nodes:plan.nodes}:null}}
  }
  if(input.revision!==current.revision)return fail(409)
  const action=input.action
  let links=current.links,domains=current.domains
  let output:Row|undefined,review:string|undefined
  const names=['report','dataset','recipe','model','software','milestone']
- if(action==='configure'){
+ let nextPlan:Resolution|null|undefined
+ let lesson:{domain:string,note:string,limit:string}|undefined,approve:string|undefined
+ if(stale&&!['unpin','pin','restorePlan'].includes(String(action)))return fail(409)
+ if(active(db,scope)&&action!=='produce')return fail(409)
+ if(plan&&['link','unlink','configure'].includes(String(action)))return fail(409)
+ if(plan&&(action==='produce'||action==='accept')&&(stale||plan.missing.length||inputsDigest(db,actor,links)!==plan.inputs))return fail(409)
+ if(action==='pin'){
+  if(input.confirm!==true||!Array.isArray(input.facets))return fail()
+  nextPlan=preview(db,actor,current,text(input.type),input.facets)
+  if(nextPlan.planDigest!==input.digest)return fail(409)
+  domains=compose(nextPlan.domains).domains
+ }else if(action==='restorePlan'){
+  if(!Number.isSafeInteger(input.targetRevision)||input.confirm!==true)return fail()
+  const row=db.select<{plan:string}>('SELECT plan FROM domain_plans WHERE project=? AND version=? AND revision=?',[project,version,Number(input.targetRevision)],1)[0]
+  if(!row)return fail(409)
+  nextPlan=JSON.parse(row.plan) as Resolution|null
+  if(!nextPlan||!valid(nextPlan)||input.digest!==nextPlan.planDigest||inputsDigest(db,actor,links)!==nextPlan.inputs)return fail(409)
+  domains=compose(nextPlan.domains).domains
+ }else if(action==='unpin'){
+  if(!plan||input.digest!==plan.planDigest||input.confirm!==true)return fail(409)
+  nextPlan=null
+ }else if(action==='lesson'){
+  const domain=text(input.domain)
+  if(!domains.includes(domain))return fail()
+  lesson={domain,note:text(input.note,512),limit:text(input.limit,256)}
+ }else if(action==='reviewLesson'){
+  approve=text(input.id)
+ }else if(action==='configure'){
   try{domains=compose(input.domains as string[]).domains}catch{return fail()}
  }else if(action==='link'){
   const next={project:text(input.source),version:text(input.sourceVersion),id:input.id===''?'':text(input.id),kind:text(input.kind),task:text(input.task)}
@@ -141,7 +238,20 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
    }else{
     const fit=fitInputs(inputs)
     if(task==='recipe'&&!fit.length)return fail(409)
-    const result=await specialize(task,raw).catch(()=>fail())
+    const run=()=>specialize(task,raw)
+     const key:TaskKey={projectId:project as Id,versionId:version as Id,phase:plan?.nodes.find(n=>n.id===task)?.phase??'implementation',taskId:task as Id}
+     const result=plan?await executeOnce(db,{
+       key,
+       graphRevision:current.revision,attempt:nextAttempt(db,key,current.revision),provider:'local',build:plan.planDigest,device:'local.specialization.'+sha(scope),
+       inputs:sha([label,raw,actor]),checkpoint:null
+     },{
+       lease:{device:'local.specialization.'+sha(scope),expires:Date.now()+30000},
+       run:async()=>{try{return {state:'complete',receipt:await run()}}catch{return {state:'failed'}}},
+       observe:async()=>({state:'unknown'}),identity:async()=>null,cancel:async()=>fail(409)
+     },async()=>{
+       await recheck()
+       if(profile(db,scope).revision!==current.revision||inputsDigest(db,actor,links)!==plan.inputs)return fail(409)
+     }) as Awaited<ReturnType<typeof run>>:await run().catch(()=>fail())
     evidence={input:hash(raw),worker:result.sha256}
     if(task==='screen-fit'){
      const {report,rows}=result.value
@@ -157,17 +267,21 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   }
   if(!body||body.length>262144)return fail()
   output={id:randomUUID(),project,version,kind,label,task,author:actor,inputs:JSON.stringify(required),body,sha:hash(body),
-   proof:JSON.stringify({domains,evidence}),review:null,created:new Date().toISOString()}
+   proof:JSON.stringify({domains,evidence,plan:plan?.planDigest}),review:null,created:new Date().toISOString()}
  }else if(action==='accept'){
   const row=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=?',[project,version,text(input.id)],1)[0]
   if(!row||row.review||input.sha!==row.sha||hash(row.body)!==row.sha)return fail(409)
-  if(!state.steps.includes(row.task)||JSON.stringify(JSON.parse(row.proof).domains)!==JSON.stringify(domains))return fail(409)
+  if(JSON.parse(row.proof).plan!==plan?.planDigest||!state.steps.includes(row.task)||JSON.stringify(JSON.parse(row.proof).domains)!==JSON.stringify(domains))return fail(409)
   if(row.inputs!==JSON.stringify(links.filter(l=>l.task===row.task)))return fail(409)
   review=JSON.stringify({actor,reason:text(input.reason,2048),sha:row.sha,time:new Date().toISOString(),method:'manual'})
  }else return fail()
  await recheck()
  const revision=db.snapshot().revision
  if(profile(db,scope).revision!==current.revision)return fail(409)
+ if(nextPlan&&inputsDigest(db,actor,links)!==nextPlan.inputs)return fail(409)
+ if(nextPlan&&action==='pin'&&nextPlan.planDigest!==preview(db,actor,current,nextPlan.type,input.facets as string[]).planDigest)return fail(409)
+ if(active(db,scope)||((nextPlan!==undefined||['configure','link','unlink'].includes(String(action)))&&dispatchActive(db,scope)))return fail(409)
+ if(approve&&!db.select('SELECT id FROM domain_lessons WHERE project=? AND version=? AND id=? AND reviewer IS NULL AND author<>?',[project,version,approve,actor],1).length)return fail(403)
  if(action==='link'){
   const added=links.at(-1)!
   if(!readable(db,actor,added))return fail(403)
@@ -189,12 +303,16 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  }
  if(output&&db.select('SELECT id FROM engineering_outputs WHERE project=? AND version=? AND label=?',[project,version,output.label],1).length)return fail(409)
  if(action==='link'&&links.some(l=>!l.id&&waitingCycle(profiles(db),scope,l)))return fail(409)
+ const lessonId=randomUUID()
  const result=db.transact(revision,tx=>{
+  if(nextPlan!==undefined)tx.run('INSERT INTO domain_plans VALUES(?,?,?,?,?)',[project,version,current.revision+1,actor,JSON.stringify(nextPlan)])
+  if(lesson)tx.run('INSERT INTO domain_lessons VALUES(?,?,?,?,?,?,?,NULL)',[project,version,lessonId,lesson.domain,actor,lesson.note,lesson.limit])
+  if(approve)tx.run('UPDATE domain_lessons SET reviewer=? WHERE id=?',[actor,approve])
   if(output)tx.run('INSERT INTO engineering_outputs VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
    [output.id,project,version,output.kind,output.label,output.task,actor,output.inputs,output.body,output.sha,output.proof,null,output.created])
   if(review)tx.run('UPDATE engineering_outputs SET review=? WHERE id=? AND project=? AND version=? AND review IS NULL',[review,String(input.id),project,version])
   tx.run('INSERT OR REPLACE INTO engineering_profiles VALUES(?,?,?,?,?)',[project,version,current.revision+1,JSON.stringify(domains),JSON.stringify(links)])
  })
  if(result.kind!=='applied')return fail(409)
- return {revision:current.revision+1,id:output?.id??null}
+ return {revision:current.revision+1,id:lesson?lessonId:output?.id??null}
 }

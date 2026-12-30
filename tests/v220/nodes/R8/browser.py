@@ -37,7 +37,7 @@ createRoot(document.getElementById('root')).render(<>
 """
 with TemporaryDirectory() as d,sync_playwright() as pw:
     js=Path(d,'app.js')
-    run([str(web/'node_modules/.bin/esbuild'),'--bundle','--loader=tsx','--jsx=automatic','--outfile='+str(js)],input=source,text=True,cwd=web,check=True)
+    run(['node','-e',"require('esbuild').buildSync({stdin:{contents:require('fs').readFileSync(0,'utf8'),loader:'tsx',resolveDir:process.cwd()},jsx:'automatic',bundle:true,outfile:process.argv[1]})",str(js)],input=source,text=True,cwd=web,check=True)
     b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     for width in [1280,390]:
         p=b.new_page(viewport={'width':width,'height':900})
