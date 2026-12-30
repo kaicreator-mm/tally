@@ -26,7 +26,7 @@ createRoot(document.getElementById('root')).render(<Catalog subject="a" ports={p
 """
 with tempfile.TemporaryDirectory() as temp,sync_playwright() as pw:
     js=pathlib.Path(temp,'main.js')
-    subprocess.run([str(root/'node_modules/.bin/esbuild'),'--bundle','--loader=tsx','--jsx=automatic','--outfile='+str(js)],input=script,cwd=root,text=True,check=True)
+    subprocess.run(['node',str(root/'node_modules/esbuild/bin/esbuild'),'--bundle','--loader=tsx','--jsx=automatic','--outfile='+str(js)],input=script,cwd=root,text=True,check=True)
     browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     for stale in [True,False]:
         page=browser.new_page()

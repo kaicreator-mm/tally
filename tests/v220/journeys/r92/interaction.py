@@ -13,6 +13,7 @@ import {ExchangeWorkspaceDialog} from './src/features/v220/continuity/ExchangeWo
 import {ProjectList} from './src/features/v220/projects/index.tsx'
 import {ProjectCreateForm} from './src/features/v220/projects/ProjectCreateForm.tsx'
 import {Repositories} from './src/features/v220/settings/Repositories.tsx'
+import {Engineering} from './src/features/v220/engineering/index.tsx'
 const projects=Array.from({length:14},(_,i)=>({projectId:'p'+i,name:'Project '+i,repository:'team/app'+i,live:null,
  versions:[{versionId:'v',name:'v1',goal:'ship',phase:'testing'}]}))
 const lang=document.documentElement.lang
@@ -25,6 +26,10 @@ function App(){
     window.failWrite=()=>reject(Error('NETWORK'))
   })}}/>
   <Repositories en={lang==='en'} read={async()=>({login:'test',repositories:['a/one','b/two'],complete:true})}/>
+  <Engineering choices={[{project:'p',version:'v',name:'UX project',goal:'Ship',acceptance:'Verified'}]}
+    scope={{project:'p',version:'v'}} en={lang==='en'} view="requirements"
+    initial={{domains:['engineering'],steps:['report'],rules:[],links:[],outputs:[],catalog:[],refs:[],revision:0}}
+    save={async()=>{}} follow={async()=>{}} navigate={()=>{}}/>
   <button id="open" onClick={()=>toggle(true)}>Open</button>
   <ExchangeWorkspaceDialog client={client} open={open} onClose={()=>toggle(false)}
     scope={{projectId:'p',versionId:'v'}} mode="inbox" lang={lang} entryPoint="workbench"/>
@@ -33,6 +38,9 @@ function App(){
 createRoot(document.getElementById('root')).render(<App/>)
 """
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+    evidence = Path(os.environ['R92_EVIDENCE_DIR']) if os.environ.get('R92_EVIDENCE_DIR') else None
+    if evidence:
+        evidence.mkdir(parents=True,exist_ok=True)
     bundle = Path(tmp)/'interaction.js'
     subprocess.run(['node','-e',"require('esbuild').buildSync({stdin:{contents:require('fs').readFileSync(0,'utf8'),loader:'tsx',resolveDir:process.cwd()},jsx:'automatic',bundle:true,outfile:process.argv[1]})",str(bundle)],
                    input=source, cwd=web, text=True, check=True)
@@ -46,6 +54,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             page.route('**/*',lambda r:r.fulfill(content_type='text/html',body=f'<!doctype html><html lang="{lang}" data-background="{theme}"><meta charset="utf-8"><main id="root" class="w01-main"></main></html>'))
             page.goto('http://localhost/')
             page.add_style_tag(path=str(web/'src/shell/views/shell.css'))
+            page.add_style_tag(path=str(web/'src/features/v220/engineering/style.css'))
             page.add_script_tag(path=str(bundle))
             listing=page.locator('.list-page').first
             search=listing.get_by_role('searchbox')
@@ -108,6 +117,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
             page.keyboard.press('Escape')
             expect(trigger).to_be_focused()
             expect(page.get_by_role('dialog')).to_have_count(0)
+            stages=page.locator('.eng-stages')
+            expect(stages.get_by_role('button')).to_have_count(5)
+            if width==390:
+                for button in stages.get_by_role('button').all():
+                    lines=button.evaluate("el=>{const range=document.createRange();range.selectNodeContents(el);return range.getClientRects().length}")
+                    assert lines==1, f'Stage label wrapped at 390px: {button.inner_text()!r} -> {lines} lines'
+            if evidence:
+                page.screenshot(path=str(evidence/f'interaction-{width}-{lang}-{theme}.png'),full_page=True)
             assert not errors,errors
             print('PASS',width,lang,theme,flush=True)
             page.close()

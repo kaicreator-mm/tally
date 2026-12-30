@@ -22,7 +22,9 @@
 .eng-brief dd {margin:0;white-space:pre-wrap}
 .eng-flow {display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
 @media(max-width:600px){
- .eng91 .eng-stages button {padding:6px 2px;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+ .eng91 .eng-stages {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .eng91 .eng-stages button {padding:6px 4px;min-height:44px;white-space:normal;overflow-wrap:normal;word-break:normal}
+ .eng91 .eng-stages button:last-child {grid-column:1/-1}
  .eng91 form {padding:12px}
  .eng91 form>button,.eng91 form label:not(:has([type=checkbox])) {width:100%}
  .eng91 form :is(input:not([type=checkbox]),select) {width:100%}
