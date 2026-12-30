@@ -21,7 +21,7 @@ type Revision=Parameters<typeof applyRevision>
 type Ports={
  outbox:(id:string)=>Checkpoint|null,facts:(id:string)=>Facts,
  start:(r:Run,f:Facts)=>Promise<Receipt>|Receipt,observe:(r:Run)=>Promise<Receipt|null>|Receipt|null,
- index:(r:Run)=>void,revision?:(id:string)=>{graph:Revision[1],patch:Revision[2],guard:Revision[3]}|null
+ cancel?:(r:Run,f:Facts)=>Promise<Receipt>|Receipt,index:(r:Run)=>void,revision?:(id:string)=>{graph:Revision[1],patch:Revision[2],guard:Revision[3]}|null
 }
 function binding(f:Facts){
  return digest({revision:f.revision,claim:f.claim,lock:f.lock,proposal:f.proposal.digest,candidate:f.candidate,
@@ -98,7 +98,7 @@ export function dispatcher(db:Store,io:Ports){
    if(why)return finish(transition(r,'WAITING',why))
    r=transition(next,'RESERVED');send=true
   }
-  if(!['RESERVED','UNKNOWN','RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED'].includes(r.state))return finish(r)
+  if(!['RESERVED','UNKNOWN','RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED','CANCEL_REQUESTED'].includes(r.state))return finish(r)
   let result:Receipt|null
   try{
    if(send){
@@ -108,8 +108,23 @@ export function dispatcher(db:Store,io:Ports){
    }else result=await io.observe(structuredClone(r))
    if(reason(r,source(id),io.facts(id),changes(id),true))result=null
   }catch{result=null}
-  if(!result||result.id!==r.attempt||!['RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED','CHANGED','NO_CHANGE','INVALID_TREE','TIMEOUT','FAILED'].includes(result.state))
+  if(!result||result.id!==r.attempt||!['RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED','CANCEL_REQUESTED','CANCELLED','CHANGED','NO_CHANGE','INVALID_TREE','TIMEOUT','FAILED'].includes(result.state))
     return finish(transition(r,'UNKNOWN','RECONCILE'))
+  return finish(transition(r,result.state))
+ }
+ async function cancelOne(id:string){
+  let r=consumeCompletion(id)
+  const finish=(row:Run)=>{io.index(structuredClone(row));return row}
+  if(r.state==='CANCELLED')return finish(r)
+  check(io.cancel&&['RUNNING','PAUSED','CANCEL_REQUESTED'].includes(r.state),'NOT_CANCELLABLE')
+  const facts=io.facts(id),why=reason(r,source(id),facts,changes(id),true),repeat=r.state==='CANCEL_REQUESTED'
+  if(why)throw Error(why)
+  if(!repeat)r=transition(r,'CANCEL_REQUESTED')
+  let result:Receipt|null
+  try{result=repeat?await io.observe(structuredClone(r)):await io.cancel!(structuredClone(r),facts)}catch{result=null}
+  if(reason(r,source(id),io.facts(id),changes(id),true))result=null
+  if(!result||result.id!==r.attempt||!['CANCEL_REQUESTED','CANCELLED'].includes(result.state))
+   return finish(transition(r,'UNKNOWN','RECONCILE'))
   return finish(transition(r,result.state))
  }
  function changes(id:string):ReturnType<typeof applyRevision>|null{
@@ -117,5 +132,5 @@ export function dispatcher(db:Store,io:Ports){
   const row=db.select<{body:string}>("SELECT body FROM dispatch_changes WHERE id=?",[id],1)[0]
   return row?JSON.parse(row.body):null
  }
- return {consumeCompletion,dispatchOne,get,changes}
+ return {consumeCompletion,dispatchOne,cancelOne,get,changes}
 }

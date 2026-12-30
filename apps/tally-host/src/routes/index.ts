@@ -265,7 +265,7 @@ export function registerRoutes(store:Store,opts:Options){
   if(!v)return null
   if(opts.policy)return opts.policy(actor,t)
   let workflow:null|ReturnType<Workflows>=null,graphExists=false,planRevision:number|null=null
-  if((t.kind==='DAG'||engineering)&&opts.workflows){
+  if(opts.workflows){
    const context={projectId:k.projectId,versionId:k.versionId,phase:k.phase}
    const current=plannerFor(actor,context)
    workflow=current.workflow
@@ -275,9 +275,9 @@ export function registerRoutes(store:Store,opts:Options){
   const adjustable=t.kind==='DAG'&&!!opts.proposePatch&&!!workflow
   const allowedFields=adjustable?DAG_CHAT_FIELDS:BASE_CHAT_FIELDS
   return {revision:planRevision??Number(JSON.parse(v.record).revision),allowedFields,deleted:false,
-   blocked:t.kind==='DAG'?!adjustable:simulation||engineering?false:!adjustable,
-   frozen:t.kind==='DAG'?!adjustable:simulation||engineering?false:!adjustable,
-   graphExists:adjustable&&graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined&&!simulation&&!engineering}
+   blocked:t.kind==='DAG'?!adjustable:simulation||engineering||opts.workflows?false:!adjustable,
+   frozen:t.kind==='DAG'?!adjustable:simulation||engineering||opts.workflows?false:!adjustable,
+   graphExists:adjustable&&graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined&&!simulation&&!engineering&&!opts.workflows}
  }
  const chat=createConversations(store,{access,now:Date.now})
  // Real catalog and planner names for threads, when those sources answer for this actor. A missing
@@ -548,7 +548,7 @@ export function registerRoutes(store:Store,opts:Options){
    account.rotatePassword(who,store.snapshot().revision,b.old,b.next);return {closed:true}
   })
   for(const [method,paths] of [['GET',['engineering','project-detail','version-record','stage','publication','components','component-lock','settings','evidence','runtime','specifications','workspace']],
-   ['POST',['engineering','project-detail','plan','patches','review','publish','dispatch','pause','component-preview','component-lock','check','settings','qa-action','reconcile','spec-action','switch','recover','rollback','skip-reconfirm']]] as const){
+   ['POST',['engineering','project-detail','plan','patches','review','publish','dispatch','pause','cancel','component-preview','component-lock','check','settings','qa-action','reconcile','spec-action','switch','recover','rollback','skip-reconfirm']]] as const){
    for(const path of paths)route(method,path,async(actor,_id,b,ctx)=>{
     const input=method==='GET'?queryOf(ctx):b
     const project=input.projectId
@@ -682,24 +682,28 @@ export function registerRoutes(store:Store,opts:Options){
      const change={...scope,name:String(input.name),version:String(input.version),expectedRevision:Number(input.expectedRevision)}
      return path==='component-preview'?catalog.previewPin(actor,change):catalog.lockComponent(actor,change,String(input.digest))
     }
-    if(opts.workflows&&versionId&&typeof input.phase==='string'&&['plan','stage','dispatch','review','publish','pause','patches','publication','skip-reconfirm'].includes(path)){
+    if(opts.workflows&&versionId&&typeof input.phase==='string'&&['plan','stage','dispatch','review','publish','pause','cancel','patches','publication','skip-reconfirm'].includes(path)){
      if(!parseTarget({kind:'DAG',projectId:pid,versionId,phase:input.phase}).ok)throw new Refusal(422,'INVALID_INPUT')
      const context={actor,projectId:pid,versionId,phase:input.phase},
       ports=opts.workflows(workflowContext(actor,{projectId:pid,versionId,phase:input.phase as Phase}))
      if(!ports&&path!=='stage')throw new Refusal(503,'SOURCE_UNAVAILABLE')
      if(ports){
-      const {planner,propose,run,preview,patch,pauseCommand}=bindWorkflow(store,attempts,context,ports,cp=>{
+      const {planner,propose,run,cancel,preview,patch,pauseCommand}=bindWorkflow(store,attempts,context,ports,cp=>{
        const t=cp.request?.target
        if(t?.kind!=='TASK')return false
        const p=access(actor,t)
        return !!p&&p.revision===cp.targetRevision&&p.blocked===false&&p.deleted===false&&p.frozen===false&&!p.notesOnly
       })
-      if((path==='dispatch'||path==='pause')&&typeof input.requestId==='string'){
+      if((path==='dispatch'||path==='pause'||path==='cancel')&&typeof input.requestId==='string'){
        await recheck()
        const plan=planner?.read(),k=parseTaskKey(input.key)
        if(!plan?.frozen||!plan.review||!plan.approval||!k.ok||input.revision!==plan.graph.revision||
         !plan.graph.nodes.some(n=>digest(n.key)===digest(k.value)))throw new Refusal(409,'CONFLICT')
        const item=preview(plan.graph,true)[k.value.taskId]
+       if(path==='cancel'){
+        if(input.action!=='cancel'||!ports.dispatch?.cancel||item?.requestId!==input.requestId||!item.canCancel)throw new Refusal(409,'CONFLICT')
+        return cancel(input.requestId)
+       }
        if(path==='pause'){
         const pause=ports.pause
         if(input.action!=='pause'||!pause||item?.requestId!==input.requestId||item.state!=='RUNNING')throw new Refusal(409,'CONFLICT')

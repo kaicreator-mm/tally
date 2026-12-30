@@ -1,22 +1,23 @@
 // Probe trusted command inventory over installed HTTP. Never start model jobs here.
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
-import {execFileSync} from 'node:child_process'
+import {execFileSync,spawnSync} from 'node:child_process'
 import {mkdtempSync,rmSync,realpathSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {pathToFileURL} from 'node:url'
+import {fileURLToPath,pathToFileURL} from 'node:url'
 import {freePort} from '../R81/C06/fixtures.mjs'
 
 const cli={}
 if(process.env.TALLY_TEST_CODEX)cli.codex=process.env.TALLY_TEST_CODEX
 if(process.env.TALLY_TEST_ZCODE_CLI)cli.zcode=process.env.TALLY_TEST_ZCODE_CLI
 assert(Object.keys(cli).length,'Set the absolute path of at least one CLI')
-const root=mkdtempSync(join(realpathSync(tmpdir()),'r91-cli-'))
-try{
- const dest=join(root,'install'),location=join(root,'db'),password=randomUUID()
- const result=execFileSync(process.execPath,['scripts/v220/package/stage.mjs',dest],{encoding:'utf8'})
- const {pin}=JSON.parse(result.trim().split('\n').at(-1))
+const child=process.argv[2]==='--child'
+assert(child?process.argv.length===7:process.argv.length===2,'Unsupported test option')
+if(child){
+ const [,root,dest,location,pin]=process.argv.slice(2)
+ assert(root&&dest.startsWith(root)&&location.startsWith(root))
+ const password=randomUUID()
  const {startInstalled}=await import(pathToFileURL(join(dest,'scripts/v220/package/start.mjs')).href)
  for(const mode of ['init','open']){
   const {origin,stop}=await startInstalled({mode,location,pin,port:await freePort()},()=>({cli}))
@@ -45,4 +46,15 @@ try{
   }finally{await stop()}
  }
  console.log('R91_INSTALLED_CLI_INVENTORY_PASS')
-}finally{rmSync(root,{recursive:true,force:true,maxRetries:5})}
+}else{
+ const root=mkdtempSync(join(realpathSync(tmpdir()),'r91-cli-'))
+ try{
+  const dest=join(root,'install'),location=join(root,'db')
+  const result=execFileSync(process.execPath,['scripts/v220/package/stage.mjs',dest],{encoding:'utf8'})
+  const {pin}=JSON.parse(result.trim().split('\n').at(-1))
+  // The installed SQLite native module stays loaded until the child exits on Windows.
+  const run=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--child',root,dest,location,pin],{stdio:'inherit',timeout:120000})
+  if(run.error)throw run.error
+  assert.equal(run.status,0,'installed CLI child failed')
+ }finally{rmSync(root,{recursive:true,force:true,maxRetries:50,retryDelay:100})}
+}

@@ -32,7 +32,7 @@ type Services={
  rules?:()=>Parameters<ReturnType<typeof createPlanner>["draftGraph"]>[1],phase:()=>Parameters<typeof proposePhase>,planner?:[Source[1],Source[2],Source[3]],
  specs?:(change:Patch)=>Graph['nodes'],
  pause?:(command:Readonly<{requestId:string,attempt:string,operation:string,claim:string,revision:number}>,fence:Readonly<{id:string,generation:number}>)=>Promise<{requestId:string,attempt:string,state:'PAUSE_REQUESTED'|'PAUSED'}>
- dispatch?:Omit<Flow,'outbox'|'start'> & {cli:(id:string)=>[Cli[2],Omit<Cli[3],'archive'>]},
+ dispatch?:Omit<Flow,'outbox'|'start'|'observe'> & {observe:(run:Parameters<Flow['observe']>[0],archive:Attempts)=>ReturnType<Flow['observe']>,cli:(id:string)=>[Cli[2],Omit<Cli[3],'archive'>]},
  // Explicit rehearsal uses its own host adapter. Never infer this mode from a project name.
  simulate?:{adapter:SimulationAdapter}
 }
@@ -81,13 +81,13 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   const rows=db.select<{id:string}>(`SELECT o.request AS id FROM chat_thread t
    JOIN chat_outbox o ON o.thread=t.id JOIN dispatch_requests r ON r.id=o.request
    WHERE t.actor=? AND t.target_key=? AND json_extract(r.body,'$.state') IN
-    ('RESERVED','UNKNOWN','RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED')
+    ('RESERVED','UNKNOWN','RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED','CANCEL_REQUESTED')
    ORDER BY o.round DESC LIMIT 2`,[c.actor,targetKey({kind:'TASK',key})],2)
   if(rows.length>1)throw deny()
   return rows[0]?.id??latest(key)
  }
  const pins=new Map<string,{revision:number,graph:string,node:string,observe:boolean,facts?:string}>()
- const inFlight=new Set(['RESERVED','UNKNOWN','RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED'])
+ const inFlight=new Set(['RESERVED','UNKNOWN','RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED','CANCEL_REQUESTED'])
  // Preview has no reservation or write side effects. Dispatch repeats all authorization checks.
  function preview(graph:Graph,reviewed:boolean){
   check(graph)
@@ -109,7 +109,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
      const {state}=JSON.parse(row.body)
      if(inFlight.has(state)){
       pins.set(id,{...seal,observe:true})
-      return [node.key.taskId,{state,ready:false,reviewed,gaps:['OBSERVE_ONLY'],requestId:id,observe:true,canPause:state==='RUNNING'&&!!s.pause}]
+      return [node.key.taskId,{state,ready:false,reviewed,gaps:['OBSERVE_ONLY'],requestId:id,observe:true,canPause:state==='RUNNING'&&!!s.pause,canCancel:['RUNNING','PAUSED','CANCEL_REQUESTED'].includes(state)&&!!d.cancel}]
      }
      if(!['WAITING','PENDING'].includes(state))return blocked('ALREADY_DISPATCHED',state)
     }
@@ -139,7 +139,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
       graphDigest(current.graph)!==seal.graph))throw deny()
    return f
   }
-  const engine=dispatcher(db,{...d,facts:checked,outbox:source,start:async(r,f)=>{
+  const engine=dispatcher(db,{...d,facts:checked,outbox:source,observe:r=>d.observe(r,archive),start:async(r,f)=>{
    if(seal?.observe)throw deny()
    const [approval,io]=d.cli(r.attempt)
    const read=(attempt:string)=>{
@@ -149,7 +149,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
      permit.claim.claimId!==f.claim||permit.operationId!==r.operation||digest(permit.proposal)!==digest(f.proposal))throw deny()
     return permit
    }
-   const x=await runCli(r.attempt,f.wire,approval,{...io,read,archive})
+   const x=await runCli(r.attempt,f.wire,approval,{...io,read,archive,registerAttempts:true})
    return {id:x.id,state:x.state}
   }})
   const old=engine.get(id)
@@ -158,6 +158,24 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
    try{checked(id)}catch{return {id,state:'WAITING',reason:'STALE'}}
   }
   return engine.dispatchOne(id)
+ }
+ async function cancel(id:string){
+  cancelCommand(id)
+  const d=s.dispatch!
+  const call=async(r:Parameters<NonNullable<typeof d.cancel>>[0],f:ReturnType<typeof d.facts>,mode:boolean|'cancel')=>{
+   const [approval,io]=d.cli(r.attempt)
+   const read=(attempt:string)=>{
+    const permit=io.read(attempt)
+    if(attempt!==r.attempt||permit.claim.subject!==c.actor||permit.claim.requestId!==r.id||
+     permit.claim.claimId!==f.claim||permit.operationId!==r.operation||digest(permit.proposal)!==digest(f.proposal))throw deny()
+    return permit
+   }
+   const x=await runCli(r.attempt,f.wire,approval,{...io,read,archive,registerAttempts:true},mode)
+   return {id:x.id,state:x.state}
+  }
+  const engine=dispatcher(db,{...d,outbox:source,start:()=>{throw deny()},
+   observe:async r=>call(r,d.facts(r.id),true),cancel:async(r,f)=>call(r,f,'cancel')})
+  return engine.cancelOne(id)
  }
  function patch(plan:NonNullable<ReturnType<NonNullable<typeof planner>['read']>>){
   const {projectId,versionId,phase}=c
@@ -207,17 +225,26 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   }
   return {diff,apply}
  }
- function pauseCommand(id:string){
+ function controlCommand(id:string,cancelling=false){
   const d=s.dispatch,pin=pins.get(id),cp=source(id)
-  if(!pin?.observe||!d||!s.pause||cp?.request?.target.kind!=='TASK'||controlled(cp.request.target.key)!==id)throw deny()
+  if(!pin?.observe||!d||cp?.request?.target.kind!=='TASK'||controlled(cp.request.target.key)!==id)throw deny()
   const raw=db.select<{body:string}>('SELECT body FROM dispatch_requests WHERE id=?',[id],1)[0]
   if(!raw)throw deny()
   const row=JSON.parse(raw.body),facts=d.facts(id)
-  if(row.state!=='RUNNING'||row.source!==digest(cp)||!facts.claim||!facts.live||!facts.lock||
+  const validState=cancelling?['RUNNING','PAUSED','CANCEL_REQUESTED'].includes(row.state):row.state==='RUNNING'
+  if(!validState||row.source!==digest(cp)||!facts.claim||!facts.live||!facts.lock||
     facts.revision!==pin.revision||facts.graphDigest!==pin.graph||digest(facts.proposal.node)!==pin.node||
     row.binding!==digest({revision:facts.revision,claim:facts.claim,lock:facts.lock,proposal:facts.proposal.digest,candidate:facts.candidate,
      graph:facts.graphDigest,previous:facts.previous}))throw deny()
   return Object.freeze({requestId:id,attempt:String(row.attempt),operation:String(row.operation),claim:facts.claim,revision:pin.revision})
+ }
+ function pauseCommand(id:string){
+  if(!s.pause)throw deny()
+  return controlCommand(id)
+ }
+ function cancelCommand(id:string){
+  if(!s.dispatch?.cancel)throw deny()
+  return controlCommand(id,true)
  }
  // Shared reservation and archive path for host-managed execution. Independent of the dispatcher —
  // the CLI path above stays exactly as it is — but the same dispatch_requests ledger holds the
@@ -407,6 +434,6 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
  const previewOf=simulate
   ?(graph:Graph,reviewed:boolean)=>simulate.preview()??preview(graph,reviewed)
   :preview
- return {propose,planner,run:simulate?((id:string)=>simulate.run(id)):run,preview:previewOf,
+ return {propose,planner,run:simulate?((id:string)=>simulate.run(id)):run,cancel,preview:previewOf,
   patch,pauseCommand,simulate}
 }

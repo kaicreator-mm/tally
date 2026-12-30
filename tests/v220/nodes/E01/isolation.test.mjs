@@ -63,6 +63,18 @@ test('a second attempt, replaced workspace, linked protected file or PID reuse c
   assert.throws(()=>a.spawnScoped('C'),/PATH_ALIAS/)
   assert.equal(f.sends,1)
 })
+test('cancel is durable, waits for the confined tree to exit and never becomes a pause',async t=>{
+ const f=await fixture(t),a=f.first
+ a.spawnScoped('A')
+ f.broker.signal=()=>{f.signals++;f.live.members=[];f.live.root=null}
+ assert.equal(a.cancel('A').state,'CANCEL_REQUESTED')
+ assert.equal(f.signals,1)
+ f.live.members=[];f.live.root=null;f.live.exit={code:1,logRef:'b'.repeat(64)}
+ const done=f.reopen().reconcile('A')
+ assert.equal(done.state,'CANCELLED');assert.notEqual(done.endedAt,null)
+ assert.throws(()=>a.spawnScoped('B'),/ALREADY_BOUND/)
+ assert.equal(f.sends,1)
+})
 test('termination requires a complete empty tree with exit evidence, operation binding survives release',async t=>{
   const f=await fixture(t),a=f.first
   a.spawnScoped('A')

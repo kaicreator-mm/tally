@@ -681,7 +681,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const svProps:Stage={
      ...model,lang,
      open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
-     action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause')&&key?states[key.taskId]?.requestId:undefined}),
+     action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':action==='cancel'?'cancel':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause'||action==='cancel')&&key?states[key.taskId]?.requestId:undefined}),
      reload:async()=>go(''),
     }
     return h('section',null,

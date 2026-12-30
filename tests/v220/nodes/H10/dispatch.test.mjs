@@ -187,6 +187,18 @@ test('a pagination cursor is transport metadata but a changed summary invalidate
  assert.throws(()=>d.consumeCompletion(id),/REUSED_REQUEST/)
 })
 
+test('cancel persists its request and reconciles to a distinct terminal state without a second start',async t=>{
+ const {id,d,io,log}=await example(t)
+ await d.dispatchOne(id)
+ io.cancel=r=>({id:r.attempt,state:'CANCEL_REQUESTED'})
+ assert.equal((await d.cancelOne(id)).state,'CANCEL_REQUESTED')
+ assert.equal(log.length,1)
+ io.observe=r=>({id:r.attempt,state:'CANCELLED'})
+ assert.equal((await d.cancelOne(id)).state,'CANCELLED')
+ assert.equal((await d.cancelOne(id)).state,'CANCELLED')
+ assert.equal(log.length,1)
+})
+
 test('a running request exposes a pause command only to the current bound claim',async t=>{
  const {bindWorkflow}=await import('../../../../apps/tally-host/src/routes/workflow.ts')
  const {store,id,io,d,facts}=await example(t)

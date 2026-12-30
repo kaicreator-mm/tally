@@ -14,7 +14,8 @@ async function setup(t,id='codex'){
  a.digest=digest(a.packet)
  const profile={adapter:id,model:'small',profileRevision:1,policyRevision:1,timeoutSec:45,inputLimit:10000}
  p.profile={...profile,digest:digest(profile)}
- const pin={adapter:id,version:'1.2.3',binary:'c'.repeat(64),help:'e'.repeat(64),stdin:true,argv:['exec','--model','{model}','-']}
+ const pin={adapter:id,version:'1.2.3',binary:'c'.repeat(64),help:'e'.repeat(64),stdin:true,
+   argv:id==='zcode'?['-p','-','--mode','yolo','--json','--no-color']:['exec','--model','{model}','-']}
  const cmd=resolveExecutor(p,pin,pin,renderInput(a))
  p.commandPin=cmd.pin
  const saved=[],io={now:()=>f.now,executor:f.first,archive:{appendResource:async(_,meta,bytes)=>saved.push([meta,bytes])},
@@ -55,6 +56,13 @@ test('denied authority, command drift, unapproved flags and unsafe models fail c
  p.qualified=false;await assert.rejects(go())
  p.qualified=true;p.profile.model='--shell; git'
  await assert.rejects(go());assert.equal(f.sends,0)
+})
+test('ZCode pins its configured model without inventing an unsupported CLI model flag',async t=>{
+ const {p,a,pin}=await setup(t,'zcode')
+ assert.doesNotThrow(()=>resolveExecutor(p,pin,pin,renderInput(a)))
+ assert.throws(()=>resolveExecutor(p,{...pin,argv:[...pin.argv,'{model}']},{...pin,argv:[...pin.argv,'{model}']},renderInput(a)),/PROFILE/)
+ const codex=await setup(t,'codex')
+ assert.throws(()=>resolveExecutor(codex.p,{...codex.pin,argv:['exec','-']},{...codex.pin,argv:['exec','-']},renderInput(codex.a)),/PROFILE/)
 })
 test('no work is not success and out-of-grant writes are rejected',async t=>{
  for(const [paths,state] of [[[],'NO_CHANGE'],[['src/AB'],'INVALID_TREE'],[['src/A/../B'],'INVALID_TREE']]){

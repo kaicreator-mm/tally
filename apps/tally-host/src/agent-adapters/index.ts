@@ -39,8 +39,9 @@ export function resolveExecutor(p:Permit,approved:Approval,seen:Approval,stdin:s
   check(digest(approved)===digest(seen)&&['codex','zcode'].includes(seen.adapter)&&seen.stdin===true&&
     seen.adapter===driverOf(profile)&&seen.adapter===proposal.node.executor.adapterId&&
     hash.test(seen.binary)&&hash.test(seen.help)&&/^\d+\.\d+(?:\.\d+)?(?:-[\w-]+(?:\.[\w-]+)*)?(?:\+[\w-]+(?:\.[\w-]+)*)?$/.test(seen.version),'CLI')
+  const modelSlots=seen.argv.filter(a=>a==='{model}').length
   check(digest(body)===seal&&word.test(profile.model)&&Number.isSafeInteger(profile.timeoutSec)&&profile.timeoutSec>0&&
-    profile.timeoutSec<=86400&&seen.argv.length<=32&&seen.argv.filter(a=>a==='{model}').length===1&&
+    profile.timeoutSec<=86400&&seen.argv.length<=32&&(seen.adapter==='zcode'?modelSlots===0:modelSlots===1)&&
     seen.argv.every(a=>a==='{model}'||a==='-'||/^-{0,2}[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(a)),'PROFILE')
   const plan={binary:seen.binary,adapter:seen.adapter,version:seen.version,help:seen.help,profile:seal,
     argv:seen.argv.map(a=>a==='{model}'?profile.model:a),workspace,inputDigest:sha(stdin),
@@ -54,12 +55,12 @@ export function toolResult(allowed:string[],visible:string[],r:{tool:string,refs
 }
 type Command=ReturnType<typeof resolveExecutor>
 type Ports={now?:()=>number,read:(id:string)=>Permit,probe:(id:string)=>Approval,bind:(command:Command)=>void,
-  executor:Pick<ReturnType<typeof createExecutor>,'spawnScoped'|'reconcile'>,
+  executor:Pick<ReturnType<typeof createExecutor>,'spawnScoped'|'reconcile'|'cancel'>,
   inspect:(scope:ProcessReceipt['scope'])=>{complete:boolean,baseline:string,tree:string,paths:string[]},
-  archive:Pick<Attempts,'appendResource'>}
+  archive:Pick<Attempts,'appendResource'|'recordAttempt'>,registerAttempts?:boolean}
 export type AgentObservation={id:string,inputDigest:string,driver:string,version:string,logRef:string|null,
   state:string,elapsed:number,code:number|null,tree:string|null,first:'NOT_OBSERVABLE',changes:number}
-export async function runCli(id:string,wire:string,approved:Approval,io:Ports,reconcile=false):Promise<AgentObservation>{
+export async function runCli(id:string,wire:string,approved:Approval,io:Ports,reconcile:boolean|'cancel'=false):Promise<AgentObservation>{
   const permit=structuredClone(io.read(id))
   const cmd=resolveExecutor(permit,approved,io.probe(id),wire)
   check(cmd.pin===permit.commandPin,'COMMAND_DRIFT')
@@ -67,10 +68,19 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   const expected=envelope(id,permit,io.now?.()??Date.now())
   const recheck=()=>check(current().pin===expected.pin,'STALE_AUTHORITY')
   recheck()
+  const startedAt=permit.claim.acquiredAt
+  const attempt=(endedAt?:string,exitCode:number|null=null,outputs:unknown[]=[])=>({
+   schemaVersion:1 as const,attemptId:id,requestId:permit.claim.requestId,attemptNo:permit.claim.attemptNo,
+   claim:permit.claim.claimId,target:{kind:'TASK' as const,key:permit.proposal.node.key},executor:permit.proposal.node.executor,
+   profileId:permit.profile.profileId??cmd.adapter,profileRevision:permit.profile.profileRevision,
+   policyRevision:permit.profile.policyRevision??0,inputDigest:cmd.inputDigest,workspace:'ws_'+sha(permit.workspace).slice(0,32),
+   startedAt,...(endedAt?{endedAt}:{}),exitCode,outputs})
+  // A real Host refuses orphan resources. Register the durable attempt before any external effect.
+  if(!reconcile&&io.registerAttempts===true&&io.archive.recordAttempt)await io.archive.recordAttempt(permit.claim.subject,attempt())
   // Register by content only. E01 consumes this pin once, via the qualified broker.
   if(!reconcile)io.bind(structuredClone(cmd))
   recheck()
-  const receipt=structuredClone(reconcile?io.executor.reconcile(id):io.executor.spawnScoped(id))
+  const receipt=structuredClone(reconcile==='cancel'?io.executor.cancel(id):reconcile?io.executor.reconcile(id):io.executor.spawnScoped(id))
   recheck()
   check(receipt.pin===expected.pin&&receipt.claim===expected.claim&&receipt.generation===expected.generation&&
     digest(receipt.scope)===digest(expected.scope),'RECEIPT')
@@ -83,8 +93,10 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
     state:receipt.state,elapsed,code:exit?.code??null,logRef:exit?.logRef??null,
     first:'NOT_OBSERVABLE',tree:null,changes:0}
   if(receipt.state!=='EXITED'||!exit){
-    if(elapsed>=cmd.timeoutMs)result.state='TIMEOUT_PENDING'
-    return result
+   if(receipt.state==='CANCELLED'&&io.registerAttempts===true&&io.archive.recordAttempt)
+    await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),exit?.code??1))
+   if(elapsed>=cmd.timeoutMs)result.state='TIMEOUT_PENDING'
+   return result
   }
   recheck()
   const diff=io.inspect(structuredClone(receipt.scope))
@@ -96,8 +108,11 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   result.state=!legal?'INVALID_TREE':elapsed<0||elapsed>=cmd.timeoutMs?'TIMEOUT':exit.code!==0?'FAILED':
     !diff.paths.length?'NO_CHANGE':'CHANGED'
   const bytes=Buffer.from(JSON.stringify(result))
-  await io.archive.appendResource(permit.claim.subject,{schemaVersion:1,attemptId:id,kind:'log',stream:'executor',seq:1,
-    ref:{kind:'text',refId:'cli_'+digest({id,pin:cmd.pin}),digest:sha(bytes),label:'CLI',mediaType:'text/plain',origin:cmd.adapter}},bytes)
+  const logRef={schemaVersion:1 as const,attemptId:id,kind:'log' as const,stream:'executor',seq:1,
+   ref:{kind:'text' as const,refId:'cli_'+digest({id,pin:cmd.pin}),digest:sha(bytes),label:'CLI',mediaType:'text/plain',origin:cmd.adapter}}
+  await io.archive.appendResource(permit.claim.subject,logRef,bytes)
+  if(io.registerAttempts===true&&io.archive.recordAttempt)
+   await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),exit.code,[logRef]))
   recheck()
   return result
 }

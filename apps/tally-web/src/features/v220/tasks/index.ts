@@ -25,7 +25,7 @@ export function layout(nodes:NodeSpec[]){
  }
  return {rows,mode:!nodes.length?'empty':rows.some(r=>r.length>1)?'dag':'list'}
 }
-export type Status={canPause?:boolean,observe?:boolean,state:string,ready:boolean,reviewed:boolean,gaps:string[]}
+export type Status={canPause?:boolean,canCancel?:boolean,observe?:boolean,state:string,ready:boolean,reviewed:boolean,gaps:string[]}
 export const canRun=(s:Status)=>s.state==='READY'&&s.ready===true&&s.reviewed===true&&!s.gaps.length
 const COMPLETED_STATES=new Set(['SUCCEEDED','COMPLETED','COMPLETE','DONE','CHANGED','NO_CHANGE'])
 const COMPLETION_GAPS=new Set(['ALREADY_DISPATCHED'])
