@@ -220,6 +220,8 @@ if(childMode){
    }
   });assert.equal(write.kind,'applied');seeded.store.close()
   await start('open');await ownerClient.login('owner',password)
+  const inventory=await ownerClient.get('cli-status',{}),zcodeInventory=inventory.items.find(item=>item.id==='zcode')
+  assert(zcodeInventory?.available&&zcodeInventory.version===approval.version)
   const reviewer=client(),approver=client();await reviewer.login('reviewer',reviewPassword);await approver.login('approver',reviewPassword)
   const criteria=await ready()
   for(const [version,goal,file] of [
