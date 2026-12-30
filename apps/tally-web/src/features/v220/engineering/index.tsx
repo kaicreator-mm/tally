@@ -1,5 +1,6 @@
+import {Manifest,OutputFinder,type OutputPorts} from './Outputs.tsx'
 import {FilterBar} from '../shared/FilterBar.tsx'
-import {useState,type FormEvent} from 'react'
+import {useRef,useState,type FormEvent} from 'react'
 import './style.css'
 import {Feedback} from '../shared/Feedback.tsx'
 import {pairError} from './input.ts'
@@ -8,7 +9,7 @@ type Choice=Scope&{name:string,goal:string,acceptance:string}
 type Link=Scope&{kind:string,id:string,task:string}
 type Output=Link&{label:string,body:string,sha:string,review:string|null,proof:string,inputs:string,created:string}
 type Snapshot={domains:string[],steps:string[],rules:string[],links:Link[],outputs:Output[],catalog:Pick<Output,"project"|"version"|"label"|"id"|"kind"|"sha">[],refs:Link[],revision:number}
-type Props={choices:Choice[],scope:Scope,en:boolean,view:string,initial:Snapshot,
+type Props={outputs?:OutputPorts,choices:Choice[],scope:Scope,en:boolean,view:string,initial:Snapshot,
  save:(body:object)=>Promise<Snapshot>,follow:(row:Output,name:string,goal:string)=>Promise<void>,
  navigate:(page:string,scope:Scope)=>void}
 const tasks=['report','milestone','screen-fit','recipe','model-ref','compare','QA']
@@ -16,7 +17,8 @@ const sample:Record<string,string>={
  recipe:'{"rank":8,"max_steps":100,"max_new_tokens":64}',compare:'[[12,14],[19,17]]',
  'screen-fit':'{"role":"FIT","origin":"local","id":"1","group":"g","direction":"zh-my","source":"你好","target":"မင်္ဂလာပါ"}'
 }
-export function Engineering({choices,scope,en,view,initial,save,follow,navigate}:Props){
+export function Engineering({choices,scope,en,view,initial,save,follow,navigate,outputs}:Props){
+ const sourceField=useRef<HTMLSelectElement>(null)
  const [data,set]=useState(initial),[status,notice]=useState(''),[busy,lock]=useState(false)
  const [failed,setFailed]=useState(false)
  const [choice,select]=useState('report')
@@ -74,12 +76,20 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  {data.links.map(l=><form key={JSON.stringify(l)} onSubmit={action(()=>post({action:'unlink',source:l.project,sourceVersion:l.version,kind:l.kind,id:l.id,task:l.task}))}>
  <span>{l.task} ← {title(l)} · {l.kind} · {data.catalog.find(c=>c.id===l.id)?.label??(l.id?t('不可用','Unavailable'):t('等待交付','Waiting'))}</span>
  <button className="eng-secondary">{t('解除依赖','Remove')}</button></form>)}
+ {outputs&&others.length>0&&<OutputFinder en={en} find={outputs.find} title={title} pick={row=>{
+  const field=sourceField.current
+  const index=others.findIndex(x=>x.project===row.project&&x.version===row.version)
+  if(!field||index<0||!data.catalog.some(x=>x.id===row.id&&x.sha===row.sha&&x.project===row.project&&x.version===row.version))return false
+  field.value=index+':'+row.id
+  field.focus()
+  return true
+ }}/>}
  {others.length>0&&<form onSubmit={action(d=>{
   const [index,id]=String(d.get('source')).split(':')
   const source=others[Number(index)]!
   return link(source,data.catalog.find(c=>c.id===id)?.kind??String(d.get('kind')),id??'',String(d.get('task')))
  })}>
- <label>{t('输入来源','Source')}<select name="source">{others.map((o,i)=><optgroup key={o.version} label={o.name}>
+ <label>{t('输入来源','Source')}<select ref={sourceField} name="source">{others.map((o,i)=><optgroup key={o.version} label={o.name}>
  <option value={i}>{o.name} · {t('等待预期成果','Wait for output')}</option>
  {data.catalog.filter(c=>c.project===o.project&&c.version===o.version).map(c=><option key={c.id} value={i+':'+c.id}>{o.name} · {c.kind} · {c.label}</option>)}
  </optgroup>)}</select></label>
@@ -113,6 +123,7 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  <label>{t('人工验收依据','Manual review evidence')}<input name="reason" required maxLength={2048}/></label>
  <button>{t('确认交付','Accept output')}</button></form>:<>
  <button onClick={()=>{const a=document.createElement('a');a.download=x.kind+(x.kind==='dataset'?'.jsonl':'.txt');a.href=URL.createObjectURL(new Blob([x.body]));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}>{t('导出','Export')}</button>
+ {outputs&&<Manifest en={en} row={x} receipt={outputs.receipt}/>}
  {data.refs.filter(r=>r.id===x.id).map(r=><p key={r.version+r.task}>{t('引用','Used by')} · {title(r)} · {r.task}</p>)}
  <form onSubmit={action(d=>follow(x,String(d.get('name')),String(d.get('goal'))))}>
  <label>{t('后续项目','New project')}<input name="name" required/></label>

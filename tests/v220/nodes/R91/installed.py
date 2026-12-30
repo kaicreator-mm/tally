@@ -1,9 +1,10 @@
 """Exercise a fresh installation, browser and real Host. All data is disposable."""
 from pathlib import Path
-import json, os, socket, subprocess, tempfile, uuid
+import hashlib, json, os, socket, subprocess, tempfile, uuid
 from playwright.sync_api import sync_playwright, expect
 
 def run():
+    expect.set_options(timeout=int(os.getenv('R91_EXPECT_MS','5000')))
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         root = Path(tmp)
         evidence = Path(os.environ['R91_EVIDENCE_DIR']) if os.environ.get('R91_EVIDENCE_DIR') else root / 'evidence'
@@ -13,7 +14,7 @@ def run():
         pin = json.loads(built.strip().splitlines()[-1])['pin']
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
         page = browser.new_page(locale='zh-CN',viewport={'width':1280,'height':800})
-        page.set_default_timeout(6000)
+        page.set_default_timeout(int(os.getenv('R91_ACTION_MS','6000')))
         page.on('pageerror', lambda err: print(err))
         password = str(uuid.uuid4())
         for mode in ['init','open']:
@@ -146,10 +147,28 @@ def run():
                 downloaded=evidence/'fit-a.jsonl'
                 download.save_as(str(downloaded))
                 assert '你好' in downloaded.read_text(encoding='utf-8')
+                with page.expect_download() as receipt:
+                    click('下载校验清单')
+                manifest=receipt.value.path().read_bytes()
+                info=json.loads(manifest)
+                assert info['scope']=={'projectId':p,'versionId':v}
+                assert info['files'][0]['sha256']==hashlib.sha256(downloaded.read_bytes()).hexdigest()
+                assert info['files'][0]['bytes']==downloaded.stat().st_size
+                expect(pane).to_contain_text(hashlib.sha256(manifest).hexdigest())
                 pane.locator('input[name=name]').fill('Study')
                 click('基于成果创建项目')
                 expect(pane.locator('header')).to_contain_text('Study')
                 expect(pane).to_contain_text('fit-a')
+                if not pane.get_by_role('button',name='方案',exact=True).is_disabled():
+                    click('方案')
+                pane.get_by_role('searchbox').fill('FIT-A')
+                click('查找')
+                pane.locator('li button').filter(has_text='fit-a').click()
+                expect(pane.locator('select[name=source]')).to_be_focused()
+                assert pane.locator('select[name=source]').input_value().endswith(':'+info['packageId'])
+                click('清空')
+                expect(pane.get_by_role('searchbox')).to_be_focused()
+                print('R925_INSTALLED_SEARCH_MANIFEST_PASS',flush=True)
                 click('需求')
                 pane.locator('input[value=research]').check()
                 click('保存领域')
@@ -157,6 +176,9 @@ def run():
                 page.goto(origin+'/app/#/operations'+scope)
                 expect(pane).to_be_visible()
                 pane.locator('summary',has_text='fit-a').click()
+                with page.expect_download() as repeat:
+                    click("下载校验清单")
+                assert repeat.value.path().read_bytes()==manifest
                 pane.locator('input[name=name]').fill('Study')
                 click('基于成果创建项目')
                 expect(pane.locator('header')).to_contain_text('Study')

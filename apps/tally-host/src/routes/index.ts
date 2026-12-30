@@ -1,3 +1,4 @@
+import {preferencePatch} from '../elements/r108/port.mjs'
 import {engineering as domainRoute,engineeringMigration} from './engineering.ts'
 import {readContinuityResources} from '../continuity/resources.ts'
 import {DIALOG,dialog,blockers} from '../continuity/handoff/dialog.ts'
@@ -536,12 +537,9 @@ export function registerRoutes(store:Store,opts:Options){
     :{language:null,background:'system',agentConcurrency:3}
   })
   route('POST','account/preferences',(who,_id,b)=>{
-   if(typeof b.language!=='string'||typeof b.background!=='string'||!['zh-CN','en'].includes(String(b.language))||!['light','dark','system'].includes(String(b.background)))throw new Refusal(422,'INVALID_INPUT')
-   const agentConcurrency=b.agentConcurrency
-   if(agentConcurrency!==undefined&&(typeof agentConcurrency!=='number'||!Number.isSafeInteger(agentConcurrency)||agentConcurrency<1||agentConcurrency>6))throw new Refusal(422,'INVALID_INPUT')
-   return account.savePreferences(who,store.snapshot().revision,{language:b.language as 'zh-CN'|'en',
-    background:b.background as 'light'|'dark'|'system',
-    ...(agentConcurrency===undefined?{}:{agentConcurrency:agentConcurrency as number})})
+   let patch
+   try{patch=preferencePatch(who,b)}catch{throw new Refusal(422,'INVALID_INPUT')}
+   return account.savePreferences(who,store.snapshot().revision,patch)
   })
   route('POST','account/password',(who,_id,b)=>{
    if(typeof b.old!=='string'||typeof b.next!=='string')throw new Refusal(422,'INVALID_INPUT')

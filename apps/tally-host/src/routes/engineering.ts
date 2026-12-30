@@ -1,3 +1,4 @@
+import {findOutputs,outputManifest} from '../elements/r108/port.mjs'
 import {createHash,randomUUID} from 'node:crypto'
 import {migration,type Store} from '../storage/index.ts'
 import {Refusal,type Id} from '../ports/index.ts'
@@ -88,6 +89,20 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  const current=profile(db,scope)
  const state=compose(current.domains)
  if(!write){
+  if(input.manifest!==undefined){
+   if(input.search!==undefined)return fail()
+   const row=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=? AND review IS NOT NULL',
+    [project,version,text(input.manifest)],1)[0]
+   if(!row||row.sha!==input.sha||hash(row.body)!==row.sha)return fail(409)
+   return outputManifest(row)
+  }
+  if(input.search!==undefined){
+   const term=text(input.search,256)
+   if(/[\r\n]/.test(term)||Buffer.from(term).toString()!==term)return fail()
+   const rows=db.select<Pick<Row,'project'|'version'|'id'|'kind'|'label'|'sha'>>(
+    "SELECT o.project,o.version,o.id,o.kind,o.label,o.sha FROM engineering_outputs o JOIN grants g ON g.project_id=o.project WHERE g.account_id=? AND g.access IN ('read','write') AND o.review IS NOT NULL AND NOT(o.project=? AND o.version=?) ORDER BY o.rowid DESC LIMIT 1001",[actor,project,version],1001)
+   return {...findOutputs(actor,rows.slice(0,1000),term),limited:rows.length>1000}
+  }
   const outputs=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? ORDER BY rowid DESC',[project,version],1000)
   const refs=profiles(db).filter(p=>p.links.some(l=>same(l,scope)&&l.id)&&readable(db,actor,p)).flatMap(p=>
     p.links.filter(l=>same(l,scope)&&l.id).map(l=>({project:p.project,version:p.version,task:l.task,id:l.id})))
