@@ -1,0 +1,9 @@
+{
+  "status": "NOT_RUN",
+  "scope": "Tally staged project-create input with real Microsoft Pinyin composition and focus retention",
+  "reason": "Windows repeatedly moved hardware keyboard input to the user's existing Chrome window or failed to activate the isolated Tally Chrome window. No composition event was observed in the Tally input, so this is neither a product PASS nor a product FAIL.",
+  "attempts": 7,
+  "simulatedCompositionUsed": false,
+  "dataUrlProbeCountedAsTallyEvidence": false,
+  "requiredFollowUp": "Run manually in a stable interactive Windows desktop session with Microsoft Pinyin focused in the Tally project-name field; record compositionstart/compositionend, committed Chinese text and focus retention."
+}

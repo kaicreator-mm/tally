@@ -1,6 +1,6 @@
 # Tally v2.2.0 · R9.2 组件复用与交互一致性（首批）
 
-[R9.2.2 交互约定、复验与后续范围](INTERACTION.md) · [草稿 PR #785](https://github.com/kaicreator-mm/tally/pull/785)
+[R9.2.2 交互约定、复验与后续范围](INTERACTION.md) · [Windows 本地定向 UX 验证](R922_LOCAL_VALIDATION.md) · [草稿 PR #785](https://github.com/kaicreator-mm/tally/pull/785)
 
 基线为 R9.1 `2adde8ac717ce6753e2dccc721056544c5afb410`。本分支只修改 Web、导入工具和回归测试。R9.1 的取消复验和版本裁决仍独立进行。
 
