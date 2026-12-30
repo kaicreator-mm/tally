@@ -1,5 +1,7 @@
 # Tally v2.2.0 · R9.2 组件复用与交互一致性（首批）
 
+[R9.2.5 Host 组件与 R9.2.4 增量复核](HOST.md) · [R9.2.4 Windows 验证](R924_LOCAL_VALIDATION.md)
+
 [R9.2.4 任务、执行与依赖图](TASKS.md) · [R9.2.4 Windows 本地定向验证](R924_LOCAL_VALIDATION.md)
 
 [R9.2.3 工作台、项目、版本与配置](WORKSPACE.md) · [R9.2.3 Windows 本地定向验证](R923_LOCAL_VALIDATION.md) · [R9.2.2 交互约定、复验与后续范围](INTERACTION.md) · [R9.2.2 Windows 本地定向 UX 验证](R922_LOCAL_VALIDATION.md) · [草稿 PR #785](https://github.com/kaicreator-mm/tally/pull/785)
