@@ -1,6 +1,6 @@
 # R9.2.4 任务、执行与依赖图
 
-基于 #785 的 1543303，保留 [Windows R9.2.3 回执](R923_LOCAL_VALIDATION.md)。实测源码 [39215e6](https://github.com/kaicreator-mm/tally/commit/39215e65e2f1d7431841dff1151737144d2b8785)，树 9823e58f61e3d3fc14f826acaa9cbd2e54e261b0。草稿未合并。
+基于 #785 的 1543303，保留 [Windows R9.2.3 回执](R923_LOCAL_VALIDATION.md) 与 [Windows R9.2.4 定向验证](R924_LOCAL_VALIDATION.md)。实测源码 [39215e6](https://github.com/kaicreator-mm/tally/commit/39215e65e2f1d7431841dff1151737144d2b8785)，树 9823e58f61e3d3fc14f826acaa9cbd2e54e261b0。草稿未合并。
 
 ## 交互约定
 
@@ -22,6 +22,7 @@ node scripts/v220/import-elements-r107.mjs ../domain-elements
 node --test 'tests/v220/nodes/{W04,W07,R8}/*.test.mjs'
 node --test 'tests/v220/nodes/R81/C08/*.test.mjs'
 python tests/v220/nodes/W04/browser.py
+python tests/v220/nodes/W04/dag_matrix.py
 python tests/v220/nodes/W07/browser.py
 python tests/v220/nodes/R8/browser.py
 python tests/v220/nodes/R91/installed.py

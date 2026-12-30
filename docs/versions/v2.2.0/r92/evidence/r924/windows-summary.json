@@ -1,0 +1,131 @@
+{
+  "status": "PASS",
+  "method": "REAL_WINDOWS_SETTINGS_AND_WIN32_IME",
+  "scales": [
+    {
+      "percent": 125,
+      "metrics": {
+        "dpr": 1.75,
+        "innerWidth": 1356,
+        "innerHeight": 752,
+        "outerWidth": 1367,
+        "outerHeight": 901,
+        "screenWidth": 1463,
+        "screenHeight": 915
+      },
+      "scaleRatio": 1.4,
+      "viewportEmulation": false,
+      "language": "zh-CN",
+      "background": "light",
+      "directionStyle": {
+        "color": "rgb(255, 255, 255)",
+        "background": "rgb(44, 74, 97)"
+      }
+    },
+    {
+      "percent": 150,
+      "metrics": {
+        "dpr": 2.0999999046325684,
+        "innerWidth": 1221,
+        "innerHeight": 627,
+        "outerWidth": 1232,
+        "outerHeight": 775,
+        "screenWidth": 1220,
+        "screenHeight": 762
+      },
+      "scaleRatio": 1.3999999364217122,
+      "viewportEmulation": false,
+      "language": "en",
+      "background": "dark",
+      "directionStyle": {
+        "color": "rgb(14, 24, 19)",
+        "background": "rgb(155, 193, 220)"
+      }
+    }
+  ],
+  "systemChecks": {
+    "ime": {
+      "status": "PASS",
+      "committedValue": "你好",
+      "events": [
+        {
+          "type": "compositionstart",
+          "data": ""
+        },
+        {
+          "type": "compositionupdate",
+          "data": "n"
+        },
+        {
+          "type": "compositionupdate",
+          "data": "ni"
+        },
+        {
+          "type": "compositionupdate",
+          "data": "ni'h"
+        },
+        {
+          "type": "compositionupdate",
+          "data": "ni'ha"
+        },
+        {
+          "type": "compositionupdate",
+          "data": "ni'hao"
+        },
+        {
+          "type": "compositionupdate",
+          "data": "你好"
+        },
+        {
+          "type": "compositionend",
+          "data": "你好"
+        }
+      ],
+      "noExecution": true,
+      "clearFocus": "PASS"
+    },
+    "highContrast": {
+      "status": "PASS",
+      "enabledReadback": true,
+      "forcedColorsMediaQuery": false,
+      "keyboard": "PASS"
+    },
+    "narrator": {
+      "process": "PASS",
+      "keyboard": "PASS",
+      "speech": "NOT_RUN_NO_AUDIO_TRANSCRIPT"
+    }
+  },
+  "initialLayout": "0x8040804",
+  "initialCapsLock": true,
+  "compositionBeforeCommit": {
+    "events": [
+      {
+        "type": "compositionstart",
+        "data": ""
+      },
+      {
+        "type": "compositionupdate",
+        "data": "n"
+      },
+      {
+        "type": "compositionupdate",
+        "data": "ni"
+      },
+      {
+        "type": "compositionupdate",
+        "data": "ni'h"
+      },
+      {
+        "type": "compositionupdate",
+        "data": "ni'ha"
+      },
+      {
+        "type": "compositionupdate",
+        "data": "ni'hao"
+      }
+    ],
+    "value": "ni'hao",
+    "documentFocus": true
+  }
+}

@@ -1,0 +1,195 @@
+✖ real Chrome over shell+registry (scripted Host timing): 7 sections, slow switch isolation, retry, filter clear, DAG, keyboard, dark, zh/en, 390/1280, empty & clarify (9080.7124ms)
+[36mvite v6.0.7 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 171 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mC:/Users/cc/AppData/Local/Temp/c08-real-web-d2MUdw/[22m[32mindex.html                           [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+[2mC:/Users/cc/AppData/Local/Temp/c08-real-web-d2MUdw/[22m[32m.vite/manifest.json                  [39m[1m[2m  0.55 kB[22m[1m[22m[2m │ gzip:   0.24 kB[22m
+[2mC:/Users/cc/AppData/Local/Temp/c08-real-web-d2MUdw/[22m[35massets/index-D20XWQat.css            [39m[1m[2m 63.95 kB[22m[1m[22m[2m │ gzip:  11.48 kB[22m
+[2mC:/Users/cc/AppData/Local/Temp/c08-real-web-d2MUdw/[22m[36massets/ElementDirectory-D2J6siQh.js  [39m[1m[2m 38.38 kB[22m[1m[22m[2m │ gzip:   5.84 kB[22m
+[2mC:/Users/cc/AppData/Local/Temp/c08-real-web-d2MUdw/[22m[36massets/index-CSvYrmq_.js             [39m[1m[33m686.22 kB[39m[22m[2m │ gzip: 236.27 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.84s[39m
+✔ P0 real Host + real Chrome + production build: takeover -> external handback -> apply -> restart recovery -> Workbench/Chat next consistency (no route mocking) (14840.4095ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29155.0623
+
+✖ failing tests:
+
+test at tests\v220\nodes\R81\C08\browser.test.mjs:36:1
+✖ real Chrome over shell+registry (scripted Host timing): 7 sections, slow switch isolation, retry, filter clear, DAG, keyboard, dark, zh/en, 390/1280, empty & clarify (9080.7124ms)
+  AssertionError [ERR_ASSERTION]: python exit=1
+  stdout:
+
+  stderr:
+  C08 shell browser failure url: http://localhost/app/#/project-resume?projectId=P1&versionId=V1
+  pageerrors: []
+  body tail: 租约、资源与可并行建议（不从快照臆测并行任务）。
+
+  下一项
+
+  只读建议 · 与 C07 对话共用同一 next，执行仍走既有任务入口，不自动派发
+
+  Review evidence T_PART
+
+  summary of Review evidence T_PART
+
+  reason for Review evidence T_PART
+
+  EVIDENCE_REVIEW_REQUIRED
+
+  打开目标
+
+  Review evidence T_PART
+
+  summary of Review evidence T_PART
+
+  reason for Review evidence T_PART
+
+  EVIDENCE_REVIEW_REQUIRED
+
+  打开目标
+
+  查看任务 T_PART
+  implementation/T_PART
+
+  summary of 查看任务 T_PART
+
+  reason for 查看任务 T_PART
+
+  PARTIAL_PROGRESS_OPEN
+
+  打开目标
+
+  查看任务 T_CLAIM
+  implementation/T_CLAIM
+
+  summary of 查看任务 T_CLAIM
+
+  reason for 查看任务 T_CLAIM
+
+  PARTIAL_PROGRESS_OPEN
+
+  打开目标
+
+  查看任务 T_CONF
+  implementation/T_CONF
+
+  summary of 查看任务 T_CONF
+
+  reason for 查看任务 T_CONF
+
+  PARTIAL_PROGRESS_OPEN
+
+  打开目标
+
+  查看任务 T_OK
+  testing/T_OK
+
+  summary of 查看任务 T_OK
+
+  reason for 查看任务 T_OK
+
+  PARTIAL_PROGRESS_OPEN
+
+  打开目标
+
+  经验与 Element 回流
+  打开回流汇总
+  打开汇总
+
+  查看成功、失败、未确认、重试与人工纠正归档及复用/改进/新增候选，并导出候选（不自动发布、不升级状态、不用于训练）。
+
+  目标范围：P1 / V1
+
+  只读建议 · 与普通对话分开，不会自动派发或执行外部任务
+
+  目标项目 ID
+  目标版本 ID
+  继续推进
+  检查本地 Agent 成果
+  查看阻塞
+  生成交接
+  查看最近 PR
+  项目操作指令
+  执行指令
+  Enter 发送项目指令 · Shift+Enter 换行 · 0 / 8000
+  Traceback (most recent call last):
+    File "D:\xDev\tally\tally-i785-r922-ux-k3\tests\v220\nodes\R81\C08\browser.py", line 487, in <module>
+      run_shell()
+      ~~~~~~~~~^^
+    File "D:\xDev\tally\tally-i785-r922-ux-k3\tests\v220\nodes\R81\C08\browser.py", line 119, in run_shell
+      expect(testing_ok).to_contain_text('PARTIAL')
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+    File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\sync_api\_generated.py", line 22016, in to_contain_text
+      self._sync(
+      ~~~~~~~~~~^
+          self._impl_obj.to_contain_text(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      ...<4 lines>...
+          )
+          ^
+      )
+      ^
+    File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+      return task.result()
+             ~~~~~~~~~~~^^
+    File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 303, in to_contain_text
+      await self._expect_impl(
+      ...<9 lines>...
+      )
+    File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 128, in _expect_impl
+      _record_soft_or_raise(
+      ~~~~~~~~~~~~~~~~~~~~~^
+          AssertionError(
+          ^^^^^^^^^^^^^^^
+      ...<2 lines>...
+          self._is_soft,
+          ^^^^^^^^^^^^^^
+      )
+      ^
+    File "C:\Users\cc\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 60, in _record_soft_or_raise
+      raise error
+  AssertionError: Locator expected to contain text 'PARTIAL'
+  Actual value: testing/T_OKVERIFIED · CURRENT
+  Call log:
+    - Expect "to_contain_text" with timeout 5000ms
+    - waiting for get_by_test_id("resume-dag").locator("article[aria-label=\"testing/T_OK\"]")
+      14 × locator resolved to <article tabindex="0" data-related="false" aria-current="false" aria-label="testing/T_OK">…</article>
+         - unexpected value "testing/T_OKVERIFIED · CURRENT"
+
+  Aria snapshot:
+  - article "testing/T_OK":
+    - link "testing/T_OK":
+      - /url: "#/testing?projectId=P1&versionId=V1&taskId=T_OK&repoId=r1&ref=main"
+    - code: VERIFIED
+    - text: ·
+    - code: CURRENT
+
+
+  1 !== 0
+
+      at runPython (file:///D:/xDev/tally/tally-i785-r922-ux-k3/tests/v220/nodes/R81/C08/browser.test.mjs:32:10)
+      at TestContext.<anonymous> (file:///D:/xDev/tally/tally-i785-r922-ux-k3/tests/v220/nodes/R81/C08/browser.test.mjs:273:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
