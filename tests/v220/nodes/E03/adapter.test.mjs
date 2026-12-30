@@ -28,7 +28,7 @@ async function setup(t,id='codex'){
    writeFileSync(join(scope.workspace,'src/A/change'),r.stdout)
    Object.assign(f.live,{members:[],root:null,exit:{code:r.status,logRef:'a'.repeat(64)}})
  }
- const go=()=>runCli('att1',renderInput(a),pin,io)
+ const go=(mode=false)=>runCli('att1',renderInput(a),pin,io,mode)
  return {f,p,a,pin,cmd,go,io,saved}
 }
 test('wire tampering or stale help fails before binding or spawning',async t=>{
@@ -119,6 +119,36 @@ test('prerelease and build tags are pinned literally',async t=>{
  const tag={...pin,version:'0.172.0-alpha.2+build.7'}
  assert.equal(resolveExecutor(p,tag,tag,renderInput(a)).version,tag.version)
  assert.throws(()=>resolveExecutor(p,tag,{...tag,version:'0.172.0'},renderInput(a)),/CLI/)
+})
+test('cancellation remains terminal after the timeout budget and preserves cancelled projection metadata',async t=>{
+ const {f,go,io}=await setup(t),attempts=[]
+ io.registerAttempts=true;io.archive.recordAttempt=async(_,record)=>attempts.push(structuredClone(record))
+ f.broker.start=()=>{f.sends++}
+ assert.equal((await go()).state,'RUNNING')
+ assert.equal((await go('cancel')).state,'CANCEL_REQUESTED')
+ f.now+=50000;f.live.members=[];f.live.root=null;f.live.exit={code:0,logRef:'d'.repeat(64)}
+ assert.equal((await go(true)).state,'CANCELLED')
+ assert.equal(attempts.at(-1).cancelled,true)
+ assert.equal(attempts.at(-1).exitCode,0)
+})
+test('reconciliation backfills an old unfinished Attempt before archiving its result',async t=>{
+ const {go,io}=await setup(t),events=[]
+ io.archive.recordAttempt=async(_,record)=>events.push(['attempt',structuredClone(record)])
+ io.archive.appendResource=async(...args)=>events.push(['resource',args])
+ await go()
+ events.length=0;io.registerAttempts=true
+ await go(true)
+ assert.deepEqual(events.map(x=>x[0]),['attempt','resource','attempt'])
+ assert.equal(events[0][1].endedAt,undefined)
+ assert.ok(events.at(-1)[1].endedAt)
+})
+test('OS-specific exit codes are normalized to the Attempt contract without hiding failure',async t=>{
+ const {f,go,io}=await setup(t),attempts=[]
+ io.registerAttempts=true;io.archive.recordAttempt=async(_,record)=>attempts.push(structuredClone(record))
+ f.broker.start=()=>{f.sends++;f.live.members=[];f.live.root=null;f.live.exit={code:0xC0000005,logRef:'a'.repeat(64)}}
+ const result=await go()
+ assert.equal(result.state,'FAILED');assert.equal(result.code,0xC0000005)
+ assert.equal(attempts.at(-1).exitCode,1)
 })
 import {setup as h03,candidate,checkCommand,saveCommand} from '../H03/fixtures.mjs'
 test('H03 Codex profile passes through E03 and E01 unmodified',async t=>{

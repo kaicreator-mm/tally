@@ -56,7 +56,9 @@ test('progress is a status: succeeded only when the current run ended with code 
   // Unexecuted is not given a time.
   assert.deepEqual(rowOf(K,P,asked),{key:K,projectName:'P',canonicalVersion:'1.0.0',status:'REQUESTED',startedAt:null,completedAt:null,
     updatedAt:null,attempts:0})
-  assert.deepEqual([...TASK_STATUSES],['FAILED','REQUESTED','RUNNING','SUCCEEDED'])
+  const cancelled={requests:[],attempts:[attempt(K,{startedAt:D0,endedAt:at(10),exitCode:0,cancelled:true})]}
+  assert.deepEqual([rowOf(K,P,cancelled).status,rowOf(K,P,cancelled).completedAt],['CANCELLED',null])
+  assert.deepEqual([...TASK_STATUSES],['CANCELLED','FAILED','REQUESTED','RUNNING','SUCCEEDED'])
 })
 test('a run hits a time filter when its actual start or its end falls in the half-open interval: the first instant is in, the last is out',async()=>{
   const one=(extra)=>({requests:[],attempts:[attempt(K,extra)]})

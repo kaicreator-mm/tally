@@ -69,14 +69,15 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   const recheck=()=>check(current().pin===expected.pin,'STALE_AUTHORITY')
   recheck()
   const startedAt=permit.claim.acquiredAt
-  const attempt=(endedAt?:string,exitCode:number|null=null,outputs:unknown[]=[])=>({
+  const contractExitCode=(code:number)=>Number.isInteger(code)&&code>=0&&code<=255?code:1
+  const attempt=(endedAt?:string,exitCode:number|null=null,outputs:unknown[]=[],cancelled=false)=>({
    schemaVersion:1 as const,attemptId:id,requestId:permit.claim.requestId,attemptNo:permit.claim.attemptNo,
    claim:permit.claim.claimId,target:{kind:'TASK' as const,key:permit.proposal.node.key},executor:permit.proposal.node.executor,
    profileId:permit.profile.profileId??cmd.adapter,profileRevision:permit.profile.profileRevision,
    policyRevision:permit.profile.policyRevision??0,inputDigest:cmd.inputDigest,workspace:'ws_'+sha(permit.workspace).slice(0,32),
-   startedAt,...(endedAt?{endedAt}:{}),exitCode,outputs})
+   startedAt,...(endedAt?{endedAt}:{}),exitCode,outputs,...(cancelled?{cancelled:true}:{})})
   // A real Host refuses orphan resources. Register the durable attempt before any external effect.
-  if(!reconcile&&io.registerAttempts===true&&io.archive.recordAttempt)await io.archive.recordAttempt(permit.claim.subject,attempt())
+  if(io.registerAttempts===true&&io.archive.recordAttempt)await io.archive.recordAttempt(permit.claim.subject,attempt())
   // Register by content only. E01 consumes this pin once, via the qualified broker.
   if(!reconcile)io.bind(structuredClone(cmd))
   recheck()
@@ -92,9 +93,13 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   const result:AgentObservation={id,inputDigest:cmd.inputDigest,driver:cmd.adapter,version:cmd.version,
     state:receipt.state,elapsed,code:exit?.code??null,logRef:exit?.logRef??null,
     first:'NOT_OBSERVABLE',tree:null,changes:0}
+  if(receipt.state==='CANCELLED'){
+   if(io.registerAttempts===true&&io.archive.recordAttempt)
+    await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),contractExitCode(exit?.code??1),[],true))
+   return result
+  }
+  if(receipt.state==='CANCEL_REQUESTED')return result
   if(receipt.state!=='EXITED'||!exit){
-   if(receipt.state==='CANCELLED'&&io.registerAttempts===true&&io.archive.recordAttempt)
-    await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),exit?.code??1))
    if(elapsed>=cmd.timeoutMs)result.state='TIMEOUT_PENDING'
    return result
   }
@@ -112,7 +117,7 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
    ref:{kind:'text' as const,refId:'cli_'+digest({id,pin:cmd.pin}),digest:sha(bytes),label:'CLI',mediaType:'text/plain',origin:cmd.adapter}}
   await io.archive.appendResource(permit.claim.subject,logRef,bytes)
   if(io.registerAttempts===true&&io.archive.recordAttempt)
-   await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),exit.code,[logRef]))
+   await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),contractExitCode(exit.code),[logRef]))
   recheck()
   return result
 }

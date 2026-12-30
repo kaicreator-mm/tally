@@ -265,19 +265,19 @@ export function registerRoutes(store:Store,opts:Options){
   if(!v)return null
   if(opts.policy)return opts.policy(actor,t)
   let workflow:null|ReturnType<Workflows>=null,graphExists=false,planRevision:number|null=null
-  if(opts.workflows){
+  if(opts.workflows)try{
    const context={projectId:k.projectId,versionId:k.versionId,phase:k.phase}
    const current=plannerFor(actor,context)
    workflow=current.workflow
    graphExists=!!current.plan
    if(current.plan)planRevision=current.plan.graph.revision
-  }
+  }catch(e){if(t.kind==='DAG')throw e}
   const adjustable=t.kind==='DAG'&&!!opts.proposePatch&&!!workflow
   const allowedFields=adjustable?DAG_CHAT_FIELDS:BASE_CHAT_FIELDS
   return {revision:planRevision??Number(JSON.parse(v.record).revision),allowedFields,deleted:false,
-   blocked:t.kind==='DAG'?!adjustable:simulation||engineering||opts.workflows?false:!adjustable,
-   frozen:t.kind==='DAG'?!adjustable:simulation||engineering||opts.workflows?false:!adjustable,
-   graphExists:adjustable&&graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined&&!simulation&&!engineering&&!opts.workflows}
+   blocked:t.kind==='DAG'?!adjustable:simulation||engineering||workflow?false:!adjustable,
+   frozen:t.kind==='DAG'?!adjustable:simulation||engineering||workflow?false:!adjustable,
+   graphExists:adjustable&&graphExists,notesOnly:t.kind==='DAG'?!adjustable:opts.installedGeneration!==undefined&&!simulation&&!engineering&&!workflow}
  }
  const chat=createConversations(store,{access,now:Date.now})
  // Real catalog and planner names for threads, when those sources answer for this actor. A missing
@@ -701,7 +701,7 @@ export function registerRoutes(store:Store,opts:Options){
         !plan.graph.nodes.some(n=>digest(n.key)===digest(k.value)))throw new Refusal(409,'CONFLICT')
        const item=preview(plan.graph,true)[k.value.taskId]
        if(path==='cancel'){
-        if(input.action!=='cancel'||!ports.dispatch?.cancel||item?.requestId!==input.requestId||!item.canCancel)throw new Refusal(409,'CONFLICT')
+        if(input.action!=='cancel'||!(ports.dispatch?.cancel||ports.dispatch?.cliArchive)||item?.requestId!==input.requestId||!item.canCancel)throw new Refusal(409,'CONFLICT')
         return cancel(input.requestId)
        }
        if(path==='pause'){

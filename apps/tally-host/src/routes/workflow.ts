@@ -1,7 +1,7 @@
 import {waiting,businessDigest,currentProof} from './engineering.ts'
 import {ledgerWrite,verificationBarrier} from '../dispatch/verifier-runs.ts'
 import {latestProof,type RunProof} from './receipts.ts'
-import {dispatcher} from '../dispatch/index.ts'
+import {dispatcher,CANCELLABLE_STATES} from '../dispatch/index.ts'
 import {createPlanner} from '../planning/index.ts'
 import {runCli} from '../agent-adapters/index.ts'
 import type {Store} from '../storage/index.ts'
@@ -32,7 +32,7 @@ type Services={
  rules?:()=>Parameters<ReturnType<typeof createPlanner>["draftGraph"]>[1],phase:()=>Parameters<typeof proposePhase>,planner?:[Source[1],Source[2],Source[3]],
  specs?:(change:Patch)=>Graph['nodes'],
  pause?:(command:Readonly<{requestId:string,attempt:string,operation:string,claim:string,revision:number}>,fence:Readonly<{id:string,generation:number}>)=>Promise<{requestId:string,attempt:string,state:'PAUSE_REQUESTED'|'PAUSED'}>
- dispatch?:Omit<Flow,'outbox'|'start'|'observe'> & {observe:(run:Parameters<Flow['observe']>[0],archive:Attempts)=>ReturnType<Flow['observe']>,cli:(id:string)=>[Cli[2],Omit<Cli[3],'archive'>]},
+ dispatch?:Omit<Flow,'outbox'|'start'|'observe'> & {observe:Flow['observe'],cliArchive?:true,cli:(id:string)=>[Cli[2],Omit<Cli[3],'archive'>]},
  // Explicit rehearsal uses its own host adapter. Never infer this mode from a project name.
  simulate?:{adapter:SimulationAdapter}
 }
@@ -109,7 +109,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
      const {state}=JSON.parse(row.body)
      if(inFlight.has(state)){
       pins.set(id,{...seal,observe:true})
-      return [node.key.taskId,{state,ready:false,reviewed,gaps:['OBSERVE_ONLY'],requestId:id,observe:true,canPause:state==='RUNNING'&&!!s.pause,canCancel:['RUNNING','PAUSED','CANCEL_REQUESTED'].includes(state)&&!!d.cancel}]
+      return [node.key.taskId,{state,ready:false,reviewed,gaps:['OBSERVE_ONLY'],requestId:id,observe:true,canPause:state==='RUNNING'&&!!s.pause,canCancel:CANCELLABLE_STATES.has(state)&&!!(d.cancel||d.cliArchive)}]
      }
      if(!['WAITING','PENDING'].includes(state))return blocked('ALREADY_DISPATCHED',state)
     }
@@ -139,8 +139,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
       graphDigest(current.graph)!==seal.graph))throw deny()
    return f
   }
-  const engine=dispatcher(db,{...d,facts:checked,outbox:source,observe:r=>d.observe(r,archive),start:async(r,f)=>{
-   if(seal?.observe)throw deny()
+  const execute=async(r:Parameters<Flow['start']>[0],f:Parameters<Flow['start']>[1],reconcile=false)=>{
    const [approval,io]=d.cli(r.attempt)
    const read=(attempt:string)=>{
     const permit=io.read(attempt)
@@ -149,9 +148,14 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
      permit.claim.claimId!==f.claim||permit.operationId!==r.operation||digest(permit.proposal)!==digest(f.proposal))throw deny()
     return permit
    }
-   const x=await runCli(r.attempt,f.wire,approval,{...io,read,archive,registerAttempts:true})
+   const x=await runCli(r.attempt,f.wire,approval,{...io,read,archive,registerAttempts:d.cliArchive===true},reconcile)
    return {id:x.id,state:x.state}
-  }})
+  }
+  const engine=dispatcher(db,{...d,facts:checked,outbox:source,
+   observe:d.cliArchive?async r=>execute(r,checked(r.id),true):r=>d.observe(r),start:async(r,f)=>{
+    if(seal?.observe)throw deny()
+    return execute(r,f)
+   }})
   const old=engine.get(id)
   if(seal?.observe&&(!old||!inFlight.has(old.state)))throw deny()
   if(seal&&!seal.observe){
@@ -170,11 +174,13 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
      permit.claim.claimId!==f.claim||permit.operationId!==r.operation||digest(permit.proposal)!==digest(f.proposal))throw deny()
     return permit
    }
-   const x=await runCli(r.attempt,f.wire,approval,{...io,read,archive,registerAttempts:true},mode)
+   const x=await runCli(r.attempt,f.wire,approval,{...io,read,archive,registerAttempts:d.cliArchive===true},mode)
    return {id:x.id,state:x.state}
   }
-  const engine=dispatcher(db,{...d,outbox:source,start:()=>{throw deny()},
-   observe:async r=>call(r,d.facts(r.id),true),cancel:async(r,f)=>call(r,f,'cancel')})
+  const control=d.cliArchive?{observe:async(r:Parameters<Flow['observe']>[0])=>call(r,d.facts(r.id),true),
+   cancel:async(r:Parameters<NonNullable<Flow['cancel']>>[0],f:Parameters<NonNullable<Flow['cancel']>>[1])=>call(r,f,'cancel')}:
+   {observe:(r:Parameters<Flow['observe']>[0])=>d.observe(r),...(d.cancel?{cancel:d.cancel}:{})}
+  const engine=dispatcher(db,{...d,outbox:source,start:()=>{throw deny()},...control})
   return engine.cancelOne(id)
  }
  function patch(plan:NonNullable<ReturnType<NonNullable<typeof planner>['read']>>){
@@ -231,7 +237,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   const raw=db.select<{body:string}>('SELECT body FROM dispatch_requests WHERE id=?',[id],1)[0]
   if(!raw)throw deny()
   const row=JSON.parse(raw.body),facts=d.facts(id)
-  const validState=cancelling?['RUNNING','PAUSED','CANCEL_REQUESTED'].includes(row.state):row.state==='RUNNING'
+  const validState=cancelling?CANCELLABLE_STATES.has(row.state):row.state==='RUNNING'
   if(!validState||row.source!==digest(cp)||!facts.claim||!facts.live||!facts.lock||
     facts.revision!==pin.revision||facts.graphDigest!==pin.graph||digest(facts.proposal.node)!==pin.node||
     row.binding!==digest({revision:facts.revision,claim:facts.claim,lock:facts.lock,proposal:facts.proposal.digest,candidate:facts.candidate,
@@ -243,7 +249,7 @@ export function bindWorkflow(db:Store,archive:Attempts,c:Context,s:Services,allo
   return controlCommand(id)
  }
  function cancelCommand(id:string){
-  if(!s.dispatch?.cancel)throw deny()
+  if(!s.dispatch?.cancel&&!s.dispatch?.cliArchive)throw deny()
   return controlCommand(id,true)
  }
  // Shared reservation and archive path for host-managed execution. Independent of the dispatcher —

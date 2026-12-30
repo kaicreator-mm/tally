@@ -136,12 +136,16 @@ export function createExecutor(store:Store,broker:Broker,read:(id:string)=>Permi
   }
   function control(id:string,action:'pause'|'resume'|'cancel'){
    const before=observeTree(id)
-   check(before.tree&&(action==='cancel'?['RUNNING','PAUSED'].includes(before.state):before.state===(action==='pause'?'RUNNING':'PAUSED')),'NOT_CONFIRMED')
+   if(action==='cancel'&&before.state==='CANCELLED')return before
+   check(before.tree&&(action==='cancel'?['RUNNING','PAUSED','CANCEL_REQUESTED'].includes(before.state):before.state===(action==='pause'?'RUNNING':'PAUSED')),'NOT_CONFIRMED')
    active(before)
    const state=action==='pause'?'PAUSE_REQUESTED':action==='resume'?'RESUME_REQUESTED':'CANCEL_REQUESTED'
    const r=save({...before,seq:before.seq+1,state})
    active(r)
-   try{broker.signal(structuredClone(r.scope),action,structuredClone(before.tree))}catch{return r}
+   try{broker.signal(structuredClone(r.scope),action,structuredClone(before.tree))}catch(e){
+    if(action==='cancel')throw e
+    return r
+   }
    return observeTree(id)
   }
   return {spawnScoped,observeTree,reconcile:observeTree,pause:(id:string)=>control(id,'pause'),resume:(id:string)=>control(id,'resume'),cancel:(id:string)=>control(id,'cancel')}

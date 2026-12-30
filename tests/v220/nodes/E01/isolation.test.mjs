@@ -75,6 +75,15 @@ test('cancel is durable, waits for the confined tree to exit and never becomes a
  assert.throws(()=>a.spawnScoped('B'),/ALREADY_BOUND/)
  assert.equal(f.sends,1)
 })
+test('a lost cancel signal is visible and can be retried without starting another tree',async t=>{
+ const f=await fixture(t),a=f.first
+ a.spawnScoped('A')
+ f.broker.signal=()=>{f.signals++;throw Error('signal lost')}
+ assert.throws(()=>a.cancel('A'),/signal lost/)
+ f.broker.signal=()=>{f.signals++;f.live.members=[];f.live.root=null;f.live.exit={code:1,logRef:'c'.repeat(64)}}
+ assert.equal(a.cancel('A').state,'CANCELLED')
+ assert.equal(f.signals,2);assert.equal(f.sends,1)
+})
 test('termination requires a complete empty tree with exit evidence, operation binding survives release',async t=>{
   const f=await fixture(t),a=f.first
   a.spawnScoped('A')

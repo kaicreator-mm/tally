@@ -20,7 +20,7 @@ const sha=value=>createHash('sha256').update(value).digest('hex')
 if(childMode){
  const [,root,dest,location,pin]=process.argv.slice(2)
  const load=path=>import(pathToFileURL(join(dest,path)).href)
- const [{startInstalled},{createExecutor},{resolveExecutor,runCli},{digest,renderInput,graphDigest,proposePhase},
+ const [{startInstalled},{createExecutor},{resolveExecutor},{digest,renderInput,graphDigest,proposePhase},
   {resourceKey},{openKnown},{withCutover},{CUTOVER},{scryptHasher}]=await Promise.all([
   load('scripts/v220/package/start.mjs'),load('apps/tally-host/src/executor/index.ts'),
   load('apps/tally-host/src/agent-adapters/index.ts'),load('packages/tally-engineering-business/v220.ts'),
@@ -147,12 +147,8 @@ if(childMode){
      confirmed:proposal.digest,lock:'lock',active:false,unknown:false,proposal,wire:renderInput(proposal),candidate:'candidate',
      previous:null,graphDigest:graphDigest(state.graph)}
    },
-   cli:id=>[approval,ports(state,id)],
-   observe:async(run,archive)=>{
-    const f=dispatch.facts(run.id),result=await runCli(run.attempt,f.wire,approval,{...ports(state,run.id),archive,registerAttempts:true},true)
-    return {id:result.id,state:result.state}
-   },
-   cancel:()=>{throw Error('bindWorkflow supplies the bound cancel port')},index(){}
+   cli:id=>[approval,ports(state,id)],cliArchive:true,
+   observe:()=>{throw Error('bindWorkflow supplies the bound observation port')},index(){}
   }
   return {phase,rules:()=>({exit:'IT'}),planner:[facts,source,{start(){throw Error('unexpected planner write')}}],dispatch}
  }
@@ -284,6 +280,7 @@ if(childMode){
   const attempts=executorStore.select('SELECT record FROM attempts',[],10).map(row=>JSON.parse(row.record))
   assert(attempts.length>=2)
   assert(attempts.every(x=>x.target?.kind==='TASK'&&x.requestId&&x.inputDigest))
+  assert(attempts.some(x=>x.cancelled===true))
   assert(executorStore.select('SELECT attempt_id FROM attempts WHERE finished=1',[],10).length>=2)
   receipt.attempts='PASS_ATTEMPT_AND_RESOURCE_LEDGER'
   console.log('R91_INSTALLED_MANAGED_AGENT_PASS',JSON.stringify(receipt))

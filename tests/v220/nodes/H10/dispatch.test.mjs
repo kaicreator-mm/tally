@@ -190,13 +190,29 @@ test('a pagination cursor is transport metadata but a changed summary invalidate
 test('cancel persists its request and reconciles to a distinct terminal state without a second start',async t=>{
  const {id,d,io,log}=await example(t)
  await d.dispatchOne(id)
- io.cancel=r=>({id:r.attempt,state:'CANCEL_REQUESTED'})
+ let calls=0
+ io.cancel=r=>({id:r.attempt,state:++calls===1?'CANCEL_REQUESTED':'CANCELLED'})
  assert.equal((await d.cancelOne(id)).state,'CANCEL_REQUESTED')
  assert.equal(log.length,1)
- io.observe=r=>({id:r.attempt,state:'CANCELLED'})
  assert.equal((await d.cancelOne(id)).state,'CANCELLED')
  assert.equal((await d.cancelOne(id)).state,'CANCELLED')
+ assert.equal(calls,2)
  assert.equal(log.length,1)
+})
+
+test('timeout and unresolved in-flight states retain a real cancel path',async t=>{
+ const {bindWorkflow}=await import('../../../../apps/tally-host/src/routes/workflow.ts')
+ for(const state of ['TIMEOUT_PENDING','UNKNOWN','UNRESOLVED']){
+  const {store,id,d,io}=await example(t)
+  await d.dispatchOne(id)
+  const row=d.get(id),changed={...row,rev:row.rev+1,state}
+  const saved=store.transact(store.snapshot().revision,tx=>tx.run('UPDATE dispatch_requests SET rev=?,body=? WHERE id=?',[changed.rev,JSON.stringify(changed),id]))
+  assert.equal(saved.kind,'applied')
+  io.cancel=r=>({id:r.attempt,state:'CANCELLED'})
+  const w=bindWorkflow(store,null,{actor:'alice',...context},{dispatch:io})
+  assert.equal(w.preview(graph,true).D2.canCancel,true)
+  assert.equal((await d.cancelOne(id)).state,'CANCELLED')
+ }
 })
 
 test('a running request exposes a pause command only to the current bound claim',async t=>{

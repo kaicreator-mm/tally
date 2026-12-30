@@ -17,6 +17,7 @@ type Facts={revision:number,reviewed:boolean,claim:string,dependencies:boolean,l
  previous:null|{key:TaskKey,verdict:string,factsDigest:string},graphDigest:string}
 type Run={id:string,target:Target,attempt:string,operation:string,source:string,binding:string,state:string,rev:number,reason:string|null}
 type Receipt={id:string,state:string}
+export const CANCELLABLE_STATES=new Set(['RESERVED','UNKNOWN','RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED','CANCEL_REQUESTED'])
 type Revision=Parameters<typeof applyRevision>
 type Ports={
  outbox:(id:string)=>Checkpoint|null,facts:(id:string)=>Facts,
@@ -108,6 +109,7 @@ export function dispatcher(db:Store,io:Ports){
    }else result=await io.observe(structuredClone(r))
    if(reason(r,source(id),io.facts(id),changes(id),true))result=null
   }catch{result=null}
+  if(r.state==='CANCEL_REQUESTED'&&result?.state==='RUNNING')result={...result,state:'CANCEL_REQUESTED'}
   if(!result||result.id!==r.attempt||!['RUNNING','TIMEOUT_PENDING','START_REQUESTED','UNRESOLVED','PAUSED','CANCEL_REQUESTED','CANCELLED','CHANGED','NO_CHANGE','INVALID_TREE','TIMEOUT','FAILED'].includes(result.state))
     return finish(transition(r,'UNKNOWN','RECONCILE'))
   return finish(transition(r,result.state))
@@ -116,12 +118,12 @@ export function dispatcher(db:Store,io:Ports){
   let r=consumeCompletion(id)
   const finish=(row:Run)=>{io.index(structuredClone(row));return row}
   if(r.state==='CANCELLED')return finish(r)
-  check(io.cancel&&['RUNNING','PAUSED','CANCEL_REQUESTED'].includes(r.state),'NOT_CANCELLABLE')
-  const facts=io.facts(id),why=reason(r,source(id),facts,changes(id),true),repeat=r.state==='CANCEL_REQUESTED'
+  check(io.cancel&&CANCELLABLE_STATES.has(r.state),'NOT_CANCELLABLE')
+  const facts=io.facts(id),why=reason(r,source(id),facts,changes(id),true)
   if(why)throw Error(why)
-  if(!repeat)r=transition(r,'CANCEL_REQUESTED')
+  if(r.state!=='CANCEL_REQUESTED')r=transition(r,'CANCEL_REQUESTED')
   let result:Receipt|null
-  try{result=repeat?await io.observe(structuredClone(r)):await io.cancel!(structuredClone(r),facts)}catch{result=null}
+  try{result=await io.cancel!(structuredClone(r),facts)}catch{result=null}
   if(reason(r,source(id),io.facts(id),changes(id),true))result=null
   if(!result||result.id!==r.attempt||!['CANCEL_REQUESTED','CANCELLED'].includes(result.state))
    return finish(transition(r,'UNKNOWN','RECONCILE'))
