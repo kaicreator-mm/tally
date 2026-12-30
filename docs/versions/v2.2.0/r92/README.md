@@ -1,12 +1,16 @@
-# Tally v2.2.0 · R9.2 组件复用与交互一致性（首批）
+# Tally v2.2.0 · R9.2 组件复用与交互一致性
 
-[R9.2.5 Host 组件与 R9.2.4 增量复核](HOST.md) · [R9.2.4 Windows 验证](R924_LOCAL_VALIDATION.md)
+[R9.2.6 全局验收与范围结论](CLOSEOUT.md) · [R9.2.5 Windows 本地验证](R925_LOCAL_VALIDATION.md)
+
+[R9.2.5 Host 组件与 R9.2.4 增量复核](HOST.md)
 
 [R9.2.4 任务、执行与依赖图](TASKS.md) · [R9.2.4 Windows 本地定向验证](R924_LOCAL_VALIDATION.md)
 
 [R9.2.3 工作台、项目、版本与配置](WORKSPACE.md) · [R9.2.3 Windows 本地定向验证](R923_LOCAL_VALIDATION.md) · [R9.2.2 交互约定、复验与后续范围](INTERACTION.md) · [R9.2.2 Windows 本地定向 UX 验证](R922_LOCAL_VALIDATION.md) · [草稿 PR #785](https://github.com/kaicreator-mm/tally/pull/785)
 
-基线为 R9.1 `2adde8ac717ce6753e2dccc721056544c5afb410`。本分支只修改 Web、导入工具和回归测试。R9.1 的取消复验和版本裁决仍独立进行。
+当前 #785 的目标分支为 #782 的 R9.1，覆盖 Web、Host、打包与回归。以下首批记录仅描述 R9.2.1。
+
+首批基线为 R9.1 `2adde8ac717ce6753e2dccc721056544c5afb410`。首批只修改 Web、导入工具和回归测试。R9.1 的取消复验和版本裁决仍独立进行。
 
 ## 组件来源与边界
 

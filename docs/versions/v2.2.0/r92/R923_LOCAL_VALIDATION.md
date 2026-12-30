@@ -83,10 +83,10 @@
 
 ### R923-TEST-01 · P2 · 已关闭
 
-- **首次失败**：`python tests/v220/nodes/R8/browser.py` 在 Windows 报 `WinError 193`，因为直接执行 `.bin/esbuild` 的 POSIX shell 文件。[失败日志](evidence/r923/r8-windows-before.log)
+- **首次失败**：`python tests/v220/nodes/R8/browser.py` 在 Windows 报 `WinError 193`，因为直接执行 `.bin/esbuild` 的 POSIX shell 文件。原日志 r8-windows-before.log 未入库，仅保留[原摘要](evidence/r923/SHA256SUMS)。
 - **原因与影响**：测试进程启动兼容问题，不是业务行为失败。
 - **修复**：复用现有 esbuild JS API，以 `node -e require('esbuild').buildSync(...)` 打包；不引入新依赖，不修改产品代码。
-- **复验**：同一入口 1280/390 均 PASS，最终定向 Chromium 与 Node 37/37 全绿。[通过日志](evidence/r923/r8-windows-after.log)
+- **复验**：同一入口 1280/390 均 PASS，最终定向 Chromium 与 Node 37/37 全绿。原日志 r8-windows-after.log 未入库，见[回归回执](evidence/r923/regression-summary.json)。
 
 ### R923-HARNESS-01 · 本地验证脚本 · 已关闭
 

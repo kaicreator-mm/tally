@@ -1,0 +1,66 @@
+# Tally v2.2.0 R9.2.6 全局验收
+
+R9.2.5 独立增量验收通过。R9.2.6 Linux 工程范围验收通过，新增指针修复待 Windows 定向确认。未发现其他阻断性产品问题。保留两份历史日志缺失、讲述人朗读内容未实测和主包体积提示。远端 CI 尚无提交状态，未执行生产部署或线上模型训练。#785 保持草稿，不签发整个版本的发布资格。
+
+## 评审范围
+
+[草稿 #785](https://github.com/kaicreator-mm/tally/pull/785) 指向 #782 的 d23f079。独立复核提交 [e3d31fe](https://github.com/kaicreator-mm/tally/commit/e3d31fed9bcbd1fe805c9aba90aa12c60b72988c)，树 8513f96b568330eeb24bc7b64bfbd2c23282b72a。对比 Windows 验证的 1e99ccfd8ea759a3d339fbe354229555c8a3b30d，apps、packages、scripts 三棵子树完全一致。a29a8cf 补测试和证据，e3d31fe 记录传输恢复。R9.2.6 [修复源码](https://github.com/kaicreator-mm/tally/commit/6e89039a072ccd23104363293f8de930d4b0d3cf) 树 2516346ae740ed1ced29cc45cdedd0442c366cd8。生产差异限于 DagCanvas.tsx。后续记录不改变生产源码。
+
+## 全局旅程发现与修复
+
+1. 搜索 D1 会同时返回依赖它的 IT。原测试在整个列表中查找执行按钮，严格定位失败。改为在指定任务行内操作并逐次断言 dispatch 的完整 TaskKey。保留依赖检索行为。
+2. 验证阶段 Q1 首次点击时依赖栏展开但未进入任务。焦点事件先于点击，提前改变布局可能移动目标。子按钮的指针操作改在 click 后更新追踪，键盘可见焦点和卡片导航仍即时更新。新增窄屏按住、等待两帧、松开回归。夹具先用 hover 让 Playwright 稳定滚动并检查真实焦点，避免依赖瞬时 CSS 状态。
+3. Linux 复跑 W04 及 16 组 DAG 矩阵通过。受控模型与校验器、独立 owner/reviewer 会话完成 PRD、ARCH、D1、IT、Q1、Q2、Q3、QA 八次派发，生成候选、验收、创建运维项目通过。Windows 旧回执不覆盖此指针修复。
+
+## R9.2.5 独立增量审核
+
+- 检查授权顺序和数据流。Host 读取先验证当前项目和版本，搜索 SQL 按账户授权过滤，排除当前版本与未验收候选。索引只含元数据，请求结束关闭。撤权后新查询没有旧命中，清单读取拒绝。选择行只定位输入来源，写入仍由 Host 校验。
+- 检查新增跨版本夹具、篡改正文拒绝、短中文、缅文、Unicode 规范化、字面符号、50 项返回上限和最近 1000 项检索窗口。数据集、报告、软件、模型、配方、里程碑六种清单使用受控行验证，另用安装版下载 FIT 成果核验真实文件。模型摘要只覆盖引用。
+- 独立回读 [Windows 证据](R925_LOCAL_VALIDATION.md)，复算每档 8 个样本。10、100、1000 项搜索中位数分别为 6.113、33.844、222.818 ms。1000 项最慢 286.978 ms。同步创建内存索引会占用 Host 事件循环，保持显式提交查询。扩大上限前需测多用户并发和撤权后的缓存失效。
+- Windows 已验证中文和空格路径、安装目录只读、拒绝只读数据目录、重启、偏好及 FTS5。当前复核没有重新执行 Windows ACL。task-check 日志显示三个未定义任务均跳过，不能作为类型与测试通过的依据。
+
+## 全局复验
+
+| 范围 | 结果 |
+|---|---|
+| 组件来源 | Web R10.7 的 104 个描述符和 Host R10.8 的 9 个上游模块各重复导入，工作树无差异。目录数不代表实际调用数。 |
+| 实际复用 | 表格与列表、Graph 分层、Progress、字段校验、Localization、Document、Config 和存储、Record、Search、Artifact。业务写入、权限、执行与取消仍归 Host。 |
+| 自动化 | Linux Node 24.24.0，Web 183/183，Node 54/54、C08 23/23，均无跳过。Node 包含 Windows 新增用例在 Linux 上的复验，未与历史重复计数。 |
+| 生产包 | Vite 主包 689.21 kB，gzip 237.38 kB，体积提示保留。runtime-gate 无发现。生产路由模拟 HTTP 通过。 |
+| 交互 | Chromium 131，指针修复前 390 和 1280 像素各跑中文浅色与英文深色。覆盖表单、项目、版本、交接键盘操作、五阶段窄屏标签。修复后 R8 的 1280/390、W04、C08 与软件全程均复验通过。 |
+| 安装 | 全新安装通过工作台、项目版本、偏好、FIT 校验清单与选择、模型引用、软件 QA 至运维项目、重复接续和重启。Linux 使用 30 秒操作及断言等待，Windows 回执为默认等待。 |
+
+## 历史证据范围
+
+四份 SHA256SUMS 共登记 48 项。46 项按 Git 原始字节校验通过。R9.2.3 的 r8-windows-before.log 与 r8-windows-after.log 未入库，匹配仓库 *.log 忽略规则。保留原始摘要，移除失效链接。Windows 结论引用同期回执，不能称为已核对这两份原始日志。R9.2.5 自身 5/5 齐全。核验脚本只检查指定历史提交并报告两个缺项，后续产品子树变化需要重新验收。
+
+## 复验入口
+
+在完整 Git 检出根目录执行。设置 CHROMIUM_PATH，安装 Python Playwright、rclone 及锁定依赖。Linux Chromium 在默认图形配置下两次额外探测无输出，R8 和软件 UI 改用禁用 GPU 和软件光栅化的浏览器启动包装器。只采信实际结束的运行。复核旧 Windows 资料使用 Git 对象，避免检出时转换换行符。
+
+```sh
+node tests/v220/journeys/r92/verify-evidence.mjs
+node scripts/v220/import-elements-r107.mjs ../domain-elements
+node scripts/v220/import-host-r108.mjs ../domain-elements
+git diff --exit-code -- apps
+npm --prefix apps/tally-web test
+apps/tally-web/node_modules/.bin/tsc -p apps/tally-web
+apps/tally-host/node_modules/.bin/tsc -p apps/tally-host
+node --test --test-concurrency=2 'tests/v220/nodes/{R91,W02,W03,W04,W07,W10,R8}/*.test.mjs' tests/v220/nodes/I01/cases.test.mjs tests/v220/nodes/I01/version-record.test.mjs
+npm --prefix apps/tally-web run build -- --manifest
+node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist
+python tests/v220/nodes/R9/production.py
+python tests/v220/journeys/r92/interaction.py
+python tests/v220/nodes/R8/browser.py
+python tests/v220/nodes/W04/browser.py
+python tests/v220/nodes/W04/dag_matrix.py
+node --test 'tests/v220/nodes/R81/C08/*.test.mjs'
+node tests/v220/nodes/R91/chat.mjs --software
+R91_EXPECT_MS=30000 R91_ACTION_MS=30000 python tests/v220/nodes/R91/installed.py
+```
+
+## Windows 增量交接
+
+TALLY_V220_R926_DAG_POINTER_FINAL_LOCAL_VALIDATION
+
+从 #785 拉取，确认 apps 树为 dfb848133e8557456ea92d83a2d82dfc40684628。复用 R9.2.5 Windows 证据。使用 Windows 原生 Chromium 执行 W04/browser.py、W04/dag_matrix.py、R91/chat.mjs --software 及 R81/C08 浏览器回归。双账户使用临时目录和受控模型，不接生产。核查 100%、125%、150% 缩放下 Q1 首次点击、按住再松开、长标签、方向键与 Tab 导航。记录选择和派发是否错位或重复、焦点、布局变化、浏览器版本与截图。讲述人真实朗读仅记录实测结果。若有 R9.2.3 两份原始日志，仅在脱敏且与 SHA256SUMS 完全一致时补存，不重建。只提交必要修复和脱敏证据到本分支，不合并，不转 Ready。报告源码、最终 HEAD/TREE、PASS/FAIL/NOT_RUN 和未关闭缺陷。
