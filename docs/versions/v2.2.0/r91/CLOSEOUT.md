@@ -1,5 +1,7 @@
 # Tally v2.2.0 R9.1 · PR #782 工程验收与收官
 
+[补充验证结果与当前待办](REMAINING_VALIDATION.md) · 下文保留对应阶段的记录。
+
 | 项目 | 独立结论 |
 |---|---|
 | V01 | ACCEPT_SCOPED_ENGINEERING，验收下述源码与业务旅程 |

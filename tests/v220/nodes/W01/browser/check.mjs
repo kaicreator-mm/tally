@@ -111,7 +111,7 @@ const PAGE=`(()=>{
   const active=document.activeElement
   const focused=active&&active!==document.body?(active.id||(active.tagName+':'+(active.getAttribute('aria-label')||(active.textContent||'').trim().slice(0,12)))):null
   return {
-    hash:location.hash.slice(0,80),lang:document.documentElement.lang,
+    hash:location.hash,lang:document.documentElement.lang,
     mains:document.querySelectorAll('main').length,h1:text('h1'),navs:document.querySelectorAll('nav').length,active:focused,
     nav:text('nav[aria-label="主导航"] a'),current:text('nav[aria-label="主导航"] a[aria-current="page"]'),
     crumbs:text('nav[aria-label="面包屑"] li'),account:q('.w01-account')?[...q('.w01-account').children].map(node=>node.textContent.trim()):null,
@@ -161,14 +161,11 @@ const tabOrder=async(count,from=TAB_START)=>{
 const signedIn=()=>until('document.querySelector(\'nav[aria-label="主导航"]\')!==null','the shell to be signed in')
 const at=title=>until(`document.querySelector('h1')&&document.querySelector('h1').textContent===${JSON.stringify(title)}`,'the '+title+' view')
 const projectPicker=()=>walk('SELECT:项目')
-const versionPicker=()=>walk('SELECT:版本')
 // The location as the shell writes it; on a timeout, what the page shows is told.
 const hashIs=async hash=>{
   try{await until(`location.hash===${JSON.stringify(hash)}`,'the location '+hash)}
   catch(error){throw new Error(error.message+'; the page shows '+JSON.stringify(await show()).slice(0,600))}
 }
-// The expression reading the value of a picker.
-const pick=label=>`document.querySelector('select[aria-label="${label}"]').value`
 // Once the versions of the project chosen are in: the picker holds the placeholder and that many.
 const versionsIn=count=>until(`document.querySelector('select[aria-label="版本"]').options.length===${count+1}`,'the versions of the project')
 
@@ -224,9 +221,9 @@ try{
     host.accounts===1&&posts.length===1&&posts[0].path==='/api/v1/session'&&posts[0].status===200,{accounts:host.accounts,posts})
   want('A6','signed in: one main view with the focus on it, the account named, the session cookie not readable by the page',signed,
     {h1:['工作台'],mains:1,navs:2,active:'w01-main',account:['会话','我的','owner','退出登录'],cookie:'',overflow:0})
-  want('A7','nothing to choose yet: the navigation in the order of the design, the breadcrumb, the project picker open and the version picker closed',signed,
+  want('A7','nothing to choose yet: the navigation in the order of the design, the breadcrumb, no global filters',signed,
     {nav:['工作台','项目','需求','方案','执行','验证','成果','资源','设置'],current:['工作台'],crumbs:['工作空间','工作台'],
-      project:{disabled:false,value:'',options:['选择项目']},version:{disabled:true,value:'',options:['未选择项目']}})
+      project:null,version:null})
   await screenshot('1440-workbench')
   // The skip link is the first thing the keyboard reaches; Enter follows it to the main view, and
   // the fragment it names is not taken for a page.
@@ -235,9 +232,9 @@ try{
   await sleep(150)
   want('A8','the skip link puts the focus on the main view; its fragment is not read as a page',await show(),
     {active:'w01-main',hash:'#w01-main',h1:['工作台'],current:['工作台']})
-  const wideOrder=await tabOrder(14)
-  want('A9','the tab order at 1440 after the skip link: the navigation, the project picker, the session, me, the sign-out, the breadcrumb, then the page',{order:wideOrder},
-    {order:['A:工作台','A:项目','A:需求','A:方案','A:执行','A:验证','A:成果','A:资源','A:设置','SELECT:项目','A:会话','A:我的','BUTTON:退出登录','A:工作空间']})
+  const wideOrder=await tabOrder(13)
+  want('A9','the tab order at 1440 after the skip link: the navigation, the breadcrumb, session, me and sign-out',{order:wideOrder},
+    {order:['A:工作台','A:项目','A:需求','A:方案','A:执行','A:验证','A:成果','A:资源','A:设置','A:工作空间','A:会话','A:我的','BUTTON:退出登录']})
 
   // ---- B. two projects, two versions, by keyboard ----
   made=(await control({op:'seed',password:PASSWORD})).made
@@ -248,26 +245,29 @@ try{
   const qHash=page=>'#/'+page+'?projectId='+Q.projectId
   await reload()
   await signedIn()
+  await walk('A:需求')
+  await press('Enter')
+  await at('需求')
   await until('document.querySelector(\'select[aria-label="项目"]\').options.length===3','the two projects in the picker')
   want('B1','two projects are offered by name; a version is chosen only once a project is',await show(),
     {project:{disabled:false,value:'',options:['选择项目','P','Q']},version:{disabled:true,value:'',options:['未选择项目']}})
   await projectPicker()
   await press('ArrowDown')
-  await hashIs(pHash('workbench'))
+  await hashIs(pHash('requirements'))
   await versionsIn(2)
   want('B2','choosing P lists its two versions by name and selects none of them',await show(),
-    {project:{value:P.projectId},version:{disabled:false,value:'',options:['选择版本','v1','D2']},crumbs:['工作空间','P','工作台'],hash:pHash('workbench')})
+    {project:{value:P.projectId},version:{disabled:false,value:'',options:['选择版本','v1','D2']},crumbs:['工作空间','P','需求'],hash:pHash('requirements')})
   await press('Tab')
   check('B3','Tab reaches the version picker',(await show()).active==='SELECT:版本',(await show()).active)
   await press('ArrowDown')
-  await hashIs(pHash('workbench',v1))
+  await hashIs(pHash('requirements',v1))
   want('B4','choosing v1 puts it in the location and the breadcrumb, by name',await show(),
-    {version:{disabled:false,value:v1,options:['选择版本','v1','D2']},crumbs:['工作空间','P','v1','工作台'],hash:pHash('workbench',v1)})
-  await walk('A:需求')
-  await press('Enter')
+    {version:{disabled:false,value:v1,options:['选择版本','v1','D2']},crumbs:['工作空间','P','v1','需求'],hash:pHash('requirements',v1)})
+  await reload()
   await at('需求')
+  await versionsIn(2)
   const requirements=await show()
-  want('B5','Enter on the link of a page opens it with what is selected kept: one heading, the focus on the main view, the breadcrumb',requirements,
+  want('B5','reloading a scoped link preserves the page and selection: one heading, the focus on the main view, the breadcrumb',requirements,
     {h1:['需求'],mains:1,active:'w01-main',navs:2,crumbs:['工作空间','P','v1','需求'],hash:pHash('requirements',v1)})
   want('B6','the actions of the scope are offered and disabled: the host allowed none of them on this page',requirements,
     {actions:['draftGraph (disabled)','freezeGraph (disabled)','publishTask (disabled)']})
@@ -290,8 +290,12 @@ try{
   await walk('A:方案')
   await press('Enter')
   await at('方案')
-  want('B11','a link of the navigation keeps the project that is selected',await show(),
-    {project:{value:P.projectId},hash:pHash('architecture')})
+  want('B11','top-level navigation opens an unfiltered collection',await show(),
+    {project:{value:''},version:{disabled:true},hash:'#/architecture'})
+  await projectPicker()
+  await press('ArrowDown')
+  await hashIs(pHash('architecture'))
+  await versionsIn(2)
 
   // ---- C. an answer that arrives after a switch ----
   const qVersions='/api/v1/projects/'+Q.projectId+'/versions'
@@ -367,18 +371,9 @@ try{
   await type(PASSWORD)
   await press('Enter')
   await signedIn()
-  await visit(mount.url+'#/workbench')
-  await until(`${pick('项目')}===''`,'nothing selected')
-  await projectPicker()
-  await press('ArrowDown')
-  await hashIs(pHash('workbench'))
-  await versionsIn(2)
-  await versionPicker()
-  await press('ArrowDown')
-  await hashIs(pHash('workbench',v1))
-  await walk('A:需求')
-  await press('Enter')
+  await visit(mount.url+pHash('requirements',v1))
   await at('需求')
+  await versionsIn(2)
   const before=await show()
   await control({op:'expire'})
   // The only read the shell makes once signed in, with no page view registered yet, is the versions of
@@ -435,15 +430,15 @@ try{
   await sleep(200)
   const narrow=await show()
   want('I1','at 390 the page fits the width, the navigation is hidden and closed, and the menu button is offered',narrow,
-    {overflow:0,side:'hidden',menu:{display:'block',expanded:'false'},h1:['需求']})
+    {overflow:0,side:'hidden',menu:{display:'flex',expanded:'false'},h1:['需求']})
   await screenshot('390-closed')
   const narrowOrder=await tabOrder(7)
-  want('I2','the tab order at 390 after the skip link skips the closed navigation: the menu button, the pickers, the session, me, the sign-out, the breadcrumb',{order:narrowOrder},
-    {order:['BUTTON:菜单','SELECT:项目','SELECT:版本','A:会话','A:我的','BUTTON:退出登录','A:工作空间']})
+  want('I2','the tab order at 390 after the skip link skips the closed navigation: the menu button, the breadcrumb, session, me, sign-out, page filters',{order:narrowOrder},
+    {order:['BUTTON:菜单','A:工作空间','A:Q','A:会话','A:我的','BUTTON:退出登录','SELECT:项目']})
   await walk('BUTTON:菜单')
   await press('Enter')
   want('I3','Enter on the menu button opens the navigation, with the keyboard on its first link',await show(),
-    {menu:{display:'block',expanded:'true'},side:'visible',active:'A:工作台',overflow:0})
+    {menu:{display:'flex',expanded:'true'},side:'visible',active:'A:工作台',overflow:0})
   await screenshot('390-open')
   await press('Tab')
   await press('Tab')
