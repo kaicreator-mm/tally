@@ -96,7 +96,7 @@
 2. **测试夹具：第二版本 revision**。新增同项目 v2 时首次返回 `REVISION_CONFLICT`，原因是夹具未传 `expectedRevision=1`；只修正测试命令 envelope。
 3. **测试夹具：HTTP 作用域键**。新增 manifest 路由用例首次返回 `INVALID_INPUT`，原因是误用 domain 内部 `project/version`；改为 HTTP `projectId/versionId` 后，扩展聚焦测试 10/10 通过。
 4. **偏好契约探针**。只传语言、主题或并发会拒绝，确认当前公开契约要求语言和主题同时提供，只有并发可缺省；没有据此扩大 API 或虚报部分更新缺陷。
-5. **GitHub API 环境**。配置的 10808 代理拒绝连接，直接 gh 认证超时；分支身份和最终持久化使用成功的 Git 协议 `ls-remote` 回读，未因此对 PR 元数据或 #782 做任何写操作。
+5. **GitHub API 与推送运输**。配置的 10808 代理拒绝连接，直接 gh 认证超时；本机两次 push/readback 连接重置，LAN 首次增量 fetch 也连接重置。随后把自包含的 20 MB Git bundle 传到 CC-LAN200 新建临时 bare 仓库，推送精确提交并以 `ls-remote` 回读到一致分支 tip；未改写提交，未对 PR 元数据或 #782 做任何写操作。
 
 所有材料性失败及处置也记录在 [attempts.json](evidence/r925/attempts.json)。没有通过修改生产行为换取绿灯，没有调整安装版默认超时。
 

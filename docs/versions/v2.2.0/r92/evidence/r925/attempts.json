@@ -45,9 +45,9 @@
     {
       "id": "R925-GITHUB-01",
       "kind": "GitHub API access",
-      "result": "ENV_BLOCKED",
-      "observation": "The configured 10808 proxy refused connections; direct gh authentication timed out",
-      "disposition": "Used successful Git protocol ls-remote for branch identity and final persistence readback; no PR metadata or PR #782 mutation"
+      "result": "FAIL then PASS",
+      "observation": "The configured 10808 proxy refused connections and direct gh authentication timed out. Two local Git push/readback attempts reset; the first LAN incremental fetch also reset",
+      "disposition": "Transferred a self-contained 20 MB Git bundle to a new temporary bare repository on CC-LAN200, pushed the exact commit, and read back the matching GitHub branch tip; no PR metadata or PR #782 mutation"
     }
   ],
   "productDefectsFound": 0,
