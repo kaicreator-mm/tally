@@ -1979,7 +1979,7 @@ html[data-background="dark"] .w01-main { color-scheme: dark; }
     flex: 0 0 auto;
     transform: translateX(-105%);
     visibility: hidden;
-    transition: transform 0.2s ease, visibility 0.2s ease;
+    transition: transform 0.2s ease, visibility 0s;
     box-shadow: var(--t-shadow-lg);
     z-index: 50;
   }

@@ -5,6 +5,8 @@ import {compare} from '../../../../packages/tally-research-business/src/index.ts
 test('compose only requested domains and reject invalid selections',()=>{
  assert.deepEqual(compose(['engineering','research','model']).steps,['report','milestone','recipe','model-ref','compare'])
  assert.deepEqual(compose(['engineering']).steps,['report','milestone'])
+ assert.deepEqual(compose(['engineering','software','data','model','research']).steps,
+  ['report','milestone','PRD','ARCH','D1','IT','Q1','Q2','Q3','QA','screen-fit','recipe','model-ref','compare'])
  for(const ids of [[],['engineering','x'],['engineering','model','model']])assert.throws(()=>compose(ids))
  assert.deepEqual(compare('[[3,1],[4,4]]'),{count:2,meanDelta:-1,losses:1,ties:1})
  assert.throws(()=>compare('[[1,1e999]]'))
@@ -12,6 +14,10 @@ test('compose only requested domains and reject invalid selections',()=>{
 test('blocking cycles exclude immutable references',()=>{
  const a={project:'p',version:'1'},b={project:'q',version:'2'}
  for(const id of ['','fixed'])assert.equal(waitingCycle([{...a,links:[{...b,id}]}],b,a),!id)
+ const c={project:'r',version:'3'}
+ const profiles=[{...a,links:[{...b,id:''}]},{...b,links:[{...c,id:''}]},{...c,links:[]}]
+ assert.equal(waitingCycle(profiles,c,a),true)
+ assert.equal(waitingCycle([{...a,links:[{...b,id:'fixed'}]},{...b,links:[{...c,id:''}]},{...c,links:[]}],c,a),false)
 })
 import {specialize} from '../../../../apps/tally-host/src/elements/r8/port.mjs'
 test('model reference requires matching application evidence, never promotes DEV scores',async()=>{

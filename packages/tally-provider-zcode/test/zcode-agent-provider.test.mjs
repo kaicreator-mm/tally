@@ -229,16 +229,33 @@ test('builder environment is an explicit allowlist with no credential inheritanc
     emptyGitConfig:'C:\\empty\\gitconfig',builderTemp:'C:\\temp'});
   for(const name of ['GITHUB_TOKEN','GH_TOKEN','WOODPECKER_TOKEN','SSH_AUTH_SOCK',
     'SSH_AGENT_PID','DEEPSEEK_API_KEY'])assert.equal(Object.hasOwn(env,name),false);
-  // No desktop-inherited ZCODE_* pointers survive; ZCODE_LOCALE is the only
-  // intentional zcode variable and is absent unless explicitly configured.
+  // No desktop-inherited ZCODE_* pointers survive. Only an explicit locale and
+  // the two reconstructed installation-owned provider paths are permitted.
+  const allowed=new Set(['ZCODE_LOCALE','ZCODE_BUILTIN_PROVIDER_CONFIG_FILE','ZCODE_PERSONAL_PROVIDER_CONFIG_FILE']);
   for(const name of Object.keys(env))
-    if(name.startsWith('ZCODE_'))
+    if(name.startsWith('ZCODE_')&&!allowed.has(name))
       assert.fail(`unexpected inherited ZCODE_* var ${name}`);
   assert.equal(env.GIT_CONFIG_NOSYSTEM,'1');
   assert.equal(env.GIT_TERMINAL_PROMPT,'0');
   assert.equal(env.GCM_INTERACTIVE,'never');
   const withLocale=zcodeBuilderEnvironment({emptyGitConfig:'C:\\e',zcodeLocale:'zh-CN'});
   assert.equal(withLocale.ZCODE_LOCALE,'zh-CN');
+});
+
+test('builder environment reconstructs only installation-owned provider paths',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'zcode-env-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const cliPath=join(root,'resources','glm','zcode.cjs');
+  const builtin=join(root,'resources','config','provider','zcode-builtin.json');
+  const personal=join(root,'profile','.zcode','v2','provider_config.json');
+  await mkdir(join(root,'resources','glm'),{recursive:true});
+  await mkdir(join(root,'resources','config','provider'),{recursive:true});
+  await mkdir(join(root,'profile','.zcode','v2'),{recursive:true});
+  await writeFile(cliPath,'');await writeFile(builtin,'{}');await writeFile(personal,'{}');
+  const env=zcodeBuilderEnvironment({cliPath,zcodeUserProfile:join(root,'profile')});
+  assert.equal(env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE,builtin);
+  assert.equal(env.ZCODE_PERSONAL_PROVIDER_CONFIG_FILE,personal);
+  assert.equal(Object.hasOwn(env,'ZCODE_API_KEY'),false);
 });
 
 test('task prompt mentions every allowed path exactly once and forbids git push',()=>{

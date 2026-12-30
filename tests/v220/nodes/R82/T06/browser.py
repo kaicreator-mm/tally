@@ -199,6 +199,7 @@ def main():
             # 6. Chat entry: read-only instructions ONLY open preview (network-verified zero writes).
             p.go_back()
             p.get_by_role('button', name='流程会话', exact=True).first.click()
+            p.locator('.c08-chat-view').wait_for(state='visible')
             log_step('click', '流程会话 button -> chat thread')
             p.get_by_role('link',name='交接材料').click()
             chat_entry = p.get_by_test_id('chat-exchange-entry')
@@ -289,6 +290,7 @@ def main():
             menu_btn = p.locator('button.w01-menu')
             menu_btn.click()
             expect(menu_btn).to_have_attribute('aria-expanded', 'true')
+            expect(p.locator('#w01-side nav a').first).to_be_focused()
             p.keyboard.press('Escape')
             expect(menu_btn).to_have_attribute('aria-expanded', 'false')
             log_step('keyboard', '390 narrow menu opened by click, closed by Escape')

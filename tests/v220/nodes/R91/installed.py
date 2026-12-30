@@ -6,6 +6,8 @@ from playwright.sync_api import sync_playwright, expect
 def run():
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
         root = Path(tmp)
+        evidence = Path(os.environ['R91_EVIDENCE_DIR']) if os.environ.get('R91_EVIDENCE_DIR') else root / 'evidence'
+        evidence.mkdir(parents=True,exist_ok=True)
         app = root / 'install'
         built = subprocess.check_output(['node','scripts/v220/package/stage.mjs',str(app)],text=True)
         pin = json.loads(built.strip().splitlines()[-1])['pin']
@@ -41,13 +43,18 @@ def run():
                 def click(name):
                     pane.get_by_role('button',name=name,exact=True).click()
                 if mode=='open':
-                    expect(pane.locator('summary').first).to_contain_text('fit-a')
-                    pane.locator('summary').first.click()
+                    expect(pane).to_contain_text('fit-a')
+                    expect(pane).to_contain_text('negative')
+                    pane.locator('summary',has_text='fit-a').first.click()
                     expect(pane).to_contain_text('Study')
+                    page.screenshot(path=str(evidence/'restart-1280.png'),full_page=True)
                     continue
                 pane.locator('input[value=data]').check()
+                pane.locator('input[value=research]').check()
                 click('保存领域')
                 expect(pane.locator('header')).to_contain_text('data')
+                expect(pane.locator('header')).to_contain_text('research')
+                page.screenshot(path=str(evidence/'requirements-1280.png'),full_page=True)
                 click('执行')
                 pane.locator('select').select_option('screen-fit')
                 pane.locator('input[name=label]').fill('fit-a')
@@ -61,9 +68,24 @@ def run():
                 expect(pane.locator('summary')).to_have_count(0)
                 click('成果')
                 pane.locator('summary').first.click()
+                with page.expect_download() as pending:
+                    click('导出')
+                download=pending.value
+                downloaded=evidence/'fit-a.jsonl'
+                download.save_as(str(downloaded))
+                assert '你好' in downloaded.read_text(encoding='utf-8')
                 pane.locator('input[name=name]').fill('Study')
                 click('基于成果创建项目')
                 expect(pane.locator('header')).to_contain_text('Study')
+                expect(pane).to_contain_text('fit-a')
+                page.goto(origin+'/app/#/operations'+scope)
+                expect(pane).to_be_visible()
+                pane.locator('summary',has_text='fit-a').click()
+                pane.locator('input[name=name]').fill('Study')
+                click('基于成果创建项目')
+                expect(pane.locator('header')).to_contain_text('Study')
+                projects=page.request.get(origin+'/api/v1/projects')
+                assert projects.ok and len(projects.json()['data'])==2
                 expect(pane).to_contain_text('fit-a')
                 click('执行')
                 pane.locator('select').select_option('recipe')
@@ -75,9 +97,25 @@ def run():
                 pane.locator('summary').first.click()
                 expect(pane).to_contain_text('training_authorized')
                 expect(pane).to_contain_text('teacher_qualify')
-                for width in [1024,1280,1440]:
-                    page.set_viewport_size({'width':width,'height':800})
+                for width,height in [(1024,800),(1280,800),(1440,900),(1920,1080)]:
+                    page.set_viewport_size({'width':width,'height':height})
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    page.screenshot(path=str(evidence/f'recipe-{width}x{height}.png'),full_page=True)
+                page.set_viewport_size({'width':1280,'height':800})
+                page.goto(origin+'/app/#/implementation'+scope)
+                expect(pane).to_be_visible()
+                pane.locator('select').select_option('compare')
+                pane.locator('input[name=label]').fill('negative')
+                pane.locator('textarea').fill('[[10,9],[11,10]]')
+                click('生成候选')
+                click('验证')
+                pane.locator('summary').first.click()
+                expect(pane).to_contain_text('"meanDelta":-1')
+                pane.locator('input[name=reason]').fill('negative result retained')
+                click('确认交付')
+                click('成果')
+                expect(pane).to_contain_text('negative')
+                page.screenshot(path=str(evidence/'research-negative-1280.png'),full_page=True)
             except Exception:
                 print(page.url,page.locator('body').inner_text()[-500:])
                 raise
@@ -85,6 +123,8 @@ def run():
                 proc.stdin.close()
                 assert proc.wait(timeout=10)==0
         browser.close()
+        (evidence/'receipt.json').write_text(json.dumps(dict(status='PASS',fit_download=True,research_negative=True,
+            follow_up=True,repeat_follow_deduplicated=True,restart=True,viewports=['1024x800','1280x800','1440x900','1920x1080']),indent=2)+'\n',encoding='utf-8')
         print('R91_INSTALLED_FIT_FOLLOW_RESTART_PASS')
 if __name__=='__main__':
     run()

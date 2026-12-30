@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {CLI_TOOLS,clearCliInventoryCache,cliInventory,probeCli} from '../../../../apps/tally-host/src/integrations/index.ts'
+import {CLI_TOOLS,clearCliInventoryCache,cliInventory,cliInventoryAsync,probeCli} from '../../../../apps/tally-host/src/integrations/index.ts'
 
 test('cli inventory reports ids, availability, versions or CLI_UNAVAILABLE without leaking paths',()=>{
  const privatePath='/private/host/codex'
@@ -21,6 +21,7 @@ test('cli inventory reports ids, availability, versions or CLI_UNAVAILABLE witho
  assert.ok(defaults.find(row=>row.id==='zcode')?.available===false)
  assert.throws(()=>probeCli({codex:'relative/codex'},'codex'),/CLI_UNAVAILABLE/)
  assert.throws(()=>probeCli({codex:process.execPath},'codex'),/CLI_UNAVAILABLE/)
+ if(process.platform==='win32')assert.throws(()=>probeCli({zcode:'C:\\Program Files\\ZCode\\ZCode.exe'},'zcode'),/CLI_UNAVAILABLE/)
 })
 
 test('inventory probes once per trusted configuration during the TTL and reopens after expiry',t=>{
@@ -56,4 +57,25 @@ test('trusted host options can enable codex and zcode probes',async t=>{
  assert.deepEqual(by('codex'),{id:'codex',available:true,version:'0.172.0-alpha.2+build.7'})
  assert.deepEqual(by('zcode'),{id:'zcode',available:true,version:'1.4.2'})
  assert.equal(JSON.stringify(rows).includes(dir),false)
+})
+
+test('trusted Node ZCode entrypoint supports version and help measurement',{skip:process.platform!=='win32'},async t=>{
+ const {mkdtempSync,writeFileSync,readFileSync,realpathSync,rmSync}=await import('node:fs')
+ const {createHash}=await import('node:crypto')
+ const {tmpdir}=await import('node:os')
+ const {join}=await import('node:path')
+ const {measureCli}=await import('../../../../apps/tally-host/src/agent-adapters/index.ts')
+ const dir=mkdtempSync(join(tmpdir(),'probe-zcode-script-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const zcode=join(dir,'zcode.cjs')
+ writeFileSync(zcode,"if(process.argv[2]==='version')console.log('0.18.4');else if(process.argv[2]==='--help')console.log('zcode help');else process.exitCode=2\n")
+ const canonical=realpathSync.native(zcode)
+ const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
+ const pin={adapter:'zcode',version:'0.18.4',binary:sha(readFileSync(zcode)),help:sha(Buffer.from('zcode help\n')),stdin:true,argv:['--model','{model}','-']}
+ assert.deepEqual(probeCli({zcode},'zcode'),{id:'zcode',version:'0.18.4',capability:'version'})
+ assert.equal(measureCli(zcode,pin).version,'0.18.4')
+ assert.deepEqual(cliInventory({zcode}).find(row=>row.id==='zcode'),{id:'zcode',available:true,version:'0.18.4'})
+ clearCliInventoryCache()
+ assert.deepEqual((await cliInventoryAsync({zcode})).find(row=>row.id==='zcode'),{id:'zcode',available:true,version:'0.18.4'})
+ clearCliInventoryCache()
 })

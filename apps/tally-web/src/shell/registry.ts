@@ -1,4 +1,5 @@
 import {Engineering} from '../features/v220/engineering/index.tsx'
+import {followOutput} from '../features/v220/engineering/follow.ts'
 import {HandoffChat} from '../features/v220/conversations/HandoffChat.tsx'
 import {TaskHandoff} from '../features/v220/task-detail/TaskHandoff.tsx'
 import {ElementFinder} from '../features/v220/components/ElementFinder.tsx'
@@ -228,15 +229,15 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   const get=async(id:string)=>{const x=(await headers()).find(x=>x.projectId===id);if(!x)throw Error('PROJECT');return project(x)}
   // Creating a project: the name goes through the same NFKC dedup and optional repository as before;
   // the repository, when given, is registered for the new project alone.
-  const createProject=async(name:string,repository:string):Promise<Project>=>{
+  const createProject=async(name:string,repository:string,commandId?:string):Promise<Project>=>{
    if(repository.length>4096)throw Error('REPOSITORY')
-   const projectId=await command('projects','createProject',null,{name})
+   const projectId=await command('projects','createProject',null,{name},0,commandId)
    if(repository.trim())await request('project-detail',{projectId,content:repository})
    return get(projectId)
   }
-  const command=async(path:string,action:string,id:string|null,payload:object,expectedRevision=0)=>{
+  const command=async(path:string,action:string,id:string|null,payload:object,expectedRevision=0,commandId:string=crypto.randomUUID())=>{
    const scope=id?{kind:'PROJECT',projectId:id,versionId:null}:{kind:'GLOBAL'}
-   return (await request<{evidenceRefs:string[]}>(path,{schemaVersion:1,action,payload,scope,expectedRevision,commandId:crypto.randomUUID()})).evidenceRefs[0]
+   return (await request<{evidenceRefs:string[]}>(path,{schemaVersion:1,action,payload,scope,expectedRevision,commandId})).evidenceRefs[0]
   }
   if(mode.startsWith('record/')){
    const parts=mode.slice(7).split('/')
@@ -471,13 +472,21 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
      h(Engineering,{choices,scope:{project:p,version:v},initial,en:language==='en',view:page,navigate,
       save:async body=>{await request('engineering',{...scope,...body});return read()},
       follow:async(row,name,goal)=>{
-       const {projectId}=await createProject(name,'')
-       const versionId=await command('projects/'+enc(projectId)+'/versions','createVersion',projectId,{canonicalVersion:'v1'})
-       await request('project-detail',{projectId,versionId,content:goal,acceptance:message('核验输入与目标成果','Verify inputs and deliverables')})
-       const fit=row.kind==='dataset'
-       await request('engineering',{projectId,versionId,revision:0,action:'configure',domains:fit?['engineering','model']:['engineering']})
-       await request('engineering',{projectId,versionId,revision:1,action:'link',source:p,sourceVersion:v,kind:row.kind,id:row.id,task:fit?'recipe':'report'})
-       navigate('architecture',{project:projectId,version:versionId})
+       const scope=await followOutput({project:p,version:v},row,name,goal,
+        message('核验输入与目标成果','Verify inputs and deliverables'),{
+         createProject:async(name,commandId)=>{
+          try{return (await createProject(name,'',commandId)).projectId}catch(e){throw Error('FOLLOW_PROJECT '+(e instanceof Error?e.message:''))}},
+         createVersion:async(projectId,commandId)=>{
+          try{return await command('projects/'+enc(projectId)+'/versions','createVersion',projectId,{canonicalVersion:'v1'},0,commandId)}
+          catch(e){throw Error('FOLLOW_VERSION '+(e instanceof Error?e.message:''))}},
+         saveDetail:async(scope,goal,acceptance)=>{
+          try{await request('project-detail',{projectId:scope.project,versionId:scope.version,content:goal,acceptance})}
+          catch(e){throw Error('FOLLOW_DETAIL '+(e instanceof Error?e.message:''))}},
+         read:async scope=>{
+          try{return await request('engineering'+query({projectId:scope.project,versionId:scope.version}))}catch(e){throw Error('FOLLOW_READ '+(e instanceof Error?e.message:''))}},
+         write:async(scope,body)=>{await request('engineering',{projectId:scope.project,versionId:scope.version,...body})}
+        })
+       navigate('architecture',scope)
        location.reload() // Refresh the shell's project catalog before it validates the new scope.
       }}))
    })

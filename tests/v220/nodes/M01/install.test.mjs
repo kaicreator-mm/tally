@@ -66,8 +66,9 @@ test('a relocated installation accepts trusted planning ports and never reads gr
  const {createNew,openKnown}=await load('storage/index.ts')
  const {withCutover}=await load('routes/index.ts')
  const {initialize,CUTOVER}=await load('cutover/index.ts')
- const legacy=join(dir,'legacy')
- const legacyOptions={namespace:'tally',directory:legacy,evidenceDirectory:legacy+'.continuity',migrations:withCutover(CUTOVER).slice(0,-1)}
+ const legacy=join(dir,'legacy'),installedMigrations=withCutover(CUTOVER)
+ const legacyOptions={namespace:'tally',directory:legacy,evidenceDirectory:legacy+'.continuity',
+  migrations:installedMigrations.slice(0,installedMigrations.findIndex(item=>item.id==='verifier-runs/1'))}
  const old=createNew(legacyOptions).store
  initialize(old,'1'.repeat(64))
  old.close()

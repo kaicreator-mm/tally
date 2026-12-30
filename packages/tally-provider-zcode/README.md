@@ -60,9 +60,14 @@ journal; durability stays git-anchored.
 
 Evidence is an untrusted, adapter-redacted blob (`agent` session/response
 bounded to 2000 chars, `stdoutTail`/`stderrTail` bounded tails,
-`process`, `providerProbe`); the builder env allowlist strips all `ZCODE_*`
-desktop pointers and carries no GitHub/CI credentials
-(`GIT_CONFIG_GLOBAL` empty, `GCM_INTERACTIVE=never`). Observations can
+`process`, `providerProbe`); the builder env allowlist strips arbitrary
+`ZCODE_*` desktop pointers and carries no GitHub/CI credentials
+(`GIT_CONFIG_GLOBAL` empty, `GCM_INTERACTIVE=never`). It reconstructs only
+`ZCODE_BUILTIN_PROVIDER_CONFIG_FILE` and
+`ZCODE_PERSONAL_PROVIDER_CONFIG_FILE` when the corresponding installation /
+profile files exist. Those files may contain sensitive provider settings;
+the adapter passes their paths to the pinned CLI without reading or logging
+their contents. Observations can
 never carry authority fields — the contract normalization rejects them.
 
 ## Injectable seams

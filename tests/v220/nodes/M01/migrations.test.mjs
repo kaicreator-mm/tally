@@ -15,7 +15,7 @@ test('project-name uniqueness backfills after cutover and survives another cold 
  t.after(()=>rmSync(directory,{recursive:true,force:true,maxRetries:50,retryDelay:50}))
  const location=join(directory,'installed'),migrations=withCutover(CUTOVER)
  assert.ok(migrations.findIndex(item=>item.id==='host-core/2')>migrations.findIndex(item=>item.id==='cutover/1'))
- const previous=migrations.filter(item=>!['host-core/2','direct-llm/1','verifier-runs/1'].includes(item.id))
+ const previous=migrations.slice(0,migrations.findIndex(item=>item.id==='host-core/2'))
  const created=createNew(options(location,previous))
  assert.equal(created.kind,'opened')
  const inserted=created.store.transact(created.store.snapshot().revision,tx=>{
@@ -85,8 +85,8 @@ import {reserveVerifierRun,RUN_LOOKUP} from '../../../../apps/tally-host/src/dis
 test('R1 and R2 runs are indexed during upgrade, including duplicates, after two cold opens',t=>{
  const dir=mkdtempSync(join(tmpdir(),'tally-runs-upgrade-'))
  const migrations=withCutover(CUTOVER)
- assert.equal(migrations.at(-1).id,'verifier-runs/1')
- const previous=options(dir,migrations.slice(0,-1))
+ assert.ok(migrations.some(item=>item.id==='verifier-runs/1'))
+ const previous=options(dir,migrations.slice(0,migrations.findIndex(item=>item.id==='verifier-runs/1')))
  let db=createNew(previous).store
  t.after(()=>{db?.close();rmSync(dir,{recursive:true,force:true,maxRetries:50,retryDelay:50})})
  db.transact(db.snapshot().revision,tx=>{

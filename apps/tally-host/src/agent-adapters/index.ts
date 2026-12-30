@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto'
 import {spawnSync} from 'node:child_process'
 import {readFileSync,realpathSync} from 'node:fs'
+import {basename} from 'node:path'
 import {probeCli} from '../integrations/index.ts'
 import {driverOf,envelope} from '../executor/index.ts'
 import type {Permit,createExecutor,ProcessReceipt} from '../executor/index.ts'
@@ -19,8 +20,10 @@ const word=/^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,127}$/
 export function measureCli(path:string,p:Approval):Approval{
   check(realpathSync.native(path)===path&&sha(readFileSync(path))===p.binary,'CLI_BINARY')
   const {version}=probeCli({[p.adapter]:path},p.adapter)
-  const help=spawnSync(path,p.adapter==='codex'?['exec','--help']:['--help'],
-    {env:{LANG:'C'},shell:false,windowsHide:true,timeout:5000,maxBuffer:131072,stdio:['ignore','pipe','ignore']})
+ const zcodeScript=p.adapter==='zcode'&&basename(path).toLowerCase()==='zcode.cjs'
+ const help=spawnSync(zcodeScript?process.execPath:path,
+   zcodeScript?[path,'--help']:p.adapter==='codex'?['exec','--help']:['--help'],
+   {env:{LANG:'C'},shell:false,windowsHide:true,timeout:5000,maxBuffer:131072,stdio:['ignore','pipe','ignore']})
   check(help.status===0&&help.stdout.length>0&&sha(help.stdout)===p.help&&
     sha(readFileSync(path))===p.binary,'CLI_HELP')
   check(version,"CLI_VERSION")

@@ -1,4 +1,5 @@
-import {spawnSync} from 'node:child_process'
+import {spawnSync,execFile} from 'node:child_process'
+import {promisify} from 'node:util'
 import {isAbsolute,basename} from 'node:path'
 import {randomUUID} from 'node:crypto'
 import type {Hasher} from '../session/password.ts'
@@ -61,15 +62,37 @@ const SYSTEM_CLI_CANDIDATES:Partial<Record<Tool,readonly string[]>>=process.plat
   :{git:['/usr/bin/git','/usr/local/bin/git','/opt/homebrew/bin/git','/bin/git'],
     gh:['/usr/bin/gh','/usr/local/bin/gh','/opt/homebrew/bin/gh']}
 export function probeCli(approved:Partial<Record<Tool,string>>,id:Tool){
-  const file=approved[id]
-  if(!['git','gh','codex','zcode'].includes(id)||typeof file!=='string'||!isAbsolute(file)||
-    basename(file).toLowerCase().replace(/\.exe$/,'')!==id)throw Error('CLI_UNAVAILABLE')
-  const result=spawnSync(file,['--version'],{shell:false,timeout:5000,maxBuffer:16384,windowsHide:true,
+ const file=approved[id]
+ const base=typeof file==='string'?basename(file).toLowerCase():''
+ const zcodeScript=id==='zcode'&&base==='zcode.cjs'
+ if(!['git','gh','codex','zcode'].includes(id)||typeof file!=='string'||!isAbsolute(file)||
+   (!zcodeScript&&base.replace(/\.exe$/,'')!==id)||(process.platform==='win32'&&id==='zcode'&&!zcodeScript))throw Error('CLI_UNAVAILABLE')
+ // The installed ZCode CLI is a trusted, Host-pinned Node entrypoint, not the desktop GUI.
+ // Its real version subcommand prints a bare semver; no shell or PATH lookup is involved.
+ const result=spawnSync(zcodeScript?process.execPath:file,zcodeScript?[file,'version']:['--version'],
+   {shell:false,timeout:zcodeScript?15000:5000,maxBuffer:16384,windowsHide:true,
     encoding:'utf8',env:{LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GH_NO_UPDATE_NOTIFIER:'1'},stdio:['ignore','pipe','ignore']})
-  const match=result.stdout?.trim().split('\n')[0]?.match(/^([\w-]+)(?: version)?\s+v?(\d+\.\d+(?:\.\d+)?(?:-[\w-]+(?:\.[\w-]+)*)?(?:\+[\w-]+(?:\.[\w-]+)*)?)(?=\s|$|\.windows\.)/i)
-  const version=match?.[2]
-  if(result.status!==0||!match||!version||match[1]?.toLowerCase().replace(/-cli$/,'')!==id)throw Error('CLI_UNAVAILABLE')
-  return {id,version,capability:'version'}
+ const line=result.stdout?.trim().split('\n')[0]
+ const match=zcodeScript?line?.match(/^(\d+\.\d+(?:\.\d+)?(?:-[\w-]+(?:\.[\w-]+)*)?(?:\+[\w-]+(?:\.[\w-]+)*)?)$/):
+   line?.match(/^([\w-]+)(?: version)?\s+v?(\d+\.\d+(?:\.\d+)?(?:-[\w-]+(?:\.[\w-]+)*)?(?:\+[\w-]+(?:\.[\w-]+)*)?)(?=\s|$|\.windows\.)/i)
+ const version=zcodeScript?match?.[1]:match?.[2]
+ if(result.status!==0||!match||!version||(!zcodeScript&&match[1]?.toLowerCase().replace(/-cli$/,'')!==id))throw Error('CLI_UNAVAILABLE')
+ return {id,version,capability:'version'}
+}
+const execFileAsync=promisify(execFile)
+// HTTP reads use the asynchronous Node-entrypoint probe so a cold ZCode start
+// cannot stall unrelated Host requests. The sync API remains for trusted dispatch setup.
+export async function probeCliAsync(approved:Partial<Record<Tool,string>>,id:Tool){
+ const file=approved[id]
+ if(id==='zcode'&&typeof file==='string'&&basename(file).toLowerCase()==='zcode.cjs'){
+  if(!isAbsolute(file))throw Error('CLI_UNAVAILABLE')
+  const {stdout}=await execFileAsync(process.execPath,[file,'version'],{timeout:15000,maxBuffer:16384,windowsHide:true,
+   encoding:'utf8',env:{LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GH_NO_UPDATE_NOTIFIER:'1'}})
+  const match=stdout.trim().split('\n')[0]?.match(/^(\d+\.\d+(?:\.\d+)?(?:-[\w-]+(?:\.[\w-]+)*)?(?:\+[\w-]+(?:\.[\w-]+)*)?)$/)
+  if(!match?.[1])throw Error('CLI_UNAVAILABLE')
+  return {id,version:match[1],capability:'version'}
+ }
+ return probeCli(approved,id)
 }
 const CLI_CACHE_TTL_MS=30_000
 const cliCache=new Map<string,{expires:number,value:CliStatus[]}>()
@@ -90,6 +113,25 @@ export function cliInventory(trusted:Partial<Record<Tool,string>>={},now=Date.no
   })
   cliCache.set(key,{expires:now+CLI_CACHE_TTL_MS,value})
   return structuredClone(value)
+}
+export async function cliInventoryAsync(trusted:Partial<Record<Tool,string>>={},now=Date.now()):Promise<CliStatus[]>{
+ const supplied=trusted&&typeof trusted==='object'?trusted:{}
+ const key=JSON.stringify(Object.entries(supplied).sort(([a],[b])=>a.localeCompare(b)))
+ const cached=cliCache.get(key)
+ if(cached&&cached.expires>now)return structuredClone(cached.value)
+ const value:CliStatus[]=[]
+ for(const id of CLI_TOOLS){
+  const own=Object.hasOwn(supplied,id)?supplied[id]:undefined
+  const candidates=[...(typeof own==='string'?[own]:[]),...(SYSTEM_CLI_CANDIDATES[id]??[])]
+  let row:CliStatus={id,available:false,error:'CLI_UNAVAILABLE'}
+  for(const file of new Set(candidates)){
+   try{row={id,available:true,version:(await probeCliAsync({[id]:file},id)).version};break}
+   catch{/* Unavailable candidates are not distinguished; no path leaves this function. */}
+  }
+  value.push(row)
+ }
+ cliCache.set(key,{expires:now+CLI_CACHE_TTL_MS,value})
+ return structuredClone(value)
 }
 export const cliStatus=cliInventory
 

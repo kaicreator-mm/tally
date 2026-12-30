@@ -13,7 +13,7 @@ R9 基线 9cc9abe9850c708ba14d56245ddefd3afd6ec4db。实现树 2553c65f70ab073cc
 
 | 来源 | 实际使用 |
 |---|---|
-| domain-harness 7775242a0f7fd9ddcd3a7f6b0b88f94b22b7ccd5 | R5 consumer-kit 沿用 0.11.11 R4 分发。构建并 pack 核心 1412226 字节，SHA-256 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3，匹配 Tally 固定值。 |
+| domain-harness 7775242a0f7fd9ddcd3a7f6b0b88f94b22b7ccd5 | R5 consumer-kit 沿用 0.11.11 R4 分发；分发 manifest 的实际 `sdkSourceHead` 为 5d2cb7d4452f3478b8db54f1bf434184e7c795a8。该 R4 源码、R5 consumer-kit 提交与固定核心包具有相同 `packages/domain-harness` 树；核心 1412226 字节，SHA-256 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3，匹配 Tally 固定值。 |
 | domain-elements e5473932cad4d7082c91bf29d97b244652da021e | R8 Executor、File 和 rclone 源文件置于 apps/tally-host/src/elements/r8，rclone 包导入改为相对路径，port.mjs 由 Tally 绑定。上游 check 294/294，实际核心包 sdk-smoke 七项通过。 |
 | xModel-Ext b6284cb2f256845c89157672deaf5297f89455cb | apps/tally-host/src/specialization/xmodel_ext 为选取的契约和数据模块，worker.py 使用隔离 Python 子进程。Windows 需 python，Linux 需 python3。 |
 

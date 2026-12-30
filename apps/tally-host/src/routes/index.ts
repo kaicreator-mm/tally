@@ -30,7 +30,7 @@ import {DESIGNS} from '../designs/index.ts'
 import {PLANNING,PLANNING_NEXT} from '../planning/index.ts'
 import type {SkipRecord} from '../planning/index.ts'
 import {EXECUTOR} from '../executor/index.ts'
-import {SETTINGS,PREFERENCES_NEXT,profileSettings,cliInventory} from '../integrations/index.ts'
+import {SETTINGS,PREFERENCES_NEXT,profileSettings,cliInventoryAsync} from '../integrations/index.ts'
 import type {Tool as CliTool} from '../integrations/index.ts'
 import {COMPONENTS,createComponents} from '../components/index.ts'
 import {VERIFIER_RUNS} from '../dispatch/verifier-runs.ts'
@@ -435,7 +435,7 @@ export function registerRoutes(store:Store,opts:Options){
    await checkOwner(ctx,who)
    return monitor()
   })
-  route('GET','cli-status',()=>cliInventory(opts.cli??{}))
+  route('GET','cli-status',async()=>cliInventoryAsync(opts.cli??{}))
   route('GET','tasks',(who,_id,_b,ctx)=>{
    const {timeZone,...filters}=queryOf(ctx)
    return (timeZone===undefined?index:indexFor(timeZone)).scanTasks(who,filters)
