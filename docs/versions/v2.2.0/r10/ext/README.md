@@ -1,5 +1,7 @@
 # R10 · Tally 内置扩展领域包 0.1.0
 
+[新版架构与任务索引](../README.md) · 本目录保留初版内容和离线预览。
+
 [主记录 #783](https://github.com/kaicreator-mm/tally/issues/783) · [R9.1 #782](https://github.com/kaicreator-mm/tally/pull/782) · [专业问题与反例](practice.md) · [接入 DAG 和 L3](integration.md)
 
 用户已要求推进领域包建设。本目录交付可机读的知识与工作流、只读编写预览及负例验证。它们用于 Tally 创建项目后的上下文选择，当前是候选内容，未注册到产品。预览不持有 Host 端口，不调度、不写项目、不授权执行。专业方法继承 [Software 知识架构](../../../v2.1.2/software-engineering-knowledge/systematic-knowledge-architecture.md) 的问题、输入、方法、反例、证据和来源结构。引用库是查证入口，卡片为综合建议，不能升级成权威规则。
