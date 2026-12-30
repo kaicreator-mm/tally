@@ -1,0 +1,93 @@
+{
+  "status": "PASS",
+  "platform": "win32",
+  "pathCase": "Chinese and spaces",
+  "timeouts": {
+    "startLocalSeconds": 30,
+    "httpSeconds": 30
+  },
+  "persistentSearchFiles": false,
+  "modules": [
+    "core/graph",
+    "core/fields",
+    "core/scope",
+    "core/kv",
+    "core/config",
+    "core/record",
+    "core/search",
+    "exchange/manifest",
+    "artifact/index"
+  ],
+  "nodeSqlite": {
+    "fts5": true,
+    "trigram": true
+  },
+  "installReadOnly": true,
+  "dataReadOnlyStartDenied": true,
+  "existingDataInitDenied": true,
+  "restart": true,
+  "existingAccountAndProjects": true,
+  "preferencesPersisted": true,
+  "searchFilesStable": true,
+  "artifactKinds": [
+    "dataset",
+    "report",
+    "software",
+    "model",
+    "recipe",
+    "milestone"
+  ],
+  "performance": [
+    {
+      "count": 10,
+      "samplesMs": [
+        7.862,
+        8.457,
+        8.228,
+        4.16,
+        6.243,
+        5.982,
+        5.921,
+        5.519
+      ],
+      "medianMs": 6.113,
+      "minMs": 4.16,
+      "maxMs": 8.457,
+      "meanMs": 6.546
+    },
+    {
+      "count": 100,
+      "samplesMs": [
+        52.035,
+        34.46,
+        28.841,
+        19.343,
+        36.98,
+        33.228,
+        31.517,
+        35.273
+      ],
+      "medianMs": 33.844,
+      "minMs": 19.343,
+      "maxMs": 52.035,
+      "meanMs": 33.96
+    },
+    {
+      "count": 1000,
+      "samplesMs": [
+        286.978,
+        269.436,
+        233.225,
+        247.059,
+        208.547,
+        212.411,
+        166.848,
+        135.478
+      ],
+      "medianMs": 222.818,
+      "minMs": 135.478,
+      "maxMs": 286.978,
+      "meanMs": 219.998
+    }
+  ]
+}

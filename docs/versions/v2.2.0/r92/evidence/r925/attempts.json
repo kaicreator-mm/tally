@@ -1,0 +1,55 @@
+{
+  "attempts": [
+    {
+      "id": "R925-ENV-01",
+      "kind": "worktree setup",
+      "result": "FAIL then PASS",
+      "observation": "deps-ensure could not create its stamp because the fresh worktree had no root node_modules directory",
+      "disposition": "Created the ignored directory and reran the locked root install; no manifest or lockfile change"
+    },
+    {
+      "id": "R925-ENV-02",
+      "kind": "Host dependency install",
+      "result": "FAIL twice then PASS",
+      "observation": "The shared localhost npm cache was unreachable; the first attempt also inherited the unavailable 127.0.0.1:10808 proxy. Docker Desktop was not running",
+      "disposition": "Used the project-configured npmmirror registry directly for missing public packages; no lockfile change"
+    },
+    {
+      "id": "R925-ENV-03",
+      "kind": "focused Host and Host typecheck",
+      "result": "FAIL: 3 pass / 2 fail; tsc exit 2; then PASS",
+      "observation": "@kaicreator/domain-harness was absent from packages/tally-engineering-business, although the Host package had been installed",
+      "disposition": "Recovered the exact 0.11.11 tarball from the existing LAN validation directory, verified SHA-256 and lockfile SHA-512, installed both package closures, then focused Host 8/8 and tsc passed"
+    },
+    {
+      "id": "R925-TEST-01",
+      "kind": "new sibling-version fixture",
+      "result": "FAIL then PASS",
+      "observation": "Second createVersion returned REVISION_CONFLICT because the fixture omitted expectedRevision=1",
+      "disposition": "Corrected only the test envelope; no production change"
+    },
+    {
+      "id": "R925-TEST-02",
+      "kind": "new Artifact route fixture",
+      "result": "FAIL then PASS",
+      "observation": "Manifest request returned INVALID_INPUT because the fixture used domain-internal project/version keys instead of HTTP projectId/versionId",
+      "disposition": "Corrected only the HTTP fixture keys; expanded focused tests then passed 10/10"
+    },
+    {
+      "id": "R925-CONTRACT-01",
+      "kind": "preference probe",
+      "result": "EXPECTED_NEGATIVE",
+      "observation": "Omitting language or background is rejected; omitting only agentConcurrency preserves the stored value",
+      "disposition": "Kept the existing API contract; did not misclassify required fields as a product defect"
+    },
+    {
+      "id": "R925-GITHUB-01",
+      "kind": "GitHub API access",
+      "result": "ENV_BLOCKED",
+      "observation": "The configured 10808 proxy refused connections; direct gh authentication timed out",
+      "disposition": "Used successful Git protocol ls-remote for branch identity and final persistence readback; no PR metadata or PR #782 mutation"
+    }
+  ],
+  "productDefectsFound": 0,
+  "defaultTimeoutResult": "installed.py passed with its default 5000 ms assertion and 6000 ms action timeouts; no R91_EXPECT_MS or R91_ACTION_MS override was used"
+}

@@ -23,8 +23,23 @@ test('literal search, short CJK, Unicode, deterministic limits and no index reus
  assert.deepEqual(findOutputs('b',[],'报告').items,[])
  assert.throws(()=>query('x\ny'))
 })
+test('Myanmar, case-insensitive metadata, SHA and literal punctuation searches',()=>{
+ const rows=[
+  {id:'my',project:'p',version:'v',kind:'dataset',label:'မင်္ဂလာပါ နေကောင်းလား',sha:'a'.repeat(64)},
+  {id:'english',project:'p',version:'v',kind:'report',label:'ReadMe',sha:'b'.repeat(64)},
+  {id:'symbols',project:'p',version:'v',kind:'software',label:'100% [x]/C++',sha:'c'.repeat(64)}
+ ]
+ assert.deepEqual(findOutputs('a',rows,'မင်္ဂလာပါ').items.map(x=>x.id),['my'])
+ assert.deepEqual(findOutputs('a',rows,'readme').items.map(x=>x.id),['english'])
+ assert.deepEqual(findOutputs('a',rows,'DATASET').items.map(x=>x.id),['my'])
+ assert.deepEqual(findOutputs('a',rows,'b'.repeat(64)).items.map(x=>x.id),['english'])
+ for(const [query,id] of [['100%','symbols'],['[x]','symbols'],['C++','symbols']])
+  assert.deepEqual(findOutputs('a',rows,query).items.map(x=>x.id),[id])
+ assert.deepEqual(findOutputs('a',rows,'no such output').items,[])
+})
 test('preference patch does not persist defaults or expose secrets',()=>{
  const patch={language:'en',background:'dark'}
  assert.deepEqual(preferencePatch('a',{...patch,token:'ignore'}),patch)
  for(const agentConcurrency of [null,0,7,1.5,'3'])assert.throws(()=>preferencePatch('a',{...patch,agentConcurrency}))
+ for(const [key,value] of [['language','fr'],['background','blue']])assert.throws(()=>preferencePatch('a',{...patch,[key]:value}))
 })
