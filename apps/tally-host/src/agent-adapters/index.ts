@@ -57,7 +57,7 @@ type Command=ReturnType<typeof resolveExecutor>
 type Ports={now?:()=>number,read:(id:string)=>Permit,probe:(id:string)=>Approval,bind:(command:Command)=>void,
   executor:Pick<ReturnType<typeof createExecutor>,'spawnScoped'|'reconcile'|'cancel'>,
   inspect:(scope:ProcessReceipt['scope'])=>{complete:boolean,baseline:string,tree:string,paths:string[]},
-  archive:Pick<Attempts,'appendResource'|'recordAttempt'>,registerAttempts?:boolean}
+  archive:Pick<Attempts,'appendResource'|'recordAttempt'|'listAttempts'>,registerAttempts?:boolean}
 export type AgentObservation={id:string,inputDigest:string,driver:string,version:string,logRef:string|null,
   state:string,elapsed:number,code:number|null,tree:string|null,first:'NOT_OBSERVABLE',changes:number}
 export async function runCli(id:string,wire:string,approved:Approval,io:Ports,reconcile:boolean|'cancel'=false):Promise<AgentObservation>{
@@ -76,8 +76,19 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
    profileId:permit.profile.profileId??cmd.adapter,profileRevision:permit.profile.profileRevision,
    policyRevision:permit.profile.policyRevision??0,inputDigest:cmd.inputDigest,workspace:'ws_'+sha(permit.workspace).slice(0,32),
    startedAt,...(endedAt?{endedAt}:{}),exitCode,outputs,...(cancelled?{cancelled:true}:{})})
-  // A real Host refuses orphan resources. Register the durable attempt before any external effect.
-  if(io.registerAttempts===true&&io.archive.recordAttempt)await io.archive.recordAttempt(permit.claim.subject,attempt())
+  // A real Host refuses orphan resources. Initial start registers before any external effect;
+  // reconciliation reads first and only backfills after the executor confirms a real run.
+  const managed=io.registerAttempts===true&&!!io.archive.recordAttempt
+  let backfill=false,skipArchive=false
+  if(managed){
+   if(!reconcile)await io.archive.recordAttempt(permit.claim.subject,attempt())
+   else if(io.archive.listAttempts){
+    const page=await io.archive.listAttempts(permit.claim.subject,permit.proposal.node.key,{limit:200})
+    const found=page.data.find(row=>row.attempt.attemptId===id)
+    skipArchive=found?.finished===true
+    backfill=!found
+   }else backfill=true
+  }
   // Register by content only. E01 consumes this pin once, via the qualified broker.
   if(!reconcile)io.bind(structuredClone(cmd))
   recheck()
@@ -88,13 +99,14 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   check(receipt.id===id&&receipt.proposal===permit.proposal.digest&&receipt.profile===cmd.profile&&
     receipt.scope.commandPin===cmd.pin&&receipt.scope.workspace===cmd.workspace&&
     receipt.scope.operationId===cmd.operation,'RECEIPT')
+  if(managed&&backfill&&!skipArchive)await io.archive.recordAttempt(permit.claim.subject,attempt())
   const elapsed=(receipt.endedAt??io.now?.()??Date.now())-receipt.startedAt
   const exit=receipt.tree?.exit
   const result:AgentObservation={id,inputDigest:cmd.inputDigest,driver:cmd.adapter,version:cmd.version,
     state:receipt.state,elapsed,code:exit?.code??null,logRef:exit?.logRef??null,
     first:'NOT_OBSERVABLE',tree:null,changes:0}
   if(receipt.state==='CANCELLED'){
-   if(io.registerAttempts===true&&io.archive.recordAttempt)
+   if(managed&&!skipArchive)
     await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),contractExitCode(exit?.code??1),[],true))
    return result
   }
@@ -115,8 +127,8 @@ export async function runCli(id:string,wire:string,approved:Approval,io:Ports,re
   const bytes=Buffer.from(JSON.stringify(result))
   const logRef={schemaVersion:1 as const,attemptId:id,kind:'log' as const,stream:'executor',seq:1,
    ref:{kind:'text' as const,refId:'cli_'+digest({id,pin:cmd.pin}),digest:sha(bytes),label:'CLI',mediaType:'text/plain',origin:cmd.adapter}}
-  await io.archive.appendResource(permit.claim.subject,logRef,bytes)
-  if(io.registerAttempts===true&&io.archive.recordAttempt)
+  if(!skipArchive)await io.archive.appendResource(permit.claim.subject,logRef,bytes)
+  if(managed&&!skipArchive)
    await io.archive.recordAttempt(permit.claim.subject,attempt(new Date(receipt.endedAt??Date.now()).toISOString(),contractExitCode(exit.code),[logRef]))
   recheck()
   return result

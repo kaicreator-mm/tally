@@ -1,7 +1,7 @@
 export const messages={
   'zh-CN':{
     columns:['项目','版本','流程','任务','进度','开始时间','完成时间'],
-    statuses:{REQUESTED:'等待执行',RUNNING:'执行中',FAILED:'失败',SUCCEEDED:'已完成'},
+    statuses:{CANCELLED:'已取消',REQUESTED:'等待执行',RUNNING:'执行中',FAILED:'失败',SUCCEEDED:'已完成'},
     phases:{requirements:'需求',architecture:'方案',implementation:'执行',testing:'验证',operations:'成果'},
     offline:'连接中断，无法读取任务',dates:'结束日期早于开始日期',failure:'无法读取当前范围，请刷新或重置筛选',
     all:'全部',title:'工作台',status:'状态',from:'开始日期',until:'结束日期',reset:'重置',refresh:'刷新',
@@ -18,7 +18,7 @@ export const messages={
   },
   en:{
     columns:['Project','Version','Phase','Task','Progress','Started','Completed'],
-    statuses:{REQUESTED:'Waiting',RUNNING:'Running',FAILED:'Failed',SUCCEEDED:'Completed'},
+    statuses:{CANCELLED:'Cancelled',REQUESTED:'Waiting',RUNNING:'Running',FAILED:'Failed',SUCCEEDED:'Completed'},
     phases:{requirements:'Requirements',architecture:'Design',implementation:'Execution',testing:'Validation',operations:'Outputs'},
     offline:'Offline. Tasks are unavailable.',dates:'End date precedes start date.',failure:'Tasks unavailable. Refresh or reset filters.',
     all:'All',title:'Workbench',status:'Status',from:'From',until:'Until',reset:'Reset',refresh:'Refresh',

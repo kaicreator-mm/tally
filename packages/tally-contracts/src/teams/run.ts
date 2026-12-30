@@ -35,14 +35,14 @@ export const parseRunRequest=(x:unknown)=>parse(()=>{
 // What one run actually used and produced. A finished attempt always has an end; a running one never has.
 export type Attempt={schemaVersion:1,attemptId:Id,requestId:Id,attemptNo:number,claim:Id,target:Target,executor:Execution,
   profileId:Id,profileRevision:number,policyRevision:number,inputDigest:string,workspace:Id,startedAt:string,
-  endedAt?:string,exitCode:number|null,outputs:ArtifactRef[],cancelled?:boolean}
+  endedAt?:string,exitCode:number|null,outputs:ArtifactRef[],cancelled?:true}
 export const parseAttempt=(x:unknown)=>parse(()=>{
   refuseVerdicts(x,'$')
   const o=object(x,'$'),withEnd=Object.hasOwn(o,'endedAt'),withCancelled=Object.hasOwn(o,'cancelled')
   exact(o,'schemaVersion attemptId requestId attemptNo claim target executor profileId profileRevision policyRevision inputDigest workspace startedAt exitCode outputs'
     +(withEnd?' endedAt':'')+(withCancelled?' cancelled':''))
   refuse(o.schemaVersion===1,'schemaVersion')
-  refuse(!withCancelled||o.cancelled===true,'cancelled')
+  refuse(!withCancelled||(o.cancelled===true&&withEnd),'cancelled')
   const exitCode=o.exitCode
   refuse(exitCode===null||(typeof exitCode==='number'&&Number.isInteger(exitCode)&&exitCode>=0&&exitCode<=255),'exitCode')
   refuse((exitCode!==null)===withEnd,'endedAt')

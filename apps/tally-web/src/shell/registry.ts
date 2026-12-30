@@ -548,8 +548,8 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     let cursor:string|undefined
     const seen=new Set<string>()
     do{
-     const rows=await request<{data:{attempt:Task['attempts'][number]&{endedAt?:string,executor:{adapterId:string}}}[],nextCursor?:string}>('attempts'+query(cursor?{...key,cursor}:key))
-     for(const {attempt:a} of rows.data)attempts.push({...a,adapter:a.executor.adapterId,status:!a.endedAt?'RUNNING':a.exitCode===0?'EXITED':'FAILED'})
+     const rows=await request<{data:{attempt:Task['attempts'][number]&{endedAt?:string,cancelled?:boolean,executor:{adapterId:string}}}[],nextCursor?:string}>('attempts'+query(cursor?{...key,cursor}:key))
+     for(const {attempt:a} of rows.data)attempts.push({...a,adapter:a.executor.adapterId,status:a.cancelled===true?'CANCELLED':!a.endedAt?'RUNNING':a.exitCode===0?'EXITED':'FAILED'})
      cursor=rows.nextCursor
      if(cursor){if(seen.has(cursor))throw Error('CURSOR');seen.add(cursor)}
     }while(cursor)

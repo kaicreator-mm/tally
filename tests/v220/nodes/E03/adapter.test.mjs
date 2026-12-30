@@ -150,6 +150,27 @@ test('OS-specific exit codes are normalized to the Attempt contract without hidi
  assert.equal(result.state,'FAILED');assert.equal(result.code,0xC0000005)
  assert.equal(attempts.at(-1).exitCode,1)
 })
+test('repeated reconciliation of a finished Attempt is read-only',async t=>{
+ const {go,io}=await setup(t)
+ await go()
+ io.registerAttempts=true
+ io.archive.listAttempts=async()=>({data:[{attempt:{attemptId:'att1'},finished:true}]})
+ io.archive.recordAttempt=async()=>{throw Error('ATTEMPT_FINISHED')}
+ io.archive.appendResource=async()=>{throw Error('ATTEMPT_FINISHED')}
+ assert.equal((await go(true)).state,'CHANGED')
+})
+test('a finished cancellation never blocks the terminal cancel observation',async t=>{
+ const {f,go,io}=await setup(t)
+ f.broker.start=()=>{f.sends++}
+ assert.equal((await go()).state,'RUNNING')
+ assert.equal((await go('cancel')).state,'CANCEL_REQUESTED')
+ f.live.members=[];f.live.root=null;f.live.exit={code:1,logRef:'e'.repeat(64)}
+ assert.equal((await go(true)).state,'CANCELLED')
+ io.registerAttempts=true
+ io.archive.listAttempts=async()=>({data:[{attempt:{attemptId:'att1'},finished:true}]})
+ io.archive.recordAttempt=async()=>{throw Error('ATTEMPT_FINISHED')}
+ assert.equal((await go('cancel')).state,'CANCELLED')
+})
 import {setup as h03,candidate,checkCommand,saveCommand} from '../H03/fixtures.mjs'
 test('H03 Codex profile passes through E03 and E01 unmodified',async t=>{
  const s=await h03();t.after(()=>s.space.remove())

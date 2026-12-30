@@ -55,7 +55,7 @@ export function isInitializedSnapshot(v: unknown): v is Snapshot {
 
 export type ScopeTaskRow = {
   key: TaskKey
-  status: 'REQUESTED' | 'RUNNING' | 'FAILED' | 'SUCCEEDED'
+  status: 'CANCELLED' | 'REQUESTED' | 'RUNNING' | 'FAILED' | 'SUCCEEDED'
   startedAt: string | null
   completedAt: string | null
   attempts: number
@@ -142,7 +142,7 @@ export type ContinuityClient = {
 
 const isObj = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v)
 const DECISION_ACTIONS = ['INCLUDE', 'EXCLUDE', 'REMAP', 'CLASSIFY'] as const
-const TASK_STATUSES = ['REQUESTED', 'RUNNING', 'FAILED', 'SUCCEEDED'] as const
+const TASK_STATUSES = ['CANCELLED', 'REQUESTED', 'RUNNING', 'FAILED', 'SUCCEEDED'] as const
 const PHASES = ['requirements', 'architecture', 'implementation', 'testing', 'operations'] as const
 const HASH64 = /^[a-f0-9]{64}$/
 
