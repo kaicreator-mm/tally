@@ -62,3 +62,28 @@ test('a lost successful link response is confirmed by readback and safe to repea
  assert.deepEqual(first,second);assert.equal(f.projects.size,1);assert.equal(f.versions.size,1)
  assert.equal(f.state.links.length,1)
 })
+
+test('replay preserves edited domains and goal, and never restores a removed link',async()=>{
+ const f=fixture(),scope=await call(f.ports)
+ f.state.domains.push('research')
+ f.state.revision++
+ let writes=0
+ f.ports.saveDetail=async()=>{writes++}
+ f.ports.write=async()=>{writes++}
+ const edited=structuredClone(f.state)
+ assert.deepEqual(await call(f.ports),scope)
+ assert.deepEqual(f.state,edited)
+ f.state.links=[]
+ f.state.revision++
+ await assert.rejects(call(f.ports),/FOLLOW_CONFIGURE/)
+ assert.equal(writes,0)
+})
+
+test('an interrupted request cannot overwrite a different configuration',async()=>{
+ const f=fixture({failLink:true})
+ await assert.rejects(call(f.ports),/FOLLOW_LINK/)
+ f.state.domains=['engineering','research']
+ const before=structuredClone(f.state)
+ await assert.rejects(call(f.ports),/FOLLOW_CONFIGURE/)
+ assert.deepEqual(f.state,before)
+})

@@ -45,8 +45,8 @@ async function runCodex(dir){
 try{
  const codexDir=await repository('codex-project')
  try{await runCodex(codexDir)}catch(error){
-  receipt.codex=String(error?.message).includes('model_not_found')?'BLOCKED_MODEL_NOT_ACCESSIBLE':'FAIL'
-  receipt.codexDetail=String(error?.message).slice(-2000)
+  receipt.codex=/model_not_found|model_not_in_accessible_catalog/.test(String(error?.message))?'BLOCKED_MODEL_NOT_ACCESSIBLE':'FAIL'
+  receipt.codexDetail=receipt.codex==='FAIL'?'TASK_OR_OUTPUT_CHECK_FAILED':'CATALOG_UNAVAILABLE'
  }
  const repo=await repository('zcode-project')
  const config={cliPath:zcode,nodePath:process.execPath,gitPath,repositoryPath:repo,worktreePath:repo,
@@ -92,13 +92,13 @@ try{
   settled=true
   assert.equal(cancelled.state,'CANCELLED',JSON.stringify(cancelled).slice(0,2000))
   const externalAfter=await observe()
-  for(const before of externalBefore){
-   if(before.pid===cancelled.evidence.process?.pid)continue
+  const witnesses=externalBefore.filter(proc=>proc.pid!==cancelled.evidence.process?.pid)
+  for(const before of witnesses){
    assert(externalAfter.some(after=>after.id===before.id),'external process disappeared during managed cancellation: '+before.id)
   }
   assert.equal(git(repo,['status','--porcelain']),'')
   receipt.cancel='PASS_MANAGED_CANCEL_AND_PROCESS_ISOLATION'
-  receipt.external=externalBefore.length?'PASS_EXTERNAL_UNCHANGED':'NOT_VERIFIED_NO_EXTERNAL_WITNESS'
+  receipt.external=witnesses.length?'PASS_EXTERNAL_UNCHANGED':'NOT_VERIFIED_NO_EXTERNAL_WITNESS'
  }finally{
   if(!settled){
    controller.abort()

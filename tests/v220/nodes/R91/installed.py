@@ -36,6 +36,8 @@ def run():
                                               action=action,scope=scope,payload=payload))['evidenceRefs'][0]
                     p=command('projects','createProject',{'kind':'GLOBAL'},{'name':'FIT'})
                     v=command('projects/'+p+'/versions','createVersion',dict(kind='PROJECT',projectId=p,versionId=None),{'canonicalVersion':'v1'})
+                    sw=command('projects','createProject',{'kind':'GLOBAL'},{'name':'SoftwareTrial'})
+                    sv=command('projects/'+sw+'/versions','createVersion',dict(kind='PROJECT',projectId=sw,versionId=None),{'canonicalVersion':'v1'})
                 scope='?projectId='+p+'&versionId='+v+'&view=engineering'
                 page.goto(origin+'/app/#/'+('requirements' if mode=='init' else 'operations')+scope)
                 pane=page.locator('.eng91')
@@ -48,6 +50,25 @@ def run():
                     pane.locator('summary',has_text='fit-a').first.click()
                     expect(pane).to_contain_text('Study')
                     page.screenshot(path=str(evidence/'restart-1280.png'),full_page=True)
+                    page.goto(origin+'/app/#/implementation?projectId='+sw+'&versionId='+sv+'&view=engineering')
+                    pane.locator('select').select_option('QA')
+                    pane.locator('input[name=label]').fill('ReviewedBuild')
+                    click('生成候选')
+                    expect(pane).to_contain_text('已保存')
+                    click('验证')
+                    pane.locator('summary',has_text='ReviewedBuild').click()
+                    expect(pane).to_contain_text('candidate')
+                    pane.locator('input[name=reason]').fill('Verified against independent QA')
+                    click('确认交付')
+                    expect(pane.locator('summary')).to_have_count(0)
+                    click('成果')
+                    pane.locator('summary',has_text='ReviewedBuild').click()
+                    expect(pane.locator('input[name=goal]')).to_have_value('制定软件部署与回滚方案 · ReviewedBuild')
+                    pane.locator('input[name=name]').fill('SoftwareOps')
+                    click('基于成果创建项目')
+                    expect(pane.locator('header')).to_contain_text('SoftwareOps')
+                    expect(pane).to_contain_text('ReviewedBuild')
+                    print('R91_SOFTWARE_QA_TO_OPERATIONS_PROJECT_PASS')
                     continue
                 pane.locator('input[value=data]').check()
                 pane.locator('input[value=research]').check()
@@ -78,14 +99,22 @@ def run():
                 click('基于成果创建项目')
                 expect(pane.locator('header')).to_contain_text('Study')
                 expect(pane).to_contain_text('fit-a')
+                click('需求')
+                pane.locator('input[value=research]').check()
+                click('保存领域')
+                expect(pane.locator('header')).to_contain_text('research')
                 page.goto(origin+'/app/#/operations'+scope)
                 expect(pane).to_be_visible()
                 pane.locator('summary',has_text='fit-a').click()
                 pane.locator('input[name=name]').fill('Study')
                 click('基于成果创建项目')
                 expect(pane.locator('header')).to_contain_text('Study')
+                click('需求')
+                expect(pane.locator('input[value=research]')).to_have_count(1)
+                assert pane.locator('input[value=research]').is_checked()
+                expect(pane.locator('input[value=research]')).to_be_checked()
                 projects=page.request.get(origin+'/api/v1/projects')
-                assert projects.ok and len(projects.json()['data'])==2
+                assert projects.ok and len(projects.json()['data'])==3
                 expect(pane).to_contain_text('fit-a')
                 click('执行')
                 pane.locator('select').select_option('recipe')
@@ -102,6 +131,30 @@ def run():
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                     page.screenshot(path=str(evidence/f'recipe-{width}x{height}.png'),full_page=True)
                 page.set_viewport_size({'width':1280,'height':800})
+                click('执行')
+                pane.locator('select').select_option('model-ref')
+                pane.locator('input[name=label]').fill('Model V01')
+                a,b='a'*64,'b'*64
+                request={'model':dict(base_digest=b,artifact_digest=a,tokenizer_digest=b),
+                'evaluation':dict(role='INDEPENDENT_EVAL',namespace='application',protocol_digest=b,model_digest=a,manifest_digest=b,result_digest=b)}
+                pane.locator('textarea').fill(json.dumps(request))
+                click('生成候选')
+                expect(pane).to_contain_text('已保存')
+                click('验证')
+                pane.locator('summary',has_text='Model V01').click()
+                item=pane.locator('details',has=page.locator('summary',has_text='Model V01')).first
+                expect(item).to_contain_text('REFERENCE_ONLY')
+                item.locator('input[name=reason]').fill('Scoped reference only')
+                item.get_by_role('button',name='确认交付',exact=True).click()
+                expect(pane.locator('summary',has_text='Model V01')).to_have_count(0)
+                click('成果')
+                pane.locator('summary',has_text='Model V01').click()
+                expect(pane.locator('input[name=goal]')).to_have_value('验证模型兼容性并设计部署方案 · Model V01')
+                pane.locator('input[name=name]').fill('DeployV01')
+                click('基于成果创建项目')
+                expect(pane.locator('header')).to_contain_text('DeployV01')
+                expect(pane).to_contain_text('Model V01')
+                print('V01_REAL_INSTALL_MODEL_REF_DEPLOY_PROJECT_PASS',flush=True)
                 page.goto(origin+'/app/#/implementation'+scope)
                 expect(pane).to_be_visible()
                 pane.locator('select').select_option('compare')
@@ -122,9 +175,14 @@ def run():
             finally:
                 proc.stdin.close()
                 assert proc.wait(timeout=10)==0
+            if mode=='init':
+                # Only this disposable database, after clean shutdown. Use the actual
+                # planner and dispatch ledger with deterministic test providers.
+                subprocess.run(['node',str(Path(__file__).with_name('software.mjs')),str(root/'data'),sw,sv],
+                               check=True,env={**os.environ,'R91_TEST_ROOT':str(root)})
         browser.close()
         (evidence/'receipt.json').write_text(json.dumps(dict(status='PASS',fit_download=True,research_negative=True,
-            follow_up=True,repeat_follow_deduplicated=True,restart=True,viewports=['1024x800','1280x800','1440x900','1920x1080']),indent=2)+'\n',encoding='utf-8')
+            follow_up=True,repeat_follow_deduplicated=True,edited_domains_retained=True,software_qa_follow=True,model_reference_follow=True,restart=True,viewports=['1024x800','1280x800','1440x900','1920x1080']),indent=2)+'\n',encoding='utf-8')
         print('R91_INSTALLED_FIT_FOLLOW_RESTART_PASS')
 if __name__=='__main__':
     run()

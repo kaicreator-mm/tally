@@ -21,22 +21,23 @@ export async function followOutput(source:FollowScope,row:Output,name:string,goa
  const project=await ports.createProject(name,'r91-follow-'+key+'-project')
  const version=await ports.createVersion(project,'r91-follow-'+key+'-version')
  const scope={project,version}
- await ports.saveDetail(scope,goal,acceptance)
  const linked=(snapshot:Snapshot)=>snapshot.links.some(l=>l.project===source.project&&l.version===source.version&&
   l.id===row.id&&l.kind===row.kind&&l.task===task)
  // A rejected write may have been applied before a transport/conflict failure.
  // Never issue another create; instead verify and continue from the current snapshot.
  const initial=await ports.read(scope)
- if(JSON.stringify(initial.domains)!==JSON.stringify(domains)){
-  try{await ports.write(scope,{revision:initial.revision,action:'configure',domains})}catch{/* readback decides */}
+ if(linked(initial))return scope
+ // Revision zero is the only untouched project. Never reset user edits on replay.
+ if(initial.revision===0&&initial.links.length===0){
+  await ports.saveDetail(scope,goal,acceptance)
+  try{await ports.write(scope,{revision:0,action:'configure',domains})}catch{/* readback decides */}
  }
  const configured=await ports.read(scope)
- if(JSON.stringify(configured.domains)!==JSON.stringify(domains))throw Error('FOLLOW_CONFIGURE')
- if(!linked(configured)){
-  try{await ports.write(scope,{revision:configured.revision,action:'link',source:source.project,
-   sourceVersion:source.version,kind:row.kind,id:row.id,task})}catch{/* readback decides */}
- }
- const complete=await ports.read(scope)
- if(JSON.stringify(complete.domains)!==JSON.stringify(domains)||!linked(complete))throw Error('FOLLOW_LINK')
+ if(linked(configured))return scope
+ if(configured.revision!==1||configured.links.length||JSON.stringify(configured.domains)!==JSON.stringify(domains))
+  throw Error('FOLLOW_CONFIGURE')
+ try{await ports.write(scope,{revision:1,action:'link',source:source.project,
+  sourceVersion:source.version,kind:row.kind,id:row.id,task})}catch{/* readback decides */}
+ if(!linked(await ports.read(scope)))throw Error('FOLLOW_LINK')
  return scope
 }

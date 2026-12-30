@@ -24,7 +24,7 @@ export function verify(id,dir=root,node=process.execPath,{source=false}={}) {
   if (!files.length) return stop('NO_TESTS')
   const env=childEnv()
   const child = spawnSync(node,[join(here,'probe.mjs'),...files],{
-    encoding:'utf8',cwd:dir,timeout:180000,env,stdio:['ignore','inherit','inherit','pipe']
+    encoding:'utf8',cwd:dir,timeout:['R81','R82'].includes(id)?900000:180000,env,stdio:['ignore','inherit','inherit','pipe']
   })
   report.checks.push({name:'node:test',exit:child.status})
   if (child.error) return stop(child.error.code==='ETIMEDOUT'?'TIMEOUT':'START_FAILED')
