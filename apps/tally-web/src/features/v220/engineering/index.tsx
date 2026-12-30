@@ -1,5 +1,7 @@
 import {useState,type FormEvent} from 'react'
 import './style.css'
+import {Saving} from './Saving.tsx'
+import {pairError} from './input.ts'
 type Scope={project:string,version:string}
 type Choice=Scope&{name:string,goal:string,acceptance:string}
 type Link=Scope&{kind:string,id:string,task:string}
@@ -15,46 +17,62 @@ const sample:Record<string,string>={
 }
 export function Engineering({choices,scope,en,view,initial,save,follow,navigate}:Props){
  const [data,set]=useState(initial),[status,notice]=useState(''),[busy,lock]=useState(false)
- const [task,select]=useState('report')
+ const [failed,setFailed]=useState(false)
+ const [choice,select]=useState('report')
+ const [filter,search]=useState('')
  const t=(zh:string,english:string)=>en?english:zh
  const title=(s:Scope)=>choices.find(x=>x.project===s.project&&x.version===s.version)?.name??'—'
  const selected=choices.find(x=>x.project===scope.project&&x.version===scope.version)
  const others=choices.filter(x=>x.project!==scope.project||x.version!==scope.version)
  const options=data.steps.filter(x=>tasks.includes(x))
+ const task=options.includes(choice)?choice:(options[0]??'')
  const labels:Record<string,string>={milestone:t('里程碑证据','Milestone evidence'),'model-ref':t('登记模型与独立评测引用','Register model references'),report:t('研究报告','Report'),recipe:t('LoRA 训练配方','LoRA recipe'),compare:t('配对指标对比','Paired comparison'),'screen-fit':t('筛选中缅 FIT 数据','Screen FIT data'),QA:t('提取独立验收的软件','Collect verified software')}
  const action=(fn:(d:FormData)=>Promise<unknown>)=>async(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault()
   if(busy)return
-  lock(true);notice('')
-  try{await fn(new FormData(e.currentTarget));notice(t('已保存','Saved'))}
-  catch(err){notice(t('操作未完成，请核对输入、权限及版本后刷新。','Check inputs, access and revision, then refresh. ')+(err instanceof Error?err.message:''))}
+  const form=e.currentTarget
+  const payload=new FormData(form)
+  if(view==='implementation'&&task==='compare'){
+   const issue=pairError(String(payload.get('body')),en)
+   if(issue){setFailed(true);notice(issue);form.querySelector('textarea')?.focus();return}
+  }
+  lock(true);notice('');setFailed(false)
+  try{await fn(payload);notice(t('已保存','Saved'))}
+  catch{setFailed(true);notice(t('未能保存。请检查输入、访问权限及当前版本，保留草稿后再刷新。','Could not save. Check the input, permissions and version. Copy your draft before refreshing.'))}
   finally{lock(false)}
  }
  const post=async(body:object)=>set(await save({...body,revision:data.revision}))
  const link=(x:Scope,kind:string,id:string,task:string)=>post({action:'link',source:x.project,sourceVersion:x.version,kind,id,task})
  const waiting=data.links.some(x=>x.task===task&&!x.id)
+ const needsDataset=task==='recipe'&&!data.links.some(x=>x.task===task&&x.kind==='dataset'&&x.id)
  const purpose=(x:Output)=>x.kind==='dataset'?t('基于数据集制定训练方案','Plan training from dataset'):x.kind==='model'?t('验证模型兼容性并设计部署方案','Validate model compatibility and plan deployment'):x.kind==='software'?t('制定软件部署与回滚方案','Plan deployment and rollback'):t('使用已交付成果','Consume output')
  const visible=data.outputs.filter(x=>view==='operations'?!!x.review:!x.review)
+ const matches=visible.length<2?visible:visible.filter(x=>(x.label+' '+x.kind).toLowerCase().includes(filter.trim().toLowerCase()))
  const rules:Record<string,string>={engineering:'记录目标、依据、局限与验收证据。',software:'独立验收必须绑定实际构建候选。',data:'只筛选 FIT 数据，检查重复、冲突及评测集重叠。',model:'隔离训练与验证数据，使用可比预算并保留独立评测。',research:'记录每组差异和退化，不从开发集推断泛化效果。'}
  const names=[['software','软件工程'],['data','数据工程'],['model','模型工程'],['research','研究与实验']]
  return <section className="eng91">
  <header><strong>{title(scope)}</strong><span>{data.domains.join(' · ')}</span></header>
- <p role="status" aria-live="polite">{status}</p>
- <fieldset disabled={busy}>
- {view==='requirements'&&<>
+<nav className="eng-stages" aria-label={t('项目阶段','Project phases')}>{['requirements','architecture','implementation','testing','operations'].map((p,i)=><button key={p} aria-current={view===p?'step':undefined} disabled={busy||view===p} onClick={()=>navigate(p,scope)}>{(en?['Requirements','Design','Execution','Validation','Outputs']:['需求','方案','执行','验证','成果'])[i]}</button>)}</nav>
+ {busy?<Saving label={t('正在保存…','Saving…')}/>:status&&<p className="eng-notice" role={failed?'alert':'status'}>{status}</p>}
+ <fieldset disabled={busy} aria-busy={busy}>
+  {view==='requirements'&&<>
  <h3>{t('目标与验收条件','Objective and criteria')}</h3>
- <p>{selected?.goal}</p><p>{selected?.acceptance}</p>
- <form onSubmit={action(d=>post({action:'configure',domains:['engineering',...d.getAll('domain')]}))}>
+ <dl className="eng-brief">
+ <dt>{t('目标','Goal')}</dt><dd>{selected?.goal||t('待填写','Not set')}</dd>
+ <dt>{t('验收条件','Criteria')}</dt><dd>{selected?.acceptance||t('待填写','Not set')}</dd></dl>
+ <form className="eng-domains" onSubmit={action(d=>post({action:'configure',domains:['engineering',...d.getAll('domain')]}))}>
  <strong>{t('版本领域','Version domains')}</strong>
  {names.map(([id,zh])=><label key={id}><input type="checkbox" name="domain" value={id} defaultChecked={data.domains.includes(id!)}/>{en?id:zh}</label>)}
  <button>{t('保存领域','Save domains')}</button></form></>}
  {view==='architecture'&&<>
  <h3>{t('工作流与输入','Workflow and inputs')}</h3>
- <p>{data.steps.join(' · ')}</p>
+ <ol className="eng-flow">{data.steps.map(x=><li key={x}>{labels[x]??x}</li>)}</ol>
  <ul>{data.rules.map((rule,i)=><li key={rule}>{en?rule:rules[data.domains[i]!]}</li>)}</ul>
+ <h3>{t('项目依赖','Project dependencies')} · {data.links.length}</h3>
+ {!data.links.length&&<p>{t('本版本尚未绑定其他项目的成果。','This version has no linked outputs.')}</p>}
  {data.links.map(l=><form key={JSON.stringify(l)} onSubmit={action(()=>post({action:'unlink',source:l.project,sourceVersion:l.version,kind:l.kind,id:l.id,task:l.task}))}>
  <span>{l.task} ← {title(l)} · {l.kind} · {data.catalog.find(c=>c.id===l.id)?.label??(l.id?t('不可用','Unavailable'):t('等待交付','Waiting'))}</span>
- <button>{t('解除依赖','Remove')}</button></form>)}
+ <button className="eng-secondary">{t('解除依赖','Remove')}</button></form>)}
  {others.length>0&&<form onSubmit={action(d=>{
   const [index,id]=String(d.get('source')).split(':')
   const source=others[Number(index)]!
@@ -69,19 +87,22 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  <datalist id="eng-steps">{data.steps.map(x=><option key={x}>{x}</option>)}</datalist>
  <button>{t('建立依赖','Add dependency')}</button></form>}
  </>}
- {view==='implementation'&&<form onSubmit={action(d=>post({action:'produce',task,label:d.get('label'),body:d.get('body')}))}>
- <label>{t('专业任务','Domain task')}<select value={task} onChange={e=>select(e.target.value)}>{options.map(x=><option value={x} key={x}>{labels[x]}</option>)}</select></label>
+ {view==='implementation'&&<><h3>{t('生成交付候选','Prepare a candidate')}</h3><form onSubmit={action(d=>post({action:'produce',task,label:d.get('label'),body:d.get('body')}))}>
+ <label>{t('专业任务','Domain task')}<select value={task} onChange={e=>{select(e.target.value);notice('')}}>{options.map(x=><option value={x} key={x}>{labels[x]}</option>)}</select></label>
  <label>{t('本版本内唯一名称','Unique output name')}<input name="label" required maxLength={128}/></label>
  {task!=='QA'&&<textarea key={task} name="body" aria-label={t('输入','Input')} required maxLength={32768} placeholder={sample[task]??t('报告正文','Report text')}/>}
+ {task==='compare'&&<p>{t('按顺序填写每组的基线值和实验值，例如 [[12,14],[19,17]]。','Enter baseline and trial values in pairs, e.g. [[12,14],[19,17]].')}</p>}
  {task==='screen-fit'&&<p>{t('每行一个 FIT 对象。需复核或拒绝的数据只生成报告。','One FIT object per line. Flagged rows produce a report only.')}</p>}
  {task==='model-ref'&&<p>{t('输入 xModel-Ext 的 model 和 evaluation 对象。仅核对引用关系，权重与独立评测结果需另行查验。','Supply model and evaluation objects. Verify weights and actual evaluation separately.')}</p>}
  {task==='recipe'&&<p>{t('在方案中将数据集绑定到 recipe。仅校验训练参数，不启动训练。','Bind a dataset to recipe in Design. Validates parameters only.')}</p>}
- {waiting&&<p>{t('等待上游成果，请在方案中绑定已交付版本。','Waiting for a pinned input in Design.')}</p>}
- <button disabled={waiting}>{t('生成候选','Produce candidate')}</button></form>}
+ {(waiting||needsDataset)&&<p>{needsDataset?t('请先将已交付的数据集绑定到 recipe。','Link a delivered dataset to recipe first.'):t('仍在等待上游成果。','Waiting for upstream delivery.')} <button type="button" className="eng-secondary" onClick={()=>navigate('architecture',scope)}>{t('查看依赖','View dependencies')}</button></p>}
+ <button disabled={!task||waiting||needsDataset}>{t('生成候选','Produce candidate')}</button></form></>}
  {(view==='testing'||view==='operations')&&<>
  <h3>{view==='operations'?t('已交付成果','Delivered outputs'):t('候选验收','Candidate review')}</h3>
- {!visible.length&&<p>{t('当前版本没有记录。','No records for this version.')}</p>}
- {visible.map(x=><details key={x.id}><summary>{x.label} · {x.kind} · {x.created.slice(0,10)}</summary>
+ {!visible.length&&<p>{view==='operations'?t('完成候选验收后，成果将显示在这里。','Accepted candidates appear here.'):t('当前没有待验收的候选。请在执行阶段生成候选。','No candidates to review. Create a candidate in Execution.')}</p>}
+ {visible.length>1&&<div className="element-tools"><input type="search" value={filter} aria-label={t('筛选记录','Filter outputs')} placeholder={t('按名称或类型筛选','Filter by name or kind')} onChange={e=>search(e.target.value)}/><span role="status">{matches.length} / {visible.length}</span>
+ <button disabled={!filter} type="button" onClick={()=>search('')}>{t('重置','Reset')}</button></div>}
+ {matches.map(x=><details key={x.id}><summary>{x.label} · {x.kind} · {x.created.slice(0,10)}</summary>
  <p>SHA-256 · {x.sha}</p>
  {x.kind==='model'&&<p>{t('本页核对的是模型与评测的引用。摘要对应清单，未在此读取模型权重。','References only. The digest covers the manifest. Model weights have not been inspected.')}</p>}
  {x.kind==='recipe'&&<p>{t('设计配方，尚未训练。','Recipe design only. No training run.')}</p>}
@@ -98,6 +119,6 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  <button>{t('基于成果创建项目','Create from output')}</button></form></>}
  </details>)}</>}
  </fieldset>
- <footer>{['requirements','architecture','implementation','testing','operations'].map((p,i)=><button key={p} disabled={view===p} onClick={()=>navigate(p,scope)}>{(en?['Requirements','Design','Execution','Validation','Outputs']:['需求','方案','执行','验证','成果'])[i]}</button>)}</footer>
+
  </section>
 }

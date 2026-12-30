@@ -1,0 +1,37 @@
+// Reproduce a browser-only snapshot from a local upstream Git checkout.
+import {execFileSync} from 'node:child_process'
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {dirname,join} from 'node:path'
+import assert from 'node:assert/strict'
+const commit='9dafa58caf7beb205658f4fc600666b855f582d6'
+const out='apps/tally-web/src/elements/r105'
+const read=p=>execFileSync('git',['-C',process.argv[2],'show',commit+':'+p],{encoding:'utf8'})
+const sha256={}
+function write(name,body){
+ const path=join(out,name)
+ mkdirSync(dirname(path),{recursive:true})
+ writeFileSync(path,body)
+ sha256[name]=createHash('sha256').update(body).digest('hex')
+}
+for(const file of ['core/fields','core/graph','ui/lifecycle','ui/shared','ui/progress']){
+ const src=read('packages/'+file+'.mjs')
+ write(file+'.mjs',src.replace('@kaicreator/de-core/fields','../core/fields.mjs'))
+}
+const meta=new Map()
+for(const [layer,groups] of Object.entries(JSON.parse(read('docs/r10/groups.json')))){
+ for(const [family,,description,ids] of groups)for(const id of ids){
+  assert(!meta.has(id),id)
+  meta.set(id,{layer,family,description})
+ }
+}
+const rows=[]
+for(const row of JSON.parse(read('packages/cli/index.json')).descriptors){
+ const {id,aliases,symbol,package:pkg,packageVersion,subpath,inputs,outputs,use,runtime,effects}=row
+ assert(meta.has(id),id)
+ rows.push({id,aliases,symbol,package:pkg,packageVersion,subpath,inputs,outputs,use,runtime,effects,...meta.get(id)})
+ meta.delete(id)
+}
+assert.equal(meta.size,0)
+write('catalog.json',JSON.stringify(rows,null,2)+'\n')
+write('pin.json',JSON.stringify({repository:'kaicreator-mm/domain-elements',commit,count:rows.length,sha256},null,2)+'\n')

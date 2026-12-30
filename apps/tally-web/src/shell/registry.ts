@@ -469,7 +469,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const read=()=>request<Snapshot>('engineering'+query(scope))
     const initial=await read()
     return head(picker,page==='operations'?null:btn(message('任务列表','Task list'),()=>openHref(formatLocation({page,...scope}))),
-     h(Engineering,{choices,scope:{project:p,version:v},initial,en:language==='en',view:page,navigate,
+     h(Engineering,{key:JSON.stringify([p,v,page]),choices,scope:{project:p,version:v},initial,en:language==='en',view:page,navigate,
       save:async body=>{await request('engineering',{...scope,...body});return read()},
       follow:async(row,name,goal)=>{
        const scope=await followOutput({project:p,version:v},row,name,goal,

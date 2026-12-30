@@ -1,12 +1,19 @@
-import {useState} from 'react'
+import {lazy,Suspense,useState} from 'react'
 import {findElements} from '../../../elements/find.mjs'
 import pin from '../../../elements/r3/pin.json'
 
+const Directory=lazy(()=>import('./ElementDirectory'))
 export function ElementFinder({en}:{en:boolean}){
  const [query,search]=useState('')
  const entries=findElements(query)
  const title=en?'Search reusable elements':'搜索可复用能力'
- return <details className="element-finder">
+ const [opened,setOpened]=useState(false)
+ return <>
+ <details className="element-directory" onToggle={e=>setOpened(e.currentTarget.open)}>
+  <summary>{en?'Component directory':'组件目录'} · R10.5</summary>
+  {opened&&<Suspense fallback={<p role="status">{en?'Loading…':'正在加载…'}</p>}><Directory en={en}/></Suspense>}
+ </details>
+ <details className="element-finder">
   <summary>{en?'Domain Elements · Reuse candidates':'Domain Elements · 复用候选'}</summary>
   <p className="list-hint">{en?'Offline R3 index. Check the contract before use. No install or change to project pins.':
     '来自 R3 离线索引。采用前请核对契约。检索不会安装组件或修改项目锁。'}</p>
@@ -24,5 +31,5 @@ export function ElementFinder({en}:{en:boolean}){
    <code>de describe {e.id}</code>
   </details>)}
   <p className="list-hint">{pin.repository} @ {pin.commit.slice(0,12)}</p>
- </details>
+ </details></>
 }
