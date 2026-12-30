@@ -1,0 +1,149 @@
+{
+  "status": "PASS",
+  "scope": "R9.2.6 final Windows native incremental DAG pointer validation; not independent review, remote CI, or Release Qualification",
+  "baseHead": "07d3064a31704609971e765bdb05880268374725",
+  "baseTree": "ec0121096e2a4da186dc7dc5898c8da7d5f036be",
+  "verifiedSourceHead": "6e89039a072ccd23104363293f8de930d4b0d3cf",
+  "verifiedSourceTree": "2516346ae740ed1ced29cc45cdedd0442c366cd8",
+  "appsTree": "dfb848133e8557456ea92d83a2d82dfc40684628",
+  "environment": {
+    "os": "Windows 11 10.0.26300 x64",
+    "node": "24.21.0 win32 x64",
+    "npm": "11.19.0",
+    "python": "3.14.7",
+    "playwright": "1.63.0",
+    "chrome": "159.0.8154.113"
+  },
+  "commands": [
+    {
+      "command": "npm --prefix apps/tally-web run build -- --manifest",
+      "exit": 0,
+      "status": "PASS",
+      "mainKb": 689.21,
+      "gzipKb": 237.38
+    },
+    {
+      "command": "python tests/v220/nodes/W04/browser.py",
+      "exit": 0,
+      "status": "PASS"
+    },
+    {
+      "command": "python tests/v220/nodes/W04/dag_matrix.py",
+      "exit": 0,
+      "status": "PASS",
+      "matrixCases": 16,
+      "keyboardNoExecution": true
+    },
+    {
+      "command": "node tests/v220/nodes/R91/chat.mjs --software",
+      "exit": 0,
+      "status": "PASS",
+      "model": "FIXTURE_MODEL",
+      "verifier": "FIXTURE_VERIFIER",
+      "dispatchTaskKeys": [
+        {
+          "projectId": "p1",
+          "versionId": "v1",
+          "phase": "requirements",
+          "taskId": "PRD"
+        },
+        {
+          "projectId": "p1",
+          "versionId": "v1",
+          "phase": "architecture",
+          "taskId": "ARCH"
+        },
+        {
+          "projectId": "p1",
+          "versionId": "v1",
+          "phase": "implementation",
+          "taskId": "D1"
+        },
+        {
+          "projectId": "p1",
+          "versionId": "v1",
+          "phase": "implementation",
+          "taskId": "IT"
+        },
+        {
+          "projectId": "p1",
+          "versionId": "v1",
+          "phase": "testing",
+          "taskId": "Q1"
+        },
+        {
+          "projectId": "p1",
+          "versionId": "v1",
+          "phase": "testing",
+          "taskId": "Q2"
+        },
+        {
+          "projectId": "p1",
+          "versionId": "v1",
+          "phase": "testing",
+          "taskId": "Q3"
+        },
+        {
+          "projectId": "p1",
+          "versionId": "v1",
+          "phase": "testing",
+          "taskId": "QA"
+        }
+      ]
+    },
+    {
+      "command": "node --test tests/v220/nodes/R81/C08/browser.test.mjs",
+      "exit": 0,
+      "status": "PASS",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node tests/v220/journeys/r92/verify-evidence.mjs",
+      "exit": 0,
+      "status": "PASS",
+      "verifiedHistoricalBlobs": 46,
+      "absentHistoricalLogs": [
+        "r923/r8-windows-after.log",
+        "r923/r8-windows-before.log"
+      ]
+    },
+    {
+      "command": "native-dag.py --scale 100|125|150",
+      "exit": 0,
+      "status": "PASS",
+      "receipt": "native-summary.json"
+    }
+  ],
+  "historicalSupplement": {
+    "status": "NOT_AVAILABLE",
+    "originalDirectoryExists": false,
+    "files": [
+      "r8-windows-before.log",
+      "r8-windows-after.log"
+    ],
+    "added": false,
+    "regenerated": false
+  },
+  "findings": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0,
+    "open": 0
+  },
+  "productionChanges": [],
+  "fixes": [],
+  "warnings": [
+    "Vite main chunk 689.21 kB / gzip 237.38 kB; existing size warning retained"
+  ],
+  "notRun": [
+    "remote Woodpecker",
+    "independent exact-source review",
+    "Release Qualification",
+    "Narrator speech content and reading order",
+    "real model training or paid model calls",
+    "production deployment"
+  ]
+}

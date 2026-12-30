@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "method": "WIN32_KEYBD_EVENT_REAL_MICROSOFT_PINYIN",
+  "realOperatingSystemInput": true,
+  "syntheticCompositionEvents": false,
+  "initialLayout": "0x8040804",
+  "restoredLayout": "0x8040804",
+  "projectCreate": {
+    "compositionUpdates": ["n", "ni", "ni'h", "ni'ha", "ni'hao"],
+    "compositionEndData": "你好",
+    "committedValue": "你好",
+    "tabAndShiftTabFocus": "PASS"
+  },
+  "workbenchSearch": {
+    "compositionUpdates": ["n", "ni", "ni'h", "ni'ha", "ni'hao"],
+    "compositionEndData": "你好",
+    "committedValue": "你好",
+    "submitCountDuringCompositionAndCandidateCommit": 0,
+    "submitCountAfterSeparateEnter": 1,
+    "focusAfterCommit": "PASS"
+  },
+  "sanitization": "Process IDs, window handles and random credentials were excluded."
+}

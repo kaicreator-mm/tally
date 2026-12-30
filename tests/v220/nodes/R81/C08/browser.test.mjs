@@ -72,6 +72,7 @@ function snapshotFor(pid, vid) {
     {taskKey: taskKey('T_PART', pid, vid), progress: 'PARTIAL', reconciliation: 'CURRENT', evidenceIds: ['ev-2']},
     {taskKey: taskKey('T_CLAIM', pid, vid), progress: 'CLAIMED_ONLY', reconciliation: 'INCOMPLETE', evidenceIds: []},
     {taskKey: taskKey('T_CONF', pid, vid), progress: 'UNKNOWN', reconciliation: 'CONFLICT', evidenceIds: []},
+    {taskKey: taskKey('T_OK', pid, vid, 'testing'), progress: 'PARTIAL', reconciliation: 'CURRENT', evidenceIds: ['ev-testing']},
   ] : [
     {taskKey: taskKey('T_P2_WORK', pid, vid), progress: 'PARTIAL', reconciliation: 'CURRENT', evidenceIds: ['ev-p2']},
   ]

@@ -1,3 +1,4 @@
+import {Pending} from '../shared/Feedback.tsx'
 import {useCallback, useEffect, useRef, useState} from 'react'
 import type {KeyboardEvent as ReactKeyboardEvent, RefObject} from 'react'
 import {formatOutboxSummary, copyLaunchTextWithFallback} from './outbox.ts'
@@ -203,8 +204,22 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
   }
 
   function onKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
-    if (e.key !== 'Tab' || !panelRef.current) return
-    const nodes = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => el.offsetParent !== null || el === document.activeElement)
+    if (!panelRef.current) return
+    const target=e.target
+    if(target instanceof HTMLElement && target.getAttribute('role')==='tab'){
+      const tabs=Array.from(panelRef.current.querySelectorAll<HTMLButtonElement>('[role=tablist] > [role=tab]'))
+      const pos=tabs.findIndex(tab=>tab===target)
+      const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:
+        e.key==='ArrowLeft'?(pos+tabs.length-1)%tabs.length:e.key==='ArrowRight'?(pos+1)%tabs.length:-1
+      if(pos>=0&&next>=0){
+        e.preventDefault()
+        tabs[next]!.focus()
+        tabs[next]!.click()
+        return
+      }
+    }
+    if(e.key!=='Tab')return
+    const nodes = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => el.tabIndex >= 0 && (el.offsetParent !== null || el === document.activeElement))
     if (!nodes.length) return
     const first = nodes[0]!, last = nodes[nodes.length - 1]!
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
@@ -248,21 +263,21 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
   }
 
   const tabBtn = (m: ExchangeDialogMode, label: string, testId: string) =>
-    <button key={m} type="button" role="tab" aria-selected={activeMode === m} data-testid={testId}
+    <button key={m} type="button" role="tab" id={'exchange-tab-'+m} aria-controls={activeMode===m?'exchange-pane-'+m:undefined}
+      tabIndex={activeMode===m?0:-1} aria-selected={activeMode === m} data-testid={testId}
       onClick={() => setActiveMode(m)}>{label}</button>
 
   return <div role="dialog" aria-modal="true" aria-labelledby="gemini-exchange-title"
-    data-testid="gemini-exchange-dialog" data-entry={entryPoint} data-mode={activeMode}
+    className="ux-dialog" data-testid="gemini-exchange-dialog" data-entry={entryPoint} data-mode={activeMode}
     onKeyDown={onKeyDown}
-    style={{position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '8px', boxSizing: 'border-box'}}>
-    <div ref={panelRef} data-testid="gemini-exchange-panel"
-      style={{background: '#ffffff', color: '#111111', colorScheme: 'light', maxWidth: '780px', width: '100%', maxHeight: '92vh', overflowY: 'auto', borderRadius: '10px', padding: '14px', boxSizing: 'border-box', overflowWrap: 'anywhere', boxShadow: '0 8px 30px rgba(0,0,0,0.25)'}}>
+    >
+    <div ref={panelRef} className="ux-dialog-panel" data-testid="gemini-exchange-panel">
       <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap'}}>
         <h2 id="gemini-exchange-title" style={{margin: '0 0 8px', fontSize: '1.15rem'}}>{zh ? 'Gemini 交接工作台（共用对话框）' : 'Gemini handoff workspace (shared dialog)'}</h2>
         <button ref={closeRef} type="button" data-testid="gemini-exchange-close" onClick={handleClose}>{zh ? '关闭预览' : 'Close preview'}</button>
       </div>
 
-      <section aria-label={zh ? '包与分支绑定' : 'Package and branch binding'} style={{border: '1px solid #ccd', borderRadius: '6px', padding: '8px', marginBottom: '8px'}}>
+      <section aria-label={zh ? '包与分支绑定' : 'Package and branch binding'} style={{border: '1px solid var(--t-line)', borderRadius: '6px', padding: '8px', marginBottom: '8px'}}>
         <div>{zh ? '当前包：' : 'Package: '}<code data-testid="exchange-dialog-package-id">{displayPackage}</code></div>
         <div>{zh ? '分支 ref：' : 'Branch ref: '}<span data-testid="exchange-dialog-ref">{summaryEntry.branchText}</span></div>
         <p data-testid="exchange-dialog-next-step" style={{margin: '6px 0 0'}}>{summaryEntry.nextStepText}</p>
@@ -278,7 +293,8 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
         {tabBtn('reply', zh ? '核对回报 / 回交' : 'Check reply / returns', 'exchange-tab-reply')}
       </div>
 
-      {activeMode === 'inbox' ? <section aria-label={zh ? '收件箱预览' : 'Inbox preview'}>
+      {busy&&<Pending label={zh?'正在处理…':'Working…'}/>}
+      {activeMode === 'inbox' ? <section role="tabpanel" id="exchange-pane-inbox" aria-labelledby="exchange-tab-inbox" aria-label={zh ? '收件箱预览' : 'Inbox preview'}>
         <p style={{fontSize: '0.9em'}}>{zh ? '手动扫描只读远端元数据；选中文件后才下载到本人私有暂存。轮询默认关闭。' : 'Manual scan reads remote metadata only; selected files download to subject-private staging. Polling is off by default.'}</p>
         <label>{zh ? '收件映射 ID' : 'Inbox mapping ID'}
           <input data-testid="exchange-mapping-id-input" name="exchangeMappingInbox" value={inboxMappingId}
@@ -353,7 +369,7 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
         </> : <p>{zh ? '尚未扫描：可点击“扫描收件预览”读取当前目录元数据。' : 'Not scanned yet: click Scan inbox preview to read current metadata.'}</p>}
       </section> : null}
 
-      {activeMode === 'outbox' ? <section aria-label={zh ? '发件预览' : 'Outbox preview'}>
+      {activeMode === 'outbox' ? <section role="tabpanel" id="exchange-pane-outbox" aria-labelledby="exchange-tab-outbox" aria-label={zh ? '发件预览' : 'Outbox preview'}>
         <label>{zh ? '上下文预览 ID（可由当前分支生成或粘贴）' : 'Context preview ID'}
           <input data-testid="exchange-context-preview-input" name="contextPreviewId" value={contextPreviewId}
             onChange={e => { setContextPreviewId(e.target.value); invalidatePreview(); commitMemory({contextPreviewId: e.target.value}) }} style={{width: '100%', maxWidth: '420px'}} />
@@ -436,7 +452,7 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
           }) }}>{zh ? '生成发件预览（不上传）' : 'Build outbox preview (no upload)'}</button>
         </div>
 
-        {summaryFmt ? <div style={{fontSize: '0.92em', borderTop: '1px solid #ddd', paddingTop: '6px'}}>
+        {summaryFmt ? <div style={{fontSize: '0.92em', borderTop: '1px solid var(--t-line)', paddingTop: '6px'}}>
           <p>{zh ? '目标' : 'Goal'}：{summaryFmt.goal}</p>
           <p>{zh ? '体积' : 'Size'}：{summaryFmt.size} · {zh ? '敏感字段' : 'Sensitive'}：{summaryFmt.sensitive}</p>
           <p>{zh ? '回交目录' : 'Reply dir'}：{summaryFmt.replyPath}</p>
@@ -478,7 +494,7 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
         }) }}>{zh ? '先查证远端再重试' : 'Inspect remote then retry'}</button> : null}
       </section> : null}
 
-      {activeMode === 'reply' ? <section aria-label={zh ? '核对回报与回交关联' : 'Reply check and link'}>
+      {activeMode === 'reply' ? <section role="tabpanel" id="exchange-pane-reply" aria-labelledby="exchange-tab-reply" aria-label={zh ? '核对回报与回交关联' : 'Reply check and link'}>
         <p style={{fontSize: '0.9em'}}>{zh ? '关联回交只登记未核实材料链接，不直接改 Snapshot；需确认时再走既有回执预览。支持同任务多轮部分回交。' : 'Linking a reply only records unverified material links (never writes Snapshot directly). Multi-round partial replies supported.'}</p>
         <label>{zh ? '回交暂存 ID' : 'Reply staged ID'}
           <input data-testid="exchange-reply-staging-input" name="replyStagingId" value={replyStagingId} onChange={e => setReplyStagingId(e.target.value)} />
@@ -510,10 +526,10 @@ export function ExchangeWorkspaceDialog({open, onClose, scope, entryPoint, mode,
         {replyListCount !== null ? <p data-testid="exchange-replies-count">{zh ? `已关联 ${replyListCount} 轮` : `${replyListCount} linked rounds`}</p> : null}
       </section> : null}
 
-      {problem ? <p role="alert" data-testid="exchange-dialog-error" style={{color: '#8b0000'}}>{problem}</p> : null}
+      {problem ? <p role="alert" data-testid="exchange-dialog-error">{problem}</p> : null}
       {statusMsg ? <p role="status" data-testid="exchange-dialog-status">{statusMsg}</p> : null}
 
-      <footer style={{display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px', borderTop: '1px solid #ddd', paddingTop: '8px', paddingBottom: '4px', position: 'sticky', bottom: '-14px', background: '#ffffff', zIndex: 2}}>
+      <footer style={{display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px', borderTop: '1px solid var(--t-line)', paddingTop: '8px', paddingBottom: '4px', background: 'var(--t-panel)'}}>
         <button type="button" data-testid="exchange-copy-launch" disabled={busy || !launchText} onClick={() => { void runAction(async () => {
           const nav = typeof navigator !== 'undefined' ? navigator.clipboard : undefined
           const writer = nav ? (t: string) => nav.writeText(t) : undefined
@@ -599,7 +615,7 @@ export function ExchangeWorkspacePanel({entryPoint, scope, taskKey, lang = 'zh-C
 
   if (entryPoint === 'workbench') {
     return <section data-testid="exchange-workbench-panel" aria-label={zh ? 'Gemini 交接工作台' : 'Gemini handoff workbench'}
-      style={{border: '1px solid #ccd', borderRadius: '8px', padding: '10px', margin: '8px 0', overflowWrap: 'anywhere'}}>
+      style={{border: '1px solid var(--t-line)', borderRadius: '8px', padding: '10px', margin: '8px 0', overflowWrap: 'anywhere'}}>
       <h2 style={{fontSize: '1.05rem', margin: '0 0 6px'}}>{zh ? 'Gemini 交换与交接' : 'Gemini exchange & handoff'}</h2>
       <p style={{fontSize: '0.9em', margin: '4px 0'}}>{zh ? '当前包：' : 'Package: '}<span data-testid="exchange-bar-package">{summaryEntry.packageText || (zh ? '尚无包' : 'No package')}</span> · {zh ? '分支：' : 'Branch: '}<span data-testid="exchange-bar-ref">{summaryEntry.branchText}</span></p>
       <p data-testid="exchange-bar-next" style={{fontSize: '0.88em', margin: '4px 0'}}>{summaryEntry.nextStepText}</p>
@@ -631,7 +647,7 @@ export function ExchangeWorkspacePanel({entryPoint, scope, taskKey, lang = 'zh-C
 
   const tidPrepare = entryPoint === 'task' ? 'task-gemini-prepare' : `${testPrefix}-gemini-prepare`
   const tidReply = entryPoint === 'task' ? 'task-gemini-reply' : `${testPrefix}-gemini-reply`
-  return <section data-testid={entryPoint === 'task' ? 'exchange-task-panel' : 'exchange-dag-panel'} aria-label={zh ? '交接 Gemini' : 'Gemini handoff'} style={{margin: '8px 0', padding: '8px', border: '1px dashed #ccd', borderRadius: '6px', overflowWrap: 'anywhere'}}>
+  return <section data-testid={entryPoint === 'task' ? 'exchange-task-panel' : 'exchange-dag-panel'} aria-label={zh ? '交接 Gemini' : 'Gemini handoff'} style={{margin: '8px 0', padding: '8px', border: '1px dashed var(--t-line-strong)', borderRadius: '6px', overflowWrap: 'anywhere'}}>
     <div>{zh ? '交给 Gemini 共用操作' : 'Shared Gemini handoff actions'} · <span>{summaryEntry.branchText}</span></div>
     <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '6px 0'}}>
       <button type="button" data-testid={tidPrepare} onClick={() => openPreview('outbox')}>{zh ? '交给 Gemini' : 'Hand to Gemini'}</button>
@@ -686,7 +702,7 @@ export function ExchangeChatEntry({scope, taskKey, lang = 'zh-CN', client: injec
   }
 
   return <section data-testid="chat-exchange-entry" aria-label={zh ? 'Chat 交接操作' : 'Chat handoff actions'}
-    style={{margin: '8px 0', padding: '8px', border: '1px solid #ccd', borderRadius: '6px', overflowWrap: 'anywhere'}}>
+    style={{margin: '8px 0', padding: '8px', border: '1px solid var(--t-line)', borderRadius: '6px', overflowWrap: 'anywhere'}}>
     <strong>{zh ? 'Gemini 交接（只读指令只开预览）' : 'Gemini handoff (read-only instructions open preview only)'}</strong>
     <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '6px 0'}}>
       <button type="button" data-testid="chat-check-updates" onClick={() => openReadOnly('inbox')}>{zh ? '检查更新' : 'Check updates'}</button>

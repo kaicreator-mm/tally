@@ -1,0 +1,31 @@
+{
+  "status": "FAIL",
+  "method": "REAL_WINDOWS_SETTINGS_AND_WIN32_IME",
+  "scales": [
+    {
+      "percent": 125,
+      "metrics": {
+        "dpr": 1.75,
+        "innerWidth": 1356,
+        "innerHeight": 752,
+        "outerWidth": 1367,
+        "outerHeight": 901,
+        "screenWidth": 1463,
+        "screenHeight": 915
+      },
+      "scaleRatio": 1.4,
+      "viewportEmulation": false,
+      "language": "zh-CN",
+      "background": "light"
+    }
+  ],
+  "systemChecks": {},
+  "initialLayout": "0x8040804",
+  "compositionBeforeCommit": {
+    "events": [],
+    "value": "NIHAONIHAO",
+    "documentFocus": true
+  },
+  "error": "{'status': 'FAIL', 'method': 'REAL_WINDOWS_SETTINGS_AND_WIN32_IME', 'scales': [{'percent': 125, 'metrics': {'dpr': 1.75, 'innerWidth': 1356, 'innerHeight': 752, 'outerWidth': 1367, 'outerHeight': 901, 'screenWidth': 1463, 'screenHeight': 915}, 'scaleRatio': 1.4, 'viewportEmulation': False, 'language': 'zh-CN', 'background': 'light'}], 'systemChecks': {}, 'initialLayout': '0x8040804', 'compositionBeforeCommit': {'events': [], 'value': 'NIHAONIHAO', 'documentFocus': True}}",
+  "traceback": "Traceback (most recent call last):\n  File \"D:\\xDev\\_tmp\\tally-i785-r922-ux-k3\\r924\\tools\\windows_native.py\", line 128, in <module>\n    assert any(e['type']=='compositionstart' for e in events),summary\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'status': 'FAIL', 'method': 'REAL_WINDOWS_SETTINGS_AND_WIN32_IME', 'scales': [{'percent': 125, 'metrics': {'dpr': 1.75, 'innerWidth': 1356, 'innerHeight': 752, 'outerWidth': 1367, 'outerHeight': 901, 'screenWidth': 1463, 'screenHeight': 915}, 'scaleRatio': 1.4, 'viewportEmulation': False, 'language': 'zh-CN', 'background': 'light'}], 'systemChecks': {}, 'initialLayout': '0x8040804', 'compositionBeforeCommit': {'events': [], 'value': 'NIHAONIHAO', 'documentFocus': True}, 'error': \"{'status': 'FAIL', 'method': 'REAL_WINDOWS_SETTINGS_AND_WIN32_IME', 'scales': [{'percent': 125, 'metrics': {'dpr': 1.75, 'innerWidth': 1356, 'innerHeight': 752, 'outerWidth': 1367, 'outerHeight': 901, 'screenWidth': 1463, 'screenHeight': 915}, 'scaleRatio': 1.4, 'viewportEmulation': False, 'language': 'zh-CN', 'background': 'light'}], 'systemChecks': {}, 'initialLayout': '0x8040804', 'compositionBeforeCommit': {'events': [], 'value': 'NIHAONIHAO', 'documentFocus': True}}\"}\n"
+}

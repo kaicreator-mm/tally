@@ -1,3 +1,8 @@
+import {Overview} from '../shared/Overview.tsx'
+import {overview} from '../shared/overview.ts'
+import {useState} from 'react'
+import {Brief} from './Brief.tsx'
+import {FilterBar} from '../shared/FilterBar.tsx'
 import {PHASE_LABELS,SKIP_STATE_LABELS,STATE_LABELS,versionRecordFilename,versionRecordJson} from './model.ts'
 import type {VersionRecordData} from './model.ts'
 export type {VersionRecordData} from './model.ts'
@@ -51,6 +56,10 @@ export function downloadVersionRecord(data:VersionRecordData,onExport?:ExportVer
 }
 export function VersionRecord({data,lang='zh',onExport}:{data:VersionRecordData,lang?:VersionRecordLang,onExport?:ExportVersionRecord}){
  const t=copy[lang],skipped=data.phases.filter(row=>row.source==='skip'&&row.skip)
+ const en=lang==='en',{text}=overview(en)
+ const [query,filter]=useState('')
+ const visible=data.snapshots.items.filter(s=>[PHASE_LABELS[s.phase][lang],s.phase,s.author,s.digest,STATE_LABELS[s.state][lang],s.state]
+  .some(word=>word.toLowerCase().includes(query.trim().toLowerCase())))
  const progressColumns:Column<VersionRecordData['phases'][number]>[]=[
   {key:'phase',header:t.phase,cell:row=>PHASE_LABELS[row.phase][lang]},
   {key:'source',header:t.source,cell:row=>row.source==='plan'?t.sourcePlan:row.source==='skip'?t.sourceSkip:t.sourceChat},
@@ -66,8 +75,12 @@ export function VersionRecord({data,lang='zh',onExport}:{data:VersionRecordData,
  ]
  return <section className="version-record">
   <h2>{data.project} · {data.version}</h2>
-  <p>{t.goal} · {data.goal??t.missingGoal}</p>
-  <p>{t.acceptance} · {data.acceptance??t.missingAcceptance}</p>
+  <Brief entries={[{label:t.goal,value:data.goal||t.missingGoal},{label:t.acceptance,value:data.acceptance||t.missingAcceptance}]}/>
+  <Overview en={en} label={t.progress} items={[
+   {id:'plan',label:text('plans'),count:data.phases.filter(r=>r.source==='plan'&&r.plan).length},
+   {id:'skip',label:text('skipped'),count:skipped.length},
+   {id:'history',label:text('snapshots'),count:data.snapshots.items.length}
+  ]}/>
   <button type="button" onClick={()=>downloadVersionRecord(data,onExport)}>{t.export}</button>
   <p>{t.exportHint}</p>
   <h3>{t.progress}</h3>
@@ -90,7 +103,9 @@ export function VersionRecord({data,lang='zh',onExport}:{data:VersionRecordData,
    </article></li>})}</ul>
   </section>}
   <h3>{t.snapshots}</h3>
-  {data.snapshots.items.length===0?<p>{t.noSnapshots}</p>:<ol>{data.snapshots.items.map(snapshot=>
+  {(data.snapshots.items.length>1||query.length>0)&&<FilterBar en={en} label={text('filter')} hint={text('hint')} query={query} change={filter}
+   count={visible.length} total={data.snapshots.items.length}/>}
+  {data.snapshots.items.length===0?<p>{t.noSnapshots}</p>:<ol>{visible.map(snapshot=>
    <li key={snapshot.phase+'-'+snapshot.seq}>
     <details>
      <summary>{PHASE_LABELS[snapshot.phase][lang]} · #{snapshot.seq} · r{snapshot.revision} · {STATE_LABELS[snapshot.state][lang]} · {snapshot.tasks} {t.planTasks} · <code>{snapshot.digest.slice(0,12)}</code></summary>

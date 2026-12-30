@@ -1,3 +1,6 @@
+import {Overview} from '../shared/Overview.tsx'
+import {overview} from '../shared/overview.ts'
+import {Pending} from '../shared/Feedback.tsx'
 import {useState,useEffect,useLayoutEffect,useRef} from 'react'
 import type {Http} from '../../../client/http.ts'
 import {messages} from '../../../i18n/v220/W03/index.ts'
@@ -28,7 +31,7 @@ export function Workbench(props:WorkbenchProps){
 type ResultsProps={branchScope?:WorkbenchProps['branchScope'],page:Page,query:Query,locale?:keyof typeof messages,timeZone:string,total:number|null,overall?:number|null,
   tableRef?:React.RefObject<HTMLTableElement>,onOpen?:(href:string)=>void,onSwap?:(next:Query)=>void}
 export function TaskResults({branchScope,page,query,locale='zh-CN',timeZone,total,overall,tableRef,onOpen,onSwap}:ResultsProps){
-  const t=messages[locale]
+  const t=messages[locale],{text}=overview(locale==='en')
   const fmt=new Intl.DateTimeFormat(locale,{timeZone,dateStyle:'short',timeStyle:'medium',hour12:false})
   const columns:Column<Row>[]=[
     {key:'project',header:t.columns[0]!,cell:row=>row.projectName},
@@ -43,6 +46,11 @@ export function TaskResults({branchScope,page,query,locale='zh-CN',timeZone,tota
     {key:'completed',header:t.columns[6]!,cell:row=>{const done=completedAtFor(row);return done?fmt.format(new Date(done)):'—'}},
   ]
   return <>
+    {query.todo&&page.data.length>0&&<Overview en={locale==='en'} label={text('page')} items={[
+     {id:'page',label:text('page'),count:page.data.length},
+     {id:'waiting',label:text('waiting'),count:page.data.filter(r=>r.status==='REQUESTED').length},
+     {id:'failed',label:text('failed'),count:page.data.filter(r=>r.status==='FAILED').length}
+    ]}/>}
     <p className="task-count" role="status">{t.count(total,overall===undefined?total:overall)}</p>
     <DataTable rows={page.data} columns={query.todo?columns.slice(0,5):columns} rowKey={row=>taskHref(row.key)} className="task-grid" tableRef={tableRef}
       empty={page.completeness.status==='complete'?t.empty:undefined}/>
@@ -69,6 +77,8 @@ function Board({subject,projects,http,timeZone,stage,projectId='',versionId='',o
   const [requests]=useState(collection)
   const [answer,setAnswer]=useState<Result>()
   const [reload,retry]=useState(0)
+  const search=useRef<HTMLInputElement>(null)
+  const dates=useRef<HTMLDetailsElement>(null)
   const list=useRef<HTMLTableElement>(null)
   const totals=useRef(new Map<string,number>())
   const versions=projects.find(p=>p.projectId===query.projectId)?.versions??[]
@@ -154,13 +164,17 @@ function Board({subject,projects,http,timeZone,stage,projectId='',versionId='',o
       {select('projectId',columns[0]!,Object.fromEntries(projects.map(p=>[p.projectId,p.name])))}
       {select('versionId',columns[1]!,Object.fromEntries(versions.map(v=>[v.versionId,v.canonicalVersion])))}
       {!stage&&select('phase',columns[2]!,phases)}{select('status',t.status,stage?statuses:{REQUESTED:statuses.REQUESTED,FAILED:statuses.FAILED})}
-      <details className="r9-dates">
+      <details className="r9-dates" ref={dates} onKeyDown={e=>{
+       if(e.key==='Escape'&&dates.current?.open){
+        e.preventDefault();e.stopPropagation();dates.current.open=false;dates.current.querySelector('summary')?.focus()
+       }
+      }}>
        <summary>{en?'Dates':'日期'}{query.from||query.until?' •':''}</summary>
        <div><label>{t.from}<input type="date" value={query.from} onChange={e=>swap(change(query,'from',e.target.value))}/></label>
       <label>{t.until}<input type="date" value={query.until} onChange={e=>swap(change(query,'until',e.target.value))}/></label>
       </div></details>
       <div className="task-tools">
-        <button type="button" onClick={()=>{edit('');swap(defaults());if(stage&&projectId)onScope?.('','')}}>{t.reset}</button>
+        <button type="button" onClick={()=>{edit('');if(dates.current)dates.current.open=false;swap(defaults());search.current?.focus()}}>{t.reset}</button>
         <button type="button" onClick={()=>retry(n=>n+1)}>{t.refresh}</button>
       </div>
       {stage&&<div className="r9-actions">
@@ -169,12 +183,13 @@ function Board({subject,projects,http,timeZone,stage,projectId='',versionId='',o
         {projectId&&versionId&&<a className="r9-action" href={formatLocation({page:stage,...link})+'&view=dag'}>{en?'Task DAG':'任务 DAG'}</a>}
       </div>}
       <div className="r9-search">
-       <input type="search" maxLength={200} aria-label={locale==='en'?'Find tasks':'搜索任务'} value={text} onChange={e=>edit(e.target.value)} placeholder={locale==='en'?'Task or project':'任务或项目'}/>
+       <input ref={search} type="search" maxLength={200} aria-label={locale==='en'?'Find tasks':'搜索任务'} value={text} onChange={e=>edit(e.target.value)} placeholder={locale==='en'?'Task or project':'任务或项目'}/>
        <button type="submit">{locale==='en'?'Search':'搜索'}</button>
       </div>
     </form>
-    {!current&&<p role="status">{t.busy}</p>}
-    {current?.error&&<p role="alert">{current.error}</p>}
+    {(query.from||query.until)&&<p className="list-hint">{overview(en).text('date')} · {query.from||'…'} – {query.until||'…'} · {timeZone}</p>}
+    {!current&&<Pending label={t.busy}/>}
+    {current?.error&&<p role="alert">{current.error} {current.error!==t.dates&&<button type="button" onClick={()=>retry(n=>n+1)}>{overview(en).text('retry')}</button>}</p>}
     {page?.completeness.status==='partial'&&<p role="status">{t.partial}</p>}
     {page&&<TaskResults branchScope={stage&&projectId&&versionId?branchScope:undefined} page={page} query={query} locale={locale} timeZone={timeZone}
       total={current?.total??null} overall={current?.overall??null} tableRef={list} onOpen={openRow} onSwap={swap}/>}
