@@ -1,6 +1,7 @@
+import {FilterBar} from '../shared/FilterBar.tsx'
 import {useState,type FormEvent} from 'react'
 import './style.css'
-import {Saving} from './Saving.tsx'
+import {Feedback} from '../shared/Feedback.tsx'
 import {pairError} from './input.ts'
 type Scope={project:string,version:string}
 type Choice=Scope&{name:string,goal:string,acceptance:string}
@@ -53,7 +54,7 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  return <section className="eng91">
  <header><strong>{title(scope)}</strong><span>{data.domains.join(' · ')}</span></header>
 <nav className="eng-stages" aria-label={t('项目阶段','Project phases')}>{['requirements','architecture','implementation','testing','operations'].map((p,i)=><button key={p} aria-current={view===p?'step':undefined} disabled={busy||view===p} onClick={()=>navigate(p,scope)}>{(en?['Requirements','Design','Execution','Validation','Outputs']:['需求','方案','执行','验证','成果'])[i]}</button>)}</nav>
- {busy?<Saving label={t('正在保存…','Saving…')}/>:status&&<p className="eng-notice" role={failed?'alert':'status'}>{status}</p>}
+ <Feedback pending={busy?t('正在保存…','Saving…'):''} problem={failed?status:''} message={status}/>
  <fieldset disabled={busy} aria-busy={busy}>
   {view==='requirements'&&<>
  <h3>{t('目标与验收条件','Objective and criteria')}</h3>
@@ -100,8 +101,8 @@ export function Engineering({choices,scope,en,view,initial,save,follow,navigate}
  {(view==='testing'||view==='operations')&&<>
  <h3>{view==='operations'?t('已交付成果','Delivered outputs'):t('候选验收','Candidate review')}</h3>
  {!visible.length&&<p>{view==='operations'?t('完成候选验收后，成果将显示在这里。','Accepted candidates appear here.'):t('当前没有待验收的候选。请在执行阶段生成候选。','No candidates to review. Create a candidate in Execution.')}</p>}
- {visible.length>1&&<div className="element-tools"><input type="search" value={filter} aria-label={t('筛选记录','Filter outputs')} placeholder={t('按名称或类型筛选','Filter by name or kind')} onChange={e=>search(e.target.value)}/><span role="status">{matches.length} / {visible.length}</span>
- <button disabled={!filter} type="button" onClick={()=>search('')}>{t('重置','Reset')}</button></div>}
+ {visible.length>1&&<FilterBar en={en} label={t('筛选记录','Filter outputs')} hint={t('按名称或类型筛选','Filter by name or kind')}
+  query={filter} change={search} count={matches.length} total={visible.length}/>}
  {matches.map(x=><details key={x.id}><summary>{x.label} · {x.kind} · {x.created.slice(0,10)}</summary>
  <p>SHA-256 · {x.sha}</p>
  {x.kind==='model'&&<p>{t('本页核对的是模型与评测的引用。摘要对应清单，未在此读取模型权重。','References only. The digest covers the manifest. Model weights have not been inspected.')}</p>}

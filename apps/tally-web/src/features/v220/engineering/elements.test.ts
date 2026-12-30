@@ -9,8 +9,10 @@ import catalog from '../../../elements/r105/catalog.json' with {type:'json'}
 test('R10.5 snapshot hashes, unique descriptors and consumed entry points',()=>{
  for(const [path,hash] of Object.entries(pin.sha256)){
   const file=new URL('../../../elements/r105/'+path,import.meta.url)
-  assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),hash,path)
+  assert.equal(createHash('sha256').update(readFileSync(file,'utf8').replaceAll('\r\n','\n')).digest('hex'),hash,path)
  }
+ const shared=readFileSync(new URL('../../../elements/r7/ui/index.mjs',import.meta.url),'utf8')
+ assert.equal(createHash('sha256').update(shared.replaceAll('\r\n','\n')).digest('hex'),pin.projectionsSha256)
  assert.equal(pin.count,98)
  assert.equal(catalog.length,pin.count)
  assert.equal(new Set(catalog.map(x=>x.id)).size,pin.count)

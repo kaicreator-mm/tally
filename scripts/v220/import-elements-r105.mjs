@@ -1,6 +1,6 @@
 // Reproduce a browser-only snapshot from a local upstream Git checkout.
 import {execFileSync} from 'node:child_process'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {dirname,join} from 'node:path'
 import assert from 'node:assert/strict'
@@ -34,4 +34,9 @@ for(const row of JSON.parse(read('packages/cli/index.json')).descriptors){
 }
 assert.equal(meta.size,0)
 write('catalog.json',JSON.stringify(rows,null,2)+'\n')
-write('pin.json',JSON.stringify({repository:'kaicreator-mm/domain-elements',commit,count:rows.length,sha256},null,2)+'\n')
+// The existing browser projections are byte-identical. Verify before sharing them.
+const shared='apps/tally-web/src/elements/r7/ui/index.mjs'
+const projections=read('packages/ui/index.mjs')
+assert.equal(readFileSync(shared,'utf8').replaceAll('\r\n','\n'),projections)
+const projectionsSha256=createHash('sha256').update(projections).digest('hex')
+write('pin.json',JSON.stringify({repository:'kaicreator-mm/domain-elements',commit,count:rows.length,projectionsSha256,sha256},null,2)+'\n')

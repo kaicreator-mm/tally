@@ -2,6 +2,7 @@
   "repository": "kaicreator-mm/domain-elements",
   "commit": "9dafa58caf7beb205658f4fc600666b855f582d6",
   "count": 98,
+  "projectionsSha256": "cad4b468f18281bbcd349cba84cb8264f93e8ae63e6a57210774bbab7988b2e9",
   "sha256": {
     "core/fields.mjs": "bc60d4a8fff0863f5e3f07370d5e99e604eb53c04799bcd439894b8fbd80d21d",
     "core/graph.mjs": "9e9f0e2ab012d4f3ae4ebedf644bb95c10bc37074534a577d4a545005e80a4fc",

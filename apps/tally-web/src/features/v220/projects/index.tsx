@@ -1,3 +1,4 @@
+import {Feedback} from '../shared/Feedback.tsx'
 import {useList} from '../list/useList.tsx'
 import {useState} from 'react'
 import {projectTarget} from '../settings/index.ts'
@@ -41,11 +42,13 @@ export function VersionList({p,lang,ports,replace,restored}:{restored?:string,p:
  const en=lang==='en'
  const list=useList(p.versions,{en,search:en?'Find version, goal or phase':'搜索版本、目标或流程',
   sorts:{name:t[20],phase:en?'Phase':'流程'},project:v=>({name:v.name,goal:v.goal??'',phase:v.phase??''})})
+ const [saved,notify]=useState('')
  const [goalDrafts,saveGoal]=useState(new Map<string,string>())
  const selected=p.versions.find(v=>v.versionId===version)
  const id=p.projectId
  async function action(data?:FormData){
-  lock(true);set('')
+  if(busy)return
+  lock(true);set('');notify('')
   try{
    if(!data){
     if(!p.versions.some(x=>x.versionId===version))throw Error()
@@ -79,6 +82,7 @@ export function VersionList({p,lang,ports,replace,restored}:{restored?:string,p:
     if(r.projectId!==id||r.versions.filter(x=>x.name===v&&x.goal===goal&&x.acceptance===acceptance).length!==1)throw Error()
     replace(r)
    }
+   notify(en?'Saved':'已保存')
    pick('')
   }catch(err){set(err instanceof Error&&err.message==='VERSION'?(lang==='en'?'Version already exists or is invalid.':'版本已存在或格式无效。'):t[15])}finally{lock(false)}
  }
@@ -96,15 +100,16 @@ export function VersionList({p,lang,ports,replace,restored}:{restored?:string,p:
   {key:'tasks',header:lang==='en'?'Tasks':'任务',cell:v=>v.total===undefined?'—':v.done+' / '+v.total},
   {key:'released',header:t[27],cell:v=>v.released===undefined?'—':v.released?t[27]:t[23]},
  ]
- return <fieldset disabled={busy}><legend>{p.name} · {t[22]} {p.live??t[23]}</legend>
+ return <fieldset className="ux-versions" disabled={busy} aria-busy={busy}><legend>{p.name} · {t[22]} {p.live??t[23]}</legend>
  <button onClick={()=>ports.settings(id,version)}>{t[21]}</button>
- <form onSubmit={form}><input aria-label={t[26]} required name="repository" defaultValue={p.repository}/><button>{t[11]}</button></form>
+ <form className="ux-inline" onSubmit={form}><label>{t[26]}<input aria-label={t[26]} placeholder="owner/repo" required name="repository" defaultValue={p.repository}/></label><button>{t[11]}</button></form>
  {list.toolbar}
  <DataTable rows={list.items} columns={columns} rowKey={v=>v.versionId} className="version-rows"
   empty={p.versions.length?(en?'No matches':'没有匹配的版本'):lang==='en'?'No versions yet.':'暂无版本。'}/>
  {selected&&<p className="list-hint">{en?'Selected: ':'已选版本：'}{selected.name}</p>}
  <button disabled={!selected} onClick={()=>action()}>{t[25]}</button>
- <form onSubmit={form}><label>{t[20]}<input name="version" required/></label><label>{t[3]}<input name="goal" required/></label>
+ <form className="ux-version-create" onSubmit={form}><label>{t[20]}<input name="version" required/></label><label>{t[3]}<input name="goal" required/></label>
  <label>{lang==='en'?'Acceptance criteria':'验收条件'}<input name="acceptance" required maxLength={4096}/></label>
- <button>{t[2]}</button></form><p role="status">{error}</p></fieldset>
+ <button type="submit">{t[2]}</button></form>
+ <Feedback pending={busy?(en?'Saving…':'正在保存…'):''} problem={error} message={saved}/></fieldset>
 }

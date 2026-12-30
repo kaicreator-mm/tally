@@ -2418,3 +2418,55 @@ html[data-background="dark"] .c08-resume { color-scheme: dark; }
  .w01-main .task-filters.r9-tools .r9-actions { gap:5px }
  .task-filters .r9-action { padding:7px 6px }
 }
+
+/* R9.2 shared controls. Keep the shell theme and the browser's keyboard defaults. */
+.w01-main .ux-list-tools.r9-tools {
+ display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0;
+}
+.w01-main .ux-list-tools.r9-tools input[type=search] { flex:1 1 200px; max-width:360px }
+.w01-main .ux-list-tools .r9-actions { flex-wrap:wrap; max-width:100%; white-space:normal }
+.w01-main .ux-list-tools .r9-actions:empty { display:none }
+.w01-main .ux-list-tools .r9-actions a:first-child {
+ color:var(--t-accent-ink); background:var(--t-accent); border-color:var(--t-accent)
+}
+.w01-main .ux-list-tools .r9-actions a:first-child:hover { background:var(--t-accent-hover) }
+.w01-main .ux-list-tools span[role=status] { margin:0; background:none; border:none; padding:0; color:var(--t-ink-muted) }
+.w01-main :is(.ux-list-tools,.ux-dialog,.ux-versions,.project-create) :focus-visible {
+ outline:2px solid var(--t-accent); outline-offset:2px
+}
+.w01-main .ux-versions form.ux-inline { grid-template-columns:minmax(0,1fr) auto; align-items:end }
+.w01-main .ux-versions form.ux-version-create { grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); align-items:end }
+.w01-main .ux-versions form label { min-width:0 }
+.w01-main .project-create input[aria-invalid=true] { border-color:var(--t-failed) }
+.w01-main .ux-pending>div { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-block:8px }
+.w01-main .ux-pending progress { accent-color:var(--t-accent); max-width:100% }
+.w01-main .ux-pending span[role=status] { margin:0; padding:0; background:none; border:0; color:var(--t-ink-2) }
+.w01-main p.ux-feedback[role=status] { background:var(--t-verified-soft); color:var(--t-verified); border-color:var(--t-verified-border) }
+.ux-dialog {
+ position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center;
+ padding:8px; box-sizing:border-box; background:rgb(0 0 0 / 45%);
+}
+.ux-dialog-panel {
+ box-sizing:border-box; width:min(780px,100%); min-width:0; max-height:92vh; max-height:92dvh;
+ overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain; padding:14px;
+ border:1px solid var(--t-line); border-radius:var(--t-radius-sm);
+ background:var(--t-panel); color:var(--t-ink); box-shadow:0 8px 30px rgb(0 0 0 / 25%);
+}
+.ux-dialog-panel :is(input,textarea,select,pre) { box-sizing:border-box; max-width:100%; min-width:0 }
+.ux-dialog-panel [role=tablist] button[aria-selected=true] { background:var(--t-accent); color:var(--t-accent-ink); border-color:var(--t-accent) }
+.ux-dialog-panel [role=tabpanel] { min-width:0 }
+@media(min-width:760px) and (min-height:560px){
+ .ux-dialog-panel { scroll-padding-bottom:90px }
+ .ux-dialog-panel>footer { position:sticky; bottom:-14px; z-index:2 }
+}
+@media(max-width:600px){
+ .w01-main .ux-list-tools.r9-tools input[type=search] { flex-basis:100%; max-width:none }
+ .w01-main .ux-list-tools .r9-actions { margin:0; flex:1 1 100% }
+ .w01-main .ux-list-tools .r9-actions a { white-space:normal; overflow-wrap:anywhere }
+ .w01-main :is(.ux-list-tools,.ux-dialog,.ux-versions,.project-create) :is(button,select,a,input:not([type=radio],[type=checkbox])) {
+  min-height:44px; box-sizing:border-box
+ }
+ .w01-main .ux-list-tools .r9-actions a { display:inline-flex; align-items:center }
+ .w01-main .ux-versions form.ux-inline { grid-template-columns:1fr }
+ .ux-dialog-panel [role=tablist] button { flex:1 1 80px; white-space:normal }
+}
