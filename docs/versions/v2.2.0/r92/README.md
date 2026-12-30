@@ -1,6 +1,6 @@
 # Tally v2.2.0 · R9.2 组件复用与交互一致性
 
-[R9.2.6 全局验收与范围结论](CLOSEOUT.md) · [R9.2.5 Windows 本地验证](R925_LOCAL_VALIDATION.md)
+[R9.2.6 全局验收与范围结论](CLOSEOUT.md) · [R9.2.6 Windows 最终增量复验](R926_LOCAL_VALIDATION.md) · [R9.2.5 Windows 本地验证](R925_LOCAL_VALIDATION.md)
 
 [R9.2.5 Host 组件与 R9.2.4 增量复核](HOST.md)
 
