@@ -1,12 +1,12 @@
 # Tally v2.2.0 · R9.2 组件复用与交互一致性（首批）
 
-[R9.2.2 交互约定、复验与后续范围](INTERACTION.md) · [Windows 本地定向 UX 验证](R922_LOCAL_VALIDATION.md) · [草稿 PR #785](https://github.com/kaicreator-mm/tally/pull/785)
+[R9.2.3 工作台、项目、版本与配置](WORKSPACE.md) · [R9.2.2 交互约定、复验与后续范围](INTERACTION.md) · [Windows 本地定向 UX 验证](R922_LOCAL_VALIDATION.md) · [草稿 PR #785](https://github.com/kaicreator-mm/tally/pull/785)
 
 基线为 R9.1 `2adde8ac717ce6753e2dccc721056544c5afb410`。本分支只修改 Web、导入工具和回归测试。R9.1 的取消复验和版本裁决仍独立进行。
 
 ## 组件来源与边界
 
-固定 [domain-elements R10.5](https://github.com/kaicreator-mm/domain-elements/commit/9dafa58caf7beb205658f4fc600666b855f582d6)，从 Git 对象提取 CLI index 和 R10 groups。建立一对一映射并拒绝重复、缺失或未归类的入口。目录只读，展示 98 个入口的分类、可用环境、输入输出、影响范围和导入路径。旧 14 项检索及项目组件锁保持不变。
+首批固定 [domain-elements R10.5](https://github.com/kaicreator-mm/domain-elements/commit/9dafa58caf7beb205658f4fc600666b855f582d6)，从 Git 对象提取 CLI index 和 R10 groups。建立一对一映射并拒绝重复、缺失或未归类的入口。目录只读，展示 98 个入口的分类、可用环境、输入输出、影响范围和导入路径。旧 14 项检索及项目组件锁保持不变。
 
 | 入口 | 使用场景 | 限制 |
 |---|---|---|
@@ -25,7 +25,7 @@
 在仓库根目录运行，首行仅在需要重建快照时使用。将路径替换为包含固定提交的上游仓库。
 
 ```sh
-node scripts/v220/import-elements-r105.mjs ../domain-elements
+node scripts/v220/import-elements-r106.mjs ../domain-elements
 npm --prefix apps/tally-web test
 apps/tally-web/node_modules/.bin/tsc --noEmit -p apps/tally-web/tsconfig.json
 npm --prefix apps/tally-web run build -- --manifest
