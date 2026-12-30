@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "model": "LIVE_MODEL",
+  "github": "FIXTURE_GITHUB",
+  "installed": true,
+  "revisions": [
+    1,
+    2,
+    3
+  ],
+  "confirmed": true,
+  "followUpRecovered": true
+}

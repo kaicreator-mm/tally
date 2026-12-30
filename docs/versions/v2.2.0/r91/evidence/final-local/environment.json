@@ -1,0 +1,16 @@
+{
+  "outputLabel": "TALLY_V220_R91_FINAL_LOCAL_VALIDATION",
+  "baseHead": "c55498ab256d4bbdd3d0a25a8db44bd06d2a3aeb",
+  "baseTree": "71946c7056a5abcdd089835ab763f5b841c43555",
+  "validatedSourceHead": "32db6d93bcfe693417c6df2f17867c6f52f8848b",
+  "validatedSourceTree": "b06d6a0a6685597d81852c60b48ad8d5633f6f45",
+  "platform": "win32",
+  "osVersion": "10.0.26300 x64",
+  "node": "24.21.0",
+  "python": "3.12.13 isolated venv",
+  "playwright": "1.66.1",
+  "chrome": "159.0.8154.113",
+  "codex": "0.143.0",
+  "zcode": "0.18.4",
+  "evidenceDate": "2026-12-30"
+}

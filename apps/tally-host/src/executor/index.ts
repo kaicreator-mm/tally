@@ -27,9 +27,9 @@ export type Broker={
   // Only the trusted native service may translate a pre-approved command pin to an argv.
   // It has to own descendants, recheck inode/ACLs on open, scrub inherited handles and deny egress.
   start:(scope:Scope)=>void,observe:(scope:Scope)=>Tree,
-  signal:(scope:Scope,action:'pause'|'resume',tree:Tree)=>void
+  signal:(scope:Scope,action:'pause'|'resume'|'cancel',tree:Tree)=>void
 }
-type State='START_REQUESTED'|'RUNNING'|'PAUSE_REQUESTED'|'PAUSED'|'RESUME_REQUESTED'|'UNRESOLVED'|'EXITED'
+type State='START_REQUESTED'|'RUNNING'|'PAUSE_REQUESTED'|'PAUSED'|'RESUME_REQUESTED'|'CANCEL_REQUESTED'|'CANCELLED'|'UNRESOLVED'|'EXITED'
 export type ProcessReceipt={id:string,seq:number,state:State,scope:Scope,pin:string,claim:string,generation:number,profile:string,
   proposal:string,startedAt:number,endedAt:number|null,tree:Tree|null}
 function valid(v:unknown):v is string{return typeof v==='string'&&!!v.trim()}
@@ -90,7 +90,7 @@ export function createExecutor(store:Store,broker:Broker,read:(id:string)=>Permi
       }else{
         if(!old||Number(old.seq)!==r.seq-1)return false
         tx.run('UPDATE executor_runs SET seq=?,record=?,workspace=? WHERE id=?',[r.seq,JSON.stringify(r),
-          r.state==='EXITED'?'':r.scope.device,r.id])
+          r.state==='EXITED'||r.state==='CANCELLED'?'':r.scope.device,r.id])
       }
       return true
     })
@@ -99,10 +99,11 @@ export function createExecutor(store:Store,broker:Broker,read:(id:string)=>Permi
   }
   const permit=(id:string)=>envelope(id,structuredClone(read(id)),now())
   const active=(r:ProcessReceipt)=>check(permit(r.id).pin===r.pin,'STALE_AUTHORITY')
-  function observeTree(id:string){
+  function observeTree(id:string){return observe(id,false)}
+  function observe(id:string,forControl:boolean){
     const r=get(id)
     check(r,'UNKNOWN_ATTEMPT')
-    if(r.state==='EXITED')return r
+    if(r.state==='EXITED'||r.state==='CANCELLED')return r
     let state:State='UNRESOLVED',tree=r.tree
     try{
       const seen=structuredClone(broker.observe(structuredClone(r.scope)))
@@ -111,17 +112,24 @@ export function createExecutor(store:Store,broker:Broker,read:(id:string)=>Permi
       check(new Set(m.map(x=>x.pid)).size===m.length&&m.every(x=>Number.isSafeInteger(x.pid)&&x.pid>0&&valid(x.birth)&&typeof x.paused==='boolean'),'PID')
       if(seen.exit){
         check(!m.length&&!seen.root&&Number.isSafeInteger(seen.exit.code)&&/^[a-f0-9]{64}$/.test(seen.exit.logRef),'ORPHAN')
-        state='EXITED'
+        state=r.state==='CANCEL_REQUESTED'?'CANCELLED':'EXITED'
       }else{
-        const root=seen.root
-        check(root&&m.some(x=>same(x,root))&&(!r.tree?.root||same(r.tree.root,root)),'TREE_CHANGED')
-        if(m.every(x=>x.paused))state=r.state==='RESUME_REQUESTED'?'RESUME_REQUESTED':'PAUSED'
-        else if(r.state==='PAUSE_REQUESTED')state='PAUSE_REQUESTED'
-        else if(m.every(x=>!x.paused))state='RUNNING'
+       const root=seen.root
+       check(root&&m.some(x=>same(x,root))&&(!r.tree?.root||same(r.tree.root,root)),'TREE_CHANGED')
+       if(r.state==='CANCEL_REQUESTED')state='CANCEL_REQUESTED'
+       else if(m.every(x=>x.paused))state=r.state==='RESUME_REQUESTED'?'RESUME_REQUESTED':'PAUSED'
+       else if(r.state==='PAUSE_REQUESTED')state='PAUSE_REQUESTED'
+       else if(m.every(x=>!x.paused))state='RUNNING'
       }
       tree=seen
-    }catch{/* Keep the last known root. A lost broker is never evidence of termination. */}
-    return save({...r,state,tree,seq:r.seq+1,endedAt:state==='EXITED'?now():null})
+    }catch{
+     // A pending cancellation retains its last tree for reconciliation only.
+     // Do not authorize another signal from a failed observation.
+     check(!forControl||r.state!=='CANCEL_REQUESTED','NOT_CONFIRMED')
+     // Keep the last known root. A lost broker is never evidence of termination.
+     state=r.state==='CANCEL_REQUESTED'?'CANCEL_REQUESTED':'UNRESOLVED'
+    }
+    return save({...r,state,tree,seq:r.seq+1,endedAt:state==='EXITED'||state==='CANCELLED'?now():null})
   }
   function spawnScoped(id:string){
     check(!get(id),'ALREADY_BOUND')
@@ -130,14 +138,19 @@ export function createExecutor(store:Store,broker:Broker,read:(id:string)=>Permi
     try{broker.start(structuredClone(r.scope))}catch{return r}
     return observeTree(id)
   }
-  function control(id:string,action:'pause'|'resume'){
-    const before=observeTree(id)
-    check(before.tree&&before.state===(action==='pause'?'RUNNING':'PAUSED'),'NOT_CONFIRMED')
-    active(before)
-    const r=save({...before,seq:before.seq+1,state:action==='pause'?'PAUSE_REQUESTED':'RESUME_REQUESTED'})
-    active(r)
-    try{broker.signal(structuredClone(r.scope),action,structuredClone(before.tree))}catch{return r}
-    return observeTree(id)
+  function control(id:string,action:'pause'|'resume'|'cancel'){
+   const before=observe(id,true)
+   if(action==='cancel'&&before.state==='CANCELLED')return before
+   check(before.tree&&(action==='cancel'?['RUNNING','PAUSED','CANCEL_REQUESTED'].includes(before.state):before.state===(action==='pause'?'RUNNING':'PAUSED')),'NOT_CONFIRMED')
+   active(before)
+   const state=action==='pause'?'PAUSE_REQUESTED':action==='resume'?'RESUME_REQUESTED':'CANCEL_REQUESTED'
+   const r=save({...before,seq:before.seq+1,state})
+   active(r)
+   try{broker.signal(structuredClone(r.scope),action,structuredClone(before.tree))}catch(e){
+    if(action==='cancel')throw e
+    return r
+   }
+   return observeTree(id)
   }
-  return {spawnScoped,observeTree,reconcile:observeTree,pause:(id:string)=>control(id,'pause'),resume:(id:string)=>control(id,'resume')}
+  return {spawnScoped,observeTree,reconcile:observeTree,pause:(id:string)=>control(id,'pause'),resume:(id:string)=>control(id,'resume'),cancel:(id:string)=>control(id,'cancel')}
 }

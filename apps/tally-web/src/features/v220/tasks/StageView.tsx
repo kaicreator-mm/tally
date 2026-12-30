@@ -7,7 +7,7 @@ import {labels} from '../../../i18n/v220/W04/index.ts'
 type Props={graph:Graph,status:Record<string,Status>,gaps:string[],reviewed:boolean,
  diff?:{digest:string,changes:string[],approved:boolean},lang?:keyof typeof labels,
  open:(k:TaskKey)=>void,chat:()=>void,review:()=>void,
- action:(name:'patch'|'run'|'pause'|'observe',revision:number,key?:TaskKey,pin?:string)=>Promise<void>,reload:()=>Promise<void>,
+ action:(name:'patch'|'run'|'pause'|'cancel'|'observe',revision:number,key?:TaskKey,pin?:string)=>Promise<void>,reload:()=>Promise<void>,
  renderGeminiNodeActions?:(k:TaskKey)=>React.ReactNode}
 type Nodes={rows:NodeSpec[][],item:(n:NodeSpec)=>React.ReactNode,label?:(n:NodeSpec)=>string}
 type Lang=keyof typeof labels
@@ -25,7 +25,7 @@ const text={
    VERIFIER_RUN_REUSED:'验证编号已使用。请用新的独立运行回执复验。',STALE_CONTEXT:'执行期间输入已变化。请重新核对计划和前置结果。',
    NO_REQUEST:'尚无对应的派发请求',STALE:'授权或任务图已过期，需要重新确认',ALREADY_DISPATCHED:'已有派发记录，不能重复执行',
    OBSERVE_ONLY:'仅可核对状态，不能再次执行',UNAVAILABLE:'状态暂不可用'} as Record<string,string>,
-  states:{READY:'就绪',BLOCKED:'已阻断',RUNNING:'执行中',PAUSED:'已暂停',START_REQUESTED:'启动请求中',
+  states:{READY:'就绪',BLOCKED:'已阻断',RUNNING:'执行中',PAUSED:'已暂停',START_REQUESTED:'启动请求中',CANCEL_REQUESTED:'取消请求中',CANCELLED:'已取消',
    CHANGED:'已运行并产生变更',NO_CHANGE:'已运行但无变更',EXITED:'进程已退出（成功未确认）',FAILED:'失败',UNKNOWN:'未知'} as Record<string,string>},
  en:{progress:'Stage completion progress',completed:(n:number,m:number)=>`${n} / ${m} completed`,reviewed:'Reviewed',
   reviewHint:'Review required: execution stays blocked until the plan is reviewed, approved and frozen.',executor:'Executor',dependencies:'Depends on',dependents:'Unblocks',
@@ -40,7 +40,7 @@ const text={
    VERIFIER_RUN_REUSED:'Run ID already used. Obtain a fresh independent verification.',STALE_CONTEXT:'Inputs changed during execution. Check the plan and prerequisites.',
    NO_REQUEST:'No dispatch request yet',STALE:'Authority or graph is stale; reconfirm',ALREADY_DISPATCHED:'Already dispatched; cannot run again',
    OBSERVE_ONLY:'Observe-only; execution is closed',UNAVAILABLE:'Status unavailable'} as Record<string,string>,
-  states:{READY:'Ready',BLOCKED:'Blocked',RUNNING:'Running',PAUSED:'Paused',START_REQUESTED:'Start requested',
+  states:{READY:'Ready',BLOCKED:'Blocked',RUNNING:'Running',PAUSED:'Paused',START_REQUESTED:'Start requested',CANCEL_REQUESTED:'Cancellation requested',CANCELLED:'Cancelled',
    CHANGED:'Ran with changes',NO_CHANGE:'Ran with no changes',EXITED:'Process exited (success unconfirmed)',FAILED:'Failed',UNKNOWN:'Unknown'} as Record<string,string>}
 }
 export function SerialList({rows,item,label}:Nodes){return <ol>{rows.flat().map(n=><li key={n.key.taskId} aria-label={label?.(n)}>{item(n)}</li>)}</ol>}
@@ -96,7 +96,7 @@ export function StageView(p:Props){
    (filter==='done'&&isCompleted(s))
   return include&&[n.key.taskId,n.goal,executorText(n),...(s?.gaps??[])].join(' ').toLowerCase().includes(needle)
  }):[]
- async function send(name:'patch'|'run'|'pause'|'observe',key?:TaskKey){
+ async function send(name:'patch'|'run'|'pause'|'cancel'|'observe',key?:TaskKey){
   if(busy||error)return
   set(true)
   try{await p.action(name,g.revision,key,name==='patch'?p.diff?.digest:undefined);await p.reload()}catch{fail(true)}finally{set(false)}
@@ -111,6 +111,7 @@ export function StageView(p:Props){
    <small>{cx.gapLabel} · {s?.gaps.length?s.gaps.join(', '):cx.none}</small>
    {!!s?.gaps.length&&gapList(s.gaps)}
    {s?.observe&&<button disabled={busy||error} onClick={()=>send('observe',n.key)}>{lang==='en'?'Check status':'核对状态'}</button>}
+   {s?.canCancel&&<button disabled={busy||error} onClick={()=>send('cancel',n.key)}>{lang==='en'?'Cancel run':'取消运行'}</button>}
    {s?.state==='RUNNING'&&(!s.observe||s.canPause)?<button disabled={busy||error} onClick={()=>send('pause',n.key)}>{t[6]}</button>:
     !s?.observe&&<button disabled={busy||error||!ready||!s||!canRun(s)} onClick={()=>send('run',n.key)}>{t[5]}</button>}
    {p.renderGeminiNodeActions?p.renderGeminiNodeActions(n.key):null}</>

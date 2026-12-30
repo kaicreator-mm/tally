@@ -1,3 +1,5 @@
+import {Engineering} from '../features/v220/engineering/index.tsx'
+import {followOutput} from '../features/v220/engineering/follow.ts'
 import {HandoffChat} from '../features/v220/conversations/HandoffChat.tsx'
 import {TaskHandoff} from '../features/v220/task-detail/TaskHandoff.tsx'
 import {ElementFinder} from '../features/v220/components/ElementFinder.tsx'
@@ -227,15 +229,15 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   const get=async(id:string)=>{const x=(await headers()).find(x=>x.projectId===id);if(!x)throw Error('PROJECT');return project(x)}
   // Creating a project: the name goes through the same NFKC dedup and optional repository as before;
   // the repository, when given, is registered for the new project alone.
-  const createProject=async(name:string,repository:string):Promise<Project>=>{
+  const createProject=async(name:string,repository:string,commandId?:string):Promise<Project>=>{
    if(repository.length>4096)throw Error('REPOSITORY')
-   const projectId=await command('projects','createProject',null,{name})
+   const projectId=await command('projects','createProject',null,{name},0,commandId)
    if(repository.trim())await request('project-detail',{projectId,content:repository})
    return get(projectId)
   }
-  const command=async(path:string,action:string,id:string|null,payload:object,expectedRevision=0)=>{
+  const command=async(path:string,action:string,id:string|null,payload:object,expectedRevision=0,commandId:string=crypto.randomUUID())=>{
    const scope=id?{kind:'PROJECT',projectId:id,versionId:null}:{kind:'GLOBAL'}
-   return (await request<{evidenceRefs:string[]}>(path,{schemaVersion:1,action,payload,scope,expectedRevision,commandId:crypto.randomUUID()})).evidenceRefs[0]
+   return (await request<{evidenceRefs:string[]}>(path,{schemaVersion:1,action,payload,scope,expectedRevision,commandId})).evidenceRefs[0]
   }
   if(mode.startsWith('record/')){
    const parts=mode.slice(7).split('/')
@@ -451,7 +453,44 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
   })
   const stageParams=new URLSearchParams(hash.split('?')[1]??'')
   const graphPage=stageParams.get('view')==='dag'||stageParams.has('sourceId')
-  if(page!=='components'&&!mode&&!s.route.taskId&&!graphPage)return board(page)
+  if(page!=='components'&&!mode&&!s.route.taskId&&!graphPage){
+   const domain=stageParams.get('view')==='engineering'||page==='operations'
+   if(!domain)return head(btn(message('领域工作流','Domain workflow'),()=>openHref(formatLocation({page,...scope})+(p?'&':'?')+'view=engineering')),board(page))
+   return load(async()=>{
+    const all=await Promise.all((await headers()).map(project))
+    const choices=all.flatMap(x=>x.versions.map(y=>({project:x.projectId,version:y.versionId,name:x.name+' · '+y.name,goal:y.goal,acceptance:y.acceptance??''})))
+    const navigate=(page:string,x:{project:string,version:string})=>openHref(formatLocation({page,projectId:x.project,versionId:x.version})+'&view=engineering')
+    const picker=h('label',null,message('项目与版本 ','Project version '),h('select',{value:v??'',onChange:(e:React.ChangeEvent<HTMLSelectElement>)=>{
+     const item=choices.find(x=>x.version===e.target.value)
+     if(item)navigate(page,item)
+    }},h('option',{value:'',disabled:true},message('选择版本','Select version')),...choices.map(x=>h('option',{key:x.version,value:x.version},x.name))))
+    if(!p||!v)return head(picker)
+    type Snapshot=Parameters<typeof Engineering>[0]['initial']
+    const read=()=>request<Snapshot>('engineering'+query(scope))
+    const initial=await read()
+    return head(picker,page==='operations'?null:btn(message('任务列表','Task list'),()=>openHref(formatLocation({page,...scope}))),
+     h(Engineering,{choices,scope:{project:p,version:v},initial,en:language==='en',view:page,navigate,
+      save:async body=>{await request('engineering',{...scope,...body});return read()},
+      follow:async(row,name,goal)=>{
+       const scope=await followOutput({project:p,version:v},row,name,goal,
+        message('核验输入与目标成果','Verify inputs and deliverables'),{
+         createProject:async(name,commandId)=>{
+          try{return (await createProject(name,'',commandId)).projectId}catch(e){throw Error('FOLLOW_PROJECT '+(e instanceof Error?e.message:''))}},
+         createVersion:async(projectId,commandId)=>{
+          try{return await command('projects/'+enc(projectId)+'/versions','createVersion',projectId,{canonicalVersion:'v1'},0,commandId)}
+          catch(e){throw Error('FOLLOW_VERSION '+(e instanceof Error?e.message:''))}},
+         saveDetail:async(scope,goal,acceptance)=>{
+          try{await request('project-detail',{projectId:scope.project,versionId:scope.version,content:goal,acceptance})}
+          catch(e){throw Error('FOLLOW_DETAIL '+(e instanceof Error?e.message:''))}},
+         read:async scope=>{
+          try{return await request('engineering'+query({projectId:scope.project,versionId:scope.version}))}catch(e){throw Error('FOLLOW_READ '+(e instanceof Error?e.message:''))}},
+         write:async(scope,body)=>{await request('engineering',{projectId:scope.project,versionId:scope.version,...body})}
+        })
+       navigate('architecture',scope)
+       location.reload() // Refresh the shell's project catalog before it validates the new scope.
+      }}))
+   })
+  }
   if(!p||!v)return page==='components'?h(ElementFinder,{en:language==='en'}):board(page)
   if(page==='components')return load(async()=>{
    const first=await request<Local|Awaited<ReturnType<Parameters<typeof Catalog>[0]['ports']['load']>>>('components'+query(scope))
@@ -509,8 +548,8 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     let cursor:string|undefined
     const seen=new Set<string>()
     do{
-     const rows=await request<{data:{attempt:Task['attempts'][number]&{endedAt?:string,executor:{adapterId:string}}}[],nextCursor?:string}>('attempts'+query(cursor?{...key,cursor}:key))
-     for(const {attempt:a} of rows.data)attempts.push({...a,adapter:a.executor.adapterId,status:!a.endedAt?'RUNNING':a.exitCode===0?'EXITED':'FAILED'})
+     const rows=await request<{data:{attempt:Task['attempts'][number]&{endedAt?:string,cancelled?:boolean,executor:{adapterId:string}}}[],nextCursor?:string}>('attempts'+query(cursor?{...key,cursor}:key))
+     for(const {attempt:a} of rows.data)attempts.push({...a,adapter:a.executor.adapterId,status:a.cancelled===true?'CANCELLED':!a.endedAt?'RUNNING':a.exitCode===0?'EXITED':'FAILED'})
      cursor=rows.nextCursor
      if(cursor){if(seen.has(cursor))throw Error('CURSOR');seen.add(cursor)}
     }while(cursor)
@@ -642,7 +681,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
     const svProps:Stage={
      ...model,lang,
      open:k=>open('task',k.taskId),chat:()=>openChat(),review:()=>open('review',model.digest),
-     action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause')&&key?states[key.taskId]?.requestId:undefined}),
+     action:(action,revision,key,pin)=>request(action==='patch'?'patches':(action==='run'||action==='observe')?'dispatch':action==='cancel'?'cancel':'pause',{...phase,action,revision,key,pin,requestId:(action==='run'||action==='observe'||action==='pause'||action==='cancel')&&key?states[key.taskId]?.requestId:undefined}),
      reload:async()=>go(''),
     }
     return h('section',null,

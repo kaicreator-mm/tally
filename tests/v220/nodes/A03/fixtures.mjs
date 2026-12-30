@@ -125,6 +125,7 @@ export const negatives=[
   {parse:'parseRunRequest',name:'round zero',value:{schemaVersion:1,requestId:'r',conversationId:'c',round:0,target:targets[0],kind:'runTask'},path:'round'},
   {parse:'parseAttempt',name:'finished without an end',value:without(attempts[1],'endedAt'),path:'endedAt'},
   {parse:'parseAttempt',name:'running with an end',value:over(attempts[0],{endedAt:'2026-12-20T11:40:00Z'}),path:'endedAt'},
+  {parse:'parseAttempt',name:'cancelled without an end',value:over(attempts[0],{cancelled:true}),path:'cancelled'},
   {parse:'parseAttempt',name:'attempt number zero',value:over(attempts[0],{attemptNo:0}),path:'attemptNo'},
   {parse:'parseAttempt',name:'workspace as a machine path',value:over(attempts[0],{workspace:'D:\\x\\y'}),path:'workspace'},
   {parse:'parseAttempt',name:'exit code out of range',value:over(attempts[1],{exitCode:256}),path:'exitCode'},

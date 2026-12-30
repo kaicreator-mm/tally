@@ -1,0 +1,11 @@
+{
+  "H11": {"discovered": 13, "passed": 13, "failed": 0, "skipped": 0},
+  "M01_local_launcher": {"discovered": 6, "passed": 6, "failed": 0, "skipped": 0},
+  "M01_full": {"discovered": 19, "passed": 19, "failed": 0, "skipped": 0, "note": "includes M01_local_launcher overlap"},
+  "web": {"discovered": 178, "passed": 178, "failed": 0, "skipped": 0},
+  "R91": {"discovered": 6, "passed": 6, "failed": 0, "skipped": 0, "exitCode": 0},
+  "focusedExecutorDispatcher": {"discovered": 61, "passed": 61, "failed": 0, "skipped": 0},
+  "sourceCI": {"passed": 246, "failed": 0, "notRun": 39, "reason": "CI_SOURCE_CHECKS_PASSED"},
+  "workflowCompatibility": {"discovered": 20, "passed": 20, "failed": 0, "skipped": 0},
+  "runtimeGate": {"ok": true, "findings": []}
+}

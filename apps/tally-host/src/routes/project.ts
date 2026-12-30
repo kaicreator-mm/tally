@@ -1,3 +1,4 @@
+import {profile,businessContext,currentProof,businessDigest} from './engineering.ts'
 // Default local composition. Model outputs are archived proposals, never approved project writes.
 // A verifier may be supplied only by the trusted host. The UI never gets an executable port.
 import {SemanticAgentElement,CompactAgentElement,type Evidence,type CompactJob,EngineeringWorkflowElement,ProjectPlanElement,StageExitElement,digest,proposePhase,engineeringBlockCode,requireFact,
@@ -35,6 +36,8 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
  return c=>{
   const {projectId,versionId,actor}=c,phase=c.phase as Phase,at=phases.indexOf(phase)
   if(at<0)return null
+  const scope={project:projectId,version:versionId}
+  if(!profile(store,scope).domains.includes('software'))return null
   const repoId=parseInt(digest(['project',projectId]).slice(0,10),16)+10000
   const taskKey=(phase:Phase,task:string):TaskKey=>({projectId:id(projectId),versionId:id(versionId),phase,taskId:id(task)})
   const planAt=(p:Phase):SavedPlan|null=>{
@@ -80,7 +83,7 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
    }catch{return null}
    if(i===at)break
    if(!frozen?.frozen||!frozen.review||!frozen.approval)return null
-   const proofs=tasks[i]!.flatMap(t=>latestProof(store,taskKey(p,t))??[])
+   const proofs=tasks[i]!.flatMap(t=>currentProof(store,actor,taskKey(p,t))??[])
    if(i<=2)candidate=proofs[0]?.candidate??''
    if(!new StageExitElement(candidate).accepts(proofs,tasks[i]!,frozen.digest))return null
    chain.push(...proofs)
@@ -96,15 +99,18 @@ export function projectWorkflows(store:Store,llm:Pick<DirectLlm,'complete'>,veri
    handles:task=>!stale&&(['PRD','ARCH','D1','Q1','QA','O1','O2'].includes(task)||!!verify&&['IT','Q2','Q3','O3'].includes(task)),
    prepare(job){
     const task=job.taskId,action=plan.actions.find(x=>x.node.key.taskId===task)!
-    const prior=latestProof(store,action.node.key)
+    const prior=currentProof(store,actor,action.node.key)
+    const binding=businessDigest(store,actor,action.node.key)
     const deps=action.node.dependsOn.map(k=>latestProof(store,k)!)
+    const pins=businessContext(store,actor,scope,task)
     const inputs=[...chain,...deps].map(r=>r.output)
+    inputs.push(...pins)
     const independentReview=planAt(phase)?.review
     if(independentReview)inputs.push(JSON.stringify({review:independentReview.reason}))
-    const current=()=>digest(source)===digest(documents())&&digest(intake().map(r=>r.intervalDigest))===digest(rows.map(r=>r.intervalDigest))&&
+    const current=()=>binding!==null&&binding===businessDigest(store,actor,action.node.key)&&digest(pins)===digest(businessContext(store,actor,scope,task))&&digest(source)===digest(documents())&&digest(intake().map(r=>r.intervalDigest))===digest(rows.map(r=>r.intervalDigest))&&
       planAt(phase)?.digest===job.plan&&[...chain,...deps].every(row=>{
        const p=phases[tasks.findIndex(group=>group.includes(row.task))]??phase
-       return latestProof(store,taskKey(p,row.task))?.requestId===row.requestId
+       return currentProof(store,actor,taskKey(p,row.task))?.requestId===row.requestId
       })
     const stamp=digest([job,inputs,candidate])
     const rejected=(code:string,blocked?:string)=>({inputDigest:stamp,...(blocked?{blocked}:{}),execute:async()=>result(task,false,code,'',candidate,stamp)})

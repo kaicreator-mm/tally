@@ -45,6 +45,13 @@
   "I01": [["apps/tally-host", "test"], ["packages/tally-engineering-business", "test"], ["apps/tally-web", "test"], ["apps/tally-web", "build"]],
   "I02": [["apps/tally-web", "test"], ["apps/tally-web", "build"], ["apps/tally-host", "test"], ["packages/tally-engineering-business", "test"]],
   "M01": [["apps/tally-host", "test"], ["packages/tally-engineering-business", "test"], ["apps/tally-web", "test"], ["apps/tally-web", "build"]],
+  "K03": [["apps/tally-host","typecheck"]],
+  "SIM": [["apps/tally-host","typecheck"]],
+  "R8": [["apps/tally-web","test"]],
+  "R81": [["apps/tally-host","typecheck"]],
+  "R82": [["apps/tally-host","typecheck"]],
+  "R9": [["apps/tally-host","typecheck"]],
+  "R91": [["apps/tally-host","typecheck"],["packages/tally-engineering-business","typecheck"],["apps/tally-web","test"],["apps/tally-web","build"]],
   "V01": [],
   "Z01": []
 }

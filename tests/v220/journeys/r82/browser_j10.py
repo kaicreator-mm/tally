@@ -263,6 +263,7 @@ def main():
             # 6. Chat entry: read-only instructions only issue GET and share package and non-default ref.
             p.go_back()
             p.get_by_role('button', name='流程会话', exact=True).first.click()
+            p.locator('.c08-chat-view').wait_for(state='visible')
             p.get_by_role('link',name='交接材料').click()
             chat_entry = p.get_by_test_id('chat-exchange-entry')
             expect(chat_entry).to_be_visible(timeout=30000)

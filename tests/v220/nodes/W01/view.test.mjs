@@ -85,7 +85,7 @@ test('signed in: one main landmark, one heading, a breadcrumb, the left navigati
   assert.equal(count(html,'h1'),1)
   assert.match(html,/<nav[^>]*aria-label="主导航"/)
   assert.match(html,/<nav[^>]*aria-label="面包屑"/)
-  const order=['工作台','项目','需求','架构','实现','测试','运维','组件库','设置'].map(label=>html.indexOf('>'+label+'<'))
+  const order=['工作台','项目','需求','方案','执行','验证','成果','资源','设置'].map(label=>html.indexOf('>'+label+'<'))
   assert.ok(order.every(at=>at>0),JSON.stringify(order))
   assert.deepEqual(order,[...order].sort((a,b)=>a-b))
   assert.ok(html.indexOf('>会话<')<html.indexOf('>我的<'))
@@ -233,12 +233,12 @@ test('a link of the navigation, of the breadcrumb and of the account resets the 
   app.navigate({page:'requirements'})
   const html=await render(app)
   const selected='"'
-  assert.match(html,new RegExp('<a[^>]*href="#/testing'+selected+'[^>]*>测试<'))
+  assert.match(html,new RegExp('<a[^>]*href="#/testing'+selected+'[^>]*>验证<'))
   assert.match(html,new RegExp('<a[^>]*href="#/workbench'+selected+'[^>]*>工作台<'))
   assert.match(html,new RegExp('<a[^>]*href="#/sessions'+selected+'[^>]*>会话<'))
   assert.match(html,new RegExp('<a[^>]*href="#/me'+selected+'[^>]*>我的<'))
   // With nothing selected, the same links name the page alone.
   const bare=await render((await signedIn()).app)
-  assert.match(bare,/<a[^>]*href="#\/testing"[^>]*>测试</)
+  assert.match(bare,/<a[^>]*href="#\/testing"[^>]*>验证</)
   assert.match(bare,/<a[^>]*href="#\/me"[^>]*>我的</)
 })

@@ -1,0 +1,12 @@
+{
+  "cliDiscovery": "PASS",
+  "providerDirect": "REFERENCE_ONLY",
+  "hostDispatch": "PASS_REAL_HTTP_DISPATCH",
+  "write": "PASS_REAL_FILE_AND_DIFF",
+  "pause": "REFERENCE_ONLY_E01",
+  "cancel": "PASS_REAL_HOST_CANCEL_AND_TREE_EXIT",
+  "restart": "PASS_HOST_REOPEN_RECONCILE_NO_RESTART",
+  "external": "PASS_EXTERNAL_PROCESS_UNAFFECTED",
+  "attempts": "PASS_ATTEMPT_AND_RESOURCE_LEDGER",
+  "starts": 2
+}

@@ -34,10 +34,10 @@ export type VersionRecordData={
 }
 export const PHASE_LABELS:Record<PhaseName,{zh:string,en:string}>={
  requirements:{zh:'需求',en:'Requirements'},
- architecture:{zh:'架构',en:'Architecture'},
- implementation:{zh:'实现',en:'Implementation'},
- testing:{zh:'测试',en:'Testing'},
- operations:{zh:'运维',en:'Operations'}
+ architecture:{zh:'方案',en:'Design'},
+ implementation:{zh:'执行',en:'Execution'},
+ testing:{zh:'验证',en:'Validation'},
+ operations:{zh:'成果',en:'Outputs'}
 }
 export const STATE_LABELS:Record<PlanState,{zh:string,en:string}>={
  DRAFT:{zh:'草案',en:'Draft'},

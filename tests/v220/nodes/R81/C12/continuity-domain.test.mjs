@@ -45,7 +45,7 @@ function runGit(cwd,args){
   return r.stdout.trim()
 }
 
-test('C12 targets boundary: C01-C12 and R8 are not registered in targets.json and never impersonate old IDs (unit-contract)',()=>{
+test('C12 targets boundary: C01-C12 remain independent and R8 has its own Web target (unit-contract)',()=>{
   const targets=JSON.parse(readFileSync(join(root,'scripts/v220/targets.json'),'utf8'))
   for(let i=1;i<=12;i++){
     const id='C'+String(i).padStart(2,'0')
@@ -54,8 +54,8 @@ test('C12 targets boundary: C01-C12 and R8 are not registered in targets.json an
     assert.equal(r.exitCode,2)
     assert.equal(r.reason,'UNKNOWN_TASK')
   }
-  assert.equal(Object.hasOwn(targets,'R8'),false,'R8 has no verify.mjs target entry')
-  assert.equal(verify('R8').reason,'UNKNOWN_TASK')
+  assert.deepEqual(targets.R8,[['apps/tally-web','test']])
+  assert.deepEqual(targets.R91.map(x=>x[0]),['apps/tally-host','packages/tally-engineering-business','apps/tally-web','apps/tally-web'])
   for(const id of ['W01','W02','W04','W06','W10'])assert.ok(Object.hasOwn(targets,id),id+' must remain a registered old ID')
 })
 

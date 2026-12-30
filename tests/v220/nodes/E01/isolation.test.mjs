@@ -63,6 +63,27 @@ test('a second attempt, replaced workspace, linked protected file or PID reuse c
   assert.throws(()=>a.spawnScoped('C'),/PATH_ALIAS/)
   assert.equal(f.sends,1)
 })
+test('cancel is durable, waits for the confined tree to exit and never becomes a pause',async t=>{
+ const f=await fixture(t),a=f.first
+ a.spawnScoped('A')
+ f.broker.signal=()=>{f.signals++;f.live.members=[];f.live.root=null}
+ assert.equal(a.cancel('A').state,'CANCEL_REQUESTED')
+ assert.equal(f.signals,1)
+ f.live.members=[];f.live.root=null;f.live.exit={code:1,logRef:'b'.repeat(64)}
+ const done=f.reopen().reconcile('A')
+ assert.equal(done.state,'CANCELLED');assert.notEqual(done.endedAt,null)
+ assert.throws(()=>a.spawnScoped('B'),/ALREADY_BOUND/)
+ assert.equal(f.sends,1)
+})
+test('a lost cancel signal is visible and can be retried without starting another tree',async t=>{
+ const f=await fixture(t),a=f.first
+ a.spawnScoped('A')
+ f.broker.signal=()=>{f.signals++;throw Error('signal lost')}
+ assert.throws(()=>a.cancel('A'),/signal lost/)
+ f.broker.signal=()=>{f.signals++;f.live.members=[];f.live.root=null;f.live.exit={code:1,logRef:'c'.repeat(64)}}
+ assert.equal(a.cancel('A').state,'CANCELLED')
+ assert.equal(f.signals,2);assert.equal(f.sends,1)
+})
 test('termination requires a complete empty tree with exit evidence, operation binding survives release',async t=>{
   const f=await fixture(t),a=f.first
   a.spawnScoped('A')
@@ -74,4 +95,24 @@ test('termination requires a complete empty tree with exit evidence, operation b
   assert.equal(a.reconcile('A').state,'EXITED')
   assert.throws(()=>a.spawnScoped('B'),/ALREADY_BOUND/)
   assert.equal(f.sends,1)
+})
+
+test('cancel retry needs a fresh confined tree even with a durable pending request',async t=>{
+ const f=await fixture(t),a=f.first
+ a.spawnScoped('A')
+ f.broker.signal=()=>{f.signals++;throw Error('signal lost')}
+ assert.throws(()=>a.cancel('A'),/signal lost/)
+ const host=f.reopen()
+ f.broker.signal=()=>{f.signals++}
+ for(const change of [{complete:false},{confined:false},{identity:'other'},{root:{...f.live.root,birth:'different'}}]){
+  const saved=structuredClone(f.live)
+  Object.assign(f.live,change)
+  assert.throws(()=>host.cancel('A'),/NOT_CONFIRMED/)
+  assert.equal(host.reconcile('A').state,'CANCEL_REQUESTED')
+  assert.equal(f.signals,1)
+  Object.assign(f.live,saved)
+ }
+ assert.equal(host.cancel('A').state,'CANCEL_REQUESTED')
+ assert.equal(f.signals,2)
+ assert.equal(f.sends,1)
 })

@@ -7,13 +7,13 @@ import type {Attempt,RunRequest} from '../../../../packages/tally-contracts/src/
 import type {Access} from '../ports/index.ts'
 import type {Interval} from './interval.ts'
 
-export const TASK_STATUSES=['FAILED','REQUESTED','RUNNING','SUCCEEDED'] as const
+export const TASK_STATUSES=['CANCELLED','FAILED','REQUESTED','RUNNING','SUCCEEDED'] as const
 export type TaskStatus=typeof TASK_STATUSES[number]
 // A project as the catalog states it to one subject, with the versions that belong to it.
 export type CatalogProject={projectId:Id,name:string,access:Access,versions:{versionId:Id,canonicalVersion:string}[]}
 export type Facts={requests:RunRequest[],attempts:Attempt[]}
 export type TaskFacts={requests:RunRequest[],attempts:Attempt[]}
-export type RunRow={attemptId:Id,attemptNo:number,startedAt:string,endedAt:string|null,exitCode:number|null}
+export type RunRow={attemptId:Id,attemptNo:number,startedAt:string,endedAt:string|null,exitCode:number|null,cancelled?:true}
 // One task, one row: what a list shows, and what pages by. The optional columns come from a real
 // source when one is connected: the planner's node goal and the current execution preview gap.
 export type TaskRow={key:TaskKey,projectName:string,canonicalVersion:string,status:TaskStatus,startedAt:string|null,
@@ -39,7 +39,7 @@ export function runsOf(facts:TaskFacts):RunRow[]{
     if(seen.has(attempt.attemptId))continue
     seen.add(attempt.attemptId)
     runs.push({attemptId:attempt.attemptId,attemptNo:attempt.attemptNo,startedAt:attempt.startedAt,endedAt:attempt.endedAt??null,
-      exitCode:attempt.exitCode})
+      exitCode:attempt.exitCode,...(attempt.cancelled===true?{cancelled:true as const}:{})})
   }
   return runs
 }
@@ -55,7 +55,7 @@ export function currentRun(runs:readonly RunRow[]):RunRow|null{
 }
 export function rowOf(key:TaskKey,project:CatalogProject,facts:TaskFacts):TaskRow{
   const runs=runsOf(facts),current=currentRun(runs)
-  const status:TaskStatus=current===null?'REQUESTED':current.endedAt===null?'RUNNING':current.exitCode===0?'SUCCEEDED':'FAILED'
+  const status:TaskStatus=current===null?'REQUESTED':current.endedAt===null?'RUNNING':current.cancelled===true?'CANCELLED':current.exitCode===0?'SUCCEEDED':'FAILED'
   // A completion is the successful end of the run in force; a failed end is no completion, and a
   // task only asked for is not given a time.
   let updatedAt:string|null=null

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "fit_download": true,
+  "research_negative": true,
+  "follow_up": true,
+  "repeat_follow_deduplicated": true,
+  "restart": true,
+  "viewports": [
+    "1024x800",
+    "1280x800",
+    "1440x900",
+    "1920x1080"
+  ]
+}

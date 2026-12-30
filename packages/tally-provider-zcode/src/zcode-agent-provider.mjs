@@ -37,7 +37,10 @@ export const ZCODE_PROVIDER_CONSTANTS=Object.freeze({providerId:'zcode',
  * proven stale-path trap and the API-key override turns auth failures into
  * silent stalls; ZCode credentials live in ~/.zcode/v2/credentials.json, not
  * the environment. No GitHub/CI credentials either — the builder never
- * pushes; the Host chain finalizes the candidate ref itself. */
+ * pushes; the Host chain finalizes the candidate ref itself. Arbitrary
+ * desktop ZCODE_* pointers are not inherited; only the two provider-config
+ * paths required by the pinned CLI are reconstructed. Their contents may be
+ * sensitive and are never read or logged by the environment builder. */
 export function zcodeBuilderEnvironment(config){
   const root=config.systemRoot??'C:\\Windows';
   const home=config.zcodeUserProfile??process.env.USERPROFILE??'C:\\Users\\15549';
@@ -61,6 +64,15 @@ export function zcodeBuilderEnvironment(config){
     NO_COLOR:'1'};
   if(typeof config.emptyGitConfig==='string')env.GIT_CONFIG_GLOBAL=config.emptyGitConfig;
   if(config.zcodeLocale)env.ZCODE_LOCALE=config.zcodeLocale;
+  // Desktop installs keep these paths in the parent environment. Reconstruct
+  // only the two required pointers; their contents may be sensitive and are
+  // left for the pinned CLI to read, never inspected or logged here.
+  const builtin=config.zcodeBuiltinProviderConfig??
+    join(dirname(config.cliPath??'.'),'..','config','provider','zcode-builtin.json');
+  const personal=config.zcodePersonalProviderConfig??
+    join(home,'.zcode','v2','provider_config.json');
+  if(existsSync(builtin))env.ZCODE_BUILTIN_PROVIDER_CONFIG_FILE=builtin;
+  if(existsSync(personal))env.ZCODE_PERSONAL_PROVIDER_CONFIG_FILE=personal;
   return env;
 }
 
