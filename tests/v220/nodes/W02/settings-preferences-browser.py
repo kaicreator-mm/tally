@@ -17,6 +17,7 @@ window.failNext=false
 function App(){
  const [prefs,setPrefs]=useState({language:'zh-CN',background:'system',agentConcurrency:3})
  const [peer,showPeer]=useState(false)
+ const [shared,showShared]=useState(false)
  const [peerPrefs,setPeerPrefs]=useState({language:'zh-CN',background:'system',agentConcurrency:3})
  const ports={
   preferences:async(language,background,agentConcurrency)=>{
@@ -41,6 +42,11 @@ function App(){
   {peer&&<div id="peer">
    <Settings subject="reader" accountName="reader" projectId="" profiles={[]} ports={peerPorts}
     lang={peerPrefs.language} background={peerPrefs.background} agentConcurrency={peerPrefs.agentConcurrency} initialKind="System"/>
+  </div>}
+  <button id="shared-toggle" type="button" onClick={()=>showShared(true)}>Mount shared</button>
+  {shared&&<div id="shared">
+   <Settings shared subject="owner" projectId="" profiles={[{projectId:'@services',kind:'Agent',alias:'shared',address:'localhost',port:8100,policy:'OFF',credential:'host',revision:1}]}
+    ports={ports} lang="zh-CN" initialKind="Agent"/>
   </div>}
  </>
 }
@@ -186,4 +192,11 @@ with TemporaryDirectory() as d, sync_playwright() as pw:
     expect(reader.get_by_label('Max concurrent tasks')).to_have_value('2')
     assert p.evaluate('window.preferenceCalls.length') == 5
     print('TWO_SUBJECT_DRAFT_ISOLATION_PASS')
+    p.locator('#shared-toggle').click()
+    shared = p.locator('#shared')
+    expect(shared.locator('h2')).to_have_text('共享服务与账户')
+    expect(shared.locator('fieldset legend')).to_contain_text('Agent · r1')
+    expect(shared.get_by_text('请先选择项目', exact=False)).to_have_count(0)
+    expect(owner.locator('h2').first).to_have_text('项目设置')
+    print('SHARED_AND_PROJECT_CONFIGURATION_SCOPE_PASS')
     b.close()
