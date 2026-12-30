@@ -1,5 +1,11 @@
 # R9.1 补充验证 · PR #782
 
+[最终本地真实验证](FINAL_LOCAL_VALIDATION.md) 更新 L01–L05 状态；下文保留对应阶段的待办与复验命令。
+
+## 最终 Windows 真实验证状态
+
+验证源码为 `32db6d93bcfe693417c6df2f17867c6f52f8848b`（树 `b06d6a0a6685597d81852c60b48ad8d5633f6f45`）。L01 真实 DeepSeek 源码/安装版均 PASS；L02 安装版发现与 ZCode PASS、Codex 因账号模型目录 BLOCKED；L03 真实 Host 派发、写入、取消、重启对账和外部进程保护 PASS，Windows 实机暂停仅 REFERENCE_ONLY；L04 R81 401/401（730 秒）与 R82 140/140（1221 秒）均 PASS；L05 NOT_TRIGGERED。详见最终报告，不把本状态用于独立终验。
+
 基于 03a04cd48efda38530339ac3974384dea7e038cf，仅调整测试与记录。保留 [V01 / Z01 工程范围裁决](CLOSEOUT.md)。下表更新旧清单的验证状态。完整版本仍为 HOLD。
 
 ## 本轮执行

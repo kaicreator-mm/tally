@@ -1,0 +1,9 @@
+{
+  "result": "R91_INSTALLED_CLI_INVENTORY_PASS",
+  "modes": ["init", "open"],
+  "codexVersion": "0.143.0",
+  "zcodeVersion": "0.18.4",
+  "untrustedQueryIgnored": true,
+  "httpUnauthenticatedStatus": 401,
+  "windowsNativeModuleCleanup": "PASS_CHILD_PROCESS"
+}

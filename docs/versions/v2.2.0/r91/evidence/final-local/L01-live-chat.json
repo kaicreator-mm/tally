@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "command": "node tests/v220/nodes/R91/chat.mjs --live",
+  "model": "deepseek-flash",
+  "catalog": ["deepseek-flash", "deepseek-v4-pro"],
+  "github": "FIXTURE_GITHUB",
+  "missingHeadQuestion": true,
+  "revisions": [1, 2, 3],
+  "confirmed": true,
+  "followUpRecovered": true
+}

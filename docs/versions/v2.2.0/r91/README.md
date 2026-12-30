@@ -1,6 +1,6 @@
 # R9.1 · 通用工程与专业领域组合
 
-[补充验证结果与当前待办](REMAINING_VALIDATION.md) · 下文保留对应阶段的记录。
+[最终本地真实验证](FINAL_LOCAL_VALIDATION.md) · [补充验证结果与当前待办](REMAINING_VALIDATION.md) · 下文保留对应阶段的记录。
 
 [最新 V01 / Z01 结论与未完成项](CLOSEOUT.md) · 工程增量验收通过，完整版本保留验证。
 

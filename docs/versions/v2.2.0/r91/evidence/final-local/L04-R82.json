@@ -1,0 +1,13 @@
+{
+  "task": "R82",
+  "discovered": 140,
+  "passed": 140,
+  "failed": 0,
+  "skipped": 0,
+  "exitCode": 0,
+  "reason": "SOURCE_CHECKS_PASSED",
+  "elapsedSeconds": 1221,
+  "timeoutBudgetSeconds": 1800,
+  "network": "NODE_USE_ENV_PROXY_LOOPBACK",
+  "worktree": "frozen for the full run"
+}

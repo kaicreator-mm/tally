@@ -1,0 +1,12 @@
+{
+  "task": "R81",
+  "discovered": 401,
+  "passed": 401,
+  "failed": 0,
+  "skipped": 0,
+  "exitCode": 0,
+  "reason": "SOURCE_CHECKS_PASSED",
+  "elapsedSeconds": 730,
+  "timeoutBudgetSeconds": 900,
+  "worktree": "frozen for the full run"
+}

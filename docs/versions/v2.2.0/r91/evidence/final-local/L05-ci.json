@@ -1,0 +1,9 @@
+{
+  "baseHead": "c55498ab256d4bbdd3d0a25a8db44bd06d2a3aeb",
+  "pullRequest": 782,
+  "draft": true,
+  "githubCheckRuns": 0,
+  "githubCommitStatuses": 0,
+  "woodpecker": "NOT_TRIGGERED",
+  "reason": "push/pull_request rules only match main or version/*; task branch rules were not changed"
+}
