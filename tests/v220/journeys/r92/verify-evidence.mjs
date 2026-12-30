@@ -52,3 +52,60 @@ for(const row of windows.performance){
  assert(Math.abs((a[3]+a[4])/2-row.medianMs)<0.001)
 }
 console.log(JSON.stringify({ref,source,verified:verified.length,absent,windowsSearchMediansMs:windows.performance.map(x=>x.medianMs)}))
+
+// Verify the Windows delta separately from the older, incomplete archive.
+const final='ab6cd4730bb2abf8e237dd044d0f8233636d4d3f'
+assert.equal(rev(final+'^{tree}'),'09be1fc90a3229be5054adc3525de1d063f7049f')
+const folder=root+'r926/'
+const blob=name=>git('show',final+':'+folder+name)
+assert.equal(rev('HEAD:'+folder.slice(0,-1)),rev(final+':'+folder.slice(0,-1)))
+const pending=new Set(['attempts.json','native-summary.json','regression-summary.json'])
+for(const scale of [100,125,150])for(const layout of ['horizontal','vertical'])pending.add('scale'+scale+'-'+layout+'.png')
+for(const line of blob('SHA256SUMS').toString().trim().split(/\r?\n/)){
+ const [,hash,name]=/^([a-f0-9]{64}) [ *]([^/]+)$/.exec(line)??[]
+ assert(pending.delete(name),line)
+ assert.equal(createHash('sha256').update(blob(name)).digest('hex'),hash,name)
+}
+assert.equal(pending.size,0)
+const report=JSON.parse(blob('regression-summary.json'))
+assert.equal(report.baseHead,rev(final+'~2'))
+assert.equal(report.baseTree,rev(report.baseHead+'^{tree}'))
+assert.equal(report.verifiedSourceHead,rev(report.baseHead+'^'))
+assert.equal(report.verifiedSourceTree,rev(report.verifiedSourceHead+'^{tree}'))
+assert.equal(report.appsTree,rev(final+':apps'))
+for(const dir of ['apps','packages','scripts','tests']){
+ assert.equal(rev(report.baseHead+':'+dir),rev(final+':'+dir),dir)
+ if(dir!=='tests')assert.equal(rev(report.verifiedSourceHead+':'+dir),rev(final+':'+dir),dir)
+}
+assert.equal(report.status,'PASS')
+assert.equal(report.commands.length,7)
+for(const c of report.commands){assert.equal(c.exit,0,c.command);assert.equal(c.status,'PASS',c.command)}
+const command=part=>report.commands.find(c=>c.command.includes(part))
+assert.equal(command('dag_matrix.py').matrixCases,16)
+assert.equal(command('C08/browser').pass,2)
+const tasks={requirements:['PRD'],architecture:['ARCH'],implementation:['D1','IT'],testing:['Q1','Q2','Q3','QA']}
+assert.deepEqual(command('--software').dispatchTaskKeys,Object.entries(tasks).flatMap(([phase,ids])=>
+ ids.map(taskId=>({projectId:'p1',versionId:'v1',phase,taskId}))))
+const native=JSON.parse(blob('native-summary.json'))
+assert.equal(native.status,'PASS')
+assert.equal(native.initialDisplayScale,native.restoredDisplayScale)
+assert.deepEqual(native.scales.map(s=>s.requestedDisplayScale),[100,125,150])
+for(const s of native.scales){
+ const scale=s.requestedDisplayScale
+ assert.equal(s.status,'PASS')
+ assert.equal(s.display.devicePixelRatio,scale/100)
+ for(const k of ['noViewport','fullTaskKeys','horizontalAndVertical','tabShiftTabArrows','keyboardTraceImmediate','phaseStateReset'])assert.equal(s[k],true,k)
+ assert.deepEqual([s.openCount,s.dispatchActions,s.reloadActions],[5,0,0])
+ assert.deepEqual(s.pointer.map(p=>p.taskId),tasks.testing)
+ assert.deepEqual(s.pointer.map(p=>p.beforeTrace),[null,'Q1','Q2','Q3'])
+ for(const p of s.pointer){assert.equal(p.heldRectStable,true);assert.equal(p.openedExactlyOnce,true)}
+ for(const id of ['Q1','Q2'])assert(s.longNodes[id].scrollHeight>s.longNodes[id].clientHeight)
+ assert.deepEqual(s.screenshots,['horizontal','vertical'].map(layout=>'scale'+scale+'-'+layout+'.png'))
+ for(const name of s.screenshots){
+  const png=blob(name)
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+  for(const [offset,css] of [[16,s.display.innerWidth],[20,s.display.innerHeight]])
+   assert(Math.abs(png.readUInt32BE(offset)-css*scale/100)<=1,name)
+ }
+}
+console.log(JSON.stringify({final,windowsFiles:9,scales:native.scales.length,dispatchKeys:8,unexpectedActions:0}))

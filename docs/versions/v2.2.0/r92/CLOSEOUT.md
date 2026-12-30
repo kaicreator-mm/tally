@@ -1,6 +1,15 @@
 # Tally v2.2.0 R9.2.6 全局验收
 
-R9.2.5 独立增量验收通过。R9.2.6 Linux 工程范围验收与 Windows 最终增量复验均通过，指针修复已在真实 Windows Chrome 的 100%、125%、150% 系统缩放下确认。未发现其他阻断性产品问题。两份历史日志仍为 NOT_AVAILABLE，保留讲述人朗读内容未实测和主包体积提示。远端 CI 尚无提交状态，未执行生产部署或线上模型训练。#785 保持草稿，不签发整个版本的发布资格。
+**R9.2.1 至 R9.2.6 工程范围全部验收通过，R9.2 收官。** 截至本次复核，未关闭的产品问题 P0/P1/P2 为 0/0/0。PR #785 保持草稿，未合并，未签发 v2.2.0 发布资格。
+
+## R9.2.6 独立增量结论
+
+复核 [ab6cd47](https://github.com/kaicreator-mm/tally/commit/ab6cd4730bb2abf8e237dd044d0f8233636d4d3f)，树 09be1fc90a3229be5054adc3525de1d063f7049f。自 07d3064 起的 7788a66 和 ab6cd47 仅修改文档与证据。apps、packages、scripts 与 6e89039 一致，tests 与 07d3064 一致。本次收官新增核验脚本与回归，不改变产品。沿用相同生产源码上的全局验收结果。
+
+- 独立核对 Windows 最终回执的九项 Git 对象摘要、六张截图及尺寸、三个系统缩放档、阶段状态重置和八个派发请求的项目、版本、阶段、任务标识。原生报告记录每档四次 Q 节点打开和一次切换后的 IT 打开，共 15 次，均无误派发和重读。软件旅程的八次主动派发单独计数。
+- 核对失败记录。原生 0.314 CSS 像素取整差异在一像素容差内。该容差只用于几何位置，未放宽打开次数、追踪时机和派发断言。按截图复核了长标签、滚动范围和横纵布局。原生临时驱动未归档，结论依据 Windows 回执与独立 Linux 复验。
+- 独立 Linux Chromium 复验覆盖 390/1280 两档宽度、1/1.25/1.5 模拟设备像素比、横纵布局及 Q1/Q2/Q3/QA。48 次鼠标按住期间卡片位置、已打开任务和追踪状态均不改变，松开后每次只打开目标完整键，派发和重新读取均为零。以卡片边界核验布局，避免把按钮按下时 CSS 自带的 1px 位移误作布局变化。
+- 远端 CI 尚无提交状态，讲述人朗读内容、线上训练和生产部署未验证。保留主包体积提醒及两份历史日志缺失。验收只覆盖上述工程范围。
 
 ## 评审范围
 
@@ -32,7 +41,7 @@ R9.2.5 独立增量验收通过。R9.2.6 Linux 工程范围验收与 Windows 最
 
 ## 历史证据范围
 
-四份 SHA256SUMS 共登记 48 项。46 项按 Git 原始字节校验通过。R9.2.3 的 r8-windows-before.log 与 r8-windows-after.log 未入库，匹配仓库 *.log 忽略规则。保留原始摘要，移除失效链接。Windows 结论引用同期回执，不能称为已核对这两份原始日志。R9.2.5 自身 5/5 齐全。核验脚本只检查指定历史提交并报告两个缺项，后续产品子树变化需要重新验收。
+R9.2.6 之前的四份 SHA256SUMS 共登记 48 项。46 项按 Git 原始字节校验通过。R9.2.3 的 r8-windows-before.log 与 r8-windows-after.log 未入库，匹配仓库 *.log 忽略规则。保留原始摘要，移除失效链接。Windows 结论引用同期回执，不能称为已核对这两份原始日志。R9.2.5 自身 5/5 齐全。新增 R9.2.6 九项全部可验，累计 55/57 项。核验脚本分开检查两批记录并报告两个历史缺项，后续产品子树变化需要重新验收。
 
 ## 复验入口
 
@@ -40,6 +49,7 @@ R9.2.5 独立增量验收通过。R9.2.6 Linux 工程范围验收与 Windows 最
 
 ```sh
 node tests/v220/journeys/r92/verify-evidence.mjs
+python tests/v220/journeys/r92/pointer.py
 node scripts/v220/import-elements-r107.mjs ../domain-elements
 node scripts/v220/import-host-r108.mjs ../domain-elements
 git diff --exit-code -- apps
@@ -58,12 +68,6 @@ node --test 'tests/v220/nodes/R81/C08/*.test.mjs'
 node tests/v220/nodes/R91/chat.mjs --software
 R91_EXPECT_MS=30000 R91_ACTION_MS=30000 python tests/v220/nodes/R91/installed.py
 ```
-
-## Windows 增量交接
-
-TALLY_V220_R926_DAG_POINTER_FINAL_LOCAL_VALIDATION
-
-从 #785 拉取，确认 apps 树为 dfb848133e8557456ea92d83a2d82dfc40684628。复用 R9.2.5 Windows 证据。使用 Windows 原生 Chromium 执行 W04/browser.py、W04/dag_matrix.py、R91/chat.mjs --software 及 R81/C08 浏览器回归。双账户使用临时目录和受控模型，不接生产。核查 100%、125%、150% 缩放下 Q1 首次点击、按住再松开、长标签、方向键与 Tab 导航。记录选择和派发是否错位或重复、焦点、布局变化、浏览器版本与截图。讲述人真实朗读仅记录实测结果。若有 R9.2.3 两份原始日志，仅在脱敏且与 SHA256SUMS 完全一致时补存，不重建。只提交必要修复和脱敏证据到本分支，不合并，不转 Ready。报告源码、最终 HEAD/TREE、PASS/FAIL/NOT_RUN 和未关闭缺陷。
 
 ## R9.2.6 Windows 最终回执
 
