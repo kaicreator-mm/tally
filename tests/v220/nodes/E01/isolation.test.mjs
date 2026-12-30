@@ -96,3 +96,23 @@ test('termination requires a complete empty tree with exit evidence, operation b
   assert.throws(()=>a.spawnScoped('B'),/ALREADY_BOUND/)
   assert.equal(f.sends,1)
 })
+
+test('cancel retry needs a fresh confined tree even with a durable pending request',async t=>{
+ const f=await fixture(t),a=f.first
+ a.spawnScoped('A')
+ f.broker.signal=()=>{f.signals++;throw Error('signal lost')}
+ assert.throws(()=>a.cancel('A'),/signal lost/)
+ const host=f.reopen()
+ f.broker.signal=()=>{f.signals++}
+ for(const change of [{complete:false},{confined:false},{identity:'other'},{root:{...f.live.root,birth:'different'}}]){
+  const saved=structuredClone(f.live)
+  Object.assign(f.live,change)
+  assert.throws(()=>host.cancel('A'),/NOT_CONFIRMED/)
+  assert.equal(host.reconcile('A').state,'CANCEL_REQUESTED')
+  assert.equal(f.signals,1)
+  Object.assign(f.live,saved)
+ }
+ assert.equal(host.cancel('A').state,'CANCEL_REQUESTED')
+ assert.equal(f.signals,2)
+ assert.equal(f.sends,1)
+})

@@ -99,7 +99,8 @@ export function createExecutor(store:Store,broker:Broker,read:(id:string)=>Permi
   }
   const permit=(id:string)=>envelope(id,structuredClone(read(id)),now())
   const active=(r:ProcessReceipt)=>check(permit(r.id).pin===r.pin,'STALE_AUTHORITY')
-  function observeTree(id:string){
+  function observeTree(id:string){return observe(id,false)}
+  function observe(id:string,forControl:boolean){
     const r=get(id)
     check(r,'UNKNOWN_ATTEMPT')
     if(r.state==='EXITED'||r.state==='CANCELLED')return r
@@ -122,6 +123,9 @@ export function createExecutor(store:Store,broker:Broker,read:(id:string)=>Permi
       }
       tree=seen
     }catch{
+     // A pending cancellation retains its last tree for reconciliation only.
+     // Do not authorize another signal from a failed observation.
+     check(!forControl||r.state!=='CANCEL_REQUESTED','NOT_CONFIRMED')
      // Keep the last known root. A lost broker is never evidence of termination.
      state=r.state==='CANCEL_REQUESTED'?'CANCEL_REQUESTED':'UNRESOLVED'
     }
@@ -135,7 +139,7 @@ export function createExecutor(store:Store,broker:Broker,read:(id:string)=>Permi
     return observeTree(id)
   }
   function control(id:string,action:'pause'|'resume'|'cancel'){
-   const before=observeTree(id)
+   const before=observe(id,true)
    if(action==='cancel'&&before.state==='CANCELLED')return before
    check(before.tree&&(action==='cancel'?['RUNNING','PAUSED','CANCEL_REQUESTED'].includes(before.state):before.state===(action==='pause'?'RUNNING':'PAUSED')),'NOT_CONFIRMED')
    active(before)
