@@ -130,10 +130,28 @@ test('retention recovery receipt remains bound to actual arms and scores',async(
  assert.equal(model.recovery.receipt.decision,'ROLLBACK_TO_BASELINE')
  await rescore(model)
  const replay=async value=>(await specialize('score-dev',JSON.stringify({model:value,fit:fitRows,replay:{dev:[development],retention:[retention]}}))).value
- assert.equal((await replay(model)).scope,'FULL_CPU_REPLAY')
+ const replayed=await replay(model)
+ assert.equal(replayed.scope,'FULL_CPU_REPLAY')
+ assert.ok(!JSON.stringify(replayed).includes(retention.source))
+ assert.ok(!JSON.stringify(replayed).includes(retention.target))
  const drift=structuredClone(model)
  drift.E1[1].loss+=.01
- await assert.rejects(replay(drift))
+ await assert.rejects(replay(drift),'non-winning arm loss drift')
+ const retentionDrift=structuredClone(model)
+ retentionDrift.recovery.losses[1]+=.01
+ await assert.rejects(replay(retentionDrift),'retention loss drift')
+ for(const [name,change] of [
+  ['recipe',m=>m.lock.recipe.steps+=1],['input lock',m=>m.lock.inputs='0'.repeat(64)],
+  ['candidate digest',m=>m.E1[1].candidate='0'.repeat(64)]
+ ]){
+  const tampered=structuredClone(model);change(tampered)
+  await assert.rejects(replay(tampered),name)
+ }
+ for(const [name,pools,fit] of [
+  ['DEV input',{dev:[{...development,source:'篡改'}],retention:[retention]},fitRows],
+  ['RETENTION input',{dev:[development],retention:[{...retention,target:'က'}]},fitRows],
+  ['FIT input',{dev:[development],retention:[retention]},[{...fitRows[0],source:'篡改'},fitRows[1]]]
+ ])await assert.rejects(specialize('score-dev',JSON.stringify({model,fit,replay:pools})),name)
  for(const change of [m=>m.recovery.receipt.decision='CANDIDATE_ONLY',m=>m.recovery.receipt.base_digest='0'.repeat(64),
   m=>m.recovery.losses[0]+=1,m=>m.recovery.receipt.fit_manifest_digest='0'.repeat(64)]){
   const tampered=structuredClone(model)

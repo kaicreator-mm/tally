@@ -179,7 +179,9 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  const operation=JSON.stringify({target:{kind:'TASK',key:a},state:'UNKNOWN'})
  store.transact(store.snapshot().revision,tx=>tx.run('INSERT INTO dispatch_requests VALUES(?,?,?,?,?)',['x','x','x',1,operation]))
  await post(a,'unpin',{digest:pin.digest,confirm:true},409)
+ const replayRevision=(await read(c)).revision
  store.transact(store.snapshot().revision,tx=>tx.run('DELETE FROM grants WHERE project_id=?',[a.projectId]))
+ check(await client.send('POST',base+'engineering',{...c,revision:replayRevision,action:'produce',task:'score-dev',label:'replay-after-revoke',body:JSON.stringify({replay:{dev,retention:[]}})}),403)
  check(await host.handle({method:'GET',path:base+'engineering',query:{...b,previewType:'model.finetune'},cookie:client.cookie,origin:ORIGIN}),403)
  check(await host.handle({method:'GET',path:base+'engineering',query:b,cookie:client.cookie,origin:ORIGIN}),403)
  check(await host.handle({method:'GET',path:base+'engineering',query:{...b,manifest:trained.id,sha:trained.sha},cookie:client.cookie,origin:ORIGIN}),403)

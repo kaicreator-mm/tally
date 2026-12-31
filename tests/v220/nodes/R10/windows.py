@@ -177,6 +177,24 @@ def run():
                 details.locator('summary').first.click()
             return details
 
+        def follow_output(source_scope, row, name):
+            owner.goto(origin + '/app/#/operations?' + urllib.parse.urlencode({
+                'projectId': source_scope['project'], 'versionId': source_scope['version'], 'view': 'engineering'}))
+            pane = owner.locator('.eng91')
+            expect(pane).to_be_visible()
+            summary = pane.locator('summary', has_text=row['label'])
+            container = summary.locator('..')
+            if not container.evaluate('el=>el.open'):
+                summary.click()
+            container.locator('input[name=name]').fill(name)
+            container.get_by_role('button', name='基于成果创建项目', exact=True).click()
+            expect(owner.locator('.eng91 .eng-flow')).to_be_visible()
+            expect(owner.locator('.eng91 header')).to_contain_text(name)
+            project_id = next(x for x in api.get(path='projects')['data'] if x['name'] == name)['projectId']
+            versions = api.get(path='projects/' + project_id + '/versions')['data']
+            assert len(versions) == 1
+            return {'project': project_id, 'version': versions[0]['versionId']}
+
         def set_scale(scale):
             nonlocal initial_scale
             result = execute(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
@@ -410,15 +428,6 @@ def run():
             api.post({**model_scope, 'revision': current_model['revision'], 'action': 'link',
                       'source': data_scope['project'], 'sourceVersion': data_scope['version'],
                       'id': row['id'], 'kind': 'recipe', 'task': 'recipe'}, status=409)
-            api.write(model_scope, 'link', source=data_scope['project'], sourceVersion=data_scope['version'],
-                      id=row['id'], kind='dataset', task='recipe')
-            linked = api.read(model_scope)
-            link = next(x for x in linked['links'] if x['task'] == 'recipe')
-            assert link == {'project': data_scope['project'], 'version': data_scope['version'],
-                            'kind': 'dataset', 'id': row['id'], 'task': 'recipe'}
-            catalog_row = next(x for x in linked['catalog'] if x['id'] == row['id'])
-            assert catalog_row['sha'] == hashlib.sha256(accepted['body'].encode('utf-8')).hexdigest()
-            checks['acceptedArtifactBindingIdentity'] = True
             checks['wrongArtifactUseRejected'] = True
 
             pane.get_by_role('button', name='成果', exact=True).click()
@@ -429,6 +438,16 @@ def run():
             expect(pane).to_contain_text('输入与验证证据')
             expect(pane).to_contain_text('可进入 FIT 验收')
             checks['dataOperationsJourney'] = True
+
+            model_scope = follow_output(data_scope, accepted, '合成 Model Follow 项目')
+            linked = api.read(model_scope)
+            link = next(x for x in linked['links'] if x['task'] == 'recipe')
+            assert link == {'project': data_scope['project'], 'version': data_scope['version'],
+                            'kind': 'dataset', 'id': row['id'], 'task': 'recipe'}
+            catalog_row = next(x for x in linked['catalog'] if x['id'] == row['id'])
+            assert catalog_row['sha'] == hashlib.sha256(accepted['body'].encode('utf-8')).hexdigest()
+            checks['acceptedArtifactBindingIdentity'] = True
+            checks['followDatasetAutomaticallyBoundRecipe'] = True
 
             model_proposal = api.preview(model_scope, 'model.finetune')
             assert model_proposal['missing'] == []
@@ -443,8 +462,12 @@ def run():
             dev = {'id': 'dev1', 'role': 'DEV_SELECTION', 'group': 'dev1', 'origin': 'local',
                    'source': '早安', 'target': 'မင်္ဂလာပါ', 'direction': 'zh-my'}
             dev_jsonl = json.dumps(dev, ensure_ascii=False)
+            retention = {'id': 'held1', 'role': 'RETENTION', 'group': 'held1', 'origin': 'local',
+                         'source': '晚安', 'target': 'မင်္ဂလာပါ', 'direction': 'zh-my'}
+            retention_jsonl = json.dumps(retention, ensure_ascii=False)
             spec = {'base': 'copy-prior-v1', 'tokenizer': 'unicode-char-v1', 'device': 'cpu',
-                    'steps': 8, 'rank': 2, 'seed': 42, 'recovery': True, 'dev': [dev]}
+                    'steps': 8, 'rank': 2, 'seed': 42, 'recovery': True, 'dev': [dev],
+                    'retention': [retention]}
 
             def goto_model_execution():
                 owner.goto(origin + '/app/#/implementation?' + urllib.parse.urlencode({
@@ -483,6 +506,7 @@ def run():
             pane.locator('input[name=recovery]').check()
             pane.locator('input[name=pause]').check()
             pane.locator('textarea[name=body]').fill(dev_jsonl)
+            pane.locator('textarea[name=retention]').fill(retention_jsonl)
             pane.get_by_role('button', name='启动 CPU 训练', exact=True).click()
             expect(pane).to_contain_text('已保存')
             paused = next(x for x in api.read(model_scope)['outputs'] if x['label'] == 'pause-cpu')
@@ -512,6 +536,7 @@ def run():
             pane.locator('input[name=pause]').uncheck()
             pane.locator('select[name=resume]').select_option(paused['id'])
             pane.locator('textarea[name=body]').fill(dev_jsonl)
+            pane.locator('textarea[name=retention]').fill(retention_jsonl)
             pane.get_by_role('button', name='启动 CPU 训练', exact=True).click()
             expect(pane).to_contain_text('已保存')
             trained = next(x for x in api.read(model_scope)['outputs'] if x['label'] == 'resume-cpu')
@@ -572,10 +597,10 @@ def run():
                                       'rawWeightsArchived': False}
             checks['modelExportDownloadMatchesAcceptedBody'] = True
 
-            score_scope = api.create_project_ui('合成 Score 项目')
-            api.write(score_scope, 'configure', domains=['engineering', 'model'])
-            api.write(score_scope, 'link', source=model_scope['project'], sourceVersion=model_scope['version'],
-                      id=trained['id'], kind='model', task='score-dev')
+            score_scope = follow_output(model_scope, accepted_model, '合成 Score Follow 项目')
+            score_link = next(x for x in api.read(score_scope)['links'] if x['task'] == 'score-dev')
+            assert score_link['id'] == trained['id'] and score_link['kind'] == 'model'
+            checks['followModelAutomaticallyBoundScoreDev'] = True
             score_proposal = api.preview(score_scope, 'model.evaluate')
             assert score_proposal['missing'] == []
             api.write(score_scope, 'pin', type='model.evaluate', facets=[],
@@ -598,6 +623,27 @@ def run():
                                        'tokens': score_body['tokens'], 'selection': score_body['selection'],
                                        'matchesOriginalEvaluation': True}
             checks['independentProjectReloadAndOriginalDevRescore'] = True
+            api.write(score_scope, 'accept', id=score['id'], sha=score['sha'],
+                      reason='original DEV reload and selection checked')
+
+            replay_request = {'replay': {'dev': [dev], 'retention': [retention]}}
+            api.write(score_scope, 'produce', task='score-dev', label='full-cpu-replay',
+                      body=json.dumps(replay_request, ensure_ascii=False))
+            replay = next(x for x in api.read(score_scope)['outputs'] if x['label'] == 'full-cpu-replay')
+            replay_body = json.loads(replay['body'])
+            assert replay_body['scope'] == 'FULL_CPU_REPLAY'
+            assert replay_body['arms'] == trained_body['E1']
+            assert replay_body['selection'] == trained_body['E2']
+            assert replay_body['recovery'] == trained_body['recovery']
+            for protected in [retention['id'], retention['group'], retention['source']]:
+                assert protected not in replay['body']
+            api.write(score_scope, 'accept', id=replay['id'], sha=replay['sha'],
+                      reason='authorized FIT DEV RETENTION full CPU replay matched')
+            receipt['fullCpuReplay'] = {
+                'scope': replay_body['scope'], 'bothArmsMatch': True, 'retentionLossesMatch': True,
+                'decision': replay_body['recovery']['receipt']['decision'],
+                'protectedRowsArchived': False, 'originalPoolsArchived': False}
+            checks['authorizedFullCpuReplayAndProtectedRedaction'] = True
 
             model_plan = api.read(model_scope)['extension']['plan']['digest']
             score_plan = api.read(score_scope)['extension']['plan']['digest']
@@ -609,7 +655,239 @@ def run():
             reloaded_score = next(x for x in api.read(score_scope)['outputs'] if x['id'] == score['id'])
             assert json.loads(reloaded_score['body']) == score_body
             checks['secondRestartModelAndEvaluationStable'] = True
+
+            research_scope = follow_output(score_scope, replay, '合成 Research Follow 项目')
+            research_link = next(x for x in api.read(research_scope)['links'] if x['task'] == 'compare')
+            assert research_link['id'] == replay['id'] and research_link['kind'] == 'report'
+            checks['followEvaluationAutomaticallyBoundCompare'] = True
+            research_proposal = api.preview(research_scope, 'research.study', ['translation'])
+            api.write(research_scope, 'pin', type='research.study', facets=['translation'],
+                      digest=research_proposal['digest'], confirm=True)
+            research_plan = api.read(research_scope)['extension']['plan']
+            assert {x['id'] for x in research_plan['locks']} == {'engineering', 'research', 'translation'}
+            checks['researchStudyLockedWithTranslation'] = True
+
+            research_design = {
+                'hypothesis': '候选模型在两个方向均不降低质量并减少资源消耗',
+                'protocol': 'study-v1', 'baseline': 'baseline', 'candidate': 'candidate',
+                'budget': 10, 'minQuality': 80, 'maxFailures': 1,
+                'samples': [
+                    {'id': 'poi-1', 'scenario': '车站', 'direction': 'zh-my', 'terms': ['ရန်ကုန်']},
+                    {'id': 'poi-2', 'scenario': '车站', 'direction': 'my-zh', 'terms': ['仰光']}
+                ]
+            }
+            research_runs = []
+            for research_sample in research_design['samples']:
+                for arm in ['baseline', 'candidate']:
+                    research_runs.append({'sample': research_sample['id'], 'arm': arm, 'protocol': 'study-v1',
+                                          'budget': 10, 'quality': 80, 'ms': 20, 'mib': 30,
+                                          'output': research_sample['terms'][0]})
+
+            def goto_research_execution():
+                owner.goto(origin + '/app/#/implementation?' + urllib.parse.urlencode({
+                    'projectId': research_scope['project'], 'versionId': research_scope['version'],
+                    'view': 'engineering'}))
+                owner.reload()
+                expect(owner.locator('.eng91')).to_be_visible()
+                return owner.locator('.eng91')
+
+            api.request('POST', 'account/preferences', {'language': 'en', 'background': 'light'})
+            pane = goto_research_execution()
+            expect(pane).to_contain_text('Register study')
+            owner.set_viewport_size({'width': 390, 'height': 844})
+            assert owner.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            owner.screenshot(path=str(evidence / 'research-preregistration-390-en.png'), full_page=True)
+            owner.set_viewport_size({'width': 1280, 'height': 900})
+            owner.screenshot(path=str(evidence / 'research-preregistration-1280-en.png'), full_page=True)
+            api.request('POST', 'account/preferences', {'language': 'zh-CN', 'background': 'light'})
+            pane = goto_research_execution()
+            expect(pane).to_contain_text('实验预注册')
+            owner.set_viewport_size({'width': 390, 'height': 844})
+            assert owner.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            owner.screenshot(path=str(evidence / 'research-preregistration-390-zh.png'), full_page=True)
+            owner.set_viewport_size({'width': 1280, 'height': 900})
+            checks['researchPreregistrationBilingualNarrowWide'] = True
+
+            for field, value in [('label', 'research-design'), ('hypothesis', research_design['hypothesis']),
+                                 ('protocol', 'study-v1'), ('baseline', 'baseline'), ('candidate', 'candidate')]:
+                pane.locator(f'[name={field}]').fill(value)
+            pane.locator('[name=budget]').fill('10')
+            pane.locator('[name=minQuality]').fill('80')
+            pane.locator('[name=maxFailures]').fill('1')
+            pane.locator('[name=samples]').fill(json.dumps(research_design['samples'], ensure_ascii=False))
+            pane.get_by_role('button', name='生成候选', exact=True).click()
+            expect(pane).to_contain_text('已保存')
+            prereg = next(x for x in api.read(research_scope)['outputs'] if x['label'] == 'research-design')
+            current_research = api.read(research_scope)
+            api.post({**research_scope, 'revision': current_research['revision'], 'action': 'produce',
+                      'task': 'compare', 'registration': prereg['id'], 'label': 'unaccepted-design-run',
+                      'body': json.dumps(research_runs, ensure_ascii=False)}, status=409)
+            pane.locator('select').first.select_option('compare')
+            expect(pane.get_by_role('button', name='生成候选', exact=True)).to_be_disabled()
+            checks['unacceptedPreregistrationRejectedAndDisabled'] = True
+
+            pane.get_by_role('button', name='验证', exact=True).click()
+            review_details = pane.locator('summary', has_text='research-design')
+            review_details.click()
+            review_form = review_details.locator('..')
+            review_form.locator('input[name=reason]').fill('协议、预算、双向样本和停止条件已冻结')
+            review_form.get_by_role('button', name='确认交付', exact=True).click()
+            expect(pane).to_contain_text('已保存')
+            accepted_prereg = next(x for x in api.read(research_scope)['outputs'] if x['id'] == prereg['id'])
+            assert accepted_prereg['review'] is not None
+
+            pane = goto_research_execution()
+            pane.locator('select').first.select_option('compare')
+            pane.locator('input[name=label]').fill('paired-qualified')
+            expect(pane).to_contain_text('配对记录')
+            qualities = [80, 90, 80, 91]
+            durations = [20, 15, 22, 17]
+            memory = [30, 25, 32, 26]
+            for i, research_sample in enumerate(research_design['samples']):
+                for j, arm in enumerate(['baseline', 'candidate']):
+                    index = 2 * i + j
+                    prefix = f'{i}-{j}-'
+                    for field, value in [('quality', qualities[index]), ('ms', durations[index]),
+                                         ('mib', memory[index]), ('output', research_sample['terms'][0])]:
+                        pane.locator(f'[name="{prefix}{field}"]').fill(str(value))
+            owner.set_viewport_size({'width': 390, 'height': 844})
+            assert owner.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            owner.screenshot(path=str(evidence / 'research-paired-runs-390-zh.png'), full_page=True)
+            owner.set_viewport_size({'width': 1280, 'height': 900})
+            model_outputs_before_study = len(api.read(model_scope)['outputs'])
+            pane.get_by_role('button', name='生成候选', exact=True).click()
+            expect(pane).to_contain_text('已保存')
+            research_report = next(x for x in api.read(research_scope)['outputs'] if x['label'] == 'paired-qualified')
+            research_body = json.loads(research_report['body'])
+            assert research_body['status'] == 'QUALIFIED'
+            assert research_body['automaticPromotion'] is False
+            assert [x['direction'] for x in research_body['comparison']] == ['zh-my', 'my-zh']
+            assert all(x['eligible'] and x['resources'] for x in research_body['comparison'])
+            assert research_body['sources'][0]['sha'] == replay['sha']
+            assert len(api.read(model_scope)['outputs']) == model_outputs_before_study
+            assert api.read(model_scope)['extension']['plan']['digest'] == model_plan
+            checks['pairedDirectionsQualifiedWithoutRecipePromotion'] = True
+
+            pane.get_by_role('button', name='验证', exact=True).click()
+            report_details = pane.locator('summary', has_text='paired-qualified')
+            report_details.click()
+            report_form = report_details.locator('..')
+            report_form.locator('input[name=reason]').fill('双向配对质量、术语、场景与资源证据完整')
+            report_form.get_by_role('button', name='确认交付', exact=True).click()
+            expect(pane).to_contain_text('已保存')
+            accepted_research = next(x for x in api.read(research_scope)['outputs'] if x['id'] == research_report['id'])
+            pane.get_by_role('button', name='成果', exact=True).click()
+            export_details = pane.locator('summary', has_text='paired-qualified')
+            export_details.click()
+            with owner.expect_download() as research_download_info:
+                export_details.locator('..').get_by_role('button', name='导出', exact=True).click()
+            research_export = root / 'synthetic-research-report.txt'
+            research_download_info.value.save_as(research_export)
+            assert research_export.read_text(encoding='utf-8') == accepted_research['body']
+            owner.set_viewport_size({'width': 390, 'height': 844})
+            assert owner.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            owner.screenshot(path=str(evidence / 'research-direction-results-390-zh.png'), full_page=True)
+            owner.set_viewport_size({'width': 1280, 'height': 900})
+            api.request('POST', 'account/preferences', {'language': 'en', 'background': 'light'})
+            owner.reload()
+            pane = owner.locator('.eng91')
+            export_details = pane.locator('summary', has_text='paired-qualified')
+            export_details.click()
+            expect(pane).to_contain_text('Report only, no recipe changes')
+            expect(pane).to_contain_text('zh-my')
+            expect(pane).to_contain_text('my-zh')
+            api.request('POST', 'account/preferences', {'language': 'zh-CN', 'background': 'light'})
+            checks['researchReportAcceptedExportedAndDirectionalUX'] = True
+
+            independent_scope = api.create_project_ui('合成 独立 Research 项目')
+            api.write(independent_scope, 'configure', domains=['engineering', 'research'])
+            independent_proposal = api.preview(independent_scope, 'research.study')
+            api.write(independent_scope, 'pin', type='research.study', facets=[],
+                      digest=independent_proposal['digest'], confirm=True)
+            independent_design = {'hypothesis': '独立研究不依赖模型成果', 'protocol': 'plain-v1',
+                                  'baseline': 'a', 'candidate': 'b', 'budget': 1, 'minQuality': 90,
+                                  'maxFailures': 1,
+                                  'samples': [{'id': 's', 'scenario': 'general', 'direction': 'all', 'terms': []}]}
+            api.write(independent_scope, 'produce', task='register-study', label='independent-design',
+                      body=json.dumps(independent_design, ensure_ascii=False))
+            independent_prereg = next(x for x in api.read(independent_scope)['outputs']
+                                      if x['label'] == 'independent-design')
+            api.write(independent_scope, 'accept', id=independent_prereg['id'], sha=independent_prereg['sha'],
+                      reason='independent protocol accepted')
+            negative_runs = [{'sample': 's', 'arm': arm, 'protocol': 'plain-v1', 'budget': 1,
+                              'quality': quality, 'ms': 2, 'mib': 1, 'output': ''}
+                             for arm, quality in [('a', 95), ('b', 80)]]
+            api.write(independent_scope, 'produce', task='compare', registration=independent_prereg['id'],
+                      label='independent-negative', body=json.dumps(negative_runs))
+            negative = next(x for x in api.read(independent_scope)['outputs']
+                            if x['label'] == 'independent-negative')
+            assert json.loads(negative['body'])['status'] == 'NEGATIVE'
+            api.write(independent_scope, 'accept', id=negative['id'], sha=negative['sha'],
+                      reason='negative result retained without recipe promotion')
+            api.write(independent_scope, 'produce', task='register-study', label='stop-design',
+                      body=json.dumps(independent_design, ensure_ascii=False))
+            stop_prereg = next(x for x in api.read(independent_scope)['outputs'] if x['label'] == 'stop-design')
+            api.write(independent_scope, 'accept', id=stop_prereg['id'], sha=stop_prereg['sha'],
+                      reason='stop after one failure')
+            failure = [{'sample': 's', 'arm': 'a', 'protocol': 'plain-v1', 'budget': 1,
+                        'failure': 'synthetic timeout'}]
+            api.write(independent_scope, 'produce', task='compare', registration=stop_prereg['id'],
+                      label='independent-stopped', body=json.dumps(failure))
+            stopped = next(x for x in api.read(independent_scope)['outputs']
+                           if x['label'] == 'independent-stopped')
+            assert json.loads(stopped['body'])['status'] == 'STOPPED'
+            current_independent = api.read(independent_scope)
+            api.post({**independent_scope, 'revision': current_independent['revision'], 'action': 'produce',
+                      'task': 'compare', 'registration': stop_prereg['id'], 'label': 'stopped-retry',
+                      'body': json.dumps(failure)}, status=409)
+            api.write(independent_scope, 'accept', id=stopped['id'], sha=stopped['sha'],
+                      reason='stopped report retained with complete failure record')
+            assert api.read(independent_scope)['links'] == []
+            checks['independentNegativeAndStoppedWithoutModel'] = True
+
+            owner.goto(origin + '/app/#/operations?' + urllib.parse.urlencode({
+                'projectId': independent_scope['project'], 'versionId': independent_scope['version'],
+                'view': 'engineering'}))
+            owner.reload()
+            pane = owner.locator('.eng91')
+            negative_details = pane.locator('summary', has_text='independent-negative')
+            negative_details.click()
+            with owner.expect_download() as negative_download_info:
+                negative_details.locator('..').get_by_role('button', name='导出', exact=True).click()
+            negative_export = root / 'synthetic-negative-report.txt'
+            negative_download_info.value.save_as(negative_export)
+            assert negative_export.read_text(encoding='utf-8') == negative['body']
+            stopped_details = pane.locator('summary', has_text='independent-stopped')
+            stopped_details.click()
+            expect(pane).to_contain_text('NEGATIVE')
+            expect(pane).to_contain_text('STOPPED')
+            expect(pane).to_contain_text('仅报告，不自动更改配方')
+            owner.set_viewport_size({'width': 390, 'height': 844})
+            assert owner.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            owner.screenshot(path=str(evidence / 'research-negative-stopped-390-zh.png'), full_page=True)
+            owner.set_viewport_size({'width': 1280, 'height': 900})
+            checks['negativeAndStoppedAcceptedExportedWithUX'] = True
+
+            stable_scopes = [data_scope, model_scope, score_scope, research_scope, independent_scope]
+            stable = {scope['version']: api.read(scope) for scope in stable_scopes}
+            stop()
+            start()
+            login_owner()
+            for scope in stable_scopes:
+                before = stable[scope['version']]
+                after = api.read(scope)
+                assert after['links'] == before['links']
+                assert after['extension']['plan']['digest'] == before['extension']['plan']['digest']
+                assert {x['id']: (x['sha'], x['body']) for x in after['outputs']} == {
+                    x['id']: (x['sha'], x['body']) for x in before['outputs']}
+            checks['restartAllCrossDomainReferencesAndArtifactsStable'] = True
+            receipt['research'] = {
+                'qualifiedDirections': [x['direction'] for x in research_body['comparison']],
+                'negativeAccepted': True, 'stoppedAccepted': True, 'independentWithoutModel': True,
+                'automaticPromotion': False,
+                'reportSha256': hashlib.sha256(accepted_research['body'].encode('utf-8')).hexdigest()}
             links_before_revoke = api.read(model_scope)['links']
+            research_links_before_revoke = api.read(research_scope)['links']
 
             current_data = api.read(data_scope)
             api.post({**data_scope, 'revision': current_data['revision'], 'action': 'produce',
@@ -724,10 +1002,16 @@ def run():
             api.read(data_scope, status=403)
             api.read(model_scope, status=403)
             api.read(score_scope, status=403)
+            api.read(research_scope, status=403)
+            independent_after_revoke = api.read(independent_scope)
+            assert json.loads(next(x for x in independent_after_revoke['outputs']
+                                   if x['id'] == negative['id'])['body'])['status'] == 'NEGATIVE'
             api.read(model_scope, status=403, manifest=trained['id'], sha=trained['sha'])
+            api.read(research_scope, status=403, manifest=research_report['id'], sha=research_report['sha'])
             receipt['revocationReadback'] = {'links': links_before_revoke,
                                              'consumerRead': 403, 'transitiveEvaluationRead': 403,
-                                             'manifest': 403}
+                                             'researchRead': 403, 'independentResearchRead': 200,
+                                             'manifest': 403, 'researchManifest': 403}
             assert links_before_revoke, 'consumer link disappeared before revocation check'
             fresh_context = browser.new_context(locale='zh-CN')
             fresh_page = fresh_context.new_page()
@@ -737,15 +1021,43 @@ def run():
             consumer_after = fresh_api.preview(model_scope, 'model.finetune', status=None)
             model_after = fresh_api.read(model_scope, status=None)
             score_after = fresh_api.read(score_scope, status=None)
+            research_after = fresh_api.read(research_scope, status=None)
+            independent_after = fresh_api.read(independent_scope, status=None)
             receipt['freshRevocation'] = {'source': source_after['status'],
                                           'consumerPreview': consumer_after['status'],
                                           'consumerOutputs': model_after['status'],
-                                          'evaluationOutputs': score_after['status']}
+                                          'evaluationOutputs': score_after['status'],
+                                          'researchOutputs': research_after['status'],
+                                          'independentResearch': independent_after['status']}
             assert source_after['status'] == 403, source_after
             assert consumer_after['status'] == 403, consumer_after
             assert model_after['status'] == 403, model_after
             assert score_after['status'] == 403, score_after
+            assert research_after['status'] == 403, research_after
+            assert independent_after['status'] == 200, independent_after
             checks['revokedSourceAccessDenied'] = True
+            stop()
+
+            db = sqlite3.connect(data / 'tally.sqlite')
+            try:
+                db.execute('INSERT INTO grants VALUES(?,?,?)', [data_scope['project'], owner_account_id, 'write'])
+                db.commit()
+            finally:
+                db.close()
+            start()
+            login_owner()
+            for scope in [data_scope, model_scope, score_scope, research_scope, independent_scope]:
+                assert api.read(scope)['revision'] >= 0
+            restored_research = api.read(research_scope)
+            assert restored_research['links'] == research_links_before_revoke
+            restored_report = next(x for x in restored_research['outputs'] if x['id'] == research_report['id'])
+            assert restored_report['sha'] == research_report['sha']
+            assert json.loads(restored_report['body'])['sources'][0]['sha'] == replay['sha']
+            assert json.loads(restored_report['body'])['status'] == 'QUALIFIED'
+            receipt['grantRestoration'] = {'allLinkedProjectsReadable': True,
+                                           'historicalReferencesAccurate': True,
+                                           'researchReportSha256': restored_report['sha']}
+            checks['grantRestoredWithAccurateHistoricalReferences'] = True
             stop()
 
             receipt.update(status='PASS', projectTypes=TYPES, previewDigests=preview_digests,

@@ -311,13 +311,14 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
       [project,version,ref],1).length)return fail(409)
      const prior=db.select<Row>("SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=? AND task='register-study' AND review IS NOT NULL",
       [project,version,ref],1)[0]
-     if(!prior||hash(prior.body)!==prior.sha||JSON.parse(prior.review!).sha!==prior.sha||
-        JSON.parse(prior.proof).plan!==plan.planDigest||sha(JSON.parse(prior.body).sources)!==sha(sources))return fail(409)
+     const priorProof=prior&&JSON.parse(prior.proof),priorReview=prior&&JSON.parse(prior.review!)
+     if(!prior||hash(prior.body)!==prior.sha||priorReview.sha!==prior.sha||priorReview.proofDigest!==hash(prior.proof)||
+        priorProof.plan!==plan.planDigest||priorProof.evidence?.output!==prior.sha||sha(JSON.parse(prior.body).sources)!==sha(sources))return fail(409)
      try{body=JSON.stringify({...report(JSON.parse(prior.body).design,raw),sources,
       registration:{id:ref,sha:prior.sha,review:sha(prior.review)}})}catch{return fail()}
     }
     const result=JSON.parse(body)
-    evidence={input:hash(raw),sources,bilingual,stopped:result.status==='STOPPED'?result.registration.id:undefined}
+    evidence={input:hash(raw),output:hash(body),sources,bilingual,stopped:result.status==='STOPPED'?result.registration.id:undefined}
    }
    else if(task==='compare'){
     try{body=JSON.stringify(compare(raw))}catch{return fail()}
@@ -404,7 +405,8 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   if(row.inputs!==JSON.stringify(links.filter(l=>l.task===(study&&row.task==='register-study'?'compare':row.task))))return fail(409)
   const batch=row.kind==='dataset'&&governed(plan?.locks)
   if(batch)batchProof(row)
-  review=JSON.stringify({actor,proofDigest:batch?hash(row.proof):undefined,reason:text(input.reason,2048),sha:row.sha,time:new Date().toISOString(),method:'manual'})
+  const sealed=batch||(study&&['register-study','compare'].includes(row.task))
+  review=JSON.stringify({actor,proofDigest:sealed?hash(row.proof):undefined,reason:text(input.reason,2048),sha:row.sha,time:new Date().toISOString(),method:'manual'})
  }else return fail()
  await recheck()
  const revision=db.snapshot().revision
