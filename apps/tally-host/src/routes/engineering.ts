@@ -302,7 +302,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
     if(task==='recipe'&&!fit.length)return fail(409)
     const batch=task==='screen-fit'&&governed(plan?.locks)
     const training=cpu&&task==='recipe'
-    let payload=raw
+    let payload=raw,resumeId:string|undefined
     if(training||task==='score-dev'){
      if(!plan||!cpu||inputs.length!==1)return fail(409)
      const source=inputs[0]!
@@ -312,12 +312,14 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
       if(!spec||spec.device!=='cpu'||!JSON.parse(source.proof).evidence.screen.batch)return fail(409)
       let checkpoint
       if(spec.resume!==undefined){
+       resumeId=text(spec.resume)
+       spec.resume=resumeId
        const prior=db.select<Row>("SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=? AND task='recipe' AND kind='recipe'",
-        [project,version,text(spec.resume)],1)[0]
+        [project,version,resumeId],1)[0]
        if(!prior||hash(prior.body)!==prior.sha||JSON.parse(prior.proof).plan!==plan.planDigest)return fail(409)
        checkpoint=JSON.parse(prior.body)
        if(checkpoint.state!=='paused')return fail(409)
-       if(db.select("SELECT id FROM engineering_outputs WHERE project=? AND version=? AND json_extract(proof,'$.evidence.resume')=?",[project,version,spec.resume as string],1).length)return fail(409)
+       if(db.select("SELECT id FROM engineering_outputs WHERE project=? AND version=? AND json_extract(proof,'$.evidence.resume')=?",[project,version,resumeId],1).length)return fail(409)
       }
       payload=JSON.stringify({spec,fit:source.body.split('\n').map(line=>JSON.parse(line)),inputs:plan.inputs,checkpoint})
      }else{
@@ -343,7 +345,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
     if(training||task==='score-dev'){
      body=JSON.stringify(result.value)
      kind=training?('adapter' in result.value?'model':'recipe'):'report'
-     evidence={worker:result.sha256,input:hash(raw),source:inputs[0]!.sha,resume:training?JSON.parse(raw).resume:undefined}
+     evidence={worker:result.sha256,input:hash(raw),source:inputs[0]!.sha,resume:training?resumeId:undefined}
     }else if(task==='screen-fit'){
      const {report,rows}=result.value
      kind=screened(report)?'dataset':'report'

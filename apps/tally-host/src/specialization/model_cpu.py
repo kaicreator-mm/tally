@@ -156,8 +156,9 @@ def run(raw):
         receipt = RecoveryReceipt("engineering_fixture", arms[0]["candidate"], arms[1]["candidate"],
                                   digest(fit), digest(dev), digest(retention), digest(scores), decision)
         recovery = dict(receipt=asdict(receipt),losses=scores)
+    public_arms = [{k:v for k,v in a.items() if k!="adapter"} for a in arms]
     comparison = ComparisonReport("engineering_fixture", digest([pin,budget]),
-                                  digest(arms), len(arms)==2)
+                                  digest(public_arms), len(arms)==2)
     export = ExportReceipt("engineering_fixture", digest(BASE), winner["candidate"],
                            digest([protocol,winner["candidate"],winner["loss"]]))
     return dict(recovery=recovery,comparison=asdict(comparison),export=asdict(export),state="complete",scope="CPU_FIXTURE",lock=lock,pin=pin,resumedAt=start,
@@ -165,7 +166,7 @@ def run(raw):
                 unknownTargets=sum(y==0 for _,y in validation),
                 D2=arms[-1]["candidate"] if len(arms)==2 else "SKIPPED",
                 D2Reason=None if len(arms)==2 else "RECOVERY_DISABLED",
-                E1=[{k:v for k,v in a.items() if k!="adapter"} for a in arms],
+                E1=public_arms,
                 E2=dict(label=winner["label"],candidate=winner["candidate"],protocol=protocol),
                 adapter=winner["adapter"],deployment_authorized=False)
 
@@ -178,38 +179,50 @@ def rescore(raw):
             and model["lock"]["dev"] == digest(dev) and model["lock"]["code"] == CODE, "wrong view")
     adapter = model["adapter"]
     candidate = digest(adapter)
-    require(candidate == model["E2"]["candidate"], "wrong candidate")
+    require(candidate == model["E2"]["candidate"] and model["E2"]["label"] in ("SFT","D2"),
+            "wrong candidate or label")
+    protocol = digest([model["pin"],"DEV_SELECTION","mean-token-nll-v1"])
+    require(model["E2"]["protocol"] == protocol, "wrong protocol")
     vocab = {c:i+1 for i,c in enumerate(adapter["alphabet"])}
     pairs = [p for r in dev for p in tokens(r,vocab)]
     score = loss(adapter["weights"],pairs)
     arms = model["E1"]
     require(len(arms) in (1,2) and [a["label"] for a in arms] == (["SFT","D2"] if len(arms)==2 else ["SFT"]),
             "wrong arms")
-    require(all(a["updates"] == arms[0]["updates"] and a["protocol"] == model["E2"]["protocol"]
-                for a in arms), "wrong arm protocol or budget")
+    require(all(a["updates"] == arms[0]["updates"] and a["protocol"] == protocol for a in arms),
+            "wrong arm protocol or budget")
+    if len(arms) == 2:
+        require(model["D2"] == arms[1]["candidate"] and model["D2Reason"] is None, "wrong D2 receipt")
+    else:
+        require(model["D2"] == "SKIPPED" and model["D2Reason"] == "RECOVERY_DISABLED", "wrong D2 skip")
     scored = [a for a in arms if a["candidate"] == candidate and a["loss"] == score]
     require(scored, "score drift")
     recovery = model.get("recovery")
     if recovery is None:
         winner = min(arms,key=lambda a:a["loss"])
-        require(winner in scored and model["E2"]["label"] == winner["label"], "wrong selection")
     else:
         require(len(arms) == 2, "wrong recovery arms")
         receipt = recovery["receipt"]
-        decision = "ROLLBACK_TO_BASELINE" if model["E2"]["label"] == "SFT" else "CANDIDATE_ONLY"
-        winner = arms[0] if decision == "ROLLBACK_TO_BASELINE" else arms[1]
-        require(winner in scored and receipt["base_digest"] == arms[0]["candidate"]
+        losses = recovery["losses"]
+        require(type(losses) is list and len(losses) == 2 and
+                all(type(x) in (int,float) and isfinite(x) for x in losses), "wrong retention scores")
+        d2_wins = arms[1]["loss"] < arms[0]["loss"]
+        decision = "CANDIDATE_ONLY" if d2_wins and losses[1] <= losses[0] else "ROLLBACK_TO_BASELINE"
+        winner = arms[1] if decision == "CANDIDATE_ONLY" else arms[0]
+        require(receipt["namespace"] == "engineering_fixture" and receipt["decision"] == decision
+                and receipt["base_digest"] == arms[0]["candidate"]
                 and receipt["candidate_digest"] == arms[1]["candidate"]
                 and receipt["fit_manifest_digest"] == model["lock"]["fit"]
                 and receipt["dev_manifest_digest"] == model["lock"]["dev"]
                 and receipt["retention_manifest_digest"] == model["lock"]["retention"]
-                and receipt["result_digest"] == digest(recovery["losses"])
-                and receipt["decision"] == decision, "wrong recovery")
+                and receipt["result_digest"] == digest(losses), "wrong recovery")
+    require(winner in scored and model["E2"]["label"] == winner["label"], "wrong selection")
     export = model["export"]
-    require(export["model_digest"] == digest(BASE) and export["artifact_digest"] == candidate
-            and export["reload_evidence_digest"] == digest([model["E2"]["protocol"],candidate,score]),
-            "wrong export")
+    require(export["namespace"] == "engineering_fixture" and export["model_digest"] == digest(BASE)
+            and export["artifact_digest"] == candidate
+            and export["reload_evidence_digest"] == digest([protocol,candidate,score]), "wrong export")
     comparison = model["comparison"]
-    require(comparison["comparable"] == (len(arms)==2)
-            and comparison["budget_digest"] == digest([model["pin"],arms[0]["updates"]]), "wrong comparison")
+    require(comparison["namespace"] == "engineering_fixture" and comparison["comparable"] == (len(arms)==2)
+            and comparison["budget_digest"] == digest([model["pin"],arms[0]["updates"]])
+            and comparison["result_digest"] == digest(arms), "wrong comparison")
     return dict(scope="DEV_SELECTION",loss=score,selection=model["E2"],tokens=len(pairs))

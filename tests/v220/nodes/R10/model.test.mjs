@@ -106,6 +106,18 @@ test('independent reload rejects adapter, selection, export and comparison tampe
   await assert.rejects(rescore(tampered),name)
  }
  await assert.rejects(specialize('score-dev',JSON.stringify({model,dev:[{...row,source:'不同'}]})))
+ for(const [name,change] of [
+  ['comparison-digest',m=>m.comparison.result_digest='0'.repeat(64)],
+  ['D2-value',m=>m.D2='SKIPPED'],['D2-reason',m=>m.D2Reason='RECOVERY_DISABLED']]){
+  const tampered=structuredClone(model)
+  change(tampered)
+  await assert.rejects(rescore(tampered),name)
+ }
+ const protocol=structuredClone(model)
+ protocol.E2.protocol='0'.repeat(64)
+ for(const arm of protocol.E1)arm.protocol=protocol.E2.protocol
+ protocol.export.reload_evidence_digest=sha([protocol.E2.protocol,protocol.E2.candidate,protocol.E1[0].loss])
+ await assert.rejects(rescore(protocol),'coordinated protocol change')
 })
 
 test('retention recovery receipt remains bound to actual arms and scores',async()=>{
@@ -123,4 +135,15 @@ test('retention recovery receipt remains bound to actual arms and scores',async(
   change(tampered)
   await assert.rejects(rescore(tampered))
  }
+ const tie=await run({dev:[development],retention:[{...retention,target:'က'}],steps:8,seed:1,recovery:true},undefined,[fitRows[0]])
+ assert.equal(tie.E2.label,'SFT')
+ assert.equal(tie.E1[0].candidate,tie.E1[1].candidate)
+ const coordinated=structuredClone(tie)
+ coordinated.E2.label='D2'
+ coordinated.recovery.receipt.decision='CANDIDATE_ONLY'
+ await assert.rejects(rescore(coordinated),'tie cannot become a D2 recovery winner')
+ const invalidLabel=structuredClone(tie)
+ invalidLabel.E2.label='OTHER'
+ invalidLabel.recovery.receipt.decision='CANDIDATE_ONLY'
+ await assert.rejects(rescore(invalidLabel),'unknown winner label')
 })

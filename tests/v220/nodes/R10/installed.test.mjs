@@ -109,7 +109,7 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  assert.equal(JSON.parse(paused.body).state,'paused')
  await post(b,'accept',{id:paused.id,sha:paused.sha,reason:'halfway checkpoint is not a final model'},409)
  await train('wrong',{seed:2,resume:paused.id},409)
- await train('resume',{resume:paused.id})
+ await train('resume',{resume:`  ${paused.id}  `})
  const trained=(await read(b)).outputs[0]
  assert.equal(trained.kind,'model')
  await train('duplicate',{resume:paused.id},409)
