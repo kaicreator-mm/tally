@@ -92,11 +92,13 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
         page.evaluate('window.study()')
+        expect(page.locator('[name=hypothesis]')).to_be_visible()
         for name in ['label','hypothesis','protocol','baseline','candidate']:
             page.locator('[name='+name+']').fill(name)
         page.locator('[name=budget]').fill('10')
         page.locator('[name=minQuality]').fill('80')
         page.get_by_role('button',name='生成候选',exact=True).click()
+        page.wait_for_function('window.design !== undefined')
         assert page.evaluate('JSON.parse(window.design.body).samples.map(s=>s.direction)')==['zh-my','my-zh']
         page.locator('select').first.select_option('compare')
         expect(page.get_by_role('button',name='生成候选',exact=True)).to_be_disabled()
