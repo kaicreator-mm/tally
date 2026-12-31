@@ -2,6 +2,8 @@
 
 基线 ce9acd2391555043addeb8dbb7c34512e95c5de9。Data 0.2.0 面向小批量中缅翻译数据，代码与测试树 2f3e28279511bbc876db5cc5cab53dcfc54aeebd。交付位置为草稿 #784。
 
+R10.7 Windows 原生、真实 HF/DeepSeek、缺陷修复及脱敏证据见 [DATA_LOCAL_VALIDATION.md](DATA_LOCAL_VALIDATION.md)；其中兼容公开 HF FIT 数据与实际系统缩放保留 ENV_BLOCKED，不改变上述 Linux 历史结果。
+
 ## 操作
 
 1. 在需求预览并锁定 data.dataset，确认 data 0.2.0。旧版锁、未锁定的兼容配置仍走原始 FIT 流程，升级须显式重新预览。方案中核对按族划分，同一场景的改写、回译和数字替换使用同一 group。

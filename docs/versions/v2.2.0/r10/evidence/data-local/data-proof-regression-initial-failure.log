@@ -1,0 +1,78 @@
+✔ data plans retain both old catalogs and order all five phases (1.7503ms)
+✔ pinned JSONL import, lineage, normalized FIT projection and denied role changes (558.365ms)
+✔ MT family, reverse, exact and lexical controls block freezing without returning protected content (745.4221ms)
+✖ HF explicit online, pinned revision, bounded body and file hash (1.857ms)
+✖ teacher rejects an unexportable worst-case batch before any billable request (149.1206ms)
+✔ teacher reserves attempts before send, resumes explicitly, never repeats completed seeds (1387.64ms)
+file:///<WORKTREE>/tests/v220/nodes/R10/installed.test.mjs:73
+  'SELECT proof,review FROM engineering_outputs WHERE id=?',[row.id],1)[0]!
+                                                                          ^
+
+SyntaxError: Unexpected token '!'
+    at compileSourceTextModule (node:internal/modules/esm/utils:319:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)
+    at #translate (node:internal/modules/esm/loader:438:20)
+    at afterLoad (node:internal/modules/esm/loader:506:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:511:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:564:36)
+    at afterResolve (node:internal/modules/esm/loader:611:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:617:12)
+    at node:internal/modules/esm/loader:636:32
+    at TracingChannel.tracePromise (node:diagnostics_channel:362:14)
+
+Node.js v24.21.0
+✖ tests\v220\nodes\R10\installed.test.mjs (41.4441ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3077.2364
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\data.test.mjs:60:1
+✖ HF explicit online, pinned revision, bounded body and file hash (1.857ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /INTEGRITY/. Input:
+
+  "TypeError: Cannot read properties of undefined (reading 'Accept-Encoding')"
+
+      at async TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R10/data.test.mjs:65:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: Cannot read properties of undefined (reading 'Accept-Encoding')
+        at send (file:///<WORKTREE>/tests/v220/nodes/R10/data.test.mjs:64:114)
+        at remote (file:///<WORKTREE>/scripts/v220/data/factory.mjs:29:23)
+        at factory (file:///<WORKTREE>/scripts/v220/data/factory.mjs:117:14)
+        at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R10/data.test.mjs:65:23)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
+    expected: /INTEGRITY/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R10\data.test.mjs:69:1
+✖ teacher rejects an unexportable worst-case batch before any billable request (149.1206ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  8 !== 0
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R10/data.test.mjs:79:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 8,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R10\installed.test.mjs:1:1
+✖ tests\v220\nodes\R10\installed.test.mjs (41.4441ms)
+  'test failed'

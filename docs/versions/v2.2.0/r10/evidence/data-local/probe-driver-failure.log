@@ -1,0 +1,14 @@
+node:fs:977
+  handleErrorFromBinding(ctx);
+  ^
+
+Error: EBADF: bad file descriptor, write
+    at writeSync (node:fs:977:3)
+    at file:///<WORKTREE>/scripts/v220/probe.mjs:23:1
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -4083,
+  syscall: 'write',
+  code: 'EBADF'
+}
+
+Node.js v24.21.0

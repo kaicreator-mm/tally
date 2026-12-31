@@ -1,0 +1,10 @@
+file:///<WORKTREE>/scripts/v220/data/factory.mjs:10
+const ensure=(ok,reason)=>{if(!ok)throw Error(reason)}
+                                        ^
+
+Error: PROTECTED_OR_INVALID_SEED
+    at ensure (file:///<WORKTREE>/scripts/v220/data/factory.mjs:10:41)
+    at factory (file:///<WORKTREE>/scripts/v220/data/factory.mjs:117:3)
+    at async file:///<WORKTREE>/scripts/v220/data/factory.mjs:143:15
+
+Node.js v24.21.0

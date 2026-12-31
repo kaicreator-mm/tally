@@ -30,3 +30,18 @@ R10.1–R10.4 生产源码未改动，P0/P1/P2=0。新增 Windows、迁移驱动
 7. **R10.4 与 R9.2 的升级证据不可互相替代。** R9.2 缺少 `verifier-runs/1`，会经过旧守卫；只有已经含 `extensions/1` 的 R10.4 副本才能暴露后续迁移绕过。每次新增迁移都应补一个“前一安装代次直开零写入”反例。
 
 本轮详细身份、命令、退出码和反例见 [GENERAL_SOFTWARE_LOCAL_VALIDATION.md](GENERAL_SOFTWARE_LOCAL_VALIDATION.md)。
+
+## R10.7 数据工程增量经验
+
+1. **教师预算必须覆盖“无法导出”的尾部风险，不能只限制请求数。** 逐行成功并写 checkpoint 后再检查整批大小，会形成已计费但永远不能生成完整 batch 的状态。本轮反例实际发了 8 次才失败；最坏批次预检必须在 `active`、attempts 预留和 provider 请求之前完成，并断言零调用、零 checkpoint。
+2. **方向代码不是可靠的自然语言教师提示。** mock 永远返回缅文时，`Translate zh-my` 看似可用；真实 DeepSeek 却分别输出英文和马来语。工厂与 Worker 必须共享逐字节一致的显式目标语言提示，真实输出还需经过目标脚本与人工语义两层判断，脚本正确仍不等于翻译正确。
+3. **真实在线负例和成功例要分开计数。** 修复前两次请求证明了增量/预算并暴露提示缺陷，修复后一次请求才形成合法缅文候选；总真实请求是 3，不得只报告最后一个 `budget=1` 而隐去前两次。保护集、重放和超预算的零调用分别记录。
+4. **HF 的真实下载、摘要、schema 导入是三个不同门禁。** 固定 revision 的公开 CC0 文件真实下载和 SHA-256 一致，只证明前两项；`UNKNOWN_FIELD` 后不能把该文件写成 FIT 导入 PASS。找不到兼容公开数据时保留 ENV_BLOCKED，不上传临时 fixture 凑绿。
+5. **原文件摘要应固定 identity 编码。** Node fetch 自动解压会让“响应体 SHA”与“文件字节 SHA”分叉；HF 请求固定 `Accept-Encoding: identity`，并非 identity 编码 fail-closed，同时保留跨域重定向和流式体积负例。
+6. **摘要字段生成后还必须成为所有读取路径的准入条件。** `batchReportDigest` 只写不验是死字段；验收、artifact 引用和 manifest 必须共同核对原始批次、FIT 正文、报告和审核证明。测试要模拟证明与 review 被同步改写，证明仅检查 review.proofDigest 不足。
+7. **新增强校验先跑历史 artifact 矩阵。** Data 0.2.0 需要的 `review.sha/proofDigest` 不能强加给 Data 0.1.0 或历史 report/software/model/recipe/milestone。首轮过宽校验被联合回归发现后收窄；旧锁 produce/accept/manifest 回放是新增校验的必要反例，不是可选补充。
+8. **受治理项目的“仍可操作”应走自己的计划步骤。** data 0.2.0 不再含通用 `report` produce 步骤，旧 Windows 驱动的 422 是 fixture 漂移。改为合法 `screen-fit`，并显式验证需求、方案、执行、验证、成果五阶段，不能用 API 直接跳到执行后声称完整 UI 旅程。
+9. **CLI 文档命令也需要最小环境预检。** 输出文件必须不存在不等于输出父目录会自动创建；本地工厂首次 `ENOENT` 由缺失私有父目录引起。测试驱动先建私有父目录并保留失败日志，不能把 setup 修复包装成产品修复。
+10. **门禁入口以实际导出和脚本为准。** 内部 `probe.mjs` 需要 fd 3，Web 也没有 `typecheck` npm script；分别使用公开 `node --test` 和 tsconfig 直跑 `tsc`。真实退出码、测试发现数与失败原文一并保留，不能为匹配旧文档计数而添算测试。
+
+本轮身份、真实 HF/DeepSeek 结果、修复反例和阻塞项见 [DATA_LOCAL_VALIDATION.md](DATA_LOCAL_VALIDATION.md)。

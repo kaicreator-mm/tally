@@ -1,0 +1,120 @@
+{
+  "scope": "FIT_QUALITY_CANDIDATE",
+  "state": "SCREENED",
+  "report_id": "70470b1f60ee666a588cfecec54040c93b804665a3596f9d638094c1dc33c98d",
+  "source_sha256": "9cc985f67d3212fc1938fdaf61062459a670c2e0ff519795af3f511080d7c79c",
+  "policy": {
+    "version": "fit-quality-v1",
+    "schema": "translation",
+    "near_threshold": 0.85,
+    "check_language": true,
+    "near_comparison_limit": 50000,
+    "near_index_term_limit": 500000
+  },
+  "rows": 2,
+  "accepted": 0,
+  "review": 2,
+  "rejected": 0,
+  "normalized": 0,
+  "reason_counts": {
+    "TARGET_SCRIPT_UNEXPECTED": 2
+  },
+  "near_comparisons": 0,
+  "near_scan_truncated": false,
+  "coverage": [],
+  "findings": [
+    {
+      "row": 0,
+      "id": "s1",
+      "status": "REVIEW",
+      "reasons": [
+        "TARGET_SCRIPT_UNEXPECTED"
+      ],
+      "related_rows": []
+    },
+    {
+      "row": 1,
+      "id": "s2",
+      "status": "REVIEW",
+      "reasons": [
+        "TARGET_SCRIPT_UNEXPECTED"
+      ],
+      "related_rows": []
+    }
+  ],
+  "review_preview": [
+    {
+      "row": 0,
+      "id": "s1",
+      "status": "REVIEW",
+      "reasons": [
+        "TARGET_SCRIPT_UNEXPECTED"
+      ],
+      "related_rows": [],
+      "content": {
+        "source": "今天天气很好，适合在公园散步。",
+        "target": "The weather is very good today, suitable for walking in the park."
+      }
+    },
+    {
+      "row": 1,
+      "id": "s2",
+      "status": "REVIEW",
+      "reasons": [
+        "TARGET_SCRIPT_UNEXPECTED"
+      ],
+      "related_rows": [],
+      "content": {
+        "source": "请告诉我图书馆明天几点开门。",
+        "target": "Beritahu saya pukul berapa perpustakaan dibuka esok."
+      }
+    }
+  ],
+  "preview": [],
+  "semantic_quality": "NOT_EVALUATED",
+  "data_admission": "UNKNOWN",
+  "training_authorized": false,
+  "isolation": {
+    "pairs": 0,
+    "findings": [],
+    "roles": {},
+    "protectedDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "families": 0
+  },
+  "batch": {
+    "policy": "data/0.2",
+    "source": {
+      "kind": "teacher",
+      "locator": "personal-synthetic-r107",
+      "revision": "v1",
+      "license": "personal-research",
+      "purpose": "FIT",
+      "model": "deepseek-flash",
+      "promptDigest": "e4353621fa3e3cc1cf8458127c42f6d0f6018b506d6e78bc878ac0f716066560",
+      "budget": 2,
+      "attempts": 2
+    },
+    "digest": "34e6f8da536a939bee6f4700f6c1cdef97227227e0d56660134e9b3c0e2fb29d",
+    "fitFamilies": 2
+  },
+  "freezeBlocked": true,
+  "batchReportDigest": "ee6a261a3d9ba866ff7ddb405133d8edf0456ced99a13d6a2d3583e191fd4a68"
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+false !== true
+
+    at file:///<VALIDATION_TMP>/drivers/validate-teacher.mjs:24:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
