@@ -17,7 +17,7 @@ export function bindHost({root,remote,archive}){
   file:(op,options)=>fileElement(files,op,options)}
 }
 export async function specialize(action,input){
- if(!['screen-fit','recipe','model-ref'].includes(action))throw Error('ACTION')
+ if(!['screen-batch','screen-fit','recipe','model-ref'].includes(action))throw Error('ACTION')
  const root=await mkdtemp(join(tmpdir(),'tally-specialize-'))
  try{
   const host=bindHost({root})

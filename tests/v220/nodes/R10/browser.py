@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright, expect
 
 source = """
 import {createRoot} from 'react-dom/client'
+import {Engineering} from './src/features/v220/engineering/index.tsx'
 import {ExtensionPanel} from './src/features/v220/engineering/ExtensionPanel.tsx'
 window.saved=[]
 const root=createRoot(document.querySelector('main'))
@@ -19,6 +20,9 @@ const projectTypes=['data.dataset','software.development','model.finetune','miss
 }))
 window.draw=key=>root.render(<ExtensionPanel key={key} extension={{projectTypes,plan:null,stale:false}}
   revision={3} en={false} preview={preview} save={async value=>window.saved.push(value)}/>)
+window.dataset=()=>root.render(<Engineering en={false} choices={[]} scope={{project:'p',version:'v'}}
+ view="implementation" initial={{domains:['engineering','data'],steps:['screen-fit'],outputs:[],links:[],revision:1,
+ extension:{plan:{locks:[{id:'data',version:'0.2.0'}]}}}} save={async x=>{window.batch=x;throw Error()}}/>)
 window.draw(0)
 """
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
@@ -53,6 +57,19 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             expect(select).to_have_value('')
         assert not errors,errors
         assert [x['type'] for x in page.evaluate('window.saved')]==['software.development']*2
+        page.evaluate('window.dataset()')
+        for name in ['label','locator','revision','license']:
+            page.locator('[name='+name+']').fill('fixture')
+        page.locator('[name=body]').fill('{"role":"FIT"}')
+        page.locator('[name=protected]').fill('{"role":"RETENTION"}')
+        page.get_by_role('button',name='生成候选',exact=True).click()
+        expect(page.locator('main')).to_contain_text('未能保存')
+        assert page.evaluate('JSON.parse(window.batch.body).protected[0].role')=='RETENTION'
+        expect(page.locator('[name=body]')).to_have_value('{"role":"FIT"}')
+        page.locator('[name=mode]').select_option('batch')
+        page.locator('[type=file]').set_input_files({'name':'input.json','mimeType':'application/json','buffer':b'{"rows":[]}'})
+        expect(page.locator('[name=body]')).to_have_value('{"rows":[]}')
+        assert not errors,errors
         page.close()
     browser.close()
 print('PASS 390/1280 mount, late preview, confirm, missing provider, fallback, remount')

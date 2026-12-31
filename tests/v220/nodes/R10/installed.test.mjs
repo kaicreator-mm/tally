@@ -39,7 +39,15 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  await post(a,'configure',{domains:['engineering']},409)
  const sample={id:'1',role:'FIT',group:'a',origin:'local',source:'你好',target:'မင်္ဂလာပါ',direction:'zh-my'}
  await post(a,'produce',{task:'screen-fit',label:'invalid',body:'bad input'},409)
- await post(a,'produce',{task:'screen-fit',label:'fit1',body:JSON.stringify(sample)})
+ await post(a,'produce',{task:'screen-fit',label:'legacy',body:JSON.stringify(sample)},409)
+ const source={kind:'local',locator:'fixture',license:'CC0',purpose:'FIT',revision:'1'}
+ const held={...sample,id:'held',source:'private',role:'INDEPENDENT_EVAL'}
+ await post(a,'produce',{task:'screen-fit',label:'blocked',body:JSON.stringify({source,rows:[sample],protected:[held]})})
+ const blocked=(await read(a)).outputs[0]
+ assert.equal(blocked.kind,'report')
+ assert.ok(!JSON.stringify(blocked).includes('private'))
+ assert.ok(JSON.parse(blocked.body).freezeBlocked)
+ await post(a,'produce',{task:'screen-fit',label:'fit1',body:JSON.stringify({source,rows:[sample],protected:[]})})
  const row=(await read(a)).outputs[0]
  assert.equal(row.kind,'dataset')
  await post(a,'accept',{id:row.id,sha:row.sha,reason:'fixture'})

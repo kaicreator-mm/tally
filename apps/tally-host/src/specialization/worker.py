@@ -11,6 +11,12 @@ from xmodel_ext.data.quality import parse_fit, assess
 
 
 def process(action, raw):
+    if action == "check-seeds":
+        from batch import check_seeds
+        return check_seeds(raw)
+    if action == "screen-batch":
+        from batch import screen
+        return screen(raw)
     if action == "screen-fit":
         report, rows = assess(parse_fit(raw), "translation",
                               source_sha256=hashlib.sha256(raw).hexdigest())

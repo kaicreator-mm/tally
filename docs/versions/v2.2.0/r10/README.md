@@ -1,5 +1,7 @@
 # Tally v2.2.0 R10 · Business Domain Package 扩展架构
 
+[R10.7 数据工程领域包与验证](DATA.md)
+
 [R10.5 通用工程与 R10.6 软件迁移](GENERAL_SOFTWARE.md)
 
 [R10.1–R10.4 实施与验证记录](FOUNDATION.md) · [Windows 本地联合验证](LOCAL_VALIDATION.md) · [验证经验](EXPERIENCE.md) · 以下为原始设计基线，当前状态以实施记录为准。

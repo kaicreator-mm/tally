@@ -365,7 +365,9 @@ def run():
             pane = owner.locator('.eng91')
             pane.locator('select').first.select_option('screen-fit')
             pane.locator('input[name=label]').fill('fit1')
-            pane.locator('textarea[name=body]').fill('bad input')
+            for field, value in [('locator','fixture'),('revision','1'),('license','CC0')]:
+                pane.locator(f'input[name={field}]').fill(value)
+            pane.locator('textarea[name=body]').fill('{}')
             with owner.expect_response(lambda r: '/api/v1/engineering' in r.url and r.request.method == 'POST') as denied:
                 pane.get_by_role('button', name='生成候选', exact=True).click()
             assert denied.value.status == 409
@@ -422,7 +424,9 @@ def run():
 
             current_data = api.read(data_scope)
             api.post({**data_scope, 'revision': current_data['revision'], 'action': 'produce',
-                      'task': 'screen-fit', 'label': 'fit1', 'body': raw}, status=409)
+                      'task': 'screen-fit', 'label': 'fit1', 'body': json.dumps({
+                          'source': {'kind': 'local', 'locator': 'fixture', 'revision': '1', 'license': 'CC0', 'purpose': 'FIT'},
+                          'rows': [sample], 'protected': []}, ensure_ascii=False)}, status=409)
             assert len([x for x in api.read(data_scope)['outputs'] if x['label'] == 'fit1']) == 1
             checks['duplicateProduceDoesNotDuplicateArtifact'] = True
 

@@ -1,3 +1,4 @@
+import {governed} from '../../../../packages/tally-data-business/src/extension.ts'
 import {recordStep,generalSteps,generalCards,type Journal} from '../../../../packages/tally-engineering-business/src/general.ts'
 import {upstream} from '../../../../packages/tally-software-business/src/extension.ts'
 import {findOutputs,outputManifest} from '../elements/r108/port.mjs'
@@ -95,6 +96,12 @@ function artifact(db:Store,actor:string,l:Link){
  if(!readable(db,actor,l))return fail(403)
  const r=db.select<Row>('SELECT * FROM engineering_outputs WHERE id=? AND project=? AND version=? AND kind=? AND review IS NOT NULL',[l.id,l.project,l.version,l.kind],1)[0]
  if(!r||hash(r.body)!==r.sha)return fail(409)
+ if(r.kind==='dataset'){
+  const evidence=JSON.parse(r.proof).evidence
+  const review=JSON.parse(r.review!)
+  if(review.sha!==r.sha||!screened(evidence.screen))return fail(409)
+  if((review.proofDigest||evidence.screen.batch)&&(review.proofDigest!==hash(r.proof)||evidence.fitDigest!==r.sha))return fail(409)
+ }
  return r
 }
 function inputsDigest(db:Store,actor:string,links:Link[]){
@@ -124,6 +131,9 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  const state=compose(current.domains)
  const plan=locked(db,scope)
  const stale=!!plan&&!valid(plan)
+ if(plan?.type==='data.dataset'&&governed(plan.locks)&&!stale){
+  state.steps=plan.nodes.map(n=>n.id)
+ }
  const general=plan?.type==='engineering.general'&&!stale&&plan.locks.some(l=>l.id==='engineering'&&l.version==='0.2.0')
  const journal:Journal=general?JSON.parse(db.select<{journal:string}>(
   'SELECT journal FROM general_history WHERE project=? AND version=? AND pin=? ORDER BY revision DESC LIMIT 1',
@@ -253,7 +263,8 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
    }else{
     const fit=fitInputs(inputs)
     if(task==='recipe'&&!fit.length)return fail(409)
-    const run=()=>specialize(task,raw)
+    const batch=task==='screen-fit'&&governed(plan?.locks)
+    const run=()=>specialize(batch?'screen-batch':task,raw)
      const key:TaskKey={projectId:project as Id,versionId:version as Id,phase:plan?.nodes.find(n=>n.id===task)?.phase??'implementation',taskId:task as Id}
      const result=plan?await executeOnce(db,{
        key,
@@ -272,7 +283,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
      const {report,rows}=result.value
      kind=screened(report)?'dataset':'report'
      body=kind==='dataset'?rows.map(r=>JSON.stringify(r)).join('\n'):JSON.stringify(report)
-     evidence={worker:result.sha256,screen:report}
+     evidence={worker:result.sha256,screen:report,...(batch?{fitDigest:kind==='dataset'?hash(body):null,input:hash(raw)}:{})}
     }else if(task==='model-ref'){
      kind='model';body=JSON.stringify(result.value)
     }else{
@@ -289,7 +300,12 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   if(general&&(!journal.retro||JSON.parse(row.proof).journal!==sha(journal)))return fail(409)
   if(JSON.parse(row.proof).plan!==plan?.planDigest||!state.steps.includes(row.task)||JSON.stringify(JSON.parse(row.proof).domains)!==JSON.stringify(domains))return fail(409)
   if(row.inputs!==JSON.stringify(links.filter(l=>l.task===row.task)))return fail(409)
-  review=JSON.stringify({actor,reason:text(input.reason,2048),sha:row.sha,time:new Date().toISOString(),method:'manual'})
+  const batch=row.kind==='dataset'&&governed(plan?.locks)
+  if(batch){
+   const e=JSON.parse(row.proof).evidence
+   if(e.fitDigest!==row.sha||!e.screen.batch||!screened(e.screen))return fail(409)
+  }
+  review=JSON.stringify({actor,proofDigest:batch?hash(row.proof):undefined,reason:text(input.reason,2048),sha:row.sha,time:new Date().toISOString(),method:'manual'})
  }else return fail()
  await recheck()
  const revision=db.snapshot().revision

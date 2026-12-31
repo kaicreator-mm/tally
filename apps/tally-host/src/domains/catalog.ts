@@ -1,3 +1,4 @@
+import {datasetExtension} from '../../../../packages/tally-data-business/src/extension.ts'
 import {generalSteps,generalCards} from '../../../../packages/tally-engineering-business/src/general.ts'
 import {softwareSteps,softwareCards} from '../../../../packages/tally-software-business/src/extension.ts'
 import {createHash} from 'node:crypto'
@@ -31,11 +32,13 @@ const previous:Manifest[]=available.map(p=>{
 })
 // Keep the exact R10.4 descriptors for replay, never silently reissue an old lock.
 export const previousRegistry=catalog(previous)
-export const manifests:Manifest[]=previous.map(p=>{
+const foundation:Manifest[]=previous.map(p=>{
   if(p.id==='engineering')return {...p,version:'0.2.0',steps:generalSteps,cards:generalCards}
   if(p.id==='software')return {...p,version:'0.2.0',steps:softwareSteps,cards:softwareCards}
   return p
 })
+export const foundationRegistry=catalog(foundation)
+export const manifests=foundation.map(p=>p.id==='data'?datasetExtension(p):p)
 export function ordered(nodes:Step[]){
   unique(nodes.map(n=>n.id))
   const done=new Set<string>(),result:Step[]=[]
