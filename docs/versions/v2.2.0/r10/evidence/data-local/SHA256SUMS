@@ -1,4 +1,5 @@
 5321731ba37bfc5b29233fd70843869de9441c7837396e3ad02b3d149b5d8c59 *./browser.log
+53627f90439203f579dcc6bc9b52597222acc46cebd24fc0df00354b9c95b66f *./ci-after-push.json
 81943715f847aeb5b2fc3465221ebae39de65015e7426905290a5182604a7748 *./cutover-smoke.log
 4f425965e8d6b2eaff1a68d99636130577e2b204a396f0e20b58bee6793cc3be *./data-proof-regression-initial-failure.log
 de0345ab55735334cd01931cdc7caeeed043c255ecc599bc722730f3bffbab95 *./data-proof-regression.log
@@ -27,7 +28,7 @@ f3dd0cf8c088f22189f52fe9446eb4d366d327437ea71cbd200081161b518c57 *./teacher-real
 b56efeda22479c51a31382b0bce8fa34ff3fded06c8259326a9c82874590bb88 *./teacher-real-replay-2.log
 e32284461303c8b8bc45caf08b308e02fab742126dcfdcfefc8535060c0f7054 *./teacher-real-wrong-language.log
 53ea089ecb022688ea09cba40533f1c15a748d0211508b765944b8031e2bf375 *./teacher-real.json
-be11f299d4a6bea77452cf57b96ac0b7c6545a15578cb99cfa106199e2da7ce7 *./validation-summary.json
+153eca98d0e4b291835ded9fe9bcf3fd840f2ab44b3a0eeabbb50b30ae223f08 *./validation-summary.json
 a891d5b7cee6cf708cac6c5cb7695c18a8974efda2bdcde1840a538b91cb7df6 *./web-build.log
 28b12f0880df842c8e825d77d8b20c4f7807663366cfb7727f2b709b6cff7255 *./web-tests.log
 e5f74419c20ea9485bafca1faca927646a64524ac8fec0fd037501645cf777b5 *./web-typecheck-driver-failure.log

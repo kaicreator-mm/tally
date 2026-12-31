@@ -102,6 +102,7 @@ Windows 真实安装版依次完成需求锁定、方案五步流、执行生成
 
 - **ENV_BLOCKED：** 兼容的公开 HF FIT 数据未找到；Windows 100%/125%/150% 实际系统缩放沿用同主机既有 `DISPLAY_SCALE_COMBOBOX_NOT_FOUND` 阻塞，本轮未改变系统设置，也未用 viewport/DPR 冒充。
 - **NOT_RUN：** 真实 UNKNOWN 计费重试、供应商账单回读、模型权重、训练、GPU、R10.8、独立 exact-source 审核、Release Qualification、合并和发布。
+- **CI = NOT_TRIGGERED：** 推送后远端 HEAD 已回读；GitHub statuses/check-runs 均为 0，Woodpecker 最近 100 条中 exact-SHA 流水线为 0。`.woodpecker/ci.yaml:3-5,46-47` 的 push/pull_request 与 manual 均只接受 `main`、`version/*`，当前 `planning/*` 被过滤；无失败流水线，Google Drive 错误日志为 NOT_REQUIRED。[回执](evidence/data-local/ci-after-push.json)。
 - 生产构建继续有大 chunk 提示；不影响退出码，未为消提示改变打包范围。
 - 证据只含合成账号/数据、公开元数据、摘要和脱敏日志/截图；不含密钥、保护集原文、私有 SDK、SQLite、锁、node_modules、原始 HF 下载或真实用户数据。
 - 所有 JSON 已重新解析；本机路径与密钥模式扫描无实际残留。`SHA256SUMS` 覆盖证据目录全部文件（自身除外）。
