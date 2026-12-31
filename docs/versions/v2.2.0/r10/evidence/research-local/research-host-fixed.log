@@ -1,0 +1,20 @@
+✔ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (3183.4088ms)
+✔ cross-project registrations and registrations from another locked plan cannot authorize observations (346.8098ms)
+✔ an accepted registration cannot be used after its original input proof is tampered (247.6923ms)
+✔ changing an accepted design and reattaching its review SHA cannot bypass the frozen body digest (272.6489ms)
+✔ legal bilingual preregistration freezes the complete design and rejects duplicate samples or a missing direction (5.2622ms)
+✔ duplicate arms, unknown samples, protocol and budget drift, illegal or empty metrics fail closed (2.2958ms)
+✔ missing arms, failures, STOPPED and negative or qualified results retain their distinct semantics (1.8067ms)
+✔ direction metrics, scenario coverage, sample families and Unicode NFC terminology stay independent (0.95ms)
+✔ one-direction improvement cannot hide regression in the other direction or hide it in a higher average (1.2051ms)
+✔ prior plan remains valid and translation is an optional peer (1.9927ms)
+✔ budget and protocol drift, duplicate and missing arms, failed runs and term violations (1.9057ms)
+✔ aggregate improvement cannot hide a loss in Burmese to Chinese (0.2526ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3997.0094

@@ -1,0 +1,13 @@
+✔ legal bilingual preregistration freezes the complete design and rejects duplicate samples or a missing direction (4.7349ms)
+✔ duplicate arms, unknown samples, protocol and budget drift, illegal or empty metrics fail closed (2.5083ms)
+✔ missing arms, failures, STOPPED and negative or qualified results retain their distinct semantics (1.4248ms)
+✔ direction metrics, scenario coverage, sample families and Unicode NFC terminology stay independent (0.6211ms)
+✔ one-direction improvement cannot hide regression in the other direction or hide it in a higher average (0.493ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 163.6032

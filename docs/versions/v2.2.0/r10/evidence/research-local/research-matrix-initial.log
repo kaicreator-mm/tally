@@ -1,0 +1,35 @@
+✔ legal bilingual preregistration freezes the complete design and rejects duplicate samples or a missing direction (3.3206ms)
+✔ duplicate arms, unknown samples, protocol and budget drift, illegal or empty metrics fail closed (1.2142ms)
+✔ missing arms, failures, STOPPED and negative or qualified results retain their distinct semantics (1.2565ms)
+✖ direction metrics, scenario coverage, sample families and Unicode NFC terminology stay independent (0.9946ms)
+✔ one-direction improvement cannot hide regression in the other direction or hide it in a higher average (0.5256ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.2422
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\research-matrix.test.mjs:65:1
+✖ direction metrics, scenario coverage, sample families and Unicode NFC terminology stay independent (0.9946ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+  'ရန်ကုန်'
+      at TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/research-matrix.test.mjs:72:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ရန်ကုန်',
+    expected: 'ရန်ကုန်',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

@@ -61,3 +61,16 @@ R10.1–R10.4 生产源码未改动，P0/P1/P2=0。新增 Windows、迁移驱动
 11. **导出证据不应包含模型权重。** Chrome 下载需要验证导出字节与已验收正文一致，但归档只保留 SHA-256、artifact digest 和重载评分；临时适配器文件随隔离目录清理。
 
 本轮身份、修复矩阵、真实 CPU 旅程、剩余 P2 与阻塞项见 [MODEL_LOCAL_VALIDATION.md](MODEL_LOCAL_VALIDATION.md)。
+
+## R10.9 研究、翻译与跨项目协作增量经验
+
+1. **预注册冻结必须同时绑定正文、原始 proof 和验收 review。** 只检查 `hash(body)` 与 `review.sha`，会在 proof 被改写，或正文与 review 被同步重挂时放行实验。Research 验收应保存 proofDigest，proof 应保存正文 output 摘要，compare 再共同核对计划、来源和三者身份。
+2. **受控回放与单成果自证是两种能力。** 重算未胜出臂和 RETENTION 必须提供原始授权 FIT/DEV/RETENTION、相同 CPU/Python/训练模块、recipe/seed 和输入锁；即使 FULL_CPU_REPLAY 全通过，也不能把只有胜出 adapter 的单份成果写成可独立重算。
+3. **跨领域 UI 旅程要实际走“基于成果创建项目”。** 手工创建项目再 link 不能证明 recipe、score-dev、compare 的自动绑定。真实驱动应从三次成果页进入后续项目，并逐项核对来源项目、版本、成果 ID 和 SHA。
+4. **Translation 不能只在 Research 末端挂名。** Data 锁应产出方向/样本族 coverage，Model 锁应记录训练方向，Research 再分别计算双向质量与资源资格；只验证最后的双向报告会漏掉前两层合同。
+5. **Python 驱动要避免循环变量覆盖上游夹具。** 研究循环复用 `sample` 覆盖了 FIT 行，后续旧项目 worker 按预期失败。持久 domain_attempts 与最小原始字段对照比盲目改产品更快定位；不同数据域使用具名变量。
+6. **React 组件测试既要等挂载，也要等业务同步点。** `root.render` 后立即 fill 可能写入上一张表单，点击后立即读保存值也存在竞态。等待领域字段出现，再等待 fixture 的实际保存调用；原生 `checkValidity()` 与 invalid 字段可帮助区分事件缺陷和驱动时序。
+7. **回放合同按实际导出面写断言。** 训练成果是 E1/E2，完整回放是 arms/selection；凭相似概念猜字段会把成功回放误报为 KeyError。写驱动前读 worker 的真实返回结构。
+8. **撤权测试还要验证恢复授权。** 最上游撤权时所有下游及 manifest 应 403，独立研究不受影响；恢复后必须重读历史链接、成果 SHA 和报告来源，不能只验证“又能打开页面”。
+
+本轮身份、两项 P1 修复、四状态矩阵、双向质量、受控回放和 55 项真实安装版检查见 [RESEARCH_LOCAL_VALIDATION.md](RESEARCH_LOCAL_VALIDATION.md)。

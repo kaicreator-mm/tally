@@ -1,0 +1,4 @@
+VALIDATED_SOURCE_HEAD=2fd36c8c116cc6157f19c78bdc824f515cfe67c7
+COMMAND=node tests/v220/cutover/smoke.mjs
+{"pin":"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac","files":956,"browser":false,"restored":true,"driftRefused":true}
+EXIT=0

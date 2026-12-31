@@ -1,0 +1,26 @@
+SOURCE_HEAD=ce70e8a34c08682703aaae137365db73de92e089
+COMMAND=CHROMIUM_PATH=<real Chrome> R10_EVIDENCE_DIR=<archive> python tests/v220/nodes/R10/windows.py
+Traceback (most recent call last):
+  File "C:\xDev\kAiCreator\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 1095, in <module>
+    run()
+    ~~~^^
+  File "C:\xDev\kAiCreator\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 930, in run
+    api.write(data_scope, 'produce', task='screen-fit', label='old-project-still-operable',
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              body=json.dumps({'source': {'kind': 'local', 'locator': 'fixture',
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                          'revision': '1', 'license': 'CC0', 'purpose': 'FIT'},
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                               'rows': [sample], 'protected': []}, ensure_ascii=False))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\xDev\kAiCreator\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 65, in write
+    return self.post({**scope, 'revision': current['revision'], 'action': action, **body})
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\xDev\kAiCreator\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 52, in post
+    return self.request('POST', path, body=body, status=status)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\xDev\kAiCreator\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 41, in request
+    assert status is None or response.status == status, (method, path, response.status, info)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('POST', 'engineering', 409, {'error': {'code': 'CONFLICT', 'traceId': '66078dc9-cc85-49ae-901d-8b0262f56ce4', 'retryable': False, 'actions': []}})
+EXIT=1
