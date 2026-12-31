@@ -142,6 +142,16 @@ test('retention recovery receipt remains bound to actual arms and scores',async(
  coordinated.E2.label='D2'
  coordinated.recovery.receipt.decision='CANDIDATE_ONLY'
  await assert.rejects(rescore(coordinated),'tie cannot become a D2 recovery winner')
+ const forged=structuredClone(tie)
+ forged.E1[0].loss+=1
+ forged.E2.label='D2'
+ forged.recovery.receipt.decision='CANDIDATE_ONLY'
+ forged.comparison.result_digest=sha(forged.E1)
+ await assert.rejects(rescore(forged),'identical candidates cannot fabricate different arm losses')
+ const held=structuredClone(tie)
+ held.recovery.losses[0]+=1
+ held.recovery.receipt.result_digest=sha(held.recovery.losses)
+ await assert.rejects(rescore(held),'identical candidates cannot fabricate different retention losses')
  const invalidLabel=structuredClone(tie)
  invalidLabel.E2.label='OTHER'
  invalidLabel.recovery.receipt.decision='CANDIDATE_ONLY'

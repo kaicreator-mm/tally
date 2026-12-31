@@ -191,6 +191,9 @@ def rescore(raw):
             "wrong arms")
     require(all(a["updates"] == arms[0]["updates"] and a["protocol"] == protocol for a in arms),
             "wrong arm protocol or budget")
+    identical_candidates = len(arms) == 2 and arms[0]["candidate"] == arms[1]["candidate"]
+    require(not identical_candidates or arms[0]["loss"] == arms[1]["loss"],
+            "identical candidates have different DEV losses")
     if len(arms) == 2:
         require(model["D2"] == arms[1]["candidate"] and model["D2Reason"] is None, "wrong D2 receipt")
     else:
@@ -206,6 +209,8 @@ def rescore(raw):
         losses = recovery["losses"]
         require(type(losses) is list and len(losses) == 2 and
                 all(type(x) in (int,float) and isfinite(x) for x in losses), "wrong retention scores")
+        require(not identical_candidates or losses[0] == losses[1],
+                "identical candidates have different retention losses")
         d2_wins = arms[1]["loss"] < arms[0]["loss"]
         decision = "CANDIDATE_ONLY" if d2_wins and losses[1] <= losses[0] else "ROLLBACK_TO_BASELINE"
         winner = arms[1] if decision == "CANDIDATE_ONLY" else arms[0]
