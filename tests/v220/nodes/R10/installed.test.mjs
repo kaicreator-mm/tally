@@ -98,9 +98,31 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
   assert.equal(restored.kind,'applied')
  }
  const model=await read({...b,previewType:'model.finetune'})
- assert.deepEqual(model.missing,['training'])
+ assert.deepEqual(model.missing,[])
  await post(b,'pin',{...pin,type:'model.finetune',digest:model.digest})
  await post(b,'produce',{task:'recipe',label:'recipe',body:'{}'},409)
+ const dev=[{...sample,role:'DEV_SELECTION',id:'dev',group:'dev',source:'早安'}]
+ const spec={base:'copy-prior-v1',tokenizer:'unicode-char-v1',seed:1,device:'cpu',steps:4,rank:2,recovery:true,dev}
+ const train=async(label,args,status=200)=>post(b,'produce',{task:'recipe',label,body:JSON.stringify({...spec,...args})},status)
+ await train('pause',{pause:true})
+ const paused=(await read(b)).outputs[0]
+ assert.equal(JSON.parse(paused.body).state,'paused')
+ await train('wrong',{seed:2,resume:paused.id},409)
+ await train('resume',{resume:paused.id})
+ const trained=(await read(b)).outputs[0]
+ assert.equal(trained.kind,'model')
+ await train('duplicate',{resume:paused.id},409)
+ await train('full',{})
+ const full=JSON.parse((await read(b)).outputs[0].body)
+ assert.deepEqual(JSON.parse(trained.body).E1,full.E1)
+ assert.equal(full.E1.length,2)
+ await post(b,'accept',{id:trained.id,sha:trained.sha,reason:'CPU only'})
+ const c=await make('Score')
+ await post(c,'link',{source:b.projectId,sourceVersion:b.versionId,id:trained.id,kind:'model',task:'score-dev'})
+ const scoring=await read({...c,previewType:'model.evaluate'})
+ await post(c,'pin',{...pin,type:'model.evaluate',digest:scoring.digest})
+ await post(c,'produce',{task:'score-dev',label:'dev',body:JSON.stringify(dev)})
+ assert.deepEqual(JSON.parse((await read(c)).outputs[0].body).selection,full.E2)
  await post(b,'unpin',{digest:model.digest,confirm:true})
  assert.equal((await read(b)).extension.plan,null)
  const {items:history}=await read({...b,history:'plans'})

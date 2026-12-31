@@ -1,3 +1,4 @@
+import {modelExtension} from '../../../../packages/tally-model-business/src/extension.ts'
 import {datasetExtension} from '../../../../packages/tally-data-business/src/extension.ts'
 import {generalSteps,generalCards} from '../../../../packages/tally-engineering-business/src/general.ts'
 import {softwareSteps,softwareCards} from '../../../../packages/tally-software-business/src/extension.ts'
@@ -38,7 +39,9 @@ const foundation:Manifest[]=previous.map(p=>{
   return p
 })
 export const foundationRegistry=catalog(foundation)
-export const manifests=foundation.map(p=>p.id==='data'?datasetExtension(p):p)
+const dataPacks=foundation.map(p=>p.id==='data'?datasetExtension(p):p)
+export const dataRegistry=catalog(dataPacks)
+export const manifests=dataPacks.map(p=>p.id==='model'?modelExtension(p):p)
 export function ordered(nodes:Step[]){
   unique(nodes.map(n=>n.id))
   const done=new Set<string>(),result:Step[]=[]
@@ -94,6 +97,12 @@ export function resolve(cat:ReturnType<typeof catalog>,type:string,facets:string
   const knowledge=[...selected.flatMap(p=>p.id==='engineering'&&main.id!==p.id?[]:p.cards),...experience.filter(c=>domains.includes(c.key.split('.')[0]!))]
   // Shared engineering support must not schedule a second primary workflow.
   const nodes=ordered(selected.flatMap(p=>p.id==='engineering'&&main.id!==p.id&&p.version==='0.2.0'?[]:p.steps))
+  if(type==='model.evaluate'&&main.version==='0.2.0'){
+    const recipe=nodes.findIndex(n=>n.id==='recipe')
+    nodes.splice(recipe,1)
+    const score=nodes.findIndex(n=>n.id==='score-dev')
+    nodes[score]={...nodes[score]!,parents:['model-budget']}
+  }
   const locks=cat.locks.filter(l=>domains.includes(l.id))
   const plan={type,domains,nodes,locks,inputs,knowledge,missing,bindings,catalog:cat.digest,sdk,elements}
   return {...plan,planDigest:sha(plan)}

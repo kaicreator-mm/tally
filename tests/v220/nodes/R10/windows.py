@@ -244,9 +244,8 @@ def run():
                 assert 'engineering' in [x['id'] for x in proposal['locks']]
                 assert api.read(data_scope)['revision'] == preview_revision
                 if type_id.startswith('model.'):
-                    expect(details).to_contain_text('仅可预览，缺少执行能力')
-                    expect(details).to_contain_text('training')
-                    expect(save).to_be_disabled()
+                    assert proposal['missing'] == []
+                    expect(save).to_be_enabled()
                     continue
                 if type_id == 'engineering.general':
                     save.evaluate('el=>{el.click();el.click()}')
@@ -265,7 +264,7 @@ def run():
             checks['sixTypesPreviewAndConfirm'] = True
             checks['previewHasNoPersistentWrite'] = True
             checks['engineeringAlwaysPresent'] = True
-            checks['missingTrainingPreviewOnly'] = True
+            checks['cpuProviderPreview'] = True
 
             owner.set_viewport_size({'width': 390, 'height': 844})
             goto_requirements(data_scope)
@@ -432,13 +431,13 @@ def run():
             checks['dataOperationsJourney'] = True
 
             model_proposal = api.preview(model_scope, 'model.finetune')
-            assert model_proposal['missing'] == ['training']
+            assert model_proposal['missing'] == []
             api.write(model_scope, 'pin', type='model.finetune', facets=[],
                       digest=model_proposal['digest'], confirm=True)
             current_model = api.read(model_scope)
             api.post({**model_scope, 'revision': current_model['revision'], 'action': 'produce',
                       'task': 'recipe', 'label': 'must-not-run', 'body': '{}'}, status=409)
-            checks['missingCapabilityCannotDispatch'] = True
+            checks['invalidCpuRecipeCannotDispatch'] = True
 
             current_data = api.read(data_scope)
             api.post({**data_scope, 'revision': current_data['revision'], 'action': 'produce',

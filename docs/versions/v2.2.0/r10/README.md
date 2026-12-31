@@ -1,5 +1,7 @@
 # Tally v2.2.0 R10 · Business Domain Package 扩展架构
 
+[R10.8 模型工程领域包与 R10.7 增量审核](MODEL.md)
+
 [R10.7 数据工程领域包与验证](DATA.md)
 
 [R10.5 通用工程与 R10.6 软件迁移](GENERAL_SOFTWARE.md)

@@ -77,11 +77,15 @@ async function generate(plan,source,dir,protectedRows,{send,key,retry,online}){
   const state=existsSync(path)?parseJson(readFileSync(path,'utf8')):{identity,seedHashes,attempts:0,rows:[],pending:false}
   ensure(state.identity===identity&&state.seedHashes.every((x,i)=>x===seedHashes[i]),'CHANGED_PLAN')
   ensure(state.rows.length<=seeds.length&&state.attempts+seeds.length-state.rows.length<=budget,'BUDGET')
+  // Recheck prior outputs too. Quotes and backslashes expand on JSON export.
+  const reserved=state.rows.reduce((n,row)=>n+JSON.stringify(row.target).length-2-4096,worst.length)
+  ensure(reserved<=limit,'BATCH_LIMIT')
   state.seedHashes=seedHashes
   const save=()=>{
    writeFileSync(path+'.tmp',JSON.stringify(state),{mode:0o600,flush:true})
    renameSync(path+'.tmp',path)
   }
+  let projected=reserved
   while(state.rows.length<seeds.length){
    ensure(!state.pending||retry,'CHECK_PREVIOUS_CHARGE')
    ensure(state.attempts<budget,'BUDGET')
@@ -97,6 +101,8 @@ async function generate(plan,source,dir,protectedRows,{send,key,retry,online}){
    })))
    const choice=response.choices?.[0],target=choice?.message?.content?.trim()
    ensure(choice?.finish_reason==='stop'&&target&&target.length<=4096&&!choice.message.reasoning_content,'INCOMPLETE')
+   projected+=JSON.stringify(target).length-2-4096
+   ensure(projected<=limit,'BATCH_LIMIT')
    state.rows.push({...seeds[i],origin:'teacher',target})
    state.pending=false
    save()

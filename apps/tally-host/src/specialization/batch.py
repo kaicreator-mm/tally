@@ -84,6 +84,10 @@ def isolate(rows, held, kind, seeds=False):
             require(groups.setdefault(group, role) == role and r["id"] not in ids, "protected split")
             ids.add(r["id"])
 
+    return compare_pools(rows, held, groups, ids)
+
+
+def compare_pools(rows, held, groups, ids):
     findings = []
     compared = 0
     truncated = False

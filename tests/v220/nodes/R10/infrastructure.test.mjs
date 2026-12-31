@@ -47,6 +47,7 @@ test('typed bindings, missing or ambiguous providers, cycle and unknown slot',()
  assert.throws(()=>resolve(registry,'missing.type',[],sha([])))
  assert.throws(()=>resolve(registry,'data.dataset',['data'],sha([])))
  const models=structuredClone(manifests)
+ models.find(m=>m.id==='model').provides=[]
  const required=models.find(m=>m.id==='model').requires
  models[0].provides=required
  assert.equal(resolve(catalog(models),'model.finetune',[],sha([])).bindings.length,1)

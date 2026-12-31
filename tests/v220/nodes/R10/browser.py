@@ -23,6 +23,9 @@ window.draw=key=>root.render(<ExtensionPanel key={key} extension={{projectTypes,
 window.dataset=(en=false)=>root.render(<Engineering en={en} choices={[]} scope={{project:'p',version:'v'}}
  view="implementation" initial={{domains:['engineering','data'],steps:['screen-fit'],outputs:[],links:[],revision:1,
  extension:{plan:{locks:[{id:'data',version:'0.2.0'}]}}}} save={async x=>{window.batch=x;throw Error()}}/>)
+window.model=()=>root.render(<Engineering key="model" en={false} choices={[]} scope={{project:'m',version:'v'}}
+ view="implementation" initial={{domains:['engineering','model'],steps:['recipe'],outputs:[],links:[{task:'recipe',kind:'dataset',id:'1'}],revision:1,
+ extension:{plan:{locks:[{id:'model',version:'0.2.0'}]}}}} save={async x=>{window.cpu=x;throw Error()}}/>)
 window.draw(0)
 """
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
@@ -75,6 +78,14 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(page.locator('main')).to_contain_text('Source and isolation')
         page.locator('[name=mode]').select_option('batch')
         expect(page.locator('main')).to_contain_text('Factory batch · local / HF / teacher')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert not errors,errors
+        page.evaluate('window.model()')
+        page.locator('[name=label]').fill('pilot')
+        page.locator('[name=body]').fill('{"role":"DEV_SELECTION"}')
+        page.locator('[name=pause]').check()
+        page.get_by_role('button',name='启动 CPU 训练').click()
+        assert page.evaluate('JSON.parse(window.cpu.body).pause')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
         page.close()

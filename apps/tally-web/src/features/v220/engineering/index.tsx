@@ -1,3 +1,4 @@
+import {CpuRecipe,cpuRequest} from './CpuRecipe.tsx'
 import {Dataset,datasetBody,Quality} from './Dataset.tsx'
 import {ExtensionPanel,type Preview,type Extension} from './ExtensionPanel.tsx'
 import {Manifest,OutputFinder,type OutputPorts} from './Outputs.tsx'
@@ -29,7 +30,7 @@ type Snapshot={workflow?:JournalStep[],extension?:Extension,domains:string[],ste
 type Props={preview?:Preview,outputs?:OutputPorts,choices:Choice[],scope:Scope,en:boolean,view:string,initial:Snapshot,
  save:(body:object)=>Promise<Snapshot>,follow:(row:Output,name:string,goal:string)=>Promise<void>,
  navigate:(page:string,scope:Scope)=>void}
-const tasks=['report','milestone','screen-fit','recipe','model-ref','compare','QA']
+const tasks=['report','milestone','screen-fit','recipe','score-dev','model-ref','compare','QA']
 const sample:Record<string,string>={
  recipe:'{"rank":8,"max_steps":100,"max_new_tokens":64}',compare:'[[12,14],[19,17]]',
  'screen-fit':'{"role":"FIT","origin":"local","id":"1","group":"g","direction":"zh-my","source":"你好","target":"မင်္ဂလာပါ"}'
@@ -46,8 +47,9 @@ export function Engineering({preview,choices,scope,en,view,initial,save,follow,n
  const others=choices.filter(x=>x.project!==scope.project||x.version!==scope.version)
  const options=data.steps.filter(x=>tasks.includes(x))
  const task=options.includes(choice)?choice:(options[0]??'')
+ const train=task==='recipe'&&data.extension?.plan?.locks.some(l=>l.id==='model'&&l.version==='0.2.0')
  const labels:Record<string,string>={
- 'data-scope':t('来源与用途','Source and purpose'),'data-split':t('样本族与划分','Families and splits'),
+ 'score-dev':t('重评已交付的 CPU 模型','Rescore delivered CPU model'), 'data-scope':t('来源与用途','Source and purpose'),'data-split':t('样本族与划分','Families and splits'),
  'data-review':t('质量与隔离复核','Quality and isolation review'),'data-freeze':t('冻结版本','Freeze version'),
  milestone:t('里程碑证据','Milestone evidence'),'model-ref':t('登记模型与独立评测引用','Register model references'),report:t('研究报告','Report'),recipe:t('LoRA 训练配方','LoRA recipe'),compare:t('配对指标对比','Paired comparison'),'screen-fit':t('筛选中缅 FIT 数据','Screen FIT data'),QA:t('提取独立验收的软件','Collect verified software')}
  const batch=task==='screen-fit'&&data.extension?.plan?.locks.some(l=>l.id==='data'&&l.version==='0.2.0')
@@ -139,16 +141,17 @@ export function Engineering({preview,choices,scope,en,view,initial,save,follow,n
  <datalist id="eng-steps">{data.steps.map(x=><option key={x}>{x}</option>)}</datalist>
  <button>{t('建立依赖','Add dependency')}</button></form>}
  </>}
- {(data.workflow?view==='operations'&&data.workflow.every(x=>x.entry):view==='implementation')&&<><h3>{t('生成交付候选','Prepare a candidate')}</h3><form onSubmit={action(d=>post({action:'produce',task,label:d.get('label'),body:batch?datasetBody(d):d.get('body')}))}>
+ {(data.workflow?view==='operations'&&data.workflow.every(x=>x.entry):view==='implementation')&&<><h3>{t('生成交付候选','Prepare a candidate')}</h3><form onSubmit={action(d=>post({action:'produce',task,label:d.get('label'),body:train?cpuRequest(d):batch?datasetBody(d):d.get('body')}))}>
  <label>{t('专业任务','Domain task')}<select value={task} onChange={e=>{select(e.target.value);notice('')}}>{options.map(x=><option value={x} key={x}>{labels[x]}</option>)}</select></label>
  <label>{t('本版本内唯一名称','Unique output name')}<input name="label" required maxLength={128}/></label>
- {batch?<Dataset en={en} sample={sample['screen-fit']!}/>:task!=='QA'&&<textarea key={task} name="body" aria-label={t('输入','Input')} required maxLength={32768} placeholder={sample[task]??t('报告正文','Report text')}/>}
+ {train?<CpuRecipe en={en} outputs={data.outputs}/>:batch?<Dataset en={en} sample={sample['screen-fit']!}/>:task!=='QA'&&<textarea key={task} name="body" aria-label={t('输入','Input')} required maxLength={32768} placeholder={sample[task]??t('报告正文','Report text')}/>}
  {task==='compare'&&<p>{t('按顺序填写每组的基线值和实验值，例如 [[12,14],[19,17]]。','Enter baseline and trial values in pairs, e.g. [[12,14],[19,17]].')}</p>}
  {!batch&&task==='screen-fit'&&<p>{t('每行一个 FIT 对象。需复核或拒绝的数据只生成报告。','One FIT object per line. Flagged rows produce a report only.')}</p>}
  {task==='model-ref'&&<p>{t('输入 xModel-Ext 的 model 和 evaluation 对象。仅核对引用关系，权重与独立评测结果需另行查验。','Supply model and evaluation objects. Verify weights and actual evaluation separately.')}</p>}
- {task==='recipe'&&<p>{t('在方案中将数据集绑定到 recipe。仅校验训练参数，不启动训练。','Bind a dataset to recipe in Design. Validates parameters only.')}</p>}
+ {task==='score-dev'&&<p>{t('先将已验收的 CPU 模型绑定到 score-dev，输入原 DEV 数组（JSON）。','Bind the accepted CPU model to score-dev and provide the original DEV JSON array.')}</p>}
+ {!train&&task==='recipe'&&<p>{t('在方案中将数据集绑定到 recipe。仅校验训练参数，不启动训练。','Bind a dataset to recipe in Design. Validates parameters only.')}</p>}
  {(waiting||needsDataset)&&<p>{needsDataset?t('请先将已交付的数据集绑定到 recipe。','Link a delivered dataset to recipe first.'):t('仍在等待上游成果。','Waiting for upstream delivery.')} <button type="button" className="eng-secondary" onClick={()=>navigate('architecture',scope)}>{t('查看依赖','View dependencies')}</button></p>}
- <button disabled={!task||waiting||needsDataset}>{t('生成候选','Produce candidate')}</button></form></>}
+ <button disabled={!task||waiting||needsDataset}>{train?t('启动 CPU 训练','Start CPU training'):t('生成候选','Produce candidate')}</button></form></>}
  {(view==='testing'||view==='operations')&&<>
  <h3>{view==='operations'?t('已交付成果','Delivered outputs'):t('候选验收','Candidate review')}</h3>
  {!visible.length&&<p>{view==='operations'?t('完成候选验收后，成果将显示在这里。','Accepted candidates appear here.'):t('当前没有待验收的候选。请在执行阶段生成候选。','No candidates to review. Create a candidate in Execution.')}</p>}
@@ -156,8 +159,10 @@ export function Engineering({preview,choices,scope,en,view,initial,save,follow,n
   query={filter} change={search} count={matches.length} total={visible.length}/>}
  {matches.map(x=><details key={x.id}><summary>{x.label} · {x.kind} · {x.created.slice(0,10)}</summary>
  <p>SHA-256 · {x.sha}</p>
- {x.kind==='model'&&<p>{t('本页核对的是模型与评测的引用。摘要对应清单，未在此读取模型权重。','References only. The digest covers the manifest. Model weights have not been inspected.')}</p>}
- {x.kind==='recipe'&&<p>{t('设计配方，尚未训练。','Recipe design only. No training run.')}</p>}
+ {x.kind==='model'&&x.task==='recipe'&&<p>{t('CPU 试验适配器，DEV 选优，尚未独立评测','CPU pilot adapter, DEV selection only')} · {JSON.parse(x.body).E2.label}</p>}
+ {x.kind==='model'&&x.task!=='recipe'&&<p>{t('本页核对的是模型与评测的引用。摘要对应清单，未在此读取模型权重。','References only. The digest covers the manifest. Model weights have not been inspected.')}</p>}
+ {x.kind==='recipe'&&JSON.parse(x.body).state==='paused'&&<p>{t('已暂停，可从执行页恢复。','Paused. Resume in Execution.')}</p>}
+ {x.kind==='recipe'&&JSON.parse(x.body).state!=='paused'&&<p>{t('设计配方，尚未训练。','Recipe design only. No training run.')}</p>}
  {x.task==='screen-fit'&&<Quality proof={x.proof} en={en}/>}
  <pre>{x.body}</pre>
  <details><summary>{t('输入与验证证据','Inputs and evidence')}</summary><pre>{JSON.stringify([JSON.parse(x.inputs),JSON.parse(x.proof),x.review&&JSON.parse(x.review)],null,2)}</pre></details>

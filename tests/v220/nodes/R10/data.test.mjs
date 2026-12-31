@@ -133,3 +133,17 @@ test('teacher reserves attempts before send, resumes explicitly, never repeats c
  await assert.rejects(factory({...plan,seeds:[seed]},increment,opts),/CHANGED_PLAN/)
  await assert.rejects(factory({...plan,revision:'2'},dir,opts),/CHANGED_PLAN/)
 })
+test('teacher stops on JSON escape expansion before charging further seeds',async t=>{
+ const dir=temp(t)
+ const {origin,target,...seed}=row
+ const seeds=Array.from({length:7},(_,i)=>({...seed,id:'seed-'+i}))
+ let calls=0
+ await assert.rejects(factory({...source,kind:'teacher',seeds,budget:7},dir,{
+  online:true,key:'test-only',send:async()=>{
+   calls++
+   return Response.json({choices:[{finish_reason:'stop',message:{content:'"'.repeat(4096)}}]})
+  }
+ }),/BATCH_LIMIT/)
+ assert.equal(calls,1)
+ assert.equal(JSON.parse(readFileSync(join(dir,'checkpoint.json'),'utf8')).rows.length,0)
+})

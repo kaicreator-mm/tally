@@ -8,7 +8,7 @@ import {Refusal,type Id} from '../ports/index.ts'
 import {compose} from '../domains/official.ts'
 import {context,registry,resolve,sha,suggest} from '../domains/catalog.ts'
 import {active,dispatchActive,executeOnce,nextAttempt,lessons,locked,valid} from '../domains/state.ts'
-import type {Resolution,ArtifactPin} from '../../../../packages/tally-contracts/src/extensions.ts'
+import {parseManifestJSON,type Resolution,type ArtifactPin} from '../../../../packages/tally-contracts/src/extensions.ts'
 import {waitingCycle,type Link,type Scope} from '../../../../packages/tally-engineering-business/src/domains.ts'
 import {screened} from '../../../../packages/tally-data-business/src/index.ts'
 import {fitInputs} from '../../../../packages/tally-model-business/src/index.ts'
@@ -145,6 +145,10 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  if(plan?.type==='data.dataset'&&governed(plan.locks)&&!stale){
   state.steps=plan.nodes.map(n=>n.id)
  }
+ const cpu=plan?.locks.some(l=>l.id==='model'&&l.version==='0.2.0')
+ if(cpu&&plan?.type.startsWith('model.')){
+  state.steps=plan.nodes.map(n=>n.id).filter(id=>plan.type!=='model.evaluate'||id!=='recipe')
+ }
  const general=plan?.type==='engineering.general'&&!stale&&plan.locks.some(l=>l.id==='engineering'&&l.version==='0.2.0')
  const journal:Journal=general?JSON.parse(db.select<{journal:string}>(
   'SELECT journal FROM general_history WHERE project=? AND version=? AND pin=? ORDER BY revision DESC LIMIT 1',
@@ -252,7 +256,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   links=links.filter((_,i)=>i!==index)
  }else if(action==='produce'){
   const task=text(input.task),label=text(input.label)
-  if(!state.steps.includes(task)||!['report','milestone','screen-fit','recipe','model-ref','compare','QA'].includes(task))return fail()
+  if(!state.steps.includes(task)||!['report','milestone','screen-fit','recipe','model-ref','score-dev','compare','QA'].includes(task))return fail()
   if(general&&(!journal.retro||!['report','milestone'].includes(task)))return fail(409)
   const required=links.filter(l=>l.task===task)
   if(required.some(l=>!l.id))return fail(409)
@@ -281,7 +285,31 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
     const fit=fitInputs(inputs)
     if(task==='recipe'&&!fit.length)return fail(409)
     const batch=task==='screen-fit'&&governed(plan?.locks)
-    const run=()=>specialize(batch?'screen-batch':task,raw)
+    const training=cpu&&task==='recipe'
+    let payload=raw
+    if(training||task==='score-dev'){
+     if(!plan||!cpu||inputs.length!==1)return fail(409)
+     const source=inputs[0]!
+     let spec
+     try{spec=parseManifestJSON(raw) as Record<string,unknown>}catch{return fail()}
+     if(training){
+      if(!spec||spec.device!=='cpu'||!JSON.parse(source.proof).evidence.screen.batch)return fail(409)
+      let checkpoint
+      if(spec.resume!==undefined){
+       const prior=db.select<Row>("SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=? AND task='recipe' AND kind='recipe'",
+        [project,version,text(spec.resume)],1)[0]
+       if(!prior||hash(prior.body)!==prior.sha||JSON.parse(prior.proof).plan!==plan.planDigest)return fail(409)
+       checkpoint=JSON.parse(prior.body)
+       if(checkpoint.state!=='paused')return fail(409)
+       if(db.select("SELECT id FROM engineering_outputs WHERE project=? AND version=? AND json_extract(proof,'$.evidence.resume')=?",[project,version,spec.resume as string],1).length)return fail(409)
+      }
+      payload=JSON.stringify({spec,fit:source.body.split('\n').map(line=>JSON.parse(line)),inputs:plan.inputs,checkpoint})
+     }else{
+      if(source.kind!=='model'||source.task!=='recipe')return fail(409)
+      payload=JSON.stringify({dev:spec,model:JSON.parse(source.body)})
+     }
+    }
+    const run=()=>specialize(training?'cpu-fit':batch?'screen-batch':task,payload)
      const key:TaskKey={projectId:project as Id,versionId:version as Id,phase:plan?.nodes.find(n=>n.id===task)?.phase??'implementation',taskId:task as Id}
      const result=plan?await executeOnce(db,{
        key,
@@ -296,7 +324,11 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
        if(profile(db,scope).revision!==current.revision||inputsDigest(db,actor,links)!==plan.inputs)return fail(409)
      }) as Awaited<ReturnType<typeof run>>:await run().catch(()=>fail())
     evidence={input:hash(raw),worker:result.sha256}
-    if(task==='screen-fit'){
+    if(training||task==='score-dev'){
+     body=JSON.stringify(result.value)
+     kind=training?('adapter' in result.value?'model':'recipe'):'report'
+     evidence={worker:result.sha256,input:hash(raw),source:inputs[0]!.sha,resume:training?JSON.parse(raw).resume:undefined}
+    }else if(task==='screen-fit'){
      const {report,rows}=result.value
      kind=screened(report)?'dataset':'report'
      body=kind==='dataset'?rows.map(r=>JSON.stringify(r)).join('\n'):JSON.stringify(report)
