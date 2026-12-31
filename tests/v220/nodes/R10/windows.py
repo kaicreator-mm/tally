@@ -339,10 +339,10 @@ def run():
             goto_requirements(data_scope, second)
             race_scope = data_scope
             race_revision = api.read(race_scope)['revision']
-            race_digest = api.preview(race_scope, 'data.dataset')['digest']
+            race_digest = api.preview(race_scope, 'data.dataset', ['translation'])['digest']
             body = {'projectId': race_scope['project'], 'versionId': race_scope['version'],
                     'revision': race_revision, 'action': 'pin', 'type': 'data.dataset',
-                    'facets': [], 'digest': race_digest, 'confirm': True}
+                    'facets': ['translation'], 'digest': race_digest, 'confirm': True}
 
             def begin_pin(page, csrf):
                 page.evaluate("""body=>{window.__r10pin=fetch('/api/v1/engineering',{
@@ -424,6 +424,10 @@ def run():
             expect(pane).to_contain_text('已保存')
             accepted = next(x for x in api.read(data_scope)['outputs'] if x['id'] == row['id'])
             assert accepted['review'] is not None
+            data_coverage = json.loads(accepted['proof'])['evidence']['coverage']
+            assert data_coverage == [{'direction': 'zh-my', 'count': 1, 'families': 1},
+                                     {'direction': 'my-zh', 'count': 0, 'families': 0}]
+            checks['dataTranslationCoverageAttached'] = True
             current_model = api.read(model_scope)
             api.post({**model_scope, 'revision': current_model['revision'], 'action': 'link',
                       'source': data_scope['project'], 'sourceVersion': data_scope['version'],
@@ -449,9 +453,9 @@ def run():
             checks['acceptedArtifactBindingIdentity'] = True
             checks['followDatasetAutomaticallyBoundRecipe'] = True
 
-            model_proposal = api.preview(model_scope, 'model.finetune')
+            model_proposal = api.preview(model_scope, 'model.finetune', ['translation'])
             assert model_proposal['missing'] == []
-            api.write(model_scope, 'pin', type='model.finetune', facets=[],
+            api.write(model_scope, 'pin', type='model.finetune', facets=['translation'],
                       digest=model_proposal['digest'], confirm=True)
             current_model = api.read(model_scope)
             api.post({**model_scope, 'revision': current_model['revision'], 'action': 'produce',
@@ -548,6 +552,8 @@ def run():
             assert trained_body['export']['artifact_digest'] == trained_body['E2']['candidate']
             assert trained_body['adapter']['base'] == 'copy-prior-v1'
             assert trained_body['adapter']['tokenizer'] == 'unicode-char-v1'
+            assert json.loads(trained['proof'])['evidence']['direction'] == 'zh-my'
+            checks['modelTranslationDirectionAttached'] = True
             checks['restartResumeRealCpuTraining'] = True
 
             api.write(model_scope, 'produce', task='recipe', label='continuous-cpu',
