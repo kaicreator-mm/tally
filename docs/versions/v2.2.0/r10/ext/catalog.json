@@ -1,0 +1,343 @@
+{
+  "version": "0.1.0",
+  "types": {
+    "data.dataset": {
+      "label": "数据集建设",
+      "primary": "data",
+      "steps": [
+        "schema",
+        "clean",
+        "review",
+        "freeze"
+      ]
+    },
+    "research.study": {
+      "label": "实验研究",
+      "primary": "research",
+      "steps": [
+        "question",
+        "design",
+        "run",
+        "analyse",
+        "conclude"
+      ]
+    },
+    "research.review": {
+      "label": "文献综述",
+      "primary": "research",
+      "steps": [
+        "question",
+        "synthesis",
+        "conclude"
+      ]
+    },
+    "model.train": {
+      "label": "模型训练",
+      "primary": "model",
+      "steps": [
+        "inspect",
+        "bind",
+        "init",
+        "pilot",
+        "train",
+        "select",
+        "test",
+        "export"
+      ]
+    },
+    "model.finetune": {
+      "label": "模型微调",
+      "primary": "model",
+      "steps": [
+        "base",
+        "bind",
+        "adapt",
+        "pilot",
+        "tune",
+        "select",
+        "test",
+        "export"
+      ]
+    },
+    "model.evaluate": {
+      "label": "模型评测",
+      "primary": "model",
+      "steps": [
+        "base",
+        "test"
+      ]
+    },
+    "model.compress": {
+      "label": "模型压缩",
+      "primary": "model",
+      "steps": [
+        "base",
+        "compress",
+        "benchmark",
+        "export"
+      ]
+    }
+  },
+  "skills": {
+    "schema": {
+      "goal": "定义记录、键与许可用途",
+      "knowledge": [
+        "D01",
+        "D02"
+      ],
+      "output": "schema"
+    },
+    "generate": {
+      "goal": "按场景分层生成样本",
+      "knowledge": [
+        "D03",
+        "D08"
+      ],
+      "output": "candidates"
+    },
+    "clean": {
+      "goal": "清洗对齐并保留来源",
+      "knowledge": [
+        "D04",
+        "D05",
+        "D10"
+      ],
+      "output": "normalized"
+    },
+    "review": {
+      "goal": "审核质量与分布",
+      "knowledge": [
+        "D06",
+        "D07",
+        "D08"
+      ],
+      "output": "quality"
+    },
+    "isolate": {
+      "goal": "按来源族检查数据划分",
+      "knowledge": [
+        "D09",
+        "D11"
+      ],
+      "output": "split-report"
+    },
+    "freeze": {
+      "goal": "冻结可回读数据版本",
+      "knowledge": [
+        "D11",
+        "D12"
+      ],
+      "output": "dataset"
+    },
+    "question": {
+      "goal": "确定问题与证据边界",
+      "knowledge": [
+        "R01",
+        "R02"
+      ],
+      "output": "question"
+    },
+    "design": {
+      "goal": "登记假设、对照与混杂因素",
+      "knowledge": [
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08"
+      ],
+      "output": "protocol"
+    },
+    "run": {
+      "goal": "记录各次实验状态",
+      "knowledge": [
+        "R09",
+        "R11"
+      ],
+      "output": "observations"
+    },
+    "analyse": {
+      "goal": "比较配对指标及反例",
+      "knowledge": [
+        "R06",
+        "R07",
+        "R10"
+      ],
+      "output": "analysis"
+    },
+    "synthesis": {
+      "goal": "综合来源及相反结论",
+      "knowledge": [
+        "R02",
+        "R04",
+        "R08"
+      ],
+      "output": "synthesis"
+    },
+    "conclude": {
+      "goal": "陈述结论与局限",
+      "knowledge": [
+        "R11",
+        "R12"
+      ],
+      "output": "report"
+    },
+    "inspect": {
+      "goal": "检查结构与未训练基线",
+      "knowledge": [
+        "M01",
+        "M02",
+        "M03"
+      ],
+      "output": "architecture"
+    },
+    "base": {
+      "goal": "确认基模、词表及基线",
+      "knowledge": [
+        "M02",
+        "M03",
+        "M16"
+      ],
+      "output": "baseline"
+    },
+    "bind": {
+      "goal": "检查训练输入用途与隔离",
+      "knowledge": [
+        "M04"
+      ],
+      "output": "fit-view"
+    },
+    "init": {
+      "goal": "选择初始化与训练预算",
+      "knowledge": [
+        "M05",
+        "M08"
+      ],
+      "output": "train-recipe"
+    },
+    "adapt": {
+      "goal": "确定监督目标和适配参数",
+      "knowledge": [
+        "M06",
+        "M07",
+        "M08"
+      ],
+      "output": "adapter-recipe"
+    },
+    "pilot": {
+      "goal": "完成试训、保存与恢复检查",
+      "knowledge": [
+        "M15",
+        "M17"
+      ],
+      "output": "pilot-report"
+    },
+    "train": {
+      "goal": "训练并记录各检查点",
+      "knowledge": [
+        "M05",
+        "M08",
+        "M15"
+      ],
+      "output": "checkpoint"
+    },
+    "tune": {
+      "goal": "微调并回读可训练模块",
+      "knowledge": [
+        "M06",
+        "M07",
+        "M08"
+      ],
+      "output": "adapter"
+    },
+    "select": {
+      "goal": "同协议开发集选优",
+      "knowledge": [
+        "M16",
+        "M17"
+      ],
+      "output": "selected"
+    },
+    "test": {
+      "goal": "对固定候选独立评价",
+      "knowledge": [
+        "M16"
+      ],
+      "output": "evaluation"
+    },
+    "compress": {
+      "goal": "选择压缩方法并生成实物",
+      "knowledge": [
+        "M12",
+        "M13",
+        "M14"
+      ],
+      "output": "compressed"
+    },
+    "benchmark": {
+      "goal": "同设备复测速度与质量",
+      "knowledge": [
+        "M16",
+        "M18"
+      ],
+      "output": "benchmark"
+    },
+    "export": {
+      "goal": "干净环境重载并登记依赖",
+      "knowledge": [
+        "M19",
+        "M20"
+      ],
+      "output": "model"
+    },
+    "tokenizer": {
+      "goal": "保留原词表对照并验证新词向量",
+      "knowledge": [
+        "M09",
+        "M17"
+      ],
+      "output": "tokenizer-study"
+    },
+    "distill": {
+      "goal": "绑定教师来源与无蒸馏基线",
+      "knowledge": [
+        "M10"
+      ],
+      "output": "teacher-view"
+    },
+    "preference": {
+      "goal": "将偏好分支转为可比开发集报告",
+      "knowledge": [
+        "M11",
+        "M16"
+      ],
+      "output": "preference-report"
+    },
+    "translation-data": {
+      "goal": "核对场景、术语及语域",
+      "knowledge": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07"
+      ],
+      "output": "alignment"
+    },
+    "translation-eval": {
+      "goal": "逐方向检查语义和事实",
+      "knowledge": [
+        "T01",
+        "T03",
+        "T07",
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "output": "translation-report"
+    }
+  }
+}

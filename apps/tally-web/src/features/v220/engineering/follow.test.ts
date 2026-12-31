@@ -87,3 +87,13 @@ test('an interrupted request cannot overwrite a different configuration',async()
  await assert.rejects(call(f.ports),/FOLLOW_CONFIGURE/)
  assert.deepEqual(f.state,before)
 })
+
+test('CPU candidates and evaluation reports hand off to separate downstream projects',async()=>{
+ for(const [kind,task,domain,consumer] of [['model','recipe','model','score-dev'],['report','score-dev','research','compare']] as const){
+  const f=fixture({loseLinkResponse:true})
+  const create=()=>followOutput(source,{...row,kind,task},'Study','Review','Evidence',f.ports)
+  assert.deepEqual(await create(),await create())
+  assert.deepEqual(f.state.domains,['engineering',domain])
+  assert.deepEqual(f.state.links.map(l=>l.task),[consumer])
+ }
+})

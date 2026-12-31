@@ -1,0 +1,12 @@
+SOURCE_HEAD=44711c3bc243f64bcbdfb25677d835a9695267d0
+COMMAND=node scripts/v220/verify.mjs --task R10 
+
+> @kaicreator/tally-host@0.0.0-v2-development typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @kaicreator/tally-contracts@2.2.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+{"task":"R10","mode":"full","discovered":25,"passed":25,"failed":0,"skipped":0,"checks":[{"name":"node:test","exit":0},{"name":"apps/tally-host typecheck","exit":0},{"name":"packages/tally-contracts typecheck","exit":0}],"exitCode":0,"reason":"SOURCE_CHECKS_PASSED"}
+EXIT=0

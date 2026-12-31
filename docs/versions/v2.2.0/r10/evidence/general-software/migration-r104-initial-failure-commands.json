@@ -1,0 +1,150 @@
+[
+  {
+    "args": [
+      "<HOME>\\AppData\\Local\\fnm_multishells\\22264_1798703491563\\node.EXE",
+      "-v"
+    ],
+    "cwd": "<WORKSPACE>",
+    "exit": 0,
+    "stdout": "v24.21.0\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "<R104_SOURCE>",
+    "exit": 0,
+    "stdout": "3256db6b136dc088b94525c0906b3066b5587975\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "<R104_SOURCE>",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "<WORKSPACE>",
+    "exit": 0,
+    "stdout": "6333748f1f561d65f9cbf2f5f60ac8bdd9e47073\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "<WORKSPACE>",
+    "exit": 0,
+    "stdout": " M tests/v220/nodes/R10/windows.py\n?? docs/versions/v2.2.0/r10/evidence/general-software/\n?? tests/v220/nodes/R10/general-recovery.test.mjs\n?? tests/v220/nodes/R10/migration-r104.py\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "scripts/v220/package/stage.mjs",
+      "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\R10.4 安装"
+    ],
+    "cwd": "<R104_SOURCE>",
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 173 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-zHk1ED/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-zHk1ED/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-zHk1ED/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-zHk1ED/\u001b[22m\u001b[36massets/ElementDirectory-BbCuJNpn.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-zHk1ED/\u001b[22m\u001b[36massets/index-Cas2rQth.js             \u001b[39m\u001b[1m\u001b[33m692.22 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 238.64 kB\u001b[22m\n\u001b[32m✓ built in 2.03s\u001b[39m\n{\"pin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"files\":948,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "scripts/v220/package/stage.mjs",
+      "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\当前 安装"
+    ],
+    "cwd": "<WORKSPACE>",
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 173 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-LP8oey/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-LP8oey/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-LP8oey/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-LP8oey/\u001b[22m\u001b[36massets/ElementDirectory-tOEA_d9f.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/.tally-stage-LP8oey/\u001b[22m\u001b[36massets/index-DzcSjnSm.js             \u001b[39m\u001b[1m\u001b[33m694.31 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 239.47 kB\u001b[22m\n\u001b[32m✓ built in 2.10s\u001b[39m\n{\"pin\":\"dad5d86b0b477a32eca0639076af8f0a580d0f6ae0dc24fcbc9cb806b7144f2e\",\"files\":950,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\R10.4 安装\\scripts\\v220\\package\\start.mjs",
+      "init",
+      "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\原始 R10.4 数据",
+      "58396",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "cwd": "<R104_SOURCE>",
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:58396\",\"pin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"generation\":1,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": "",
+    "ready": {
+      "origin": "http://127.0.0.1:58396",
+      "pin": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+      "generation": 1,
+      "directLlm": {
+        "profiles": {}
+      }
+    },
+    "stoppedViaStdin": true
+  },
+  {
+    "args": [
+      "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "--input-type=module",
+      "-e",
+      "const {parseTaskKey}=await import(process.env.TASK_KEY_MODULE_URL);const r=parseTaskKey(JSON.parse(process.env.TASK_KEY_JSON));if(!r.ok){console.error(JSON.stringify(r));process.exit(1)}console.log(JSON.stringify(r.value));"
+    ],
+    "cwd": "<WORKSPACE>",
+    "exit": 0,
+    "stdout": "{\"projectId\":\"e33aae79-ba2c-4cbd-b304-d2c659b5e2ba\",\"versionId\":\"dd5bd09c-93fd-47bb-8d63-2f363c144d56\",\"phase\":\"implementation\",\"taskId\":\"D1\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\当前 安装\\scripts\\v220\\package\\start.mjs",
+      "open",
+      "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\未切换直开副本",
+      "58423",
+      "dad5d86b0b477a32eca0639076af8f0a580d0f6ae0dc24fcbc9cb806b7144f2e"
+    ],
+    "cwd": "<WORKSPACE>",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "file:///<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:153\n  if(generation.mode!=='ACTIVE'||generation.build!==pin)throw Error('FENCED')\n                                                              ^\n\nError: FENCED\n    at startInstalled (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:153:63)\n    at async file:///<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:187:24\n\nNode.js v24.21.0\n",
+    "timedOut": false
+  },
+  {
+    "args": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "<R104_SOURCE>",
+    "exit": 0,
+    "stdout": "3256db6b136dc088b94525c0906b3066b5587975\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "<R104_SOURCE>",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "kind": "local",
+  "locator": "synthetic-r107-local",
+  "revision": "v1",
+  "license": "CC0-1.0",
+  "rows": 2,
+  "protectedRows": 0,
+  "batchSha256": "e83e52a791f6d3d06d7cc337901171ad7076592308a13ba8b0a5693204a37682",
+  "initialDriverFailure": "OUTPUT_PARENT_MISSING",
+  "initialFailureExit": 1,
+  "correctedRunExit": 0,
+  "online": false
+}

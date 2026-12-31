@@ -1,0 +1,2632 @@
+[
+  {
+    "id": "agent.context.window",
+    "aliases": [],
+    "symbol": "fitHistory",
+    "package": "@kaicreator/de-agent",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "history-budget-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "recent-turns-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Intelligence",
+    "family": "Context",
+    "description": "上下文窗口和历史预算"
+  },
+  {
+    "id": "agent.handoff.package",
+    "aliases": [],
+    "symbol": "handoffPackage",
+    "package": "@kaicreator/de-exchange",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "handoff-request-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "handoff-result-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Operation",
+    "family": "Exchange",
+    "description": "交接包、交换状态机与传输，分离 Agent 交接约定"
+  },
+  {
+    "id": "agent.llm.fields",
+    "aliases": [],
+    "symbol": "parseReply",
+    "package": "@kaicreator/de-agent",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "reply-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "string-fields-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Intelligence",
+    "family": "Model",
+    "description": "路由及回复字段解析，不含推理"
+  },
+  {
+    "id": "agent.llm.route",
+    "aliases": [],
+    "symbol": "selectModel",
+    "package": "@kaicreator/de-agent",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "policy-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "selection-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Intelligence",
+    "family": "Model",
+    "description": "路由及回复字段解析，不含推理"
+  },
+  {
+    "id": "artifact.exchange",
+    "aliases": [],
+    "symbol": "exchange",
+    "package": "@kaicreator/de-exchange",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "exchange-request-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "exchange-result-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Operation",
+    "family": "Exchange",
+    "description": "交接包、交换状态机与传输，分离 Agent 交接约定"
+  },
+  {
+    "id": "artifact.manifest",
+    "aliases": [],
+    "symbol": "manifest",
+    "package": "@kaicreator/de-exchange",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "manifest-request-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "manifest-result-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Operation",
+    "family": "Artifact",
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
+  },
+  {
+    "id": "core.draft.sync",
+    "aliases": [],
+    "symbol": "reconcileDraft",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "draft-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "draft-sync-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Logic",
+    "family": "Draft",
+    "description": "草稿同步及状态控制"
+  },
+  {
+    "id": "core.json.canonical",
+    "aliases": [],
+    "symbol": "canonicalRowJson",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "flat-row-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "string-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Data",
+    "family": "Serialization",
+    "description": "规范化 JSON 记录"
+  },
+  {
+    "id": "data.pairs.dedup",
+    "aliases": [],
+    "symbol": "deduplicatePairs",
+    "package": "@kaicreator/de-data",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "parallel-pairs-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "parallel-pairs-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Data",
+    "family": "Dataset",
+    "description": "平行句对与跨批次去重"
+  },
+  {
+    "id": "data.text.dedup",
+    "aliases": [],
+    "symbol": "deduplicate",
+    "package": "@kaicreator/de-data",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "text-lines-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "text-lines-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Data",
+    "family": "Text",
+    "description": "文本规范化、去空行、精确去重"
+  },
+  {
+    "id": "data.text.nonempty",
+    "aliases": [],
+    "symbol": "nonempty",
+    "package": "@kaicreator/de-data",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "text-lines-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "text-lines-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Data",
+    "family": "Text",
+    "description": "文本规范化、去空行、精确去重"
+  },
+  {
+    "id": "data.text.normalize",
+    "aliases": [],
+    "symbol": "normalize",
+    "package": "@kaicreator/de-data",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "text-lines-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "text-lines-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Data",
+    "family": "Text",
+    "description": "文本规范化、去空行、精确去重"
+  },
+  {
+    "id": "engineering.testing.boundaries",
+    "aliases": [],
+    "symbol": "selectBoundaries",
+    "package": "@kaicreator/de-engineering",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "decisions-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "boundary-pairs-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Intelligence",
+    "family": "Evaluation",
+    "description": "从决策样本选择反例、边界及证据，按领域派生指标"
+  },
+  {
+    "id": "engineering.testing.counterexamples",
+    "aliases": [],
+    "symbol": "selectCounterexamples",
+    "package": "@kaicreator/de-engineering",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "observations-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "observations-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Intelligence",
+    "family": "Evaluation",
+    "description": "从决策样本选择反例、边界及证据，按领域派生指标"
+  },
+  {
+    "id": "storage.rclone",
+    "aliases": [],
+    "symbol": "rclone",
+    "package": "@kaicreator/de-exchange",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "rclone-request-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "rclone-result-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Integration",
+    "family": "Rclone",
+    "description": "rclone 参数计划与结果解析"
+  },
+  {
+    "id": "ui.chat.page",
+    "aliases": [],
+    "symbol": "chatPage",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "chat-query-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "chat-view-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Interaction",
+    "family": "Chat",
+    "description": "聊天页面、消息与交互历史"
+  },
+  {
+    "id": "ui.dag.page",
+    "aliases": [],
+    "symbol": "dagPage",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "task-graph-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "dag-view-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Interaction",
+    "family": "GraphView",
+    "description": "图布局、渲染与编辑"
+  },
+  {
+    "id": "ui.list.page",
+    "aliases": [],
+    "symbol": "listPage",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "list-query-v1",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "list-view-v1",
+        "revision": 1
+      }
+    ],
+    "use": "json-sync",
+    "runtime": [
+      "node"
+    ],
+    "effects": [],
+    "layer": "Interaction",
+    "family": "Collection",
+    "description": "列表、集合视图与状态"
+  },
+  {
+    "id": "core.graph.graphIndex",
+    "aliases": [],
+    "symbol": "graphIndex",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Graph",
+    "description": "图索引、差异及变更"
+  },
+  {
+    "id": "core.dag.analyzeDag",
+    "aliases": [],
+    "symbol": "analyzeDag",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./dag",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "DAG",
+    "description": "环诊断、分层与合法性判断"
+  },
+  {
+    "id": "core.dag.validateDag",
+    "aliases": [],
+    "symbol": "validateDag",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./dag",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "DAG",
+    "description": "环诊断、分层与合法性判断"
+  },
+  {
+    "id": "core.task-dag.bindTask",
+    "aliases": [],
+    "symbol": "bindTask",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task-dag",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Task",
+    "description": "任务输入、提交与运行投影，分离具体项目选择语义"
+  },
+  {
+    "id": "core.task-dag.selectionIndex",
+    "aliases": [],
+    "symbol": "selectionIndex",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task-dag",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Task",
+    "description": "任务输入、提交与运行投影，分离具体项目选择语义"
+  },
+  {
+    "id": "core.task-dag.projectTasks",
+    "aliases": [],
+    "symbol": "projectTasks",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task-dag",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Task",
+    "description": "任务输入、提交与运行投影，分离具体项目选择语义"
+  },
+  {
+    "id": "core.task-dag.runCursor",
+    "aliases": [],
+    "symbol": "runCursor",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task-dag",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Task",
+    "description": "任务输入、提交与运行投影，分离具体项目选择语义"
+  },
+  {
+    "id": "core.graph-change.graphDiff",
+    "aliases": [],
+    "symbol": "graphDiff",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph-change",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Graph",
+    "description": "图索引、差异及变更"
+  },
+  {
+    "id": "core.graph-change.applyChanges",
+    "aliases": [],
+    "symbol": "applyChanges",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph-change",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Graph",
+    "description": "图索引、差异及变更"
+  },
+  {
+    "id": "core.graph-store.memoryGraphStore",
+    "aliases": [],
+    "symbol": "memoryGraphStore",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph-store",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "Storage",
+    "description": "内存与 SQLite 的图持久化和宿主事务，尚非通用记录库"
+  },
+  {
+    "id": "core.graph-store.sqliteGraphStore",
+    "aliases": [],
+    "symbol": "sqliteGraphStore",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph-store",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "Storage",
+    "description": "内存与 SQLite 的图持久化和宿主事务，尚非通用记录库"
+  },
+  {
+    "id": "core.graph-store.graphService",
+    "aliases": [],
+    "symbol": "graphService",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph-store",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Graph",
+    "description": "图提案与审核服务需分离审核政策"
+  },
+  {
+    "id": "ui.graph.mountGraph",
+    "aliases": [],
+    "symbol": "mountGraph",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "GraphView",
+    "description": "图布局、渲染与编辑"
+  },
+  {
+    "id": "ui.graph.renderers",
+    "aliases": [],
+    "symbol": "renderers",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "GraphView",
+    "description": "图布局、渲染与编辑"
+  },
+  {
+    "id": "ui.graph.layeredLayout",
+    "aliases": [],
+    "symbol": "layeredLayout",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "GraphView",
+    "description": "图布局、渲染与编辑"
+  },
+  {
+    "id": "ui.graph-editor.draftJournal",
+    "aliases": [],
+    "symbol": "draftJournal",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph-editor",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "GraphView",
+    "description": "图布局、渲染与编辑"
+  },
+  {
+    "id": "ui.graph-editor.mountGraphEditor",
+    "aliases": [],
+    "symbol": "mountGraphEditor",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./graph-editor",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "GraphView",
+    "description": "图布局、渲染与编辑"
+  },
+  {
+    "id": "ui.task-dag.mountTaskDag",
+    "aliases": [],
+    "symbol": "mountTaskDag",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task-dag",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "TaskView",
+    "description": "任务卡、任务图、审核交互可派生学习与研究视图"
+  },
+  {
+    "id": "ui.task-dag.mountReview",
+    "aliases": [],
+    "symbol": "mountReview",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task-dag",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "TaskView",
+    "description": "任务卡、任务图、审核交互可派生学习与研究视图"
+  },
+  {
+    "id": "ui.task-dag.registerDagCard",
+    "aliases": [],
+    "symbol": "registerDagCard",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task-dag",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "TaskView",
+    "description": "任务卡、任务图、审核交互可派生学习与研究视图"
+  },
+  {
+    "id": "ui.editor",
+    "aliases": [],
+    "symbol": "mountEditor",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./messages",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Editor",
+    "description": "文本输入与草稿编辑"
+  },
+  {
+    "id": "core.task.definition",
+    "aliases": [],
+    "symbol": "defineTask",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Task",
+    "description": "任务定义与结构化数据流"
+  },
+  {
+    "id": "core.history.memory",
+    "aliases": [],
+    "symbol": "memoryHistory",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./history",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Application",
+    "family": "History",
+    "description": "对话历史与授权范围，提炼应用级历史合同"
+  },
+  {
+    "id": "core.history.sqlite",
+    "aliases": [],
+    "symbol": "sqliteHistory",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./history",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Application",
+    "family": "History",
+    "description": "对话历史与授权范围，提炼应用级历史合同"
+  },
+  {
+    "id": "ui.messages",
+    "aliases": [],
+    "symbol": "mountMessages",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./messages",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Chat",
+    "description": "聊天页面、消息与交互历史"
+  },
+  {
+    "id": "ui.form",
+    "aliases": [],
+    "symbol": "mountForm",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./messages",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Form",
+    "description": "字段、表单、交互回复"
+  },
+  {
+    "id": "ui.registry",
+    "aliases": [],
+    "symbol": "elementRegistry",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./messages",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Lifecycle",
+    "description": "控件注册与挂载管理"
+  },
+  {
+    "id": "ui.history",
+    "aliases": [],
+    "symbol": "messageStore",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./messages",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Chat",
+    "description": "聊天页面、消息与交互历史"
+  },
+  {
+    "id": "core.task.structured",
+    "aliases": [],
+    "symbol": "structuredTask",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Task",
+    "description": "任务定义与结构化数据流"
+  },
+  {
+    "id": "core.task.flow",
+    "aliases": [],
+    "symbol": "flowTask",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Task",
+    "description": "任务定义与结构化数据流"
+  },
+  {
+    "id": "core.task.processor",
+    "aliases": [],
+    "symbol": "taskProcessor",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Task",
+    "description": "任务输入、提交与运行投影，分离具体项目选择语义"
+  },
+  {
+    "id": "core.task.card",
+    "aliases": [],
+    "symbol": "taskCard",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "TaskView",
+    "description": "任务卡、任务图、审核交互可派生学习与研究视图"
+  },
+  {
+    "id": "core.task.submit",
+    "aliases": [],
+    "symbol": "applySubmission",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./task",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Task",
+    "description": "任务输入、提交与运行投影，分离具体项目选择语义"
+  },
+  {
+    "id": "core.fields.validateFields",
+    "aliases": [],
+    "symbol": "validateFields",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./fields",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Data",
+    "family": "Schema",
+    "description": "嵌套字段校验，待分离表单约定"
+  },
+  {
+    "id": "core.fields.interactionReply",
+    "aliases": [],
+    "symbol": "interactionReply",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./fields",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Form",
+    "description": "字段、表单、交互回复"
+  },
+  {
+    "id": "core.draft.draftController",
+    "aliases": [],
+    "symbol": "draftController",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./draft",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Logic",
+    "family": "Draft",
+    "description": "草稿同步及状态控制"
+  },
+  {
+    "id": "core.storage.scopedHistory",
+    "aliases": [],
+    "symbol": "scopedHistory",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./storage",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Application",
+    "family": "History",
+    "description": "对话历史与授权范围，提炼应用级历史合同"
+  },
+  {
+    "id": "core.storage.borrowedGraphStore",
+    "aliases": [],
+    "symbol": "borrowedGraphStore",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./storage",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "Storage",
+    "description": "内存与 SQLite 的图持久化和宿主事务，尚非通用记录库"
+  },
+  {
+    "id": "ui.form.mountFields",
+    "aliases": [],
+    "symbol": "mountFields",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./form",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Form",
+    "description": "字段、表单、交互回复"
+  },
+  {
+    "id": "ui.form.fieldRegistry",
+    "aliases": [],
+    "symbol": "fieldRegistry",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./form",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Form",
+    "description": "字段、表单、交互回复"
+  },
+  {
+    "id": "ui.editor.mountDraftEditor",
+    "aliases": [],
+    "symbol": "mountDraftEditor",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./editor",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Editor",
+    "description": "文本输入与草稿编辑"
+  },
+  {
+    "id": "ui.collection.collection",
+    "aliases": [],
+    "symbol": "collection",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./collection",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Collection",
+    "description": "列表、集合视图与状态"
+  },
+  {
+    "id": "ui.collection.mountCollection",
+    "aliases": [],
+    "symbol": "mountCollection",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./collection",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Collection",
+    "description": "列表、集合视图与状态"
+  },
+  {
+    "id": "ui.lifecycle.controlledMount",
+    "aliases": [],
+    "symbol": "controlledMount",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./lifecycle",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Lifecycle",
+    "description": "控件注册与挂载管理"
+  },
+  {
+    "id": "engineering.evaluation.sampleEvidence",
+    "aliases": [],
+    "symbol": "sampleEvidence",
+    "package": "@kaicreator/de-engineering",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./evaluation",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Intelligence",
+    "family": "Evaluation",
+    "description": "从决策样本选择反例、边界及证据，按领域派生指标"
+  },
+  {
+    "id": "data.batch.distinctBatches",
+    "aliases": [],
+    "symbol": "distinctBatches",
+    "package": "@kaicreator/de-data",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./batch",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Data",
+    "family": "Dataset",
+    "description": "平行句对与跨批次去重"
+  },
+  {
+    "id": "exchange.transport.deliverArtifact",
+    "aliases": [],
+    "symbol": "deliverArtifact",
+    "package": "@kaicreator/de-exchange",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./transport",
+    "inputs": [],
+    "outputs": [],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Exchange",
+    "description": "交接包、交换状态机与传输，分离 Agent 交接约定"
+  },
+  {
+    "id": "agent.candidate.decodeCandidate",
+    "aliases": [],
+    "symbol": "decodeCandidate",
+    "package": "@kaicreator/de-agent",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./candidate",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Intelligence",
+    "family": "Candidate",
+    "description": "候选身份与终态解释，保留跨请求隔离"
+  },
+  {
+    "id": "agent.candidate.mapOutcome",
+    "aliases": [],
+    "symbol": "mapOutcome",
+    "package": "@kaicreator/de-agent",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./candidate",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Intelligence",
+    "family": "Candidate",
+    "description": "候选身份与终态解释，保留跨请求隔离"
+  },
+  {
+    "id": "core.fields.validateSchema",
+    "aliases": [],
+    "symbol": "validateSchema",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./fields",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [],
+    "layer": "Data",
+    "family": "Schema",
+    "description": "嵌套结构校验，返回首个错误的代码和字段路径"
+  },
+  {
+    "id": "core.kv.memoryStorage",
+    "aliases": [],
+    "symbol": "memoryStorage",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./kv",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "Storage",
+    "description": "按作用域授权存取 JSON 快照，宿主提供 Map 或 SQLite"
+  },
+  {
+    "id": "core.kv.sqliteStorage",
+    "aliases": [],
+    "symbol": "sqliteStorage",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./kv",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "Storage",
+    "description": "按作用域授权存取 JSON 快照，宿主提供 Map 或 SQLite"
+  },
+  {
+    "id": "core.record.sqliteRecords",
+    "aliases": [],
+    "symbol": "sqliteRecords",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./record",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Data",
+    "family": "Record",
+    "description": "SQLite 记录校验、版本更新与游标分页"
+  },
+  {
+    "id": "core.config.config",
+    "aliases": [],
+    "symbol": "config",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./config",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Application",
+    "family": "Config",
+    "description": "偏好分层、来源及重置"
+  },
+  {
+    "id": "ui.progress.mountProgress",
+    "aliases": [],
+    "symbol": "mountProgress",
+    "package": "@kaicreator/de-ui",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./progress",
+    "inputs": [],
+    "outputs": [],
+    "use": "mount",
+    "runtime": [
+      "browser"
+    ],
+    "effects": [
+      "dom",
+      "host-callback"
+    ],
+    "layer": "Interaction",
+    "family": "Progress",
+    "description": "原生进度与取消请求"
+  },
+  {
+    "id": "core.localization.localization",
+    "aliases": [],
+    "symbol": "localization",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./localization",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Application",
+    "family": "Localization",
+    "description": "语言回退与 Intl 格式化"
+  },
+  {
+    "id": "core.search.sqliteSearch",
+    "aliases": [],
+    "symbol": "sqliteSearch",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./search",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Data",
+    "family": "Search",
+    "description": "作用域内的 SQLite FTS5 字面子串匹配"
+  },
+  {
+    "id": "core.document.documentBlocks",
+    "aliases": [],
+    "symbol": "documentBlocks",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./document",
+    "inputs": [],
+    "outputs": [],
+    "use": "factory",
+    "runtime": [
+      "portable"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Content",
+    "family": "Document",
+    "description": "有界 UTF-8 和 Markdown 来源行块"
+  },
+  {
+    "id": "agent.model.generate",
+    "aliases": [],
+    "symbol": "generate",
+    "package": "@kaicreator/de-agent",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./model",
+    "inputs": [],
+    "outputs": [],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "model",
+      "network",
+      "host-callback"
+    ],
+    "layer": "Intelligence",
+    "family": "Model",
+    "description": "由宿主绑定兼容 HTTP 后端，结构化生成并校验"
+  },
+  {
+    "id": "core.dataset.importJsonl",
+    "aliases": [],
+    "symbol": "importJsonl",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./dataset",
+    "inputs": [],
+    "outputs": [],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "host-callback"
+    ],
+    "layer": "Data",
+    "family": "Dataset",
+    "description": "JSONL 逐行校验、分批暂存与原始摘要核对"
+  },
+  {
+    "id": "core.media.probeMedia",
+    "aliases": [],
+    "symbol": "probeMedia",
+    "package": "@kaicreator/de-core",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": "./media",
+    "inputs": [],
+    "outputs": [],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "process",
+      "network",
+      "host-callback"
+    ],
+    "layer": "Content",
+    "family": "Media",
+    "description": "通过 Executor 调用 ffprobe 读取音视频流属性"
+  },
+  {
+    "id": "executor.check",
+    "aliases": [
+      "执行检查",
+      "ssh check"
+    ],
+    "symbol": "check",
+    "package": "@kaicreator/de-executor",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "executor-target",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "executor-receipt",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "Executor",
+    "description": "前台执行与目标检查"
+  },
+  {
+    "id": "executor.run",
+    "aliases": [
+      "执行程序",
+      "远程执行",
+      "ssh run"
+    ],
+    "symbol": "run",
+    "package": "@kaicreator/de-executor",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "executor-command",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "executor-receipt",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "Executor",
+    "description": "前台执行与目标检查"
+  },
+  {
+    "id": "file.stat",
+    "aliases": [
+      "文件信息"
+    ],
+    "symbol": "stat",
+    "package": "@kaicreator/de-file",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "file-reference",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "file-metadata",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "File",
+    "description": "访问、传输及校验文件字节"
+  },
+  {
+    "id": "file.list",
+    "aliases": [
+      "列出目录"
+    ],
+    "symbol": "list",
+    "package": "@kaicreator/de-file",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "file-directory",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "file-entries",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "File",
+    "description": "访问、传输及校验文件字节"
+  },
+  {
+    "id": "file.read",
+    "aliases": [
+      "读取文件"
+    ],
+    "symbol": "read",
+    "package": "@kaicreator/de-file",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "file-reference",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "file-stream",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "File",
+    "description": "访问、传输及校验文件字节"
+  },
+  {
+    "id": "file.write",
+    "aliases": [
+      "写入文件"
+    ],
+    "symbol": "write",
+    "package": "@kaicreator/de-file",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "file-write",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "file-completion",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "File",
+    "description": "访问、传输及校验文件字节"
+  },
+  {
+    "id": "file.copy",
+    "aliases": [
+      "文件复制",
+      "上传",
+      "下载",
+      "upload",
+      "download",
+      "rclone copy"
+    ],
+    "symbol": "copy",
+    "package": "@kaicreator/de-file",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "file-copy",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "file-receipt",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "File",
+    "description": "访问、传输及校验文件字节"
+  },
+  {
+    "id": "file.hash",
+    "aliases": [
+      "文件摘要"
+    ],
+    "symbol": "hash",
+    "package": "@kaicreator/de-file",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "file-reference",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "file-sha256",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "File",
+    "description": "访问、传输及校验文件字节"
+  },
+  {
+    "id": "file.verify",
+    "aliases": [
+      "文件校验"
+    ],
+    "symbol": "verify",
+    "package": "@kaicreator/de-file",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "file-digest",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "file-boolean",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "File",
+    "description": "访问、传输及校验文件字节"
+  },
+  {
+    "id": "artifact.create",
+    "aliases": [
+      "创建工件"
+    ],
+    "symbol": "create",
+    "package": "@kaicreator/de-artifact",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "artifact-create-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "artifact-create-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Artifact",
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
+  },
+  {
+    "id": "artifact.inspect",
+    "aliases": [
+      "检视工件"
+    ],
+    "symbol": "inspect",
+    "package": "@kaicreator/de-artifact",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "artifact-inspect-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "artifact-inspect-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Artifact",
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
+  },
+  {
+    "id": "artifact.verify",
+    "aliases": [
+      "校验工件"
+    ],
+    "symbol": "verify",
+    "package": "@kaicreator/de-artifact",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "artifact-verify-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "artifact-verify-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Artifact",
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
+  },
+  {
+    "id": "artifact.resolve",
+    "aliases": [
+      "解析工件"
+    ],
+    "symbol": "resolve",
+    "package": "@kaicreator/de-artifact",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "artifact-resolve-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "artifact-resolve-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Artifact",
+    "description": "R4 Git 清单与 Artifact 独立版本的非 Git 来源"
+  },
+  {
+    "id": "git.status",
+    "aliases": [
+      "仓库状态"
+    ],
+    "symbol": "status",
+    "package": "@kaicreator/de-git",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "git-status-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "git-status-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Integration",
+    "family": "Git",
+    "description": "Git CLI 状态、版本与工作树"
+  },
+  {
+    "id": "git.diff",
+    "aliases": [
+      "代码差异"
+    ],
+    "symbol": "diff",
+    "package": "@kaicreator/de-git",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "git-diff-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "git-diff-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Integration",
+    "family": "Git",
+    "description": "Git CLI 状态、版本与工作树"
+  },
+  {
+    "id": "git.log",
+    "aliases": [
+      "提交历史"
+    ],
+    "symbol": "log",
+    "package": "@kaicreator/de-git",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "git-log-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "git-log-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Integration",
+    "family": "Git",
+    "description": "Git CLI 状态、版本与工作树"
+  },
+  {
+    "id": "git.resolve",
+    "aliases": [
+      "解析版本"
+    ],
+    "symbol": "resolve",
+    "package": "@kaicreator/de-git",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "git-resolve-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "git-resolve-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Integration",
+    "family": "Git",
+    "description": "Git CLI 状态、版本与工作树"
+  },
+  {
+    "id": "git.worktree",
+    "aliases": [
+      "工作树"
+    ],
+    "symbol": "worktree",
+    "package": "@kaicreator/de-git",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "git-worktree-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "git-worktree-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Integration",
+    "family": "Git",
+    "description": "Git CLI 状态、版本与工作树"
+  },
+  {
+    "id": "net.http.request",
+    "aliases": [
+      "网络请求"
+    ],
+    "symbol": "request",
+    "package": "@kaicreator/de-net",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "net-request-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "net-request-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "network",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "Net",
+    "description": "HTTP 有界请求及流式响应"
+  },
+  {
+    "id": "net.http.stream",
+    "aliases": [
+      "流式响应"
+    ],
+    "symbol": "stream",
+    "package": "@kaicreator/de-net",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "net-stream-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "net-stream-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "network",
+      "host-callback"
+    ],
+    "layer": "Infrastructure",
+    "family": "Net",
+    "description": "HTTP 有界请求及流式响应"
+  },
+  {
+    "id": "job.submit",
+    "aliases": [
+      "提交作业"
+    ],
+    "symbol": "submit",
+    "package": "@kaicreator/de-job",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "job-submit-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "job-submit-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Job",
+    "description": "用户级作业与终态查证"
+  },
+  {
+    "id": "job.status",
+    "aliases": [
+      "作业状态"
+    ],
+    "symbol": "status",
+    "package": "@kaicreator/de-job",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "job-status-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "job-status-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Job",
+    "description": "用户级作业与终态查证"
+  },
+  {
+    "id": "job.logs",
+    "aliases": [
+      "作业日志"
+    ],
+    "symbol": "logs",
+    "package": "@kaicreator/de-job",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "job-logs-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "job-logs-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Job",
+    "description": "用户级作业与终态查证"
+  },
+  {
+    "id": "job.cancel",
+    "aliases": [
+      "取消作业"
+    ],
+    "symbol": "cancel",
+    "package": "@kaicreator/de-job",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "job-cancel-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "job-cancel-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Job",
+    "description": "用户级作业与终态查证"
+  },
+  {
+    "id": "job.result",
+    "aliases": [
+      "作业结果"
+    ],
+    "symbol": "result",
+    "package": "@kaicreator/de-job",
+    "packageVersion": "0.1.0-alpha.12",
+    "subpath": ".",
+    "inputs": [
+      {
+        "id": "job-result-request",
+        "revision": 1
+      }
+    ],
+    "outputs": [
+      {
+        "id": "job-result-result",
+        "revision": 1
+      }
+    ],
+    "use": "host-only",
+    "runtime": [
+      "node"
+    ],
+    "effects": [
+      "storage",
+      "network",
+      "process",
+      "host-callback"
+    ],
+    "layer": "Operation",
+    "family": "Job",
+    "description": "用户级作业与终态查证"
+  }
+]

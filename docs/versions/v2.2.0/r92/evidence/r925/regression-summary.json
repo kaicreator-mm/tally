@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "scope": "Windows native targeted validation; not independent review or Release Qualification",
+  "baseHead": "dd5bd4c87d2490a0d5e8a17a1352f26d27eb9b93",
+  "baseTree": "3c9c211d65482d37e990a6b95163c1fd513a8363",
+  "verifiedSourceHead": "1e99ccfd8ea759a3d339fbe354229555c8a3b30d",
+  "verifiedSourceTree": "09578af0e23f3f31097ca14a8a6d880503ed7de5",
+  "domainElements": "256af868685c7f1c97ff86e5ba825b3fc678d448",
+  "environment": {
+    "os": "Windows 11 10.0.26300 x64",
+    "node": "24.21.0 win32 x64",
+    "npm": "11.19.0",
+    "python": "3.14.7",
+    "playwright": "1.63.0",
+    "chrome": "159.0.8154.113",
+    "sdkSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3"
+  },
+  "results": {
+    "r108RepeatedImport": {"status": "PASS", "worktreeDifference": false},
+    "focusedHost": {"status": "PASS", "tests": 10, "pass": 10, "fail": 0, "skipped": 0},
+    "documentedHostSuite": {"status": "PASS", "tests": 15, "pass": 15, "fail": 0, "skipped": 0},
+    "webUnit": {"status": "PASS", "tests": 183, "pass": 183, "fail": 0, "skipped": 0},
+    "hostTypecheck": {"status": "PASS", "exit": 0},
+    "webTypecheck": {"status": "PASS", "exit": 0},
+    "webBuild": {"status": "PASS", "exit": 0, "mainBytesKb": 689.13, "mainGzipKb": 237.35},
+    "runtimeGate": {"status": "PASS", "findings": []},
+    "installedChrome": {"status": "PASS", "expectMs": 5000, "actionMs": 6000, "timeoutOverrides": false},
+    "windowsNativeMatrix": {"status": "PASS", "receipt": "windows-summary.json"},
+    "taskCheck": {"status": "PASS", "exit": 0, "log": "task-check.log"}
+  },
+  "findings": {"P0": 0, "P1": 0, "P2": 0, "open": 0},
+  "productionChanges": [],
+  "testChanges": [
+    "tests/v220/nodes/R91/host-elements.test.mjs",
+    "tests/v220/nodes/R91/host.test.mjs",
+    "tests/v220/nodes/R91/windows.py"
+  ],
+  "warnings": ["Vite main chunk larger than 500 kB; retained without waiver or failure relabeling"],
+  "notRun": ["remote Woodpecker", "independent source review", "Release Qualification", "real model training", "production deployment"]
+}

@@ -54,7 +54,14 @@ with sync_playwright() as pw:
                 finish(p,instruction)
                 visit(p,phase)
                 p.get_by_label('搜索任务').fill(task)
-                out=submit(p,p.locator('.task-stage').get_by_role('button',name='执行',exact=True),'dispatch')
+                # Direct dependencies also match search. Select by task identity, not result position.
+                card=p.locator('.task-stage').get_by_role('listitem',name=re.compile('^'+re.escape(task)+' ·'))
+                expect(card).to_have_count(1)
+                run=card.get_by_role('button',name='执行',exact=True)
+                expect(run).to_be_enabled()
+                with p.expect_request(lambda r:r.method=='POST' and r.url.endswith('/dispatch')) as sent:
+                    out=submit(p,run,'dispatch')
+                assert sent.value.post_data_json['key']==dict(projectId='p1',versionId='v1',phase=phase,taskId=task)
                 assert out['state']=='CHANGED',out
         visit(owner,'implementation','engineering')
         pane=owner.locator('.eng91')

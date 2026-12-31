@@ -1,0 +1,11 @@
+file:///<WORKTREE>/scripts/v220/data/factory.mjs:10
+const ensure=(ok,reason)=>{if(!ok)throw Error(reason)}
+                                        ^
+
+Error: HF_INTEGRITY
+    at ensure (file:///<WORKTREE>/scripts/v220/data/factory.mjs:10:41)
+    at factory (file:///<WORKTREE>/scripts/v220/data/factory.mjs:126:4)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///<WORKTREE>/scripts/v220/data/factory.mjs:143:15
+
+Node.js v24.21.0

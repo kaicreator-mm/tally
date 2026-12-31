@@ -1,0 +1,94 @@
+{
+  "schema": "tally.v220.r10.research-local-validation.v1",
+  "status": "LOCAL_VALIDATED_CANDIDATE",
+  "independentFinalAcceptance": "NOT_RUN",
+  "base": {
+    "head": "ce70e8a34c08682703aaae137365db73de92e089",
+    "tree": "7e5c4b4ffd7ea8fb855f4ec7c7411e73a6135874"
+  },
+  "validatedSource": {
+    "head": "2fd36c8c116cc6157f19c78bdc824f515cfe67c7",
+    "tree": "8694e77a39aba562a8c2c89d009eda6bd20719c0",
+    "ads": "4.18.0"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "python": "3.14.7",
+    "chrome": "159.0.8154.113",
+    "syntheticData": true,
+    "cpuOnly": true
+  },
+  "baseline": {
+    "r10": {"passed": 28, "discovered": 28},
+    "windowsJoint": {"passed": 90, "discovered": 90},
+    "linuxJointReference": {"passed": 91, "discovered": 91},
+    "web": {"passed": 184, "discovered": 184},
+    "windowsInstalledChecks": 40,
+    "installFiles": 956
+  },
+  "final": {
+    "r10": {"passed": 36, "discovered": 36, "failed": 0, "skipped": 0, "exit": 0},
+    "windowsJoint": {"passed": 98, "discovered": 98, "failed": 0, "skipped": 0, "exit": 0},
+    "web": {"passed": 184, "discovered": 184, "failed": 0, "skipped": 0, "exit": 0},
+    "webTypecheck": {"exit": 0},
+    "webBuild": {"exit": 0, "modules": 176, "largeChunkWarning": true},
+    "runtimeGate": {"exit": 0, "ok": true, "findings": 0},
+    "installRecovery": {"exit": 0, "files": 956, "restored": true, "driftRefused": true, "pin": "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac"},
+    "chromeComponents": {"exit": 0, "widths": [390, 1280], "locales": ["zh-CN", "en"]},
+    "windowsInstalled": {"exit": 0, "checks": 55, "status": "PASS"}
+  },
+  "journey": {
+    "followBindings": ["dataset:recipe", "model:score-dev", "report:compare"],
+    "translationFacets": ["data.dataset", "model.finetune", "research.study"],
+    "trainingDirection": "zh-my",
+    "researchDirections": ["zh-my", "my-zh"],
+    "researchStatuses": ["QUALIFIED", "NEGATIVE", "INCOMPLETE", "STOPPED"],
+    "independentResearchWithoutModel": true,
+    "negativeReportExported": true,
+    "fullCpuReplay": "PASS",
+    "revokeMostUpstream": {"linkedProjects": 403, "independentResearch": 200},
+    "grantRestoration": "PASS_WITH_STABLE_REFERENCES"
+  },
+  "researchMatrix": {
+    "targetedPassed": 12,
+    "targetedDiscovered": 12,
+    "unacceptedRegistration": 409,
+    "crossProjectRegistration": 409,
+    "wrongPlanRegistration": 409,
+    "proofTamperAfterFix": 409,
+    "acceptedBodyTamperAfterFix": 409,
+    "automaticPromotion": false
+  },
+  "replay": {
+    "scope": "FULL_CPU_REPLAY",
+    "decision": "ROLLBACK_TO_BASELINE",
+    "bothArmsRecomputed": true,
+    "retentionRecomputed": true,
+    "d2Outcomes": ["WIN", "LOSS", "ROLLBACK_TO_BASELINE"],
+    "tamperCasesRejected": ["non-winning-arm-loss", "retention-loss", "fit-input", "dev-input", "retention-input", "recipe", "input-lock", "candidate-digest"],
+    "revokedFitReplay": 403,
+    "protectedTextArchived": false,
+    "standaloneArtifactIndependentReplay": "UNSUPPORTED_REQUIRES_ORIGINAL_AUTHORIZED_POOLS_AND_ENVIRONMENT"
+  },
+  "fixes": {
+    "product": [
+      {"severity": "P1", "id": "research-proof-tamper", "status": "FIXED"},
+      {"severity": "P1", "id": "research-body-refreeze", "status": "FIXED"}
+    ],
+    "testDrivers": ["probe-entry", "unicode-fixture", "host-scope", "details-locator", "replay-contract", "python-variable-shadow", "react-mount-save-synchronization"]
+  },
+  "open": {"P0": 0, "P1": 0, "P2": 1},
+  "envBlocked": ["native-windows-system-scale", "r107-compatible-public-hf-fit-journey"],
+  "notRun": ["GPU-training", "real-model-weights-and-quality", "paid-API", "production-deployment", "persistent-worker-crash-auto-recovery", "independent-final-acceptance", "release-qualification", "merge", "release"],
+  "ci": {"status": "NOT_TRIGGERED", "reason": "Woodpecker branch filter admits only main and version/*", "failedPipelines": 0, "driveLogs": "NOT_REQUIRED"},
+  "evidenceSafety": {
+    "credentials": false,
+    "protectedText": false,
+    "privateSdk": false,
+    "database": false,
+    "modelWeights": false,
+    "rawAdapter": false
+  }
+}

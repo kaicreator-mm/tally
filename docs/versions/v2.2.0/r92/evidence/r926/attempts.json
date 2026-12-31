@@ -1,0 +1,44 @@
+[
+  {
+    "area": "transport",
+    "attempt": "direct GitHub fetch",
+    "result": "FAIL",
+    "detail": "Connection reset; refreshed the bare mirror through the configured local proxy, then fast-forwarded to the exact expected HEAD/TREE.",
+    "productChange": false
+  },
+  {
+    "area": "transport",
+    "attempt": "initial push and LAN fallback preflight",
+    "result": "FAIL",
+    "detail": "The first proxied push was reset. CC-LAN200 gh preflight then hit a TLS handshake timeout, so no bundle or credentials were transferred. A local HTTP/1.1 push retry succeeded; no empty commit or history rewrite was used.",
+    "productChange": false
+  },
+  {
+    "area": "native harness",
+    "attempt": "100% attempt 1",
+    "result": "FAIL",
+    "detail": "no_viewport was incorrectly passed to chromium.launch; moved it to browser.new_page. No product page was launched.",
+    "productChange": false
+  },
+  {
+    "area": "native harness",
+    "attempt": "100% attempt 2",
+    "result": "FAIL",
+    "detail": "Q1 vertical coordinate differed by 0.314453125 CSS px after native focus/DPI rounding; dependency trace and open count had not changed. Retained sub-pixel observations and used a 1 CSS px layout-shift tolerance.",
+    "productChange": false
+  },
+  {
+    "area": "native harness",
+    "attempt": "100% attempt 3",
+    "result": "FAIL",
+    "detail": "The two-node serial implementation phase opened in the product default list view; explicitly selected Graph before asserting phase-state isolation.",
+    "productChange": false
+  },
+  {
+    "area": "native validation",
+    "attempt": "100% attempt 4; 125% and 150% attempt 1",
+    "result": "PASS",
+    "detail": "All pointer, keyboard, long-label, orientation, phase-isolation and no-dispatch assertions passed.",
+    "productChange": false
+  }
+]

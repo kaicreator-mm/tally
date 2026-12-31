@@ -1,0 +1,16 @@
+{
+  "head": "a58d785bb6667a825a1ee4d2bc4b2202a9c9d2ef",
+  "remoteHead": "a58d785bb6667a825a1ee4d2bc4b2202a9c9d2ef",
+  "branch": "planning/tally-v220-r10-ext-domains",
+  "githubStatusCount": 0,
+  "githubCheckRunCount": 0,
+  "woodpeckerPipelineWindow": 100,
+  "exactShaPipelineCount": 0,
+  "result": "NOT_TRIGGERED",
+  "reason": "Woodpecker push/pull_request and manual rules are limited to main and version/*; planning/* is filtered.",
+  "config": ".woodpecker/ci.yaml:3-5,46-47",
+  "failedPipelineCount": 0,
+  "googleDriveFailureLogs": "NOT_REQUIRED",
+  "manualStatusFabrication": false,
+  "mergeUsedToTriggerCi": false
+}

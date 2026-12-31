@@ -1,3 +1,4 @@
+import {extensionMigration} from '../../../../apps/tally-host/src/domains/state.ts'
 import {engineeringMigration} from '../../../../apps/tally-host/src/routes/engineering.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -18,7 +19,7 @@ const guard={expectedRevision:4,baseDigest:graphDigest(graph),exit:'IT',unresolv
 const patch={op:'reviseGoal',key:k('D2'),goal:'restore'}
 async function example(t,blocked=false){
  const dir=scratchHere();t.after(dir.remove)
- const {store,other}=await openStore(dir.directory,[...CONVERSATIONS,...DISPATCH,engineeringMigration])
+ const {store,other}=await openStore(dir.directory,[...CONVERSATIONS,...DISPATCH,engineeringMigration,extensionMigration])
  const chat=createConversations(store,{now:()=>1000,access:()=>({allowedFields:[],revision:4,graphExists:true,blocked})})
  const target={kind:'TASK',key:k('D2')},x=chat.getOrCreate('alice',target)
  chat.append('alice',x.id,0,{schemaVersion:1,clientMessageId:'line',event:{kind:'text',text:'restore'}})

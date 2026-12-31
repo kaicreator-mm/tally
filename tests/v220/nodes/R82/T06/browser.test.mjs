@@ -16,7 +16,9 @@ import {freePort} from '../../../journeys/r81/lib/common.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..', '..', '..', '..', '..')
-const EVIDENCE_DIR = 'D:/xDev/_tmp/TALLY_V220_R82/tally/T06'
+const EVIDENCE_DIR = process.env.T06_EVIDENCE_DIR || (process.platform==='win32'
+  ? 'D:/xDev/_tmp/TALLY_V220_R82/tally/T06'
+  : join(root,'apps','tally-web','node_modules','.cache','t06-evidence-'+randomUUID()))
 const CHROME = process.env.CHROMIUM_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const REF = 'task/tally-v220-r82-exchange'
 const SLUG = 'kaicreator-mm/tally'

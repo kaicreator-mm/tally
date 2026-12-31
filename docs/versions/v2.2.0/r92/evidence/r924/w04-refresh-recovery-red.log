@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "D:\xDev\tally\tally-i785-r922-ux-k3\tests\v220\nodes\W04\browser.py", line 82, in <module>
+    expect(btn('Request pause')).to_be_enabled()
+  File "D:\xDev\_tmp\tally-i782-r91-k3\py312-venv\Lib\site-packages\playwright\sync_api\_generated.py", line 14889, in to_be_enabled
+    self._sync(
+  File "D:\xDev\_tmp\tally-i782-r91-k3\py312-venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "D:\xDev\_tmp\tally-i782-r91-k3\py312-venv\Lib\site-packages\playwright\_impl\assertions.py", line 824, in to_be_enabled
+    await self._expect_impl(
+  File "D:\xDev\_tmp\tally-i782-r91-k3\py312-venv\Lib\site-packages\playwright\_impl\assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+  File "D:\xDev\_tmp\tally-i782-r91-k3\py312-venv\Lib\site-packages\playwright\_impl\_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to be enabled
+Actual value: disabled
+Call log:
+  - Expect "to_be_enabled" get_by_role("button", name="Request pause", exact=True) with timeout 5000ms
+  - waiting for get_by_role("button", name="Request pause", exact=True)
+    14 × locator resolved to <button disabled>Request pause</button>
+       - unexpected value "disabled"
+
+Aria snapshot:
+- button "Request pause" [disabled]

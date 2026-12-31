@@ -1,0 +1,203 @@
+{
+  "status": "PASS",
+  "platform": "win32",
+  "syntheticData": true,
+  "checks": {
+    "chineseSpacesPackage": true,
+    "installReadonlyStart": true,
+    "browserProjectVersionCreate": true,
+    "independentLoginsAndSingleWriterSeed": true,
+    "repeatConfirmSingleCommit": true,
+    "sixTypesPreviewAndConfirm": true,
+    "previewHasNoPersistentWrite": true,
+    "engineeringAlwaysPresent": true,
+    "cpuProviderPreview": true,
+    "installedNarrow390NoOverflow": true,
+    "installedEnglishChinese": true,
+    "installedUnmountRemount": true,
+    "facetComposition": true,
+    "keyboardFacetToggle": true,
+    "twoWindowSingleRevisionCAS": true,
+    "unlockRestoreHistory": true,
+    "rapidProjectSwitchKeepsScope": true,
+    "dataArchitectureJourney": true,
+    "invalidFitRejectedThenRecovered": true,
+    "unacceptedArtifactRejected": true,
+    "acceptedArtifactBindingIdentity": true,
+    "wrongArtifactUseRejected": true,
+    "dataOperationsJourney": true,
+    "invalidCpuRecipeCannotDispatch": true,
+    "modelTrainingBilingualNarrowWide": true,
+    "realCpuHalfTrainingAndPausedAcceptDenied": true,
+    "restartResumeRealCpuTraining": true,
+    "resumeMatchesContinuousAndCheckpointSingleUse": true,
+    "modelAdapterAccepted": true,
+    "modelExportDownloadMatchesAcceptedBody": true,
+    "independentProjectReloadAndOriginalDevRescore": true,
+    "secondRestartModelAndEvaluationStable": true,
+    "duplicateProduceDoesNotDuplicateArtifact": true,
+    "lessonAuthorCannotSelfReview": true,
+    "reviewedLessonNewPreviewOnly": true,
+    "unreviewedLessonExcluded": true,
+    "oldProjectReadableOperable": true,
+    "restartPlansAndConfigurationStable": true,
+    "dataDirectoryDenyAndRecovery": true,
+    "revokedSourceAccessDenied": true
+  },
+  "scale": [],
+  "limitations": [
+    "The short local specialization adapter has no persistent process observation; controlled recovery tests are separate evidence."
+  ],
+  "cpuCheckpoint": {
+    "state": "paused",
+    "step": 4,
+    "pin": "67228f851c23c1ca2d21db6c2fdac76d10362170341173b11f732918ed118769",
+    "digest": "40c85744d94936046fd7b9bb370e0d689bf66bf1e512db4ca879371cdd83cc02",
+    "acceptPausedStatus": 409,
+    "weightsArchived": false
+  },
+  "cpuTraining": {
+    "scope": "CPU_FIXTURE",
+    "resumedAt": 4,
+    "E1EqualsContinuous": true,
+    "E1": [
+      {
+        "label": "SFT",
+        "updates": 72,
+        "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+        "protocol": "ad1628d8ebcbb24959aa4dded002cf1aa8b0f30914f8154779b3629da295a4f9",
+        "loss": 2.4946875927948113
+      },
+      {
+        "label": "D2",
+        "updates": 72,
+        "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+        "protocol": "ad1628d8ebcbb24959aa4dded002cf1aa8b0f30914f8154779b3629da295a4f9",
+        "loss": 2.4946875927948113
+      }
+    ],
+    "E2": {
+      "label": "SFT",
+      "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+      "protocol": "ad1628d8ebcbb24959aa4dded002cf1aa8b0f30914f8154779b3629da295a4f9"
+    },
+    "D2": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+    "comparison": {
+      "namespace": "engineering_fixture",
+      "budget_digest": "894659a7400ed2275e26fd160d2b673db598f5e6016572d3f77bfa59c4cae67a",
+      "result_digest": "bd1c5690d0e6ff9c39118dc516cc20f59a4b53e9fcd9e1044607b57dac8b31ea",
+      "comparable": true
+    },
+    "deploymentAuthorized": false
+  },
+  "modelExport": {
+    "bodyMatchesAcceptedArtifact": true,
+    "sha256": "965f9fb9905c9f739399f822f7ca8a7cf3b2c164fede10f731ce53d8e84f8bcb",
+    "bytes": 3285,
+    "artifactDigest": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+    "rawWeightsArchived": false
+  },
+  "modelRescore": {
+    "scope": "DEV_SELECTION",
+    "loss": 2.4946875927948113,
+    "tokens": 9,
+    "selection": {
+      "label": "SFT",
+      "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+      "protocol": "ad1628d8ebcbb24959aa4dded002cf1aa8b0f30914f8154779b3629da295a4f9"
+    },
+    "matchesOriginalEvaluation": true
+  },
+  "grantsBeforeRevoke": [
+    [
+      "62864949-ff44-4bb1-8347-3d17022019bc",
+      "588e96b8-e15e-4dee-a2de-8bed1334ac3e",
+      "write"
+    ],
+    [
+      "62864949-ff44-4bb1-8347-3d17022019bc",
+      "reviewer",
+      "write"
+    ],
+    [
+      "7e25f614-9f64-49b4-9263-f88223daccbf",
+      "588e96b8-e15e-4dee-a2de-8bed1334ac3e",
+      "write"
+    ],
+    [
+      "9009e03c-1e1a-4d3d-905e-a564b725186e",
+      "588e96b8-e15e-4dee-a2de-8bed1334ac3e",
+      "write"
+    ],
+    [
+      "9009e03c-1e1a-4d3d-905e-a564b725186e",
+      "reviewer",
+      "write"
+    ]
+  ],
+  "grantsAfterRevoke": [
+    [
+      "62864949-ff44-4bb1-8347-3d17022019bc",
+      "588e96b8-e15e-4dee-a2de-8bed1334ac3e",
+      "write"
+    ],
+    [
+      "62864949-ff44-4bb1-8347-3d17022019bc",
+      "reviewer",
+      "write"
+    ],
+    [
+      "7e25f614-9f64-49b4-9263-f88223daccbf",
+      "588e96b8-e15e-4dee-a2de-8bed1334ac3e",
+      "write"
+    ],
+    [
+      "9009e03c-1e1a-4d3d-905e-a564b725186e",
+      "reviewer",
+      "write"
+    ]
+  ],
+  "revocationReadback": {
+    "links": [
+      {
+        "project": "9009e03c-1e1a-4d3d-905e-a564b725186e",
+        "version": "5fd499fd-5f20-4007-9f21-53d5e2209677",
+        "id": "789a59c5-39f1-47dd-bb1f-ae64de8dfc91",
+        "kind": "dataset",
+        "task": "recipe"
+      }
+    ],
+    "consumerRead": 403,
+    "transitiveEvaluationRead": 403,
+    "manifest": 403
+  },
+  "freshRevocation": {
+    "source": 403,
+    "consumerPreview": 403,
+    "consumerOutputs": 403,
+    "evaluationOutputs": 403
+  },
+  "projectTypes": [
+    "engineering.general",
+    "software.development",
+    "data.dataset",
+    "model.finetune",
+    "model.evaluate",
+    "research.study"
+  ],
+  "previewDigests": {
+    "engineering.general": "653f68c89aba130ce1feccb1039d47cc47c8e1e3b0007d2ed02b959c01170ab8",
+    "software.development": "020e5e69da6abbeb64cd22011d7bf70f55b18282f63c3cabb6d03294116447d3",
+    "data.dataset": "2bc060c7e55719a2482f9e0afc077ed740a9251e826162cc072dde8908192b68",
+    "model.finetune": "d6d0302af3d159693135111be3002b638128ca1a834c8c921a68f65478af9cb9",
+    "model.evaluate": "c74548fce7201c2fe1d29ebee6fd2f83bb7f0915c3611a278790fcc324725c2b",
+    "research.study": "097c69cbd1253913d6d3a3bb6b73cacd4b53388163e5113cf0838c9e48bfeb22"
+  },
+  "sourceArtifact": {
+    "kind": "dataset",
+    "role": "FIT",
+    "purpose": "recipe",
+    "sha256": "59f3d9387bc9a2c581a9f0b90109d7f9367eccec68dbccc6bd0fae22ae8c0ebc"
+  },
+  "commands": 28
+}

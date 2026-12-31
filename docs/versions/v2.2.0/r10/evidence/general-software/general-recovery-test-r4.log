@@ -1,0 +1,31 @@
+✖ general independent branches survive restart, invalidation and fixed delivery references (1106.699ms)
+✔ software 0.1.0 Host lock is read-only until explicit 0.2.0 confirmation (236.7266ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2610.6838
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\general-recovery.test.mjs:38:1
+✖ general independent branches survive restart, invalidation and fixed delivery references (1106.699ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '7f66003b22cc3bc0ff05a156bf71595f1707cb9512d22a4b1f6ed7bd9c9787c4'
+  
+      at TestContext.<anonymous> (file:///<WORKSPACE>/tests/v220/nodes/R10/general-recovery.test.mjs:107:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '7f66003b22cc3bc0ff05a156bf71595f1707cb9512d22a4b1f6ed7bd9c9787c4',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

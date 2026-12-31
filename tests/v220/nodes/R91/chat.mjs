@@ -69,6 +69,15 @@ try{
  seedRegistry(store)
  seedProject(store,{owner})
  if(software){
+  if(process.env.TALLY_R106_PIN==='1'){
+   const target={projectId:'p1',versionId:'v1'}
+   const type='software.development'
+   const response=await fetch(origin+'/api/v1/engineering?'+new URLSearchParams({...target,previewType:type}),{headers})
+   assert.equal(response.status,200)
+   const plan=await response.json()
+   assert.deepEqual(plan.nodes.map(n=>n.id),['PRD','ARCH','D1','IT','Q1','Q2','Q3','QA'])
+   await post('engineering',{...target,action:'pin',revision:plan.revision,type,facets:[],digest:plan.digest,confirm:true})
+  }
   const {scryptHasher}=await import('../../../../apps/tally-host/src/session/index.ts')
   assert.equal(store.transact(store.snapshot().revision,tx=>{
    tx.run('INSERT INTO accounts VALUES (?,?,?,?,?,?)',['reviewer','reviewer',scryptHasher().hash(password),'[]',0,new Date().toISOString()])
@@ -85,10 +94,19 @@ try{
   const prev=await post('continuity/preview',{...scope,revision:0,sources:[{kind:'githubRef',repository:REPO,ref:'main'}]})
   await post('continuity/apply',{...scope,previewId:prev.previewId,sourceDigest:prev.sourceDigest,expectedRevision:prev.expectedRevision,requestId:'apply-chat',decisions:[]})
  }
- const child=spawn(process.env.R91_PYTHON||(process.platform==='win32'?'python':'python3'),[fileURLToPath(new URL(software?'software-ui.py':'chat.py',import.meta.url)),origin,GH_H1],
+ const child=spawn(process.env.R91_PYTHON||(process.platform==='win32'?'python':'python3'),[fileURLToPath(new URL(software?(process.env.TALLY_R105_GENERAL==='1'?'../R10/general-ui.py':'software-ui.py'):'chat.py',import.meta.url)),origin,GH_H1],
   {env:Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toUpperCase()!=='DEEPSEEK_API_KEY')),stdio:['pipe','inherit','inherit']})
  child.stdin.end(password)
  assert.equal((await once(child,'exit'))[0],0)
+ if(software&&process.env.TALLY_R105_GENERAL!=='1'){
+  const ids=['PRD','ARCH','D1','IT','Q1','Q2','Q3','QA']
+  const keys=store.select('SELECT body FROM dispatch_requests',[],100)
+   .map(r=>JSON.parse(r.body).target?.key).filter(k=>k?.projectId==='p1'&&ids.includes(k.taskId))
+  assert.equal(keys.length,8)
+  assert.equal(new Set(keys.map(k=>JSON.stringify(k))).size,8)
+  assert.deepEqual(keys.map(k=>k.taskId).sort(),[...ids].sort())
+  assert.equal(keys.find(k=>k.taskId==='IT').phase,'implementation')
+ }
  if(!software){
   const records=store.select('SELECT record FROM handoff_dialog ORDER BY rev',[],4).map(r=>JSON.parse(r.record))
   assert.deepEqual(records.map(r=>[r.revision,r.confirmed]),[[1,false],[2,false],[3,true]])

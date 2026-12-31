@@ -1,0 +1,9 @@
+
+> @kaicreator/tally-host@0.0.0-v2-development typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @kaicreator/tally-contracts@2.2.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+{"task":"R10","mode":"full","discovered":9,"passed":9,"failed":0,"skipped":0,"checks":[{"name":"node:test","exit":0},{"name":"apps/tally-host typecheck","exit":0},{"name":"packages/tally-contracts typecheck","exit":0}],"exitCode":0,"reason":"SOURCE_CHECKS_PASSED"}

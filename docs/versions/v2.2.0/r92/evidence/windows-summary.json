@@ -1,0 +1,52 @@
+{
+  "status": "PASS_WITH_EXPLICIT_NOT_RUN",
+  "validatedSourceHead": "c30056efed971fee3cad458747d59364107f78fd",
+  "validatedSourceTree": "5735d899d7e4c40c9ceee9c4bbff96142b946858",
+  "displayTextScaleFactor": 140,
+  "systemScaleRuns": [
+    {
+      "percent": 100,
+      "selectedThroughWindowsSettings": true,
+      "viewportEmulation": false,
+      "devicePixelRatio": 1.399999976158142,
+      "innerWidth": 1355,
+      "innerHeight": 620
+    },
+    {
+      "percent": 125,
+      "selectedThroughWindowsSettings": true,
+      "viewportEmulation": false,
+      "devicePixelRatio": 1.75,
+      "innerWidth": 1356,
+      "innerHeight": 620
+    },
+    {
+      "percent": 150,
+      "selectedThroughWindowsSettings": true,
+      "viewportEmulation": false,
+      "devicePixelRatio": 2.0999999046325684,
+      "innerWidth": 1221,
+      "innerHeight": 620
+    }
+  ],
+  "viewportRuns": ["1366x768", "1920x1080", "390x844"],
+  "languageThemeRuns": ["zh-CN/light", "zh-CN/dark", "en/light", "en/dark"],
+  "highContrast": {
+    "windowsSettingsPath": "辅助功能 -> 对比度主题 -> 水生 -> 应用",
+    "enabledReadback": true,
+    "keyboard": "PASS",
+    "forcedColorsMediaQueryInChrome": false,
+    "restoredOff": true
+  },
+  "narrator": {
+    "realProcessStarted": true,
+    "keyboardPath": "PASS",
+    "speechTranscript": "NOT_RUN",
+    "stoppedWithCtrlWinEnter": true
+  },
+  "systemRestore": {
+    "displayScale": 125,
+    "highContrast": false,
+    "narratorRunning": false
+  }
+}

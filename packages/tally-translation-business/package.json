@@ -1,0 +1,1 @@
+{"name":"@kaicreator/tally-translation-business","type":"module","private":true,"scripts":{"test":"node --test ../../tests/v220/nodes/R10/study.test.mjs"},"exports":"./src/index.ts"}

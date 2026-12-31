@@ -1,0 +1,13 @@
+phase requirements
+task PRD
+phase architecture
+task ARCH
+phase implementation
+task D1
+task IT
+phase testing
+task Q1
+task Q2
+task Q3
+task QA
+R91_SOFTWARE_UI_PASS FIXTURE_MODEL FIXTURE_VERIFIER

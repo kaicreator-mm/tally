@@ -1,0 +1,52 @@
+{
+  "status": "PASS_WITH_EXPLICIT_NOT_RUN",
+  "validatedProductSourceHead": "22f08edb6d69845e77a7f33a62659d18fbf4cdf0",
+  "validatedProductSourceTree": "1be1d06d30851d23a64b98bfb45ec0816ec79792",
+  "os": "Windows 11 Pro 26H2 10.0.26300 x64",
+  "node": "24.21.0 win32 x64",
+  "chrome": "159.0.8154.113",
+  "displayTextScaleFactor": 140,
+  "systemScaleRuns": [
+    {
+      "percent": 125,
+      "selectedThroughWindowsSettings": true,
+      "viewportEmulation": false,
+      "devicePixelRatio": 1.75,
+      "scaleRatio": 1.4,
+      "innerWidth": 1356,
+      "innerHeight": 620
+    },
+    {
+      "percent": 150,
+      "selectedThroughWindowsSettings": true,
+      "viewportEmulation": false,
+      "devicePixelRatio": 2.0999999046325684,
+      "scaleRatio": 1.3999999364217122,
+      "innerWidth": 1221,
+      "innerHeight": 620
+    }
+  ],
+  "viewportRuns": ["1366x768", "1920x1080", "390x844"],
+  "languageThemeRuns": ["zh-CN/light", "zh-CN/dark", "en/light", "en/dark"],
+  "pageRuns": ["workbench", "projects", "project-new", "requirements", "architecture", "implementation", "testing", "operations", "components", "settings"],
+  "horizontalOverflow": false,
+  "highContrast": {
+    "windowsSettingsPath": "辅助功能 -> 对比度主题 -> 水生 -> 应用",
+    "enabledReadback": true,
+    "tabShiftTabAndFocus": "PASS",
+    "forcedColorsMediaQueryInChrome": false,
+    "restoredOff": true
+  },
+  "narrator": {
+    "realProcessStarted": true,
+    "keyboardPath": "PASS",
+    "speechTranscriptAndReadingOrder": "NOT_RUN",
+    "stoppedWithCtrlWinEnter": true
+  },
+  "systemRestore": {
+    "displayScale": 125,
+    "highContrast": false,
+    "narratorRunning": false
+  },
+  "sanitization": "Windows account identifiers, process IDs and window handles were excluded."
+}

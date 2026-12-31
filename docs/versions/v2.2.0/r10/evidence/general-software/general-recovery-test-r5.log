@@ -1,0 +1,30 @@
+✖ general independent branches survive restart, invalidation and fixed delivery references (1017.8381ms)
+✔ software 0.1.0 Host lock is read-only until explicit 0.2.0 confirmation (170.284ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2361.5562
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\general-recovery.test.mjs:38:1
+✖ general independent branches survive restart, invalidation and fixed delivery references (1017.8381ms)
+  AssertionError [ERR_ASSERTION]: {"error":{"code":"INVALID_INPUT","traceId":"76df61dc-74a9-4645-860e-e4cdb68dc2c5","retryable":false,"actions":[],"path":"scope"}}
+  
+  422 !== 202
+  
+      at Object.check (file:///<WORKSPACE>/tests/v220/nodes/R10/general-recovery.test.mjs:20:38)
+      at TestContext.<anonymous> (file:///<WORKSPACE>/tests/v220/nodes/R10/general-recovery.test.mjs:111:4)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 202,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

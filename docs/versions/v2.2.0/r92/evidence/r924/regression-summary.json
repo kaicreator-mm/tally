@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "baseHead": "c9db5a4cc439deac59353986c1a2422820e2b25d",
+  "verifiedSourceHead": "39215e65e2f1d7431841dff1151737144d2b8785",
+  "verifiedFixHead": "eaa3101e6db42886fec524aa75acd1e67fde703c",
+  "verifiedFixTree": "e96d9feee781954da76707c6a7a3787a43852b3a",
+  "sourceDiffSha256BeforeAndAfter": "f510801c820c153ce956f49a57e525c872f8616f29c37c4ef0b4d9816a033064",
+  "runtime": {
+    "os": "Windows 11 Pro 10.0.26300 x64",
+    "node": "24.21.0",
+    "pnpm": "10.34.5",
+    "python": "3.12.13",
+    "playwright": "1.66.1",
+    "chrome": "159.0.8154.113"
+  },
+  "checks": [
+    {"id":"01-node-W04-W07-R8","exit":0,"tests":11,"pass":11,"fail":0,"skipped":0},
+    {"id":"02-node-R81-C08","exit":0,"tests":23,"pass":23,"fail":0,"skipped":0},
+    {"id":"03-web-unit-test","exit":0,"tests":183,"pass":183,"fail":0,"skipped":0},
+    {"id":"04-tsc-noEmit","exit":0,"diagnostics":0},
+    {"id":"05-web-build-manifest","exit":0,"duration":"3.12s"},
+    {"id":"06-runtime-gate","exit":0,"ok":true,"findings":[]},
+    {"id":"07-W04-browser","exit":0},
+    {"id":"08-W07-browser","exit":0},
+    {"id":"09-R8-browser","exit":0,"viewports":["1280","390"]},
+    {"id":"10-R91-installed","exit":0,"receipt":"installed-receipt.json","acceptanceBooleans":11,"allTrue":true,"viewports":5}
+  ],
+  "totals": {"nodeAndUnitTests":217,"pass":217,"fail":0,"skipped":0,"finalCommands":10,"finalCommandsPass":10},
+  "build": {
+    "cssBytes":63953,
+    "elementDirectoryBytes":41440,
+    "mainBytes":715892,
+    "mainGzip":"236.31 kB",
+    "totalBytes":822315,
+    "warning":"Vite chunk larger than 500 kB; retained"
+  },
+  "native": {"dagMatrix":"dag-matrix-summary.json","windows":"windows-summary.json","narratorSpeech":"NOT_RUN"},
+  "onlineExecutorProductionDeploymentPaidModel":"NOT_RUN"
+}

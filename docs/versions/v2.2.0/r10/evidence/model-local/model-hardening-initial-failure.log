@@ -1,0 +1,94 @@
+COMMAND=node --experimental-strip-types --test model.test.mjs installed.test.mjs (pre-fix)
+✖ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (1359.9494ms)
+✔ model migration preserves prior lock and isolates evaluation (1.7239ms)
+✖ three DEV input encodings never relabel FIT, final evaluation or retention (254.3411ms)
+✔ D2 winner, loser, tie, missing score, protocol, candidate and budget matrix (176.5175ms)
+✔ actual D2 wins, loses and rolls back when retention regresses (749.8479ms)
+✖ checkpoint identity covers recipe, inputs, weights and single halfway state (2695.17ms)
+✖ independent reload rejects adapter, selection, export and comparison tampering (161.1295ms)
+✖ retention recovery receipt remains bound to actual arms and scores (518.6834ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 3
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4892.3999
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\installed.test.mjs:15:1
+✖ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (1359.9494ms)
+  AssertionError [ERR_ASSERTION]: {"revision":5,"id":null}
+  
+  200 !== 409
+  
+      at check (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/installed.test.mjs:20:38)
+      at post (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/installed.test.mjs:29:42)
+      at async TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/installed.test.mjs:110:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R10\model.test.mjs:19:1
+✖ three DEV input encodings never relabel FIT, final evaluation or retention (254.3411ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'RECOVERY_DISABLED'
+  
+      at TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/model.test.mjs:26:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'RECOVERY_DISABLED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R10\model.test.mjs:73:1
+✖ checkpoint identity covers recipe, inputs, weights and single halfway state (2695.17ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/model.test.mjs:91:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R10\model.test.mjs:94:1
+✖ independent reload rejects adapter, selection, export and comparison tampering (161.1295ms)
+  ReferenceError: dev is not defined
+      at rescore (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/model.test.mjs:96:87)
+      at TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/model.test.mjs:97:23)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\v220\nodes\R10\model.test.mjs:110:1
+✖ retention recovery receipt remains bound to actual arms and scores (518.6834ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at async TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/model.test.mjs:123:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+EXIT=1

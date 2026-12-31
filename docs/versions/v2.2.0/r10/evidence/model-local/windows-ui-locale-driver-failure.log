@@ -1,0 +1,85 @@
+COMMAND=CHROMIUM_PATH=<Chrome> R10_EVIDENCE_DIR=<model-local> python tests/v220/nodes/R10/windows.py (extended model journey)
+Traceback (most recent call last):
+  File "C:\xDev\kAiCreator\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 779, in <module>
+    run()
+    ~~~^^
+  File "C:\xDev\kAiCreator\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 458, in run
+    expect(pane).to_contain_text('CPU pilot training')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\15549\AppData\Roaming\Python\Python314\site-packages\playwright\sync_api\_generated.py", line 22185, in to_contain_text
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_contain_text(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "C:\Users\15549\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "C:\Users\15549\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 303, in to_contain_text
+    await self._expect_impl(
+    ...<9 lines>...
+    )
+  File "C:\Users\15549\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 128, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\15549\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 60, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to contain text 'CPU pilot training'
+Actual value: 合成 Model 项目 · v1engineering · model需求方案执行验证成果生成交付候选专业任务LoRA 训练配方重评已交付的 CPU 模型登记模型与独立评测引用本版本内唯一名称CPU 小样本训练 · copy-prior-v1 / unicode-char-v1仅限单向翻译。FIT 与 DEV 各最多 32 行，每句最多 64 字符，FIT 字符表最多 64 字。超限请改用更小的独立试验集。训练步数低秩维度随机种子比较难例恢复分支 D2训练至一半后保存检查点恢复时保持原配置和 DEV 不变新训练DEV_SELECTION JSONL可选 RETENTION JSONL，退化时回退至 SFT启动 CPU 训练 
+Call log:
+  - Expect "to_contain_text" locator(".eng91") with timeout 5000ms
+  - waiting for locator(".eng91")
+    14 × locator resolved to <section class="eng91">…</section>
+       - unexpected value "合成 Model 项目 · v1engineering · model需求方案执行验证成果生成交付候选专业任务LoRA 训练配方重评已交付的 CPU 模型登记模型与独立评测引用本版本内唯一名称CPU 小样本训练 · copy-prior-v1 / unicode-char-v1仅限单向翻译。FIT 与 DEV 各最多 32 行，每句最多 64 字符，FIT 字符表最多 64 字。超限请改用更小的独立试验集。训练步数低秩维度随机种子比较难例恢复分支 D2训练至一半后保存检查点恢复时保持原配置和 DEV 不变新训练DEV_SELECTION JSONL可选 RETENTION JSONL，退化时回退至 SFT启动 CPU 训练"
+
+Aria snapshot:
+- strong: 合成 Model 项目 · v1
+- text: engineering · model
+- navigation "项目阶段":
+  - button "需求"
+  - button "方案"
+  - button "执行" [disabled]
+  - button "验证"
+  - button "成果"
+- group:
+  - heading "生成交付候选" [level=3]
+  - text: 专业任务
+  - combobox "专业任务":
+    - option "LoRA 训练配方" [selected]
+    - option "重评已交付的 CPU 模型"
+    - option "登记模型与独立评测引用"
+  - text: 本版本内唯一名称
+  - textbox "本版本内唯一名称"
+  - group "CPU 小样本训练 · copy-prior-v1 / unicode-char-v1":
+    - text: CPU 小样本训练 · copy-prior-v1 / unicode-char-v1
+    - paragraph: 仅限单向翻译。FIT 与 DEV 各最多 32 行，每句最多 64 字符，FIT 字符表最多 64 字。超限请改用更小的独立试验集。
+    - text: 训练步数
+    - spinbutton "训练步数": "8"
+    - text: 低秩维度
+    - spinbutton "低秩维度": "2"
+    - text: 随机种子
+    - spinbutton "随机种子": "42"
+    - checkbox "比较难例恢复分支 D2" [checked]
+    - text: 比较难例恢复分支 D2
+    - checkbox "训练至一半后保存检查点"
+    - text: 训练至一半后保存检查点 恢复时保持原配置和 DEV 不变
+    - combobox "恢复时保持原配置和 DEV 不变":
+      - option "新训练" [selected]
+    - text: DEV_SELECTION JSONL
+    - textbox "DEV_SELECTION JSONL":
+      - /placeholder: "{\"id\":\"dev1\",\"group\":\"dev1\",\"origin\":\"local\",\"role\":\"DEV_SELECTION\",\"direction\":\"zh-my\",\"source\":\"早安\",\"target\":\"မင်္ဂလာပါ\"}"
+    - text: 可选 RETENTION JSONL，退化时回退至 SFT
+    - textbox "可选 RETENTION JSONL，退化时回退至 SFT"
+  - button "启动 CPU 训练"
+EXIT=1

@@ -1,0 +1,18 @@
+COMMAND=node --experimental-strip-types --test model.test.mjs installed.test.mjs (post-fix)
+✔ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (2603.6153ms)
+✔ model migration preserves prior lock and isolates evaluation (4.0705ms)
+✔ three DEV input encodings never relabel FIT, final evaluation or retention (3166.347ms)
+✔ D2 winner, loser, tie, missing score, protocol, candidate and budget matrix (124.5763ms)
+✔ actual D2 wins, loses and rolls back when retention regresses (615.7999ms)
+✔ checkpoint identity covers recipe, inputs, weights and single halfway state (2687.8878ms)
+✔ independent reload rejects adapter, selection, export and comparison tampering (1670.1973ms)
+✔ retention recovery receipt remains bound to actual arms and scores (895.167ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9541.4892
+EXIT=0

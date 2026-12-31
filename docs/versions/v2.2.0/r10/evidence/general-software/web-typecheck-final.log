@@ -1,0 +1,2 @@
+COMMAND=node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p apps/tally-web/tsconfig.json
+WEB_TYPECHECK_FINAL_EXIT=0

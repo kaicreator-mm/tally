@@ -1,3 +1,5 @@
+import {FilterBar} from '../shared/FilterBar.tsx'
+import {Pending} from '../shared/Feedback.tsx'
 import {useEffect,useId,useRef,useState} from 'react'
 import {copy} from '../../../i18n/v220/W07/index.ts'
 import {readPage,safeRef,numberAttempts} from './index.ts'
@@ -14,7 +16,7 @@ type Props=TaskPageProps
 const groups:Group[]=['logs','commits','context','artifacts']
 export function TaskPage(p:Props){
  const t=copy[p.lang??'zh'],k=p.target
- return <article><h2>{k.projectId} / {k.versionId} / {k.phase} / {k.taskId} · {p.status}</h2>
+ return <article className="ux-task"><h2>{k.projectId} / {k.versionId} / {k.phase} / {k.taskId} · {p.status}</h2>
  <button type="button" onClick={()=>p.chat(k)}>{t[5]}</button><button type="button" onClick={()=>p.edit(k)}>{t[6]}</button>
  {p.extensions}
  <AttemptGroup key={JSON.stringify([k,p.attempts.map(x=>x.attemptId)])} {...p}/>
@@ -60,29 +62,36 @@ export function AttemptGroup({attempts,lang='zh',load,open}:Props){
  </section>
 }
 export function ResourceViewer({id,group,lang,load,open}:{id:string,group:Group,lang:Lang}&Pick<Props,'load'|'open'>){
+ const [query,search]=useState('')
+ const [failedPage,retry]=useState<string|null|undefined>()
  const [rows,show]=useState<Row[]>([]),[cursor,next]=useState<string|null>(null),[view,preview]=useState<Preview|null>(null)
  const [busy,lock]=useState(true),[error,fail]=useState(false),rev=useRef(0),t=copy[lang]
  async function page(c:string|null){
   const nonce=++rev.current
-  lock(true);fail(false);preview(null)
+  lock(true);fail(false);preview(null);retry(undefined)
   try{
    const r=await load(id,group,c)
    if(nonce!==rev.current)return
    if(r.next&&r.next===c)throw Error()
-   show(readPage(id,group,r.rows));next(r.next)
-  }catch{if(nonce===rev.current){fail(true);show([])}}finally{if(nonce===rev.current)lock(false)}
+   show(readPage(id,group,r.rows));next(r.next);search('')
+  }catch{if(nonce===rev.current){fail(true);retry(c)}}finally{if(nonce===rev.current)lock(false)}
  }
  useEffect(()=>{void page(null);return ()=>{rev.current++}},[id,group])
  useEffect(()=>{if(!view)return;const timer=setTimeout(()=>preview(null),Math.max(0,Math.min(2147483647,view.expires-Date.now())));return ()=>clearTimeout(timer)},[view])
  async function inspect(r:Row){
   const nonce=++rev.current
-  fail(false);preview(null)
+  lock(true);fail(false);preview(null);retry(undefined)
   try{const p=await open(r);if(!safeRef(r,p))throw Error();if(nonce===rev.current)preview(p)}
-  catch{if(nonce===rev.current)fail(true)}
+  catch{if(nonce===rev.current)fail(true)}finally{if(nonce===rev.current)lock(false)}
  }
- return <section aria-busy={busy}>{error?<p role="alert">{t[7]}</p>:busy?<p role="status">{t[10]}</p>:!rows.length?<p>{t[9]}</p>:null}
- <ul>{rows.map((r,i)=><li key={i}>{r.stream} {r.seq} {r.commit}
+ const en=lang==='en',needle=query.trim().toLowerCase()
+ const visible=rows.filter(r=>[r.label,r.stream,r.seq,r.commit,r.kind].join(' ').toLowerCase().includes(needle))
+ return <section aria-busy={busy}>
+ {error?<p role="alert">{t[7]} {failedPage!==undefined&&<button onClick={()=>page(failedPage)}>{en?'Retry page':'重试读取'}</button>}</p>:busy?<Pending label={t[10]}/>:!rows.length?<p>{t[9]}</p>:null}
+ {rows.length>0&&<FilterBar en={en} label={en?'Search this page':'搜索本页记录'} hint={en?'Label, stream, sequence or commit':'名称、输出流、序号或提交'}
+  query={query} change={q=>{if(!busy){search(q);preview(null)}}} count={visible.length} total={rows.length}/>}
+ <ul>{visible.map((r,i)=><li key={i}>{r.stream} {r.seq} {r.commit}
  {r.refId?<button type="button" disabled={busy} onClick={()=>inspect(r)}>{r.label}</button>:r.label}</li>)}</ul>
- {cursor&&<button type="button" disabled={busy} onClick={()=>page(cursor)}>{t[4]}</button>}
+ {cursor&&failedPage===undefined&&<button type="button" disabled={busy} onClick={()=>page(cursor)}>{t[4]}</button>}
  {view&&view.expires>Date.now()&&(view.kind==='link'?<a href={view.value} target="_blank" rel="noopener noreferrer">{t[11]}</a>:<pre>{view.value}</pre>)}</section>
 }

@@ -79,8 +79,8 @@ test('version record renders goal, phase progress, snapshot list, release record
     exported.push([data, json, filename]);
   }});
   assert.match(html, /Orders · 2\.2/);
-  assert.match(html, /版本目标 · restore snapshot/);
-  assert.match(html, /验收条件 · all rows restored/);
+  assert.match(html, /版本目标<\/dt><dd><p>restore snapshot/);
+  assert.match(html, /验收条件<\/dt><dd><p>all rows restored/);
   assert.match(html, /需求/);
   assert.match(html, /3 个任务/);
   assert.match(html, /已冻结/);
@@ -94,8 +94,8 @@ test('version record renders goal, phase progress, snapshot list, release record
 test('version record distinguishes a missing provider from empty records', {skip}, async () => {
   const html = await render({data: {...sample, acceptance: null, runtime: null,
     snapshots: {...sample.snapshots, items: [], truncated: true}}, lang: 'en'});
-  assert.match(html, /Version goal · restore snapshot/);
-  assert.match(html, /Acceptance criteria · No acceptance criteria recorded/);
+  assert.match(html, /Version goal<\/dt><dd><p>restore snapshot/);
+  assert.match(html, /Acceptance criteria<\/dt><dd><p>No acceptance criteria recorded/);
   assert.match(html, /No immutable plan snapshots yet\./);
   assert.match(html, /Snapshots exceed the limit/);
   assert.match(html, /No runtime connected; no release records available\./);

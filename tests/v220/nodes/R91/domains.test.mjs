@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {compose,waitingCycle} from '../../../../packages/tally-engineering-business/src/domains.ts'
+import {compose} from '../../../../apps/tally-host/src/domains/official.ts'
+import {waitingCycle} from '../../../../packages/tally-engineering-business/src/domains.ts'
 import {compare} from '../../../../packages/tally-research-business/src/index.ts'
 test('compose only requested domains and reject invalid selections',()=>{
  assert.deepEqual(compose(['engineering','research','model']).steps,['report','milestone','recipe','model-ref','compare'])

@@ -1,0 +1,16 @@
+✔ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (3831.3458ms)
+✔ model migration preserves prior lock and isolates evaluation (2.6386ms)
+✔ three DEV input encodings never relabel FIT, final evaluation or retention (3998.3758ms)
+✔ D2 winner, loser, tie, missing score, protocol, candidate and budget matrix (167.1835ms)
+✔ actual D2 wins, loses and rolls back when retention regresses (820.9822ms)
+✔ checkpoint identity covers recipe, inputs, weights and single halfway state (3066.6714ms)
+✔ independent reload rejects adapter, selection, export and comparison tampering (2345.0621ms)
+✔ retention recovery receipt remains bound to actual arms and scores (3448.1067ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14249.8764

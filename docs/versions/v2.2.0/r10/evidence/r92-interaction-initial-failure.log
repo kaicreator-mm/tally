@@ -1,0 +1,115 @@
+Traceback (most recent call last):
+  File "<WORKSPACE>\tally\tally-i783-k3\tests\v220\journeys\r92\interaction.py", line 111, in <module>
+    expect(listing.locator('tbody')).to_contain_text(long_name)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "<WORKSPACE>\_tmp\tally-i783-k3\browser-venv\Lib\site-packages\playwright\sync_api\_generated.py", line 15178, in to_contain_text
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.to_contain_text(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "<WORKSPACE>\_tmp\tally-i783-k3\browser-venv\Lib\site-packages\playwright\_impl\_sync_base.py", line 125, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "<WORKSPACE>\_tmp\tally-i783-k3\browser-venv\Lib\site-packages\playwright\_impl\assertions.py", line 306, in to_contain_text
+    await self._expect_impl(
+    ...<9 lines>...
+    )
+  File "<WORKSPACE>\_tmp\tally-i783-k3\browser-venv\Lib\site-packages\playwright\_impl\assertions.py", line 122, in _expect_impl
+    _record_soft_or_raise(
+    ~~~~~~~~~~~~~~~~~~~~~^
+        AssertionError(
+        ^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        self._is_soft,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "<WORKSPACE>\_tmp\tally-i783-k3\browser-venv\Lib\site-packages\playwright\_impl\_assertions.py", line 50, in _record_soft_or_raise
+    raise error
+AssertionError: Locator expected to contain text '��Ӣ�Ļ����Ŀ����WithoutAnySpacesABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789�������������޿ո�'
+Actual value: Project 02��δ�󶨲ֿ�Project 10��team/app1Project 21��team/app2Project 31��team/app3Project 41��team/app4Project 51��team/app5\ufffd\ufffd\u04e2\ufffd\u013b\ufffd\ufffd\ufffd\ufffd\u013f\ufffd\ufffd\ufffd\ufffdWithoutAnySpacesABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u07bf\u0578\ufffd1��team/app6Project 71��team/app7Project 81��team/app8Project 91��team/app9Project 101��team/app10Project 111��team/app11
+Call log:
+  - Expect "to_contain_text" locator(".list-page").first.locator("tbody") with timeout 5000ms
+  - waiting for locator(".list-page").first.locator("tbody")
+    14 �� locator resolved to <tbody>��</tbody>
+       - unexpected value "Project 02��δ�󶨲ֿ�Project 10��team/app1Project 21��team/app2Project 31��team/app3Project 41��team/app4Project 51��team/app5\ufffd\ufffd\u04e2\ufffd\u013b\ufffd\ufffd\ufffd\ufffd\u013f\ufffd\ufffd\ufffd\ufffdWithoutAnySpacesABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u07bf\u0578\ufffd1��team/app6Project 71��team/app7Project 81��team/app8Project 91��team/app9Project 101��team/app10Project 111��team/app11"
+
+Aria snapshot:
+- rowgroup:
+  - row "Project 0 2 �� δ�󶨲ֿ�":
+    - cell "Project 0":
+      - button "Project 0"
+    - cell "2"
+    - cell "��"
+    - cell "δ�󶨲ֿ�"
+  - row "Project 1 0 �� team/app1":
+    - cell "Project 1":
+      - button "Project 1"
+    - cell "0"
+    - cell "��"
+    - cell "team/app1"
+  - row "Project 2 1 �� team/app2":
+    - cell "Project 2":
+      - button "Project 2"
+    - cell "1"
+    - cell "��"
+    - cell "team/app2"
+  - row "Project 3 1 �� team/app3":
+    - cell "Project 3":
+      - button "Project 3"
+    - cell "1"
+    - cell "��"
+    - cell "team/app3"
+  - row "Project 4 1 �� team/app4":
+    - cell "Project 4":
+      - button "Project 4"
+    - cell "1"
+    - cell "��"
+    - cell "team/app4"
+  - row "Project 5 1 �� team/app5":
+    - cell "Project 5":
+      - button "Project 5"
+    - cell "1"
+    - cell "��"
+    - cell "team/app5"
+  - row "\ufffd\ufffd\u04e2\ufffd\u013b\ufffd\ufffd\ufffd\ufffd\u013f\ufffd\ufffd\ufffd\ufffdWithoutAnySpacesABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u07bf\u0578\ufffd 1 �� team/app6":
+    - cell "\ufffd\ufffd\u04e2\ufffd\u013b\ufffd\ufffd\ufffd\ufffd\u013f\ufffd\ufffd\ufffd\ufffdWithoutAnySpacesABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u07bf\u0578\ufffd":
+      - button "\ufffd\ufffd\u04e2\ufffd\u013b\ufffd\ufffd\ufffd\ufffd\u013f\ufffd\ufffd\ufffd\ufffdWithoutAnySpacesABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\ufffd\u07bf\u0578\ufffd"
+    - cell "1"
+    - cell "��"
+    - cell "team/app6"
+  - row "Project 7 1 �� team/app7":
+    - cell "Project 7":
+      - button "Project 7"
+    - cell "1"
+    - cell "��"
+    - cell "team/app7"
+  - row "Project 8 1 �� team/app8":
+    - cell "Project 8":
+      - button "Project 8"
+    - cell "1"
+    - cell "��"
+    - cell "team/app8"
+  - row "Project 9 1 �� team/app9":
+    - cell "Project 9":
+      - button "Project 9"
+    - cell "1"
+    - cell "��"
+    - cell "team/app9"
+  - row "Project 10 1 �� team/app10":
+    - cell "Project 10":
+      - button "Project 10"
+    - cell "1"
+    - cell "��"
+    - cell "team/app10"
+  - row "Project 11 1 �� team/app11":
+    - cell "Project 11":
+      - button "Project 11"
+    - cell "1"
+    - cell "��"
+    - cell "team/app11"

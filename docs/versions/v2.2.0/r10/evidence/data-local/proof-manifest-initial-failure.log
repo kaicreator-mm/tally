@@ -1,0 +1,29 @@
+✖ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (1315.0768ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2148.6966
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\installed.test.mjs:14:1
+✖ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (1315.0768ms)
+  AssertionError [ERR_ASSERTION]: {"manifest":{"schema":"domain-artifact/v2","packageId":"872a4767-aa5d-4bc5-acf0-904fc13a0534","direction":"outbox","peer":"tally","handoffId":"872a4767-aa5d-4bc5-acf0-904fc13a0534","replyTo":null,"scope":{"projectId":"38d3cbfd-d279-49b6-a13d-abef2a0a9fda","versionId":"b9e7113c-25ea-49f1-8c8a-4df5c7900e13"},"source":{"kind":"dataset","id":"872a4767-aa5d-4bc5-acf0-904fc13a0534","version":"59f3d9387bc9a2c581a9f0b90109d7f9367eccec68dbccc6bd0fae22ae8c0ebc"},"files":[{"path":"dataset.jsonl","kind":"dataset","bytes":129,"sha256":"59f3d9387bc9a2c581a9f0b90109d7f9367eccec68dbccc6bd0fae22ae8c0ebc"}]},"ref":{"project":"38d3cbfd-d279-49b6-a13d-abef2a0a9fda","id":"872a4767-aa5d-4bc5-acf0-904fc13a0534","version":"b9e7113c-25ea-49f1-8c8a-4df5c7900e13","sha256":"a974c5b804759bee30ed7f40e7eadf472749137241665957fc9f363d291e51fb"}}
+
+  200 !== 409
+
+      at check (file:///<WORKTREE>/tests/v220/nodes/R10/installed.test.mjs:19:38)
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R10/installed.test.mjs:90:4)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

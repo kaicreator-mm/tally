@@ -52,6 +52,7 @@
   "R82": [["apps/tally-host","typecheck"]],
   "R9": [["apps/tally-host","typecheck"]],
   "R91": [["apps/tally-host","typecheck"],["packages/tally-engineering-business","typecheck"],["apps/tally-web","test"],["apps/tally-web","build"]],
+  "R10": [["apps/tally-host","typecheck"],["packages/tally-contracts","typecheck"]],
   "V01": [],
   "Z01": []
 }

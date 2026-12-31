@@ -1,0 +1,49 @@
+{
+  "model": "deepseek-flash",
+  "totalRealRequests": 3,
+  "automaticRetries": 0,
+  "unknownRequestRetry": "NOT_RUN",
+  "providerBillingReadback": "NOT_RUN",
+  "protectedPreflight": {
+    "status": "PASS",
+    "realRequests": 0,
+    "reason": "PROTECTED_OR_INVALID_SEED",
+    "checkpointCreated": false,
+    "activeCreated": false
+  },
+  "beforePromptFix": {
+    "realRequests": 2,
+    "budget": 2,
+    "attempts": 2,
+    "incrementalAppend": "PASS",
+    "completedCheckpointReplayRequests": 0,
+    "byteIdenticalReplay": true,
+    "overBudgetAdditionalRequests": 0,
+    "overBudgetRefusal": "BUDGET",
+    "firstSeedPreserved": true,
+    "governanceResult": "REPORT_ONLY",
+    "reason": "TARGET_SCRIPT_UNEXPECTED",
+    "observedScripts": ["ENGLISH", "MALAY"]
+  },
+  "afterPromptFix": {
+    "status": "PASS",
+    "realRequests": 1,
+    "budget": 1,
+    "attempts": 1,
+    "rows": 1,
+    "pending": false,
+    "completedCheckpointReplayRequests": 0,
+    "byteIdenticalReplay": true,
+    "checkpointContainsKey": false,
+    "targetScript": "MYANMAR",
+    "semanticQuality": "NOT_EVALUATED",
+    "batchSha256": "34cc2065f2d8851b66fb61c5e7a85e676a865a9c2887c77932eec10ff0655293",
+    "promptDigest": "14ac1dd5ce81fef03fdd7ee9033b49666939791ca57a5f384c76d25a2d6e9f90",
+    "batchReportDigest": "4c0cb0fe0a3504f64ad350201a32d796a97abe6c4af3feea5211e18b60f2fa09"
+  },
+  "protectedContentUploaded": false,
+  "keyCommitted": false,
+  "modelWeightsDownloaded": false,
+  "trainingStarted": false,
+  "gpuUsed": false
+}

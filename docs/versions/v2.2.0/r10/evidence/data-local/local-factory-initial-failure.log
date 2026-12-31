@@ -1,0 +1,15 @@
+node:fs:621
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open '<VALIDATION_TMP>\data\local-basic\private\batch.json'
+    at Object.openSync (node:fs:621:18)
+    at writeFileSync (node:fs:2496:35)
+    at file:///<WORKTREE>/scripts/v220/data/factory.mjs:138:2 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '<VALIDATION_TMP>\\data\\local-basic\\private\\batch.json'
+}
+
+Node.js v24.21.0

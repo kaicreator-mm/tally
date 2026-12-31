@@ -1,0 +1,38 @@
+[
+  {
+    "case": "SDK distribution",
+    "initial": "FAIL exit 2 SDK_CHECK_FAILED ENOENT",
+    "disposition": "BLOCKED",
+    "action": "Searched the exact archive name and size; only the digest-matching inner core tarballs were available. No archive, version or digest was replaced.",
+    "evidence": "sdk-verify-blocked.log"
+  },
+  {
+    "case": "R9.2 interaction on Windows",
+    "initial": "FAIL: Chinese project name became mojibake before the browser assertion",
+    "action": "Explicit encoding='utf-8' on the Python to Node/esbuild stdin pipe",
+    "final": "PASS four viewport/language/theme groups",
+    "evidence": "r92-interaction-initial-failure.log; r92-interaction-r2.log"
+  },
+  {
+    "case": "R10 staged Windows driver",
+    "initial": "Multiple driver-only navigation, HTTP scope, boolean details and account identity mistakes",
+    "action": "Corrected the test driver to use HTTP projectId/versionId, real session accountId and UI-consistent revisions",
+    "final": "PASS 30 checks",
+    "productCodeChanged": false,
+    "evidence": "windows-receipt.json; windows-commands.json"
+  },
+  {
+    "case": "Direct R10 open of R9.2 data",
+    "initial": "FAIL FENCED because the active generation still pinned the R9.2 package",
+    "action": "Used the existing drain, switchGeneration and confirm mechanism with explicit fixture-only receipts; no lock or migration was removed",
+    "final": "PASS 8 checks including old-package rejection of the migrated copy and paired-backup rollback",
+    "evidence": "r10-migration-initial-fenced.log; migration-receipt.json"
+  },
+  {
+    "case": "Actual Windows system scale",
+    "initial": "FAIL DISPLAY_SCALE_COMBOBOX_NOT_FOUND",
+    "action": "Reopened Settings, waited longer and inspected the native window; its content remained black",
+    "final": "BLOCKED; no system scale change and no Playwright DPR simulation was promoted to system-scale evidence",
+    "evidence": "windows-scale-blocked.log; settings-black.png"
+  }
+]

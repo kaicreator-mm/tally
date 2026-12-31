@@ -1,0 +1,4 @@
+VALIDATED_SOURCE_HEAD=2fd36c8c116cc6157f19c78bdc824f515cfe67c7
+COMMAND=CHROMIUM_PATH=<real Chrome> python tests/v220/nodes/R10/browser.py
+PASS 390/1280 zh-CN/en mount, late preview, confirm, missing provider, fallback, remount
+EXIT=0

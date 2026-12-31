@@ -1,13 +1,41 @@
-.eng91 {max-width:960px;overflow-wrap:anywhere;color:inherit}
-.eng91 header,.eng91 footer,.eng91 form {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 0}
-.eng91 header {justify-content:space-between;border-bottom:1px solid #8394aa55}
-.eng91 header span {font:13px monospace}
-.eng91 fieldset {min-width:0;border:0;padding:0}
-.eng91 summary {cursor:pointer;padding:14px 0;border-top:1px solid #8394aa55}
-.eng91 label {display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;max-width:100%}
-.eng91 :is(input,select,textarea){padding:8px;max-width:100%;border:1px solid #889ab1;border-radius:6px}
+.eng91,.element-directory {max-width:960px;min-width:0;overflow-wrap:anywhere;color:var(--t-ink)}
+.eng91 header,.eng91 form {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 0}
+.eng91 header {justify-content:space-between}
+.eng91 header span {font:13px var(--t-mono);color:var(--t-ink-muted)}
+.eng91 .eng-stages {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;background:var(--t-panel-2);border-radius:9px}
+.eng91 fieldset {min-width:0;border:0;padding:0;margin:0}
+.eng91 summary,.element-directory summary {cursor:pointer;padding:14px 0;border-top:1px solid var(--t-line)}
+.eng91 label {display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+.eng91 :is(input,select,textarea,.eng-stages button){max-width:100%;min-width:0;box-sizing:border-box}
 .eng91 textarea,.eng91 pre {width:100%;min-height:8rem;box-sizing:border-box;white-space:pre-wrap;overflow:auto;max-height:25rem}
-.eng91 pre {background:#879db214;padding:12px}
-.eng91 button {cursor:pointer;padding:7px 12px;border:1px solid #8196ad;border-radius:6px;background:transparent;color:inherit}
-.eng91 button:hover:enabled,.eng91 form button {background:#165a77;color:white}
+.eng91 pre {background:var(--t-code-bg);padding:12px}
+.eng91 form {padding:16px;border:1px solid var(--t-line);border-radius:10px;background:var(--t-panel);margin:12px 0}
+.eng91 form p {flex-basis:100%;margin:0;color:var(--t-ink-2)}
+.eng91 button {min-height:38px;cursor:pointer;padding:7px 12px;border:1px solid var(--t-line);border-radius:6px;background:var(--t-button);color:var(--t-ink)}
+.eng91 button:enabled:hover {background:var(--t-button-hover)}
+.eng91 form button:not(.eng-secondary),.eng91 .eng-stages [aria-current] {background:var(--t-accent);color:var(--t-accent-ink);border-color:var(--t-accent)}
 .eng91 button:disabled {opacity:.55;cursor:default}
+.eng91 .eng-stages [aria-current] {opacity:1}
+.eng91 button:focus-visible,.element-directory summary:focus-visible {outline:2px solid var(--t-accent);outline-offset:2px}
+.eng-brief {display:grid;grid-template-columns:auto 1fr;gap:12px 20px}
+.eng-brief dt {color:var(--t-ink-muted)}
+.eng-brief dd {margin:0;white-space:pre-wrap}
+.eng-flow {display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}
+@media(max-width:600px){
+ .eng91 .eng-stages {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .eng91 .eng-stages button {padding:6px 4px;min-height:44px;white-space:normal;overflow-wrap:normal;word-break:normal}
+ .eng91 .eng-stages button:last-child {grid-column:1/-1}
+ .eng91 form {padding:12px}
+ .eng91 form>button,.eng91 form label:not(:has([type=checkbox])) {width:100%}
+ .eng91 form :is(input:not([type=checkbox]),select) {width:100%}
+ .eng-brief {grid-template-columns:1fr;gap:6px}
+}
+.w01-main .eng91 .eng-stages button {justify-self:stretch;width:100%;border-color:transparent;background:transparent;color:var(--t-ink-2)}
+.w01-main .eng91 .eng-stages button:hover:enabled {background:var(--t-button-hover)}
+.w01-main .eng91 .eng-stages button[aria-current] {color:var(--t-accent-ink);background:var(--t-accent);opacity:1}
+.w01-main .eng91 fieldset {display:block;padding:0;border:0;background:transparent}
+.w01-main .eng91 form:not(.w01-login) {margin:12px 0;background:var(--t-panel-2)}
+.w01-main .eng91 form.eng-domains {display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+.w01-main .eng91 form.eng-domains strong {flex-basis:100%}
+.w01-main .eng91 form.eng-domains label {display:inline-flex;flex-direction:row;width:auto;min-height:36px}
+.w01-main .eng91 form button.eng-secondary {background:var(--t-button);color:var(--t-ink);border-color:var(--t-line-strong)}

@@ -1,0 +1,4 @@
+SOURCE_HEAD=44711c3bc243f64bcbdfb25677d835a9695267d0
+COMMAND=env CHROMIUM_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe python tests/v220/nodes/R10/browser.py 
+PASS 390/1280 zh-CN/en mount, late preview, confirm, missing provider, fallback, remount
+EXIT=0
