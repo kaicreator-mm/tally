@@ -8,6 +8,10 @@ from xmodel_ext.data.quality import assess
 
 MAX_PAIRS = 4096
 FIELDS = {"id", "group", "role", "direction", "source", "target", "origin"}
+DIRECTION_PROMPT = {
+    "zh-my": "Translate Chinese (zh) to Burmese/Myanmar (my). Return only the Burmese/Myanmar translation.\n",
+    "my-zh": "Translate Burmese/Myanmar (my) to Chinese (zh). Return only the Chinese translation.\n",
+}
 
 
 def text(x):
@@ -48,7 +52,7 @@ def screen(raw):
     provenance(src, len(rows))
     groups, findings, compared, truncated = isolate(rows, held, src["kind"])
     if src["kind"] == "teacher":
-        prompts = ["Translate " + r["direction"] + ". Return only the translation.\n" + r["source"] for r in rows]
+        prompts = [DIRECTION_PROMPT[r["direction"]] + r["source"] for r in rows]
         require(src["promptDigest"] == digest(prompts), "changed teacher prompt")
     report, clean = assess(rows, "translation", source_sha256=digest(rows))
     report["near_scan_truncated"] |= truncated

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,rmSync,writeFileSync,readFileSync} from 'node:fs'
+import {mkdtempSync,rmSync,writeFileSync,readFileSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -38,6 +38,11 @@ test('pinned JSONL import, lineage, normalized FIT projection and denied role ch
  await assert.rejects(screen([row],[row]))
  await assert.rejects(screen([row],[],{...source,license:''}))
  await assert.rejects(screen([{...row,split:'test'}]))
+ await assert.rejects(screen([{...row,role_map:'FIT'}]))
+ for(const license of ['unknown','none','n/a'])await assert.rejects(screen([row],[],{...source,license}))
+ const duplicate=await screen([row,{...row,group:'other',source:'完全不同的输入'}])
+ assert.equal(screened(duplicate.report),false)
+ assert.deepEqual(duplicate.rows,[])
 })
 test('MT family, reverse, exact and lexical controls block freezing without returning protected content',async()=>{
  for(const [change,code] of [[{group:'Ａ'},'FAMILY'],[{source:row.source},'EXACT'],
@@ -61,10 +66,27 @@ test('HF explicit online, pinned revision, bounded body and file hash',async t=>
  const dir=temp(t),raw=JSON.stringify({...row,origin:'hf'})
  const plan={...source,kind:'hf',locator:'owner/repo/train.jsonl',revision:'a'.repeat(40),fileDigest:createHash('sha256').update(raw).digest('hex')}
  await assert.rejects(factory(plan,dir))
- const opts={online:true,send:async url=>{assert.ok(url.includes(plan.revision));return new Response(raw)}}
+ const opts={online:true,send:async (url,args)=>{assert.ok(url.includes(plan.revision));assert.equal(args.headers['Accept-Encoding'],'identity');return new Response(raw)}}
  await assert.rejects(factory({...plan,fileDigest:'0'.repeat(64)},dir,opts),/INTEGRITY/)
+ await assert.rejects(factory(plan,dir,{online:true,send:async()=>new Response(raw,{headers:{'Content-Encoding':'gzip'}})}),/HF_CONTENT_ENCODING/)
+ await assert.rejects(factory(plan,dir,{online:true,send:async()=>new Response(null,{status:302,headers:{location:'https://example.com/train.jsonl'}})}),/HF_REDIRECT/)
+ await assert.rejects(factory(plan,dir,{online:true,send:async()=>new Response('x'.repeat(32769))}),/RESPONSE_LIMIT/)
  const batch=await factory(plan,dir,opts)
  assert.ok(screened((await specialize('screen-batch',batch)).value.report))
+})
+test('teacher rejects an unexportable worst-case batch before any billable request',async t=>{
+ const dir=temp(t)
+ const {origin,target,...seed}=row
+ const seeds=Array.from({length:8},(_,i)=>({...seed,id:'seed-'+i,source:'个人合成短句 '+i}))
+ let calls=0
+ const plan={...source,kind:'teacher',seeds,budget:8}
+ await assert.rejects(factory(plan,dir,{online:true,key:'test-only-secret',send:async()=>{
+  calls++
+  return Response.json({choices:[{finish_reason:'stop',message:{content:'x'.repeat(4096)}}]})
+ }}),/BATCH_LIMIT/)
+ assert.equal(calls,0)
+ assert.equal(existsSync(join(dir,'checkpoint.json')),false)
+ assert.equal(existsSync(join(dir,'active')),false)
 })
 test('teacher reserves attempts before send, resumes explicitly, never repeats completed seeds',async t=>{
  const dir=temp(t)
@@ -73,7 +95,9 @@ test('teacher reserves attempts before send, resumes explicitly, never repeats c
  let calls=0
  const opts={online:true,key:'test-only-secret',send:async(url,args)=>{
   assert.equal(url,'https://api.deepseek.com/chat/completions')
-  assert.equal(JSON.parse(args.body).model,'deepseek-flash')
+  const request=JSON.parse(args.body)
+  assert.equal(request.model,'deepseek-flash')
+  assert.match(request.messages[0].content,/Chinese \(zh\) to Burmese\/Myanmar \(my\)/)
   if(++calls===2)throw Error('timeout')
   return Response.json({choices:[{finish_reason:'stop',message:{content:target}}]})
  }}
@@ -88,11 +112,18 @@ test('teacher reserves attempts before send, resumes explicitly, never repeats c
  const raw=await factory(plan,dir,{...opts,retry:true})
  assert.equal(raw,await factory(plan,dir))
  assert.equal(calls,3)
+ const checkpoint=JSON.parse(readFileSync(join(dir,'checkpoint.json'),'utf8'))
+ assert.equal(checkpoint.attempts,3)
+ assert.equal(checkpoint.rows.length,2)
+ assert.equal(checkpoint.pending,false)
  assert.ok(screened((await specialize('screen-batch',raw)).value.report))
  assert.ok(!readFileSync(join(dir,'checkpoint.json'),'utf8').includes(opts.key))
  const tampered=JSON.parse(raw)
  tampered.rows[0].source='变更'
  await assert.rejects(specialize('screen-batch',JSON.stringify(tampered)))
+ const changedPrompt=JSON.parse(raw)
+ changedPrompt.source.promptDigest='0'.repeat(64)
+ await assert.rejects(specialize('screen-batch',JSON.stringify(changedPrompt)))
  const increment=temp(t)
  await factory({...plan,seeds:[seed]},increment,opts)
  assert.equal(calls,4)

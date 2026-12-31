@@ -20,7 +20,7 @@ const projectTypes=['data.dataset','software.development','model.finetune','miss
 }))
 window.draw=key=>root.render(<ExtensionPanel key={key} extension={{projectTypes,plan:null,stale:false}}
   revision={3} en={false} preview={preview} save={async value=>window.saved.push(value)}/>)
-window.dataset=()=>root.render(<Engineering en={false} choices={[]} scope={{project:'p',version:'v'}}
+window.dataset=(en=false)=>root.render(<Engineering en={en} choices={[]} scope={{project:'p',version:'v'}}
  view="implementation" initial={{domains:['engineering','data'],steps:['screen-fit'],outputs:[],links:[],revision:1,
  extension:{plan:{locks:[{id:'data',version:'0.2.0'}]}}}} save={async x=>{window.batch=x;throw Error()}}/>)
 window.draw(0)
@@ -66,10 +66,17 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         expect(page.locator('main')).to_contain_text('未能保存')
         assert page.evaluate('JSON.parse(window.batch.body).protected[0].role')=='RETENTION'
         expect(page.locator('[name=body]')).to_have_value('{"role":"FIT"}')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.locator('[name=mode]').select_option('batch')
         page.locator('[type=file]').set_input_files({'name':'input.json','mimeType':'application/json','buffer':b'{"rows":[]}'})
         expect(page.locator('[name=body]')).to_have_value('{"rows":[]}')
         assert not errors,errors
+        page.evaluate('window.dataset(true)')
+        expect(page.locator('main')).to_contain_text('Source and isolation')
+        page.locator('[name=mode]').select_option('batch')
+        expect(page.locator('main')).to_contain_text('Factory batch · local / HF / teacher')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert not errors,errors
         page.close()
     browser.close()
-print('PASS 390/1280 mount, late preview, confirm, missing provider, fallback, remount')
+print('PASS 390/1280 zh-CN/en mount, late preview, confirm, missing provider, fallback, remount')

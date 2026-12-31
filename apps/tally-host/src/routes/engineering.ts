@@ -29,6 +29,14 @@ function text(v:unknown,max=128){
  return v.trim()
 }
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex')
+function batchProof(row:Row){
+ const evidence=JSON.parse(row.proof).evidence
+ const report=evidence?.screen
+ if(!report?.batch||evidence.fitDigest!==row.sha||evidence.input!==report.batch.digest)return fail(409)
+ const {batchReportDigest,...unsigned}=report
+ if(batchReportDigest!==sha(unsigned)||!screened(report))return fail(409)
+ return evidence
+}
 const parse=(p:Profile)=>({...p,links:JSON.parse(p.links) as Link[],domains:JSON.parse(p.domains) as string[]})
 function profiles(db:Store){
  return db.select<Profile>('SELECT * FROM engineering_profiles',[],10000).map(parse)
@@ -100,7 +108,10 @@ function artifact(db:Store,actor:string,l:Link){
   const evidence=JSON.parse(r.proof).evidence
   const review=JSON.parse(r.review!)
   if(review.sha!==r.sha||!screened(evidence.screen))return fail(409)
-  if((review.proofDigest||evidence.screen.batch)&&(review.proofDigest!==hash(r.proof)||evidence.fitDigest!==r.sha))return fail(409)
+  if(evidence.screen.batch){
+   batchProof(r)
+   if(review.proofDigest!==hash(r.proof))return fail(409)
+  }else if(review.proofDigest&&(review.proofDigest!==hash(r.proof)||evidence.fitDigest!==r.sha))return fail(409)
  }
  return r
 }
@@ -159,6 +170,12 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
    const row=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=? AND review IS NOT NULL',
     [project,version,text(input.manifest)],1)[0]
    if(!row||row.sha!==input.sha||hash(row.body)!==row.sha)return fail(409)
+   const evidence=row.kind==='dataset'?JSON.parse(row.proof).evidence:null
+   if(evidence?.screen?.batch){
+    const review=JSON.parse(row.review!)
+    if(review.sha!==row.sha||review.proofDigest!==hash(row.proof))return fail(409)
+    batchProof(row)
+   }
    return outputManifest(row)
   }
   if(input.search!==undefined){
@@ -301,10 +318,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   if(JSON.parse(row.proof).plan!==plan?.planDigest||!state.steps.includes(row.task)||JSON.stringify(JSON.parse(row.proof).domains)!==JSON.stringify(domains))return fail(409)
   if(row.inputs!==JSON.stringify(links.filter(l=>l.task===row.task)))return fail(409)
   const batch=row.kind==='dataset'&&governed(plan?.locks)
-  if(batch){
-   const e=JSON.parse(row.proof).evidence
-   if(e.fitDigest!==row.sha||!e.screen.batch||!screened(e.screen))return fail(409)
-  }
+  if(batch)batchProof(row)
   review=JSON.stringify({actor,proofDigest:batch?hash(row.proof):undefined,reason:text(input.reason,2048),sha:row.sha,time:new Date().toISOString(),method:'manual'})
  }else return fail()
  await recheck()

@@ -11,6 +11,10 @@ const ensure=(ok,reason)=>{if(!ok)throw Error(reason)}
 const nonempty=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=256
 const decode=x=>new TextDecoder('utf-8',{fatal:true}).decode(x)
 const limit=32768
+const directionPrompt={
+ 'zh-my':'Translate Chinese (zh) to Burmese/Myanmar (my). Return only the Burmese/Myanmar translation.\n',
+ 'my-zh':'Translate Burmese/Myanmar (my) to Chinese (zh). Return only the Chinese translation.\n'
+}
 
 async function jsonl(raw,held=false){
  const rows=[]
@@ -35,6 +39,10 @@ async function remote(send,url,options,hops=0){
   return remote(send,next.href,options,hops+1)
  }
  ensure(response.ok&&response.body,'PROVIDER_FAILED')
+ if(options.headers?.['Accept-Encoding']==='identity'){
+  const encoding=response.headers.get('content-encoding')
+  ensure(!encoding||encoding.trim().toLowerCase()==='identity','HF_CONTENT_ENCODING')
+ }
  const chunks=[]
  let n=0
  for await(const chunk of response.body){
@@ -45,16 +53,20 @@ async function remote(send,url,options,hops=0){
  return Buffer.concat(chunks)
 }
 
-async function generate(plan,source,dir,{send,key,retry,online}){
+async function generate(plan,source,dir,protectedRows,{send,key,retry,online}){
  const {seeds,budget}=plan
  ensure(Array.isArray(seeds)&&seeds.length&&Number.isSafeInteger(budget)&&budget>=seeds.length&&budget<=64,'BUDGET')
  const prompts=seeds.map(s=>{
   ensure(s.role==='FIT'&&nonempty(s.group)&&nonempty(s.id)&&nonempty(s.source)&&
    ['zh-my','my-zh'].includes(s.direction)&&Object.keys(s).length===5,'SEED')
-  return 'Translate '+s.direction+'. Return only the translation.\n'+s.source
+  return directionPrompt[s.direction]+s.source
  })
  ensure(new Set(seeds.map(s=>s.id)).size===seeds.length,'DUPLICATE_ID')
  Object.assign(source,{model:'deepseek-flash',promptDigest:hash(JSON.stringify(prompts)),budget})
+ // Reserve no request unless even the largest documented translation can be exported.
+ const worst=JSON.stringify({source:{...source,attempts:budget},protected:protectedRows,
+  rows:seeds.map(s=>({...s,origin:'teacher',target:'x'.repeat(4096)}))})
+ ensure(worst.length<=limit&&seeds.length+protectedRows.length<=256,'BATCH_LIMIT')
  const identity=hash(JSON.stringify([{...source,promptDigest:undefined},plan.protectedDigest]))
  const seedHashes=seeds.map(s=>hash(JSON.stringify(s)))
  mkdirSync(dir,{recursive:true,mode:0o700})
@@ -107,14 +119,14 @@ export async function factory(plan,dir,options={}){
    input:JSON.stringify([plan.seeds,protectedRows]),timeout:15000,env:{PATH:process.env.PATH,SystemRoot:process.env.SystemRoot}
   })
   ensure(check.status===0,'PROTECTED_OR_INVALID_SEED')
-  rows=await generate({...plan,protectedDigest:hash(JSON.stringify(protectedRows))},source,dir,config)
+  rows=await generate({...plan,protectedDigest:hash(JSON.stringify(protectedRows))},source,dir,protectedRows,config)
  }else{
   let raw
   if(kind==='hf'){
    ensure(config.online&&/^[a-f0-9]{40}$/.test(revision)&&/^[a-f0-9]{64}$/.test(plan.fileDigest)&&
     /^[\w-]+\/[\w-]+\/[\w-]+\.jsonl$/.test(locator),'HF_DISABLED_OR_UNPINNED')
    const [owner,repo,file]=locator.split('/')
-   raw=await remote(config.send,'https://huggingface.co/datasets/'+owner+'/'+repo+'/resolve/'+revision+'/'+file,{})
+   raw=await remote(config.send,'https://huggingface.co/datasets/'+owner+'/'+repo+'/resolve/'+revision+'/'+file,{headers:{'Accept-Encoding':'identity'}})
    ensure(hash(raw)===plan.fileDigest,'HF_INTEGRITY')
    source.fileDigest=plan.fileDigest
   }else{

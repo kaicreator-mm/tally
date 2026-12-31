@@ -358,6 +358,15 @@ def run():
             expect(owner.locator('.eng91')).to_contain_text('data.dataset')
             checks['rapidProjectSwitchKeepsScope'] = True
 
+            pane = owner.locator('.eng91')
+            owner.get_by_role('button', name='方案', exact=True).click()
+            expect(pane.locator('.eng-flow')).to_contain_text('来源与用途')
+            expect(pane.locator('.eng-flow')).to_contain_text('样本族与划分')
+            expect(pane.locator('.eng-flow')).to_contain_text('筛选中缅 FIT 数据')
+            expect(pane.locator('.eng-flow')).to_contain_text('质量与隔离复核')
+            expect(pane.locator('.eng-flow')).to_contain_text('冻结版本')
+            checks['dataArchitectureJourney'] = True
+
             # Invalid FIT, recovery, valid candidate and duplicate submission.
             owner.goto(origin + '/app/#/implementation?' + urllib.parse.urlencode({
                 'projectId': data_scope['project'], 'versionId': data_scope['version'], 'view': 'engineering'}))
@@ -413,6 +422,15 @@ def run():
             checks['acceptedArtifactBindingIdentity'] = True
             checks['wrongArtifactUseRejected'] = True
 
+            pane.get_by_role('button', name='成果', exact=True).click()
+            delivered = pane.locator('summary', has_text='fit1')
+            delivered.click()
+            expect(pane).to_contain_text('已交付成果')
+            expect(pane).to_contain_text(accepted['sha'])
+            expect(pane).to_contain_text('输入与验证证据')
+            expect(pane).to_contain_text('可进入 FIT 验收')
+            checks['dataOperationsJourney'] = True
+
             model_proposal = api.preview(model_scope, 'model.finetune')
             assert model_proposal['missing'] == ['training']
             api.write(model_scope, 'pin', type='model.finetune', facets=[],
@@ -459,9 +477,14 @@ def run():
             checks['reviewedLessonNewPreviewOnly'] = True
             checks['unreviewedLessonExcluded'] = True
 
-            # Existing project remains usable before the explicit revocation case.
-            api.write(data_scope, 'produce', task='report', label='old-project-still-operable',
-                      body='synthetic old project operation')
+            # A governed project remains usable through its own plan steps.
+            api.write(data_scope, 'produce', task='screen-fit', label='old-project-still-operable',
+                      body=json.dumps({'source': {'kind': 'local', 'locator': 'fixture',
+                                                  'revision': '1', 'license': 'CC0', 'purpose': 'FIT'},
+                                       'rows': [sample], 'protected': []}, ensure_ascii=False))
+            operable = next(x for x in api.read(data_scope)['outputs']
+                            if x['label'] == 'old-project-still-operable')
+            assert operable['kind'] == 'dataset' and operable['task'] == 'screen-fit'
             checks['oldProjectReadableOperable'] = True
             data_plan = api.read(data_scope)['extension']['plan']['digest']
             model_plan = api.read(model_scope)['extension']['plan']['digest']

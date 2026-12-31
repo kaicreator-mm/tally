@@ -1,5 +1,7 @@
+import {createHash} from 'node:crypto'
 import {scryptHasher} from '../../../../apps/tally-host/src/session/index.ts'
 import {locked,valid} from '../../../../apps/tally-host/src/domains/state.ts'
+import {previousRegistry,resolve,sha} from '../../../../apps/tally-host/src/domains/catalog.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,rmSync} from 'node:fs'
@@ -68,6 +70,33 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  assert.equal((await read(a)).extension.plan.digest,pin.digest)
  await post(b,'configure',{domains:['engineering','model']})
  await post(b,'link',{source:s.project,sourceVersion:s.version,id:row.id,kind:'dataset',task:'recipe'})
+ const originalProof=store.select(
+  'SELECT proof,review FROM engineering_outputs WHERE id=?',[row.id],1)[0]
+ assert.ok(originalProof)
+ try{
+  for(const tamper of [
+   (proof)=>{proof.evidence.screen.batchReportDigest='0'.repeat(64)},
+   (proof)=>{proof.evidence.input='0'.repeat(64)},
+   (proof)=>{proof.evidence.screen.batch.source.license='tampered'}
+  ]){
+   const proof=JSON.parse(originalProof.proof)
+   tamper(proof)
+   const encoded=JSON.stringify(proof)
+   const review=JSON.parse(originalProof.review)
+   review.proofDigest=createHash('sha256').update(encoded).digest('hex')
+   const changed=store.transact(store.snapshot().revision,tx=>{
+    tx.run('UPDATE engineering_outputs SET proof=?,review=? WHERE id=?',[encoded,JSON.stringify(review),row.id])
+   })
+   assert.equal(changed.kind,'applied')
+   check(await host.handle({method:'GET',path:base+'engineering',query:{...a,manifest:row.id,sha:row.sha},cookie:client.cookie,origin:ORIGIN}),409)
+   check(await host.handle({method:'GET',path:base+'engineering',query:{...b,previewType:'model.finetune'},cookie:client.cookie,origin:ORIGIN}),409)
+  }
+ }finally{
+  const restored=store.transact(store.snapshot().revision,tx=>{
+   tx.run('UPDATE engineering_outputs SET proof=?,review=? WHERE id=?',[originalProof.proof,originalProof.review,row.id])
+  })
+  assert.equal(restored.kind,'applied')
+ }
  const model=await read({...b,previewType:'model.finetune'})
  assert.deepEqual(model.missing,['training'])
  await post(b,'pin',{...pin,type:'model.finetune',digest:model.digest})
@@ -78,6 +107,24 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  assert.equal(history[0].digest,null)
  await post(b,'restorePlan',{digest:model.digest,confirm:true,targetRevision:history[1].revision})
  assert.equal((await read(b)).extension.plan.digest,model.digest)
+ const historical=await make('Historical Data')
+ const historicalScope={project:historical.projectId,version:historical.versionId}
+ const legacyPlan=resolve(previousRegistry,'data.dataset',[],sha([]))
+ const legacySeed=store.transact(store.snapshot().revision,tx=>{
+  tx.run('INSERT INTO domain_plans VALUES(?,?,?,?,?)',[historical.projectId,historical.versionId,1,'owner',JSON.stringify(legacyPlan)])
+  tx.run('INSERT OR REPLACE INTO engineering_profiles VALUES(?,?,?,?,?)',[historical.projectId,historical.versionId,1,JSON.stringify(['engineering','data']),'[]'])
+ })
+ assert.equal(legacySeed.kind,'applied')
+ const legacyRead=await read(historical)
+ assert.equal(legacyRead.extension.plan.digest,legacyPlan.planDigest)
+ assert.ok(legacyRead.extension.plan.locks.some(lock=>lock.id==='data'&&lock.version==='0.1.0'))
+ await post(historical,'produce',{task:'report',label:'legacy-report',body:'historical project remains operable'})
+ await post(historical,'produce',{task:'screen-fit',label:'legacy-fit',body:JSON.stringify(sample)})
+ const legacyFit=(await read(historical)).outputs[0]
+ assert.equal(legacyFit.kind,'dataset')
+ await post(historical,'accept',{id:legacyFit.id,sha:legacyFit.sha,reason:'legacy data 0.1.0'})
+ await read({...historical,manifest:legacyFit.id,sha:legacyFit.sha})
+ assert.equal((await read(historical)).extension.plan.digest,legacyPlan.planDigest)
  const operation=JSON.stringify({target:{kind:'TASK',key:a},state:'UNKNOWN'})
  store.transact(store.snapshot().revision,tx=>tx.run('INSERT INTO dispatch_requests VALUES(?,?,?,?,?)',['x','x','x',1,operation]))
  await post(a,'unpin',{digest:pin.digest,confirm:true},409)
@@ -86,6 +133,8 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  store.close()
  ;({store}=openKnown({directory,namespace:'tally',migrations:registerMigrations()}))
  assert.equal(locked(store,s).planDigest,pin.digest)
+ assert.equal(locked(store,historicalScope).planDigest,legacyPlan.planDigest)
+ assert.equal(valid(locked(store,historicalScope)),true)
  assert.equal(valid(locked(store,s)),true)
  assert.equal(valid({...locked(store,s),type:'other'}),false)
 })
