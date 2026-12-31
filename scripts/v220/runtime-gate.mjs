@@ -14,6 +14,7 @@ export const SCOPE={'packages/tally-software-business/src':'none',
 'packages/tally-model-business/src':'none',
 'packages/tally-data-business/src':'none',
 'packages/tally-research-business/src':'none',
+'packages/tally-translation-business/src':'none',
 'packages/tally-contracts/src':'none','packages/tally-engineering-business/src':'root',
   'apps/tally-host/src':'root','apps/tally-web/src':'none'}
 const SOURCE=/\.(?:[cm]?[jt]sx?)$/

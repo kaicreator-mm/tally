@@ -129,6 +129,11 @@ test('retention recovery receipt remains bound to actual arms and scores',async(
  const rescore=async value=>(await specialize('score-dev',JSON.stringify({model:value,dev:[development]}))).value
  assert.equal(model.recovery.receipt.decision,'ROLLBACK_TO_BASELINE')
  await rescore(model)
+ const replay=async value=>(await specialize('score-dev',JSON.stringify({model:value,fit:fitRows,replay:{dev:[development],retention:[retention]}}))).value
+ assert.equal((await replay(model)).scope,'FULL_CPU_REPLAY')
+ const drift=structuredClone(model)
+ drift.E1[1].loss+=.01
+ await assert.rejects(replay(drift))
  for(const change of [m=>m.recovery.receipt.decision='CANDIDATE_ONLY',m=>m.recovery.receipt.base_digest='0'.repeat(64),
   m=>m.recovery.losses[0]+=1,m=>m.recovery.receipt.fit_manifest_digest='0'.repeat(64)]){
   const tampered=structuredClone(model)

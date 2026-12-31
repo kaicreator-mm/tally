@@ -1,3 +1,5 @@
+import {studyExtension} from '../../../../packages/tally-research-business/src/study.ts'
+import {translation,translationCards} from '../../../../packages/tally-translation-business/src/index.ts'
 import {modelExtension} from '../../../../packages/tally-model-business/src/extension.ts'
 import {datasetExtension} from '../../../../packages/tally-data-business/src/extension.ts'
 import {generalSteps,generalCards} from '../../../../packages/tally-engineering-business/src/general.ts'
@@ -41,7 +43,14 @@ const foundation:Manifest[]=previous.map(p=>{
 export const foundationRegistry=catalog(foundation)
 const dataPacks=foundation.map(p=>p.id==='data'?datasetExtension(p):p)
 export const dataRegistry=catalog(dataPacks)
-export const manifests=dataPacks.map(p=>p.id==='model'?modelExtension(p):p)
+const modelPacks=dataPacks.map(p=>p.id==='model'?modelExtension(p):p)
+export const modelRegistry=catalog(modelPacks)
+export const manifests:Manifest[]=modelPacks.map(base=>{
+ const p=base.id==='research'?studyExtension(base):base
+ return ['research','data','model'].includes(p.id)?{...p,facets:[...p.facets,'translation']}:p
+})
+manifests.push({...translation,contract:1,sdk,version:'0.1.0',source:'tally-translation-business',types:[],facets:[],
+ cards:translationCards,view:'domain.summary',requires:[],provides:[],conflicts:[]})
 export function ordered(nodes:Step[]){
   unique(nodes.map(n=>n.id))
   const done=new Set<string>(),result:Step[]=[]

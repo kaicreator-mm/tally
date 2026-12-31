@@ -124,6 +124,34 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  await post(c,'pin',{...pin,type:'model.evaluate',digest:scoring.digest})
  await post(c,'produce',{task:'score-dev',label:'dev',body:JSON.stringify(dev)})
  assert.deepEqual(JSON.parse((await read(c)).outputs[0].body).selection,full.E2)
+ await post(c,'produce',{task:'score-dev',label:'replay',body:JSON.stringify({replay:{dev,retention:[]}})})
+ const evaluation=(await read(c)).outputs[0]
+ assert.equal(JSON.parse(evaluation.body).scope,'FULL_CPU_REPLAY')
+ await post(c,'accept',{id:evaluation.id,sha:evaluation.sha,reason:'reproduced'})
+ const study=await make('Research')
+ await post(study,'link',{source:c.projectId,sourceVersion:c.versionId,id:evaluation.id,kind:'report',task:'compare'})
+ const previewStudy=await read({...study,previewType:'research.study'})
+ await post(study,'pin',{...pin,type:'research.study',digest:previewStudy.digest})
+ const design={hypothesis:'test',protocol:'p',budget:1,minQuality:90,maxFailures:1,baseline:'a',candidate:'b',
+  samples:[{id:'s',scenario:'travel',direction:'all',terms:[]}]}
+ await post(study,'produce',{task:'register-study',label:'design',body:JSON.stringify(design)})
+ const prereg=(await read(study)).outputs[0]
+ const compare={task:'compare',registration:prereg.id,label:'negative',body:JSON.stringify(['a','b'].map((arm,i)=>({
+  arm,sample:'s',budget:1,protocol:'p',quality:95-i,ms:2,mib:1,output:''})))}
+ await post(study,'produce',compare,409)
+ await post(study,'accept',{id:prereg.id,sha:prereg.sha,reason:'fixed'})
+ await post(study,'produce',compare)
+ const negative=(await read(study)).outputs[0]
+ assert.equal(JSON.parse(negative.body).status,'NEGATIVE')
+ assert.equal(JSON.parse(negative.body).sources[0].sha,evaluation.sha)
+ await post(study,'accept',{id:negative.id,sha:negative.sha,reason:'retain failure'})
+ await post(study,'produce',{task:'register-study',label:'stop-design',body:JSON.stringify(design)})
+ const stop=(await read(study)).outputs[0]
+ await post(study,'accept',{id:stop.id,sha:stop.sha,reason:'stop at one failure'})
+ await post(study,'produce',{...compare,label:'stopped',registration:stop.id,body:JSON.stringify([
+  {sample:'s',arm:'a',budget:1,protocol:'p',failure:'timeout'}])})
+ assert.equal(JSON.parse((await read(study)).outputs[0].body).status,'STOPPED')
+ await post(study,'produce',{...compare,label:'retry',registration:stop.id},409)
  await post(b,'unpin',{digest:model.digest,confirm:true})
  assert.equal((await read(b)).extension.plan,null)
  const {items:history}=await read({...b,history:'plans'})
@@ -158,6 +186,7 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  check(await host.handle({method:'GET',path:base+'engineering',query:c,cookie:client.cookie,origin:ORIGIN}),403)
  const searched=check(await host.handle({method:'GET',path:base+'engineering',query:{...b,search:'resume'},cookie:client.cookie,origin:ORIGIN}))
  assert.ok(!JSON.stringify(searched).includes(trained.id))
+ check(await host.handle({method:'GET',path:base+'engineering',query:study,cookie:client.cookie,origin:ORIGIN}),403)
  store.close()
  ;({store}=openKnown({directory,namespace:'tally',migrations:registerMigrations()}))
  assert.equal(locked(store,s).planDigest,pin.digest)

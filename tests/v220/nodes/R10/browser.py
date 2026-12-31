@@ -26,6 +26,9 @@ window.dataset=(en=false)=>root.render(<Engineering en={en} choices={[]} scope={
 window.model=()=>root.render(<Engineering key="model" en={false} choices={[]} scope={{project:'m',version:'v'}}
  view="implementation" initial={{domains:['engineering','model'],steps:['recipe'],outputs:[],links:[{task:'recipe',kind:'dataset',id:'1'}],revision:1,
  extension:{plan:{locks:[{id:'model',version:'0.2.0'}]}}}} save={async x=>{window.cpu=x;throw Error()}}/>)
+window.study=()=>root.render(<Engineering key="study" en={false} choices={[]} scope={{project:'s',version:'v'}}
+ view="implementation" initial={{domains:['engineering','research','translation'],steps:['register-study','compare'],outputs:[],links:[],revision:1,
+ extension:{plan:{locks:[{id:'research',version:'0.2.0'}]}}}} save={async x=>{window.design=x;throw Error()}}/>)
 window.draw(0)
 """
 with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
@@ -86,6 +89,17 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         page.locator('[name=pause]').check()
         page.get_by_role('button',name='启动 CPU 训练').click()
         assert page.evaluate('JSON.parse(window.cpu.body).pause')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert not errors,errors
+        page.evaluate('window.study()')
+        for name in ['label','hypothesis','protocol','baseline','candidate']:
+            page.locator('[name='+name+']').fill(name)
+        page.locator('[name=budget]').fill('10')
+        page.locator('[name=minQuality]').fill('80')
+        page.get_by_role('button',name='生成候选',exact=True).click()
+        assert page.evaluate('JSON.parse(window.design.body).samples.map(s=>s.direction)')==['zh-my','my-zh']
+        page.locator('select').first.select_option('compare')
+        expect(page.get_by_role('button',name='生成候选',exact=True)).to_be_disabled()
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
         page.close()

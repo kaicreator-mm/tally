@@ -1,3 +1,5 @@
+import {register,report} from '../../../../packages/tally-research-business/src/study.ts'
+import {coverage} from '../../../../packages/tally-translation-business/src/index.ts'
 import {governed} from '../../../../packages/tally-data-business/src/extension.ts'
 import {recordStep,generalSteps,generalCards,type Journal} from '../../../../packages/tally-engineering-business/src/general.ts'
 import {upstream} from '../../../../packages/tally-software-business/src/extension.ts'
@@ -159,6 +161,9 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  if(cpu&&plan?.type.startsWith('model.')){
   state.steps=plan.nodes.map(n=>n.id).filter(id=>plan.type!=='model.evaluate'||id!=='recipe')
  }
+ const study=plan?.locks.some(l=>l.id==='research'&&l.version==='0.2.0')
+ const bilingual=plan?.domains.includes('translation')===true
+ if(study&&!stale&&!plan?.type.startsWith('engineering.'))state.steps=plan!.nodes.map(n=>n.id)
  const general=plan?.type==='engineering.general'&&!stale&&plan.locks.some(l=>l.id==='engineering'&&l.version==='0.2.0')
  const journal:Journal=general?JSON.parse(db.select<{journal:string}>(
   'SELECT journal FROM general_history WHERE project=? AND version=? AND pin=? ORDER BY revision DESC LIMIT 1',
@@ -272,9 +277,10 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   links=links.filter((_,i)=>i!==index)
  }else if(action==='produce'){
   const task=text(input.task),label=text(input.label)
-  if(!state.steps.includes(task)||!['report','milestone','screen-fit','recipe','model-ref','score-dev','compare','QA'].includes(task))return fail()
+  if(!state.steps.includes(task)||!['report','milestone','screen-fit','recipe','model-ref','score-dev','register-study','compare','QA'].includes(task))return fail()
   if(general&&(!journal.retro||!['report','milestone'].includes(task)))return fail(409)
-  const required=links.filter(l=>l.task===task)
+  const consumer=study&&task==='register-study'?'compare':task
+  const required=links.filter(l=>l.task===consumer)
   if(required.some(l=>!l.id))return fail(409)
   const inputs=required.map(l=>artifact(db,actor,l))
   let body='',kind='report',evidence:unknown
@@ -294,6 +300,24 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
    if(task==='report'||task==='milestone'){
     body=general?JSON.stringify({summary:raw,journal}):raw
     kind=task
+   }
+   else if(study&&plan&&(task==='compare'||task==='register-study')){
+    const sources=inputs.map(x=>({id:x.id,sha:x.sha,project:x.project,version:x.version,kind:x.kind,task:x.task}))
+    if(task==='register-study'){
+     try{body=JSON.stringify({design:register(raw,bilingual),sources})}catch{return fail()}
+    }else{
+     const ref=text(input.registration)
+     if(db.select("SELECT id FROM engineering_outputs WHERE project=? AND version=? AND task='compare' AND json_extract(proof,'$.evidence.stopped')=?",
+      [project,version,ref],1).length)return fail(409)
+     const prior=db.select<Row>("SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=? AND task='register-study' AND review IS NOT NULL",
+      [project,version,ref],1)[0]
+     if(!prior||hash(prior.body)!==prior.sha||JSON.parse(prior.review!).sha!==prior.sha||
+        JSON.parse(prior.proof).plan!==plan.planDigest||sha(JSON.parse(prior.body).sources)!==sha(sources))return fail(409)
+     try{body=JSON.stringify({...report(JSON.parse(prior.body).design,raw),sources,
+      registration:{id:ref,sha:prior.sha,review:sha(prior.review)}})}catch{return fail()}
+    }
+    const result=JSON.parse(body)
+    evidence={input:hash(raw),sources,bilingual,stopped:result.status==='STOPPED'?result.registration.id:undefined}
    }
    else if(task==='compare'){
     try{body=JSON.stringify(compare(raw))}catch{return fail()}
@@ -324,7 +348,13 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
       payload=JSON.stringify({spec,fit:source.body.split('\n').map(line=>JSON.parse(line)),inputs:plan.inputs,checkpoint})
      }else{
       if(source.kind!=='model'||source.task!=='recipe')return fail(409)
-      payload=JSON.stringify({dev:spec,model:JSON.parse(source.body)})
+      if(spec&&Object.hasOwn(spec,'replay')){
+       const parents=JSON.parse(source.inputs) as Link[]
+       if(parents.length!==1||parents[0]!.kind!=='dataset')return fail(409)
+       const fitSource=artifact(db,actor,parents[0]!)
+       if(JSON.parse(source.proof).evidence.source!==fitSource.sha)return fail(409)
+       payload=JSON.stringify({model:JSON.parse(source.body),fit:fitSource.body.split('\n').map(s=>JSON.parse(s)),replay:spec.replay})
+      }else payload=JSON.stringify({dev:spec,model:JSON.parse(source.body)})
      }
     }
     const run=()=>specialize(training?'cpu-fit':batch?'screen-batch':task,payload)
@@ -350,13 +380,17 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
      const {report,rows}=result.value
      kind=screened(report)?'dataset':'report'
      body=kind==='dataset'?rows.map(r=>JSON.stringify(r)).join('\n'):JSON.stringify(report)
-     evidence={worker:result.sha256,screen:report,...(batch?{fitDigest:kind==='dataset'?hash(body):null,input:hash(raw)}:{})}
+     evidence={worker:result.sha256,screen:report,...(bilingual?{coverage:coverage(rows as {direction:string,group:string}[])}:{}),...(batch?{fitDigest:kind==='dataset'?hash(body):null,input:hash(raw)}:{})}
     }else if(task==='model-ref'){
      kind='model';body=JSON.stringify(result.value)
     }else{
      kind='recipe';body=JSON.stringify({...result.value,fit})
     }
    }
+  }
+  if(bilingual&&task==='recipe'&&kind==='model'){
+   const direction=JSON.parse(inputs[0]!.body.split('\n')[0]!).direction
+   evidence={...evidence as object,direction}
   }
   if(!body||body.length>262144)return fail()
   output={id:randomUUID(),project,version,kind,label,task,author:actor,inputs:JSON.stringify(required),body,sha:hash(body),
@@ -367,7 +401,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   if(row.kind==='recipe'&&row.task==='recipe'&&JSON.parse(row.body).state==='paused')return fail(409)
   if(general&&(!journal.retro||JSON.parse(row.proof).journal!==sha(journal)))return fail(409)
   if(JSON.parse(row.proof).plan!==plan?.planDigest||!state.steps.includes(row.task)||JSON.stringify(JSON.parse(row.proof).domains)!==JSON.stringify(domains))return fail(409)
-  if(row.inputs!==JSON.stringify(links.filter(l=>l.task===row.task)))return fail(409)
+  if(row.inputs!==JSON.stringify(links.filter(l=>l.task===(study&&row.task==='register-study'?'compare':row.task))))return fail(409)
   const batch=row.kind==='dataset'&&governed(plan?.locks)
   if(batch)batchProof(row)
   review=JSON.stringify({actor,proofDigest:batch?hash(row.proof):undefined,reason:text(input.reason,2048),sha:row.sha,time:new Date().toISOString(),method:'manual'})

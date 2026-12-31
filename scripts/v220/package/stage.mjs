@@ -38,7 +38,7 @@ const worker=join(source,"apps/tally-host/src/specialization")+sep
 const keepSource=f=>((f.startsWith(r8)||f.startsWith(r108))&&f.endsWith(".mjs"))||(f.startsWith(worker)&&f.endsWith(".py"))||f===r7Candidate||f===simulationAcceptance||!f.endsWith('.test.ts')&&(f.endsWith('.ts')||
  (f.startsWith(r4Snapshot)&&!f.endsWith('.d.mts')&&/\.(mjs|json|md)$/.test(f))||
  (f.startsWith(join(source,'packages/tally-engineering-business/src/knowledge/import/sources')+sep)&&/\.(json|tsv)$/.test(f)))
-for(const pkg of ['apps/tally-host','packages/tally-engineering-business','packages/tally-contracts','packages/tally-software-business','packages/tally-model-business','packages/tally-data-business','packages/tally-research-business']){
+for(const pkg of ['apps/tally-host','packages/tally-engineering-business','packages/tally-contracts','packages/tally-software-business','packages/tally-model-business','packages/tally-data-business','packages/tally-research-business','packages/tally-translation-business']){
  const path=pkg+'/src'
  copy(join(source,path),join(out,path),keepSource)
 }
