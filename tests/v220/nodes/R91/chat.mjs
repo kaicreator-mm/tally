@@ -98,6 +98,15 @@ try{
   {env:Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toUpperCase()!=='DEEPSEEK_API_KEY')),stdio:['pipe','inherit','inherit']})
  child.stdin.end(password)
  assert.equal((await once(child,'exit'))[0],0)
+ if(software&&process.env.TALLY_R105_GENERAL!=='1'){
+  const ids=['PRD','ARCH','D1','IT','Q1','Q2','Q3','QA']
+  const keys=store.select('SELECT body FROM dispatch_requests',[],100)
+   .map(r=>JSON.parse(r.body).target?.key).filter(k=>k?.projectId==='p1'&&ids.includes(k.taskId))
+  assert.equal(keys.length,8)
+  assert.equal(new Set(keys.map(k=>JSON.stringify(k))).size,8)
+  assert.deepEqual(keys.map(k=>k.taskId).sort(),[...ids].sort())
+  assert.equal(keys.find(k=>k.taskId==='IT').phase,'implementation')
+ }
  if(!software){
   const records=store.select('SELECT record FROM handoff_dialog ORDER BY rev',[],4).map(r=>JSON.parse(r.record))
   assert.deepEqual(records.map(r=>[r.revision,r.confirmed]),[[1,false],[2,false],[3,true]])

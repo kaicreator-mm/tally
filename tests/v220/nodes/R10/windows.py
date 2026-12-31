@@ -172,7 +172,7 @@ def run():
 
         def extension_details(page):
             pane = page.locator('.eng91')
-            details = pane.locator('details').first
+            details = pane.locator('details:has(select)').first
             if not details.evaluate('el=>el.open'):
                 details.locator('summary').first.click()
             return details
