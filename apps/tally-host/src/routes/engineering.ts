@@ -116,14 +116,11 @@ function artifact(db:Store,actor:string,l:Link){
  for(const parent of JSON.parse(r.inputs) as Link[])artifact(db,actor,parent)
  return r
 }
-function outputArtifact(db:Store,actor:string,row:Pick<Row,'project'|'version'|'id'|'kind'|'task'|'inputs'>){
- return artifact(db,actor,{project:row.project,version:row.version,id:row.id,kind:row.kind,task:row.task})
-}
 function outputInputs(db:Store,actor:string,row:Pick<Row,'inputs'>){
  for(const parent of JSON.parse(row.inputs) as Link[])artifact(db,actor,parent)
 }
-function outputAllowed(db:Store,actor:string,row:Pick<Row,'project'|'version'|'id'|'kind'|'task'|'inputs'>){
- try{outputArtifact(db,actor,row);return true}catch(error){
+function outputAllowed(db:Store,actor:string,row:Pick<Row,'inputs'>){
+ try{outputInputs(db,actor,row);return true}catch(error){
   if(error instanceof Refusal&&error.status===403)return false
   throw error
  }
@@ -187,7 +184,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
    const row=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=? AND review IS NOT NULL',
     [project,version,text(input.manifest)],1)[0]
    if(!row||row.sha!==input.sha||hash(row.body)!==row.sha)return fail(409)
-   outputArtifact(db,actor,row)
+   outputInputs(db,actor,row)
    const evidence=row.kind==='dataset'?JSON.parse(row.proof).evidence:null
    if(evidence?.screen?.batch){
     const review=JSON.parse(row.review!)
