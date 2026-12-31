@@ -29,8 +29,8 @@ test('registerMigrations and withCutover both append continuity migration while 
   assert.ok(regIds.includes('continuity/1'))
   assert.ok(cutIds.includes('continuity/1'))
   assert.ok(cutIds.indexOf('continuity/1')>cutIds.indexOf('cutover/1'),'continuity lands after cutover fence in withCutover')
-  assert.deepEqual(regIds.slice(-5),['direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1'])
-  assert.deepEqual(cutIds.slice(-5),['direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1'])
+  assert.deepEqual(regIds.slice(-6),['direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1','extensions/2'])
+  assert.deepEqual(cutIds.slice(-6),['direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1','extensions/2'])
   assert.ok(cutIds.indexOf('host-core/2')>cutIds.indexOf('cutover/1'))
   // Every pre-existing migration keeps its exact relative order on both paths.
   const legacyRegIds=[
@@ -66,7 +66,7 @@ test('legacy registerMigrations database upgrades preserving all project, versio
   const dir=join(tempDir(t,'c06-upg-reg-'),'data')
   const full=registerMigrations()
   // Legacy database has an earlier prefix of the new sequence (no continuity, no trailing backfill/tail).
-  const legacy=full.filter(m=>m.id!=='continuity/1'&&!['host-core/2','direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1'].includes(m.id))
+  const legacy=full.filter(m=>m.id!=='continuity/1'&&!['host-core/2','direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1','extensions/2'].includes(m.id))
   const created=createNew({directory:dir,namespace:'tally',migrations:legacy})
   assert.equal(created.kind,'opened')
   const db=created.store
@@ -100,7 +100,7 @@ test('legacy registerMigrations database upgrades preserving all project, versio
 test('legacy withCutover database upgrades preserving cutover generation_history and history rows',t=>{
   const dir=join(tempDir(t,'c06-upg-cut-'),'data')
   const full=withCutover(CUTOVER)
-  const legacy=full.filter(m=>m.id!=='continuity/1'&&!['host-core/2','direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1'].includes(m.id))
+  const legacy=full.filter(m=>m.id!=='continuity/1'&&!['host-core/2','direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1','extensions/2'].includes(m.id))
   const created=createNew({directory:dir,namespace:'tally',migrations:legacy})
   assert.equal(created.kind,'opened')
   const pin='a'.repeat(64)
@@ -128,7 +128,7 @@ test('withCutover standalone: custom cutover migration order, no duplicate post-
   assert.equal(ids.filter(id=>id==='host-core/2').length,1)
   assert.ok(ids.indexOf('test-custom-cutover/1')<ids.indexOf('continuity/1'))
   assert.ok(ids.indexOf('continuity/1')<ids.indexOf('host-core/2'))
-  assert.deepEqual(ids.slice(-5),['direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1'])
+  assert.deepEqual(ids.slice(-6),['direct-llm/1','verifier-runs/1','handoff-dialog/1','engineering/1','extensions/1','extensions/2'])
 
   const dir=join(tempDir(t,'c06-writer-fence-'),'db')
   const created=createNew({directory:dir,namespace:'tally',migrations:list})

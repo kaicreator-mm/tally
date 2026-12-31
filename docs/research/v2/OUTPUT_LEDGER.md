@@ -6,6 +6,7 @@ Effective process: [GITHUB_OUTPUT_PERSISTENCE_PROTOCOL.md](./GITHUB_OUTPUT_PERSI
 
 | Date | Output | Canonical location | Source/reference pin | Status | Follow-up |
 |---|---|---|---|---|---|
+| 2026-12-31 | R10.5–R10.6 通用工程与软件迁移 | [实施与复验](../../versions/v2.2.0/r10/GENERAL_SOFTWARE.md) | 3256db6b · #784 | Linux 送审，未合并 | Windows 与独立复核 |
 | 2026-12-31 | R10.1–R10.4 Windows 安装版、迁移与专业闭环本地验证 | [#784](https://github.com/kaicreator-mm/tally/pull/784) · [LOCAL_VALIDATION](../../versions/v2.2.0/r10/LOCAL_VALIDATION.md) · [EXPERIENCE](../../versions/v2.2.0/r10/EXPERIENCE.md) · [证据](../../versions/v2.2.0/r10/evidence/) | 初始 `2c6f8f91a4626bb82e15642f760b7e601cd5d0b8` / tree `a7e1b990e01bbe22d198038201a4e298da5df0b4`；R9.2 `dbb394b657009e29d714e0f9835e8d099d4af5a5` | LOCAL_VALIDATED_CANDIDATE；R10 7/7、回归 62/62、Web 183/183、安装版 30 项、真实 R9.2 迁移/回退 8 项、Worker 10/10 PASS；产品 P0/P1/P2=0/0/0，无生产修复；完整 SDK 双目录安装与实际系统缩放 BLOCKED，短 Worker 持久观察受限；未合并、未发布 | 提供指定完整私有归档；恢复 Windows 设置后进行 100/125/150 实缩放；独立 exact-source review 与远端/release 门禁 |
 | 2026-12-31 | R10.1–R10.4 扩展基础设施送审 | [#784](https://github.com/kaicreator-mm/tally/pull/784) · [实施与验证](../../versions/v2.2.0/r10/FOUNDATION.md) | #785 dbb394b6 · 设计 170deb51 | 范围验证，未合并 | 设备与独立复核 |
 | 2026-12-31 | R10 平级业务扩展架构与任务分解 | [#784](https://github.com/kaicreator-mm/tally/pull/784) · [审查、L2、L3 与 DAG](../../versions/v2.2.0/r10/README.md) | #783 · ea95d989 · #785 dbb394b6 · ADS 4.18.0 | 设计送审，未实施、未合并 | 核定上游和原生任务映射 |

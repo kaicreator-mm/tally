@@ -1,3 +1,5 @@
+import {recordStep,generalSteps,generalCards,type Journal} from '../../../../packages/tally-engineering-business/src/general.ts'
+import {upstream} from '../../../../packages/tally-software-business/src/extension.ts'
 import {findOutputs,outputManifest} from '../elements/r108/port.mjs'
 import {createHash,randomUUID} from 'node:crypto'
 import {migration,type Store} from '../storage/index.ts'
@@ -63,17 +65,11 @@ export function businessContext(db:Store,actor:string,s:Scope,task:string){
  if(!inputs.length&&config.domains.join(',')==='engineering,software')return []
  return [JSON.stringify({domains:selected.domains,rules:selected.rules,inputs})]
 }
-// A later stage consumes earlier stages. Q2 and Q3 are siblings.
-const ancestors:Record<string,string[]>={
- PRD:[],ARCH:['PRD'],D1:['PRD','ARCH'],IT:['PRD','ARCH','D1'],
- Q1:['PRD','ARCH','D1','IT'],Q2:['PRD','ARCH','D1','IT','Q1'],
- Q3:['PRD','ARCH','D1','IT','Q1'],QA:['PRD','ARCH','D1','IT','Q1','Q2','Q3']
-}
 export function businessDigest(db:Store,actor:string,key:TaskKey){
  const s={project:key.projectId,version:key.versionId}
  const task=key.taskId
  const p=profile(db,s)
- const tasks=new Set([task,...(Object.hasOwn(ancestors,task)?ancestors[task]!:[])])
+ const tasks=new Set([task,...upstream(task)])
  const links=p.links.filter(l=>tasks.has(l.task))
  if(links.some(l=>!l.id))return null
  const pins=links.map(l=>[l.task,l.project,l.version,l.kind,l.id,artifact(db,actor,l).sha])
@@ -118,7 +114,7 @@ function preview(db:Store,actor:string,current:ReturnType<typeof profile>,type:s
  const inputs=inputsDigest(db,actor,current.links)
  try{
   const plan=resolve(registry,type,facets,inputs,lessons(db,current))
-  if(current.links.some(l=>!plan.nodes.some(n=>n.id===l.task)))return fail(409)
+  if(current.links.some(l=>!plan.nodes.some(n=>n.id===l.task)&&!['report','milestone'].includes(l.task)))return fail(409)
   return plan
  }catch{return fail()}
 }
@@ -128,6 +124,11 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  const state=compose(current.domains)
  const plan=locked(db,scope)
  const stale=!!plan&&!valid(plan)
+ const general=plan?.type==='engineering.general'&&!stale&&plan.locks.some(l=>l.id==='engineering'&&l.version==='0.2.0')
+ const journal:Journal=general?JSON.parse(db.select<{journal:string}>(
+  'SELECT journal FROM general_history WHERE project=? AND version=? AND pin=? ORDER BY revision DESC LIMIT 1',
+  [project,version,plan.planDigest],1)[0]?.journal??'{}'):{}
+ let update:Journal|undefined
  const projectTypes=registry.packs.flatMap(p=>p.types.map(type=>({type,facets:p.facets,view:p.view})))
  if(!write){
   if(input.history==='plans'){
@@ -162,7 +163,11 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
     p.links.filter(l=>same(l,scope)&&l.id).map(l=>({project:p.project,version:p.version,task:l.task,id:l.id})))
   const catalog=db.select<Pick<Row,'project'|'version'|'id'|'kind'|'label'|'sha'>>(
    "SELECT o.project,o.version,o.id,o.kind,o.label,o.sha FROM engineering_outputs o JOIN grants g ON g.project_id=o.project WHERE g.account_id=? AND g.access IN ('read','write') AND o.review IS NOT NULL ORDER BY o.rowid DESC",[actor],10000)
-  return {...current,...state,outputs,refs,catalog,extension:{projectTypes,stale,
+  const workflow=general?generalSteps.map((n,i)=>({
+   id:n.id,phase:n.phase,title:generalCards[i]!.topic,hint:generalCards[i]!.procedure,
+   ready:n.parents.every(p=>!!journal[p]),entry:journal[n.id]??null
+  })):undefined
+  return {...current,...state,outputs,refs,catalog,workflow,extension:{projectTypes,stale,
    plan:plan?{type:plan.type,digest:plan.planDigest,missing:plan.missing,locks:plan.locks,nodes:plan.nodes}:null}}
  }
  if(input.revision!==current.revision)return fail(409)
@@ -176,7 +181,13 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  if(active(db,scope)&&action!=='produce')return fail(409)
  if(plan&&['link','unlink','configure'].includes(String(action)))return fail(409)
  if(plan&&(action==='produce'||action==='accept')&&(stale||plan.missing.length||inputsDigest(db,actor,links)!==plan.inputs))return fail(409)
- if(action==='pin'){
+ if(action==='recordStep'){
+  if(!general||plan.missing.length||inputsDigest(db,actor,links)!==plan.inputs||input.digest!==plan.planDigest)return fail(409)
+  const id=text(input.step)
+  if(id==='verify'&&['run','recover','impact'].some(k=>journal[k]?.actor===actor))return fail(403)
+  try{update=recordStep(journal,id,{note:text(input.note,2048),evidence:text(input.evidence,512),revision:current.revision+1,actor})}
+  catch{return fail(422)}
+ }else if(action==='pin'){
   if(input.confirm!==true||!Array.isArray(input.facets))return fail()
   nextPlan=preview(db,actor,current,text(input.type),input.facets)
   if(nextPlan.planDigest!==input.digest)return fail(409)
@@ -215,6 +226,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  }else if(action==='produce'){
   const task=text(input.task),label=text(input.label)
   if(!state.steps.includes(task)||!['report','milestone','screen-fit','recipe','model-ref','compare','QA'].includes(task))return fail()
+  if(general&&(!journal.retro||!['report','milestone'].includes(task)))return fail(409)
   const required=links.filter(l=>l.task===task)
   if(required.some(l=>!l.id))return fail(409)
   const inputs=required.map(l=>artifact(db,actor,l))
@@ -232,7 +244,10 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   }else{
    const raw=text(input.body,32768)
    evidence={input:hash(raw)}
-   if(task==='report'||task==='milestone'){body=raw;kind=task}
+   if(task==='report'||task==='milestone'){
+    body=general?JSON.stringify({summary:raw,journal}):raw
+    kind=task
+   }
    else if(task==='compare'){
     try{body=JSON.stringify(compare(raw))}catch{return fail()}
    }else{
@@ -267,10 +282,11 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   }
   if(!body||body.length>262144)return fail()
   output={id:randomUUID(),project,version,kind,label,task,author:actor,inputs:JSON.stringify(required),body,sha:hash(body),
-   proof:JSON.stringify({domains,evidence,plan:plan?.planDigest}),review:null,created:new Date().toISOString()}
+   proof:JSON.stringify({domains,evidence,journal:general?sha(journal):undefined,plan:plan?.planDigest}),review:null,created:new Date().toISOString()}
  }else if(action==='accept'){
   const row=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=?',[project,version,text(input.id)],1)[0]
   if(!row||row.review||input.sha!==row.sha||hash(row.body)!==row.sha)return fail(409)
+  if(general&&(!journal.retro||JSON.parse(row.proof).journal!==sha(journal)))return fail(409)
   if(JSON.parse(row.proof).plan!==plan?.planDigest||!state.steps.includes(row.task)||JSON.stringify(JSON.parse(row.proof).domains)!==JSON.stringify(domains))return fail(409)
   if(row.inputs!==JSON.stringify(links.filter(l=>l.task===row.task)))return fail(409)
   review=JSON.stringify({actor,reason:text(input.reason,2048),sha:row.sha,time:new Date().toISOString(),method:'manual'})
@@ -280,7 +296,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  if(profile(db,scope).revision!==current.revision)return fail(409)
  if(nextPlan&&inputsDigest(db,actor,links)!==nextPlan.inputs)return fail(409)
  if(nextPlan&&action==='pin'&&nextPlan.planDigest!==preview(db,actor,current,nextPlan.type,input.facets as string[]).planDigest)return fail(409)
- if(active(db,scope)||((nextPlan!==undefined||['configure','link','unlink'].includes(String(action)))&&dispatchActive(db,scope)))return fail(409)
+ if(active(db,scope)||((update||nextPlan!==undefined||['configure','link','unlink'].includes(String(action)))&&dispatchActive(db,scope)))return fail(409)
  if(approve&&!db.select('SELECT id FROM domain_lessons WHERE project=? AND version=? AND id=? AND reviewer IS NULL AND author<>?',[project,version,approve,actor],1).length)return fail(403)
  if(action==='link'){
   const added=links.at(-1)!
@@ -305,6 +321,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  if(action==='link'&&links.some(l=>!l.id&&waitingCycle(profiles(db),scope,l)))return fail(409)
  const lessonId=randomUUID()
  const result=db.transact(revision,tx=>{
+  if(update&&plan)tx.run('INSERT INTO general_history VALUES(?,?,?,?,?)',[project,version,plan.planDigest,current.revision+1,JSON.stringify(update)])
   if(nextPlan!==undefined)tx.run('INSERT INTO domain_plans VALUES(?,?,?,?,?)',[project,version,current.revision+1,actor,JSON.stringify(nextPlan)])
   if(lesson)tx.run('INSERT INTO domain_lessons VALUES(?,?,?,?,?,?,?,NULL)',[project,version,lessonId,lesson.domain,actor,lesson.note,lesson.limit])
   if(approve)tx.run('UPDATE domain_lessons SET reviewer=? WHERE id=?',[actor,approve])

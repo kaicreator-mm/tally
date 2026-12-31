@@ -1,4 +1,4 @@
-import {extensionMigration} from '../domains/state.ts'
+import {extensionMigration,generalMigration} from '../domains/state.ts'
 import {preferencePatch} from '../elements/r108/port.mjs'
 import {engineering as domainRoute,engineeringMigration} from './engineering.ts'
 import {readContinuityResources} from '../continuity/resources.ts'
@@ -75,7 +75,7 @@ const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE,
 const AFTER_CUTOVER_IDS=new Set(AFTER_CUTOVER.map(item=>item.id))
 // The direct LLM facts land after the cutover fence, so a fresh install and an upgraded one store
 // the same columns; the key value itself is never among them.
-const AFTER_CUTOVER_LAST=[DIRECT_LLM,VERIFIER_RUNS,DIALOG,engineeringMigration,extensionMigration]
+const AFTER_CUTOVER_LAST=[DIRECT_LLM,VERIFIER_RUNS,DIALOG,engineeringMigration,extensionMigration,generalMigration]
 const AFTER_CUTOVER_LAST_IDS=new Set(AFTER_CUTOVER_LAST.map(item=>item.id))
 
 export function registerMigrations(){

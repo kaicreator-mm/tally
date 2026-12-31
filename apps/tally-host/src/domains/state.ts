@@ -1,7 +1,7 @@
 import {migration,type Store} from '../storage/index.ts'
 import type {Scope} from '../../../../packages/tally-engineering-business/src/domains.ts'
 import type {Attempt,Card,Resolution} from '../../../../packages/tally-contracts/src/extensions.ts'
-import {registry,sha} from './catalog.ts'
+import {registry,previousRegistry,sha} from './catalog.ts'
 import {PHASES} from '../../../../packages/tally-contracts/src/index.ts'
 import {Refusal} from '../ports/index.ts'
 
@@ -17,7 +17,8 @@ export function locked(db:Store,s:Scope){
 }
 export function valid(plan:Resolution){
   const {planDigest,...body}=plan
-  return planDigest===sha(body)&&plan.catalog===registry.digest&&plan.locks.every(l=>registry.locks.some(x=>x.id===l.id&&x.digest===l.digest&&x.version===l.version))
+  const pinned=[registry,previousRegistry].find(r=>r.digest===plan.catalog)
+  return !!pinned&&planDigest===sha(body)&&plan.locks.every(l=>pinned.locks.some(x=>x.id===l.id&&x.digest===l.digest&&x.version===l.version))
 }
 export function lessons(db:Store,s:Scope):Card[]{
   return db.select<{id:string,domain:string,note:string,limitation:string}>(
@@ -95,3 +96,7 @@ export async function cancelObserved(db:Store,a:Attempt,port:WorkerPort,authoriz
   if(!identity||!db.select("SELECT effect FROM domain_attempts WHERE effect=? AND request=? AND state IN ('running','unknown')",[effect,sha(a)],1).length)return conflict()
   await port.cancel(effect,identity)
 }
+
+export const generalMigration=migration('extensions/2',tx=>{
+ tx.run('CREATE TABLE general_history(project TEXT,version TEXT,pin TEXT,revision INTEGER,journal TEXT,PRIMARY KEY(project,version,pin,revision))',[])
+})

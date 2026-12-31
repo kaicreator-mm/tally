@@ -235,7 +235,7 @@ def run():
                 tables = {x[0] for x in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             finally:
                 db.close()
-            assert migrations_after == migrations_before + ['extensions/1'], (migrations_before, migrations_after)
+            assert migrations_after == migrations_before + ['extensions/1','extensions/2'], (migrations_before, migrations_after)
             assert migrations_after.count('extensions/1') == 1
             assert {'domain_plans', 'domain_lessons', 'domain_attempts'} <= tables
             assert output_after == output_before
@@ -295,7 +295,7 @@ def run():
         (evidence / 'migration-commands.json').write_text(
             json.dumps(commands, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print('R10_R92_REAL_PACKAGE_MIGRATION_AND_ROLLBACK_PASS')
-    print(json.dumps({'checks': len(checks), 'migrationsAdded': ['extensions/1']}, ensure_ascii=False))
+    print(json.dumps({'checks': len(checks), 'migrationsAdded': ['extensions/1','extensions/2']}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

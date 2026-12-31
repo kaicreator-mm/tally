@@ -1,3 +1,5 @@
+import {generalSteps,generalCards} from '../../../../packages/tally-engineering-business/src/general.ts'
+import {softwareSteps,softwareCards} from '../../../../packages/tally-software-business/src/extension.ts'
 import {createHash} from 'node:crypto'
 import {BoundedQueryElement,selectNextDecision} from '@kaicreator/domain-harness'
 import {canonical,unique,type Card,type Manifest,type Port,type Resolution,type Step} from '../../../../packages/tally-contracts/src/extensions.ts'
@@ -17,7 +19,7 @@ const phase=(id:string):Step['phase']=>{
   return 'operations'
 }
 const training:Port={capability:'training',schema:'model.v1',purpose:'fit',role:'FIT',effect:'write',runtime:'worker',cardinality:'one'}
-export const manifests:Manifest[]=available.map(p=>{
+const previous:Manifest[]=available.map(p=>{
   const cards=advisory.filter(c=>c.key.startsWith(p.id+'.'))
   return {id:p.id,version:'0.1.0',contract:1,sdk,source:'tally-'+p.id+'-business',
     types:types[p.id]!.map(t=>p.id+'.'+t),facets:available.map(x=>x.id).filter(x=>x!==p.id&&x!=='engineering'),
@@ -26,6 +28,13 @@ export const manifests:Manifest[]=available.map(p=>{
       const prior=id==='Q3'?['Q1']:id==='QA'?['Q2','Q3']:i?[p.steps[i-1]!]:[]
       return {id,phase:phase(id),parents:prior,skill:p.id+'.'+id,knowledge:cards.slice(0,3).map(c=>c.key)}
     })}
+})
+// Keep the exact R10.4 descriptors for replay, never silently reissue an old lock.
+export const previousRegistry=catalog(previous)
+export const manifests:Manifest[]=previous.map(p=>{
+  if(p.id==='engineering')return {...p,version:'0.2.0',steps:generalSteps,cards:generalCards}
+  if(p.id==='software')return {...p,version:'0.2.0',steps:softwareSteps,cards:softwareCards}
+  return p
 })
 export function ordered(nodes:Step[]){
   unique(nodes.map(n=>n.id))
@@ -79,8 +88,9 @@ export function resolve(cat:ReturnType<typeof catalog>,type:string,facets:string
     if(!providers.length)missing.push(port.capability)
     for(const p of providers)bindings.push({port,provider:p.id})
   }
-  const knowledge=[...selected.flatMap(p=>p.cards),...experience.filter(c=>domains.includes(c.key.split('.')[0]!))]
-  const nodes=ordered(selected.flatMap(p=>p.steps))
+  const knowledge=[...selected.flatMap(p=>p.id==='engineering'&&main.id!==p.id?[]:p.cards),...experience.filter(c=>domains.includes(c.key.split('.')[0]!))]
+  // Shared engineering support must not schedule a second primary workflow.
+  const nodes=ordered(selected.flatMap(p=>p.id==='engineering'&&main.id!==p.id&&p.version==='0.2.0'?[]:p.steps))
   const locks=cat.locks.filter(l=>domains.includes(l.id))
   const plan={type,domains,nodes,locks,inputs,knowledge,missing,bindings,catalog:cat.digest,sdk,elements}
   return {...plan,planDigest:sha(plan)}

@@ -9,7 +9,22 @@ type Scope={project:string,version:string}
 type Choice=Scope&{name:string,goal:string,acceptance:string}
 type Link=Scope&{kind:string,id:string,task:string}
 type Output=Link&{label:string,body:string,sha:string,review:string|null,proof:string,inputs:string,created:string}
-type Snapshot={extension?:Extension,domains:string[],steps:string[],rules:string[],links:Link[],outputs:Output[],catalog:Pick<Output,"project"|"version"|"label"|"id"|"kind"|"sha">[],refs:Link[],revision:number}
+type JournalStep={id:string,phase:string,title:string,hint:string,ready:boolean,entry:{note:string,evidence:string,revision:number}|null}
+const guidance:Record<string,string>={
+ objective:'Define the outcome, boundaries and measurable acceptance criteria.',
+ scope:'Confirm the domain, inputs and exclusions.',
+ feasibility:'List constraints, risks, owners and mitigation.',
+ options:'Compare at least two alternatives, one per line.',
+ breakdown:'Choose a solution and identify tasks, dependencies and owners.',
+ resources:'Check permissions, equipment, time and budget.',
+ run:'Record actual work, results and checkpoints.',
+ recover:'Record recovery or evidence of a clean run.',
+ impact:'Review changes, affected tasks and regression results.',
+ verify:'A separate reviewer must check the evidence against the objective.',
+ delivery:'Record the deliverable, version and source.',
+ retro:'Document lessons, limits and follow-up actions.'
+}
+type Snapshot={workflow?:JournalStep[],extension?:Extension,domains:string[],steps:string[],rules:string[],links:Link[],outputs:Output[],catalog:Pick<Output,"project"|"version"|"label"|"id"|"kind"|"sha">[],refs:Link[],revision:number}
 type Props={preview?:Preview,outputs?:OutputPorts,choices:Choice[],scope:Scope,en:boolean,view:string,initial:Snapshot,
  save:(body:object)=>Promise<Snapshot>,follow:(row:Output,name:string,goal:string)=>Promise<void>,
  navigate:(page:string,scope:Scope)=>void}
@@ -59,6 +74,24 @@ export function Engineering({preview,choices,scope,en,view,initial,save,follow,n
 <nav className="eng-stages" aria-label={t('项目阶段','Project phases')}>{['requirements','architecture','implementation','testing','operations'].map((p,i)=><button key={p} aria-current={view===p?'step':undefined} disabled={busy||view===p} onClick={()=>navigate(p,scope)}>{(en?['Requirements','Design','Execution','Validation','Outputs']:['需求','方案','执行','验证','成果'])[i]}</button>)}</nav>
  <Feedback pending={busy?t('正在保存…','Saving…'):''} problem={failed?status:''} message={status}/>
  <fieldset disabled={busy} aria-busy={busy}>
+ {data.workflow&&<section>
+  <h3>{t('工程进度','Engineering progress')} · {data.workflow.filter(x=>x.entry).length}/{data.workflow.length}</h3>
+  <ol>{data.workflow.map(x=><li key={x.id}>
+   <button type="button" aria-current={x.phase===view?'step':undefined} onClick={()=>navigate(x.phase,scope)}>
+    {x.entry?'✓ ':''}{en?x.id:x.title}
+   </button>
+  </li>)}</ol>
+  {data.workflow.filter(x=>x.phase===view).map(x=><details key={x.id+'-'+(x.entry?.revision??0)} open={x.ready&&!x.entry}>
+   <summary>{en?x.id:x.title} · {x.entry?t('已记录','Recorded'):x.ready?t('待完成','Ready'):t('等待前置步骤','Waiting')}</summary>
+   <p>{en?guidance[x.id]:x.hint}</p>
+   {x.ready&&<form onSubmit={action(d=>post({action:'recordStep',step:x.id,digest:data.extension?.plan?.digest,note:d.get('note'),evidence:d.get('evidence')}))}>
+    <label>{t('结论','Decision')}<textarea required maxLength={2048} name="note" defaultValue={x.entry?.note}/></label>
+    <label>{t('证据或引用','Evidence or reference')}<input required maxLength={512} name="evidence" defaultValue={x.entry?.evidence}/></label>
+    {x.entry&&<p>{t('重新保存将清除依赖此步骤的后续确认。','Saving again invalidates dependent confirmations.')}</p>}
+    <button>{t('记录步骤','Record step')}</button>
+   </form>}
+  </details>)}
+ </section>}
   {view==='requirements'&&<>
  <h3>{t('目标与验收条件','Objective and criteria')}</h3>
  <dl className="eng-brief">
@@ -101,7 +134,7 @@ export function Engineering({preview,choices,scope,en,view,initial,save,follow,n
  <datalist id="eng-steps">{data.steps.map(x=><option key={x}>{x}</option>)}</datalist>
  <button>{t('建立依赖','Add dependency')}</button></form>}
  </>}
- {view==='implementation'&&<><h3>{t('生成交付候选','Prepare a candidate')}</h3><form onSubmit={action(d=>post({action:'produce',task,label:d.get('label'),body:d.get('body')}))}>
+ {(data.workflow?view==='operations'&&data.workflow.every(x=>x.entry):view==='implementation')&&<><h3>{t('生成交付候选','Prepare a candidate')}</h3><form onSubmit={action(d=>post({action:'produce',task,label:d.get('label'),body:d.get('body')}))}>
  <label>{t('专业任务','Domain task')}<select value={task} onChange={e=>{select(e.target.value);notice('')}}>{options.map(x=><option value={x} key={x}>{labels[x]}</option>)}</select></label>
  <label>{t('本版本内唯一名称','Unique output name')}<input name="label" required maxLength={128}/></label>
  {task!=='QA'&&<textarea key={task} name="body" aria-label={t('输入','Input')} required maxLength={32768} placeholder={sample[task]??t('报告正文','Report text')}/>}
