@@ -18,3 +18,15 @@
 ## 本轮未形成产品缺陷修复
 
 R10.1–R10.4 生产源码未改动，P0/P1/P2=0。新增 Windows、迁移驱动及 UTF-8 修复都属于测试基础设施。完整 SDK 发行验证、真实系统缩放和独立发布资格仍未闭合，详见 [LOCAL_VALIDATION.md](LOCAL_VALIDATION.md)。
+
+## R10.5–R10.6 增量经验
+
+1. **迁移围栏必须覆盖每一个待执行迁移，不能只挂在某个已知迁移上。** R10.4 已应用 `verifier-runs/1`，旧守卫因此被跳过，后续 `extensions/2` 在 FENCED 之前提交。正确形态是在任何 pending migration 的 `apply` 内先核对 ACTIVE build pin，并保留后续身份复核。
+2. **拒绝打开的负例必须断言数据库和连续性字节不变。** 进程 exit 1/FENCED 只证明服务没有启动，不证明没有副作用。本轮正是通过迁移列表、revision、`general_history`、SQLite 与 `.continuity` 的双重 SHA-256 对比发现了静默写入。
+3. **通用工程锁定后，配置面板不再保证是第一个 `<details>`。** 定位器应按稳定语义（例如包含主类型 select 的 details）查找，不能依赖插入顺序；按中文 summary 定位又会在英文界面失效。测试修复要保持中英文断言一致。
+4. **重开 Host 后必须重建所有会话夹具。** owner 换新 client 而 reviewer/outsider 仍使用旧 Host，会把已关闭 store 的 500 误当成权限缺陷。先确认每个 client 的 Host 生命周期，再归因 403/500。
+5. **“未重复派发”要落到持久 TaskKey 计数。** 页面日志各打印一次不等于没有重复效果。两个 Software 旅程都直接断言八条记录、八个不同四元组、IT=`implementation`；通用工程则另外断言十二步记录不改变 `dispatch_requests` 计数。
+6. **已失效候选与已交付快照是不同对象。** 上游变更应使未验收候选无法交付，但不能抹掉此前已验收成果及其审核记录。验证报告要同时覆盖 stale accept 409、旧成果 manifest 回读和跨项目固定版本引用。
+7. **R10.4 与 R9.2 的升级证据不可互相替代。** R9.2 缺少 `verifier-runs/1`，会经过旧守卫；只有已经含 `extensions/1` 的 R10.4 副本才能暴露后续迁移绕过。每次新增迁移都应补一个“前一安装代次直开零写入”反例。
+
+本轮详细身份、命令、退出码和反例见 [GENERAL_SOFTWARE_LOCAL_VALIDATION.md](GENERAL_SOFTWARE_LOCAL_VALIDATION.md)。

@@ -1,0 +1,2 @@
+{"status": "PASS", "checks": 19, "commandCount": 20, "migrationsAdded": ["extensions/2"], "originalPlanDigest": "6fb626bd4adf368d9eb69f9f868996b47e79dfb67d3763d2f989e0370909260f", "planDigest020": "ab4d68381a78b07de8f4769522a16f1b9e2707b134ff46372ed635c81a8ad59b", "workRoot": "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-ngslgj95"}
+R10_4_TO_CURRENT_REAL_PACKAGE_MIGRATION_AND_ROLLBACK_PASS

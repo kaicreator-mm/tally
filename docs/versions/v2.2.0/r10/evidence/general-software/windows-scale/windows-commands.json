@@ -1,0 +1,356 @@
+[
+  {
+    "args": [
+      "node",
+      "scripts/v220/package/stage.mjs",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录"
+    ],
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 173 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m<HOME>/AppData/Local/Temp/r10-中文 空格-d2bi_9oi/.tally-stage-MNUoCH/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-中文 空格-d2bi_9oi/.tally-stage-MNUoCH/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-中文 空格-d2bi_9oi/.tally-stage-MNUoCH/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-中文 空格-d2bi_9oi/.tally-stage-MNUoCH/\u001b[22m\u001b[36massets/ElementDirectory-tOEA_d9f.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-中文 空格-d2bi_9oi/.tally-stage-MNUoCH/\u001b[22m\u001b[36massets/index-DzcSjnSm.js             \u001b[39m\u001b[1m\u001b[33m694.31 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 239.47 kB\u001b[22m\n\u001b[32m✓ built in 2.08s\u001b[39m\n{\"pin\":\"388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48\",\"files\":950,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "icacls",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "/deny",
+      "<HOST>/<USER>:(OI)(CI)(WD,WA)"
+    ],
+    "exit": 0,
+    "stdout": "�Ѵ������ļ�: <HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\��װ Ŀ¼\n�ѳɹ����� 1 ���ļ�; ���� 0 ���ļ�ʱʧ��\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48",
+      "-Init"
+    ],
+    "exit": 0,
+    "stdout": "STARTED origin=http://127.0.0.1:51096 generation=1 mode=init supervisorPid=18260 childPid=9588 state=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\state.json log=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\status-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STATUS running verified origin=http://127.0.0.1:51096 generation=1 mode=init supervisorPid=18260 childPid=9588 data=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼ pin=388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48 log=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\stop-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STOP stopped verified instance data=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼ port=51096 pin=388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48 supervisorPid=18260 childPid=9588 state=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\state.json\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "--input-type=module",
+      "-e",
+      "import{scryptHasher}from './apps/tally-host/src/session/index.ts';console.log(scryptHasher().hash(process.env.R10_REVIEWER_PASSWORD))"
+    ],
+    "exit": 0,
+    "stdout": "scrypt$16384$8$1$lqrH0H_6TjnbFyeTKwAlfQ$OHdXa2VD6jaqtEHbXnSkRrYU0CXiwfmuw8V_nCJ7S_wGDV1rn_FDxqjnG3pPVr0KiTeSzroevBvwAcYU4Ry6wg\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STARTED origin=http://127.0.0.1:51096 generation=1 mode=open supervisorPid=9504 childPid=16276 state=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\state.json log=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\status-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STATUS running verified origin=http://127.0.0.1:51096 generation=1 mode=open supervisorPid=9504 childPid=16276 data=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼ pin=388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48 log=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\stop-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STOP stopped verified instance data=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼ port=51096 pin=388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48 supervisorPid=9504 childPid=16276 state=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\state.json\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STARTED origin=http://127.0.0.1:51096 generation=1 mode=open supervisorPid=12688 childPid=11304 state=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\state.json log=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\status-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STATUS running verified origin=http://127.0.0.1:51096 generation=1 mode=open supervisorPid=12688 childPid=11304 data=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼ pin=388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48 log=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\stop-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STOP stopped verified instance data=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼ port=51096 pin=388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48 supervisorPid=12688 childPid=11304 state=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\state.json\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "icacls",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "/deny",
+      "<HOST>/<USER>:(OI)(CI)(WD,WA)"
+    ],
+    "exit": 0,
+    "stdout": "�Ѵ������ļ�: <HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼\n�ѳɹ����� 1 ���ļ�; ���� 0 ���ļ�ʱʧ��\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 1,
+    "stdout": "START failed error=CHILD_EXITED_BEFORE_READY code=1 signal=null stderr=node:fs:621\n  return binding.open(\n                 ^\n\nError: EPERM: operation not permitted, open '<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼\\writer.lock'\n    at openSync (node:fs:621:18)\n    at acquireWriterLock (file:///<HOME>/AppData/Local/Temp/r10-%E4%B8%AD%E6%96%87%20%E7%A9%BA%E6%A0%BC-d2bi_9oi/%E5%AE%89%E8%A3%85%20%E7%9B%AE%E5%BD%95/scripts/v220/package/start.mjs:88:13)\n    at startInstalled (file:///<HOME>/AppData/Local/Temp/r10-%E4%B8%AD%E6%96%87%20%E7%A9%BA%E6%A0%BC-d2bi_9oi/%E5%AE%89%E8%A3%85%20%E7%9B%AE%E5%BD%95/scripts/v220/package/start.mjs:129:11)\n    at async file:///<HOME>/AppData/Local/Temp/r10-%E4%B8%AD%E6%96%87%20%E7%A9%BA%E6%A0%BC-d2bi_9oi/%E5%AE%89%E8%A3%85%20%E7%9B%AE%E5%BD%95/scripts/v220/package/start.mjs:185:24 {\n  errno: -4048,\n  code: 'EPERM',\n  syscall: 'open',\n  path: '<HOME>\\\\AppData\\\\Local\\\\Temp\\\\r10-���� �ո�-d2bi_9oi\\\\���� Ŀ¼\\\\writer.lock'\n}\n\nNode.js v24.21.0 log=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "icacls",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "/remove:d",
+      "<HOST>/<USER>"
+    ],
+    "exit": 0,
+    "stdout": "�Ѵ������ļ�: <HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼\n�ѳɹ����� 1 ���ļ�; ���� 0 ���ļ�ʱʧ��\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STARTED origin=http://127.0.0.1:51096 generation=1 mode=open supervisorPid=14648 childPid=5972 state=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\state.json log=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\status-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STATUS running verified origin=http://127.0.0.1:51096 generation=1 mode=open supervisorPid=14648 childPid=5972 data=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼ pin=388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48 log=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<R104_TMP>/tools/set-display-scale.ps1",
+      "-Scale",
+      "100"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "DISPLAY_SCALE_COMBOBOX_NOT_FOUND\n����λ�� <R104_TMP>\\tools\\set-display-scale.ps1:24 �ַ�: 20\n+ if (-not $combo) { throw 'DISPLAY_SCALE_COMBOBOX_NOT_FOUND' }\n+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : OperationStopped: (DISPLAY_SCALE_COMBOBOX_NOT_FOUND:String) [], RuntimeException\n    + FullyQualifiedErrorId : DISPLAY_SCALE_COMBOBOX_NOT_FOUND\n \n"
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录\\scripts\\v220\\package\\stop-local.ps1",
+      "-Out",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "-Data",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\数据 目录",
+      "-Port",
+      "51096",
+      "-Pin",
+      "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    ],
+    "exit": 0,
+    "stdout": "STOP stopped verified instance data=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼ port=51096 pin=388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48 supervisorPid=14648 childPid=5972 state=<HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\���� Ŀ¼.local-host\\state.json\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "icacls",
+      "<HOME>\\AppData\\Local\\Temp\\r10-中文 空格-d2bi_9oi\\安装 目录",
+      "/remove:d",
+      "<HOST>/<USER>"
+    ],
+    "exit": 0,
+    "stdout": "�Ѵ������ļ�: <HOME>\\AppData\\Local\\Temp\\r10-���� �ո�-d2bi_9oi\\��װ Ŀ¼\n�ѳɹ����� 1 ���ļ�; ���� 0 ���ļ�ʱʧ��\n",
+    "stderr": ""
+  }
+]

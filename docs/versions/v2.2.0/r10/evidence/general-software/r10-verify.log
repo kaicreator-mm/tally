@@ -1,0 +1,4 @@
+<WORKSPACE>\tests\v220\nodes\R10\general.test.mjs test failed
+exact SDK core, public entry and UI and host Elements pins ENOENT: no such file or directory, lstat '<WORKSPACE>\apps\tally-host\dist\vendor\kaicreator-domain-harness-0.11.11.tgz'
+<WORKSPACE>\tests\v220\nodes\R10\installed.test.mjs test failed
+{"task":"R10","mode":"full","discovered":6,"passed":5,"failed":1,"skipped":0,"checks":[{"name":"node:test","exit":1}],"exitCode":2,"reason":"TEST_FAILED"}
