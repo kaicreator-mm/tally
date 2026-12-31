@@ -1,0 +1,5 @@
+SOURCE_HEAD=44711c3bc243f64bcbdfb25677d835a9695267d0
+COMMAND=env CHROMIUM_PATH=C:/Program Files/Google/Chrome/Application/chrome.exe R10_EVIDENCE_DIR=C:/xDev/kAiCreator/tally/tally-i783-k3/docs/versions/v2.2.0/r10/evidence/model-local python tests/v220/nodes/R10/windows.py 
+R10_WINDOWS_INSTALLED_HOST_WEB_PASS
+{"checks": 40, "scale": []}
+EXIT=0

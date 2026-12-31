@@ -1,0 +1,10 @@
+R10.8 validation driver attempts (not product PASS evidence)
+
+1. R81 full scope mistake: verify --task R81 ran 393 tests, 366 pass / 27 fail / exit 2. The task asked only for R81/C06 migrations. Failure area was existing Windows/React shim and staging, not R10.8. Corrected the scope instead of changing product code.
+2. C06 whole-directory scope mistake: R10+R91+H10+K03+E01 plus all C06 produced 104 tests, 102 pass / 2 fail / exit 1. The required entry is C06/migrations.test.mjs only. Corrected the file glob and retained the final 87/87 log separately.
+3. New model rescore test used an undefined dev variable: ReferenceError before the intended assertion. Fixed the fixture to [row].
+4. New tie fixture used a RETENTION target absent from the one-FIT alphabet: WORKER_FAILED before the tamper assertion. Corrected the synthetic target to a character present in FIT; did not relax worker unknown-target validation.
+5. Windows English assertion ran before reloading the updated preference: page remained Chinese. Added page reload. Kept windows-ui-locale-driver-failure.log.
+6. Windows acceptance locator matched three reason inputs: strict-mode violation. Scoped the locator to the resume-cpu details element. Kept windows-review-locator-driver-failure.log.
+7. Chrome path with spaces was passed through env without quotes: browser command exit 127, product test not run. Corrected quoting; final browser and Windows exit codes are both zero.
+8. Revocation repair initially revalidated every historical artifact under current Data rules: joint regression 86/87. Narrowed the fix to recursive input-source authorization only; compatibility isolation 3/3 and final joint 87/87. Kept joint-regression-compat-failure.log.

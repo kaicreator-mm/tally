@@ -1,0 +1,3 @@
+SOURCE_HEAD=44711c3bc243f64bcbdfb25677d835a9695267d0
+COMMAND=node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p apps/tally-web/tsconfig.json 
+EXIT=0
