@@ -1,6 +1,6 @@
 # Tally v2.2.0 R10 · Business Domain Package 扩展架构
 
-[R10.8 模型工程领域包与 R10.7 增量审核](MODEL.md)
+[R10.8 模型工程领域包与 R10.7 增量审核](MODEL.md) · [Windows 本地验证](MODEL_LOCAL_VALIDATION.md)
 
 [R10.7 数据工程领域包与验证](DATA.md)
 

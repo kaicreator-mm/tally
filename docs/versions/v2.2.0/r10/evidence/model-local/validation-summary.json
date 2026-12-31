@@ -1,0 +1,130 @@
+{
+  "task": "R10.8",
+  "label": "TALLY_V220_R108_MODEL_ENGINEERING_LOCAL_VALIDATION",
+  "base": {
+    "head": "ade128267353ba836d38db222c6539d38972c5de",
+    "tree": "d53312cdb08df44611d38dd1d7d8a5726355fef2"
+  },
+  "validatedSource": {
+    "head": "44711c3bc243f64bcbdfb25677d835a9695267d0",
+    "tree": "e70fcf7b3428b9f04109a3f34e594762ca78e3ee",
+    "fixCommits": [
+      "03e1e250d768b0b2a5466621a63f4b14e64a8dcd",
+      "4bb29e07ef157fc9750e96c629b32d5e67ef0b5e",
+      "51a0ac7a8b83e1968745236774c6d29f5dbd0d87",
+      "44711c3bc243f64bcbdfb25677d835a9695267d0"
+    ]
+  },
+  "ads": "4.18.0",
+  "environment": {
+    "platform": "win32 x64",
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "python": "3.14.7",
+    "chrome": "159.0.8154.113"
+  },
+  "results": {
+    "r10": {"passed": 25, "discovered": 25, "failed": 0, "skipped": 0, "exit": 0},
+    "jointRegression": {"passed": 87, "discovered": 87, "failed": 0, "skipped": 0, "exit": 0},
+    "web": {"passed": 183, "discovered": 183, "failed": 0, "skipped": 0, "exit": 0},
+    "webTypecheck": {"status": "PASS", "exit": 0},
+    "productionBuild": {"status": "PASS", "modules": 175, "mainBytes": 700930, "mainGzipBytes": 242130, "largeChunkWarning": true, "exit": 0},
+    "runtimeGate": {"ok": true, "findings": 0, "exit": 0},
+    "cutoverSmoke": {"status": "PASS", "files": 954, "pin": "b93a1c9b17007b1c2536e83a8ce7e21277f9f08f51a9c4cb1890099f502be58e", "restored": true, "driftRefused": true, "exit": 0},
+    "browser": {"status": "PASS", "layouts": [390, 1280], "languages": ["zh-CN", "en"], "exit": 0},
+    "windowsInstalled": {"status": "PASS", "checks": 40, "nativeScaleChecks": 0, "exit": 0},
+    "modelHardening": {"before": {"passed": 3, "failed": 5}, "after": {"passed": 8, "failed": 0}},
+    "artifactCompatibility": {"passed": 3, "failed": 0},
+    "r107Evidence": {"verified": 39, "total": 39}
+  },
+  "cpuTraining": {
+    "scope": "CPU_FIXTURE",
+    "steps": 8,
+    "pausedAt": 4,
+    "resumedAt": 4,
+    "seed": 42,
+    "rank": 2,
+    "resumeMatchesContinuousE1": true,
+    "checkpointSingleUse": true,
+    "resumeIdWhitespaceVariantRejectedOnReuse": true,
+    "pausedAcceptStatus": 409,
+    "arms": ["SFT", "D2"],
+    "selected": "SFT",
+    "selectionReason": "TIE_BASELINE_FIRST",
+    "deploymentAuthorized": false,
+    "pauseSemantics": "DECLARED_HALF_RUN_NOT_ASYNC_PROCESS_SIGNAL",
+    "rawWeightsArchived": false
+  },
+  "evaluation": {
+    "d2SkipReason": "RECOVERY_DISABLED",
+    "winnerLoserTie": "PASS",
+    "missingScore": "REJECTED",
+    "retentionRollback": "ROLLBACK_TO_BASELINE",
+    "adapterTamper": "REJECTED",
+    "selectionLabelTamperIncludingIdenticalCandidates": "REJECTED",
+    "exportReportTamper": "REJECTED",
+    "coordinatedProtocolTamper": "REJECTED",
+    "comparisonResultDigestTamper": "REJECTED",
+    "coordinatedRetentionDecisionTamper": "REJECTED",
+    "identicalCandidateLossForgery": "REJECTED",
+    "nonWinnerAndRetentionIndependentRecompute": "P2_OPEN_REQUIRES_CONTROLLED_ADDITIONAL_EVIDENCE",
+    "d2ReceiptTamper": "REJECTED",
+    "independentProjectRescore": "PASS",
+    "originalDevLossMatchesE1": true,
+    "tokens": 9
+  },
+  "authorization": {
+    "revokedSource": 403,
+    "consumerPreview": 403,
+    "consumerOutputs": 403,
+    "consumerManifest": 403,
+    "transitiveEvaluationOutputs": 403,
+    "legacyArtifactCompatibility": "PASS"
+  },
+  "gpuReadOnly": {
+    "host": "CC-LAN200",
+    "gpu": "Tesla V100-SXM2-16GB",
+    "driver": "580.196.07",
+    "memoryTotalMiB": 16384,
+    "memoryFreeMiB": 1824,
+    "existingProcessMemoryMiB": 14318,
+    "torch": "2.10.0+cu126",
+    "transformers": "5.24.1",
+    "peft": "0.21.2",
+    "cudaAvailable": true,
+    "cuda": "12.6",
+    "hfCacheBytesApproximate": 6120328397,
+    "trainingLaunched": false,
+    "queueInterrupted": false,
+    "modelsDownloaded": false,
+    "cpuFixtureReportedAsGpuPass": false
+  },
+  "defects": {
+    "fixed": {"P0": 0, "P1": 4, "P2": 2},
+    "open": {"P0": 0, "P1": 0, "P2": 1},
+    "openP2": [
+      "NON_WINNER_AND_RETENTION_VALUES_NOT_INDEPENDENTLY_RECOMPUTABLE_WITHOUT_ADDITIONAL_CONTROLLED_EVIDENCE"
+    ]
+  },
+  "envBlocked": [
+    "WINDOWS_NATIVE_DISPLAY_SCALE_DRIVER_NOT_PROVIDED",
+    "R107_COMPATIBLE_PUBLIC_HF_FIT_NOT_FOUND"
+  ],
+  "notRun": [
+    "GPU_TRAINING",
+    "REAL_LARGE_MODEL_WEIGHTS_AND_TRANSLATION_QUALITY",
+    "PRODUCTION_DEPLOYMENT",
+    "PERSISTENT_WORKER_CRASH_AUTOMATIC_RECOVERY",
+    "INDEPENDENT_FINAL_ACCEPTANCE",
+    "RELEASE_QUALIFICATION",
+    "MERGE_AND_RELEASE"
+  ],
+  "ci": {
+    "status": "NOT_TRIGGERED_BY_BRANCH_FILTER",
+    "branch": "planning/tally-v220-r10-ext-domains",
+    "allowedBranches": ["main", "version/*"],
+    "baselineExactShaPipelines": 0,
+    "failureLogsRequired": false
+  },
+  "independentFinalAcceptance": "NOT_CLAIMED"
+}

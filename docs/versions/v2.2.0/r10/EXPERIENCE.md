@@ -45,3 +45,19 @@ R10.1–R10.4 生产源码未改动，P0/P1/P2=0。新增 Windows、迁移驱动
 10. **门禁入口以实际导出和脚本为准。** 内部 `probe.mjs` 需要 fd 3，Web 也没有 `typecheck` npm script；分别使用公开 `node --test` 和 tsconfig 直跑 `tsc`。真实退出码、测试发现数与失败原文一并保留，不能为匹配旧文档计数而添算测试。
 
 本轮身份、真实 HF/DeepSeek 结果、修复反例和阻塞项见 [DATA_LOCAL_VALIDATION.md](DATA_LOCAL_VALIDATION.md)。
+
+## R10.8 模型工程增量经验
+
+1. **进程内 Host 测试不等于安装版用户旅程。** `installed.test.mjs` 的真实 Python worker 可以证明训练和恢复逻辑，却不能证明 staged 包、Host 重启、Chrome 下载或跨项目页面操作。真实安装版驱动应复用 stage/start/Chrome，并把导出文件放临时目录，证据只留摘要。
+2. **半程检查点不是最终模型成果。** 预声明 `pause` 可以真实完成前半程并支持重启恢复，但 paused recipe 必须拒绝验收；它也不能被描述为异步进程信号或异常崩溃自动恢复。
+3. **外部 ID 必须先规范化，再用于所有锁路径。** 查找 checkpoint 时 `trim`、唯一性查询和 evidence 却使用原始字符串，会让空白变体绕过单次消费。resume ID 在查找、worker 输入和持久证据中必须只有一个规范值。
+4. **相同 candidate 不代表可以交换标签。** SFT/D2 可能收敛到完全相同的 adapter；胜者校验既要看 candidate 和 score，也要看实际标签、平局顺序及 recovery decision。相同 adapter 必须产生相同 DEV/RETENTION loss，否则报告身份不成立。
+5. **报告摘要自洽不等于独立重算。** `digest(E1)` 只能发现未同步修改，不能证明非胜出臂数值；RETENTION 原文有意不进入成果时，其 loss 也无法独立复算。要把这一边界保留为 P2，不能用“有摘要”宣称所有报告数值均防协调篡改。
+6. **撤权复核应递归输入链，不应重新验收历史成果。** 对当前 artifact 重新套用最新 Data 证明规则会破坏旧六类 artifact 和 1000 条搜索。正确做法是在各 outputs/manifest/search 路径复核输入来源，同时保留当前成果原有历史兼容校验。
+7. **D2 跳过和执行后缺证必须可区分。** 保留 `D2=SKIPPED` 兼容字段并新增机器可读 `D2Reason`，不要让缺协议、缺评分或预算漂移也落入“跳过”。
+8. **联合回归入口必须精确到文件。** R81 全量与 R81/C06 migrations 不是同一范围，C06 全目录与 `migrations.test.mjs` 也不同；先按既有计数和文件清单审计 glob，避免把超范围环境失败误报为本轮产品回归。
+9. **浏览器驱动要先重载偏好，再缩小定位器作用域。** 语言偏好 API 更新不会自动刷新已挂载页面；多个候选同时展开时，全 pane 的 `input[name=reason]` 会产生 strict mode 冲突。reload 和详情父容器定位比修改产品文案或放宽断言更正确。
+10. **GPU 能力核查应读取实际训练进程的解释器。** 系统 Python 未安装 torch 不代表既有训练 venv 没有 CUDA 能力；只读 `/proc/<pid>/exe` 和包版本即可。已有任务占用显存时只记录，不启动 GPU 训练、不下载模型、不打断队列。
+11. **导出证据不应包含模型权重。** Chrome 下载需要验证导出字节与已验收正文一致，但归档只保留 SHA-256、artifact digest 和重载评分；临时适配器文件随隔离目录清理。
+
+本轮身份、修复矩阵、真实 CPU 旅程、剩余 P2 与阻塞项见 [MODEL_LOCAL_VALIDATION.md](MODEL_LOCAL_VALIDATION.md)。
