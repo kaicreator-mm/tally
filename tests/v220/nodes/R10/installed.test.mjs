@@ -107,6 +107,7 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  await train('pause',{pause:true})
  const paused=(await read(b)).outputs[0]
  assert.equal(JSON.parse(paused.body).state,'paused')
+ await post(b,'accept',{id:paused.id,sha:paused.sha,reason:'halfway checkpoint is not a final model'},409)
  await train('wrong',{seed:2,resume:paused.id},409)
  await train('resume',{resume:paused.id})
  const trained=(await read(b)).outputs[0]
@@ -152,6 +153,11 @@ test('Host preview, confirmation, conflict, real FIT worker, reviewed knowledge 
  await post(a,'unpin',{digest:pin.digest,confirm:true},409)
  store.transact(store.snapshot().revision,tx=>tx.run('DELETE FROM grants WHERE project_id=?',[a.projectId]))
  check(await host.handle({method:'GET',path:base+'engineering',query:{...b,previewType:'model.finetune'},cookie:client.cookie,origin:ORIGIN}),403)
+ check(await host.handle({method:'GET',path:base+'engineering',query:b,cookie:client.cookie,origin:ORIGIN}),403)
+ check(await host.handle({method:'GET',path:base+'engineering',query:{...b,manifest:trained.id,sha:trained.sha},cookie:client.cookie,origin:ORIGIN}),403)
+ check(await host.handle({method:'GET',path:base+'engineering',query:c,cookie:client.cookie,origin:ORIGIN}),403)
+ const searched=check(await host.handle({method:'GET',path:base+'engineering',query:{...b,search:'resume'},cookie:client.cookie,origin:ORIGIN}))
+ assert.ok(!JSON.stringify(searched).includes(trained.id))
  store.close()
  ;({store}=openKnown({directory,namespace:'tally',migrations:registerMigrations()}))
  assert.equal(locked(store,s).planDigest,pin.digest)

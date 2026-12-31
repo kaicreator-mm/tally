@@ -8,7 +8,7 @@ import {valid} from '../../../../apps/tally-host/src/domains/state.ts'
 const fit=[{id:'1',group:'a',role:'FIT',origin:'local',direction:'zh-my',source:'你好',target:'မင်္ဂလာပါ'}]
 const row={...fit[0],id:'2',group:'b',role:'DEV_SELECTION',source:'早安'}
 const spec={device:'cpu',seed:42,steps:6,rank:2,base:'copy-prior-v1',tokenizer:'unicode-char-v1',recovery:false,dev:[row]}
-const run=async delta=>(await specialize('cpu-fit',JSON.stringify({spec:{...spec,...delta},fit,inputs:'locked'}))).value
+const run=async(delta,checkpoint,rows=fit)=>(await specialize('cpu-fit',JSON.stringify({spec:{...spec,...delta},fit:rows,inputs:'locked',...(checkpoint?{checkpoint}:{})}))).value
 
 test('model migration preserves prior lock and isolates evaluation',()=>{
  const old=resolve(dataRegistry,'model.finetune',[],'a')
@@ -23,6 +23,7 @@ test('three DEV input encodings never relabel FIT, final evaluation or retention
    if(role==='DEV_SELECTION'){
     const output=await run({dev})
     assert.equal(output.D2,'SKIPPED')
+    assert.equal(output.D2Reason,'RECOVERY_DISABLED')
     assert.equal(output.export.artifact_digest,output.E2.candidate)
    }else await assert.rejects(run({dev}))
   }
@@ -67,4 +68,59 @@ test('actual D2 wins, loses and rolls back when retention regresses',async()=>{
  assert.equal(rollback.recovery.receipt.decision,'ROLLBACK_TO_BASELINE')
  assert.equal(rollback.E2.label,'SFT')
  await assert.rejects(compare('က',[fixture('4','RETENTION','甲丙','ခ')]))
+})
+
+test('checkpoint identity covers recipe, inputs, weights and single halfway state',async()=>{
+ const paused=await run({pause:true})
+ assert.equal(paused.state,'paused')
+ assert.equal(paused.step,3)
+ const full=await run({})
+ const resumed=await run({resume:'checkpoint'},paused)
+ assert.deepEqual(resumed.E1,full.E1)
+ for(const delta of [{seed:43},{rank:1},{steps:8},{dev:[{...row,source:'不同'}]}])
+  await assert.rejects(run({...delta,resume:'checkpoint'},paused))
+ await assert.rejects(run({resume:'checkpoint'},paused,[{...fit[0],source:'不同'}]))
+ await assert.rejects(run({resume:'checkpoint',pause:true},paused))
+ for(const change of [p=>p.step++,p=>p.pin='0'.repeat(64),p=>p.digest='0'.repeat(64),
+  p=>p.weights[0][0][0]+=1]){
+  const checkpoint=structuredClone(paused)
+  change(checkpoint)
+  await assert.rejects(run({resume:'checkpoint'},checkpoint))
+ }
+ await assert.rejects(run({dev:[{...row,target:'不存在'}]}))
+ await assert.rejects(run({},undefined,[fit[0],{...fit[0],group:'other'}]))
+})
+
+test('independent reload rejects adapter, selection, export and comparison tampering',async()=>{
+ const model=await run({recovery:true})
+ const rescore=async value=>(await specialize('score-dev',JSON.stringify({model:value,dev:[row]}))).value
+ const original=await rescore(model)
+ assert.equal(original.selection.candidate,model.E2.candidate)
+ for(const [name,change] of [
+  ['adapter',m=>m.adapter.weights[0][0][0]+=1],['label',m=>m.E2.label=m.E2.label==='SFT'?'D2':'SFT'],
+  ['candidate',m=>m.E2.candidate='0'.repeat(64)],['export-artifact',m=>m.export.artifact_digest='0'.repeat(64)],
+  ['reload-evidence',m=>m.export.reload_evidence_digest='0'.repeat(64)],['base',m=>m.export.model_digest='0'.repeat(64)],
+  ['code',m=>m.lock.code='0'.repeat(64)],['comparison',m=>m.comparison.comparable=false]]){
+  const tampered=structuredClone(model)
+  change(tampered)
+  await assert.rejects(rescore(tampered),name)
+ }
+ await assert.rejects(specialize('score-dev',JSON.stringify({model,dev:[{...row,source:'不同'}]})))
+})
+
+test('retention recovery receipt remains bound to actual arms and scores',async()=>{
+ const fixture=(id,role,source,target)=>({...row,id,group:id,source,target,role})
+ const fitRows=[fixture('1','FIT','甲','က'),fixture('2','FIT','甲乙','ခ')]
+ const development=fixture('3','DEV_SELECTION','甲丙','က')
+ const retention=fixture('4','RETENTION','甲丁','ခ')
+ const model=await run({dev:[development],retention:[retention],steps:8,seed:1,recovery:true},undefined,fitRows)
+ const rescore=async value=>(await specialize('score-dev',JSON.stringify({model:value,dev:[development]}))).value
+ assert.equal(model.recovery.receipt.decision,'ROLLBACK_TO_BASELINE')
+ await rescore(model)
+ for(const change of [m=>m.recovery.receipt.decision='CANDIDATE_ONLY',m=>m.recovery.receipt.base_digest='0'.repeat(64),
+  m=>m.recovery.losses[0]+=1,m=>m.recovery.receipt.fit_manifest_digest='0'.repeat(64)]){
+  const tampered=structuredClone(model)
+  change(tampered)
+  await assert.rejects(rescore(tampered))
+ }
 })

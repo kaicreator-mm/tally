@@ -113,7 +113,20 @@ function artifact(db:Store,actor:string,l:Link){
    if(review.proofDigest!==hash(r.proof))return fail(409)
   }else if(review.proofDigest&&(review.proofDigest!==hash(r.proof)||evidence.fitDigest!==r.sha))return fail(409)
  }
+ for(const parent of JSON.parse(r.inputs) as Link[])artifact(db,actor,parent)
  return r
+}
+function outputArtifact(db:Store,actor:string,row:Pick<Row,'project'|'version'|'id'|'kind'|'task'|'inputs'>){
+ return artifact(db,actor,{project:row.project,version:row.version,id:row.id,kind:row.kind,task:row.task})
+}
+function outputInputs(db:Store,actor:string,row:Pick<Row,'inputs'>){
+ for(const parent of JSON.parse(row.inputs) as Link[])artifact(db,actor,parent)
+}
+function outputAllowed(db:Store,actor:string,row:Pick<Row,'project'|'version'|'id'|'kind'|'task'|'inputs'>){
+ try{outputArtifact(db,actor,row);return true}catch(error){
+  if(error instanceof Refusal&&error.status===403)return false
+  throw error
+ }
 }
 function inputsDigest(db:Store,actor:string,links:Link[]){
  const refs=links.map(l=>{
@@ -174,6 +187,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
    const row=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=? AND review IS NOT NULL',
     [project,version,text(input.manifest)],1)[0]
    if(!row||row.sha!==input.sha||hash(row.body)!==row.sha)return fail(409)
+   outputArtifact(db,actor,row)
    const evidence=row.kind==='dataset'?JSON.parse(row.proof).evidence:null
    if(evidence?.screen?.batch){
     const review=JSON.parse(row.review!)
@@ -185,15 +199,20 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
   if(input.search!==undefined){
    const term=text(input.search,256)
    if(/[\r\n]/.test(term)||Buffer.from(term).toString()!==term)return fail()
-   const rows=db.select<Pick<Row,'project'|'version'|'id'|'kind'|'label'|'sha'>>(
-    "SELECT o.project,o.version,o.id,o.kind,o.label,o.sha FROM engineering_outputs o JOIN grants g ON g.project_id=o.project WHERE g.account_id=? AND g.access IN ('read','write') AND o.review IS NOT NULL AND NOT(o.project=? AND o.version=?) ORDER BY o.rowid DESC LIMIT 1001",[actor,project,version],1001)
-   return {...findOutputs(actor,rows.slice(0,1000),term),limited:rows.length>1000}
+   const rows=db.select<Pick<Row,'project'|'version'|'id'|'kind'|'task'|'inputs'|'label'|'sha'>>(
+    "SELECT o.project,o.version,o.id,o.kind,o.task,o.inputs,o.label,o.sha FROM engineering_outputs o JOIN grants g ON g.project_id=o.project WHERE g.account_id=? AND g.access IN ('read','write') AND o.review IS NOT NULL AND NOT(o.project=? AND o.version=?) ORDER BY o.rowid DESC LIMIT 1001",[actor,project,version],1001)
+   return {...findOutputs(actor,rows.filter(r=>outputAllowed(db,actor,r)).slice(0,1000),term),limited:rows.length>1000}
   }
   const outputs=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? ORDER BY rowid DESC',[project,version],1000)
+  for(const row of outputs){
+   if(hash(row.body)!==row.sha)return fail(409)
+   outputInputs(db,actor,row)
+  }
   const refs=profiles(db).filter(p=>p.links.some(l=>same(l,scope)&&l.id)&&readable(db,actor,p)).flatMap(p=>
     p.links.filter(l=>same(l,scope)&&l.id).map(l=>({project:p.project,version:p.version,task:l.task,id:l.id})))
-  const catalog=db.select<Pick<Row,'project'|'version'|'id'|'kind'|'label'|'sha'>>(
-   "SELECT o.project,o.version,o.id,o.kind,o.label,o.sha FROM engineering_outputs o JOIN grants g ON g.project_id=o.project WHERE g.account_id=? AND g.access IN ('read','write') AND o.review IS NOT NULL ORDER BY o.rowid DESC",[actor],10000)
+  const catalog=db.select<Pick<Row,'project'|'version'|'id'|'kind'|'task'|'inputs'|'label'|'sha'>>(
+   "SELECT o.project,o.version,o.id,o.kind,o.task,o.inputs,o.label,o.sha FROM engineering_outputs o JOIN grants g ON g.project_id=o.project WHERE g.account_id=? AND g.access IN ('read','write') AND o.review IS NOT NULL ORDER BY o.rowid DESC",[actor],10000)
+   .filter(r=>outputAllowed(db,actor,r))
   const workflow=general?generalSteps.map((n,i)=>({
    id:n.id,phase:n.phase,title:generalCards[i]!.topic,hint:generalCards[i]!.procedure,
    ready:n.parents.every(p=>!!journal[p]),entry:journal[n.id]??null
@@ -346,6 +365,7 @@ export async function engineering(db:Store,actor:Id,scope:Scope,input:Record<str
  }else if(action==='accept'){
   const row=db.select<Row>('SELECT * FROM engineering_outputs WHERE project=? AND version=? AND id=?',[project,version,text(input.id)],1)[0]
   if(!row||row.review||input.sha!==row.sha||hash(row.body)!==row.sha)return fail(409)
+  if(row.kind==='recipe'&&row.task==='recipe'&&JSON.parse(row.body).state==='paused')return fail(409)
   if(general&&(!journal.retro||JSON.parse(row.proof).journal!==sha(journal)))return fail(409)
   if(JSON.parse(row.proof).plan!==plan?.planDigest||!state.steps.includes(row.task)||JSON.stringify(JSON.parse(row.proof).domains)!==JSON.stringify(domains))return fail(409)
   if(row.inputs!==JSON.stringify(links.filter(l=>l.task===row.task)))return fail(409)

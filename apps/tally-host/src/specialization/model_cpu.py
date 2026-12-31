@@ -94,7 +94,8 @@ def run(raw):
         _, overlap, _, partial = compare_pools(dev, retention,
             {key(r["group"]) for r in retention}, {r["id"] for r in retention})
         require(not overlap and not partial, "DEV / retention overlap")
-    require(0 < len(fit) <= 32 and all(max(len(r["source"]),len(r["target"])) <= 64
+    require(0 < len(fit) <= 32 and len({r["id"] for r in fit}) == len(fit) and
+            all(max(len(r["source"]),len(r["target"])) <= 64
             for r in fit+dev+retention) and len({r["direction"] for r in fit+dev+retention}) == 1, "CPU fixture size")
     _, findings, _, truncated = isolate(fit,dev+retention,fit[0]["origin"])
     require(not findings and not truncated,"DEV overlap")
@@ -163,6 +164,7 @@ def run(raw):
                 metric="DEV_SELECTION mean token NLL",tokens=len(validation),
                 unknownTargets=sum(y==0 for _,y in validation),
                 D2=arms[-1]["candidate"] if len(arms)==2 else "SKIPPED",
+                D2Reason=None if len(arms)==2 else "RECOVERY_DISABLED",
                 E1=[{k:v for k,v in a.items() if k!="adapter"} for a in arms],
                 E2=dict(label=winner["label"],candidate=winner["candidate"],protocol=protocol),
                 adapter=winner["adapter"],deployment_authorized=False)
@@ -175,10 +177,39 @@ def rescore(raw):
     require(model["state"] == "complete" and digest(model["lock"]) == model["pin"]
             and model["lock"]["dev"] == digest(dev) and model["lock"]["code"] == CODE, "wrong view")
     adapter = model["adapter"]
-    require(digest(adapter) == model["E2"]["candidate"], "wrong candidate")
+    candidate = digest(adapter)
+    require(candidate == model["E2"]["candidate"], "wrong candidate")
     vocab = {c:i+1 for i,c in enumerate(adapter["alphabet"])}
     pairs = [p for r in dev for p in tokens(r,vocab)]
     score = loss(adapter["weights"],pairs)
-    require(any(a["candidate"] == digest(adapter) and a["loss"] == score and
-                a["protocol"] == model["E2"]["protocol"] for a in model["E1"]), "score drift")
+    arms = model["E1"]
+    require(len(arms) in (1,2) and [a["label"] for a in arms] == (["SFT","D2"] if len(arms)==2 else ["SFT"]),
+            "wrong arms")
+    require(all(a["updates"] == arms[0]["updates"] and a["protocol"] == model["E2"]["protocol"]
+                for a in arms), "wrong arm protocol or budget")
+    scored = [a for a in arms if a["candidate"] == candidate and a["loss"] == score]
+    require(scored, "score drift")
+    recovery = model.get("recovery")
+    if recovery is None:
+        winner = min(arms,key=lambda a:a["loss"])
+        require(winner in scored and model["E2"]["label"] == winner["label"], "wrong selection")
+    else:
+        require(len(arms) == 2, "wrong recovery arms")
+        receipt = recovery["receipt"]
+        decision = "ROLLBACK_TO_BASELINE" if model["E2"]["label"] == "SFT" else "CANDIDATE_ONLY"
+        winner = arms[0] if decision == "ROLLBACK_TO_BASELINE" else arms[1]
+        require(winner in scored and receipt["base_digest"] == arms[0]["candidate"]
+                and receipt["candidate_digest"] == arms[1]["candidate"]
+                and receipt["fit_manifest_digest"] == model["lock"]["fit"]
+                and receipt["dev_manifest_digest"] == model["lock"]["dev"]
+                and receipt["retention_manifest_digest"] == model["lock"]["retention"]
+                and receipt["result_digest"] == digest(recovery["losses"])
+                and receipt["decision"] == decision, "wrong recovery")
+    export = model["export"]
+    require(export["model_digest"] == digest(BASE) and export["artifact_digest"] == candidate
+            and export["reload_evidence_digest"] == digest([model["E2"]["protocol"],candidate,score]),
+            "wrong export")
+    comparison = model["comparison"]
+    require(comparison["comparable"] == (len(arms)==2)
+            and comparison["budget_digest"] == digest([model["pin"],arms[0]["updates"]]), "wrong comparison")
     return dict(scope="DEV_SELECTION",loss=score,selection=model["E2"],tokens=len(pairs))

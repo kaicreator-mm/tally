@@ -439,6 +439,178 @@ def run():
                       'task': 'recipe', 'label': 'must-not-run', 'body': '{}'}, status=409)
             checks['invalidCpuRecipeCannotDispatch'] = True
 
+            # Real installed Chrome + Host + Python: half run, restart, resume and continuous control.
+            dev = {'id': 'dev1', 'role': 'DEV_SELECTION', 'group': 'dev1', 'origin': 'local',
+                   'source': '早安', 'target': 'မင်္ဂလာပါ', 'direction': 'zh-my'}
+            dev_jsonl = json.dumps(dev, ensure_ascii=False)
+            spec = {'base': 'copy-prior-v1', 'tokenizer': 'unicode-char-v1', 'device': 'cpu',
+                    'steps': 8, 'rank': 2, 'seed': 42, 'recovery': True, 'dev': [dev]}
+
+            def goto_model_execution():
+                owner.goto(origin + '/app/#/implementation?' + urllib.parse.urlencode({
+                    'projectId': model_scope['project'], 'versionId': model_scope['version'],
+                    'view': 'engineering'}))
+                expect(owner.locator('.eng91')).to_be_visible()
+                owner.reload()
+                expect(owner.locator('.eng91')).to_be_visible()
+                return owner.locator('.eng91')
+
+            api.request('POST', 'account/preferences', {'language': 'en', 'background': 'light'})
+            pane = goto_model_execution()
+            expect(pane).to_contain_text('CPU pilot training')
+            expect(pane.get_by_role('button', name='Start CPU training', exact=True)).to_be_visible()
+            owner.set_viewport_size({'width': 390, 'height': 844})
+            assert owner.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            owner.screenshot(path=str(evidence / 'model-training-390-en.png'), full_page=True)
+            owner.set_viewport_size({'width': 1280, 'height': 900})
+            owner.screenshot(path=str(evidence / 'model-training-1280-en.png'), full_page=True)
+            api.request('POST', 'account/preferences', {'language': 'zh-CN', 'background': 'light'})
+            pane = goto_model_execution()
+            owner.reload()
+            pane = owner.locator('.eng91')
+            expect(pane).to_contain_text('CPU 小样本训练')
+            owner.set_viewport_size({'width': 390, 'height': 844})
+            assert owner.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            owner.screenshot(path=str(evidence / 'model-training-390-zh.png'), full_page=True)
+            owner.set_viewport_size({'width': 1280, 'height': 900})
+            checks['modelTrainingBilingualNarrowWide'] = True
+
+            pane.locator('select').first.select_option('recipe')
+            pane.locator('input[name=label]').fill('pause-cpu')
+            pane.locator('input[name=steps]').fill('8')
+            pane.locator('input[name=rank]').fill('2')
+            pane.locator('input[name=seed]').fill('42')
+            pane.locator('input[name=recovery]').check()
+            pane.locator('input[name=pause]').check()
+            pane.locator('textarea[name=body]').fill(dev_jsonl)
+            pane.get_by_role('button', name='启动 CPU 训练', exact=True).click()
+            expect(pane).to_contain_text('已保存')
+            paused = next(x for x in api.read(model_scope)['outputs'] if x['label'] == 'pause-cpu')
+            paused_body = json.loads(paused['body'])
+            assert paused['kind'] == 'recipe' and paused_body['state'] == 'paused'
+            assert paused_body['step'] == 4 and paused_body['digest']
+            assert paused_body['lock']['fit'] and paused_body['lock']['dev']
+            current_model = api.read(model_scope)
+            api.post({**model_scope, 'revision': current_model['revision'], 'action': 'accept',
+                      'id': paused['id'], 'sha': paused['sha'], 'reason': 'checkpoint is not final'}, status=409)
+            receipt['cpuCheckpoint'] = {'state': paused_body['state'], 'step': paused_body['step'],
+                                        'pin': paused_body['pin'], 'digest': paused_body['digest'],
+                                        'acceptPausedStatus': 409, 'weightsArchived': False}
+            checks['realCpuHalfTrainingAndPausedAcceptDenied'] = True
+
+            model_plan_before_resume = api.read(model_scope)['extension']['plan']['digest']
+            stop()
+            start()
+            login_owner()
+            assert api.read(model_scope)['extension']['plan']['digest'] == model_plan_before_resume
+            pane = goto_model_execution()
+            pane.locator('input[name=label]').fill('resume-cpu')
+            pane.locator('input[name=steps]').fill('8')
+            pane.locator('input[name=rank]').fill('2')
+            pane.locator('input[name=seed]').fill('42')
+            pane.locator('input[name=recovery]').check()
+            pane.locator('input[name=pause]').uncheck()
+            pane.locator('select[name=resume]').select_option(paused['id'])
+            pane.locator('textarea[name=body]').fill(dev_jsonl)
+            pane.get_by_role('button', name='启动 CPU 训练', exact=True).click()
+            expect(pane).to_contain_text('已保存')
+            trained = next(x for x in api.read(model_scope)['outputs'] if x['label'] == 'resume-cpu')
+            trained_body = json.loads(trained['body'])
+            assert trained['kind'] == 'model' and trained_body['state'] == 'complete'
+            assert trained_body['resumedAt'] == 4 and trained_body['scope'] == 'CPU_FIXTURE'
+            assert trained_body['deployment_authorized'] is False
+            assert len(trained_body['E1']) == 2
+            assert trained_body['export']['artifact_digest'] == trained_body['E2']['candidate']
+            assert trained_body['adapter']['base'] == 'copy-prior-v1'
+            assert trained_body['adapter']['tokenizer'] == 'unicode-char-v1'
+            checks['restartResumeRealCpuTraining'] = True
+
+            api.write(model_scope, 'produce', task='recipe', label='continuous-cpu',
+                      body=json.dumps(spec, ensure_ascii=False))
+            continuous = next(x for x in api.read(model_scope)['outputs'] if x['label'] == 'continuous-cpu')
+            continuous_body = json.loads(continuous['body'])
+            assert trained_body['E1'] == continuous_body['E1']
+            current_model = api.read(model_scope)
+            api.post({**model_scope, 'revision': current_model['revision'], 'action': 'produce',
+                      'task': 'recipe', 'label': 'duplicate-resume',
+                      'body': json.dumps({**spec, 'dev': dev_jsonl, 'resume': paused['id']},
+                                         ensure_ascii=False)}, status=409)
+            checks['resumeMatchesContinuousAndCheckpointSingleUse'] = True
+            receipt['cpuTraining'] = {'scope': trained_body['scope'], 'resumedAt': trained_body['resumedAt'],
+                                      'E1EqualsContinuous': True, 'E1': trained_body['E1'],
+                                      'E2': trained_body['E2'], 'D2': trained_body['D2'],
+                                      'comparison': trained_body['comparison'],
+                                      'deploymentAuthorized': trained_body['deployment_authorized']}
+
+            pane.get_by_role('button', name='验证', exact=True).click()
+            review_details = pane.locator('summary', has_text='resume-cpu')
+            review_details.click()
+            review_form = review_details.locator('..')
+            review_form.locator('input[name=reason]').fill('real installed CPU resume and reload checked')
+            review_form.get_by_role('button', name='确认交付', exact=True).click()
+            expect(pane).to_contain_text('已保存')
+            accepted_model = next(x for x in api.read(model_scope)['outputs'] if x['id'] == trained['id'])
+            assert accepted_model['review'] is not None
+            checks['modelAdapterAccepted'] = True
+
+            pane.get_by_role('button', name='成果', exact=True).click()
+            export_details = pane.locator('summary', has_text='resume-cpu')
+            export_details.click()
+            with owner.expect_download() as download_info:
+                export_details.locator('..').get_by_role('button', name='导出', exact=True).click()
+            download = download_info.value
+            exported_path = root / 'synthetic-model-adapter.txt'
+            download.save_as(exported_path)
+            exported_text = exported_path.read_text(encoding='utf-8')
+            assert exported_text == accepted_model['body']
+            exported_body = json.loads(exported_text)
+            assert exported_body['export']['artifact_digest'] == exported_body['E2']['candidate']
+            receipt['modelExport'] = {'bodyMatchesAcceptedArtifact': True,
+                                      'sha256': hashlib.sha256(exported_text.encode('utf-8')).hexdigest(),
+                                      'bytes': len(exported_text.encode('utf-8')),
+                                      'artifactDigest': exported_body['export']['artifact_digest'],
+                                      'rawWeightsArchived': False}
+            checks['modelExportDownloadMatchesAcceptedBody'] = True
+
+            score_scope = api.create_project_ui('合成 Score 项目')
+            api.write(score_scope, 'configure', domains=['engineering', 'model'])
+            api.write(score_scope, 'link', source=model_scope['project'], sourceVersion=model_scope['version'],
+                      id=trained['id'], kind='model', task='score-dev')
+            score_proposal = api.preview(score_scope, 'model.evaluate')
+            assert score_proposal['missing'] == []
+            api.write(score_scope, 'pin', type='model.evaluate', facets=[],
+                      digest=score_proposal['digest'], confirm=True)
+            owner.goto(origin + '/app/#/implementation?' + urllib.parse.urlencode({
+                'projectId': score_scope['project'], 'versionId': score_scope['version'], 'view': 'engineering'}))
+            pane = owner.locator('.eng91')
+            pane.locator('select').first.select_option('score-dev')
+            pane.locator('input[name=label]').fill('score-after-export')
+            pane.locator('textarea[name=body]').fill(json.dumps([dev], ensure_ascii=False))
+            pane.get_by_role('button', name='生成候选', exact=True).click()
+            expect(pane).to_contain_text('已保存')
+            score = next(x for x in api.read(score_scope)['outputs'] if x['label'] == 'score-after-export')
+            score_body = json.loads(score['body'])
+            assert score_body['selection'] == trained_body['E2']
+            expected_loss = next(x['loss'] for x in trained_body['E1']
+                                 if x['label'] == trained_body['E2']['label'])
+            assert score_body['loss'] == expected_loss
+            receipt['modelRescore'] = {'scope': score_body['scope'], 'loss': score_body['loss'],
+                                       'tokens': score_body['tokens'], 'selection': score_body['selection'],
+                                       'matchesOriginalEvaluation': True}
+            checks['independentProjectReloadAndOriginalDevRescore'] = True
+
+            model_plan = api.read(model_scope)['extension']['plan']['digest']
+            score_plan = api.read(score_scope)['extension']['plan']['digest']
+            stop()
+            start()
+            login_owner()
+            assert api.read(model_scope)['extension']['plan']['digest'] == model_plan
+            assert api.read(score_scope)['extension']['plan']['digest'] == score_plan
+            reloaded_score = next(x for x in api.read(score_scope)['outputs'] if x['id'] == score['id'])
+            assert json.loads(reloaded_score['body']) == score_body
+            checks['secondRestartModelAndEvaluationStable'] = True
+            links_before_revoke = api.read(model_scope)['links']
+
             current_data = api.read(data_scope)
             api.post({**data_scope, 'revision': current_data['revision'], 'action': 'produce',
                       'task': 'screen-fit', 'label': 'fit1', 'body': json.dumps({
@@ -550,20 +722,29 @@ def run():
             start()
             login_owner()
             api.read(data_scope, status=403)
-            revoked_model = api.read(model_scope)
-            receipt['revocationReadback'] = {'links': revoked_model['links'],
-                                             'revision': revoked_model['revision']}
-            assert revoked_model['links'], 'consumer link disappeared before revocation check'
+            api.read(model_scope, status=403)
+            api.read(score_scope, status=403)
+            api.read(model_scope, status=403, manifest=trained['id'], sha=trained['sha'])
+            receipt['revocationReadback'] = {'links': links_before_revoke,
+                                             'consumerRead': 403, 'transitiveEvaluationRead': 403,
+                                             'manifest': 403}
+            assert links_before_revoke, 'consumer link disappeared before revocation check'
             fresh_context = browser.new_context(locale='zh-CN')
             fresh_page = fresh_context.new_page()
             fresh_api = Api(fresh_page, origin)
             fresh_api.login('owner', owner_password)
             source_after = fresh_api.read(data_scope, status=None)
             consumer_after = fresh_api.preview(model_scope, 'model.finetune', status=None)
+            model_after = fresh_api.read(model_scope, status=None)
+            score_after = fresh_api.read(score_scope, status=None)
             receipt['freshRevocation'] = {'source': source_after['status'],
-                                          'consumerPreview': consumer_after['status']}
+                                          'consumerPreview': consumer_after['status'],
+                                          'consumerOutputs': model_after['status'],
+                                          'evaluationOutputs': score_after['status']}
             assert source_after['status'] == 403, source_after
             assert consumer_after['status'] == 403, consumer_after
+            assert model_after['status'] == 403, model_after
+            assert score_after['status'] == 403, score_after
             checks['revokedSourceAccessDenied'] = True
             stop()
 
