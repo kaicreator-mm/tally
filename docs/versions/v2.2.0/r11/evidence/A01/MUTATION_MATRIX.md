@@ -1,6 +1,6 @@
 # R11-A01 Mutation Matrix
 
-All inputs are synthetic. Source identity: `4fb4fd70f6912929dff3a47586c1f0c53d1bc31a`.
+All inputs are synthetic. Source identity: `8213f6bca6dd07caf0cf2d02f2fd7ef1b053b4bf`.
 
 | Field / condition | Expected | Actual |
 |---|---|---|
@@ -21,6 +21,10 @@ All inputs are synthetic. Source identity: `4fb4fd70f6912929dff3a47586c1f0c53d1b
 | Unknown schemaVersion | Rejected | PASS |
 | Empty roles or blank artifact role | Rejected | PASS |
 | Surplus attribute | Rejected | PASS |
+| Cross-project/version ArtifactPin | Rejected | PASS |
+| Checkpoint shard order | Preserved and bound into manifest | PASS |
+| Compare sample order | Preserved, never normalized as a set | PASS |
+| Same-lease device UUID substitution | CONFLICT | PASS |
 | Previously locked v1 DTO | Readable byte-for-byte; wrong lock rejected | PASS |
 | Same RunEvent content | IDEMPOTENT | PASS |
 | Same sequence with different content | CONFLICT | PASS |

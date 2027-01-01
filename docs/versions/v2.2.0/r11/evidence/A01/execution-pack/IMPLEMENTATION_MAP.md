@@ -9,7 +9,8 @@
 | `samples.ts` | Deterministic synthetic two-purpose/two-direction examples; no private data |
 | `index.ts` | New relative `r11` source subpath only; existing root and teams exports untouched |
 | `tests/v220/nodes/R11/A01/contracts.test.mjs` | Nine behavior and negative tests |
+| `tests/v220/nodes/R11/A01/invariants.test.mjs` | Three upstream identity, ordered shard/sample and device substitution negatives |
 | `tests/v220/nodes/R11/A01/snapshot.test.mjs` | Three SHA-256 interoperability, frozen lock and shard substitution tests |
-| `canonical-examples.json` | Actual serialized DTO examples generated from source commit `4fb4fd70` |
+| `canonical-examples.json` | Actual serialized DTO examples generated from source commit `8213f6bc` |
 
 R10 `legacy-plan.json` supplied the existing `planDigest`, SDK and domain-lock context; the R11 RunSpec sample intentionally carries a digest reference rather than rewriting that legacy plan. xModel-Ext `RunSpec` provided the established identity boundary: immutable recipe/input/adapter/parameter identity is not execution authorization.

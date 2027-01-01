@@ -3,19 +3,19 @@
   "issue": 788,
   "claimComment": 8289449559,
   "baseSha": "c591a1fe3bdcee3c2493f3523a782440389bec06",
-  "sourceSha": "4fb4fd70f6912929dff3a47586c1f0c53d1bc31a",
-  "sourceTree": "eee1d560ec25a673a1f710c73614cae579e2094a",
+  "sourceSha": "8213f6bca6dd07caf0cf2d02f2fd7ef1b053b4bf",
+  "sourceTree": "119fb2ae0445861d4fe83a729888bce98c14d52c",
   "runtime": "Node.js v24.21.0",
   "platform": "Windows win32 10.0.26300 x64",
   "results": [
-    {"id":"A01","command":"node --experimental-strip-types --test \"tests/v220/nodes/R11/A01/*.test.mjs\"","exitCode":0,"discovered":12,"pass":12,"fail":0,"skip":0,"status":"PASS"},
+    {"id":"A01","command":"node --experimental-strip-types --test \"tests/v220/nodes/R11/A01/*.test.mjs\"","exitCode":0,"discovered":15,"pass":15,"fail":0,"skip":0,"status":"PASS"},
     {"id":"A02_REGRESSION","command":"node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"","exitCode":0,"discovered":38,"pass":38,"fail":0,"skip":0,"status":"PASS"},
     {"id":"R10_REGRESSION","command":"node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"","exitCode":0,"discovered":36,"pass":36,"fail":0,"skip":0,"status":"PASS","repair":"Installed the pinned Domain Harness 0.11.11 artifact in Host and Engineering with pnpm after two dependency-missing RED runs"},
     {"id":"TYPECHECK","command":"node \"$EXISTING_TYPESCRIPT/bin/tsc\" --noEmit -p packages/tally-contracts/tsconfig.json","exitCode":0,"status":"PASS","tool":"TypeScript 5.7.2 from existing shared worktree; no dependency declaration or lockfile change"},
-    {"id":"WOODPECKER","status":"NOT_RUN","reason":"task branch not yet pushed; exact authored SHA will be checked after publication"}
+    {"id":"WOODPECKER","status":"FAIL","pipeline":1160,"url":"https://ci.kaicreator.com/repos/12/pipeline/1160/1","observedSha":"0c629e22aa2d76a0223779d78017a8be7673b63a","reason":"R11 UNKNOWN_TASK; scripts/v220/targets.json registration is outside the A01 write set; TASK_PACK_DEFECT recorded on #788/#786/#801"}
   ],
   "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml",
   "physical": {"status":"NOT_RUN","reason":"pure DTO concern; no device, training, browser or installation claim"},
-  "independentReview": {"status":"NOT_RUN","reason":"candidate being prepared for a separate reviewer context"},
+  "independentReview": {"status":"NOT_RUN","reason":"repaired candidate is being prepared for a separate reviewer context"},
   "taskLearning": "Reuse the existing strict DTO/canonical boundary and keep lock fields outside the hashed body at both parse and verification stages. A valid hex string is not evidence of an unchanged artifact; bind the complete checkpoint manifest."
 }
