@@ -1,0 +1,152 @@
+{
+  "kind": "NON_AUTHORITATIVE_MIRROR",
+  "repo": "kaicreator-mm/tally",
+  "parent": 786,
+  "planning_pr": 787,
+  "design_sha": "4c8ea5232470689b2f9a63b90498ebef2bba843b",
+  "design_tree": "e49f9481b3392b0e30548d2f4ef4ec2e35257a27",
+  "source_sha": "a35bea05900323371b9c349a074d36c48d712046",
+  "checks": {
+    "type_and_contract": 13,
+    "blocked_by": 17,
+    "blocking": 17
+  },
+  "tasks": {
+    "R11-A01": {
+      "issue": 788,
+      "type": "Task",
+      "blocked_by": [],
+      "blocking": [
+        789,
+        790,
+        791,
+        792,
+        793
+      ]
+    },
+    "R11-B01": {
+      "issue": 789,
+      "type": "Task",
+      "blocked_by": [
+        788
+      ],
+      "blocking": [
+        794
+      ]
+    },
+    "R11-C01": {
+      "issue": 790,
+      "type": "Task",
+      "blocked_by": [
+        788
+      ],
+      "blocking": [
+        794
+      ]
+    },
+    "R11-D01": {
+      "issue": 791,
+      "type": "Task",
+      "blocked_by": [
+        788
+      ],
+      "blocking": [
+        794
+      ]
+    },
+    "R11-E01": {
+      "issue": 792,
+      "type": "Task",
+      "blocked_by": [
+        788
+      ],
+      "blocking": [
+        794
+      ]
+    },
+    "R11-F01": {
+      "issue": 793,
+      "type": "Task",
+      "blocked_by": [
+        788
+      ],
+      "blocking": [
+        795
+      ]
+    },
+    "R11-G01": {
+      "issue": 794,
+      "type": "Task",
+      "blocked_by": [
+        789,
+        790,
+        791,
+        792
+      ],
+      "blocking": [
+        795,
+        796
+      ]
+    },
+    "R11-H01": {
+      "issue": 795,
+      "type": "Task",
+      "blocked_by": [
+        793,
+        794
+      ],
+      "blocking": [
+        798
+      ]
+    },
+    "R11-I01": {
+      "issue": 796,
+      "type": "Task",
+      "blocked_by": [
+        794
+      ],
+      "blocking": [
+        797
+      ]
+    },
+    "R11-I02": {
+      "issue": 797,
+      "type": "Task",
+      "blocked_by": [
+        796
+      ],
+      "blocking": [
+        799
+      ]
+    },
+    "R11-J01": {
+      "issue": 798,
+      "type": "Task",
+      "blocked_by": [
+        795
+      ],
+      "blocking": [
+        799
+      ]
+    },
+    "R11-V01": {
+      "issue": 799,
+      "type": "Task",
+      "blocked_by": [
+        797,
+        798
+      ],
+      "blocking": [
+        800
+      ]
+    },
+    "R11-Z01": {
+      "issue": 800,
+      "type": "Task",
+      "blocked_by": [
+        799
+      ],
+      "blocking": []
+    }
+  }
+}

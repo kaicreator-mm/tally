@@ -9,6 +9,8 @@
 |3|[任务依赖](DAG.md) · [机器清单](tasks.json)|13 节点、17 条边，执行时回读 GitHub|
 |4|[L3 任务卡](L3.md) · [计划校验](verify.mjs)|按卡实施，运行时 JIT 单独生成|
 
+[原生任务与双向核验](TASKS.md) · GitHub #788–#800 已登记。执行状态以实时原生关系为准。
+
 ## 版本和依据
 
 - 集成目标 version/v2.2.0，基线 a35bea05900323371b9c349a074d36c48d712046，tree ac9b8631fe6e3703ebc8a242dfc3db9cf5397afe。[Woodpecker #1158](https://ci.kaicreator.com/repos/12/pipeline/1158/1) 在该提交状态成功。保留 #1153 的失败记录，#1157 仅对应 CI 修复。此次双父合并以修复 03484a4b7c4fb0466b0bd2fdb5b3f8f430166330 和证据 06d30e6321e6ca9a1aaa93ef45c90655f18fe222 为父，产品内容与 32ac2dede61cd99478839929a5e384cc0545ece3 相同。
