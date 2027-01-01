@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<WORKSPACE>\tests\v220\nodes\R10\migration-r104.py", line 554, in run
+    second = start(ROOT, current, upgrade, current_pin, mode='open', expect_ready=False)
+  File "<WORKSPACE>\tests\v220\nodes\R10\migration-r104.py", line 202, in start
+    assert active is None, 'NESTED_SERVER'
+           ^^^^^^^^^^^^^^
+AssertionError: NESTED_SERVER
+
+R10_4_TO_CURRENT_REAL_PACKAGE_MIGRATION_FAIL
+{"status": "FAIL", "checksPassedSoFar": 9, "failedChecks": [], "error": "AssertionError: NESTED_SERVER", "receipt": "<WORKSPACE>\\docs\\versions\\v2.2.0\\r10\\evidence\\general-software\\migration-r104\\migration-receipt.json"}

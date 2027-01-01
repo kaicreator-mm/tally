@@ -1,0 +1,63 @@
+COMMAND=node --experimental-strip-types --test model.test.mjs installed.test.mjs (incremental review pre-fix)
+✖ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (1978.5276ms)
+✔ model migration preserves prior lock and isolates evaluation (1.7759ms)
+✔ three DEV input encodings never relabel FIT, final evaluation or retention (3260.175ms)
+✔ D2 winner, loser, tie, missing score, protocol, candidate and budget matrix (101.8463ms)
+✔ actual D2 wins, loses and rolls back when retention regresses (668.1565ms)
+✔ checkpoint identity covers recipe, inputs, weights and single halfway state (2519.9142ms)
+✖ independent reload rejects adapter, selection, export and comparison tampering (1836.1793ms)
+✖ retention recovery receipt remains bound to actual arms and scores (1040.0917ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 5
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9806.933
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\installed.test.mjs:15:1
+✖ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (1978.5276ms)
+  AssertionError [ERR_ASSERTION]: {"revision":6,"id":"e46630c8-372f-45d1-8905-f2ae0f643bf6"}
+  
+  200 !== 409
+  
+      at check (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/installed.test.mjs:20:38)
+      at post (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/installed.test.mjs:29:42)
+      at async TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/installed.test.mjs:115:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R10\model.test.mjs:94:1
+✖ independent reload rejects adapter, selection, export and comparison tampering (1836.1793ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection: comparison-digest
+      at async TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/model.test.mjs:114:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R10\model.test.mjs:123:1
+✖ retention recovery receipt remains bound to actual arms and scores (1040.0917ms)
+  Error: WORKER_FAILED
+      at specialize (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/apps/tally-host/src/elements/r8/port.mjs:27:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async run (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/model.test.mjs:11:46)
+      at async TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/model.test.mjs:138:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+EXIT=1

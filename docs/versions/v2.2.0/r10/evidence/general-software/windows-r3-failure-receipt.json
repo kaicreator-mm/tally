@@ -1,0 +1,17 @@
+{
+  "status": "FAIL",
+  "platform": "win32",
+  "syntheticData": true,
+  "checks": {
+    "chineseSpacesPackage": true,
+    "installReadonlyStart": true,
+    "browserProjectVersionCreate": true,
+    "independentLoginsAndSingleWriterSeed": true
+  },
+  "scale": [],
+  "limitations": [
+    "The short local specialization adapter has no persistent process observation; controlled recovery tests are separate evidence."
+  ],
+  "error": "TimeoutError: Locator.evaluate: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator(\".eng91\").locator(\"details\").filter(has=locator(\".eng91\").locator(\"select\")).first\n",
+  "commands": 10
+}

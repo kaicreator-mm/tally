@@ -1,0 +1,51 @@
+✔ cross-project registrations and registrations from another locked plan cannot authorize observations (352.5234ms)
+✖ an accepted registration cannot be used after its original input proof is tampered (236.7071ms)
+✖ changing an accepted design and reattaching its review SHA cannot bypass the frozen body digest (273.3903ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2048.1487
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\research-host.test.mjs:53:1
+✖ an accepted registration cannot be used after its original input proof is tampered (236.7071ms)
+  AssertionError [ERR_ASSERTION]: {"revision":5,"id":"c88c49cc-8e1c-46d7-b00e-98964017b21f"}
+
+  200 !== 409
+
+      at check (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/research-host.test.mjs:22:38)
+      at Object.post (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/research-host.test.mjs:30:46)
+      at async TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/research-host.test.mjs:60:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R10\research-host.test.mjs:63:1
+✖ changing an accepted design and reattaching its review SHA cannot bypass the frozen body digest (273.3903ms)
+  AssertionError [ERR_ASSERTION]: {"revision":5,"id":"705a68b3-6c3b-4221-9027-c9d3464ad762"}
+
+  200 !== 409
+
+      at check (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/research-host.test.mjs:22:38)
+      at Object.post (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/research-host.test.mjs:30:46)
+      at async TestContext.<anonymous> (file:///C:/xDev/kAiCreator/tally/tally-i783-k3/tests/v220/nodes/R10/research-host.test.mjs:72:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

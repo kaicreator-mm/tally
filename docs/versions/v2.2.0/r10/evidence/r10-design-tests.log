@@ -1,0 +1,38 @@
+v24.21.0
+✔ planning boundary, ten groups and previous X01–X07 trace (2.9134ms)
+✔ every node has exactly one L3 card with scope, output, tests and evidence (0.5845ms)
+✔ reject duplicate, unknown predecessor, cycle, orphan and selection bypass (3.0324ms)
+✔ relative design links and preserved preview entry points (1.9371ms)
+✔ published dependency table matches every direct edge (0.6994ms)
+✔ {"type":"data.dataset"} (2.2604ms)
+✔ {"type":"research.study"} (0.7433ms)
+✔ {"type":"research.review"} (0.6498ms)
+✔ {"type":"model.train"} (0.2955ms)
+✔ {"type":"model.finetune"} (0.3637ms)
+✔ {"type":"model.evaluate"} (0.1922ms)
+✔ {"type":"model.compress"} (0.1767ms)
+✔ {"type":"model.finetune","buildData":true,"generate":true,"translation":true,"tokenizer":true,"distill":true,"preference":true} (0.4917ms)
+✔ {"type":"research.study","modelTrial":true,"translation":true} (0.33ms)
+✔ {"type":"data.dataset","translation":true,"generate":true} (0.3373ms)
+✔ all knowledge reachable (1.1545ms)
+✔ existing FIT never triggers data generation (0.8103ms)
+✔ dictionary has no FIT requirement (0.1832ms)
+✔ explicit cross-domain binding (0.2759ms)
+✔ research without model (0.1506ms)
+✔ review has no experiment (0.2325ms)
+✔ route existing software or ask (0.0772ms)
+✔ unknown and out-of-context options fail (0.4572ms)
+✔ isolated views (0.3262ms)
+✔ do not relabel or leak (0.2631ms)
+✔ lower is better for time (0.1937ms)
+✔ no direction or incompatible measurement (0.2064ms)
+✔ actual pair and role (0.1329ms)
+✔ independent, missing manifest and raw D2 do not produce a selection (0.2023ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.5938

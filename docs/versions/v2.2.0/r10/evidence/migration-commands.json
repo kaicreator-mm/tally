@@ -1,0 +1,179 @@
+[
+  {
+    "args": [
+      "node",
+      "scripts/v220/package/stage.mjs",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R9.2 安装"
+    ],
+    "cwd": "C:\\xDev\\kAiCreator\\_tmp\\tally-i783-k3\\r92-source",
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 172 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m../../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-BNOfUa/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m../../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-BNOfUa/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m../../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-BNOfUa/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m../../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-BNOfUa/\u001b[22m\u001b[36massets/ElementDirectory-D1XcNqud.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m../../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-BNOfUa/\u001b[22m\u001b[36massets/index-COpqHcbk.js             \u001b[39m\u001b[1m\u001b[33m689.21 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 237.38 kB\u001b[22m\n\u001b[32m✓ built in 1.34s\u001b[39m\n{\"pin\":\"7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576\",\"files\":943,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "node",
+      "scripts/v220/package/stage.mjs",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R10 安装"
+    ],
+    "cwd": "C:\\xDev\\kAiCreator\\tally\\tally-i783-k3",
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 173 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-T8Egdd/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-T8Egdd/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-T8Egdd/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-T8Egdd/\u001b[22m\u001b[36massets/ElementDirectory-BbCuJNpn.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/.tally-stage-T8Egdd/\u001b[22m\u001b[36massets/index-Cas2rQth.js             \u001b[39m\u001b[1m\u001b[33m692.22 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 238.64 kB\u001b[22m\n\u001b[32m✓ built in 1.71s\u001b[39m\n{\"pin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"files\":948,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "init",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\原始 R9.2 数据",
+      "62721",
+      "<PIN>"
+    ],
+    "cwd": "C:\\xDev\\kAiCreator\\_tmp\\tally-i783-k3\\r92-source",
+    "exit": null,
+    "ready": {
+      "origin": "http://127.0.0.1:62721",
+      "pin": "7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576",
+      "generation": 1,
+      "directLlm": {
+        "profiles": {}
+      }
+    }
+  },
+  {
+    "args": [
+      "stop-via-stdin"
+    ],
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:62721\",\"pin\":\"7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576\",\"generation\":1,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "C:\\xDev\\kAiCreator\\tally\\tally-i783-k3\\tests\\v220\\nodes\\R10\\cutover-helper.mjs",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R9.2 安装",
+      "7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R10 安装",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R10 升级副本"
+    ],
+    "cwd": "C:\\xDev\\kAiCreator\\tally\\tally-i783-k3",
+    "exit": 0,
+    "stdout": "{\"cutover\":\"FIXTURE_ONLY\",\"priorPin\":\"7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576\",\"nextPin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"generation\":2,\"active\":\"ACTIVE\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R10 升级副本",
+      "61143",
+      "<PIN>"
+    ],
+    "cwd": "C:\\xDev\\kAiCreator\\tally\\tally-i783-k3",
+    "exit": null,
+    "ready": {
+      "origin": "http://127.0.0.1:61143",
+      "pin": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+      "generation": 2,
+      "directLlm": {
+        "profiles": {}
+      }
+    }
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R10 升级副本",
+      "61147",
+      "<PIN>"
+    ],
+    "cwd": "C:\\xDev\\kAiCreator\\tally\\tally-i783-k3",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "node:fs:621\n  return binding.open(\n                 ^\n\nError: EEXIST: file already exists, open 'C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R10 升级副本\\writer.lock'\n    at openSync (node:fs:621:18)\n    at acquireWriterLock (file:///<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/R10%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:88:13)\n    at startInstalled (file:///<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/R10%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:129:11)\n    at async file:///<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/R10%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:187:24 {\n  errno: -4075,\n  code: 'EEXIST',\n  syscall: 'open',\n  path: 'C:\\\\Users\\\\<USER>\\\\AppData\\\\Local\\\\Temp\\\\r10-r92-migration-22weobg5\\\\R10 升级副本\\\\writer.lock'\n}\n\nNode.js v24.21.0\n"
+  },
+  {
+    "args": [
+      "stop-via-stdin"
+    ],
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:61143\",\"pin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"generation\":2,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R10 升级副本",
+      "61150",
+      "<PIN>"
+    ],
+    "cwd": "C:\\xDev\\kAiCreator\\tally\\tally-i783-k3",
+    "exit": null,
+    "ready": {
+      "origin": "http://127.0.0.1:61150",
+      "pin": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+      "generation": 2,
+      "directLlm": {
+        "profiles": {}
+      }
+    }
+  },
+  {
+    "args": [
+      "stop-via-stdin"
+    ],
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:61150\",\"pin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"generation\":2,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\旧包拒绝新库副本",
+      "61155",
+      "<PIN>"
+    ],
+    "cwd": "C:\\xDev\\kAiCreator\\_tmp\\tally-i783-k3\\r92-source",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "file:///<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/R9.2%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:150\n  if(result.kind!=='opened')throw Error(result.reason==='UNREGISTERED_MIGRATION'?'FENCED':result.reason)\n                                  ^\n\nError: FENCED\n    at startInstalled (file:///<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/R9.2%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:150:35)\n    at async file:///<USER>/AppData/Local/Temp/r10-r92-migration-22weobg5/R9.2%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:187:24\n\nNode.js v24.21.0\n"
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-r92-migration-22weobg5\\R9.2 回退副本",
+      "61158",
+      "<PIN>"
+    ],
+    "cwd": "C:\\xDev\\kAiCreator\\_tmp\\tally-i783-k3\\r92-source",
+    "exit": null,
+    "ready": {
+      "origin": "http://127.0.0.1:61158",
+      "pin": "7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576",
+      "generation": 1,
+      "directLlm": {
+        "profiles": {}
+      }
+    }
+  },
+  {
+    "args": [
+      "stop-via-stdin"
+    ],
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:61158\",\"pin\":\"7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576\",\"generation\":1,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": ""
+  }
+]

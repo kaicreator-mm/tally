@@ -474,6 +474,7 @@ export function registerPages(http:Http,React:typeof import('react'),locale:Loca
        find:search=>request('engineering'+query({...scope,search})),
        receipt:(manifest,sha)=>request('engineering'+query({...scope,manifest,sha}))
       },
+      preview:(previewType,facets)=>request('engineering'+query({...scope,previewType,facets:facets.join(',')})),
       save:async body=>{await request('engineering',{...scope,...body});return read()},
       follow:async(row,name,goal)=>{
        const scope=await followOutput({project:p,version:v},row,name,goal,

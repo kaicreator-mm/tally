@@ -1,0 +1,245 @@
+{
+  "version": "v2.2.0",
+  "round": "R10",
+  "state": "DESIGN_ONLY",
+  "issue": 783,
+  "baseline": "dbb394b657009e29d714e0f9835e8d099d4af5a5",
+  "tasks": [
+    {
+      "id": "A01",
+      "stage": "R10.1",
+      "legacy": "X01",
+      "needs": [],
+      "role": "builder"
+    },
+    {
+      "id": "A02",
+      "stage": "R10.1",
+      "legacy": "X01",
+      "needs": [
+        "A01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "A03",
+      "stage": "R10.1",
+      "legacy": "X01",
+      "needs": [
+        "A01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "B01",
+      "stage": "R10.2",
+      "legacy": "X01",
+      "needs": [
+        "A02",
+        "A03"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "B02",
+      "stage": "R10.2",
+      "legacy": "X03",
+      "needs": [
+        "B01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "B03",
+      "stage": "R10.2",
+      "legacy": "X03",
+      "needs": [
+        "B02"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "C01",
+      "stage": "R10.3",
+      "legacy": "X04",
+      "needs": [
+        "B03"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "C02",
+      "stage": "R10.3",
+      "legacy": "X04",
+      "needs": [
+        "C01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "C03",
+      "stage": "R10.3",
+      "legacy": "X07",
+      "needs": [
+        "C02",
+        "D02"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "D01",
+      "stage": "R10.4",
+      "legacy": "X05",
+      "needs": [
+        "B01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "D02",
+      "stage": "R10.4",
+      "legacy": "X04",
+      "needs": [
+        "B03"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "D03",
+      "stage": "R10.4",
+      "legacy": "X06",
+      "needs": [
+        "B01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "E01",
+      "stage": "R10.5",
+      "legacy": "X02",
+      "needs": [
+        "C02",
+        "D02"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "F01",
+      "stage": "R10.6",
+      "legacy": "X02",
+      "needs": [
+        "E01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "G01",
+      "stage": "R10.7",
+      "legacy": "X02",
+      "needs": [
+        "E01",
+        "D03"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "G02",
+      "stage": "R10.7",
+      "legacy": "X06",
+      "needs": [
+        "G01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "H01",
+      "stage": "R10.8",
+      "legacy": "X02",
+      "needs": [
+        "E01",
+        "D03"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "H02",
+      "stage": "R10.8",
+      "legacy": "X06",
+      "needs": [
+        "H01",
+        "G02"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "H03",
+      "stage": "R10.8",
+      "legacy": "X06",
+      "needs": [
+        "H02"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "H04",
+      "stage": "R10.8",
+      "legacy": "X06",
+      "needs": [
+        "H03"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "I01",
+      "stage": "R10.9",
+      "legacy": "X02",
+      "needs": [
+        "E01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "I02",
+      "stage": "R10.9",
+      "legacy": "X02",
+      "needs": [
+        "E01"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "J01",
+      "stage": "R10.10",
+      "legacy": "X05",
+      "needs": [
+        "D01",
+        "F01",
+        "G02",
+        "H03",
+        "I01",
+        "I02"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "J02",
+      "stage": "R10.10",
+      "legacy": "X07",
+      "needs": [
+        "J01",
+        "H04",
+        "C03"
+      ],
+      "role": "builder"
+    },
+    {
+      "id": "J03",
+      "stage": "R10.10",
+      "legacy": "X07",
+      "needs": [
+        "J02"
+      ],
+      "role": "independent-validator"
+    }
+  ]
+}

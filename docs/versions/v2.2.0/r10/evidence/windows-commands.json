@@ -1,0 +1,404 @@
+[
+  {
+    "args": [
+      "node",
+      "scripts/v220/package/stage.mjs",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录"
+    ],
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 173 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-中文 空格-7t1d1k6y/.tally-stage-AtJf5L/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-中文 空格-7t1d1k6y/.tally-stage-AtJf5L/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-中文 空格-7t1d1k6y/.tally-stage-AtJf5L/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-中文 空格-7t1d1k6y/.tally-stage-AtJf5L/\u001b[22m\u001b[36massets/ElementDirectory-BbCuJNpn.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m../../../../../../Users/<USER>/AppData/Local/Temp/r10-中文 空格-7t1d1k6y/.tally-stage-AtJf5L/\u001b[22m\u001b[36massets/index-Cas2rQth.js             \u001b[39m\u001b[1m\u001b[33m692.22 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 238.64 kB\u001b[22m\n\u001b[32m✓ built in 1.32s\u001b[39m\n{\"pin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"files\":948,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "icacls",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "/deny",
+      "<HOST>\\<USER>:(OI)(CI)(WD,WA)"
+    ],
+    "exit": 0,
+    "stdout": "�Ѵ������ļ�: C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\��װ Ŀ¼\n�ѳɹ����� 1 ���ļ�; ���� 0 ���ļ�ʱʧ��\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+      "-Init"
+    ],
+    "exit": 0,
+    "stdout": "STARTED origin=http://127.0.0.1:65094 generation=1 mode=init supervisorPid=10088 childPid=3556 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\status-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STATUS running verified origin=http://127.0.0.1:65094 generation=1 mode=init supervisorPid=10088 childPid=3556 data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\stop-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STOP stopped verified instance data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ port=65094 pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c supervisorPid=10088 childPid=3556 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "--input-type=module",
+      "-e",
+      "import{scryptHasher}from './apps/tally-host/src/session/index.ts';console.log(scryptHasher().hash(process.env.R10_REVIEWER_PASSWORD))"
+    ],
+    "exit": 0,
+    "stdout": "scrypt$16384$8$1$6Qb5fGDE11meHP38dgfL0w$8MUlVyskJhYPzUm1M7TYJ9sT9mUXghX3jC2Ad3-SUTNt9OitPL_u26M3g4K92FCt6f0I60AA6iHR-VNsBHoW7g\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STARTED origin=http://127.0.0.1:65094 generation=1 mode=open supervisorPid=23144 childPid=13028 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\status-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STATUS running verified origin=http://127.0.0.1:65094 generation=1 mode=open supervisorPid=23144 childPid=13028 data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\stop-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STOP stopped verified instance data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ port=65094 pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c supervisorPid=23144 childPid=13028 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STARTED origin=http://127.0.0.1:65094 generation=1 mode=open supervisorPid=12088 childPid=14648 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\status-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STATUS running verified origin=http://127.0.0.1:65094 generation=1 mode=open supervisorPid=12088 childPid=14648 data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\stop-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STOP stopped verified instance data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ port=65094 pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c supervisorPid=12088 childPid=14648 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "icacls",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "/deny",
+      "<HOST>\\<USER>:(OI)(CI)(WD,WA)"
+    ],
+    "exit": 0,
+    "stdout": "�Ѵ������ļ�: C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼\n�ѳɹ����� 1 ���ļ�; ���� 0 ���ļ�ʱʧ��\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 1,
+    "stdout": "START failed error=CHILD_EXITED_BEFORE_READY code=1 signal=null stderr=node:fs:621\n  return binding.open(\n                 ^\n\nError: EPERM: operation not permitted, open 'C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼\\writer.lock'\n    at openSync (node:fs:621:18)\n    at acquireWriterLock (file:///<USER>/AppData/Local/Temp/r10-%E4%B8%AD%E6%96%87%20%E7%A9%BA%E6%A0%BC-7t1d1k6y/%E5%AE%89%E8%A3%85%20%E7%9B%AE%E5%BD%95/scripts/v220/package/start.mjs:88:13)\n    at startInstalled (file:///<USER>/AppData/Local/Temp/r10-%E4%B8%AD%E6%96%87%20%E7%A9%BA%E6%A0%BC-7t1d1k6y/%E5%AE%89%E8%A3%85%20%E7%9B%AE%E5%BD%95/scripts/v220/package/start.mjs:129:11)\n    at async file:///<USER>/AppData/Local/Temp/r10-%E4%B8%AD%E6%96%87%20%E7%A9%BA%E6%A0%BC-7t1d1k6y/%E5%AE%89%E8%A3%85%20%E7%9B%AE%E5%BD%95/scripts/v220/package/start.mjs:187:24 {\n  errno: -4048,\n  code: 'EPERM',\n  syscall: 'open',\n  path: 'C:\\\\Users\\\\<USER>\\\\AppData\\\\Local\\\\Temp\\\\r10-���� �ո�-7t1d1k6y\\\\���� Ŀ¼\\\\writer.lock'\n}\n\nNode.js v24.21.0 log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "icacls",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "/remove:d",
+      "<HOST>\\<USER>"
+    ],
+    "exit": 0,
+    "stdout": "�Ѵ������ļ�: C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼\n�ѳɹ����� 1 ���ļ�; ���� 0 ���ļ�ʱʧ��\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STARTED origin=http://127.0.0.1:65094 generation=1 mode=open supervisorPid=12060 childPid=20536 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\status-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STATUS running verified origin=http://127.0.0.1:65094 generation=1 mode=open supervisorPid=12060 childPid=20536 data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\stop-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STOP stopped verified instance data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ port=65094 pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c supervisorPid=12060 childPid=20536 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\start-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STARTED origin=http://127.0.0.1:65094 generation=1 mode=open supervisorPid=5276 childPid=12492 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\status-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STATUS running verified origin=http://127.0.0.1:65094 generation=1 mode=open supervisorPid=5276 childPid=12492 data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c log=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\host.log\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录\\scripts\\v220\\package\\stop-local.ps1",
+      "-Out",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "-Data",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\数据 目录",
+      "-Port",
+      "65094",
+      "-Pin",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "exit": 0,
+    "stdout": "STOP stopped verified instance data=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼ port=65094 pin=bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c supervisorPid=5276 childPid=12492 state=C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\���� Ŀ¼.local-host\\state.json\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "icacls",
+      "C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-中文 空格-7t1d1k6y\\安装 目录",
+      "/remove:d",
+      "<HOST>\\<USER>"
+    ],
+    "exit": 0,
+    "stdout": "�Ѵ������ļ�: C:\\Users\\<USER>\\AppData\\Local\\Temp\\r10-���� �ո�-7t1d1k6y\\��װ Ŀ¼\n�ѳɹ����� 1 ���ļ�; ���� 0 ���ļ�ʱʧ��\n",
+    "stderr": ""
+  }
+]

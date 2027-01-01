@@ -1,0 +1,31 @@
+✖ general independent branches survive restart, invalidation and fixed delivery references (616.2026ms)
+✔ software 0.1.0 Host lock is read-only until explicit 0.2.0 confirmation (244.8886ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1915.018
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\general-recovery.test.mjs:38:1
+✖ general independent branches survive restart, invalidation and fixed delivery references (616.2026ms)
+  AssertionError [ERR_ASSERTION]: {"error":{"code":"INTERNAL","traceId":"4c761551-a8f8-4f7a-a6c7-369bbf93a46c","retryable":false,"actions":[]}}
+  
+  500 !== 403
+  
+      at Object.check (file:///<WORKSPACE>/tests/v220/nodes/R10/general-recovery.test.mjs:20:38)
+      at record (file:///<WORKSPACE>/tests/v220/nodes/R10/general-recovery.test.mjs:55:80)
+      at async TestContext.<anonymous> (file:///<WORKSPACE>/tests/v220/nodes/R10/general-recovery.test.mjs:78:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

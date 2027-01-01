@@ -1,0 +1,61 @@
+{
+  "label": "TALLY_V220_R101_R104_EXTENSION_FOUNDATION_LOCAL_VALIDATION",
+  "sourceBaseline": {
+    "head": "2c6f8f91a4626bb82e15642f760b7e601cd5d0b8",
+    "tree": "a7e1b990e01bbe22d198038201a4e298da5df0b4",
+    "r92Baseline": "dbb394b657009e29d714e0f9835e8d099d4af5a5",
+    "implementationHead": "074d156b3120a3d23480e766a634f26e2c60a623"
+  },
+  "environment": {
+    "os": "Windows 11 10.0.26300 x64 win32 native",
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "python": "3.14.7",
+    "playwright": "1.66.1 isolated venv",
+    "chrome": "159.0.8154.113"
+  },
+  "commands": [
+    {"command": "node scripts/v220/verify.mjs --task R10", "discovered": 7, "passed": 7, "failed": 0, "skipped": 0, "exit": 0},
+    {"command": "node --test --test-concurrency=2 tests/v220/nodes/{R91,H10,K03,E01}/*.test.mjs tests/v220/nodes/R81/C06/migrations.test.mjs", "discovered": 62, "passed": 62, "failed": 0, "skipped": 0, "exit": 0},
+    {"command": "node --test docs/versions/v2.2.0/r10/ext/verify.test.mjs docs/versions/v2.2.0/r10/design.test.mjs", "discovered": 29, "passed": 29, "failed": 0, "skipped": 0, "exit": 0},
+    {"command": "npm --prefix apps/tally-web test", "discovered": 183, "passed": 183, "failed": 0, "skipped": 0, "exit": 0},
+    {"command": "node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p apps/tally-web/tsconfig.json", "exit": 0},
+    {"command": "npm --prefix apps/tally-web run build -- --manifest", "exit": 0, "mainKb": 692.22, "gzipKb": 238.64, "warning": "existing chunk-size warning retained"},
+    {"command": "node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist", "exit": 0, "findings": 0},
+    {"command": "python tests/v220/nodes/R10/browser.py", "exit": 0, "coverage": "390/1280 mount, late preview, confirm, missing provider, fallback, remount"},
+    {"command": "python tests/v220/journeys/r92/interaction.py", "attempts": 2, "initialExit": 1, "initialReason": "Windows locale encoding corrupted Chinese TSX input", "fixedExit": 0, "groups": ["390 zh-CN light", "390 en dark", "1280 zh-CN light", "1280 en dark"]},
+    {"command": "node tests/v220/cutover/smoke.mjs", "exit": 0, "files": 948, "pin": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c", "restored": true, "driftRefused": true},
+    {"command": "python tests/v220/nodes/R10/windows.py", "exit": 0, "passedChecks": 30, "failedChecks": 0, "scale": "separate blocked attempt"},
+    {"command": "python tests/v220/nodes/R10/migration.py --r92-source <R92_EXACT_SOURCE> --evidence <EVIDENCE>", "exit": 0, "passedChecks": 8, "addedMigrations": ["extensions/1"], "rollback": "R9.2 package opened paired pre-upgrade backup"},
+    {"command": "node --test --test-concurrency=2 tests/v220/nodes/H05/process.test.mjs tests/v220/nodes/H05/recovery.test.mjs", "discovered": 10, "passed": 10, "failed": 0, "skipped": 0, "exit": 0},
+    {"command": "node packages/cli/de.mjs contract ui.progress.mountProgress (exact cdf1600d export)", "exit": 0, "version": "0.1.0-alpha.12", "auditExit": 0, "digest": "54e3b46bec33c629f129b8f77079991641df3436bd992114e3abeb1a2b75cd72"},
+    {"command": "npm run verify:sdk", "exit": 2, "status": "BLOCKED", "reason": "specified complete private archive is absent; core tarballs were not substituted for the archive"},
+    {"command": "R10_SCALE_DRIVER Windows Settings UIAutomation", "exit": 1, "status": "BLOCKED", "reason": "DISPLAY_SCALE_COMBOBOX_NOT_FOUND; Settings content remained black after reopen and extended waits", "scaleChanged": false}
+  ],
+  "sdk": {
+    "archiveSha256Required": "c3607b166123ffd32afa25377b418a3af0c77978e98b5f936760ec72a6bf0e81",
+    "archivePresent": false,
+    "coreSha256Observed": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+    "dualDirectoryInstall": "BLOCKED",
+    "publicRootConsumption": "PASS by actual R10 imports and runtime-gate; this does not prove SDK distribution installation"
+  },
+  "ciInitial": {
+    "head": "2c6f8f91a4626bb82e15642f760b7e601cd5d0b8",
+    "woodpeckerExactShaPipelines": 0,
+    "githubStatuses": 0,
+    "githubCheckRuns": 0,
+    "status": "NOT_TRIGGERED"
+  },
+  "productFindings": {"p0": 0, "p1": 0, "p2": 0},
+  "testHarnessFixes": [
+    "tests/v220/journeys/r92/interaction.py explicitly passes UTF-8 to esbuild",
+    "added R10-only staged Windows and real R9.2 migration drivers"
+  ],
+  "notQualified": [
+    "full private SDK archive digest verification and two-directory install/reinstall",
+    "actual Windows system scale 100/125/150 due Settings black content",
+    "persistent observation of the short local specialization process",
+    "real model training, GPU checkpoints, production cutover, independent review and release qualification"
+  ],
+  "counting": "Groups overlap; do not sum them into an independent test total."
+}

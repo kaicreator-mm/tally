@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<WORKTREE>\tests\v220\nodes\R10\windows.py", line 580, in <module>
+    run()
+    ~~~^^
+  File "<WORKTREE>\tests\v220\nodes\R10\windows.py", line 463, in run
+    api.write(data_scope, 'produce', task='report', label='old-project-still-operable',
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              body='synthetic old project operation')
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKTREE>\tests\v220\nodes\R10\windows.py", line 65, in write
+    return self.post({**scope, 'revision': current['revision'], 'action': action, **body})
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKTREE>\tests\v220\nodes\R10\windows.py", line 52, in post
+    return self.request('POST', path, body=body, status=status)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<WORKTREE>\tests\v220\nodes\R10\windows.py", line 41, in request
+    assert status is None or response.status == status, (method, path, response.status, info)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('POST', 'engineering', 422, {'error': {'code': 'INVALID_INPUT', 'traceId': '0bed21c1-55b9-4591-bcd2-f8a090f8f46f', 'retryable': False, 'actions': []}})

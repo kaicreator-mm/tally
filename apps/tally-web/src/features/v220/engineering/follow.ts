@@ -1,5 +1,5 @@
 export type FollowScope={project:string,version:string}
-type Output=FollowScope&{id:string,kind:string}
+type Output=FollowScope&{id:string,kind:string,task?:string}
 type Snapshot={revision:number,domains:string[],links:Array<FollowScope&{id:string,kind:string,task:string}>}
 type Ports={
  createProject:(name:string,commandId:string)=>Promise<string>
@@ -16,8 +16,12 @@ async function operationId(value:object){
 // Each Host command is replayable. Readback after every step also recovers a
 // request whose response was lost, and concurrent retries converge on revision state.
 export async function followOutput(source:FollowScope,row:Output,name:string,goal:string,acceptance:string,ports:Ports):Promise<FollowScope>{
- const fit=row.kind==='dataset',task=fit?'recipe':'report',domains=fit?['engineering','model']:['engineering']
- const key=await operationId({source,artifact:row.id,kind:row.kind,name,goal,acceptance})
+ const fit=row.kind==='dataset'
+ const evaluate=row.kind==='model'&&row.task==='recipe'
+ const research=row.kind==='report'&&row.task==='score-dev'
+ const task=fit?'recipe':evaluate?'score-dev':research?'compare':'report'
+ const domains=fit||evaluate?['engineering','model']:research?['engineering','research']:['engineering']
+ const key=await operationId({source,artifact:row.id,kind:row.kind,name,goal,acceptance,...(evaluate||research?{task}:{})})
  const project=await ports.createProject(name,'r91-follow-'+key+'-project')
  const version=await ports.createVersion(project,'r91-follow-'+key+'-version')
  const scope={project,version}

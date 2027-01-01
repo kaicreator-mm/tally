@@ -1,0 +1,119 @@
+{
+  "status": "PASS",
+  "platform": "win32",
+  "syntheticData": true,
+  "checks": {
+    "chineseSpacesPackage": true,
+    "installReadonlyStart": true,
+    "browserProjectVersionCreate": true,
+    "independentLoginsAndSingleWriterSeed": true,
+    "repeatConfirmSingleCommit": true,
+    "sixTypesPreviewAndConfirm": true,
+    "previewHasNoPersistentWrite": true,
+    "engineeringAlwaysPresent": true,
+    "missingTrainingPreviewOnly": true,
+    "installedNarrow390NoOverflow": true,
+    "installedEnglishChinese": true,
+    "installedUnmountRemount": true,
+    "facetComposition": true,
+    "keyboardFacetToggle": true,
+    "twoWindowSingleRevisionCAS": true,
+    "unlockRestoreHistory": true,
+    "rapidProjectSwitchKeepsScope": true,
+    "invalidFitRejectedThenRecovered": true,
+    "unacceptedArtifactRejected": true,
+    "acceptedArtifactBindingIdentity": true,
+    "wrongArtifactUseRejected": true,
+    "missingCapabilityCannotDispatch": true,
+    "duplicateProduceDoesNotDuplicateArtifact": true,
+    "lessonAuthorCannotSelfReview": true,
+    "reviewedLessonNewPreviewOnly": true,
+    "unreviewedLessonExcluded": true,
+    "oldProjectReadableOperable": true,
+    "restartPlansAndConfigurationStable": true,
+    "dataDirectoryDenyAndRecovery": true,
+    "revokedSourceAccessDenied": true
+  },
+  "scale": [],
+  "limitations": [
+    "The short local specialization adapter has no persistent process observation; controlled recovery tests are separate evidence."
+  ],
+  "grantsBeforeRevoke": [
+    [
+      "2d5a7afa-9167-461f-b6fb-d1db31371595",
+      "d601b365-76f1-4084-a886-267ef317ef1f",
+      "write"
+    ],
+    [
+      "2d5a7afa-9167-461f-b6fb-d1db31371595",
+      "reviewer",
+      "write"
+    ],
+    [
+      "f6fed991-b49a-4c23-b2b1-fd2941a59fed",
+      "d601b365-76f1-4084-a886-267ef317ef1f",
+      "write"
+    ],
+    [
+      "f6fed991-b49a-4c23-b2b1-fd2941a59fed",
+      "reviewer",
+      "write"
+    ]
+  ],
+  "grantsAfterRevoke": [
+    [
+      "2d5a7afa-9167-461f-b6fb-d1db31371595",
+      "reviewer",
+      "write"
+    ],
+    [
+      "f6fed991-b49a-4c23-b2b1-fd2941a59fed",
+      "d601b365-76f1-4084-a886-267ef317ef1f",
+      "write"
+    ],
+    [
+      "f6fed991-b49a-4c23-b2b1-fd2941a59fed",
+      "reviewer",
+      "write"
+    ]
+  ],
+  "revocationReadback": {
+    "links": [
+      {
+        "project": "2d5a7afa-9167-461f-b6fb-d1db31371595",
+        "version": "b8e7b844-f854-4549-bfca-b83c504a3f33",
+        "id": "7464647e-390f-40e2-82a7-3333d29b2980",
+        "kind": "dataset",
+        "task": "recipe"
+      }
+    ],
+    "revision": 3
+  },
+  "freshRevocation": {
+    "source": 403,
+    "consumerPreview": 403
+  },
+  "projectTypes": [
+    "engineering.general",
+    "software.development",
+    "data.dataset",
+    "model.finetune",
+    "model.evaluate",
+    "research.study"
+  ],
+  "previewDigests": {
+    "engineering.general": "0dc42154a38adb1bc854f2b68400c95f325b69166096eca76409e21868b09c9e",
+    "software.development": "ab4d68381a78b07de8f4769522a16f1b9e2707b134ff46372ed635c81a8ad59b",
+    "data.dataset": "7fc46fd802616f2c36f1e3fbdc1d66d991cdb9284a829fd7637be9022684df4f",
+    "model.finetune": "9fcef140c3e4cc63bb8e62a6cb9ac3f3d8b52c060eb3080190cdb83d64f3427a",
+    "model.evaluate": "af287d0664ad98fd9094f8ab18c5153f49aec998f0286453da120521258ba4ff",
+    "research.study": "e0126cfb833f2c40b921c49d705788c9134c3717c5cf8d5fbc87d0edca6e1c09"
+  },
+  "sourceArtifact": {
+    "kind": "dataset",
+    "role": "FIT",
+    "purpose": "recipe",
+    "sha256": "59f3d9387bc9a2c581a9f0b90109d7f9367eccec68dbccc6bd0fae22ae8c0ebc"
+  },
+  "commands": 22
+}

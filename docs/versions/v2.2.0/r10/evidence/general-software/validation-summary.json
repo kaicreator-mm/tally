@@ -1,0 +1,142 @@
+{
+  "outputLabel": "TALLY_V220_R105_R106_GENERAL_SOFTWARE_LOCAL_VALIDATION",
+  "initialHead": "6333748f1f561d65f9cbf2f5f60ac8bdd9e47073",
+  "initialTree": "172e5890b991aca400408313b71e6877c08f7a29",
+  "validatedHead": "c7a95f9fc07db4c1638e3f1eb7a67996b7eccc1d",
+  "validatedTree": "d86ac7e2ad0420e59e189e45c98587a2f70d67c6",
+  "node": "24.21.0",
+  "npm": "11.19.0",
+  "platform": "win32",
+  "r10Check": {
+    "task": "R10",
+    "mode": "full",
+    "discovered": 11,
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "checks": [
+      {
+        "name": "node:test",
+        "exit": 0
+      },
+      {
+        "name": "apps/tally-host typecheck",
+        "exit": 0
+      },
+      {
+        "name": "packages/tally-contracts typecheck",
+        "exit": 0
+      }
+    ],
+    "exitCode": 0,
+    "reason": "SOURCE_CHECKS_PASSED"
+  },
+  "regression": {
+    "discovered": 73,
+    "passed": 73,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0
+  },
+  "generalRecovery": {
+    "discovered": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0
+  },
+  "web": {
+    "discovered": 183,
+    "passed": 183,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "runtimeGateExit": 0,
+    "mainKb": 694.31,
+    "gzipKb": 239.47
+  },
+  "cutover": {
+    "pin": "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48",
+    "files": 950,
+    "browser": false,
+    "restored": true,
+    "driftRefused": true
+  },
+  "browserJourneys": {
+    "softwareLegacy": {
+      "exit": 0,
+      "tasks": 8,
+      "uniqueTaskKeys": 8
+    },
+    "softwarePinned020": {
+      "exit": 0,
+      "tasks": 8,
+      "uniqueTaskKeys": 8
+    },
+    "generalTwoUserTwelveSteps": {
+      "exit": 0,
+      "steps": 12
+    }
+  },
+  "installed": {
+    "status": "PASS",
+    "checks": 30,
+    "scale": []
+  },
+  "migration": {
+    "r92": {
+      "status": "PASS",
+      "checks": 8,
+      "currentPin": "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    },
+    "r104": {
+      "status": "PASS",
+      "checks": 19,
+      "currentPin": "388da732ee911971e01dea0037b9358c5d81713172f9a0bb50ddecfc647edc48"
+    }
+  },
+  "windowsScale": {
+    "status": "BLOCKED",
+    "requested": [
+      100,
+      125,
+      150
+    ],
+    "reason": "DISPLAY_SCALE_COMBOBOX_NOT_FOUND",
+    "executedScales": []
+  },
+  "sdk": {
+    "status": "BLOCKED",
+    "archiveMatches": 0,
+    "verifyExit": 2,
+    "coreSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3"
+  },
+  "woodpeckerInitial": {
+    "initialHead": "6333748f1f561d65f9cbf2f5f60ac8bdd9e47073",
+    "exactShaPipelineCount": 0,
+    "pipelineWindowCount": 50,
+    "githubStatusCount": 0,
+    "githubCheckRunCount": 0,
+    "result": "NOT_TRIGGERED"
+  },
+  "fixedProductDefects": [
+    "DIRECT_CURRENT_OPEN_MIGRATES_PRE_SWITCH_COPY_BEFORE_FENCE"
+  ],
+  "openProductFindings": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0
+  },
+  "notRun": [
+    "R10.7+",
+    "real model training",
+    "V100",
+    "independent exact-source review",
+    "Release Qualification",
+    "merge",
+    "release",
+    "production cutover"
+  ]
+}

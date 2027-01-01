@@ -1,0 +1,3 @@
+<WORKSPACE>\tests\v220\nodes\R10\general.test.mjs test failed
+<WORKSPACE>\tests\v220\nodes\R10\installed.test.mjs test failed
+{"task":"R10","mode":"full","discovered":6,"passed":6,"failed":0,"skipped":0,"checks":[{"name":"node:test","exit":1}],"exitCode":2,"reason":"TEST_FAILED"}

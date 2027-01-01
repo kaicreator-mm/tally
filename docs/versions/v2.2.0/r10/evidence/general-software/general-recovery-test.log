@@ -1,0 +1,40 @@
+✖ general independent branches survive restart, invalidation and fixed delivery references (448.6552ms)
+✖ software 0.1.0 Host lock is read-only until explicit 0.2.0 confirmation (173.0586ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1706.5836
+
+✖ failing tests:
+
+test at tests\v220\nodes\R10\general-recovery.test.mjs:38:1
+✖ general independent branches survive restart, invalidation and fixed delivery references (448.6552ms)
+  TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined
+      at dirname (node:path:804:5)
+      at registerRoutes (file:///<WORKSPACE>/apps/tally-host/src/routes/index.ts:146:80)
+      at Object.reopen (file:///<WORKSPACE>/tests/v220/nodes/R10/general-recovery.test.mjs:32:8)
+      at TestContext.<anonymous> (file:///<WORKSPACE>/tests/v220/nodes/R10/general-recovery.test.mjs:72:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'ERR_INVALID_ARG_TYPE'
+  }
+
+test at tests\v220\nodes\R10\general-recovery.test.mjs:124:1
+✖ software 0.1.0 Host lock is read-only until explicit 0.2.0 confirmation (173.0586ms)
+  Error [SQLiteDatabaseError]: DH_STD_SQLITE_SQL (read)
+      at sdkError (file:///<WORKSPACE>/apps/tally-host/node_modules/@kaicreator/domain-harness/dist/standard-sqlite.js:79:19)
+      at providerError (file:///<WORKSPACE>/apps/tally-host/node_modules/@kaicreator/domain-harness/dist/standard-sqlite.js:101:12)
+      at #statement (file:///<WORKSPACE>/apps/tally-host/node_modules/@kaicreator/domain-harness/dist/standard-sqlite.js:246:19)
+      at SQLiteDatabaseElement.select (file:///<WORKSPACE>/apps/tally-host/node_modules/@kaicreator/domain-harness/dist/standard-sqlite.js:259:35)
+      at Object.select (file:///<WORKSPACE>/apps/tally-host/src/storage/store.ts:153:15)
+      at locked (file:///<WORKSPACE>/apps/tally-host/src/domains/state.ts:15:16)
+      at TestContext.<anonymous> (file:///<WORKSPACE>/tests/v220/nodes/R10/general-recovery.test.mjs:138:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'SQL',
+    stage: 'read'
+  }

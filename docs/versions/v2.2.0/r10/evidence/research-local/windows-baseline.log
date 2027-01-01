@@ -1,0 +1,5 @@
+SOURCE_HEAD=ce70e8a34c08682703aaae137365db73de92e089
+COMMAND=CHROMIUM_PATH=<real Chrome> R10_EVIDENCE_DIR=<archive> python tests/v220/nodes/R10/windows.py
+R10_WINDOWS_INSTALLED_HOST_WEB_PASS
+{"checks": 40, "scale": []}
+EXIT=0

@@ -1,0 +1,15 @@
+✔ data plans retain both old catalogs and order all five phases (4.6216ms)
+✔ pinned JSONL import, lineage, normalized FIT projection and denied role changes (2152.1603ms)
+✔ MT family, reverse, exact and lexical controls block freezing without returning protected content (1186.8423ms)
+✔ HF explicit online, pinned revision, bounded body and file hash (218.2552ms)
+✔ teacher rejects an unexportable worst-case batch before any billable request (147.0885ms)
+✔ teacher reserves attempts before send, resumes explicitly, never repeats completed seeds (1922.4106ms)
+✔ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (1804.3357ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6092.9425

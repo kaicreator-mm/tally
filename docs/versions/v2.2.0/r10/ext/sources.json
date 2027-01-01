@@ -1,0 +1,13 @@
+{
+  "design": "Tally #783 · 设计建议，待外部来源与实际消费者验证",
+  "prov": "https://www.w3.org/TR/prov-dm/",
+  "peft": "https://huggingface.co/docs/peft/en/package_reference/lora",
+  "trainer": "https://huggingface.co/docs/transformers/en/trainer",
+  "groups": "https://scikit-learn.org/stable/modules/cross_validation.html#group-k-fold",
+  "sacre": "https://github.com/mjpost/sacrebleu",
+  "mt154": "https://github.com/kaicreator-mm/mt-pruning-platform/issues/154#issuecomment-7964211352",
+  "ablate": "https://github.com/kaicreator-mm/mt-pruning-platform/issues/154#issuecomment-7966397336",
+  "x106": "https://github.com/kaicreator-mm/xModel-Ext/issues/106#issuecomment-8177979352",
+  "r463": "https://github.com/kaicreator-mm/xModel-Ext/issues/92#issuecomment-8194341510",
+  "rdiag": "https://github.com/kaicreator-mm/xModel-Ext/issues/92#issuecomment-8185418167"
+}

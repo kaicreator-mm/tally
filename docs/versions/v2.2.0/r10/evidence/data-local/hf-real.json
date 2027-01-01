@@ -1,0 +1,18 @@
+{
+  "dataset": "relaxed-constraints/bondi-jsonl-roundtrip-fixture",
+  "file": "documents.jsonl",
+  "url": "https://huggingface.co/datasets/relaxed-constraints/bondi-jsonl-roundtrip-fixture/resolve/728737fcabb7238a8fea75523899d7c4cb5ac54b/documents.jsonl",
+  "revision": "728737fcabb7238a8fea75523899d7c4cb5ac54b",
+  "license": "CC0-1.0",
+  "bytes": 335,
+  "sha256": "6aacc2dea427c04006ff552d0969362b6d8e9b84319d088dc20ae48974758043",
+  "independentRealDownload": "PASS",
+  "factoryRealDownloadAndDigest": "PASS",
+  "factoryResultAfterDigest": "UNKNOWN_FIELD",
+  "wrongDigestRefusal": "HF_INTEGRITY",
+  "offlineRefusal": "HF_DISABLED_OR_UNPINNED",
+  "contentEncoding": "identity",
+  "compatibleFitImport": "ENV_BLOCKED",
+  "compatibleFitImportReason": "No public, ungated, explicitly licensed, small JSONL with the required seven-field zh-my/my-zh FIT schema was found. The downloaded CC0 fixture is intentionally schema-incompatible and is not counted as a successful FIT import.",
+  "rawDatasetCommitted": false
+}

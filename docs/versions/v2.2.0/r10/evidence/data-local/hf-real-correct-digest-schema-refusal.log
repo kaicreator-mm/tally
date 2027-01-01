@@ -1,0 +1,20 @@
+file:///<WORKTREE>/scripts/v220/data/core/graph.mjs:2
+  if(!ok)throw Object.assign(new TypeError(code),{code})
+                             ^
+
+TypeError: UNKNOWN_FIELD
+    at check (file:///<WORKTREE>/scripts/v220/data/core/graph.mjs:2:30)
+    at visit (file:///<WORKTREE>/scripts/v220/data/core/fields.mjs:54:9)
+    at validate (file:///<WORKTREE>/scripts/v220/data/core/fields.mjs:81:5)
+    at validateFields (file:///<WORKTREE>/scripts/v220/data/core/fields.mjs:5:10)
+    at consume (file:///<WORKTREE>/scripts/v220/data/core/dataset.mjs:68:13)
+    at importJsonl (file:///<WORKTREE>/scripts/v220/data/core/dataset.mjs:94:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async jsonl (file:///<WORKTREE>/scripts/v220/data/factory.mjs:22:2)
+    at async factory (file:///<WORKTREE>/scripts/v220/data/factory.mjs:132:8)
+    at async file:///<WORKTREE>/scripts/v220/data/factory.mjs:143:15 {
+  code: 'UNKNOWN_FIELD',
+  line: 1
+}
+
+Node.js v24.21.0

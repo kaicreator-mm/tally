@@ -1,0 +1,508 @@
+{
+  "status": "FAIL",
+  "platform": "win32",
+  "osName": "nt",
+  "r104Baseline": "3256db6b136dc088b94525c0906b3066b5587975",
+  "r104Source": "<R104_SOURCE>",
+  "candidateRoot": "<WORKSPACE>",
+  "checks": {
+    "r104SourceExactHeadClean": true,
+    "node24210StagedPackagesVerified": true,
+    "r104ProjectVersionCreated": true,
+    "software010PreviewAndExplicitPinOnly": true,
+    "originalArtifactAcceptanceAndCompleteD1TaskKey": true,
+    "pairedBackupOfDataAndContinuity": true,
+    "directCurrentOpenPreSwitchFencedNonzeroExit": true,
+    "directCurrentOpenPreSwitchNoSilentMigration": false
+  },
+  "isolatedCopiesOnly": true,
+  "workRootRetainedNotDeleted": true,
+  "neverDeletesOriginalOrBackupEvidence": true,
+  "nodeVersion": "v24.21.0",
+  "nodeExecutable": "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+  "candidateHead": "6333748f1f561d65f9cbf2f5f60ac8bdd9e47073",
+  "workRoot": "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc",
+  "priorPin": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+  "currentPin": "dad5d86b0b477a32eca0639076af8f0a580d0f6ae0dc24fcbc9cb806b7144f2e",
+  "projectId": "e33aae79-ba2c-4cbd-b304-d2c659b5e2ba",
+  "versionId": "dd5bd09c-93fd-47bb-8d63-2f363c144d56",
+  "taskKey": {
+    "projectId": "e33aae79-ba2c-4cbd-b304-d2c659b5e2ba",
+    "versionId": "dd5bd09c-93fd-47bb-8d63-2f363c144d56",
+    "phase": "implementation",
+    "taskId": "D1"
+  },
+  "migrationsBefore": [
+    "store/1",
+    "host-core/1",
+    "models/1",
+    "model-policy/1",
+    "claims/1",
+    "attempts/1",
+    "chat/1",
+    "designs/1",
+    "planning/1",
+    "preferences/1",
+    "components/1",
+    "components/2",
+    "executor/1",
+    "dispatch/1",
+    "verification/1",
+    "workspace-patches/1",
+    "operations-runtime/1",
+    "project-detail/1",
+    "cutover/1",
+    "planning/2",
+    "preferences/2",
+    "version-acceptance/1",
+    "continuity/1",
+    "host-core/2",
+    "direct-llm/1",
+    "verifier-runs/1",
+    "handoff-dialog/1",
+    "engineering/1",
+    "extensions/1"
+  ],
+  "originalPlanDigest": "6fb626bd4adf368d9eb69f9f868996b47e79dfb67d3763d2f989e0370909260f",
+  "originalPlanNodes": [
+    {
+      "id": "PRD",
+      "phase": "requirements",
+      "parents": [],
+      "skill": "software.PRD",
+      "knowledge": []
+    },
+    {
+      "id": "ARCH",
+      "phase": "architecture",
+      "parents": [
+        "PRD"
+      ],
+      "skill": "software.ARCH",
+      "knowledge": []
+    },
+    {
+      "id": "D1",
+      "phase": "implementation",
+      "parents": [
+        "ARCH"
+      ],
+      "skill": "software.D1",
+      "knowledge": []
+    },
+    {
+      "id": "IT",
+      "phase": "testing",
+      "parents": [
+        "D1"
+      ],
+      "skill": "software.IT",
+      "knowledge": []
+    },
+    {
+      "id": "Q1",
+      "phase": "testing",
+      "parents": [
+        "IT"
+      ],
+      "skill": "software.Q1",
+      "knowledge": []
+    },
+    {
+      "id": "Q2",
+      "phase": "testing",
+      "parents": [
+        "Q1"
+      ],
+      "skill": "software.Q2",
+      "knowledge": []
+    },
+    {
+      "id": "Q3",
+      "phase": "testing",
+      "parents": [
+        "Q1"
+      ],
+      "skill": "software.Q3",
+      "knowledge": []
+    },
+    {
+      "id": "QA",
+      "phase": "testing",
+      "parents": [
+        "Q2",
+        "Q3"
+      ],
+      "skill": "software.QA",
+      "knowledge": []
+    },
+    {
+      "id": "report",
+      "phase": "operations",
+      "parents": [],
+      "skill": "engineering.report",
+      "knowledge": []
+    },
+    {
+      "id": "milestone",
+      "phase": "operations",
+      "parents": [
+        "report"
+      ],
+      "skill": "engineering.milestone",
+      "knowledge": []
+    }
+  ],
+  "originalPlanLocks": [
+    {
+      "id": "engineering",
+      "version": "0.1.0",
+      "digest": "bf1255ee59a1e3e7c469983dddf1861ec89c9e453e69dd444332958b1374ce71"
+    },
+    {
+      "id": "software",
+      "version": "0.1.0",
+      "digest": "a840e96f5f64f282586a9562f88d60d164d78da7fa7c4f11d0c9aa7dfe7feaef"
+    }
+  ],
+  "originalRevision": 3,
+  "originalPlanRevision": 1,
+  "originalOutputSha": "6d78828bcce7c612efa0e03ff74b5f9bcbcc5625a9c7e94b8f6083fa93d568ae",
+  "preSwitchDirectCurrentOpen": {
+    "path": "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\未切换直开副本",
+    "exit": 1,
+    "timedOut": false,
+    "migrationsBefore": [
+      "store/1",
+      "host-core/1",
+      "models/1",
+      "model-policy/1",
+      "claims/1",
+      "attempts/1",
+      "chat/1",
+      "designs/1",
+      "planning/1",
+      "preferences/1",
+      "components/1",
+      "components/2",
+      "executor/1",
+      "dispatch/1",
+      "verification/1",
+      "workspace-patches/1",
+      "operations-runtime/1",
+      "project-detail/1",
+      "cutover/1",
+      "planning/2",
+      "preferences/2",
+      "version-acceptance/1",
+      "continuity/1",
+      "host-core/2",
+      "direct-llm/1",
+      "verifier-runs/1",
+      "handoff-dialog/1",
+      "engineering/1",
+      "extensions/1"
+    ],
+    "migrationsAfterAttempt": [
+      "store/1",
+      "host-core/1",
+      "models/1",
+      "model-policy/1",
+      "claims/1",
+      "attempts/1",
+      "chat/1",
+      "designs/1",
+      "planning/1",
+      "preferences/1",
+      "components/1",
+      "components/2",
+      "executor/1",
+      "dispatch/1",
+      "verification/1",
+      "workspace-patches/1",
+      "operations-runtime/1",
+      "project-detail/1",
+      "cutover/1",
+      "planning/2",
+      "preferences/2",
+      "version-acceptance/1",
+      "continuity/1",
+      "host-core/2",
+      "direct-llm/1",
+      "verifier-runs/1",
+      "handoff-dialog/1",
+      "engineering/1",
+      "extensions/1",
+      "extensions/2"
+    ],
+    "migrationsAddedByFailedOpen": [
+      "extensions/2"
+    ],
+    "generalHistoryBefore": false,
+    "generalHistoryAfterAttempt": true,
+    "storeRevisionBefore": 8,
+    "storeRevisionAfterAttempt": 9,
+    "generationStateAfterAttempt": {
+      "seq": 1,
+      "generation": 1,
+      "build": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+      "previous": null,
+      "mode": "ACTIVE",
+      "operation": "initialize",
+      "reason": "new",
+      "proof": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    },
+    "databaseSha256Before": "071ff085b0630104c759b2ce673657ed21be1d9769bf08b2a6e6b312a2ed748f",
+    "databaseSha256AfterAttempt": "3b58a9e556762bec3403498dfc9018f1a5781ba9666c0838efabb79c0f94108a",
+    "continuityEvidenceSha256Before": "fdf6c91cc6d4f38af153dd94228fc54989ca1362337763848fb140ca8653513d",
+    "continuityEvidenceSha256AfterAttempt": "98809494c557d61fddd613792fa95d41b7a2af65c26300420751634ad75281f2",
+    "continuityTreeUnchanged": false,
+    "databaseUnchanged": false,
+    "taskKeyUnchanged": true,
+    "stdoutTail": "",
+    "stderrTail": "file:///<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:153\n  if(generation.mode!=='ACTIVE'||generation.build!==pin)throw Error('FENCED')\n                                                              ^\n\nError: FENCED\n    at startInstalled (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:153:63)\n    at async file:///<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:187:24\n\nNode.js v24.21.0\n"
+  },
+  "defects": [
+    {
+      "id": "DIRECT_CURRENT_OPEN_MIGRATES_PRE_SWITCH_COPY_BEFORE_FENCE",
+      "summary": "Current start.mjs open exited nonzero with FENCED after openKnown already committed missing migrations (extensions/2) and continuity evidence on an unswitched R10.4 copy; the verifier-runs/1 guard in start.mjs does not run because verifier-runs/1 is already applied on R10.4.",
+      "assertion": "('SILENT_MIGRATION_IDS', ['store/1', 'host-core/1', 'models/1', 'model-policy/1', 'claims/1', 'attempts/1', 'chat/1', 'designs/1', 'planning/1', 'preferences/1', 'components/1', 'components/2', 'executor/1', 'dispatch/1', 'verification/1', 'workspace-patches/1', 'operations-runtime/1', 'project-detail/1', 'cutover/1', 'planning/2', 'preferences/2', 'version-acceptance/1', 'continuity/1', 'host-core/2', 'direct-llm/1', 'verifier-runs/1', 'handoff-dialog/1', 'engineering/1', 'extensions/1'], ['store/1', 'host-core/1', 'models/1', 'model-policy/1', 'claims/1', 'attempts/1', 'chat/1', 'designs/1', 'planning/1', 'preferences/1', 'components/1', 'components/2', 'executor/1', 'dispatch/1', 'verification/1', 'workspace-patches/1', 'operations-runtime/1', 'project-detail/1', 'cutover/1', 'planning/2', 'preferences/2', 'version-acceptance/1', 'continuity/1', 'host-core/2', 'direct-llm/1', 'verifier-runs/1', 'handoff-dialog/1', 'engineering/1', 'extensions/1', 'extensions/2'])",
+      "evidence": {
+        "path": "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\未切换直开副本",
+        "exit": 1,
+        "timedOut": false,
+        "migrationsBefore": [
+          "store/1",
+          "host-core/1",
+          "models/1",
+          "model-policy/1",
+          "claims/1",
+          "attempts/1",
+          "chat/1",
+          "designs/1",
+          "planning/1",
+          "preferences/1",
+          "components/1",
+          "components/2",
+          "executor/1",
+          "dispatch/1",
+          "verification/1",
+          "workspace-patches/1",
+          "operations-runtime/1",
+          "project-detail/1",
+          "cutover/1",
+          "planning/2",
+          "preferences/2",
+          "version-acceptance/1",
+          "continuity/1",
+          "host-core/2",
+          "direct-llm/1",
+          "verifier-runs/1",
+          "handoff-dialog/1",
+          "engineering/1",
+          "extensions/1"
+        ],
+        "migrationsAfterAttempt": [
+          "store/1",
+          "host-core/1",
+          "models/1",
+          "model-policy/1",
+          "claims/1",
+          "attempts/1",
+          "chat/1",
+          "designs/1",
+          "planning/1",
+          "preferences/1",
+          "components/1",
+          "components/2",
+          "executor/1",
+          "dispatch/1",
+          "verification/1",
+          "workspace-patches/1",
+          "operations-runtime/1",
+          "project-detail/1",
+          "cutover/1",
+          "planning/2",
+          "preferences/2",
+          "version-acceptance/1",
+          "continuity/1",
+          "host-core/2",
+          "direct-llm/1",
+          "verifier-runs/1",
+          "handoff-dialog/1",
+          "engineering/1",
+          "extensions/1",
+          "extensions/2"
+        ],
+        "migrationsAddedByFailedOpen": [
+          "extensions/2"
+        ],
+        "generalHistoryBefore": false,
+        "generalHistoryAfterAttempt": true,
+        "storeRevisionBefore": 8,
+        "storeRevisionAfterAttempt": 9,
+        "generationStateAfterAttempt": {
+          "seq": 1,
+          "generation": 1,
+          "build": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+          "previous": null,
+          "mode": "ACTIVE",
+          "operation": "initialize",
+          "reason": "new",
+          "proof": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+        },
+        "databaseSha256Before": "071ff085b0630104c759b2ce673657ed21be1d9769bf08b2a6e6b312a2ed748f",
+        "databaseSha256AfterAttempt": "3b58a9e556762bec3403498dfc9018f1a5781ba9666c0838efabb79c0f94108a",
+        "continuityEvidenceSha256Before": "fdf6c91cc6d4f38af153dd94228fc54989ca1362337763848fb140ca8653513d",
+        "continuityEvidenceSha256AfterAttempt": "98809494c557d61fddd613792fa95d41b7a2af65c26300420751634ad75281f2",
+        "continuityTreeUnchanged": false,
+        "databaseUnchanged": false,
+        "taskKeyUnchanged": true,
+        "stdoutTail": "",
+        "stderrTail": "file:///<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:153\n  if(generation.mode!=='ACTIVE'||generation.build!==pin)throw Error('FENCED')\n                                                              ^\n\nError: FENCED\n    at startInstalled (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:153:63)\n    at async file:///<HOME>/AppData/Local/Temp/r10-r104-migration-z36t0voc/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:187:24\n\nNode.js v24.21.0\n"
+      }
+    }
+  ],
+  "error": "AssertionError: ('SILENT_MIGRATION_IDS', ['store/1', 'host-core/1', 'models/1', 'model-policy/1', 'claims/1', 'attempts/1', 'chat/1', 'designs/1', 'planning/1', 'preferences/1', 'components/1', 'components/2', 'executor/1', 'dispatch/1', 'verification/1', 'workspace-patches/1', 'operations-runtime/1', 'project-detail/1', 'cutover/1', 'planning/2', 'preferences/2', 'version-acceptance/1', 'continuity/1', 'host-core/2', 'direct-llm/1', 'verifier-runs/1', 'handoff-dialog/1', 'engineering/1', 'extensions/1'], ['store/1', 'host-core/1', 'models/1', 'model-policy/1', 'claims/1', 'attempts/1', 'chat/1', 'designs/1', 'planning/1', 'preferences/1', 'components/1', 'components/2', 'executor/1', 'dispatch/1', 'verification/1', 'workspace-patches/1', 'operations-runtime/1', 'project-detail/1', 'cutover/1', 'planning/2', 'preferences/2', 'version-acceptance/1', 'continuity/1', 'host-core/2', 'direct-llm/1', 'verifier-runs/1', 'handoff-dialog/1', 'engineering/1', 'extensions/1', 'extensions/2'])",
+  "traceback": "Traceback (most recent call last):\n  File \"<WORKSPACE>\\tests\\v220\\nodes\\R10\\migration-r104.py\", line 499, in run\n    assert migs_after_open == migrations_before, ('SILENT_MIGRATION_IDS', migs_before_open, migs_after_open)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ('SILENT_MIGRATION_IDS', ['store/1', 'host-core/1', 'models/1', 'model-policy/1', 'claims/1', 'attempts/1', 'chat/1', 'designs/1', 'planning/1', 'preferences/1', 'components/1', 'components/2', 'executor/1', 'dispatch/1', 'verification/1', 'workspace-patches/1', 'operations-runtime/1', 'project-detail/1', 'cutover/1', 'planning/2', 'preferences/2', 'version-acceptance/1', 'continuity/1', 'host-core/2', 'direct-llm/1', 'verifier-runs/1', 'handoff-dialog/1', 'engineering/1', 'extensions/1'], ['store/1', 'host-core/1', 'models/1', 'model-policy/1', 'claims/1', 'attempts/1', 'chat/1', 'designs/1', 'planning/1', 'preferences/1', 'components/1', 'components/2', 'executor/1', 'dispatch/1', 'verification/1', 'workspace-patches/1', 'operations-runtime/1', 'project-detail/1', 'cutover/1', 'planning/2', 'preferences/2', 'version-acceptance/1', 'continuity/1', 'host-core/2', 'direct-llm/1', 'verifier-runs/1', 'handoff-dialog/1', 'engineering/1', 'extensions/1', 'extensions/2'])\n",
+  "r104SourceHeadAtExit": "3256db6b136dc088b94525c0906b3066b5587975",
+  "r104SourceCleanAtExit": true,
+  "commandCount": 12,
+  "commandExits": [
+    {
+      "args": [
+        "<HOME>\\AppData\\Local\\fnm_multishells\\22264_1798703491563\\node.EXE",
+        "-v"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+        "scripts/v220/package/stage.mjs",
+        "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\R10.4 安装"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+        "scripts/v220/package/stage.mjs",
+        "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\当前 安装"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+        "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\R10.4 安装\\scripts\\v220\\package\\start.mjs",
+        "init",
+        "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\原始 R10.4 数据",
+        "58396",
+        "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+        "--input-type=module",
+        "-e",
+        "const {parseTaskKey}=await import(process.env.TASK_KEY_MODULE_URL);const r=parseTaskKey(JSON.parse(process.env.TASK_KEY_JSON));if(!r.ok){console.error(JSON.stringify(r));process.exit(1)}console.log(JSON.stringify(r.value));"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "<HOME>\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+        "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\当前 安装\\scripts\\v220\\package\\start.mjs",
+        "open",
+        "<HOME>\\AppData\\Local\\Temp\\r10-r104-migration-z36t0voc\\未切换直开副本",
+        "58423",
+        "dad5d86b0b477a32eca0639076af8f0a580d0f6ae0dc24fcbc9cb806b7144f2e"
+      ],
+      "exit": 1
+    },
+    {
+      "args": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "exit": 0
+    }
+  ],
+  "checkCount": 8,
+  "checksPassed": 7,
+  "failedChecks": [
+    "directCurrentOpenPreSwitchNoSilentMigration"
+  ],
+  "httpRejections": [
+    {
+      "action": "pin",
+      "expected": 422,
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "traceId": "b988953a-d6df-4ad7-a7ce-9d99fd2389ed",
+          "retryable": false,
+          "actions": []
+        }
+      }
+    },
+    {
+      "action": "pin",
+      "expected": 409,
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "CONFLICT",
+          "traceId": "4f50685f-4e7c-41ff-9ce5-b01c66c14b6b",
+          "retryable": false,
+          "actions": []
+        }
+      }
+    }
+  ]
+}

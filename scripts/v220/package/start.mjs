@@ -135,16 +135,14 @@ export async function startInstalled({mode,location,port,pin,rehearsal=false},pr
  }
  try{
   const migrations=withCutover(CUTOVER)
-  // A stale installed build must not upgrade a database before the active pin is checked.
-  if(mode==='open'){
-   const upgrade=migrations.find(m=>m.id==='verifier-runs/1')
-   const guarded={...upgrade,apply(tx){
+  // A stale installed build must not run any pending migration before the active pin is checked.
+  if(mode==='open')for(const [index,upgrade] of migrations.entries()){
+   migrations[index]={...upgrade,apply(tx){
     const last=tx.get('SELECT body FROM generation_history ORDER BY seq DESC LIMIT 1',[])
     const state=last&&JSON.parse(last.body)
     if(state?.mode!=='ACTIVE'||state.build!==pin)throw Error('FENCED')
     upgrade.apply(tx)
    }}
-   migrations[migrations.indexOf(upgrade)]=guarded
   }
   const result=(mode==='init'?createNew:openKnown)({directory,evidenceDirectory,namespace:'tally',migrations})
   if(result.kind!=='opened')throw Error(result.reason==='UNREGISTERED_MIGRATION'?'FENCED':result.reason)

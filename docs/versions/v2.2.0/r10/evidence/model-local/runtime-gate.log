@@ -1,0 +1,4 @@
+SOURCE_HEAD=44711c3bc243f64bcbdfb25677d835a9695267d0
+COMMAND=node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist 
+{"ok":true,"findings":[]}
+EXIT=0

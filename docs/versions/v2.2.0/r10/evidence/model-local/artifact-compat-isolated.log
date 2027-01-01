@@ -1,0 +1,12 @@
+✔ Host preview, confirmation, conflict, real FIT worker, reviewed knowledge and persistence (3779.0885ms)
+✔ two projects, wait, FIT, bound recipe, negative finding and stable provenance (1752.2795ms)
+✔ all artifact kinds preserve exact bytes and search uses only the latest 1000 delivered rows (928.6001ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4716.4484
+EXIT=0

@@ -1,0 +1,4 @@
+COMMAND=CHROMIUM_PATH=<Chrome> R10_EVIDENCE_DIR=<model-local> python tests/v220/nodes/R10/windows.py
+R10_WINDOWS_INSTALLED_HOST_WEB_PASS
+{"checks": 32, "scale": []}
+EXIT=0

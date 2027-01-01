@@ -1,0 +1,42 @@
+{
+  "status": "FAIL",
+  "platform": "win32",
+  "syntheticData": true,
+  "checks": {
+    "chineseSpacesPackage": true,
+    "installReadonlyStart": true,
+    "browserProjectVersionCreate": true,
+    "independentLoginsAndSingleWriterSeed": true,
+    "repeatConfirmSingleCommit": true,
+    "sixTypesPreviewAndConfirm": true,
+    "previewHasNoPersistentWrite": true,
+    "engineeringAlwaysPresent": true,
+    "missingTrainingPreviewOnly": true,
+    "installedNarrow390NoOverflow": true,
+    "installedEnglishChinese": true,
+    "installedUnmountRemount": true,
+    "facetComposition": true,
+    "keyboardFacetToggle": true,
+    "twoWindowSingleRevisionCAS": true,
+    "unlockRestoreHistory": true,
+    "rapidProjectSwitchKeepsScope": true,
+    "invalidFitRejectedThenRecovered": true,
+    "unacceptedArtifactRejected": true,
+    "acceptedArtifactBindingIdentity": true,
+    "wrongArtifactUseRejected": true,
+    "missingCapabilityCannotDispatch": true,
+    "duplicateProduceDoesNotDuplicateArtifact": true,
+    "lessonAuthorCannotSelfReview": true,
+    "reviewedLessonNewPreviewOnly": true,
+    "unreviewedLessonExcluded": true,
+    "oldProjectReadableOperable": true,
+    "restartPlansAndConfigurationStable": true,
+    "dataDirectoryDenyAndRecovery": true
+  },
+  "scale": [],
+  "limitations": [
+    "The short local specialization adapter has no persistent process observation; controlled recovery tests are separate evidence."
+  ],
+  "error": "AssertionError: {'args': ['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', '<R104_TMP>/tools/set-display-scale.ps1', '-Scale', '100'], 'exit': 1, 'stdout': '', 'stderr': \"DISPLAY_SCALE_COMBOBOX_NOT_FOUND\\n����λ�� <R104_TMP>\\\\tools\\\\set-display-scale.ps1:24 �ַ�: 20\\n+ if (-not $combo) { throw 'DISPLAY_SCALE_COMBOBOX_NOT_FOUND' }\\n+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\n    + CategoryInfo          : OperationStopped: (DISPLAY_SCALE_COMBOBOX_NOT_FOUND:String) [], RuntimeException\\n    + FullyQualifiedErrorId : DISPLAY_SCALE_COMBOBOX_NOT_FOUND\\n \\n\"}",
+  "commands": 20
+}

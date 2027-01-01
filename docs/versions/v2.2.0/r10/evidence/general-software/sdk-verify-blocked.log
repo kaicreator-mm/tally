@@ -1,0 +1,5 @@
+
+> @kaicreator/tally-build@2.2.0 verify:sdk
+> node scripts/v220/sdk-check.mjs
+
+SDK_ENV_BLOCKED · need absolute archive and two isolated installation paths

@@ -11,6 +11,29 @@ from xmodel_ext.data.quality import parse_fit, assess
 
 
 def process(action, raw):
+    if action in ("cpu-fit", "score-dev"):
+        from model_cpu import run, rescore
+        if action == "cpu-fit":
+            return run(raw)
+        request = loads(raw.decode())
+        if "replay" not in request:
+            return rescore(raw)
+        from xmodel_ext.contracts import canonical, require
+        model, pools = request["model"], request["replay"]
+        require(set(pools) == {"dev", "retention"}, "explicit protected pools required")
+        lock = model["lock"]
+        replayed = run(canonical({"spec": {**lock["recipe"], **pools}, "fit": request["fit"],
+                                  "inputs": lock["inputs"]}))
+        # A fresh replay starts at zero even for a resumed candidate.
+        require(canonical(replayed) == canonical({**model, "resumedAt": 0}), "replay drift")
+        return {"scope": "FULL_CPU_REPLAY", "selection": replayed["E2"],
+                "arms": replayed["E1"], "recovery": replayed["recovery"], "pin": replayed["pin"]}
+    if action == "check-seeds":
+        from batch import check_seeds
+        return check_seeds(raw)
+    if action == "screen-batch":
+        from batch import screen
+        return screen(raw)
     if action == "screen-fit":
         report, rows = assess(parse_fit(raw), "translation",
                               source_sha256=hashlib.sha256(raw).hexdigest())

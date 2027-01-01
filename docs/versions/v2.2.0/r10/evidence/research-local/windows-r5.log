@@ -1,0 +1,11 @@
+SOURCE_HEAD=ce70e8a34c08682703aaae137365db73de92e089
+COMMAND=CHROMIUM_PATH=<real Chrome> R10_EVIDENCE_DIR=<archive> python tests/v220/nodes/R10/windows.py
+Traceback (most recent call last):
+  File "C:\xDev\kAiCreator\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 1110, in <module>
+    run()
+    ~~~^^
+  File "C:\xDev\kAiCreator\tally\tally-i783-k3\tests\v220\nodes\R10\windows.py", line 948, in run
+    assert old_project_response['status'] == 200, old_project_response
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'status': 409, 'body': {'error': {'code': 'CONFLICT', 'traceId': '67a7b0e1-de7f-40cc-b5d4-3b091fd84e3d', 'retryable': False, 'actions': []}}}
+EXIT=1
