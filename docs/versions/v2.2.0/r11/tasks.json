@@ -1,0 +1,511 @@
+{
+  "version": "v2.2.0",
+  "repository": "kaicreator-mm/tally",
+  "integration_target": "version/v2.2.0",
+  "merge_target": "version/v2.2.0",
+  "baseline_sha": "a35bea05900323371b9c349a074d36c48d712046",
+  "baseline_tree": "ac9b8631fe6e3703ebc8a242dfc3db9cf5397afe",
+  "issue": 786,
+  "ads": "2c395c55569fe2edf3f4135f12d3d069e526d0b7",
+  "authority_refs": [
+    "L1.md",
+    "L2.md",
+    "README.md",
+    "AGENTS.md",
+    "docs/versions/v2.2.0/r10/DAG.md"
+  ],
+  "implementation_profile_refs": [
+    "profiles/languages/typescript.md",
+    "profiles/languages/python.md",
+    "profiles/archetypes/service.md"
+  ],
+  "project_overrides_ref": ".dev-standard/PROJECT_OVERRIDES.md",
+  "forbidden_scope": [
+    "写集外改动、改冻结合同或分母、覆盖旧成果、生产部署、抢占现有队列、明文凭据及私有语料、使用封存 Test"
+  ],
+  "task_learning_closeout": "每节点回执给出持久证据与摘要或 TASK_LEARNING=NONE_MATERIAL 及理由",
+  "tasks": [
+    {
+      "task_id": "R11-A01",
+      "goal": "冻结跨项目输入与运行合同",
+      "dependencies": [],
+      "lane": "CPU",
+      "allowed_changes": [
+        "packages/tally-contracts/src/r11/",
+        "tests/v220/nodes/R11/A01/",
+        "docs/versions/v2.2.0/r11/evidence/A01/"
+      ],
+      "requirements": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ],
+      "implementation": "以 R10 legacy-plan 和两向合成样本先写 schema 失败例。定义 SourceLock、RunSpec、RunEvent、Checkpoint、Result 与 compare DTO，沿用 TaskKey、ArtifactPin、canonical 及 Attempt。导出新子路径，现有协议保持只读。",
+      "acceptance": [
+        "两个顺序不同的等价 JSON 得到同锁；换版本、用途、词表、数据族或预算均改变锁。重复键、非有限数、无角色及未知 schema 被拒，旧锁仍可读。",
+        "交付合同快照、规范样例和逐字段变异矩阵，原始失败和跳过可追溯"
+      ],
+      "evidence": "合同快照、规范样例和逐字段变异矩阵",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker"
+      ],
+      "validation_scope": "concern",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-a01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-B01",
+      "goal": "导入真实项目及冻结数据视图",
+      "dependencies": [
+        "R11-A01"
+      ],
+      "lane": "CPU",
+      "allowed_changes": [
+        "packages/tally-data-business/src/r11/",
+        "apps/tally-host/src/specialization/r11/intake/",
+        "tests/v220/nodes/R11/B01/",
+        "docs/versions/v2.2.0/r11/evidence/B01/"
+      ],
+      "requirements": [
+        "AC1"
+      ],
+      "implementation": "只读解析已授权 MM-Dict、三语视图与一个已有微调项目，生成来源映射和按用途划分的 ArtifactPin。已有 loader 对每个方向复验，保存过滤理由和原始计数；装载后回读。",
+      "acceptance": [
+        "相同清单重导不增行。FIT/DEV/RETENTION/封存集的族、近重复、反向译对及三语同源冲突均阻断；漏 review、超长响应、未准入行可定位。不得读取封存正文来训练。",
+        "交付私有清单定位、计数对账、拒绝样本摘要与等价性表，原始失败和跳过可追溯"
+      ],
+      "evidence": "私有清单定位、计数对账、拒绝样本摘要与等价性表",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker"
+      ],
+      "validation_scope": "concern",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-b01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-C01",
+      "goal": "持久 Worker 与设备互斥",
+      "dependencies": [
+        "R11-A01"
+      ],
+      "lane": "CPU",
+      "allowed_changes": [
+        "apps/tally-host/src/domains/state.ts",
+        "apps/tally-host/src/domains/r11/",
+        "apps/tally-host/src/specialization/r11/worker/",
+        "tests/v220/nodes/R11/C01/",
+        "docs/versions/v2.2.0/r11/evidence/C01/"
+      ],
+      "requirements": [
+        "AC2"
+      ],
+      "implementation": "实现 WorkerPort 的 submit、观察、身份校验、取消和恢复适配，复用 executeOnce。通过现有 File/Executor 派发固定入口。先在临时 SQLite 与可杀子进程测试，再断开 Host 与 Worker。",
+      "acceptance": [
+        "丢响应重连只有一个进程；两个项目争同卡只有一次提交；失联或租约过期不得抢占。错误 PID、进程出生时间、旧 fencing token 拒绝取消和写回。CPU 可并行。",
+        "交付故障时间线、租约日志、启动次数、孤儿与外部进程检查，原始失败和跳过可追溯"
+      ],
+      "evidence": "故障时间线、租约日志、启动次数、孤儿与外部进程检查",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker"
+      ],
+      "validation_scope": "concern",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-c01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-D01",
+      "goal": "Hy-MT3 1.8B 训练适配与重载",
+      "dependencies": [
+        "R11-A01"
+      ],
+      "lane": "CPU",
+      "allowed_changes": [
+        "packages/tally-model-business/src/r11/",
+        "apps/tally-host/src/specialization/r11/train/",
+        "tests/v220/nodes/R11/D01/",
+        "docs/versions/v2.2.0/r11/evidence/D01/"
+      ],
+      "requirements": [
+        "AC2",
+        "AC3"
+      ],
+      "implementation": "对接已存在且固定来源的训练入口，映射 tokenizer、LoRA、精度、采样顺序和检查点。用微型 CPU 夹具覆盖保存、重载及恢复。不重写训练框架。",
+      "acceptance": [
+        "断在已完成步后，重开从下一步继续且总步数准确。不同 seed、recipe、base、tokenizer、残缺优化器或损坏分片拒绝恢复。独立进程重载并产出可比译文。",
+        "交付后端版本、参数映射、连续/恢复对照与重载回执，原始失败和跳过可追溯"
+      ],
+      "evidence": "后端版本、参数映射、连续/恢复对照与重载回执",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker"
+      ],
+      "validation_scope": "concern",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-d01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-E01",
+      "goal": "双向评测与完整实验回放",
+      "dependencies": [
+        "R11-A01"
+      ],
+      "lane": "CPU",
+      "allowed_changes": [
+        "packages/tally-research-business/src/r11/",
+        "packages/tally-translation-business/src/r11/",
+        "apps/tally-host/src/specialization/r11/eval/",
+        "tests/v220/nodes/R11/E01/",
+        "docs/versions/v2.2.0/r11/evidence/E01/"
+      ],
+      "requirements": [
+        "AC4"
+      ],
+      "implementation": "复用 register/report，在私有存储按臂固定输出、指标与环境。提供重算和只读复核两种结果，D2 重评必须引用同一实际候选。",
+      "acceptance": [
+        "篡改非胜出臂、保留集、样本顺序、胜者标签或协议均失败。缺臂、退化、缺术语、预算不等与平局独立覆盖。无输入时不得称完整重算。",
+        "交付按方向的配对表、重算差异、P2 剩余限制，原始失败和跳过可追溯"
+      ],
+      "evidence": "按方向的配对表、重算差异、P2 剩余限制",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker"
+      ],
+      "validation_scope": "concern",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-e01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-F01",
+      "goal": "Task Chat 与跨日记忆的只读接入",
+      "dependencies": [
+        "R11-A01"
+      ],
+      "lane": "CPU",
+      "allowed_changes": [
+        "apps/tally-web/src/features/v220/engineering/r11/chat/",
+        "packages/tally-engineering-business/src/r11/",
+        "tests/v220/nodes/R11/F01/",
+        "docs/versions/v2.2.0/r11/evidence/F01/"
+      ],
+      "requirements": [
+        "AC5"
+      ],
+      "implementation": "核验 Domain Elements R14.1 的实际导出与兼容性。以已有项目对话承载意图提议、补全关键字段和打开 Task，按天归档有来源的摘要；无依赖时提供确定性手动入口。",
+      "acceptance": [
+        "一条含两个意图的输入产生两张独立待确认卡；重复确认只打开正确 Task。跨日可续、撤权失效、切项目不串记忆、过期提议不得派发。未接上 R14 时明确部分完成。",
+        "交付组件版本与能力差异、交互录像或截图、可复用反馈，原始失败和跳过可追溯"
+      ],
+      "evidence": "组件版本与能力差异、交互录像或截图、可复用反馈",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker"
+      ],
+      "validation_scope": "concern",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-f01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-G01",
+      "goal": "Host 接线及权限复核",
+      "dependencies": [
+        "R11-B01",
+        "R11-C01",
+        "R11-D01",
+        "R11-E01"
+      ],
+      "lane": "CPU",
+      "allowed_changes": [
+        "apps/tally-host/src/routes/engineering.ts",
+        "apps/tally-host/src/routes/index.ts",
+        "apps/tally-host/src/routes/r11/",
+        "apps/tally-host/src/domains/catalog.ts",
+        "apps/tally-host/src/domains/official.ts",
+        "scripts/v220/package/stage.mjs",
+        "tests/v220/nodes/R11/G01/",
+        "docs/versions/v2.2.0/r11/evidence/G01/"
+      ],
+      "requirements": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "implementation": "单写者接入新计划版本和持久 Worker。新增受控操作，旧 cpu-fit 和 score-dev 语义不变。迁移通过公开 Host 注册入口；状态页只返回授权投影。",
+      "acceptance": [
+        "真实临时 Host 执行预检、提交、失联观察、恢复及交付。过期 revision 返回冲突，撤权后不显示结果；安装包缺 Worker 不能派发。旧锁迁移与回退通过。",
+        "交付路由契约、安装清单、SQLite 重启与历史兼容日志，原始失败和跳过可追溯"
+      ],
+      "evidence": "路由契约、安装清单、SQLite 重启与历史兼容日志",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker"
+      ],
+      "validation_scope": "integration",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-g01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-H01",
+      "goal": "五阶段项目操作与可视化",
+      "dependencies": [
+        "R11-F01",
+        "R11-G01"
+      ],
+      "lane": "Windows",
+      "allowed_changes": [
+        "apps/tally-web/src/features/v220/engineering/index.tsx",
+        "apps/tally-web/src/features/v220/engineering/r11/workspace/",
+        "apps/tally-web/src/features/v220/engineering/Outputs.tsx",
+        "apps/tally-web/src/features/v220/engineering/follow.ts",
+        "apps/tally-web/src/features/v220/engineering/style.css",
+        "tests/v220/nodes/R11/H01/",
+        "docs/versions/v2.2.0/r11/evidence/H01/"
+      ],
+      "requirements": [
+        "AC1",
+        "AC5"
+      ],
+      "implementation": "从既有列表进入详情。需求页核对来源，方案页锁定两臂预算，执行页展示 CPU/GPU 排队、进度与中断原因，验证页按方向对照，成果页重载、引用和交接。接入 F01。",
+      "acceptance": [
+        "真实 Chrome 中失连重开、重复点击、取消、切版本旧响应、无 LLM、无 GPU 均有可理解结果。默认绝不自动发起训练。旧软件八派发及 Task DAG 首击保持。",
+        "交付中英文关键截图、网络请求次数与 TaskKey 对账，原始失败和跳过可追溯"
+      ],
+      "evidence": "中英文关键截图、网络请求次数与 TaskKey 对账",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker",
+        "physical"
+      ],
+      "validation_scope": "integration",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-h01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-I01",
+      "goal": "V100 单卡真实中断恢复",
+      "dependencies": [
+        "R11-G01"
+      ],
+      "lane": "GPU",
+      "allowed_changes": [
+        "tests/v220/physical/r11/resume/",
+        "tests/v220/nodes/R11/I01/",
+        "docs/versions/v2.2.0/r11/evidence/I01/"
+      ],
+      "requirements": [
+        "AC2",
+        "AC3"
+      ],
+      "implementation": "先确认现有调度器可原子授予独占窗口，再由安装版 Host 发起 1.8B 短跑。保存一次中间检查点，受控停止本任务，重启 Host 后续跑至目标，独立重载。",
+      "acceptance": [
+        "设备 UUID 与实际 GPU 进程、峰值显存、步序、检查点、终态一致。占用或无共同锁时仅等待。OOM 记录原失败；新配方需新锁。禁止仅凭 CPU 夹具通过。",
+        "交付设备脱敏回执、采样和重载对照、私有制品引用，原始失败和跳过可追溯"
+      ],
+      "evidence": "设备脱敏回执、采样和重载对照、私有制品引用",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker",
+        "physical"
+      ],
+      "validation_scope": "integration",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-i01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-I02",
+      "goal": "同预算中缅双向实验",
+      "dependencies": [
+        "R11-I01"
+      ],
+      "lane": "GPU",
+      "allowed_changes": [
+        "tests/v220/physical/r11/paired/",
+        "tests/v220/nodes/R11/I02/",
+        "docs/versions/v2.2.0/r11/evidence/I02/"
+      ],
+      "requirements": [
+        "AC4"
+      ],
+      "implementation": "从已有可回读配方选 D00 和一个单因素候选。先签入预注册再启动独立两臂；使用相同数据与预算，逐向重算质量和保留集。",
+      "acceptance": [
+        "两臂均有实际步数、样本 ID、耗时、显存及 DEV 输出。失败样本留在分母，禁止均值掩盖退化。负结果可交付，缺臂不得排名，独立 Test 未打开。",
+        "交付预注册摘要、实际预算对账、chrF++、语义与关键事实报告，原始失败和跳过可追溯"
+      ],
+      "evidence": "预注册摘要、实际预算对账、chrF++、语义与关键事实报告",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker",
+        "physical"
+      ],
+      "validation_scope": "integration",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-i02",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-J01",
+      "goal": "Windows 全流程及迁移等价",
+      "dependencies": [
+        "R11-H01"
+      ],
+      "lane": "Windows",
+      "allowed_changes": [
+        "tests/v220/journeys/r11/",
+        "tests/v220/nodes/R11/J01/",
+        "docs/versions/v2.2.0/r11/evidence/J01/"
+      ],
+      "requirements": [
+        "AC1",
+        "AC5",
+        "AC6"
+      ],
+      "implementation": "真实安装版以隔离副本跑无模型、CPU、接续、回退和旧项目迁移；比较原工具数据、参数、模型和报告，另测真实 Windows 缩放。",
+      "acceptance": [
+        "重启与撤权后结果正确，迁移前后摘要可对账；三档记录实际 DPR，系统恢复原值。无 Codex 权限及缺设备分项记录，不影响无关验证。",
+        "交付浏览器旅程、原生缩放、SDK 双目录和迁移回退回执，原始失败和跳过可追溯"
+      ],
+      "evidence": "浏览器旅程、原生缩放、SDK 双目录和迁移回退回执",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker",
+        "physical"
+      ],
+      "validation_scope": "integration",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-j01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-V01",
+      "goal": "独立验证集成候选",
+      "dependencies": [
+        "R11-I02",
+        "R11-J01"
+      ],
+      "lane": "独立验证",
+      "allowed_changes": [
+        "docs/versions/v2.2.0/r11/validation/",
+        "tests/v220/nodes/R11/V01/",
+        "docs/versions/v2.2.0/r11/evidence/V01/"
+      ],
+      "requirements": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "implementation": "在同一候选核实产品树、SDK 和上游依赖。Windows 真实读取 I02 的授权成果，再检查撤权、重算和交接。独立运行负例，核对 CI 与任务学习。",
+      "acceptance": [
+        "回读一条从数据到报告的完整证据链，核对每项命令失败与跳过。缺真机只能给局部裁决；未关闭 P0/P1 禁止相应能力通过。",
+        "交付独立验证矩阵、风险清单、确切 CI 状态和修复差异，原始失败和跳过可追溯"
+      ],
+      "evidence": "独立验证矩阵、风险清单、确切 CI 状态和修复差异",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker",
+        "physical"
+      ],
+      "validation_scope": "integration",
+      "validation_owner": "independent-reviewer",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-v01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    },
+    {
+      "task_id": "R11-Z01",
+      "goal": "R11 收官与经验回流",
+      "dependencies": [
+        "R11-V01"
+      ],
+      "lane": "独立复核",
+      "allowed_changes": [
+        "docs/versions/v2.2.0/r11/closeout/",
+        "docs/research/v2/OUTPUT_LEDGER.md",
+        "tests/v220/nodes/R11/Z01/",
+        "docs/versions/v2.2.0/r11/evidence/Z01/"
+      ],
+      "requirements": [
+        "AC6"
+      ],
+      "implementation": "逐项复核 Issue、原生依赖、PR、学习记录和独立裁决。提取数据准入、恢复、翻译失败和组件反馈，列出可复用边界。",
+      "acceptance": [
+        "所有执行节点可追溯到确切 SHA/tree 与测试证据。设备或对照未完成时只出部分报告，保持相关节点开放；不自动关闭 #670。",
+        "交付R11 分项结论、迁移差异、后续清单，原始失败和跳过可追溯"
+      ],
+      "evidence": "R11 分项结论、迁移差异、后续清单",
+      "required_gates": [
+        "concern",
+        "review",
+        "woodpecker"
+      ],
+      "validation_scope": "closure",
+      "validation_owner": "independent-validator",
+      "review_policy": "required",
+      "agent_freedom": "F1_BOUNDED_IMPLEMENTATION",
+      "task_pack_ref": "docs/versions/v2.2.0/r11/L3.md#r11-z01",
+      "execution_pack": "JIT",
+      "jit_branch": true
+    }
+  ]
+}
