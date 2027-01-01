@@ -69,7 +69,7 @@ export function artifacts(x:unknown,path:string,allowEmpty=false):ArtifactPin[]{
   requireValue(Array.isArray(x)&&(allowEmpty||x.length>0),path)
   const values=(x as unknown[]).map((v,i)=>artifact(v,`${path}[${i}]`))
   requireValue(new Set(values.map(v=>canonical(v))).size===values.length,path)
-  return values.sort((a,b)=>canonical(a).localeCompare(canonical(b)))
+  return values.sort((a,b)=>{const left=canonical(a),right=canonical(b);return left<right?-1:left>right?1:0})
 }
 export function taskKey(x:unknown,path:string):TaskKey{
   const result=parseTaskKey(x)
@@ -80,7 +80,7 @@ export function attemptOf(x:unknown,path:string):Attempt{
   const o=exact(x,'key graphRevision attempt provider build device inputs checkpoint',path)
   requireValue(o.checkpoint===null||typeof o.checkpoint==='string',path+'.checkpoint')
   return {key:taskKey(o.key,path+'.key'),graphRevision:revision(o.graphRevision,path+'.graphRevision'),
-    attempt:revision(o.attempt,path+'.attempt'),provider:id(o.provider,path+'.provider'),build:id(o.build,path+'.build'),
+    attempt:positive(o.attempt,path+'.attempt'),provider:id(o.provider,path+'.provider'),build:id(o.build,path+'.build'),
     device:id(o.device,path+'.device'),inputs:digest(o.inputs,path+'.inputs'),
     checkpoint:o.checkpoint===null?null:digest(o.checkpoint,path+'.checkpoint')}
 }

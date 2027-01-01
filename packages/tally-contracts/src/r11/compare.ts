@@ -1,7 +1,8 @@
+import {parseManifestJSON} from '../extensions.ts'
 import type {ArtifactPin} from '../extensions.ts'
 import type {Result} from '../index.ts'
 import {id,requireValue,revision} from '../values.ts'
-import {artifact,digest,literal,parsed,positive,record,stringsInOrder} from './common.ts'
+import {artifact,digest,invalid,literal,parsed,positive,record,stringsInOrder} from './common.ts'
 import type {Digest} from './common.ts'
 
 export type MetricSet={digest:Digest,samples:number,failures:number}
@@ -33,13 +34,16 @@ export function parseResult(x:unknown):Result<ResultDTO>{
       replay:literal(o.replay,['FULL_CPU_REPLAY','MODEL_REPLAY','READ_ONLY'] as const,'replay')}
   })
 }
+export function parseResultJSON(text:string):Result<ResultDTO>{
+  try{return parseResult(parseManifestJSON(text))}catch{return invalid('$')}
+}
 
 export type Verdict='BASELINE'|'CANDIDATE'|'TIE'|'INCOMPLETE'
 export type ArmEvaluation={outputDigest:Digest,metricDigest:Digest,failedSamples:number,totalSamples:number}
 export type CompareDirection={direction:string,sampleIds:string[],baseline:ArmEvaluation,candidate:ArmEvaluation,
-  budget:{baselineSteps:number,candidateSteps:number},verdict:Verdict}
-export type CompareDTO={schemaVersion:1,runLock:Digest,protocolDigest:Digest,inputDigest:Digest|null,directions:CompareDirection[],
-  winner:Verdict,recompute:'FULL_CPU_REPLAY'|'READ_ONLY',differenceDigest:Digest}
+  budget:{baselineSteps:number,candidateSteps:number,baselineTokens:number,candidateTokens:number},verdict:Verdict}
+export type CompareDTO={schemaVersion:1,baselineRunLock:Digest,candidateRunLock:Digest,protocolDigest:Digest,inputDigest:Digest|null,directions:CompareDirection[],
+  winner:Verdict,recompute:'FULL_CPU_REPLAY'|'READ_ONLY',differenceDigest:Digest,incompleteReason:string|null}
 function arm(x:unknown,path:string):ArmEvaluation{
   const o=record(x,'outputDigest metricDigest failedSamples totalSamples',path),totalSamples=positive(o.totalSamples,path+'.totalSamples')
   const failedSamples=revision(o.failedSamples,path+'.failedSamples')
@@ -48,25 +52,33 @@ function arm(x:unknown,path:string):ArmEvaluation{
 }
 export function parseCompare(x:unknown):Result<CompareDTO>{
   return parsed(()=>{
-    const o=record(x,'schemaVersion runLock protocolDigest inputDigest directions winner recompute differenceDigest')
+    const o=record(x,'schemaVersion baselineRunLock candidateRunLock protocolDigest inputDigest directions winner recompute differenceDigest incompleteReason')
     requireValue(o.schemaVersion===1,'schemaVersion')
     requireValue(Array.isArray(o.directions)&&o.directions.length>0,'directions')
     const directions=(o.directions as unknown[]).map((v,i):CompareDirection=>{
-      const d=record(v,'direction sampleIds baseline candidate budget verdict',`directions[${i}]`),budget=record(d.budget,'baselineSteps candidateSteps',`directions[${i}].budget`)
+      const d=record(v,'direction sampleIds baseline candidate budget verdict',`directions[${i}]`),budget=record(d.budget,'baselineSteps candidateSteps baselineTokens candidateTokens',`directions[${i}].budget`)
       const baselineSteps=positive(budget.baselineSteps,`directions[${i}].budget.baselineSteps`),candidateSteps=positive(budget.candidateSteps,`directions[${i}].budget.candidateSteps`)
+      const baselineTokens=positive(budget.baselineTokens,`directions[${i}].budget.baselineTokens`),candidateTokens=positive(budget.candidateTokens,`directions[${i}].budget.candidateTokens`)
       const verdict=literal(d.verdict,['BASELINE','CANDIDATE','TIE','INCOMPLETE'] as const,`directions[${i}].verdict`)
-      requireValue(baselineSteps===candidateSteps||verdict==='INCOMPLETE',`directions[${i}].verdict`)
+      requireValue((baselineSteps===candidateSteps&&baselineTokens===candidateTokens)||verdict==='INCOMPLETE',`directions[${i}].verdict`)
       const sampleIds=stringsInOrder(d.sampleIds,`directions[${i}].sampleIds`),baseline=arm(d.baseline,`directions[${i}].baseline`),candidate=arm(d.candidate,`directions[${i}].candidate`)
       requireValue(baseline.totalSamples===sampleIds.length&&candidate.totalSamples===sampleIds.length,`directions[${i}].sampleIds`)
-      return {direction:id(d.direction,`directions[${i}].direction`),sampleIds,baseline,candidate,budget:{baselineSteps,candidateSteps},verdict}
+      return {direction:id(d.direction,`directions[${i}].direction`),sampleIds,baseline,candidate,budget:{baselineSteps,candidateSteps,baselineTokens,candidateTokens},verdict}
     })
     requireValue(new Set(directions.map(d=>d.direction)).size===directions.length,'directions')
     const winner=literal(o.winner,['BASELINE','CANDIDATE','TIE','INCOMPLETE'] as const,'winner')
     const verdicts=new Set(directions.map(d=>d.verdict)),expected:Verdict=verdicts.size===1?directions[0]!.verdict:'INCOMPLETE'
     requireValue(winner===expected,'winner')
+    requireValue((winner==='INCOMPLETE')===(o.incompleteReason!==null),'incompleteReason')
+    const incompleteReason=o.incompleteReason===null?null:id(o.incompleteReason,'incompleteReason')
     const recompute=literal(o.recompute,['FULL_CPU_REPLAY','READ_ONLY'] as const,'recompute')
     requireValue(recompute==='READ_ONLY'||o.inputDigest!==null,'inputDigest')
-    return {schemaVersion:1,runLock:digest(o.runLock,'runLock'),protocolDigest:digest(o.protocolDigest,'protocolDigest'),
-      inputDigest:o.inputDigest===null?null:digest(o.inputDigest,'inputDigest'),directions,winner,recompute,differenceDigest:digest(o.differenceDigest,'differenceDigest')}
+    const baselineRunLock=digest(o.baselineRunLock,'baselineRunLock'),candidateRunLock=digest(o.candidateRunLock,'candidateRunLock')
+    requireValue(baselineRunLock!==candidateRunLock,'candidateRunLock')
+    return {schemaVersion:1,baselineRunLock,candidateRunLock,protocolDigest:digest(o.protocolDigest,'protocolDigest'),
+      inputDigest:o.inputDigest===null?null:digest(o.inputDigest,'inputDigest'),directions,winner,recompute,differenceDigest:digest(o.differenceDigest,'differenceDigest'),incompleteReason}
   })
+}
+export function parseCompareJSON(text:string):Result<CompareDTO>{
+  try{return parseCompare(parseManifestJSON(text))}catch{return invalid('$')}
 }

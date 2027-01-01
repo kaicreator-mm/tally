@@ -1,5 +1,5 @@
 import type {ArtifactPin} from '../extensions.ts'
-import {createCheckpoint} from './run.ts'
+import {createCheckpoint,runEffect} from './run.ts'
 import {taskKey} from './common.ts'
 import type {SourceLockInput} from './source.ts'
 import type {RunSpecInput,RunEvent} from './run.ts'
@@ -23,15 +23,16 @@ export const sampleRunSpecInput:RunSpecInput={
   adapter:model('lora-r11','7'),recipe:{id:'D00',version:'1',digest:hex('8')},seed:42,precision:'BF16',
   effectiveBatch:{samples:2,tokens:4096},stepBudget:8,codeDigest:hex('a'),environmentDigest:hex('b'),
 }
+const sampleAttempt={key:sampleRunSpecInput.key,graphRevision:1,attempt:1,provider:'local',build:'build-v1',
+  device:'v100-0',inputs:hex('4'),checkpoint:null}
 export const sampleRunEvent:RunEvent={
-  schemaVersion:1,effect:hex('c'),attempt:{key:sampleRunSpecInput.key,graphRevision:1,attempt:1,provider:'local',build:'build-v1',
-    device:'v100-0',inputs:hex('4'),checkpoint:null},deviceUuid:'GPU-00000000-0000-0000-0000-000000000000',leaseEpoch:1,
+  schemaVersion:1,effect:runEffect(sampleAttempt),attempt:sampleAttempt,deviceUuid:'GPU-00000000-0000-0000-0000-000000000000',leaseEpoch:1,
   seq:1,type:'STARTED',actualSteps:0,at:'2027-01-02T00:00:00Z',refs:[],
 }
 const checkpointBody={
-  schemaVersion:1 as const,owner:'worker-1',effect:hex('c'),runLock:hex('d'),globalStep:4,
+  schemaVersion:1 as const,owner:'worker-1',effect:sampleRunEvent.effect,runLock:hex('d'),globalStep:4,
   optimizer:model('optimizer','1'),scheduler:model('scheduler','2'),scaler:null,samplingCursor:'4:0',rng:model('rng','3'),
-  shards:[model('adapter-shard-0','4')],
+  shards:[model('adapter-shard-0','4')],shardBytes:[1024],
 }
 export const sampleCheckpoint=createCheckpoint(checkpointBody)
 export const sampleResult:ResultDTO={
@@ -43,8 +44,8 @@ export const sampleResult:ResultDTO={
 }
 const evaluation=(output:string,metric:string)=>({outputDigest:hex(output),metricDigest:hex(metric),failedSamples:0,totalSamples:2})
 export const sampleCompare:CompareDTO={
-  schemaVersion:1,runLock:hex('d'),protocolDigest:hex('1'),inputDigest:hex('2'),
+  schemaVersion:1,baselineRunLock:hex('c'),candidateRunLock:hex('d'),protocolDigest:hex('1'),inputDigest:hex('2'),
   directions:[{direction:'zh-mm',sampleIds:['sample-1','sample-2'],baseline:evaluation('3','4'),candidate:evaluation('5','6'),
-    budget:{baselineSteps:8,candidateSteps:8},verdict:'TIE'}],
-  winner:'TIE',recompute:'READ_ONLY',differenceDigest:hex('7'),
+    budget:{baselineSteps:8,candidateSteps:8,baselineTokens:32768,candidateTokens:32768},verdict:'TIE'}],
+  winner:'TIE',recompute:'READ_ONLY',differenceDigest:hex('7'),incompleteReason:null,
 }

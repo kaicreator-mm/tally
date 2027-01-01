@@ -24,6 +24,7 @@ function body(x:unknown):SourceLockInput{
   const project=id(o.project,'project'),version=id(o.version,'version')
   requireValue(pins.every(p=>p.project===project&&p.version===version),'artifacts.project')
   requireValue(pins.every(p=>roles.includes(p.role as Role)&&purposes.includes(p.purpose as Purpose)),'artifacts.role')
+  requireValue(roles.every(r=>pins.some(p=>p.role===r))&&purposes.every(p=>pins.some(a=>a.purpose===p)),'artifacts.role')
   requireValue(!purposes.includes('FIT')||pins.some(p=>p.purpose==='FIT'),'artifacts')
   return {schemaVersion:1,project,version,artifacts:pins,
     licenseScope:id(o.licenseScope,'licenseScope'),reviewDigest:digest(o.reviewDigest,'reviewDigest'),purposes,roles,

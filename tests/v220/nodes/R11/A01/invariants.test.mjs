@@ -14,7 +14,7 @@ test('SourceLock rejects an ArtifactPin from another upstream project or version
 })
 
 test('Checkpoint preserves shard order as part of committed resume state',()=>{
-  const input={...structuredClone(sampleCheckpoint),shards:[sampleArtifact('shard-b','a'),sampleArtifact('shard-a','b')]}
+  const input={...structuredClone(sampleCheckpoint),shards:[sampleArtifact('shard-b','a'),sampleArtifact('shard-a','b')],shardBytes:[2,1]}
   delete input.manifest
   const checkpoint=createCheckpoint(input)
   assert.deepEqual(checkpoint.shards.map(x=>x.id),['shard-b','shard-a'])
