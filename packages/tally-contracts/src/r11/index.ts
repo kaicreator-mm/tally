@@ -1,0 +1,10 @@
+// R11 exchange contracts v1. Pure DTOs and deterministic validation only; execution stays in Host/Worker.
+export {PURPOSES,ROLES,sha256} from './common.ts'
+export type {Digest,Purpose,Role} from './common.ts'
+export {createSourceLock,parseSourceLock,parseSourceLockJSON,sourceLockCanonical} from './source.ts'
+export type {SourceLock,SourceLockInput} from './source.ts'
+export {createRunSpec,parseRunSpec,RUN_EVENTS,parseRunEvent,reduceRunEvent,createCheckpoint,parseCheckpoint} from './run.ts'
+export type {Recipe,RunSpec,RunSpecInput,RunEvent,EventReduction,Checkpoint} from './run.ts'
+export {parseResult,parseCompare} from './compare.ts'
+export type {R11Result,MetricSet,Verdict,ArmEvaluation,CompareDirection,CompareDTO} from './compare.ts'
+export {sampleArtifact,sampleSourceLockInput,sampleRunSpecInput,sampleRunEvent,sampleCheckpoint,sampleResult,sampleCompare} from './samples.ts'
