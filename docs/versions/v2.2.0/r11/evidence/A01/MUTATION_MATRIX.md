@@ -1,6 +1,6 @@
 # R11-A01 Mutation Matrix
 
-All inputs are synthetic. Source identity: `8213f6bca6dd07caf0cf2d02f2fd7ef1b053b4bf`.
+All inputs are synthetic. Source identity: `8e05f0adac364d6825f76af264d5095e05e5e38b`.
 
 | Field / condition | Expected | Actual |
 |---|---|---|
@@ -25,6 +25,16 @@ All inputs are synthetic. Source identity: `8213f6bca6dd07caf0cf2d02f2fd7ef1b053
 | Checkpoint shard order | Preserved and bound into manifest | PASS |
 | Compare sample order | Preserved, never normalized as a set | PASS |
 | Same-lease device UUID substitution | CONFLICT | PASS |
+| Declared role/purpose without ArtifactPin | Rejected | PASS |
+| RunEvent effect not derived from TaskKey/graphRevision/attempt | Rejected | PASS |
+| Progress after terminal or LOST without RESUMED | CONFLICT | PASS |
+| Attempt zero | Rejected | PASS |
+| Same RunLock for both comparison arms | Rejected | PASS |
+| Unequal token budget with ranked arm | Rejected | PASS |
+| Missing/zero/mismatched shard byte sizes | Rejected | PASS |
+| INCOMPLETE without explicit reason | Rejected | PASS |
+| Duplicate keys at any DTO JSON entry | Rejected | PASS |
+| R10 legacy-plan digest | Bound into new RunSpec without old-plan writes | PASS |
 | Previously locked v1 DTO | Readable byte-for-byte; wrong lock rejected | PASS |
 | Same RunEvent content | IDEMPOTENT | PASS |
 | Same sequence with different content | CONFLICT | PASS |

@@ -1,0 +1,18 @@
+# R11-A01 Independent Review History
+
+## Reviewed old HEAD — FAIL
+
+- Reviewer: `zcode:tally-r11-a01-independent-reviewer-k32-r2`
+- Session: `tally-r11-a01-independent-review-20270102-k32-r2`
+- Exact subject: PR #801 former HEAD `0c629e22aa2d76a0223779d78017a8be7673b63a`
+- Method: independent static review in a separate immutable worktree, Read-only; no command execution, no source edits and no GitHub write by the reviewer.
+- Verdict: **FAIL**, unified P0/P1/P2/P3 = **0/7/2/1**. The reviewer superseded two earlier differently grouped drafts and explicitly established this unified count.
+- Boundary: the reviewer did not independently run `git rev-parse`, diff or tests. The main session separately verified the immutable worktree HEAD and ran the reported test tuples. No independent test PASS is claimed.
+
+Finding families retained: ordered sample/shard identity; SourceLock upstream and role/purpose closure; RunEvent effect/device/terminal authority; Result/Compare denominator, arm RunLock and budget identity; missing L2 fields and incomplete semantics; strict JSON/deterministic canonicalization and legacy/evidence gaps; and the R11 CI registration write-set contradiction.
+
+## Author remediation
+
+Commits `8213f6bca6dd07caf0cf2d02f2fd7ef1b053b4bf` and `8e05f0adac364d6825f76af264d5095e05e5e38b` add ordered shard/sample preservation, upstream/role closure, device/effect/terminal binding, distinct arm RunLocks and token budgets, shard byte sizes, incomplete reasons, all-DTO duplicate-key JSON entries, raw canonical comparator ordering and actual R10 legacy-plan coverage. Local tests increased to 23/23 with old A02 38/38 and R10 36/36.
+
+The old FAIL is not moved to the repaired candidate. A fresh independent exact-SHA review is required. The CI registration `TASK_PACK_DEFECT` remains open because `scripts/v220/targets.json` is outside the authorized A01 write set; Woodpecker #1160 and #1162 remain FAIL.

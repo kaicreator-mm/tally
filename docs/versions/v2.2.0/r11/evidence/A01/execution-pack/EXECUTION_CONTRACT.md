@@ -1,7 +1,7 @@
 # R11-A01 JIT Execution Contract
 
 - Integration base: `c591a1fe3bdcee3c2493f3523a782440389bec06`, tree `5aaee7014557476b370ab8fa636e74218cea734f`.
-- Source/test commit: `8213f6bca6dd07caf0cf2d02f2fd7ef1b053b4bf`, tree `119fb2ae0445861d4fe83a729888bce98c14d52c`.
+- Source/test commit: `8e05f0adac364d6825f76af264d5095e05e5e38b`, tree `40a72ac59df3f12350b66642faae8991844c5ce7`.
 - Claim: #788 comment `8289449559`; no predecessor; #787 planning review is comment `8289389452`.
 - Implement only `packages/tally-contracts/src/r11/` and `tests/v220/nodes/R11/A01/`; evidence is separate under this directory.
 - Define SourceLock, RunSpec, RunEvent, Checkpoint, Result and Compare DTO v1. Reuse TaskKey, ArtifactPin, Attempt, canonical JSON and strict parsing. Do not mutate root/teams exports or legacy protocols.

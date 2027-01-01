@@ -127,7 +127,7 @@
   },
   "runEvent": {
     "schemaVersion": 1,
-    "effect": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "effect": "e99a2cc38a7230a83094a59c847267f8a35a6a5b2cdd1331222e5505ed2fc197",
     "attempt": {
       "key": {
         "projectId": "P",
@@ -154,7 +154,7 @@
   "checkpoint": {
     "schemaVersion": 1,
     "owner": "worker-1",
-    "effect": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "effect": "e99a2cc38a7230a83094a59c847267f8a35a6a5b2cdd1331222e5505ed2fc197",
     "runLock": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
     "globalStep": 4,
     "optimizer": {
@@ -205,7 +205,10 @@
         "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
       }
     ],
-    "manifest": "1d49db7e73a1793a3c904c905903872d1272d2e90de4f0d3fafde61b27b62155"
+    "shardBytes": [
+      1024
+    ],
+    "manifest": "de2424cfdd93952a55dfe24d8a24eefdfc784cf34569852f1995bdeec6695fa5"
   },
   "result": {
     "schemaVersion": 1,
@@ -282,7 +285,8 @@
   },
   "compare": {
     "schemaVersion": 1,
-    "runLock": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "baselineRunLock": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "candidateRunLock": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
     "protocolDigest": "1111111111111111111111111111111111111111111111111111111111111111",
     "inputDigest": "2222222222222222222222222222222222222222222222222222222222222222",
     "directions": [
@@ -306,13 +310,16 @@
         },
         "budget": {
           "baselineSteps": 8,
-          "candidateSteps": 8
+          "candidateSteps": 8,
+          "baselineTokens": 32768,
+          "candidateTokens": 32768
         },
         "verdict": "TIE"
       }
     ],
     "winner": "TIE",
     "recompute": "READ_ONLY",
-    "differenceDigest": "7777777777777777777777777777777777777777777777777777777777777777"
+    "differenceDigest": "7777777777777777777777777777777777777777777777777777777777777777",
+    "incompleteReason": null
   }
 }
