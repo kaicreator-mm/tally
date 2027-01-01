@@ -1,0 +1,25 @@
+profile: concern
+runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64
+source_sha: 4fb4fd70f6912929dff3a47586c1f0c53d1bc31a
+cases:
+  - id: A01-CONTRACTS
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/A01/contracts.test.mjs"
+    expected: 9 discovered / 9 pass / 0 fail / 0 skip
+    result: PASS
+  - id: A01-SNAPSHOT
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/A01/snapshot.test.mjs"
+    expected: 3 discovered / 3 pass / 0 fail / 0 skip
+    result: PASS
+  - id: A01-LEGACY
+    command: node --experimental-strip-types --test "tests/v220/nodes/A02/*.test.mjs"
+    expected: 38 discovered / 38 pass / 0 fail / 0 skip
+    result: PASS
+  - id: R10-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs"
+    expected: 36 discovered / 36 pass / 0 fail / 0 skip
+    result: PASS
+  - id: A01-TYPECHECK
+    command: node <existing-typescript>/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json
+    expected: exit 0
+    result: PASS
+physical: NOT_RUN — pure DTO task; no GPU or model quality claim

@@ -1,0 +1,36 @@
+failures:
+  - id: A01-RED-0
+    phase: initial test wiring
+    exit_code: 1
+    observed: test import resolved to tests/packages; 0 pass / 1 file fail
+    disposition: corrected only the test-relative path from four to five parent segments
+  - id: A01-RED-1
+    phase: before implementation
+    exit_code: 1
+    observed: r11/index.ts absent; 0 pass / 1 file fail
+    disposition: expected RED; implemented bounded DTO modules
+  - id: A01-RED-2
+    phase: first implementation
+    exit_code: 1
+    observed: 5 pass / 4 fail; locked objects were passed to no-lock exact validators; one purpose mutation fixture was inconsistent
+    disposition: separated lock fields before body parsing and made the fixture a coherent reduced-purpose view
+  - id: A01-RED-3
+    phase: digest verification
+    exit_code: 1
+    observed: 6 pass / 3 fail; digest recomputation still received the lock/manifest property
+    disposition: removed lock fields at both structural and recomputation boundaries
+  - id: A01-TSC-RED
+    phase: first typecheck
+    exit_code: 2
+    observed: record helper lacked default path; sample TaskKey used unbranded strings
+    disposition: defaulted path and parsed the sample TaskKey through the existing contract
+  - id: A01-R10-DEPENDENCY-RED
+    phase: shared R10 regression
+    exit_code: 1
+    observed: first 5 pass / 8 file fail with no Domain Harness; after Host install 28 pass / 4 file fail with Engineering Domain Harness absent
+    disposition: reused the exact 0.11.11 SDK tarball and installed Host/Engineering dependencies with pnpm; removed generated pnpm lockfiles and reran 36/36 PASS
+  - id: A01-GREEN
+    phase: final local rerun
+    exit_code: 0
+    observed: R11 12/12, legacy A02 38/38, shared R10 36/36, TypeScript exit 0
+    disposition: PASS for the stated local tuples only
