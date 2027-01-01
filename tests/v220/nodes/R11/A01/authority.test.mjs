@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {
   createSourceLock,createRunSpec,runEffect,parseRunEvent,reduceRunEvent,parseCompare,parseCheckpoint,
   parseRunSpecJSON,parseRunEventJSON,parseCheckpointJSON,parseResultJSON,parseCompareJSON,
-  sampleSourceLockInput,sampleRunSpecInput,sampleRunEvent,sampleCheckpoint,sampleResult,sampleCompare,
+  sampleSourceLockInput,sampleRunSpecInput,sampleRunEvent,sampleCheckpoint,sampleResult,sampleCompare,sampleArtifact,
 } from '../../../../../packages/tally-contracts/src/r11/index.ts'
 
 test('every declared SourceLock role and purpose has at least one admitted ArtifactPin',()=>{
@@ -48,6 +48,18 @@ test('all R11 JSON entry points reject duplicate keys',()=>{
   const duplicate='{"schemaVersion":1,"schemaVersion":1}'
   for(const parse of [parseRunSpecJSON,parseRunEventJSON,parseCheckpointJSON,parseResultJSON,parseCompareJSON])
     assert.equal(parse(duplicate).ok,false)
+})
+
+test('local conflicts take precedence over sequence-gap readback and LOST terminal evidence',()=>{
+  const completed=parseRunEvent({...sampleRunEvent,type:'COMPLETED',actualSteps:8}).value
+  assert.throws(()=>reduceRunEvent(completed,{...sampleRunEvent,seq:6,type:'PROGRESS',actualSteps:9}),/CONFLICT/)
+  assert.throws(()=>reduceRunEvent(completed,{...sampleRunEvent,seq:6,type:'COMPLETED',actualSteps:2}),/CONFLICT/)
+  const lost=parseRunEvent({...sampleRunEvent,type:'LOST',actualSteps:4}).value
+  const cancelled={...sampleRunEvent,seq:2,type:'CANCELLED',actualSteps:4}
+  assert.equal(parseRunEvent(cancelled).ok,true)
+  assert.throws(()=>reduceRunEvent(lost,cancelled),/CONFLICT/)
+  const withEvidence={...cancelled,refs:[sampleArtifact('cancel-receipt','a')]}
+  assert.equal(reduceRunEvent(lost,withEvidence).kind,'ACCEPTED')
 })
 
 test('Checkpoint binds positive byte sizes to each ordered shard',()=>{

@@ -91,7 +91,7 @@ test('RunEvent replay is idempotent while conflicts and gaps fail closed',()=>{
   assert.equal(first.ok,true)
   assert.deepEqual(reduceRunEvent(first.value,clone(sampleRunEvent)),{kind:'IDEMPOTENT',event:first.value})
   assert.throws(()=>reduceRunEvent(first.value,{...sampleRunEvent,actualSteps:2}),/CONFLICT/)
-  assert.deepEqual(reduceRunEvent(first.value,{...sampleRunEvent,seq:3}),{kind:'READ_REQUIRED',fromSeq:2})
+  assert.deepEqual(reduceRunEvent(first.value,{...sampleRunEvent,seq:3,type:'PROGRESS',actualSteps:1}),{kind:'READ_REQUIRED',fromSeq:2})
   const next={...sampleRunEvent,seq:2,type:'PROGRESS',actualSteps:1}
   assert.equal(reduceRunEvent(first.value,next).kind,'ACCEPTED')
 })

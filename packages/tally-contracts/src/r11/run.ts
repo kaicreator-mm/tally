@@ -68,7 +68,7 @@ const NEXT_EVENTS:Record<typeof RUN_EVENTS[number],readonly typeof RUN_EVENTS[nu
   STARTED:['PROGRESS','CHECKPOINT','LOST','COMPLETED','FAILED','CANCELLED'],
   PROGRESS:['PROGRESS','CHECKPOINT','LOST','COMPLETED','FAILED','CANCELLED'],
   CHECKPOINT:['PROGRESS','LOST','COMPLETED','FAILED','CANCELLED'],
-  LOST:['RESUMED'],
+  LOST:['RESUMED','COMPLETED','FAILED','CANCELLED'],
   RESUMED:['PROGRESS','CHECKPOINT','LOST','COMPLETED','FAILED','CANCELLED'],
   COMPLETED:[],FAILED:[],CANCELLED:[],
 }
@@ -79,9 +79,10 @@ export function reduceRunEvent(current:RunEvent,incoming:unknown):EventReduction
   if(canonical(a)===canonical(b))return {kind:'IDEMPOTENT',event:a}
   if(a.effect!==b.effect||a.leaseEpoch!==b.leaseEpoch||a.deviceUuid!==b.deviceUuid||canonical(a.attempt)!==canonical(b.attempt))throw Error('CONFLICT')
   if(b.seq<=a.seq)throw Error('CONFLICT')
-  if(b.seq>a.seq+1)return {kind:'READ_REQUIRED',fromSeq:a.seq+1}
   if(!NEXT_EVENTS[a.type].includes(b.type))throw Error('CONFLICT')
   if(b.actualSteps<a.actualSteps)throw Error('CONFLICT')
+  if(a.type==='LOST'&&['COMPLETED','FAILED','CANCELLED'].includes(b.type)&&b.refs.length===0)throw Error('CONFLICT')
+  if(b.seq>a.seq+1)return {kind:'READ_REQUIRED',fromSeq:a.seq+1}
   return {kind:'ACCEPTED',event:b}
 }
 
