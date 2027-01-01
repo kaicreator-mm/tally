@@ -1,0 +1,758 @@
+====================================================================================================
+
+repo: kaicreator-mm/tally   pipeline: #1155   status: failure
+
+branch: version/v2.2.0-r10.10-ci1153   event: push   sha: -
+
+created: -   started: -   finished: -
+
+agents: [6502]
+
+message: ci(v2.2.0): download pinned SDK source with Node
+
+Refs: #783
+
+generated: 2027-01-01T16:31:37Z by wp-logsync-server @ CI-server
+
+====================================================================================================
+
+--- workflow ci | step v2-core-business-and-host-tests (id=38673) | state=failure | exit=1 ---
+▶  set -euo pipefail
+▶  bash scripts/v220/ci-sdk-core.sh
+npm warn Unknown env config "better-sqlite3-binary-host-mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+added 119 packages in 5s
+npm warn Unknown env config "better-sqlite3-binary-host-mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+> @kaicreator/domain-harness@0.11.11 build
+> node ../../scripts/prepare-sdk-bundled-xstate.mjs && node ../../scripts/sdk-capability-catalog.mjs --check && node ../../scripts/clean-sdk-dist.mjs && tsc -p tsconfig.build.json && node ../../scripts/sdk-capability-catalog.mjs --pack
+{"status":"SDK_XSTATE_BUNDLE_PREPARED","version":"5.33.2-dh.1","sha256":"905fcf91e69d6f7a91ebe27729bd093cfe858205cf35853c62ffc15d233e03b6","files":132}
+{"status":"SDK_CAPABILITY_CHECK_PASS","values":49,"types":157}
+{"status":"SDK_CAPABILITY_PACK_PASS","values":49,"types":157}
+npm warn Unknown env config "better-sqlite3-binary-host-mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm notice
+npm notice package: @kaicreator/domain-harness@0.11.11
+npm notice Tarball Contents
+npm notice 18.0kB README.md
+npm notice 10.6kB dist/durable-admission.d.ts
+npm notice 74.6kB dist/durable-admission.js
+npm notice 1.1kB dist/durable-artifact.d.ts
+npm notice 2.0kB dist/durable-artifact.js
+npm notice 8.3kB dist/durable-checkpoint.d.ts
+npm notice 52.7kB dist/durable-checkpoint.js
+npm notice 5.9kB dist/durable-codec.d.ts
+npm notice 34.6kB dist/durable-codec.js
+npm notice 26.3kB dist/durable-contract.d.ts
+npm notice 9.5kB dist/durable-contract.js
+npm notice 2.0kB dist/durable-operation.d.ts
+npm notice 4.7kB dist/durable-operation.js
+npm notice 2.9kB dist/durable-run.d.ts
+npm notice 11.4kB dist/durable-run.js
+npm notice 1.4kB dist/durable-schema.d.ts
+npm notice 17.6kB dist/durable-schema.js
+npm notice 881B dist/durable-storage-budget.d.ts
+npm notice 2.8kB dist/durable-storage-budget.js
+npm notice 14.0kB dist/durable-store.d.ts
+npm notice 400.8kB dist/durable-store.js
+npm notice 4.0kB dist/durable-wait.d.ts
+npm notice 10.9kB dist/durable-wait.js
+npm notice 5.4kB dist/durable-workflow.d.ts
+npm notice 7.5kB dist/durable-workflow.js
+npm notice 6.7kB dist/index.d.ts
+npm notice 2.3kB dist/index.js
+npm notice 3.9kB dist/interaction-protocol.d.ts
+npm notice 9.5kB dist/interaction-protocol.js
+npm notice 4.0kB dist/kernel-lifecycle.d.ts
+npm notice 7.3kB dist/kernel-lifecycle.js
+npm notice 2.9kB dist/model-contract.d.ts
+npm notice 11B dist/model-contract.js
+npm notice 751B dist/model-json.d.ts
+npm notice 8.1kB dist/model-json.js
+npm notice 2.1kB dist/model-wire.d.ts
+npm notice 15.2kB dist/model-wire.js
+npm notice 969B dist/model.d.ts
+npm notice 6.5kB dist/model.js
+npm notice 15.0kB dist/native-workflow-composition.d.ts
+npm notice 48.1kB dist/native-workflow-composition.js
+npm notice 589B dist/semantic-data.d.ts
+npm notice 1.1kB dist/semantic-data.js
+npm notice 2.9kB dist/standard-candidates.d.ts
+npm notice 6.4kB dist/standard-candidates.js
+npm notice 4.5kB dist/standard-clarification.d.ts
+npm notice 9.1kB dist/standard-clarification.js
+npm notice 1.1kB dist/standard-cli.d.ts
+npm notice 6.9kB dist/standard-cli.js
+npm notice 1.8kB dist/standard-decision.d.ts
+npm notice 4.1kB dist/standard-decision.js
+npm notice 3.7kB dist/standard-evidence.d.ts
+npm notice 8.3kB dist/standard-evidence.js
+npm notice 808B dist/standard-expression.d.ts
+npm notice 8.4kB dist/standard-expression.js
+npm notice 2.8kB dist/standard-external-workflow.d.ts
+npm notice 4.4kB dist/standard-external-workflow.js
+npm notice 2.2kB dist/standard-files.d.ts
+npm notice 5.9kB dist/standard-files.js
+npm notice 1.2kB dist/standard-http.d.ts
+npm notice 4.5kB dist/standard-http.js
+npm notice 3.5kB dist/standard-interaction.d.ts
+npm notice 12.8kB dist/standard-interaction.js
+npm notice 957B dist/standard-interactive-recognition.d.ts
+npm notice 653B dist/standard-interactive-recognition.js
+npm notice 1.2kB dist/standard-query.d.ts
+npm notice 3.1kB dist/standard-query.js
+npm notice 2.7kB dist/standard-sqlite.d.ts
+npm notice 16.1kB dist/standard-sqlite.js
+npm notice 2.1kB dist/standard-typed-decision.d.ts
+npm notice 5.5kB dist/standard-typed-decision.js
+npm notice 3.2kB dist/standard-vector-graph.d.ts
+npm notice 9.0kB dist/standard-vector-graph.js
+npm notice 398B dist/standard-workflow-http.d.ts
+npm notice 575B dist/standard-workflow-http.js
+npm notice 1.9kB dist/standard-workflow.d.ts
+npm notice 7.2kB dist/standard-workflow.js
+npm notice 3.1kB dist/workflow-capabilities.d.ts
+npm notice 8.0kB dist/workflow-capabilities.js
+npm notice 10.4kB dist/workflow-managed-contract.d.ts
+npm notice 11B dist/workflow-managed-contract.js
+npm notice 2.1kB dist/workflow-managed-node.d.ts
+npm notice 21.5kB dist/workflow-managed-node.js
+npm notice 14.7kB dist/workflow-managed-runtime.d.ts
+npm notice 58.0kB dist/workflow-managed-runtime.js
+npm notice 4.8kB dist/workflow-memory-context.d.ts
+npm notice 11.4kB dist/workflow-memory-context.js
+npm notice 6.0kB dist/workflow-memory.d.ts
+npm notice 26.0kB dist/workflow-memory.js
+npm notice 6.6kB dist/workflow-region-contract.d.ts
+npm notice 11B dist/workflow-region-contract.js
+npm notice 584B dist/workflow-region-proposal.d.ts
+npm notice 6.4kB dist/workflow-region-proposal.js
+npm notice 2.0kB dist/workflow-region.d.ts
+npm notice 49.7kB dist/workflow-region.js
+npm notice 5.3kB dist/workflow-resource-control.d.ts
+npm notice 14.0kB dist/workflow-resource-control.js
+npm notice 5.4kB dist/workflow-slots.d.ts
+npm notice 18.6kB dist/workflow-slots.js
+npm notice 1.1kB package.json
+npm notice 15.5kB skills/domain-harness-spec/references/application-qualification.md
+npm notice 169.9kB skills/domain-harness-spec/references/capabilities.md
+npm notice 893B skills/domain-harness-spec/references/capabilities/cli.md
+npm notice 1.0kB skills/domain-harness-spec/references/capabilities/database.md
+npm notice 545B skills/domain-harness-spec/references/capabilities/expression.md
+npm notice 540B skills/domain-harness-spec/references/capabilities/http.md
+npm notice 980B skills/domain-harness-spec/references/capabilities/lifecycle.md
+npm notice 1.8kB skills/domain-harness-spec/references/capabilities/query.md
+npm notice 5.1kB skills/domain-harness-spec/references/capabilities/semantic-interaction.md
+npm notice 758B skills/domain-harness-spec/references/capabilities/structured-data.md
+npm notice 30.6kB skills/domain-harness-spec/references/capabilities/workflow.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/assemble-memory-model-request/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/bind-workflow-function/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/bind-workflow-region/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/bounded-expression-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/bounded-query-element/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/clarification-element/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/cli-element/SKILL.md
+npm notice 4.1kB skills/domain-harness-spec/references/components/client-workflow-store-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/compact-memory-context/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/create-workflow-slot/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/default-durable-store-limits/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/durable-rebind-manifest/SKILL.md
+npm notice 3.8kB skills/domain-harness-spec/references/components/durable-workflow-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/execute-durable-operation/SKILL.md
+npm notice 2.5kB skills/domain-harness-spec/references/components/external-workflow-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/generate-memory-model/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/graph-query-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/http-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/http-workflow-transport/SKILL.md
+npm notice 13.7kB skills/domain-harness-spec/references/components/index.json
+npm notice 2.7kB skills/domain-harness-spec/references/components/interaction-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/invalidate-evidence/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/json-reader/SKILL.md
+npm notice 2.7kB skills/domain-harness-spec/references/components/kernel-lifecycle/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/model-element/SKILL.md
+npm notice 5.2kB skills/domain-harness-spec/references/components/native-workflow-context/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/prepare-candidates/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/read-json/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/read-yaml/SKILL.md
+npm notice 5.3kB skills/domain-harness-spec/references/components/README.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/resolve-evidence/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/route-workflow-outcome/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/run-interactive-recognition-handling/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/run-recognition-handling/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/run-workflow-region/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/select-memory-context/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/select-next-decision/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/sq-lite-database-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/sq-lite-database-error/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/standard-workflow-session/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/typed-decision-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/validate-artifact-reference/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/validate-memory-artifact/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/vector-query-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/workflow-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/workflow-endpoint-element/SKILL.md
+npm notice 3.7kB skills/domain-harness-spec/references/components/workflow-memory-element/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/write-json/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/write-yaml/SKILL.md
+npm notice 2.7kB skills/domain-harness-spec/references/components/x-state-workflow-element/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/yaml-reader/SKILL.md
+npm notice 1.5kB skills/domain-harness-spec/references/composition.md
+npm notice 1.7kB skills/domain-harness-spec/references/examples/bound-clarification.mts
+npm notice 334B skills/domain-harness-spec/references/examples/cli.mts
+npm notice 630B skills/domain-harness-spec/references/examples/database.mts
+npm notice 6.4kB skills/domain-harness-spec/references/examples/durable-context.mts
+npm notice 331B skills/domain-harness-spec/references/examples/expression.mts
+npm notice 2.1kB skills/domain-harness-spec/references/examples/host-response-boundary.mts
+npm notice 1.0kB skills/domain-harness-spec/references/examples/interaction.mts
+npm notice 5.0kB skills/domain-harness-spec/references/examples/managed-region.mts
+npm notice 2.1kB skills/domain-harness-spec/references/examples/query-evidence-boundaries.mts
+npm notice 486B skills/domain-harness-spec/references/examples/structured-data.mts
+npm notice 953B skills/domain-harness-spec/references/examples/workflow.mts
+npm notice 7.3kB skills/domain-harness-spec/references/history/DomainHarness_v0.11.0_v0.11.1_NATIVE_REGRESSION_CROSSWALK.md
+npm notice 8.9kB skills/domain-harness-spec/references/specifications/architecture.md
+npm notice 3.0kB skills/domain-harness-spec/references/specifications/composition-trust.md
+npm notice 15.4kB skills/domain-harness-spec/references/specifications/core.md
+npm notice 7.9kB skills/domain-harness-spec/references/specifications/element-package.md
+npm notice 11.7kB skills/domain-harness-spec/references/specifications/engineering-quality.md
+npm notice 2.9kB skills/domain-harness-spec/references/specifications/identity-naming.md
+npm notice 39.2kB skills/domain-harness-spec/references/specifications/lifecycle-workflow.md
+npm notice 5.2kB skills/domain-harness-spec/references/specifications/README.md
+npm notice 20.3kB skills/domain-harness-spec/references/specifications/status-and-decisions.md
+npm notice 7.8kB skills/domain-harness-spec/references/specifications/typescript-profile.md
+npm notice 4.2kB skills/domain-harness-spec/SKILL.md
+npm notice 2.6kB vendor/README.md
+npm notice 484.8kB vendor/xstate-5.33.2-dh.1.tgz
+npm notice 15.1kB vendor/xstate-provenance.json
+npm notice Bundled Dependencies
+npm notice xstate
+npm notice Tarball Details
+npm notice name: @kaicreator/domain-harness
+npm notice version: 0.11.11
+npm notice filename: kaicreator-domain-harness-0.11.11.tgz
+npm notice package size: 1.4 MB
+npm notice unpacked size: 4.6 MB
+npm notice shasum: 917f64ad2d748e1822c3ffad4b0c19a4c98ee4e9
+npm notice integrity: sha512-mr+zV53uoW/1/[...]8lkCT/+ThOX9w==
+npm notice bundled deps: 1
+npm notice bundled files: 0
+npm notice own files: 321
+npm notice total files: 321
+npm notice
+kaicreator-domain-harness-0.11.11.tgz
+{"kind":"core","digest":"5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3","bytes":1412226}
+{"kind":"core","digest":"5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3","bytes":1412226}
+V220_SDK_CORE_SOURCE=7775242a0f7fd9ddcd3a7f6b0b88f94b22b7ccd5
+V220_SDK_CORE_SHA256=5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3
+▶  test -d packages/tally-engineering-business/node_modules || { mkdir -p /tmp/tally-legacy-ajv && npm --prefix /tmp/tally-legacy-ajv install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund --registry=https://registry.npmmirror.com ajv@8.17.1 && mkdir -p packages/tally-engineering-business/node_modules && cp -r /tmp/tally-legacy-ajv/node_modules/. packages/tally-engineering-business/node_modules/; }
+npm warn Unknown env config "better-sqlite3-binary-host-mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+up to date in 3s
+▶  test -d packages/tally-github-native-c/node_modules || npm --prefix packages/tally-github-native-c install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund --registry=https://registry.npmmirror.com
+npm warn Unknown env config "better-sqlite3-binary-host-mirror". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+added 27 packages in 10s
+▶  files="$(find web/v2 -type f -name "*.test.mjs" -print)"
+▶  test -n "$files"
+▶  node --test $files packages/tally-engineering-business/test/business-policy.test.mjs packages/tally-github-c/test/project-intake.test.mjs experiments/v2/project-intake/host-project.test.mjs packages/tally-github-c/test/maintenance-effects.test.mjs experiments/v2/maintenance/host-maintenance.test.mjs experiments/v2/release/installed-journey.test.mjs experiments/v2/selected-business-build/version-task-dag-host.test.mjs experiments/v2/selected-business-build/claim-target.test.mjs experiments/v2/selected-business-build/builder-target.test.mjs experiments/v2/selected-business-build/prebuilt-consumer.test.mjs
+✔ candidate validation keeps the prior release immutable and missing release UNKNOWN (38.37189ms)
+✔ independent review freeze lands once in the Host CAS and replays exactly (18.032587ms)
+✔ learning provenance derives from existing public ADS reports only (17.238113ms)
+✔ learning decision and later independent outcome are ledger-gated and idempotent (44.563137ms)
+✔ full governed publish: claim, write-set, frozen review, publish and readback (38.530373ms)
+✔ missing claim, write-set, review record or transport fails closed (17.743879ms)
+✔ host pin refuses cross-issue, stale source and malformed digests first (7.620793ms)
+✔ safe replay admits the intent but keeps the GitHub effect NOT_RUN (13.304ms)
+✔ lost ACK stays UNKNOWN and a later run reconciles without duplicates (52.740431ms)
+✔ #432 title trims the 160-char slice so a whitespace cut point stays transport-valid (5.394444ms)
+✔ #432 deterministic transport-input validation refuses hostile shapes (12.827553ms)
+✔ #432 whitespace-cut candidate publishes exactly once; no invalid pending row ever exists (17.618395ms)
+✔ #432 trusted zero-POST attestation recovers the genuine pending exactly once; without it stays UNKNOWN (22.578428ms)
+✔ #432 cross-SHA re-admission stays fail-closed: stale source refuses before recovery, CAS or POST (4.088994ms)
+✔ #432-R2 replayed TRUE old-A zero-POST proof after B lost ACK never posts C (17.578638ms)
+✔ #432-R2 existing reservation: a later exact marker readback reconciles B without any POST (19.593067ms)
+✔ #432-R2 pending identity is fully bound: any source/issue/marker/title/flag/timestamp mismatch fails closed (57.030454ms)
+✔ #432-R2 attestation binds attempt identity and immutable evidence to the exact pending envelope (24.420227ms)
+✔ #432-R2 genuine legacy trailing-space pending title recovers; near-miss legacy shapes refuse (23.654066ms)
+✔ #432-R2 concurrent recovery attempts resolve exactly one CAS winner; the loser never POSTs (26.619935ms)
+✔ #432-R2 leftover reservation without a pending row blocks a fresh POST as UNKNOWN (5.137041ms)
+﹣ J219 sealed producer + real K consumer replay (physical DH v0.10.3 run) (0.335053ms) # set J219_REPLAY=1 and DH_V0103=<DH v0.10.3 checkout> to run the physical replay
+✔ Task 219 frozen write-set binding names the admitted Host path (0.645601ms)
+✔ #219 producer business provides seals every declared business intent (17.785571ms)
+✔ #219 candidate draft requires accepted claim and FSW, and is create-only (5.004037ms)
+✔ #219 Host candidate freeze requires twice witnessed distinct roles and fenced CAS (11.599759ms)
+✔ #219 Host ReviewWitness refuses a same operator and any untrusted/absent source (1.273569ms)
+✔ #219 name-only legacy candidate cannot publish without separately frozen review proof (2.484353ms)
+✔ #219 fence-time Claim/FSW revocation refuses CAS without Review Proof (14.324535ms)
+✔ #219 Host freeze accepts the real merged C immutable ReviewWitness and records proof (17.130502ms)
+✔ #219 Host freeze completes end-to-end once the C transport carries the witness instant (9.495665ms)
+✔ #219 Host freeze refuses a witness verdict that changes across the fence (8.727016ms)
+✔ #219 live publication authority rejects revoked review, role, FSW or version (17.206587ms)
+✔ #219 publication checks C witness again while fenced, before pending CAS (1.023628ms)
+✔ #219 pending zero matches or GitHub search error stays UNKNOWN, never POST (27.450676ms)
+✔ #219 shim keeps every reachable lost-ACK reason UNKNOWN and refuses non-token reasons (12.052808ms)
+✔ #219 selected K role-env and exact FSW checker reject forged path sets (21.084955ms)
+✔ #219 shared fence preserves failed RELEASED acknowledgement as UNKNOWN (23.571619ms)
+✔ full governed effect: claim, write-set, frozen review, publish and canonical readback (27.517876ms)
+✔ missing claim, write-set, freeze record or transport fails closed with bounded reasons (7.623327ms)
+✔ digest or reviewer mismatch against the frozen record refuses (4.233497ms)
+✔ host pin refuses cross-issue, stale source and malformed input before any verification (0.800652ms)
+✔ safe replay admits the intent but keeps the GitHub effect explicitly NOT_RUN (0.636899ms)
+✔ publish failure stays UNKNOWN and never fabricates a verified project (11.15063ms)
+✔ freeze writes one CAS record only after an independent review (9.712096ms)
+﹣ T210 sealed producer + real K consumer replay (physical DH v0.10.3 run) (0.240631ms) # set T210_REPLAY=1 and DH_V0103=<DH v0.10.3 checkout> to run the physical replay
+✔ #312 trusted Host persists immutable draft digest (not caller), then CAS freezes witnessed source (44.418054ms)
+✔ #312 Host cannot freeze UI-only reviewer string without accepted draft and two roles (10.409409ms)
+✔ #312 Host no shared physical fence, edited/missing witness or moved source stays UNKNOWN (12.754461ms)
+✔ #312 Host ACK-loss after CAS write remains UNKNOWN, no fake receipt or Task PASS (3.78642ms)
+✔ #312 Host rejects a falsely positive C status with missing coordinate binding (7.857631ms)
+✔ #312 second witness read inside shared fence catches comment edit with zero Freeze CAS (10.064315ms)
+✔ #312 Host binds the real GitHub C witness validator when only octokit is injected (16.237337ms)
+✔ #312 Host refuses malformed draft shapes before any persistence (0.705794ms)
+﹣ T312 selected K physical replay: two intents, shared SQLite fence, fail-closed negatives (0.141153ms) # set T312_REPLAY=1 and DH_V0103=<pinned DH v0.10.3 checkout> to run the physical replay
+✔ #312 Host accepts K-kernel data-only (null-prototype) draft payloads (4.748769ms)
+✔ #312/E0 shared effect-fence schema pin: one key, one schema, both lanes (5.163214ms)
+✔ Linux and Node22 never claim Windows installed acceptance (8.018047ms)
+✔ no real separate Hidden verifier blocks before probes (0.95078ms)
+✔ eight reported Host receipts remain unqualified until independent RQ (8.291113ms)
+✔ missing, stale and thrown Host probes fail closed and stop subsequent checks (9.212192ms)
+✔ legacy Builder build keeps historical sealed source (12.965509ms)
+✔ selected new repository, task, ref and candidate are one BUILD identity (11.65593ms)
+✔ target-specific Claim cannot silently use historical Builder BUILD (9.601142ms)
+✔ selected Builder and accepted Claim target must bind same Issue (10.488395ms)
+✔ partial/foreign/candidate traversal selected target denied (1.521237ms)
+✔ new selected Builder needs exact frozen CAS row and candidate (4.336461ms)
+✔ legacy demo target unchanged only when no selected source supplied (15.744014ms)
+✔ new project and Issue produce one immutable sealed Claim key (1.090126ms)
+✔ partial/injection/invalid selected target refuses before BUILD (3.398325ms)
+✔ source-pinned BUILD C rechecks exact Issue, SHA and CAS Claim key (78.028769ms)
+✔ BUILD catches mismatched external provider target before sealing digest (8.409419ms)
+✔ selected BUILD only writes a source/Issue/SHA/content pin (187.549415ms)
+✔ cross-repository, wrong issue, SHA and candidate are rejected (69.999537ms)
+✔ sealed app and runtime script mutations fail before Host launch (87.601543ms)
+✔ partial selected BUILD target cannot generate manifest (26.034698ms)
+✔ host composition drives the full pre-freeze chain through one selected C port (164.510044ms)
+✔ host refuses edited witness comments and pack identity drift (5.726134ms)
+✔ Host VERSION_ONLY mode admits structural CAS but no historical FSW backfill (18.945348ms)
+✔ host configuration is trusted-env-only and closes the store per call (11.074231ms)
+✔ Host identity follows selected GitHub repository and main branch (1.87888ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from /var/lib/woodpecker/tmp/woodpecker-local-2284348820/workspace/packages/tally-engineering-business/src/engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+Node.js v24.21.0
+✖ packages/tally-engineering-business/test/business-policy.test.mjs (1324.851919ms)
+✔ canonical publish verifies exact create plus canonical readback (18.147644ms)
+✔ input and transport refusals never fabricate a published issue (9.495456ms)
+✔ reconcile search distinguishes absent, single match and identity conflict (7.071897ms)
+✔ single-issue readback verifies title, open state and marker body (5.01213ms)
+✔ marker derivation requires an exact candidate digest (1.074167ms)
+✔ module holds no credential surface and stays repository-pinned (0.794851ms)
+✔ #219 source-qualified official IssueComment ReviewWitness is read-only and not Task approval (5.786813ms)
+✔ #219 review witness refuses missing Claims, same process, same-second edits and forged identity (8.522772ms)
+✔ #417 officially merged two-parent source qualifies: merge-is-live and ahead-only descendant (5.946117ms)
+✔ #417 merged source re-read under a Host fence stays verified while the witness is untouched (3.046197ms)
+✔ #417 witness edited between Host fence reads fails closed on re-read (3.468196ms)
+✔ #417 merged source rejects squash/rebase and any non-two-parent merge (3.493943ms)
+✔ #417 merged source rejects wrong parent order and identity (1.475757ms)
+✔ #417 merged source rejects unavailable or malformed merge commit (0.826907ms)
+✔ #417 merged source rejects closed-unmerged and inconsistent merged flags (2.318376ms)
+✔ #417 merged source rejects wrong repo, branch, base, head tree and stale live (1.535414ms)
+✔ #417 merged source rejects stale, divergent or unverifiable ancestry (6.472423ms)
+✔ #417 OPEN current-base path stays green alongside merged qualification (1.41476ms)
+✔ canonical observation projects to bounded read model without authority (9.279917ms)
+✔ malformed observations fail closed with bounded reasons (1.94545ms)
+✔ cross-repo readback and hostile clients refuse before any fact is trusted (1.715512ms)
+✔ pinned sources and exact project-title readback become observed facts (7.23026ms)
+✔ transport failures map to bounded reasons and never fabricate observation time (3.479868ms)
+✔ invalid requests refuse without any client call (1.049614ms)
+✔ #312 canonical unedited review with same GitHub login but independent processes qualifies only source (4.15188ms)
+✔ #312 same-second edited comment is refused by official GraphQL edit provenance (5.841494ms)
+✔ #312 real GitHub IssueComment fullDatabaseId > 32-bit Int binds losslessly (5.02664ms)
+✔ #312 missing/fake Claims and shared operator or writer fail before GitHub HTTP (1.662261ms)
+✔ #312 forged, edited, misbound and non-PASS witness fails closed (4.918237ms)
+✔ #312 source/Pack/FSW/HEAD/Tree/Base drift and Github denial refuse (1.711061ms)
+✔ #312 immutable first POST then server-assigned GET comment ref is derivable without edits (2.760964ms)
+✔ #312 GitHub PR/commit/tree/base/branch API truth outranks matching body and caller (1.160113ms)
+✔ #312 real-style merged source provenance: 2-parent git merge qualifies current review, never release (3.693054ms)
+✔ #312 wrong merge provenance, squash/rebase and stale branch cannot qualify current Host (7.727562ms)
+✔ absent trusted Host denies agent even with selected task (26.545582ms)
+✔ valid trusted Host binds precisely one selected Task and SHA (10.494198ms)
+✔ missing source or issue cannot expose a dispatch key (1.422964ms)
+✔ Linux Secret Service stores only opaque reference, no argv secret (6.540427ms)
+✔ macOS Keychain input is stdin batch only, never process arguments (15.847116ms)
+✔ invalid references, injected token text and missing OS keyring fail closed (6.997484ms)
+✔ empty native response is unavailable, not success (9.413981ms)
+✔ creates canonical planned Task Issue without accepting a Claim (30.694492ms)
+✔ on empty repo creates missing canonical labels before Issue (10.049295ms)
+✔ silent label drop returns issue URL and explicit repair state (6.481507ms)
+✔ write permission denied before any Issue effect (6.364644ms)
+✔ mismatched Issue readback cannot report created (7.942667ms)
+✔ invalid request or missing one-shot credential rejects without effect (1.460509ms)
+✔ first-run setup serves without env; POST is same-origin and unprivileged (668.311877ms)
+✔ legacy explicit operator Host pins remain intact at first boot (20.637354ms)
+✔ Setup can create explicit draft Issue only for selected repo, never Agent (215.679275ms)
+✔ managed selection preserves operator mount only at the exact same SHA (84.948963ms)
+✔ corrupt catalog returns bounded 500 instead of crashing loopback server (54.618917ms)
+✔ R156 actual ALM action key survives first-run, setup reentry and source switch (119.537902ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from /var/lib/woodpecker/tmp/woodpecker-local-2284348820/workspace/packages/tally-engineering-business/src/engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+Node.js v24.21.0
+✖ web/v2/guided-form-http.test.mjs (1732.126554ms)
+✔ current qualified selected step can be read (23.099077ms)
+✔ no Host stays unconnected (0.675133ms)
+✔ step refuses stale source, cross-project, revision and unknown fields (6.791118ms)
+✔ unknown/oversized form payloads rejected (4.758893ms)
+✔ issued FormStep constraints reject overflow, forged choices and invalid numeric values (9.496533ms)
+✔ invalid issued answers are denied before invoking selected Host dispatch (2.352638ms)
+✔ no selected Host dispatcher prevents effect (5.326266ms)
+✔ real selected Host dispatch can issue next step without frontend granting PASS (12.852334ms)
+✔ rejected stale form does not reach Host dispatcher (6.20555ms)
+✔ selected Business step is re-read before any dispatch side effect (6.470523ms)
+✔ reordered-key equivalent snapshots are not falsely denied as stale (8.159594ms)
+✔ required fields must be present and nonblank before Host dispatch (0.851408ms)
+✔ Host step and next-step projections drop unrecognized extension fields (10.708817ms)
+✔ initial and next steps retain the complete bounded FormStep contract (21.874807ms)
+✔ missing required field configuration and unknown transitions fail closed (1.404119ms)
+✔ numeric runtime identifiers fail closed on initial and next steps (23.651761ms)
+✔ malformed next-step field metadata cannot be reported as connected success (6.765907ms)
+✔ engine payload with hidden or disabled required fields and optional null dispatches (11.862029ms)
+✔ post-dispatch transport loss preserves UNKNOWN and exactly one send (5.416392ms)
+✔ unqualified post-dispatch outcomes never become safe DENIED (1.4152ms)
+✔ second read failure is DENIED with zero dispatch sends (4.461605ms)
+✔ post-dispatch ACK accessors fail closed without replay (8.733106ms)
+✔ post-dispatch Proxy and projection failures stay UNKNOWN without replay (0.999261ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from /var/lib/woodpecker/tmp/woodpecker-local-2284348820/workspace/packages/tally-engineering-business/src/engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+Node.js v24.21.0
+✖ web/v2/installed-write-journeys.test.mjs (1724.385603ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from /var/lib/woodpecker/tmp/woodpecker-local-2284348820/workspace/packages/tally-engineering-business/src/engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+Node.js v24.21.0
+✖ web/v2/intake-controller.test.mjs (912.655658ms)
+✔ read mode renders facts and explicit NOT_RUN with zero buttons and zero JSON fields (10.304692ms)
+✔ write mode exposes only typed forms with accessible labels, never raw JSON (4.381984ms)
+✔ draft and unverified review proposal stay separate from Host Freeze (1.653379ms)
+✔ stale review and blocked state are shown instead of silently passing (0.424025ms)
+✔ DAG panel presents physical claim facts and conflicts, not a static diagram (0.929687ms)
+✔ hostile snapshot content is escaped everywhere (0.576396ms)
+✔ unverified snapshot stays UNKNOWN with no forms (1.707442ms)
+✔ intake-view keeps escaping helpers consistent with journey view (0.990672ms)
+✔ static journey page hosts the intake section with deferred modules only (3.69359ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from /var/lib/woodpecker/tmp/woodpecker-local-2284348820/workspace/packages/tally-engineering-business/src/engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+Node.js v24.21.0
+✖ web/v2/journey-browser-e2e.test.mjs (1676.16056ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from /var/lib/woodpecker/tmp/woodpecker-local-2284348820/workspace/packages/tally-engineering-business/src/engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+Node.js v24.21.0
+✖ web/v2/journey-controller.test.mjs (2224.494066ms)
+✔ Agent/CI eligible work has no Human card and preserves independent layers (48.495048ms)
+✔ genuine Host duty includes exact source and expected evidence readback (13.18381ms)
+✔ HTML and URLs are escaped and no script execution surface is introduced (1.505142ms)
+✔ unverified snapshot stays UNKNOWN with no available action (0.428435ms)
+✔ Task rows match actions by sourceRef, not array position (6.995855ms)
+✔ write mode exposes only real action buttons and native readback (4.159817ms)
+✔ static page contains the real module and no write controls (16.765824ms)
+✔ first-run project A and B persist, switch, pin per-project SHA (247.355171ms)
+✔ reject invalid repo/ref and refuse unprovided new credential (22.137212ms)
+✔ read Github HEAD sends private bearer only to exact repo branch URL (6.637059ms)
+✔ native vault keeps only opaque refs in persisted project state (70.8403ms)
+✔ missing native keyring cannot persist a configured project (21.565565ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from /var/lib/woodpecker/tmp/woodpecker-local-2284348820/workspace/packages/tally-engineering-business/src/engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+Node.js v24.21.0
+✖ web/v2/maintenance-controller.test.mjs (1175.995003ms)
+✔ canonical #437 + exact HEAD + old commit tag produces advisory only (62.915736ms)
+✔ source mismatch and branch drift deny before a defect observation (8.35077ms)
+✔ reject forged issue marker, source, issue number or missing identity (5.332583ms)
+✔ edited body with drifted marker digest is refused, never canonical (P1-1) (12.296994ms)
+✔ annotated tags resolve commit but a missing/invalid tag never qualifies (9.283207ms)
+✔ GitHub read failures are NOT_RUN-style refusals, not a fabricated candidate (5.699323ms)
+✔ Windows existing local app data location remains unchanged (15.67423ms)
+✔ Linux XDG and macOS Application Support are per user (4.186865ms)
+✔ explicit TALLY_V2_CONFIG_DIR overrides platform defaults (1.343156ms)
+✔ new-project exact K/CAS/FSW candidate publishes ONLY a draft PR (21.685838ms)
+✔ wrong request scope never accesses GitHub or CAS (2.328371ms)
+✔ wrong branch source or missing/altered proof prevents push (3.584081ms)
+✔ lost Git push ACK keeps CAS fence and never retries mutation (5.009662ms)
+✔ lost Draft PR POST never creates second PR by blind retry (5.512343ms)
+✔ target mismatches reject Host at creation (2.508305ms)
+✔ no Host mount means no Claim publisher (4.500793ms)
+✔ wrong project/ref/source or missing writer stops before any effect (3.232155ms)
+✔ Task scope mismatch cannot even open CAS store (2.014417ms)
+✔ exact selected Issue → CAS reservation → verified native witness (9.949222ms)
+✔ ambiguous GitHub POST leaves CAS pending; never retry blindly (2.613363ms)
+✔ native preflight refusal cannot reserve CAS or POST (2.513079ms)
+✔ post-publication source or witness drift never records accepted CAS row (4.630019ms)
+✔ post-publish own role duplicate requires live native pair and exact witness (10.3235ms)
+✔ post-publish unqualified native BLOCKED reasons cannot promote CAS (6.511946ms)
+✔ post-publish own role duplicate refuses incomplete native facts (5.927348ms)
+✔ unmounted host grants no planned transition (12.070018ms)
+✔ wrong project cannot inherit writer authority (9.186822ms)
+✔ source or selected Issue mismatch rejects before any Host read (5.537461ms)
+✔ only a source-verified planned draft may enter native Host port (13.963648ms)
+✔ non-planned draft cannot open registry (6.280353ms)
+✔ transport error after entering native port stays UNKNOWN, not NOT_RUN (2.114982ms)
+✔ unmounted FSW does not expose Host (11.665436ms)
+✔ exact selected Host pins and one path, no request-controlled path (34.44497ms)
+✔ foreign project/ref/Issue/registry and unsafe path cannot mount (2.948706ms)
+✔ drifted or occupied CAS record cannot be overwritten (1.278639ms)
+✔ CAS write-ack or readback failure never reports FROZEN_VERIFIED (1.658442ms)
+✔ stale, incomplete and throwing native read fail closed (14.929344ms)
+✔ current advisory evidence is viewable but no merge/tag/publish can execute (2.082378ms)
+✔ spurious projection Release PASS cannot become UI observed (2.706616ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from /var/lib/woodpecker/tmp/woodpecker-local-2284348820/workspace/packages/tally-engineering-business/src/engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+Node.js v24.21.0
+✖ web/v2/release-permit-seam.test.mjs (1238.841038ms)
+✔ read-only Release table never grants release based on caller PASS (31.923382ms)
+✔ untrusted source and gate strings are escaped (8.503056ms)
+✔ empty data is explicit NOT_RUN and no enabled controls (0.665553ms)
+✔ verified Host CAS row derives only the comment pin, never Agent authority (39.21276ms)
+✔ no publication or pending reservation cannot activate (6.838219ms)
+✔ foreign row, source, Issue or comment cannot activate (11.265089ms)
+✔ stale explicit Host comment pin cannot be overwritten (2.058791ms)
+✔ new-project FSW digest is derived from exact frozen CAS, no UI pin needed (39.747228ms)
+✔ missing, foreign or altered FSW cannot activate new-project K (12.034189ms)
+✔ valid source and roster errors are distinct (12.974992ms)
+✔ module load failure uses no path or secret (1.303884ms)
+✔ unexpected failure never leaks credentials (1.997425ms)
+✔ host mount failure retains bounded reason code (4.160856ms)
+✔ canonical planned Issue needs trusted Host transition, not Agent (29.250749ms)
+✔ ready Issue reaches existing native preflight without CAS admission (20.144028ms)
+✔ wrong Issue or SHA cannot reach native preflight (20.943577ms)
+✔ noncanonical or closed Issue never reaches Host preflight (8.019649ms)
+✔ fake ready preflight authority is not admitted (1.493949ms)
+✔ native draft list is read-only and never promotes to Task (11.543162ms)
+✔ GitHub token cannot read Issues -> explicit disconnected reason (5.929255ms)
+✔ empty real issue page is connected empty draft list, not qualified DAG (6.584435ms)
+✔ foreign and malformed Issue rows never appear (1.759231ms)
+✔ ready native state remains an unqualified draft, stale SHA is explicit (2.367671ms)
+✔ missing canonical labels never imply planned or ready (1.933348ms)
+✔ same-origin GET reads a scoped Host action catalog (20.597178ms)
+✔ foreign origin and scope cannot read action catalog (5.616494ms)
+✔ dispatch requires exact CSRF and allowlisted request body (5.490089ms)
+✔ unknown route and malformed origin fail closed (2.632358ms)
+✔ HTTP adapter pins scope to immutable selected port and rejects caller override (6.469812ms)
+✔ same-origin task execution GET reads only the selected task lifecycle (1.742557ms)
+✔ task execution GET rejects foreign scope, malformed task and missing Host port (6.325047ms)
+✔ credential-shaped Host fields never reach the HTTP response body (18.117013ms)
+✔ port publishes immutable selected scope for the HTTP boundary (8.630514ms)
+✔ missing Host and foreign scope fail closed (1.812326ms)
+✔ read model exposes a bounded action, never a raw grant or permit (3.485099ms)
+✔ only selected Host can dispatch an exact current admitted action (2.900907ms)
+✔ browser cannot supply a grant, payload or stale revision (3.056284ms)
+✔ candidate Claim or unsigned permit cannot grant an effect (1.597811ms)
+✔ stale second read refuses dispatch (1.251404ms)
+✔ cross-project, malformed Host results and attempted PASS elevation rejected (5.615021ms)
+✔ lost dispatch acknowledgement does not claim success or retry (6.842584ms)
+✔ UI cannot invent Task creation or CAS Claim publication as Business intents (6.053039ms)
+✔ Host action kinds map only to existing selected Business intents (1.408612ms)
+✔ task execution read is selected-source scoped and exposes only bounded lifecycle evidence (2.576217ms)
+✔ task execution read keeps missing source UNKNOWN and refuses foreign or unsafe evidence (2.491943ms)
+✔ task execution permits absent telemetry only as explicit nulls (0.709083ms)
+✔ runtime numeric Host and request action identifiers fail closed without dispatch (1.009112ms)
+✔ dispatch receipt accepts only canonical same-repository issue or pull comment URLs (3.199815ms)
+✔ credential-shaped action ids, providers, attempts and summaries fail closed (3.779561ms)
+✔ unexpected sensitive source keys never pass the read projections (1.991953ms)
+✔ published source/execution projections are reconstructed allowlists (1.949614ms)
+✔ task execution candidate PR references are length bounded (0.584734ms)
+✔ only GET is permitted; zero mutations from non-GET (4.268886ms)
+✔ valid GET shows a qualified empty selected Host roster, not inferred Task PASS (10.923895ms)
+✔ GET rejects unknown params and duplicate query keys (1.299081ms)
+✔ untrusted UI cannot override selected source identity (0.968196ms)
+✔ no trusted source resolver is a construction error (2.022695ms)
+✔ unavailable Host stays UNKNOWN without fabricating an empty roster (2.323568ms)
+✔ trusted selected Host roster and public read generate partial, never PASS (17.449936ms)
+✔ absence of roster API or a failed read cannot become zero attempts (1.849899ms)
+✔ unsupported selected Host index blocks without SQLite fallback (1.010315ms)
+✔ public observation storage gap does not grant complete history (1.289939ms)
+✔ broken cursor / repetition and network failure remain incomplete (1.546093ms)
+✔ optional ADS failure cannot block essential attempt source (1.264574ms)
+✔ DH public pull cursor paginates with afterCursor and exact stream, not inferred status (6.860245ms)
+✔ DH explicit CURSOR_INVALID gap stays incomplete, never silently empty (2.562753ms)
+✔ native-looking but legacy status/observations page is rejected (5.172837ms)
+✔ a regressing public highWatermark cannot turn truncated history into complete evidence (4.129573ms)
+✔ frozen roster drives native C and keeps version SHA separate from Task Claim SHA (25.548039ms)
+✔ nested dag projection carries the verified coverage and freeze provenance (2.317467ms)
+✔ missing native dependency remains visible and is never inferred as complete (6.567751ms)
+✔ a planned-only dependency is visible and prevents native-complete coverage (10.246007ms)
+✔ partial selected native Task roster refuses complete coverage (1.791773ms)
+✔ candidate-only Claim is visible but never counted as accepted (9.870348ms)
+✔ accepted CAS Claim does not imply Web responsibility or Kernel admission (3.215084ms)
+✔ forged VERIFIED responsibility on NOT_CLAIMED readback denies the roster (4.89823ms)
+✔ forged responsibility fields on NOT_VERIFIED readback deny the roster (4.8606ms)
+✔ ACCEPTED with NOT_VERIFIED responsibility must not carry an activeOperator (5.719923ms)
+✔ explicit NOT_VERIFIED responsibility with null operator stays qualified (2.798083ms)
+✔ ACCEPTED with VERIFIED responsibility keeps exact WEB operator identity checks (3.876016ms)
+✔ Claim subject SHA cannot be replaced with the version branch SHA (2.065027ms)
+✔ candidate-only, self-loop and cyclic frozen DAG refuse qualification (3.319742ms)
+✔ out-of-roster native edge, duplicate task and stale source deny (1.205818ms)
+✔ frozen DAG changing between reads refuses qualification (1.722362ms)
+✔ foreign scope cannot read Host (0.798661ms)
+✔ missing Owner approval or independent reviewer denies frozen roster (1.132576ms)
+✔ wrong source SHA, Task Pack blob, review reference or Owner approval denies the frozen roster (1.582025ms)
+✔ A2 dual-Epoch roster: witnessed CURRENT_STRUCTURAL_COMPATIBLE keeps epochs and claims separate (4.27322ms)
+✔ A2 dual-Epoch roster: S1==S0 same-source reuse is qualified without a witness (1.67239ms)
+✔ A2 dual-Epoch roster: unwitnessed descendant stays honest HISTORICAL_VERIFIED_CURRENT_STALE (1.089734ms)
+✔ A2 dual-Epoch roster: compatibility is never manufactured without a valid witness projection (1.174321ms)
+✔ A2 dual-Epoch roster: reader denials pass through and tampering fails closed (4.61697ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from /var/lib/woodpecker/tmp/woodpecker-local-2284348820/workspace/packages/tally-engineering-business/src/engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+Node.js v24.21.0
+✖ web/v2/version-task-dag-host-http.test.mjs (887.185314ms)
+ℹ tests 318
+ℹ suites 0
+ℹ pass 306
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 3574.574798
+✖ failing tests:
+test at packages/tally-engineering-business/test/business-policy.test.mjs:1:1
+✖ packages/tally-engineering-business/test/business-policy.test.mjs (1324.851919ms)
+  'test failed'
+test at web/v2/guided-form-http.test.mjs:1:1
+✖ web/v2/guided-form-http.test.mjs (1732.126554ms)
+  'test failed'
+test at web/v2/installed-write-journeys.test.mjs:1:1
+✖ web/v2/installed-write-journeys.test.mjs (1724.385603ms)
+  'test failed'
+test at web/v2/intake-controller.test.mjs:1:1
+✖ web/v2/intake-controller.test.mjs (912.655658ms)
+  'test failed'
+test at web/v2/journey-browser-e2e.test.mjs:1:1
+✖ web/v2/journey-browser-e2e.test.mjs (1676.16056ms)
+  'test failed'
+test at web/v2/journey-controller.test.mjs:1:1
+✖ web/v2/journey-controller.test.mjs (2224.494066ms)
+  'test failed'
+test at web/v2/maintenance-controller.test.mjs:1:1
+✖ web/v2/maintenance-controller.test.mjs (1175.995003ms)
+  'test failed'
+test at web/v2/release-permit-seam.test.mjs:1:1
+✖ web/v2/release-permit-seam.test.mjs (1238.841038ms)
+  'test failed'
+test at web/v2/version-task-dag-host-http.test.mjs:1:1
+✖ web/v2/version-task-dag-host-http.test.mjs (887.185314ms)
+  'test failed'

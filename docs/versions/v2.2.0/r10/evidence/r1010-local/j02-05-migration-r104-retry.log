@@ -1,0 +1,2 @@
+{"status": "PASS", "checks": 19, "commandCount": 20, "migrationsAdded": ["extensions/2"], "originalPlanDigest": "6fb626bd4adf368d9eb69f9f868996b47e79dfb67d3763d2f989e0370909260f", "planDigest020": "00ac5061bc07473ff2d8f97f51979b345aeb180770beb6b333f80a34090a3079", "workRoot": "<ISOLATED_TEMP>"}
+R10_4_TO_CURRENT_REAL_PACKAGE_MIGRATION_AND_ROLLBACK_PASS

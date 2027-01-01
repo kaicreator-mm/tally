@@ -1,0 +1,42 @@
+[
+    {
+        "name":  "j02-00-r10-windows-with-native-scale",
+        "command":  "python tests/v220/nodes/R10/windows.py with Windows Settings scale driver 100/125/150 and restoration",
+        "exitCode":  1,
+        "expectedExit":  0,
+        "ok":  false,
+        "started":  "2027-01-01T15:55:23.8570137Z",
+        "ended":  "2027-01-01T15:58:03.6199821Z",
+        "durationMs":  159751
+    },
+    {
+        "name":  "j02-01-migration-paired-copy",
+        "command":  "python tests/v220/nodes/R10/migration.py",
+        "exitCode":  2,
+        "expectedExit":  0,
+        "ok":  false,
+        "started":  "2027-01-01T15:58:03.6460765Z",
+        "ended":  "2027-01-01T15:58:04.2520422Z",
+        "durationMs":  606
+    },
+    {
+        "name":  "j02-02-migration-r104-old-lock",
+        "command":  "python tests/v220/nodes/R10/migration-r104.py",
+        "exitCode":  2,
+        "expectedExit":  0,
+        "ok":  false,
+        "started":  "2027-01-01T15:58:04.2550436Z",
+        "ended":  "2027-01-01T15:58:04.9594053Z",
+        "durationMs":  703
+    },
+    {
+        "name":  "j02-03-general-no-model-ui",
+        "command":  "python tests/v220/nodes/R10/general-ui.py",
+        "exitCode":  1,
+        "expectedExit":  0,
+        "ok":  false,
+        "started":  "2027-01-01T15:58:04.9614159Z",
+        "ended":  "2027-01-01T15:58:06.0910923Z",
+        "durationMs":  1128
+    }
+]

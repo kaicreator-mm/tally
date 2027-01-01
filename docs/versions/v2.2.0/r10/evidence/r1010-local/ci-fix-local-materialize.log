@@ -1,0 +1,491 @@
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0   0     0   0     0     0     0  --:--:-- --:--:-- --:--:--     0
+100 12940   0 12940   0     0 10598     0  --:--:--  0:00:01 --:--:-- 10623
+100 119135   0 119135   0     0 63765     0  --:--:--  0:00:01 --:--:-- 63845
+100 511493   0 511493   0     0 176303     0  --:--:--  0:00:02 --:--:-- 176437
+100 885933   0 885933   0     0 229329     0  --:--:--  0:00:03 --:--:-- 229456
+100  1199k   0  1199k   0     0 251565     0  --:--:--  0:00:04 --:--:-- 251674
+100  1376k   0  1376k   0     0 238572     0  --:--:--  0:00:05 --:--:-- 297890
+100  1616k   0  1616k   0     0 236789     0  --:--:--  0:00:06 --:--:-- 299909
+100  1809k   0  1809k   0     0 233398     0  --:--:--  0:00:07 --:--:-- 266285
+100  1982k   0  1982k   0     0 228193     0  --:--:--  0:00:08 --:--:-- 227345
+100  2161k   0  2161k   0     0 224493     0  --:--:--  0:00:09 --:--:-- 197894
+100  2353k   0  2353k   0     0 221481     0  --:--:--  0:00:10 --:--:-- 201152
+100  2572k   0  2572k   0     0 221617     0  --:--:--  0:00:11 --:--:-- 199944
+100  2813k   0  2813k   0     0 223394     0  --:--:--  0:00:12 --:--:-- 207345
+100  3124k   0  3124k   0     0 230491     0  --:--:--  0:00:13 --:--:-- 234573
+100  3519k   0  3519k   0     0 241586     0  --:--:--  0:00:14 --:--:-- 274909
+100  3855k   0  3855k   0     0 243516     0  --:--:--  0:00:16 --:--:-- 288493
+100  4221k   0  4221k   0     0 256107     0  --:--:--  0:00:16 --:--:-- 338216
+100  4555k   0  4555k   0     0 260646     0  --:--:--  0:00:17 --:--:-- 356725
+100  4831k   0  4831k   0     0 261169     0  --:--:--  0:00:18 --:--:-- 345319
+100  5055k   0  5055k   0     0 260165     0  --:--:--  0:00:19 --:--:-- 315779
+100  5311k   0  5311k   0     0 260546     0  --:--:--  0:00:20 --:--:-- 319742
+100  5573k   0  5573k   0     0 260368     0  --:--:--  0:00:21 --:--:-- 274632
+100  5763k   0  5763k   0     0 257673     0  --:--:--  0:00:22 --:--:-- 247089
+100  5948k   0  5948k   0     0 254854     0  --:--:--  0:00:23 --:--:-- 230683
+100  6110k   0  6110k   0     0 251455     0  --:--:--  0:00:24 --:--:-- 216680
+100  6282k   0  6282k   0     0 248051     0  --:--:--  0:00:25 --:--:-- 196514
+100  6432k   0  6432k   0     0 244929     0  --:--:--  0:00:26 --:--:-- 176820
+100  6600k   0  6600k   0     0 241954     0  --:--:--  0:00:27 --:--:-- 170392
+100  6756k   0  6756k   0     0 239359     0  --:--:--  0:00:28 --:--:-- 165345
+100  6927k   0  6927k   0     0 237535     0  --:--:--  0:00:29 --:--:-- 167958
+100  7128k   0  7128k   0     0 236429     0  --:--:--  0:00:30 --:--:-- 175394
+100  7314k   0  7314k   0     0 233596     0  --:--:--  0:00:32 --:--:-- 174687
+100  7499k   0  7499k   0     0 231997     0  --:--:--  0:00:33 --:--:-- 178167
+100  7680k   0  7680k   0     0 232242     0  --:--:--  0:00:33 --:--:-- 190758
+100  7842k   0  7842k   0     0 230124     0  --:--:--  0:00:34 --:--:-- 186158
+100  7983k   0  7983k   0     0 227662     0  --:--:--  0:00:35 --:--:-- 173958
+100  8194k   0  8194k   0     0 226963     0  --:--:--  0:00:36 --:--:-- 183604
+100  8330k   0  8330k   0     0 225260     0  --:--:--  0:00:37 --:--:-- 178497
+100  8479k   0  8479k   0     0 223380     0  --:--:--  0:00:38 --:--:-- 163474
+100  8689k   0  8689k   0     0 222884     0  --:--:--  0:00:39 --:--:-- 172635
+100  8886k   0  8886k   0     0 222224     0  --:--:--  0:00:40 --:--:-- 183485
+100  9039k   0  9039k   0     0 220893     0  --:--:--  0:00:41 --:--:-- 175387
+100  9246k   0  9246k   0     0 220676     0  --:--:--  0:00:42 --:--:-- 186224
+100  9474k   0  9474k   0     0 220916     0  --:--:--  0:00:43 --:--:-- 201942
+100  9699k   0  9699k   0     0 221303     0  --:--:--  0:00:44 --:--:-- 208562
+100  9948k   0  9948k   0     0 220952     0  --:--:--  0:00:46 --:--:-- 210869
+100 10176k   0 10176k   0     0 222233     0  --:--:--  0:00:46 --:--:-- 233456
+100 10377k   0 10377k   0     0 221503     0  --:--:--  0:00:47 --:--:-- 228528
+100 10626k   0 10626k   0     0 222362     0  --:--:--  0:00:48 --:--:-- 235047
+100 10792k   0 10792k   0     0 221584     0  --:--:--  0:00:49 --:--:-- 224088
+100 10994k   0 10994k   0     0 220944     0  --:--:--  0:00:50 --:--:-- 220826
+100 11155k   0 11155k   0     0 220096     0  --:--:--  0:00:51 --:--:-- 200124
+100 11307k   0 11307k   0     0 218955     0  --:--:--  0:00:52 --:--:-- 194057
+100 11442k   0 11442k   0     0 217502     0  --:--:--  0:00:53 --:--:-- 169338
+100 11621k   0 11621k   0     0 216918     0  --:--:--  0:00:54 --:--:-- 170243
+100 11788k   0 11788k   0     0 215879     0  --:--:--  0:00:55 --:--:-- 163860
+100 11961k   0 11961k   0     0 215315     0  --:--:--  0:00:56 --:--:-- 165536
+100 12201k   0 12201k   0     0 214991     0  --:--:--  0:00:58 --:--:-- 174918
+100 12348k   0 12348k   0     0 214755     0  --:--:--  0:00:58 --:--:-- 185203
+100 12551k   0 12551k   0     0 214509     0  --:--:--  0:00:59 --:--:-- 188390
+100 12719k   0 12719k   0     0 213889     0  --:--:--  0:01:00 --:--:-- 191517
+100 12918k   0 12918k   0     0 213841     0  --:--:--  0:01:01 --:--:-- 196998
+100 13122k   0 13122k   0     0 213696     0  --:--:--  0:01:02 --:--:-- 197878
+100 13331k   0 13331k   0     0 213759     0  --:--:--  0:01:03 --:--:-- 201959
+100 13505k   0 13505k   0     0 213227     0  --:--:--  0:01:04 --:--:-- 197664
+100 13712k   0 13712k   0     0 213155     0  --:--:--  0:01:05 --:--:-- 204147
+100 13937k   0 13937k   0     0 213271     0  --:--:--  0:01:06 --:--:-- 206330
+100 14145k   0 14145k   0     0 213438     0  --:--:--  0:01:07 --:--:-- 210168
+100 14350k   0 14350k   0     0 212732     0  --:--:--  0:01:09 --:--:-- 200189
+100 14549k   0 14549k   0     0 213238     0  --:--:--  0:01:09 --:--:-- 213384
+100 14717k   0 14717k   0     0 212662     0  --:--:--  0:01:10 --:--:-- 206113
+100 14878k   0 14878k   0     0 212016     0  --:--:--  0:01:11 --:--:-- 194984
+100 15031k   0 15031k   0     0 211245     0  --:--:--  0:01:12 --:--:-- 181508
+100 15168k   0 15168k   0     0 210246     0  --:--:--  0:01:13 --:--:-- 174445
+100 15346k   0 15346k   0     0 209841     0  --:--:--  0:01:14 --:--:-- 162555
+100 15520k   0 15520k   0     0 209413     0  --:--:--  0:01:15 --:--:-- 163642
+100 15692k   0 15692k   0     0 209035     0  --:--:--  0:01:16 --:--:-- 166321
+100 15873k   0 15873k   0     0 208741     0  --:--:--  0:01:17 --:--:-- 172250
+100 16065k   0 16065k   0     0 208622     0  --:--:--  0:01:18 --:--:-- 184493
+100 16304k   0 16304k   0     0 209046     0  --:--:--  0:01:19 --:--:-- 197044
+100 16593k   0 16593k   0     0 210143     0  --:--:--  0:01:20 --:--:-- 221269
+100 17074k   0 17074k   0     0 213564     0  --:--:--  0:01:21 --:--:-- 283223
+100 17778k   0 17778k   0     0 219533     0  --:--:--  0:01:22 --:--:-- 385601
+100 18415k   0 18415k   0     0 224816     0  --:--:--  0:01:23 --:--:-- 479082
+100 19131k   0 19131k   0     0 230857     0  --:--:--  0:01:24 --:--:-- 579553
+100 19926k   0 19926k   0     0 237595     0  --:--:--  0:01:25 --:--:-- 679631
+100 20622k   0 20622k   0     0 243127     0  --:--:--  0:01:26 --:--:-- 727822
+100 21291k   0 21291k   0     0 248064     0  --:--:--  0:01:27 --:--:-- 724787
+100 22039k   0 22039k   0     0 253961     0  --:--:--  0:01:28 --:--:-- 744233
+100 22625k   0 22625k   0     0 257754     0  --:--:--  0:01:29 --:--:-- 711987
+100 23243k   0 23243k   0     0 261913     0  --:--:--  0:01:30 --:--:-- 680013
+100 23912k   0 23912k   0     0 266558     0  --:--:--  0:01:31 --:--:-- 673611
+100 24545k   0 24545k   0     0 270291     0  --:--:--  0:01:32 --:--:-- 653263
+100 25229k   0 25229k   0     0 275263     0  --:--:--  0:01:33 --:--:-- 654522
+100 25863k   0 25863k   0     0 279201     0  --:--:--  0:01:34 --:--:-- 666917
+100 26563k   0 26563k   0     0 283770     0  --:--:--  0:01:35 --:--:-- 682405
+100 27264k   0 27264k   0     0 288232     0  --:--:--  0:01:36 --:--:-- 686361
+100 28043k   0 28043k   0     0 292824     0  --:--:--  0:01:38 --:--:-- 705645
+100 28566k   0 28566k   0     0 295831     0  --:--:--  0:01:38 --:--:-- 680025
+100 29074k   0 29074k   0     0 298145     0  --:--:--  0:01:39 --:--:-- 657503
+100 29565k   0 29565k   0     0 300106     0  --:--:--  0:01:40 --:--:-- 611686
+100 30073k   0 30073k   0     0 302326     0  --:--:--  0:01:41 --:--:-- 575364
+100 30581k   0 30581k   0     0 304448     0  --:--:--  0:01:42 --:--:-- 542270
+100 31072k   0 31072k   0     0 306333     0  --:--:--  0:01:43 --:--:-- 514507
+100 31470k   0 31470k   0     0 307324     0  --:--:--  0:01:44 --:--:-- 490665
+100 31965k   0 31965k   0     0 309063     0  --:--:--  0:01:45 --:--:-- 488853
+100 32343k   0 32343k   0     0 309556     0  --:--:--  0:01:46 --:--:-- 453119
+100 32808k   0 32808k   0     0 311476     0  --:--:--  0:01:47 --:--:-- 456109
+100 33263k   0 33263k   0     0 312846     0  --:--:--  0:01:48 --:--:-- 447974
+100 33653k   0 33653k   0     0 313623     0  --:--:--  0:01:49 --:--:-- 445188
+100 33957k   0 33957k   0     0 313648     0  --:--:--  0:01:50 --:--:-- 411693
+100 34299k   0 34299k   0     0 313944     0  --:--:--  0:01:51 --:--:-- 409997
+100 34642k   0 34642k   0     0 314225     0  --:--:--  0:01:52 --:--:-- 373135
+100 34933k   0 34933k   0     0 314130     0  --:--:--  0:01:53 --:--:-- 342063
+100 35202k   0 35202k   0     0 313828     0  --:--:--  0:01:54 --:--:-- 318331
+100 35479k   0 35479k   0     0 313481     0  --:--:--  0:01:55 --:--:-- 309852
+100 35787k   0 35787k   0     0 313564     0  --:--:--  0:01:56 --:--:-- 305046
+100 36094k   0 36094k   0     0 313590     0  --:--:--  0:01:57 --:--:-- 299145
+100 36453k   0 36453k   0     0 314017     0  --:--:--  0:01:58 --:--:-- 311402
+100 36782k   0 36782k   0     0 314227     0  --:--:--  0:01:59 --:--:-- 323428
+100 37136k   0 37136k   0     0 314489     0  --:--:--  0:02:00 --:--:-- 337767
+100 37460k   0 37460k   0     0 314675     0  --:--:--  0:02:01 --:--:-- 340489
+100 37777k   0 37777k   0     0 314871     0  --:--:--  0:02:02 --:--:-- 345051
+100 38195k   0 38195k   0     0 315774     0  --:--:--  0:02:03 --:--:-- 357598
+100 38622k   0 38622k   0     0 316679     0  --:--:--  0:02:04 --:--:-- 375249
+100 39001k   0 39001k   0     0 317237     0  --:--:--  0:02:05 --:--:-- 383991
+100 39414k   0 39414k   0     0 318116     0  --:--:--  0:02:06 --:--:-- 402476
+100 39848k   0 39848k   0     0 319098     0  --:--:--  0:02:07 --:--:-- 422685
+100 40224k   0 40224k   0     0 319630     0  --:--:--  0:02:08 --:--:-- 415095
+100 40669k   0 40669k   0     0 320688     0  --:--:--  0:02:09 --:--:-- 421365
+100 41163k   0 41163k   0     0 322104     0  --:--:--  0:02:10 --:--:-- 445368
+100 41562k   0 41562k   0     0 322735     0  --:--:--  0:02:11 --:--:-- 439927
+100 41959k   0 41959k   0     0 323329     0  --:--:--  0:02:12 --:--:-- 431288
+100 42417k   0 42417k   0     0 324404     0  --:--:--  0:02:13 --:--:-- 446814
+100 42786k   0 42786k   0     0 324835     0  --:--:--  0:02:14 --:--:-- 432283
+100 43044k   0 43044k   0     0 324083     0  --:--:--  0:02:16 --:--:-- 374403
+100 43222k   0 43222k   0     0 323353     0  --:--:--  0:02:16 --:--:-- 339669
+100 43430k   0 43430k   0     0 322565     0  --:--:--  0:02:17 --:--:-- 302172
+100 43647k   0 43647k   0     0 321790     0  --:--:--  0:02:18 --:--:-- 251761
+100 43889k   0 43889k   0     0 321243     0  --:--:--  0:02:19 --:--:-- 224865
+100 44125k   0 44125k   0     0 320632     0  --:--:--  0:02:20 --:--:-- 225100
+100 44398k   0 44398k   0     0 320422     0  --:--:--  0:02:21 --:--:-- 240350
+100 44730k   0 44730k   0     0 320527     0  --:--:--  0:02:22 --:--:-- 264694
+100 45255k   0 45255k   0     0 321926     0  --:--:--  0:02:23 --:--:-- 325679
+100 45882k   0 45882k   0     0 324342     0  --:--:--  0:02:24 --:--:-- 411807
+100 46771k   0 46771k   0     0 328238     0  --:--:--  0:02:25 --:--:-- 543025
+100 47660k   0 47660k   0     0 332216     0  --:--:--  0:02:26 --:--:-- 665712
+100 48565k   0 48565k   0     0 336275     0  --:--:--  0:02:27 --:--:-- 787534
+100 49627k   0 49627k   0     0 341215     0  --:--:--  0:02:28 --:--:-- 898161
+100 50691k   0 50691k   0     0 346255     0  --:--:--  0:02:29 --:--:-- 974505
+100 51757k   0 51757k   0     0 351168     0  --:--:--  0:02:30 --:--:-- 995.1k
+100 52610k   0 52610k   0     0 354490     0  --:--:--  0:02:31 --:--:-- 977.0k
+100 53310k   0 53310k   0     0 357096     0  --:--:--  0:02:32 --:--:-- 974828
+100 54164k   0 54164k   0     0 360307     0  --:--:--  0:02:33 --:--:-- 928775
+100 54881k   0 54881k   0     0 362848     0  --:--:--  0:02:34 --:--:-- 863328
+100 55608k   0 55608k   0     0 365345     0  --:--:--  0:02:35 --:--:-- 798515
+100 56387k   0 56387k   0     0 368072     0  --:--:--  0:02:36 --:--:-- 789126
+100 57198k   0 57198k   0     0 370875     0  --:--:--  0:02:37 --:--:-- 787673
+100 57989k   0 57989k   0     0 373803     0  --:--:--  0:02:38 --:--:-- 796034
+100 58673k   0 58673k   0     0 375811     0  --:--:--  0:02:39 --:--:-- 777982
+100 59338k   0 59338k   0     0 377643     0  --:--:--  0:02:40 --:--:-- 758237
+100 60117k   0 60117k   0     0 380202     0  --:--:--  0:02:41 --:--:-- 757784
+100 60829k   0 60829k   0     0 382396     0  --:--:--  0:02:42 --:--:-- 748568
+100 61211k   0 61211k   0     0 382446     0  --:--:--  0:02:43 --:--:-- 655169
+100 61782k   0 61782k   0     0 383503     0  --:--:--  0:02:44 --:--:-- 625055
+100 62242k   0 62242k   0     0 384272     0  --:--:--  0:02:45 --:--:-- 599015
+100 62781k   0 62781k   0     0 385223     0  --:--:--  0:02:46 --:--:-- 548785
+100 63315k   0 63315k   0     0 386209     0  --:--:--  0:02:47 --:--:-- 510879
+100 63875k   0 63875k   0     0 387124     0  --:--:--  0:02:48 --:--:-- 538497
+100 64350k   0 64350k   0     0 387911     0  --:--:--  0:02:49 --:--:-- 536140
+100 64622k   0 64622k   0     0 387138     0  --:--:--  0:02:50 --:--:-- 480945
+100 65130k   0 65130k   0     0 387876     0  --:--:--  0:02:51 --:--:-- 475452
+100 65530k   0 65530k   0     0 388172     0  --:--:--  0:02:52 --:--:-- 454099
+100 65905k   0 65905k   0     0 388128     0  --:--:--  0:02:53 --:--:-- 422554
+100 66287k   0 66287k   0     0 388078     0  --:--:--  0:02:54 --:--:-- 393733
+100 66623k   0 66623k   0     0 387925     0  --:--:--  0:02:55 --:--:-- 415165
+100 66974k   0 66974k   0     0 387772     0  --:--:--  0:02:56 --:--:-- 384054
+100 67353k   0 67353k   0     0 387685     0  --:--:--  0:02:57 --:--:-- 370980
+100 67777k   0 67777k   0     0 388041     0  --:--:--  0:02:58 --:--:-- 384997
+100 68052k   0 68052k   0     0 387436     0  --:--:--  0:02:59 --:--:-- 364715
+100 68337k   0 68337k   0     0 386898     0  --:--:--  0:03:00 --:--:-- 350820
+100 68541k   0 68541k   0     0 385923     0  --:--:--  0:03:01 --:--:-- 320641
+100 68761k   0 68761k   0     0 385028     0  --:--:--  0:03:02 --:--:-- 289959
+100 68988k   0 68988k   0     0 384134     0  --:--:--  0:03:03 --:--:-- 245673
+100 69223k   0 69223k   0     0 383374     0  --:--:--  0:03:04 --:--:-- 238305
+100 69462k   0 69462k   0     0 382709     0  --:--:--  0:03:05 --:--:-- 230849
+100 69765k   0 69765k   0     0 382171     0  --:--:--  0:03:06 --:--:-- 247451
+100 70102k   0 70102k   0     0 382120     0  --:--:--  0:03:07 --:--:-- 275376
+100 70561k   0 70561k   0     0 382573     0  --:--:--  0:03:08 --:--:-- 324708
+100 71212k   0 71212k   0     0 383906     0  --:--:--  0:03:09 --:--:-- 403413
+100 72046k   0 72046k   0     0 386541     0  --:--:--  0:03:10 --:--:-- 528909
+100 73144k   0 73144k   0     0 390341     0  --:--:--  0:03:11 --:--:-- 698626
+100 74218k   0 74218k   0     0 394048     0  --:--:--  0:03:12 --:--:-- 841373
+100 74852k   0 74852k   0     0 395335     0  --:--:--  0:03:13 --:--:-- 875920
+100 75493k   0 75493k   0     0 396674     0  --:--:--  0:03:14 --:--:-- 887808
+100 76111k   0 76111k   0     0 397845     0  --:--:--  0:03:15 --:--:-- 826116
+100 76489k   0 76489k   0     0 397875     0  --:--:--  0:03:16 --:--:-- 688446
+100 76917k   0 76917k   0     0 398065     0  --:--:--  0:03:17 --:--:-- 553125
+100 77347k   0 77347k   0     0 398237     0  --:--:--  0:03:18 --:--:-- 510769
+100 77724k   0 77724k   0     0 398236     0  --:--:--  0:03:19 --:--:-- 459388
+100 78070k   0 78070k   0     0 397948     0  --:--:--  0:03:20 --:--:-- 401981
+100 78382k   0 78382k   0     0 397621     0  --:--:--  0:03:21 --:--:-- 387666
+100 78713k   0 78713k   0     0 397333     0  --:--:--  0:03:22 --:--:-- 368298
+100 79054k   0 79054k   0     0 397072     0  --:--:--  0:03:23 --:--:-- 350571
+100 79395k   0 79395k   0     0 396849     0  --:--:--  0:03:24 --:--:-- 341570
+100 79677k   0 79677k   0     0 395960     0  --:--:--  0:03:26 --:--:-- 318602
+100 79976k   0 79976k   0     0 395890     0  --:--:--  0:03:26 --:--:-- 326112
+100 80337k   0 80337k   0     0 395629     0  --:--:--  0:03:27 --:--:-- 327573
+100 80673k   0 80673k   0     0 395463     0  --:--:--  0:03:28 --:--:-- 330160
+100 80985k   0 80985k   0     0 395164     0  --:--:--  0:03:29 --:--:-- 326004
+100 81267k   0 81267k   0     0 394271     0  --:--:--  0:03:31 --:--:-- 324898
+100 81587k   0 81587k   0     0 394347     0  --:--:--  0:03:31 --:--:-- 330386
+100 81821k   0 81821k   0     0 393590     0  --:--:--  0:03:32 --:--:-- 307683
+100 82047k   0 82047k   0     0 392862     0  --:--:--  0:03:33 --:--:-- 283378
+100 82284k   0 82284k   0     0 392113     0  --:--:--  0:03:34 --:--:-- 264729
+100 82524k   0 82524k   0     0 391473     0  --:--:--  0:03:35 --:--:-- 268369
+100 82811k   0 82811k   0     0 390896     0  --:--:--  0:03:36 --:--:-- 246925
+100 83046k   0 83046k   0     0 390340     0  --:--:--  0:03:37 --:--:-- 251593
+100 83330k   0 83330k   0     0 389886     0  --:--:--  0:03:38 --:--:-- 262670
+100 83601k   0 83601k   0     0 388725     0  --:--:--  0:03:40 --:--:-- 252412
+100 83838k   0 83838k   0     0 388526     0  --:--:--  0:03:40 --:--:-- 263813
+100 84043k   0 84043k   0     0 387865     0  --:--:--  0:03:41 --:--:-- 254937
+100 84252k   0 84252k   0     0 387074     0  --:--:--  0:03:42 --:--:-- 245505
+100 84471k   0 84471k   0     0 386338     0  --:--:--  0:03:43 --:--:-- 232089
+100 84707k   0 84707k   0     0 385750     0  --:--:--  0:03:44 --:--:-- 244387
+100 84948k   0 84948k   0     0 385099     0  --:--:--  0:03:45 --:--:-- 231079
+100 85247k   0 85247k   0     0 384766     0  --:--:--  0:03:46 --:--:-- 247012
+100 85591k   0 85591k   0     0 384608     0  --:--:--  0:03:47 --:--:-- 274542
+100 86042k   0 86042k   0     0 384909     0  --:--:--  0:03:48 --:--:-- 321091
+100 86639k   0 86639k   0     0 385926     0  --:--:--  0:03:49 --:--:-- 393877
+100 87608k   0 87608k   0     0 388545     0  --:--:--  0:03:50 --:--:-- 544052
+100 88889k   0 88889k   0     0 392565     0  --:--:--  0:03:51 --:--:-- 746647
+100 90491k   0 90491k   0     0 397895     0  --:--:--  0:03:52 --:--:-- 980.0k
+100 91990k   0 91990k   0     0 402777     0  --:--:--  0:03:53 --:--:--  1197k
+100 93556k   0 93556k   0     0 407860     0  --:--:--  0:03:54 --:--:--  1382k
+100 94803k   0 94803k   0     0 411102     0  --:--:--  0:03:56 --:--:--  1369k
+100 95830k   0 95830k   0     0 413852     0  --:--:--  0:03:57 --:--:--  1323k
+100 96793k   0 96793k   0     0 416673     0  --:--:--  0:03:57 --:--:--  1261k
+100 97584k   0 97584k   0     0 418277     0  --:--:--  0:03:58 --:--:--  1112k
+100 98182k   0 98182k   0     0 419157     0  --:--:--  0:03:59 --:--:-- 953051
+100 98696k   0 98696k   0     0 419584     0  --:--:--  0:04:00 --:--:-- 843154
+100 99201k   0 99201k   0     0 419997     0  --:--:--  0:04:01 --:--:-- 726825
+100 99509k   0 99509k   0     0 419329     0  --:--:--  0:04:03 --:--:-- 542715
+100 99892k   0 99892k   0     0 418970     0  --:--:--  0:04:04 --:--:-- 450662
+100  97.8M   0  97.8M   0     0 418895     0  --:--:--  0:04:04 --:--:-- 406518
+100  98.0M   0  98.0M   0     0 418102     0  --:--:--  0:04:05 --:--:-- 347112
+100  98.2M   0  98.2M   0     0 417311     0  --:--:--  0:04:06 --:--:-- 288105
+100  98.4M   0  98.4M   0     0 416633     0  --:--:--  0:04:07 --:--:-- 281976
+100  98.7M   0  98.7M   0     0 415833     0  --:--:--  0:04:08 --:--:-- 254884
+100  98.8M   0  98.8M   0     0 414843     0  --:--:--  0:04:09 --:--:-- 215697
+100  98.9M   0  98.9M   0     0 413653     0  --:--:--  0:04:10 --:--:-- 194913
+100  99.0M   0  99.0M   0     0 412514     0  --:--:--  0:04:11 --:--:-- 174437
+100  99.2M   0  99.2M   0     0 411344     0  --:--:--  0:04:12 --:--:-- 152636
+100  99.3M   0  99.3M   0     0 410015     0  --:--:--  0:04:13 --:--:-- 124420
+100  99.3M   0  99.3M   0     0 408934     0  --:--:--  0:04:14 --:--:-- 108674
+100  99.5M   0  99.5M   0     0 407651     0  --:--:--  0:04:15 --:--:-- 407651
+100  99.6M   0  99.6M   0     0 406643     0  --:--:--  0:04:16 --:--:-- 122341
+100  99.7M   0  99.7M   0     0 405507     0  --:--:--  0:04:17 --:--:-- 122424
+100  99.8M   0  99.8M   0     0 404473     0  --:--:--  0:04:18 --:--:-- 131237
+100 100.0M   0 100.0M   0     0 403772     0  --:--:--  0:04:19 --:--:-- 154544
+100 100.4M   0 100.4M   0     0 403615     0  --:--:--  0:04:20 --:--:-- 193814
+100 100.9M   0 100.9M   0     0 404324     0  --:--:--  0:04:21 --:--:-- 284924
+100 101.8M   0 101.8M   0     0 406181     0  --:--:--  0:04:22 --:--:-- 440906
+100 102.9M   0 102.9M   0     0 408940     0  --:--:--  0:04:23 --:--:-- 643066
+100 102.9M   0 102.9M   0     0 407694     0  --:--:--  0:04:24 --:--:-- 615182
+100 103.0M   0 103.0M   0     0 406786     0  --:--:--  0:04:25 --:--:-- 577399
+
+added 119 packages in 17s
+
+> @kaicreator/domain-harness@0.11.11 build
+> node ../../scripts/prepare-sdk-bundled-xstate.mjs && node ../../scripts/sdk-capability-catalog.mjs --check && node ../../scripts/clean-sdk-dist.mjs && tsc -p tsconfig.build.json && node ../../scripts/sdk-capability-catalog.mjs --pack
+
+{"status":"SDK_XSTATE_BUNDLE_PREPARED","version":"5.33.2-dh.1","sha256":"905fcf91e69d6f7a91ebe27729bd093cfe858205cf35853c62ffc15d233e03b6","files":132}
+{"status":"SDK_CAPABILITY_CHECK_PASS","values":49,"types":157}
+{"status":"SDK_CAPABILITY_PACK_PASS","values":49,"types":157}
+npm notice
+npm notice 📦  @kaicreator/domain-harness@0.11.11
+npm notice Tarball Contents
+npm notice 18.0kB README.md
+npm notice 10.6kB dist/durable-admission.d.ts
+npm notice 74.6kB dist/durable-admission.js
+npm notice 1.1kB dist/durable-artifact.d.ts
+npm notice 2.0kB dist/durable-artifact.js
+npm notice 8.3kB dist/durable-checkpoint.d.ts
+npm notice 52.7kB dist/durable-checkpoint.js
+npm notice 5.9kB dist/durable-codec.d.ts
+npm notice 34.6kB dist/durable-codec.js
+npm notice 26.3kB dist/durable-contract.d.ts
+npm notice 9.5kB dist/durable-contract.js
+npm notice 2.0kB dist/durable-operation.d.ts
+npm notice 4.7kB dist/durable-operation.js
+npm notice 2.9kB dist/durable-run.d.ts
+npm notice 11.4kB dist/durable-run.js
+npm notice 1.4kB dist/durable-schema.d.ts
+npm notice 17.6kB dist/durable-schema.js
+npm notice 881B dist/durable-storage-budget.d.ts
+npm notice 2.8kB dist/durable-storage-budget.js
+npm notice 14.0kB dist/durable-store.d.ts
+npm notice 400.8kB dist/durable-store.js
+npm notice 4.0kB dist/durable-wait.d.ts
+npm notice 10.9kB dist/durable-wait.js
+npm notice 5.4kB dist/durable-workflow.d.ts
+npm notice 7.5kB dist/durable-workflow.js
+npm notice 6.7kB dist/index.d.ts
+npm notice 2.3kB dist/index.js
+npm notice 3.9kB dist/interaction-protocol.d.ts
+npm notice 9.5kB dist/interaction-protocol.js
+npm notice 4.0kB dist/kernel-lifecycle.d.ts
+npm notice 7.3kB dist/kernel-lifecycle.js
+npm notice 2.9kB dist/model-contract.d.ts
+npm notice 11B dist/model-contract.js
+npm notice 751B dist/model-json.d.ts
+npm notice 8.1kB dist/model-json.js
+npm notice 2.1kB dist/model-wire.d.ts
+npm notice 15.2kB dist/model-wire.js
+npm notice 969B dist/model.d.ts
+npm notice 6.5kB dist/model.js
+npm notice 15.0kB dist/native-workflow-composition.d.ts
+npm notice 48.1kB dist/native-workflow-composition.js
+npm notice 589B dist/semantic-data.d.ts
+npm notice 1.1kB dist/semantic-data.js
+npm notice 2.9kB dist/standard-candidates.d.ts
+npm notice 6.4kB dist/standard-candidates.js
+npm notice 4.5kB dist/standard-clarification.d.ts
+npm notice 9.1kB dist/standard-clarification.js
+npm notice 1.1kB dist/standard-cli.d.ts
+npm notice 6.9kB dist/standard-cli.js
+npm notice 1.8kB dist/standard-decision.d.ts
+npm notice 4.1kB dist/standard-decision.js
+npm notice 3.7kB dist/standard-evidence.d.ts
+npm notice 8.3kB dist/standard-evidence.js
+npm notice 808B dist/standard-expression.d.ts
+npm notice 8.4kB dist/standard-expression.js
+npm notice 2.8kB dist/standard-external-workflow.d.ts
+npm notice 4.4kB dist/standard-external-workflow.js
+npm notice 2.2kB dist/standard-files.d.ts
+npm notice 5.9kB dist/standard-files.js
+npm notice 1.2kB dist/standard-http.d.ts
+npm notice 4.5kB dist/standard-http.js
+npm notice 3.5kB dist/standard-interaction.d.ts
+npm notice 12.8kB dist/standard-interaction.js
+npm notice 957B dist/standard-interactive-recognition.d.ts
+npm notice 653B dist/standard-interactive-recognition.js
+npm notice 1.2kB dist/standard-query.d.ts
+npm notice 3.1kB dist/standard-query.js
+npm notice 2.7kB dist/standard-sqlite.d.ts
+npm notice 16.1kB dist/standard-sqlite.js
+npm notice 2.1kB dist/standard-typed-decision.d.ts
+npm notice 5.5kB dist/standard-typed-decision.js
+npm notice 3.2kB dist/standard-vector-graph.d.ts
+npm notice 9.0kB dist/standard-vector-graph.js
+npm notice 398B dist/standard-workflow-http.d.ts
+npm notice 575B dist/standard-workflow-http.js
+npm notice 1.9kB dist/standard-workflow.d.ts
+npm notice 7.2kB dist/standard-workflow.js
+npm notice 3.1kB dist/workflow-capabilities.d.ts
+npm notice 8.0kB dist/workflow-capabilities.js
+npm notice 10.4kB dist/workflow-managed-contract.d.ts
+npm notice 11B dist/workflow-managed-contract.js
+npm notice 2.1kB dist/workflow-managed-node.d.ts
+npm notice 21.5kB dist/workflow-managed-node.js
+npm notice 14.7kB dist/workflow-managed-runtime.d.ts
+npm notice 58.0kB dist/workflow-managed-runtime.js
+npm notice 4.8kB dist/workflow-memory-context.d.ts
+npm notice 11.4kB dist/workflow-memory-context.js
+npm notice 6.0kB dist/workflow-memory.d.ts
+npm notice 26.0kB dist/workflow-memory.js
+npm notice 6.6kB dist/workflow-region-contract.d.ts
+npm notice 11B dist/workflow-region-contract.js
+npm notice 584B dist/workflow-region-proposal.d.ts
+npm notice 6.4kB dist/workflow-region-proposal.js
+npm notice 2.0kB dist/workflow-region.d.ts
+npm notice 49.7kB dist/workflow-region.js
+npm notice 5.3kB dist/workflow-resource-control.d.ts
+npm notice 14.0kB dist/workflow-resource-control.js
+npm notice 5.4kB dist/workflow-slots.d.ts
+npm notice 18.6kB dist/workflow-slots.js
+npm notice 1.1kB package.json
+npm notice 15.5kB skills/domain-harness-spec/references/application-qualification.md
+npm notice 169.9kB skills/domain-harness-spec/references/capabilities.md
+npm notice 893B skills/domain-harness-spec/references/capabilities/cli.md
+npm notice 1.0kB skills/domain-harness-spec/references/capabilities/database.md
+npm notice 545B skills/domain-harness-spec/references/capabilities/expression.md
+npm notice 540B skills/domain-harness-spec/references/capabilities/http.md
+npm notice 980B skills/domain-harness-spec/references/capabilities/lifecycle.md
+npm notice 1.8kB skills/domain-harness-spec/references/capabilities/query.md
+npm notice 5.1kB skills/domain-harness-spec/references/capabilities/semantic-interaction.md
+npm notice 758B skills/domain-harness-spec/references/capabilities/structured-data.md
+npm notice 30.6kB skills/domain-harness-spec/references/capabilities/workflow.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/assemble-memory-model-request/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/bind-workflow-function/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/bind-workflow-region/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/bounded-expression-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/bounded-query-element/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/clarification-element/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/cli-element/SKILL.md
+npm notice 4.1kB skills/domain-harness-spec/references/components/client-workflow-store-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/compact-memory-context/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/create-workflow-slot/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/default-durable-store-limits/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/durable-rebind-manifest/SKILL.md
+npm notice 3.8kB skills/domain-harness-spec/references/components/durable-workflow-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/execute-durable-operation/SKILL.md
+npm notice 2.5kB skills/domain-harness-spec/references/components/external-workflow-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/generate-memory-model/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/graph-query-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/http-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/http-workflow-transport/SKILL.md
+npm notice 13.7kB skills/domain-harness-spec/references/components/index.json
+npm notice 2.7kB skills/domain-harness-spec/references/components/interaction-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/invalidate-evidence/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/json-reader/SKILL.md
+npm notice 2.7kB skills/domain-harness-spec/references/components/kernel-lifecycle/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/model-element/SKILL.md
+npm notice 5.2kB skills/domain-harness-spec/references/components/native-workflow-context/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/prepare-candidates/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/read-json/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/read-yaml/SKILL.md
+npm notice 5.3kB skills/domain-harness-spec/references/components/README.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/resolve-evidence/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/route-workflow-outcome/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/run-interactive-recognition-handling/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/run-recognition-handling/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/run-workflow-region/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/select-memory-context/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/select-next-decision/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/sq-lite-database-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/sq-lite-database-error/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/standard-workflow-session/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/typed-decision-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/validate-artifact-reference/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/validate-memory-artifact/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/vector-query-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/workflow-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/workflow-endpoint-element/SKILL.md
+npm notice 3.7kB skills/domain-harness-spec/references/components/workflow-memory-element/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/write-json/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/write-yaml/SKILL.md
+npm notice 2.7kB skills/domain-harness-spec/references/components/x-state-workflow-element/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/yaml-reader/SKILL.md
+npm notice 1.5kB skills/domain-harness-spec/references/composition.md
+npm notice 1.7kB skills/domain-harness-spec/references/examples/bound-clarification.mts
+npm notice 334B skills/domain-harness-spec/references/examples/cli.mts
+npm notice 630B skills/domain-harness-spec/references/examples/database.mts
+npm notice 6.4kB skills/domain-harness-spec/references/examples/durable-context.mts
+npm notice 331B skills/domain-harness-spec/references/examples/expression.mts
+npm notice 2.1kB skills/domain-harness-spec/references/examples/host-response-boundary.mts
+npm notice 1.0kB skills/domain-harness-spec/references/examples/interaction.mts
+npm notice 5.0kB skills/domain-harness-spec/references/examples/managed-region.mts
+npm notice 2.1kB skills/domain-harness-spec/references/examples/query-evidence-boundaries.mts
+npm notice 486B skills/domain-harness-spec/references/examples/structured-data.mts
+npm notice 953B skills/domain-harness-spec/references/examples/workflow.mts
+npm notice 7.3kB skills/domain-harness-spec/references/history/DomainHarness_v0.11.0_v0.11.1_NATIVE_REGRESSION_CROSSWALK.md
+npm notice 8.9kB skills/domain-harness-spec/references/specifications/architecture.md
+npm notice 3.0kB skills/domain-harness-spec/references/specifications/composition-trust.md
+npm notice 15.4kB skills/domain-harness-spec/references/specifications/core.md
+npm notice 7.9kB skills/domain-harness-spec/references/specifications/element-package.md
+npm notice 11.7kB skills/domain-harness-spec/references/specifications/engineering-quality.md
+npm notice 2.9kB skills/domain-harness-spec/references/specifications/identity-naming.md
+npm notice 39.2kB skills/domain-harness-spec/references/specifications/lifecycle-workflow.md
+npm notice 5.2kB skills/domain-harness-spec/references/specifications/README.md
+npm notice 20.3kB skills/domain-harness-spec/references/specifications/status-and-decisions.md
+npm notice 7.8kB skills/domain-harness-spec/references/specifications/typescript-profile.md
+npm notice 4.2kB skills/domain-harness-spec/SKILL.md
+npm notice 2.6kB vendor/README.md
+npm notice 484.8kB vendor/xstate-5.33.2-dh.1.tgz
+npm notice 15.1kB vendor/xstate-provenance.json
+npm notice Bundled Dependencies
+npm notice xstate
+npm notice Tarball Details
+npm notice name: @kaicreator/domain-harness
+npm notice version: 0.11.11
+npm notice filename: kaicreator-domain-harness-0.11.11.tgz
+npm notice package size: 1.4 MB
+npm notice unpacked size: 4.6 MB
+npm notice shasum: 917f64ad2d748e1822c3ffad4b0c19a4c98ee4e9
+npm notice integrity: sha512-mr+zV53uoW/1/[...]8lkCT/+ThOX9w==
+npm notice bundled deps: 1
+npm notice bundled files: 0
+npm notice own files: 321
+npm notice total files: 321
+npm notice
+kaicreator-domain-harness-0.11.11.tgz
+{"kind":"core","digest":"5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3","bytes":1412226}
+{"kind":"core","digest":"5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3","bytes":1412226}
+V220_SDK_CORE_SOURCE=7775242a0f7fd9ddcd3a7f6b0b88f94b22b7ccd5
+V220_SDK_CORE_SHA256=5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3

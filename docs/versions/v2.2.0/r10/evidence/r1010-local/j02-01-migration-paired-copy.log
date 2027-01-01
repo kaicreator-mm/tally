@@ -1,0 +1,8 @@
+python.exe : usage: migration.py [-h] --r92-source R92_SOURCE --evidence EVIDENCE
+At <TMP>\tools\j02-validation.ps1:12 char:110
++ ... 0/migration.py' -Body { & $Python tests/v220/nodes/R10/migration.py }
++                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (usage: migratio...idence EVIDENCE:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+migration.py: error: the following arguments are required: --r92-source, --evidence

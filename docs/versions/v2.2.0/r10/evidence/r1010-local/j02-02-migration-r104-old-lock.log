@@ -1,0 +1,9 @@
+python.exe : usage: migration-r104.py [-h] --r104-source R104_SOURCE --evidence EVIDENCE
+At <TMP>\tools\j02-validation.ps1:13 char:117
++ ... n-r104.py' -Body { & $Python tests/v220/nodes/R10/migration-r104.py }
++                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (usage: migratio...idence EVIDENCE:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+                         [--node NODE]
+migration-r104.py: error: the following arguments are required: --r104-source, --evidence

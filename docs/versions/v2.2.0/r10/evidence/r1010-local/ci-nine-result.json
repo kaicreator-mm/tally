@@ -1,0 +1,6 @@
+{
+    "name":  "ci-05-nine-original-entries-fixed-sdk",
+    "command":  "node --test \u003cnine original module-load failure entries\u003e",
+    "exitCode":  1,
+    "durationMs":  3738
+}

@@ -1,0 +1,6 @@
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+R91_INSTALLED_MANAGED_AGENT_PASS {"cliDiscovery":"PASS","providerDirect":"REFERENCE_ONLY","hostDispatch":"PASS_REAL_HTTP_DISPATCH","write":"PASS_REAL_FILE_AND_DIFF","pause":"REFERENCE_ONLY_E01","cancel":"PASS_REAL_HOST_CANCEL_AND_TREE_EXIT","restart":"PASS_HOST_REOPEN_RECONCILE_NO_RESTART","external":"PASS_EXTERNAL_PROCESS_UNAFFECTED","attempts":"PASS_ATTEMPT_AND_RESOURCE_LEDGER","starts":2}

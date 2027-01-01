@@ -1,0 +1,11 @@
+
+> @kaicreator/tally-build@2.2.0 verify:sdk
+> node scripts/v220/sdk-check.mjs
+
+node.exe : SDK_ENV_BLOCKED · need absolute archive and two isolated installation paths
+At line:1 char:1
++ & "<HOME>\AppData\Local\fnm_multishells\31260_1798818791946/node ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (SDK_ENV_BLOCKED...tallation paths:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

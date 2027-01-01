@@ -1,0 +1,27 @@
+file:///<CI_FIX_WORKTREE>/[eval1]:1
+import{writeFileSync}from"node:fs";const r=await fetch(process.argv[1]);if(!r.ok)throw Error("HTTP_"+r.status);const b=Buffer.from(await r.arrayBuffer());if(!b.length||b.length>67108864)throw Error("SOURCE_SIZE");writeFileSync(process.argv[2],b)
+                                                                                                                                                                                                ^
+
+Error: SOURCE_SIZE
+    at file:///<CI_FIX_WORKTREE>/[eval1]:1:193
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.21.0
+file:///<CI_FIX_WORKTREE>/[eval1]:1
+import{writeFileSync}from"node:fs";const r=await fetch(process.argv[1]);if(!r.ok)throw Error("HTTP_"+r.status);const b=Buffer.from(await r.arrayBuffer());if(!b.length||b.length>67108864)throw Error("SOURCE_SIZE");writeFileSync(process.argv[2],b)
+                                                                                                                                                                                                ^
+
+Error: SOURCE_SIZE
+    at file:///<CI_FIX_WORKTREE>/[eval1]:1:193
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.21.0
+file:///<CI_FIX_WORKTREE>/[eval1]:1
+import{writeFileSync}from"node:fs";const r=await fetch(process.argv[1]);if(!r.ok)throw Error("HTTP_"+r.status);const b=Buffer.from(await r.arrayBuffer());if(!b.length||b.length>67108864)throw Error("SOURCE_SIZE");writeFileSync(process.argv[2],b)
+                                                                                                                                                                                                ^
+
+Error: SOURCE_SIZE
+    at file:///<CI_FIX_WORKTREE>/[eval1]:1:193
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.21.0

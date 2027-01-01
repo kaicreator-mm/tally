@@ -1,0 +1,4 @@
+COMMAND=bash scripts/v220/ci-sdk-core.sh
+START=2027-01-01T15:46:35Z
+DURATION_SECONDS=329
+EXIT=0

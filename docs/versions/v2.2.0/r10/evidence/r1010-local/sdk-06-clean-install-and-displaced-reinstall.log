@@ -1,0 +1,15 @@
+
+added 5 packages in 2s
+SDK_DISTRIBUTION_INSTALL_PASS @kaicreator/domain-harness
+node : (node:30052) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to 
+security vulnerabilities, as the arguments are not escaped, only concatenated.
+At <TMP>\tools\ci-sdk-validation.ps1:78 char:3
++   node scripts/v220/sdk-install.mjs $archive (Join-Path $Base 'sdk-bu ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:30052) [D...y concatenated.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+added 5 packages in 3s
+SDK_INSTALLED {"TALLY_SDK_ARCHIVE":"D:\\xDev\\_tmp\\tally-i782-r91-k3\\sdk-download\\dh-sdk-0.11.11-r4-exact.tar.gz","TALLY_SDK_INSTALL":"D:\\xDev\\_tmp\\tally-i783-r1010-k3\\sdk-install","TALLY_SDK_REINSTALL":"D:\\xDev\\_tmp\\tally-i783-r1010-k3\\sdk-reinstall"}

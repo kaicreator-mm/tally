@@ -1,0 +1,5 @@
+
+> @kaicreator/tally-build@2.2.0 verify:runtime
+> node scripts/v220/runtime-gate.mjs
+
+{"ok":true,"findings":[]}

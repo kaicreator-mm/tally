@@ -1,0 +1,162 @@
+[
+    {
+        "name":  "base-00-root-ci",
+        "command":  "npm ci --ignore-scripts --no-audit --no-fund",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:34:17.2502383Z",
+        "ended":  "2027-01-01T15:34:18.4131479Z",
+        "durationMs":  1154
+    },
+    {
+        "name":  "base-01-contracts-ci",
+        "command":  "npm --prefix packages/tally-contracts ci --ignore-scripts --no-audit --no-fund",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:34:18.4302401Z",
+        "ended":  "2027-01-01T15:34:20.2609574Z",
+        "durationMs":  1830
+    },
+    {
+        "name":  "base-02-web-ci",
+        "command":  "npm --prefix apps/tally-web ci --ignore-scripts --no-audit --no-fund",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:34:20.2630980Z",
+        "ended":  "2027-01-01T15:34:27.0835912Z",
+        "durationMs":  6820
+    },
+    {
+        "name":  "base-03-r10-verify",
+        "command":  "node scripts/v220/verify.mjs --task R10",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:34:27.0865866Z",
+        "ended":  "2027-01-01T15:35:42.8264385Z",
+        "durationMs":  75739
+    },
+    {
+        "name":  "base-04-joint-98",
+        "command":  "node --experimental-strip-types --test R10,R91,H10,K03,E01 tests and R81/C06/migrations.test.mjs",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:35:42.8280181Z",
+        "ended":  "2027-01-01T15:36:20.0360883Z",
+        "durationMs":  37208
+    },
+    {
+        "name":  "base-05-web-test-184",
+        "command":  "npm --prefix apps/tally-web test",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:36:20.0390898Z",
+        "ended":  "2027-01-01T15:36:23.0392084Z",
+        "durationMs":  2999
+    },
+    {
+        "name":  "base-06-host-typecheck",
+        "command":  "tsc --noEmit -p apps/tally-host/tsconfig.json",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:36:23.0412073Z",
+        "ended":  "2027-01-01T15:36:35.1026724Z",
+        "durationMs":  12060
+    },
+    {
+        "name":  "base-07-contracts-typecheck",
+        "command":  "tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:36:35.1046724Z",
+        "ended":  "2027-01-01T15:36:37.3707064Z",
+        "durationMs":  2265
+    },
+    {
+        "name":  "base-08-engineering-typecheck",
+        "command":  "tsc --noEmit -p packages/tally-engineering-business/tsconfig.json",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:36:37.3729931Z",
+        "ended":  "2027-01-01T15:36:44.9842185Z",
+        "durationMs":  7611
+    },
+    {
+        "name":  "base-09-web-typecheck",
+        "command":  "tsc --noEmit -p apps/tally-web/tsconfig.json",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:36:44.9862229Z",
+        "ended":  "2027-01-01T15:37:00.8504946Z",
+        "durationMs":  15864
+    },
+    {
+        "name":  "base-10-web-build",
+        "command":  "npm --prefix apps/tally-web run build -- --manifest",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:37:00.8527826Z",
+        "ended":  "2027-01-01T15:37:06.5080048Z",
+        "durationMs":  5655
+    },
+    {
+        "name":  "base-11-runtime-gate",
+        "command":  "node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:37:06.5100041Z",
+        "ended":  "2027-01-01T15:37:07.0089475Z",
+        "durationMs":  498
+    },
+    {
+        "name":  "base-12-cutover-smoke-956",
+        "command":  "node tests/v220/cutover/smoke.mjs",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:37:07.0149461Z",
+        "ended":  "2027-01-01T15:37:43.3217130Z",
+        "durationMs":  36305
+    },
+    {
+        "name":  "base-13-r91-verify",
+        "command":  "node scripts/v220/verify.mjs --task R91",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:37:43.3239177Z",
+        "ended":  "2027-01-01T15:38:30.4324081Z",
+        "durationMs":  47108
+    },
+    {
+        "name":  "base-14-cancel-and-adapter-50",
+        "command":  "node --test E01/isolation E03/adapter H10/dispatch",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:38:30.4344107Z",
+        "ended":  "2027-01-01T15:38:39.9398285Z",
+        "durationMs":  9504
+    },
+    {
+        "name":  "base-15-contracts-test",
+        "command":  "npm --prefix packages/tally-contracts test",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:38:39.9421444Z",
+        "ended":  "2027-01-01T15:38:41.6834114Z",
+        "durationMs":  1741
+    }
+]

@@ -1,0 +1,558 @@
+✔ absent trusted Host denies agent even with selected task (3.2056ms)
+✔ valid trusted Host binds precisely one selected Task and SHA (0.5291ms)
+✔ missing source or issue cannot expose a dispatch key (0.5004ms)
+✔ Linux Secret Service stores only opaque reference, no argv secret (2.4034ms)
+✔ macOS Keychain input is stdin batch only, never process arguments (2.001ms)
+✔ invalid references, injected token text and missing OS keyring fail closed (2.2891ms)
+✔ empty native response is unavailable, not success (0.4264ms)
+✔ creates canonical planned Task Issue without accepting a Claim (5.9566ms)
+✔ on empty repo creates missing canonical labels before Issue (1.1342ms)
+✔ silent label drop returns issue URL and explicit repair state (0.7446ms)
+✔ write permission denied before any Issue effect (1.7356ms)
+✔ mismatched Issue readback cannot report created (0.9222ms)
+✔ invalid request or missing one-shot credential rejects without effect (0.5091ms)
+✔ first-run setup serves without env; POST is same-origin and unprivileged (160.3557ms)
+✔ legacy explicit operator Host pins remain intact at first boot (7.3574ms)
+✔ Setup can create explicit draft Issue only for selected repo, never Agent (135.0527ms)
+✔ managed selection preserves operator mount only at the exact same SHA (20.1427ms)
+✔ corrupt catalog returns bounded 500 instead of crashing loopback server (38.7319ms)
+✔ R156 actual ALM action key survives first-run, setup reentry and source switch (38.5084ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from <CANDIDATE>\packages\tally-engineering-business\src\engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.21.0
+✖ <CANDIDATE>\web\v2\guided-form-http.test.mjs (616.7402ms)
+✔ current qualified selected step can be read (4.0917ms)
+✔ no Host stays unconnected (0.3611ms)
+✔ step refuses stale source, cross-project, revision and unknown fields (1.0062ms)
+✔ unknown/oversized form payloads rejected (0.3858ms)
+✔ issued FormStep constraints reject overflow, forged choices and invalid numeric values (1.4958ms)
+✔ invalid issued answers are denied before invoking selected Host dispatch (0.8847ms)
+✔ no selected Host dispatcher prevents effect (0.4081ms)
+✔ real selected Host dispatch can issue next step without frontend granting PASS (2.1603ms)
+✔ rejected stale form does not reach Host dispatcher (0.5968ms)
+✔ selected Business step is re-read before any dispatch side effect (0.7642ms)
+✔ reordered-key equivalent snapshots are not falsely denied as stale (0.8053ms)
+✔ required fields must be present and nonblank before Host dispatch (0.4202ms)
+✔ Host step and next-step projections drop unrecognized extension fields (1.0842ms)
+✔ initial and next steps retain the complete bounded FormStep contract (3.1258ms)
+✔ missing required field configuration and unknown transitions fail closed (0.6962ms)
+✔ numeric runtime identifiers fail closed on initial and next steps (1.5224ms)
+✔ malformed next-step field metadata cannot be reported as connected success (0.8605ms)
+✔ engine payload with hidden or disabled required fields and optional null dispatches (1.5975ms)
+✔ post-dispatch transport loss preserves UNKNOWN and exactly one send (3.0267ms)
+✔ unqualified post-dispatch outcomes never become safe DENIED (4.9955ms)
+✔ second read failure is DENIED with zero dispatch sends (2.2658ms)
+✔ post-dispatch ACK accessors fail closed without replay (8.1832ms)
+✔ post-dispatch Proxy and projection failures stay UNKNOWN without replay (1.1993ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from <CANDIDATE>\packages\tally-engineering-business\src\engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.21.0
+✖ <CANDIDATE>\web\v2\installed-write-journeys.test.mjs (517.6664ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from <CANDIDATE>\packages\tally-engineering-business\src\engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.21.0
+✖ <CANDIDATE>\web\v2\intake-controller.test.mjs (521.4119ms)
+✔ read mode renders facts and explicit NOT_RUN with zero buttons and zero JSON fields (4.3482ms)
+✔ write mode exposes only typed forms with accessible labels, never raw JSON (1.433ms)
+✔ draft and unverified review proposal stay separate from Host Freeze (0.896ms)
+✔ stale review and blocked state are shown instead of silently passing (0.4824ms)
+✔ DAG panel presents physical claim facts and conflicts, not a static diagram (0.6427ms)
+✔ hostile snapshot content is escaped everywhere (0.7568ms)
+✔ unverified snapshot stays UNKNOWN with no forms (0.4876ms)
+✔ intake-view keeps escaping helpers consistent with journey view (0.7735ms)
+✔ static journey page hosts the intake section with deferred modules only (3.3211ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from <CANDIDATE>\packages\tally-engineering-business\src\engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.21.0
+✖ <CANDIDATE>\web\v2\journey-browser-e2e.test.mjs (532.1051ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from <CANDIDATE>\packages\tally-engineering-business\src\engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.21.0
+✖ <CANDIDATE>\web\v2\journey-controller.test.mjs (561.7074ms)
+✔ Agent/CI eligible work has no Human card and preserves independent layers (4.5252ms)
+✔ genuine Host duty includes exact source and expected evidence readback (0.8107ms)
+✔ HTML and URLs are escaped and no script execution surface is introduced (0.6681ms)
+✔ unverified snapshot stays UNKNOWN with no available action (0.3357ms)
+✔ Task rows match actions by sourceRef, not array position (1.2618ms)
+✔ write mode exposes only real action buttons and native readback (0.5047ms)
+✔ static page contains the real module and no write controls (1.1697ms)
+✔ first-run project A and B persist, switch, pin per-project SHA (516.1426ms)
+✔ reject invalid repo/ref and refuse unprovided new credential (32.8916ms)
+✔ read Github HEAD sends private bearer only to exact repo branch URL (2.7015ms)
+✔ native vault keeps only opaque refs in persisted project state (194.7078ms)
+✔ missing native keyring cannot persist a configured project (47.2489ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from <CANDIDATE>\packages\tally-engineering-business\src\engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.21.0
+✖ <CANDIDATE>\web\v2\maintenance-controller.test.mjs (512.741ms)
+✔ canonical #437 + exact HEAD + old commit tag produces advisory only (5.4313ms)
+✔ source mismatch and branch drift deny before a defect observation (0.6368ms)
+✔ reject forged issue marker, source, issue number or missing identity (1.1562ms)
+✔ edited body with drifted marker digest is refused, never canonical (P1-1) (2.335ms)
+✔ annotated tags resolve commit but a missing/invalid tag never qualifies (1.1435ms)
+✔ GitHub read failures are NOT_RUN-style refusals, not a fabricated candidate (0.6692ms)
+✔ Windows existing local app data location remains unchanged (2.0125ms)
+✖ Linux XDG and macOS Application Support are per user (2.2862ms)
+✔ explicit TALLY_V2_CONFIG_DIR overrides platform defaults (0.3109ms)
+✔ new-project exact K/CAS/FSW candidate publishes ONLY a draft PR (10.7622ms)
+✔ wrong request scope never accesses GitHub or CAS (0.7632ms)
+✔ wrong branch source or missing/altered proof prevents push (2.0128ms)
+✔ lost Git push ACK keeps CAS fence and never retries mutation (3.761ms)
+✔ lost Draft PR POST never creates second PR by blind retry (3.3887ms)
+✔ target mismatches reject Host at creation (0.8969ms)
+✔ no Host mount means no Claim publisher (2.5629ms)
+✔ wrong project/ref/source or missing writer stops before any effect (1.5338ms)
+✔ Task scope mismatch cannot even open CAS store (1.0924ms)
+✔ exact selected Issue → CAS reservation → verified native witness (3.3903ms)
+✔ ambiguous GitHub POST leaves CAS pending; never retry blindly (1.1277ms)
+✔ native preflight refusal cannot reserve CAS or POST (1.1539ms)
+✔ post-publication source or witness drift never records accepted CAS row (1.4435ms)
+✔ post-publish own role duplicate requires live native pair and exact witness (4.049ms)
+✔ post-publish unqualified native BLOCKED reasons cannot promote CAS (2.2106ms)
+✔ post-publish own role duplicate refuses incomplete native facts (4.8065ms)
+✔ unmounted host grants no planned transition (2.4297ms)
+✔ wrong project cannot inherit writer authority (1.0235ms)
+✔ source or selected Issue mismatch rejects before any Host read (1.3083ms)
+✔ only a source-verified planned draft may enter native Host port (4.3328ms)
+✔ non-planned draft cannot open registry (0.4651ms)
+✔ transport error after entering native port stays UNKNOWN, not NOT_RUN (0.6175ms)
+✔ unmounted FSW does not expose Host (1.9529ms)
+✔ exact selected Host pins and one path, no request-controlled path (3.0463ms)
+✔ foreign project/ref/Issue/registry and unsafe path cannot mount (1.5249ms)
+✔ drifted or occupied CAS record cannot be overwritten (0.7704ms)
+✔ CAS write-ack or readback failure never reports FROZEN_VERIFIED (2.0177ms)
+✔ stale, incomplete and throwing native read fail closed (2.6352ms)
+✔ current advisory evidence is viewable but no merge/tag/publish can execute (0.9511ms)
+✔ spurious projection Release PASS cannot become UI observed (0.4387ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from <CANDIDATE>\packages\tally-engineering-business\src\engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.21.0
+✖ <CANDIDATE>\web\v2\release-permit-seam.test.mjs (784.0163ms)
+✔ read-only Release table never grants release based on caller PASS (2.7332ms)
+✔ untrusted source and gate strings are escaped (1.4668ms)
+✔ empty data is explicit NOT_RUN and no enabled controls (0.7214ms)
+✔ verified Host CAS row derives only the comment pin, never Agent authority (2.7183ms)
+✔ no publication or pending reservation cannot activate (0.8374ms)
+✔ foreign row, source, Issue or comment cannot activate (0.6354ms)
+✔ stale explicit Host comment pin cannot be overwritten (0.4426ms)
+✔ new-project FSW digest is derived from exact frozen CAS, no UI pin needed (4.6522ms)
+✔ missing, foreign or altered FSW cannot activate new-project K (1.2875ms)
+✔ valid source and roster errors are distinct (2.5586ms)
+✔ module load failure uses no path or secret (0.4385ms)
+✔ unexpected failure never leaks credentials (0.7965ms)
+✔ host mount failure retains bounded reason code (0.3511ms)
+✔ canonical planned Issue needs trusted Host transition, not Agent (4.3549ms)
+✔ ready Issue reaches existing native preflight without CAS admission (10.804ms)
+✔ wrong Issue or SHA cannot reach native preflight (0.5931ms)
+✔ noncanonical or closed Issue never reaches Host preflight (0.4169ms)
+✔ fake ready preflight authority is not admitted (0.4912ms)
+✔ native draft list is read-only and never promotes to Task (4.8036ms)
+✔ GitHub token cannot read Issues -> explicit disconnected reason (17.3575ms)
+✔ empty real issue page is connected empty draft list, not qualified DAG (2.5782ms)
+✔ foreign and malformed Issue rows never appear (0.5719ms)
+✔ ready native state remains an unqualified draft, stale SHA is explicit (6.322ms)
+✔ missing canonical labels never imply planned or ready (0.5323ms)
+✔ same-origin GET reads a scoped Host action catalog (9.938ms)
+✔ foreign origin and scope cannot read action catalog (0.6337ms)
+✔ dispatch requires exact CSRF and allowlisted request body (1.6069ms)
+✔ unknown route and malformed origin fail closed (0.3984ms)
+✔ HTTP adapter pins scope to immutable selected port and rejects caller override (2.5827ms)
+✔ same-origin task execution GET reads only the selected task lifecycle (0.6135ms)
+✔ task execution GET rejects foreign scope, malformed task and missing Host port (2.7419ms)
+✔ credential-shaped Host fields never reach the HTTP response body (2.3846ms)
+✔ port publishes immutable selected scope for the HTTP boundary (3.4592ms)
+✔ missing Host and foreign scope fail closed (0.7908ms)
+✔ read model exposes a bounded action, never a raw grant or permit (1.2382ms)
+✔ only selected Host can dispatch an exact current admitted action (1.1707ms)
+✔ browser cannot supply a grant, payload or stale revision (0.9802ms)
+✔ candidate Claim or unsigned permit cannot grant an effect (0.7917ms)
+✔ stale second read refuses dispatch (0.6707ms)
+✔ cross-project, malformed Host results and attempted PASS elevation rejected (17.0702ms)
+✔ lost dispatch acknowledgement does not claim success or retry (6.6994ms)
+✔ UI cannot invent Task creation or CAS Claim publication as Business intents (13.7985ms)
+✔ Host action kinds map only to existing selected Business intents (0.7733ms)
+✔ task execution read is selected-source scoped and exposes only bounded lifecycle evidence (8.2187ms)
+✔ task execution read keeps missing source UNKNOWN and refuses foreign or unsafe evidence (1.6668ms)
+✔ task execution permits absent telemetry only as explicit nulls (0.3659ms)
+✔ runtime numeric Host and request action identifiers fail closed without dispatch (1.2438ms)
+✔ dispatch receipt accepts only canonical same-repository issue or pull comment URLs (2.3467ms)
+✔ credential-shaped action ids, providers, attempts and summaries fail closed (1.3059ms)
+✔ unexpected sensitive source keys never pass the read projections (0.4264ms)
+✔ published source/execution projections are reconstructed allowlists (1.4068ms)
+✔ task execution candidate PR references are length bounded (0.8044ms)
+✔ only GET is permitted; zero mutations from non-GET (4.1732ms)
+✔ valid GET shows a qualified empty selected Host roster, not inferred Task PASS (17.2349ms)
+✔ GET rejects unknown params and duplicate query keys (0.7259ms)
+✔ untrusted UI cannot override selected source identity (0.5048ms)
+✔ no trusted source resolver is a construction error (1.1504ms)
+✔ unavailable Host stays UNKNOWN without fabricating an empty roster (0.8972ms)
+✔ trusted selected Host roster and public read generate partial, never PASS (16.6361ms)
+✔ absence of roster API or a failed read cannot become zero attempts (0.6997ms)
+✔ unsupported selected Host index blocks without SQLite fallback (0.5676ms)
+✔ public observation storage gap does not grant complete history (0.5341ms)
+✔ broken cursor / repetition and network failure remain incomplete (0.7311ms)
+✔ optional ADS failure cannot block essential attempt source (1.2011ms)
+✔ DH public pull cursor paginates with afterCursor and exact stream, not inferred status (9.6822ms)
+✔ DH explicit CURSOR_INVALID gap stays incomplete, never silently empty (10.1362ms)
+✔ native-looking but legacy status/observations page is rejected (0.8082ms)
+✔ a regressing public highWatermark cannot turn truncated history into complete evidence (5.089ms)
+✔ frozen roster drives native C and keeps version SHA separate from Task Claim SHA (10.2227ms)
+✔ nested dag projection carries the verified coverage and freeze provenance (1.1593ms)
+✔ missing native dependency remains visible and is never inferred as complete (9.2406ms)
+✔ a planned-only dependency is visible and prevents native-complete coverage (10.7539ms)
+✔ partial selected native Task roster refuses complete coverage (7.3801ms)
+✔ candidate-only Claim is visible but never counted as accepted (7.9197ms)
+✔ accepted CAS Claim does not imply Web responsibility or Kernel admission (5.426ms)
+✔ forged VERIFIED responsibility on NOT_CLAIMED readback denies the roster (0.8734ms)
+✔ forged responsibility fields on NOT_VERIFIED readback deny the roster (6.4663ms)
+✔ ACCEPTED with NOT_VERIFIED responsibility must not carry an activeOperator (1.4603ms)
+✔ explicit NOT_VERIFIED responsibility with null operator stays qualified (2.8279ms)
+✔ ACCEPTED with VERIFIED responsibility keeps exact WEB operator identity checks (5.2656ms)
+✔ Claim subject SHA cannot be replaced with the version branch SHA (0.3593ms)
+✔ candidate-only, self-loop and cyclic frozen DAG refuse qualification (0.3684ms)
+✔ out-of-roster native edge, duplicate task and stale source deny (0.5754ms)
+✔ frozen DAG changing between reads refuses qualification (0.4806ms)
+✔ foreign scope cannot read Host (0.1893ms)
+✔ missing Owner approval or independent reviewer denies frozen roster (0.3088ms)
+✔ wrong source SHA, Task Pack blob, review reference or Owner approval denies the frozen roster (0.6934ms)
+✔ A2 dual-Epoch roster: witnessed CURRENT_STRUCTURAL_COMPATIBLE keeps epochs and claims separate (1.4217ms)
+✔ A2 dual-Epoch roster: S1==S0 same-source reuse is qualified without a witness (0.4649ms)
+✔ A2 dual-Epoch roster: unwitnessed descendant stays honest HISTORICAL_VERIFIED_CURRENT_STALE (0.3663ms)
+✔ A2 dual-Epoch roster: compatibility is never manufactured without a valid witness projection (0.4085ms)
+✔ A2 dual-Epoch roster: reader denials pass through and tampering fails closed (1.1349ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from <CANDIDATE>\packages\tally-engineering-business\src\engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.21.0
+✖ <CANDIDATE>\web\v2\version-task-dag-host-http.test.mjs (730.7995ms)
+✔ candidate validation keeps the prior release immutable and missing release UNKNOWN (4.445ms)
+✔ independent review freeze lands once in the Host CAS and replays exactly (3.006ms)
+✔ learning provenance derives from existing public ADS reports only (2.2624ms)
+✔ learning decision and later independent outcome are ledger-gated and idempotent (12.4699ms)
+✔ full governed publish: claim, write-set, frozen review, publish and readback (8.9933ms)
+✔ missing claim, write-set, review record or transport fails closed (2.1345ms)
+✔ host pin refuses cross-issue, stale source and malformed digests first (1.8056ms)
+✔ safe replay admits the intent but keeps the GitHub effect NOT_RUN (1.7545ms)
+✔ lost ACK stays UNKNOWN and a later run reconciles without duplicates (15.7176ms)
+✔ #432 title trims the 160-char slice so a whitespace cut point stays transport-valid (0.6207ms)
+✔ #432 deterministic transport-input validation refuses hostile shapes (0.5124ms)
+✔ #432 whitespace-cut candidate publishes exactly once; no invalid pending row ever exists (1.5363ms)
+✔ #432 trusted zero-POST attestation recovers the genuine pending exactly once; without it stays UNKNOWN (4.0701ms)
+✔ #432 cross-SHA re-admission stays fail-closed: stale source refuses before recovery, CAS or POST (5.684ms)
+✔ #432-R2 replayed TRUE old-A zero-POST proof after B lost ACK never posts C (2.8669ms)
+✔ #432-R2 existing reservation: a later exact marker readback reconciles B without any POST (3.1423ms)
+✔ #432-R2 pending identity is fully bound: any source/issue/marker/title/flag/timestamp mismatch fails closed (15.455ms)
+✔ #432-R2 attestation binds attempt identity and immutable evidence to the exact pending envelope (10.1268ms)
+✔ #432-R2 genuine legacy trailing-space pending title recovers; near-miss legacy shapes refuse (9.3394ms)
+✔ #432-R2 concurrent recovery attempts resolve exactly one CAS winner; the loser never POSTs (2.4094ms)
+✔ #432-R2 leftover reservation without a pending row blocks a fresh POST as UNKNOWN (1.135ms)
+﹣ J219 sealed producer + real K consumer replay (physical DH v0.10.3 run) (0.1607ms) # set J219_REPLAY=1 and DH_V0103=<DH v0.10.3 checkout> to run the physical replay
+✔ Task 219 frozen write-set binding names the admitted Host path (1.6285ms)
+✔ #219 producer business provides seals every declared business intent (7.6954ms)
+✔ #219 candidate draft requires accepted claim and FSW, and is create-only (1.2075ms)
+✔ #219 Host candidate freeze requires twice witnessed distinct roles and fenced CAS (3.3587ms)
+✔ #219 Host ReviewWitness refuses a same operator and any untrusted/absent source (1.1106ms)
+✔ #219 name-only legacy candidate cannot publish without separately frozen review proof (0.6935ms)
+✔ #219 fence-time Claim/FSW revocation refuses CAS without Review Proof (1.3128ms)
+✔ #219 Host freeze accepts the real merged C immutable ReviewWitness and records proof (4.3611ms)
+✔ #219 Host freeze completes end-to-end once the C transport carries the witness instant (1.6032ms)
+✔ #219 Host freeze refuses a witness verdict that changes across the fence (1.521ms)
+✔ #219 live publication authority rejects revoked review, role, FSW or version (3.2333ms)
+✔ #219 publication checks C witness again while fenced, before pending CAS (0.8463ms)
+✔ #219 pending zero matches or GitHub search error stays UNKNOWN, never POST (1.9501ms)
+✔ #219 shim keeps every reachable lost-ACK reason UNKNOWN and refuses non-token reasons (5.6591ms)
+✔ #219 selected K role-env and exact FSW checker reject forged path sets (4.32ms)
+✔ #219 shared fence preserves failed RELEASED acknowledgement as UNKNOWN (3.8596ms)
+✔ full governed effect: claim, write-set, frozen review, publish and canonical readback (4.4167ms)
+✔ missing claim, write-set, freeze record or transport fails closed with bounded reasons (1.1493ms)
+✔ digest or reviewer mismatch against the frozen record refuses (0.7408ms)
+✔ host pin refuses cross-issue, stale source and malformed input before any verification (0.6144ms)
+✔ safe replay admits the intent but keeps the GitHub effect explicitly NOT_RUN (0.5113ms)
+✔ publish failure stays UNKNOWN and never fabricates a verified project (0.9909ms)
+✔ freeze writes one CAS record only after an independent review (1.5519ms)
+﹣ T210 sealed producer + real K consumer replay (physical DH v0.10.3 run) (0.2089ms) # set T210_REPLAY=1 and DH_V0103=<DH v0.10.3 checkout> to run the physical replay
+✔ #312 trusted Host persists immutable draft digest (not caller), then CAS freezes witnessed source (4.993ms)
+✔ #312 Host cannot freeze UI-only reviewer string without accepted draft and two roles (1.1871ms)
+✔ #312 Host no shared physical fence, edited/missing witness or moved source stays UNKNOWN (1.0913ms)
+✔ #312 Host ACK-loss after CAS write remains UNKNOWN, no fake receipt or Task PASS (1.2885ms)
+✔ #312 Host rejects a falsely positive C status with missing coordinate binding (1.0584ms)
+✔ #312 second witness read inside shared fence catches comment edit with zero Freeze CAS (1.0788ms)
+✔ #312 Host binds the real GitHub C witness validator when only octokit is injected (4.9831ms)
+✔ #312 Host refuses malformed draft shapes before any persistence (0.8239ms)
+﹣ T312 selected K physical replay: two intents, shared SQLite fence, fail-closed negatives (0.1337ms) # set T312_REPLAY=1 and DH_V0103=<pinned DH v0.10.3 checkout> to run the physical replay
+✔ #312 Host accepts K-kernel data-only (null-prototype) draft payloads (0.7559ms)
+✔ #312/E0 shared effect-fence schema pin: one key, one schema, both lanes (1.8894ms)
+✔ Linux and Node22 never claim Windows installed acceptance (8.915ms)
+✔ no real separate Hidden verifier blocks before probes (1.0863ms)
+✔ eight reported Host receipts remain unqualified until independent RQ (3.5518ms)
+✔ missing, stale and thrown Host probes fail closed and stop subsequent checks (1.1158ms)
+✔ legacy Builder build keeps historical sealed source (2.755ms)
+✔ selected new repository, task, ref and candidate are one BUILD identity (1.494ms)
+✔ target-specific Claim cannot silently use historical Builder BUILD (9.2534ms)
+✔ selected Builder and accepted Claim target must bind same Issue (0.9822ms)
+✔ partial/foreign/candidate traversal selected target denied (0.5771ms)
+✔ new selected Builder needs exact frozen CAS row and candidate (2.6764ms)
+✔ legacy demo target unchanged only when no selected source supplied (2.4532ms)
+✔ new project and Issue produce one immutable sealed Claim key (0.7091ms)
+✔ partial/injection/invalid selected target refuses before BUILD (2.3671ms)
+✔ source-pinned BUILD C rechecks exact Issue, SHA and CAS Claim key (34.8881ms)
+✔ BUILD catches mismatched external provider target before sealing digest (2.6994ms)
+✔ selected BUILD only writes a source/Issue/SHA/content pin (143.673ms)
+✔ cross-repository, wrong issue, SHA and candidate are rejected (46.6669ms)
+✔ sealed app and runtime script mutations fail before Host launch (74.1688ms)
+✔ partial selected BUILD target cannot generate manifest (13.5995ms)
+✔ host composition drives the full pre-freeze chain through one selected C port (25.5582ms)
+✔ host refuses edited witness comments and pack identity drift (1.5911ms)
+✔ Host VERSION_ONLY mode admits structural CAS but no historical FSW backfill (4.5238ms)
+✔ host configuration is trusted-env-only and closes the store per call (5.6428ms)
+✔ Host identity follows selected GitHub repository and main branch (1.005ms)
+node:internal/modules/package_json_reader:331
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@kaicreator/domain-harness' imported from <CANDIDATE>\packages\tally-engineering-business\src\engineering.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.21.0
+✖ packages\tally-engineering-business\test\business-policy.test.mjs (473.1092ms)
+✔ canonical publish verifies exact create plus canonical readback (7.285ms)
+✔ input and transport refusals never fabricate a published issue (1.8554ms)
+✔ reconcile search distinguishes absent, single match and identity conflict (1.9653ms)
+✔ single-issue readback verifies title, open state and marker body (2.6328ms)
+✔ marker derivation requires an exact candidate digest (0.6108ms)
+✔ module holds no credential surface and stays repository-pinned (0.3676ms)
+✔ #219 source-qualified official IssueComment ReviewWitness is read-only and not Task approval (2.1305ms)
+✔ #219 review witness refuses missing Claims, same process, same-second edits and forged identity (5.3873ms)
+✔ #417 officially merged two-parent source qualifies: merge-is-live and ahead-only descendant (1.8799ms)
+✔ #417 merged source re-read under a Host fence stays verified while the witness is untouched (3.1772ms)
+✔ #417 witness edited between Host fence reads fails closed on re-read (1.4696ms)
+✔ #417 merged source rejects squash/rebase and any non-two-parent merge (3.7748ms)
+✔ #417 merged source rejects wrong parent order and identity (1.3369ms)
+✔ #417 merged source rejects unavailable or malformed merge commit (0.4754ms)
+✔ #417 merged source rejects closed-unmerged and inconsistent merged flags (0.5168ms)
+✔ #417 merged source rejects wrong repo, branch, base, head tree and stale live (0.7621ms)
+✔ #417 merged source rejects stale, divergent or unverifiable ancestry (1.7954ms)
+✔ #417 OPEN current-base path stays green alongside merged qualification (0.6525ms)
+✔ canonical observation projects to bounded read model without authority (5.7969ms)
+✔ malformed observations fail closed with bounded reasons (1.7042ms)
+✔ cross-repo readback and hostile clients refuse before any fact is trusted (1.5047ms)
+✔ pinned sources and exact project-title readback become observed facts (6.8217ms)
+✔ transport failures map to bounded reasons and never fabricate observation time (1.4078ms)
+✔ invalid requests refuse without any client call (2.1402ms)
+✔ #312 canonical unedited review with same GitHub login but independent processes qualifies only source (4.7977ms)
+✔ #312 same-second edited comment is refused by official GraphQL edit provenance (8.2834ms)
+✔ #312 real GitHub IssueComment fullDatabaseId > 32-bit Int binds losslessly (1.7835ms)
+✔ #312 missing/fake Claims and shared operator or writer fail before GitHub HTTP (0.988ms)
+✔ #312 forged, edited, misbound and non-PASS witness fails closed (2.0094ms)
+✔ #312 source/Pack/FSW/HEAD/Tree/Base drift and Github denial refuse (1.1839ms)
+✔ #312 immutable first POST then server-assigned GET comment ref is derivable without edits (2.0751ms)
+✔ #312 GitHub PR/commit/tree/base/branch API truth outranks matching body and caller (1.2846ms)
+✔ #312 real-style merged source provenance: 2-parent git merge qualifies current review, never release (3.2921ms)
+✔ #312 wrong merge provenance, squash/rebase and stale branch cannot qualify current Host (3.7734ms)
+ℹ tests 318
+ℹ suites 0
+ℹ pass 305
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 2078.9302
+
+✖ failing tests:
+
+test at web\v2\guided-form-http.test.mjs:1:1
+✖ <CANDIDATE>\web\v2\guided-form-http.test.mjs (616.7402ms)
+  'test failed'
+
+test at web\v2\installed-write-journeys.test.mjs:1:1
+✖ <CANDIDATE>\web\v2\installed-write-journeys.test.mjs (517.6664ms)
+  'test failed'
+
+test at web\v2\intake-controller.test.mjs:1:1
+✖ <CANDIDATE>\web\v2\intake-controller.test.mjs (521.4119ms)
+  'test failed'
+
+test at web\v2\journey-browser-e2e.test.mjs:1:1
+✖ <CANDIDATE>\web\v2\journey-browser-e2e.test.mjs (532.1051ms)
+  'test failed'
+
+test at web\v2\journey-controller.test.mjs:1:1
+✖ <CANDIDATE>\web\v2\journey-controller.test.mjs (561.7074ms)
+  'test failed'
+
+test at web\v2\maintenance-controller.test.mjs:1:1
+✖ <CANDIDATE>\web\v2\maintenance-controller.test.mjs (512.741ms)
+  'test failed'
+
+test at web\v2\portable-config-dir.test.mjs:10:1
+✖ Linux XDG and macOS Application Support are per user (2.2862ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '\\tmp\\config\\tally\\v2'
+  - '/tmp/config/tally/v2'
+  
+      at TestContext.<anonymous> (file:///<CANDIDATE>/web/v2/portable-config-dir.test.mjs:11:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\\tmp\\config\\tally\\v2',
+    expected: '/tmp/config/tally/v2',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at web\v2\release-permit-seam.test.mjs:1:1
+✖ <CANDIDATE>\web\v2\release-permit-seam.test.mjs (784.0163ms)
+  'test failed'
+
+test at web\v2\version-task-dag-host-http.test.mjs:1:1
+✖ <CANDIDATE>\web\v2\version-task-dag-host-http.test.mjs (730.7995ms)
+  'test failed'
+
+test at packages\tally-engineering-business\test\business-policy.test.mjs:1:1
+✖ packages\tally-engineering-business\test\business-policy.test.mjs (473.1092ms)
+  'test failed'

@@ -1,0 +1,1 @@
+DRIVER_FAILURE: the first inline PowerShell attempt was wrapped in Bash double quotes, so Bash expanded $sw and $code before PowerShell parsing. PowerShell reported ParserError and node was not executed. Moved the identical command to a .ps1 file before the actual rerun; this is a validation-driver invocation failure, not a product result.

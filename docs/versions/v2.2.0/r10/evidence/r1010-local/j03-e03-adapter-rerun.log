@@ -1,0 +1,32 @@
+✔ wire tampering or stale help fails before binding or spawning (47.8423ms)
+✔ codex controlled transport receives exactly visible bytes once (166.1932ms)
+✔ zcode controlled transport receives exactly visible bytes once (165.5335ms)
+✔ denied authority, command drift, unapproved flags and unsafe models fail closed (30.5771ms)
+✔ ZCode pins its configured model without inventing an unsupported CLI model flag (58.5916ms)
+✔ no work is not success and out-of-grant writes are rejected (442.6122ms)
+✔ timeout waits for exit and never relaunches (84.6819ms)
+✔ only bounded approved tool references are projected (1.6ms)
+✔ H08 holds one redacted observation even after receipt reconciliation (357.0839ms)
+✔ reconciliation cannot copy a previous receipt to a different claim, generation or subject (195.8379ms)
+✔ a permit revoked during inspection cannot archive a result (158.2327ms)
+✔ prerelease and build tags are pinned literally (31.1279ms)
+✔ cancellation remains terminal after the timeout budget and preserves cancelled projection metadata (169.3041ms)
+✔ reconciliation backfills an old unfinished Attempt before archiving its result (166.8427ms)
+✔ OS-specific exit codes are normalized to the Attempt contract without hiding failure (81.3119ms)
+✔ repeated reconciliation of a finished Attempt is read-only (150.7571ms)
+✔ a concurrent finished transition during backfill is idempotent (186.1234ms)
+✔ a finished cancellation never blocks the terminal cancel observation (152.6033ms)
+✔ H03 Codex profile passes through E03 and E01 unmodified (455.984ms)
+✔ I01 workflow permit binding request (168.7352ms)
+✔ I01 workflow permit binding claim (172.6404ms)
+✔ I01 workflow permit binding operation (197.3543ms)
+✔ I01 workflow permit binding mutated (156.2765ms)
+✔ I01 workflow permit binding none (287.1491ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4973.2289
