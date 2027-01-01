@@ -11,9 +11,14 @@ BUSINESS_CORE="packages/tally-engineering-business/dist/vendor/$CORE_NAME"
 if [ ! -f "$HOST_CORE" ]; then
   work="$(mktemp -d)"
   trap 'rm -rf "$work"' EXIT
-  curl --fail --location --retry 3 --proto '=https' --tlsv1.2 \
-    "https://codeload.github.com/kaicreator-mm/domain-harness/tar.gz/$SOURCE" \
-    --output "$work/source.tar.gz"
+  for attempt in 1 2 3; do
+    if node --input-type=module -e 'import{writeFileSync}from"node:fs";const r=await fetch(process.argv[1]);if(!r.ok)throw Error("HTTP_"+r.status);const b=Buffer.from(await r.arrayBuffer());if(!b.length||b.length>536870912)throw Error("SOURCE_SIZE");writeFileSync(process.argv[2],b)' \
+      "https://codeload.github.com/kaicreator-mm/domain-harness/tar.gz/$SOURCE" "$work/source.tar.gz"; then
+      break
+    fi
+    test "$attempt" -lt 3
+    sleep "$attempt"
+  done
   mkdir "$work/source"
   tar -xzf "$work/source.tar.gz" -C "$work/source" --strip-components=1
   test "$(sha256sum "$work/source/package.json" | cut -d' ' -f1)" = c9eab4f5095efb35c7ea1e21303c6371a23b6e6d55e711ea9f883c24fc513bc9
