@@ -1,6 +1,6 @@
 # R11-A01 Mutation Matrix
 
-All inputs are synthetic. Source identity: `8e05f0adac364d6825f76af264d5095e05e5e38b`.
+All inputs are synthetic. Source identity: `bbeff878254031bd6aa69a58e6a95fdd046bafd2`.
 
 | Field / condition | Expected | Actual |
 |---|---|---|
@@ -35,6 +35,8 @@ All inputs are synthetic. Source identity: `8e05f0adac364d6825f76af264d5095e05e5
 | INCOMPLETE without explicit reason | Rejected | PASS |
 | Duplicate keys at any DTO JSON entry | Rejected | PASS |
 | R10 legacy-plan digest | Bound into new RunSpec without old-plan writes | PASS |
+| Terminal/step conflict across a sequence gap | CONFLICT before READ_REQUIRED | PASS |
+| LOST terminal event without evidence | CONFLICT; evidenced terminal accepted | PASS |
 | Previously locked v1 DTO | Readable byte-for-byte; wrong lock rejected | PASS |
 | Same RunEvent content | IDEMPOTENT | PASS |
 | Same sequence with different content | CONFLICT | PASS |
