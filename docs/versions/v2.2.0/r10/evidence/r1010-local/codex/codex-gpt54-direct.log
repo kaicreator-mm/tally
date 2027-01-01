@@ -1,0 +1,17 @@
+Reading additional input from stdin...
+OpenAI Codex v0.143.0
+--------
+workdir: <R91_TMP>\final-local\codex-gpt54-zo9jZj
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2c552-8634-7623-92be-b293b3838d18
+--------
+user
+Create exactly codex.txt containing only CODEX_R91_OK. Do not modify or create any other file. Do not use git or network tools.
+warning: Skill descriptions were shortened to fit the 2% skills context budget. Codex can still see every skill, but some descriptions are shorter. Disable unused skills or plugins to leave more room for the rest.
+ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'gpt-5.4' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}
+ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'gpt-5.4' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}

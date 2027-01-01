@@ -1,0 +1,27 @@
+
+> @kaicreator/tally-web@0.1.0 build
+> node ../../scripts/v220/package/build.mjs --manifest
+
+vite v6.0.7 building for production...
+transforming...
+✓ 176 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             0.47 kB │ gzip:   0.33 kB
+dist/.vite/manifest.json                    0.55 kB │ gzip:   0.24 kB
+dist/assets/index-D20XWQat.css             63.95 kB │ gzip:  11.48 kB
+dist/assets/ElementDirectory-C5wA-0wx.js   38.38 kB │ gzip:   5.84 kB
+dist/assets/index-CndqXu1H.js             705.93 kB │ gzip: 243.81 kB
+node.exe : 
+At line:1 char:1
++ & "<HOME>\AppData\Local\fnm_multishells\14784_1798817656500/node ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: 
+https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.09s

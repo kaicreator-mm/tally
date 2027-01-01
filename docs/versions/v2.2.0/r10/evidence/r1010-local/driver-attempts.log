@@ -1,0 +1,7 @@
+R10.10 validation-only driver attempts; none is a product assertion failure.
+
+1. The first inline R10 rerun used Bash double quotes around PowerShell, expanding $sw/$code before parsing. Node was not executed. A .ps1 rerun produced R10 36/36 exit 0.
+2. The inline locked-install wrapper likewise expanded $LASTEXITCODE and printed a PowerShell '-ne not recognized' driver error after npm ci. The actual npm ci completed and the separately logged node command produced 103/103; this wrapper error is retained and not counted as a test result.
+3. One appended result JSON had a PowerShell UTF-8 BOM. It was parsed, normalized to UTF-8 without BOM, and all archived JSON then parsed successfully.
+4. The Woodpecker live page returned 'not allowed to access this repository' and redirected to Sign in. No authentication bypass was attempted. GitHub commit status and Drive originals remain the CI evidence channel.
+5. Migration scripts initially lacked required source/evidence arguments, and general-ui.py was incorrectly invoked without its Host-provided origin/password. Correct locked-source reruns are archived separately.

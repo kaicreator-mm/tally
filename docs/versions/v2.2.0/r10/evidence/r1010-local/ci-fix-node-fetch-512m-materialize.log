@@ -1,0 +1,221 @@
+
+added 119 packages in 8s
+
+> @kaicreator/domain-harness@0.11.11 build
+> node ../../scripts/prepare-sdk-bundled-xstate.mjs && node ../../scripts/sdk-capability-catalog.mjs --check && node ../../scripts/clean-sdk-dist.mjs && tsc -p tsconfig.build.json && node ../../scripts/sdk-capability-catalog.mjs --pack
+
+{"status":"SDK_XSTATE_BUNDLE_PREPARED","version":"5.33.2-dh.1","sha256":"905fcf91e69d6f7a91ebe27729bd093cfe858205cf35853c62ffc15d233e03b6","files":132}
+{"status":"SDK_CAPABILITY_CHECK_PASS","values":49,"types":157}
+{"status":"SDK_CAPABILITY_PACK_PASS","values":49,"types":157}
+npm notice
+npm notice 📦  @kaicreator/domain-harness@0.11.11
+npm notice Tarball Contents
+npm notice 18.0kB README.md
+npm notice 10.6kB dist/durable-admission.d.ts
+npm notice 74.6kB dist/durable-admission.js
+npm notice 1.1kB dist/durable-artifact.d.ts
+npm notice 2.0kB dist/durable-artifact.js
+npm notice 8.3kB dist/durable-checkpoint.d.ts
+npm notice 52.7kB dist/durable-checkpoint.js
+npm notice 5.9kB dist/durable-codec.d.ts
+npm notice 34.6kB dist/durable-codec.js
+npm notice 26.3kB dist/durable-contract.d.ts
+npm notice 9.5kB dist/durable-contract.js
+npm notice 2.0kB dist/durable-operation.d.ts
+npm notice 4.7kB dist/durable-operation.js
+npm notice 2.9kB dist/durable-run.d.ts
+npm notice 11.4kB dist/durable-run.js
+npm notice 1.4kB dist/durable-schema.d.ts
+npm notice 17.6kB dist/durable-schema.js
+npm notice 881B dist/durable-storage-budget.d.ts
+npm notice 2.8kB dist/durable-storage-budget.js
+npm notice 14.0kB dist/durable-store.d.ts
+npm notice 400.8kB dist/durable-store.js
+npm notice 4.0kB dist/durable-wait.d.ts
+npm notice 10.9kB dist/durable-wait.js
+npm notice 5.4kB dist/durable-workflow.d.ts
+npm notice 7.5kB dist/durable-workflow.js
+npm notice 6.7kB dist/index.d.ts
+npm notice 2.3kB dist/index.js
+npm notice 3.9kB dist/interaction-protocol.d.ts
+npm notice 9.5kB dist/interaction-protocol.js
+npm notice 4.0kB dist/kernel-lifecycle.d.ts
+npm notice 7.3kB dist/kernel-lifecycle.js
+npm notice 2.9kB dist/model-contract.d.ts
+npm notice 11B dist/model-contract.js
+npm notice 751B dist/model-json.d.ts
+npm notice 8.1kB dist/model-json.js
+npm notice 2.1kB dist/model-wire.d.ts
+npm notice 15.2kB dist/model-wire.js
+npm notice 969B dist/model.d.ts
+npm notice 6.5kB dist/model.js
+npm notice 15.0kB dist/native-workflow-composition.d.ts
+npm notice 48.1kB dist/native-workflow-composition.js
+npm notice 589B dist/semantic-data.d.ts
+npm notice 1.1kB dist/semantic-data.js
+npm notice 2.9kB dist/standard-candidates.d.ts
+npm notice 6.4kB dist/standard-candidates.js
+npm notice 4.5kB dist/standard-clarification.d.ts
+npm notice 9.1kB dist/standard-clarification.js
+npm notice 1.1kB dist/standard-cli.d.ts
+npm notice 6.9kB dist/standard-cli.js
+npm notice 1.8kB dist/standard-decision.d.ts
+npm notice 4.1kB dist/standard-decision.js
+npm notice 3.7kB dist/standard-evidence.d.ts
+npm notice 8.3kB dist/standard-evidence.js
+npm notice 808B dist/standard-expression.d.ts
+npm notice 8.4kB dist/standard-expression.js
+npm notice 2.8kB dist/standard-external-workflow.d.ts
+npm notice 4.4kB dist/standard-external-workflow.js
+npm notice 2.2kB dist/standard-files.d.ts
+npm notice 5.9kB dist/standard-files.js
+npm notice 1.2kB dist/standard-http.d.ts
+npm notice 4.5kB dist/standard-http.js
+npm notice 3.5kB dist/standard-interaction.d.ts
+npm notice 12.8kB dist/standard-interaction.js
+npm notice 957B dist/standard-interactive-recognition.d.ts
+npm notice 653B dist/standard-interactive-recognition.js
+npm notice 1.2kB dist/standard-query.d.ts
+npm notice 3.1kB dist/standard-query.js
+npm notice 2.7kB dist/standard-sqlite.d.ts
+npm notice 16.1kB dist/standard-sqlite.js
+npm notice 2.1kB dist/standard-typed-decision.d.ts
+npm notice 5.5kB dist/standard-typed-decision.js
+npm notice 3.2kB dist/standard-vector-graph.d.ts
+npm notice 9.0kB dist/standard-vector-graph.js
+npm notice 398B dist/standard-workflow-http.d.ts
+npm notice 575B dist/standard-workflow-http.js
+npm notice 1.9kB dist/standard-workflow.d.ts
+npm notice 7.2kB dist/standard-workflow.js
+npm notice 3.1kB dist/workflow-capabilities.d.ts
+npm notice 8.0kB dist/workflow-capabilities.js
+npm notice 10.4kB dist/workflow-managed-contract.d.ts
+npm notice 11B dist/workflow-managed-contract.js
+npm notice 2.1kB dist/workflow-managed-node.d.ts
+npm notice 21.5kB dist/workflow-managed-node.js
+npm notice 14.7kB dist/workflow-managed-runtime.d.ts
+npm notice 58.0kB dist/workflow-managed-runtime.js
+npm notice 4.8kB dist/workflow-memory-context.d.ts
+npm notice 11.4kB dist/workflow-memory-context.js
+npm notice 6.0kB dist/workflow-memory.d.ts
+npm notice 26.0kB dist/workflow-memory.js
+npm notice 6.6kB dist/workflow-region-contract.d.ts
+npm notice 11B dist/workflow-region-contract.js
+npm notice 584B dist/workflow-region-proposal.d.ts
+npm notice 6.4kB dist/workflow-region-proposal.js
+npm notice 2.0kB dist/workflow-region.d.ts
+npm notice 49.7kB dist/workflow-region.js
+npm notice 5.3kB dist/workflow-resource-control.d.ts
+npm notice 14.0kB dist/workflow-resource-control.js
+npm notice 5.4kB dist/workflow-slots.d.ts
+npm notice 18.6kB dist/workflow-slots.js
+npm notice 1.1kB package.json
+npm notice 15.5kB skills/domain-harness-spec/references/application-qualification.md
+npm notice 169.9kB skills/domain-harness-spec/references/capabilities.md
+npm notice 893B skills/domain-harness-spec/references/capabilities/cli.md
+npm notice 1.0kB skills/domain-harness-spec/references/capabilities/database.md
+npm notice 545B skills/domain-harness-spec/references/capabilities/expression.md
+npm notice 540B skills/domain-harness-spec/references/capabilities/http.md
+npm notice 980B skills/domain-harness-spec/references/capabilities/lifecycle.md
+npm notice 1.8kB skills/domain-harness-spec/references/capabilities/query.md
+npm notice 5.1kB skills/domain-harness-spec/references/capabilities/semantic-interaction.md
+npm notice 758B skills/domain-harness-spec/references/capabilities/structured-data.md
+npm notice 30.6kB skills/domain-harness-spec/references/capabilities/workflow.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/assemble-memory-model-request/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/bind-workflow-function/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/bind-workflow-region/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/bounded-expression-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/bounded-query-element/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/clarification-element/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/cli-element/SKILL.md
+npm notice 4.1kB skills/domain-harness-spec/references/components/client-workflow-store-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/compact-memory-context/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/create-workflow-slot/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/default-durable-store-limits/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/durable-rebind-manifest/SKILL.md
+npm notice 3.8kB skills/domain-harness-spec/references/components/durable-workflow-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/execute-durable-operation/SKILL.md
+npm notice 2.5kB skills/domain-harness-spec/references/components/external-workflow-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/generate-memory-model/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/graph-query-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/http-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/http-workflow-transport/SKILL.md
+npm notice 13.7kB skills/domain-harness-spec/references/components/index.json
+npm notice 2.7kB skills/domain-harness-spec/references/components/interaction-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/invalidate-evidence/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/json-reader/SKILL.md
+npm notice 2.7kB skills/domain-harness-spec/references/components/kernel-lifecycle/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/model-element/SKILL.md
+npm notice 5.2kB skills/domain-harness-spec/references/components/native-workflow-context/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/prepare-candidates/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/read-json/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/read-yaml/SKILL.md
+npm notice 5.3kB skills/domain-harness-spec/references/components/README.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/resolve-evidence/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/route-workflow-outcome/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/run-interactive-recognition-handling/SKILL.md
+npm notice 2.4kB skills/domain-harness-spec/references/components/run-recognition-handling/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/run-workflow-region/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/select-memory-context/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/select-next-decision/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/sq-lite-database-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/sq-lite-database-error/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/standard-workflow-session/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/typed-decision-element/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/validate-artifact-reference/SKILL.md
+npm notice 2.2kB skills/domain-harness-spec/references/components/validate-memory-artifact/SKILL.md
+npm notice 2.3kB skills/domain-harness-spec/references/components/vector-query-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/workflow-element/SKILL.md
+npm notice 2.1kB skills/domain-harness-spec/references/components/workflow-endpoint-element/SKILL.md
+npm notice 3.7kB skills/domain-harness-spec/references/components/workflow-memory-element/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/write-json/SKILL.md
+npm notice 1.9kB skills/domain-harness-spec/references/components/write-yaml/SKILL.md
+npm notice 2.7kB skills/domain-harness-spec/references/components/x-state-workflow-element/SKILL.md
+npm notice 2.0kB skills/domain-harness-spec/references/components/yaml-reader/SKILL.md
+npm notice 1.5kB skills/domain-harness-spec/references/composition.md
+npm notice 1.7kB skills/domain-harness-spec/references/examples/bound-clarification.mts
+npm notice 334B skills/domain-harness-spec/references/examples/cli.mts
+npm notice 630B skills/domain-harness-spec/references/examples/database.mts
+npm notice 6.4kB skills/domain-harness-spec/references/examples/durable-context.mts
+npm notice 331B skills/domain-harness-spec/references/examples/expression.mts
+npm notice 2.1kB skills/domain-harness-spec/references/examples/host-response-boundary.mts
+npm notice 1.0kB skills/domain-harness-spec/references/examples/interaction.mts
+npm notice 5.0kB skills/domain-harness-spec/references/examples/managed-region.mts
+npm notice 2.1kB skills/domain-harness-spec/references/examples/query-evidence-boundaries.mts
+npm notice 486B skills/domain-harness-spec/references/examples/structured-data.mts
+npm notice 953B skills/domain-harness-spec/references/examples/workflow.mts
+npm notice 7.3kB skills/domain-harness-spec/references/history/DomainHarness_v0.11.0_v0.11.1_NATIVE_REGRESSION_CROSSWALK.md
+npm notice 8.9kB skills/domain-harness-spec/references/specifications/architecture.md
+npm notice 3.0kB skills/domain-harness-spec/references/specifications/composition-trust.md
+npm notice 15.4kB skills/domain-harness-spec/references/specifications/core.md
+npm notice 7.9kB skills/domain-harness-spec/references/specifications/element-package.md
+npm notice 11.7kB skills/domain-harness-spec/references/specifications/engineering-quality.md
+npm notice 2.9kB skills/domain-harness-spec/references/specifications/identity-naming.md
+npm notice 39.2kB skills/domain-harness-spec/references/specifications/lifecycle-workflow.md
+npm notice 5.2kB skills/domain-harness-spec/references/specifications/README.md
+npm notice 20.3kB skills/domain-harness-spec/references/specifications/status-and-decisions.md
+npm notice 7.8kB skills/domain-harness-spec/references/specifications/typescript-profile.md
+npm notice 4.2kB skills/domain-harness-spec/SKILL.md
+npm notice 2.6kB vendor/README.md
+npm notice 484.8kB vendor/xstate-5.33.2-dh.1.tgz
+npm notice 15.1kB vendor/xstate-provenance.json
+npm notice Bundled Dependencies
+npm notice xstate
+npm notice Tarball Details
+npm notice name: @kaicreator/domain-harness
+npm notice version: 0.11.11
+npm notice filename: kaicreator-domain-harness-0.11.11.tgz
+npm notice package size: 1.4 MB
+npm notice unpacked size: 4.6 MB
+npm notice shasum: 917f64ad2d748e1822c3ffad4b0c19a4c98ee4e9
+npm notice integrity: sha512-mr+zV53uoW/1/[...]8lkCT/+ThOX9w==
+npm notice bundled deps: 1
+npm notice bundled files: 0
+npm notice own files: 321
+npm notice total files: 321
+npm notice
+kaicreator-domain-harness-0.11.11.tgz
+{"kind":"core","digest":"5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3","bytes":1412226}
+{"kind":"core","digest":"5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3","bytes":1412226}
+V220_SDK_CORE_SOURCE=7775242a0f7fd9ddcd3a7f6b0b88f94b22b7ccd5
+V220_SDK_CORE_SHA256=5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3

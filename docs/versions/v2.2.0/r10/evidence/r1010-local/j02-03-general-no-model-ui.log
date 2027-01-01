@@ -1,0 +1,11 @@
+python.exe : Traceback (most recent call last):
+At <TMP>\tools\j02-validation.ps1:14 char:109
++ ... general-ui.py' -Body { & $Python tests/v220/nodes/R10/general-ui.py }
++                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<CANDIDATE>\tests\v220\nodes\R10\general-ui.py", line 4, in <module>
+    origin, password = sys.argv[1], sys.stdin.read()
+                       ~~~~~~~~^^^
+IndexError: list index out of range

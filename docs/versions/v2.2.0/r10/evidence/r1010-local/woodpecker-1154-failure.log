@@ -1,0 +1,22 @@
+====================================================================================================
+
+repo: kaicreator-mm/tally   pipeline: #1154   status: failure
+
+branch: version/v2.2.0-r10.10-ci1153   event: push   sha: -
+
+created: -   started: -   finished: -
+
+agents: [4]
+
+message: ci(v2.2.0): materialize pinned SDK for legacy source tests
+
+Refs: #783
+
+generated: 2027-01-01T15:56:23Z by wp-logsync-server @ CI-server
+
+====================================================================================================
+
+--- workflow ci | step v2-core-business-and-host-tests (id=38661) | state=failure | exit=127 ---
+▶  set -euo pipefail
+▶  bash scripts/v220/ci-sdk-core.sh
+scripts/v220/ci-sdk-core.sh: line 14: curl: command not found

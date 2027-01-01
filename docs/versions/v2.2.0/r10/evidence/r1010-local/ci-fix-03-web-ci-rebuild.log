@@ -1,0 +1,11 @@
+
+added 69 packages in 16s
+node.exe : npm warn rebuild 1 package has install scripts not yet covered by allowScripts. Run `npm install-scripts 
+ls` to review.
+At line:1 char:1
++ & "<HOME>\AppData\Local\fnm_multishells\31260_1798818791946/node ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm warn rebuil... ls` to review.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+rebuilt dependencies successfully

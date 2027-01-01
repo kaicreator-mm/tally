@@ -1,0 +1,14 @@
+python.exe : Traceback (most recent call last):
+At <TMP>\tools\j02-validation.ps1:11 char:257
++ ... r10-windows-native-scale';& $Python tests/v220/nodes/R10/windows.py }
++                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<CANDIDATE>\tests\v220\nodes\R10\windows.py", line 1101, in <module>
+    run()
+  File "<CANDIDATE>\tests\v220\nodes\R10\windows.py", line 982, in run
+    assert display['devicePixelRatio'] == scale / 100, display
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'devicePixelRatio': 1.399999976158142, 'innerWidth': 888, 'innerHeight': 997, 'screenWidth': 1829, 
+'screenHeight': 1143}

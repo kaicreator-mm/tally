@@ -1,0 +1,24 @@
+DAG_SIZE_PASS {"renderMs": 191.4, "articles": 0, "topology": "serial", "count": 1, "edges": 0, "graphClickWallMs": 245.74, "directionWallMs": 261.5, "locateWallMs": 21.22, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 3.4, "articles": 0, "topology": "parallel", "count": 1, "edges": 0, "graphClickWallMs": 23.38, "directionWallMs": 22.96, "locateWallMs": 12.01, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 5.6, "articles": 0, "topology": "branch_join", "count": 1, "edges": 0, "graphClickWallMs": 23.43, "directionWallMs": 36.35, "locateWallMs": 10.74, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 5, "articles": 0, "topology": "multilayer", "count": 1, "edges": 0, "graphClickWallMs": 27.13, "directionWallMs": 31.49, "locateWallMs": 8.52, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 4.9, "articles": 0, "topology": "serial", "count": 10, "edges": 9, "graphClickWallMs": 94.26, "directionWallMs": 80.77, "locateWallMs": 15.12, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 142.3, "articles": 10, "topology": "parallel", "count": 10, "edges": 0, "graphClickWallMs": 0.0, "directionWallMs": 31.34, "locateWallMs": 17.46, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 7.4, "articles": 10, "topology": "branch_join", "count": 10, "edges": 16, "graphClickWallMs": 0.0, "directionWallMs": 33.28, "locateWallMs": 34.89, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 7.8, "articles": 10, "topology": "multilayer", "count": 10, "edges": 12, "graphClickWallMs": 0.0, "directionWallMs": 34.01, "locateWallMs": 15.62, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 10.9, "articles": 0, "topology": "serial", "count": 50, "edges": 49, "graphClickWallMs": 84.53, "directionWallMs": 53.35, "locateWallMs": 29.01, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 15.9, "articles": 50, "topology": "parallel", "count": 50, "edges": 0, "graphClickWallMs": 0.0, "directionWallMs": 45.99, "locateWallMs": 20.73, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 23.7, "articles": 50, "topology": "branch_join", "count": 50, "edges": 96, "graphClickWallMs": 0.0, "directionWallMs": 59.32, "locateWallMs": 29.4, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 92.6, "articles": 50, "topology": "multilayer", "count": 50, "edges": 84, "graphClickWallMs": 0.0, "directionWallMs": 44.18, "locateWallMs": 23.39, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 28, "articles": 0, "topology": "serial", "count": 100, "edges": 99, "graphClickWallMs": 129.75, "directionWallMs": 124.06, "locateWallMs": 42.61, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 39.3, "articles": 100, "topology": "parallel", "count": 100, "edges": 0, "graphClickWallMs": 0.0, "directionWallMs": 50.82, "locateWallMs": 25.54, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 39.9, "articles": 100, "topology": "branch_join", "count": 100, "edges": 196, "graphClickWallMs": 0.0, "directionWallMs": 60.38, "locateWallMs": 36.68, "direction": "vertical", "locatedVisible": true}
+DAG_SIZE_PASS {"renderMs": 28.6, "articles": 100, "topology": "multilayer", "count": 100, "edges": 180, "graphClickWallMs": 0.0, "directionWallMs": 55.73, "locateWallMs": 30.64, "direction": "vertical", "locatedVisible": true}
+DAG_KEYBOARD_NO_EXECUTION_PASS
+DAG_LONG_TEXT_NODE_SCROLL_PASS {"client": 208, "scroll": 464}
+DAG_CANVAS_BOTH_AXES_SCROLL_PASS
+DAG_SEARCH_FILTERS_VIEW_RESTORE_PASS
+DAG_VIEWPORT_PASS 390
+DAG_VIEWPORT_PASS 1280
+DAG_VIEWPORT_PASS 1920
+R924_DAG_MATRIX_PASS

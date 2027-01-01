@@ -1,0 +1,220 @@
+base-00-root-ci.log
+: FAILED open or read
+base-01-contracts-ci.log
+: FAILED open or read
+base-02-web-ci.log
+: FAILED open or read
+base-03-r10-verify.log
+: FAILED open or read
+base-04-joint-98.log
+: FAILED open or read
+base-05-web-test-184.log
+: FAILED open or read
+base-10-web-build.log
+: FAILED open or read
+base-11-runtime-gate.log
+: FAILED open or read
+base-12-cutover-smoke-956.log
+: FAILED open or read
+base-13-r91-verify.log
+: FAILED open or read
+base-14-cancel-and-adapter-50.log
+: FAILED open or read
+base-15-contracts-test.log
+: FAILED open or read
+base-results.json
+: FAILED open or read
+ci-00-legacy-ajv-install.log
+: FAILED open or read
+ci-01-native-c-install.log
+: FAILED open or read
+ci-02-original-missing-sdk-repro.log
+: FAILED open or read
+ci-03484a4b-status.json
+: FAILED open or read
+ci-04-same-tests-with-fixed-sdk.log
+: FAILED open or read
+ci-05-nine-original-entries-fixed-sdk.log
+: FAILED open or read
+ci-283c68c8-status.json
+: FAILED open or read
+ci-552a4588-status.json
+: FAILED open or read
+ci-964f2152-status.json
+: FAILED open or read
+ci-fix-01-materialize-idempotent.log
+: FAILED open or read
+ci-fix-02-root-ci.log
+: FAILED open or read
+ci-fix-03-web-ci-rebuild.log
+: FAILED open or read
+ci-fix-04-contracts-ci.log
+: FAILED open or read
+ci-fix-05-w02-sdk-proof.log
+: FAILED open or read
+ci-fix-06-source-ci.log
+: FAILED open or read
+ci-fix-07-runtime-gate.log
+: FAILED open or read
+ci-fix-08-full-sdk-negative-control.log
+: FAILED open or read
+ci-fix-a01-contract-rerun.log
+: FAILED open or read
+ci-fix-a01-task-check.log
+: FAILED open or read
+ci-fix-final-source-ci-rerun.log
+: FAILED open or read
+ci-fix-local-materialize-result.log
+: FAILED open or read
+ci-fix-local-materialize.log
+: FAILED open or read
+ci-fix-locked-install-task-check.log
+: FAILED open or read
+ci-fix-locked-install-tests.log
+: FAILED open or read
+ci-fix-locked-install.log
+: FAILED open or read
+ci-fix-node-fetch-512m-materialize-result.log
+: FAILED open or read
+ci-fix-node-fetch-512m-materialize.log
+: FAILED open or read
+ci-fix-node-fetch-materialize-result.log
+: FAILED open or read
+ci-fix-node-fetch-materialize.log
+: FAILED open or read
+ci-fix-node-fetch-task-check.log
+: FAILED open or read
+ci-fix-results.json
+: FAILED open or read
+ci-fix-task-check.log
+: FAILED open or read
+ci-nine-result.json
+: FAILED open or read
+ci-sdk-results.json
+: FAILED open or read
+codex/agent-receipt-native.json
+: FAILED open or read
+codex/codex-gpt54-direct.log
+: FAILED open or read
+codex/codex-gpt55-direct.log
+: FAILED open or read
+driver-attempts.log
+: FAILED open or read
+evidence-task-check.log
+: FAILED open or read
+j01-00-r10-browser-real-chrome.log
+: FAILED open or read
+j01-01-r92-interaction-real-chrome.log
+: FAILED open or read
+j01-02-r92-pointer-emulated-dpr.log
+: FAILED open or read
+j01-03-r9-production-installed.log
+: FAILED open or read
+j01-04-r8-browser-real-chrome.log
+: FAILED open or read
+j01-06-w04-dag-matrix.log
+: FAILED open or read
+j01-07-r81-c08.log
+: FAILED open or read
+j01-08-r91-software-eight-dispatch.log
+: FAILED open or read
+j01-09-r10-windows-installed-initial.log
+: FAILED open or read
+j01-r10-windows-initial/windows-commands.json
+: FAILED open or read
+j01-r10-windows-initial/windows-receipt.json
+: FAILED open or read
+j01-results.json
+: FAILED open or read
+j02-00-r10-windows-with-native-scale.log
+: FAILED open or read
+j02-01-migration-paired-copy.log
+: FAILED open or read
+j02-02-migration-r104-old-lock.log
+: FAILED open or read
+j02-03-general-no-model-ui.log
+: FAILED open or read
+j02-04-migration-r92-retry.log
+: FAILED open or read
+j02-05-migration-r104-retry.log
+: FAILED open or read
+j02-migration-r104/migration-commands.json
+: FAILED open or read
+j02-migration-r104/migration-receipt.json
+: FAILED open or read
+j02-migration-r92/migration-commands.json
+: FAILED open or read
+j02-migration-r92/migration-receipt.json
+: FAILED open or read
+j02-migration-retry-results.json
+: FAILED open or read
+j02-r10-windows-native-scale/windows-commands.json
+: FAILED open or read
+j02-r10-windows-native-scale/windows-receipt.json
+: FAILED open or read
+j02-results.json
+: FAILED open or read
+j02-scale-environment-probe.log
+: FAILED open or read
+j03-e03-adapter-rerun.log
+: FAILED open or read
+j03-r10-final-rerun-driver-error.log
+: FAILED open or read
+j03-r10-final-rerun-result.json
+: FAILED open or read
+j03-r10-final-rerun.log
+: FAILED open or read
+j03-r91-final-rerun.log
+: FAILED open or read
+j03-r91-managed-agent.log
+: FAILED open or read
+j03-r92-evidence-original-pin.log
+: FAILED open or read
+j03-r92-evidence-r10-parent-pin.log
+: FAILED open or read
+r10-catalog.json
+: FAILED open or read
+r91-managed-agent-receipt.json
+: FAILED open or read
+scale-environment-probe.json
+: FAILED open or read
+sdk-03-stage-fixed-core.log
+: FAILED open or read
+sdk-05-extract-full-archive.log
+: FAILED open or read
+sdk-06-clean-install-and-displaced-reinstall.log
+: FAILED open or read
+sdk-07-public-import-and-lock-check.log
+: FAILED open or read
+sdk-archive-and-core-digests.log
+: FAILED open or read
+validation-summary.json
+: FAILED open or read
+windows-installed/model-training-1280-en.png
+: FAILED open or read
+windows-installed/model-training-390-en.png
+: FAILED open or read
+windows-installed/model-training-390-zh.png
+: FAILED open or read
+windows-installed/narrow-390-requirements.png
+: FAILED open or read
+windows-installed/research-direction-results-390-zh.png
+: FAILED open or read
+windows-installed/research-negative-stopped-390-zh.png
+: FAILED open or read
+windows-installed/research-paired-runs-390-zh.png
+: FAILED open or read
+windows-installed/research-preregistration-1280-en.png
+: FAILED open or read
+windows-installed/research-preregistration-390-en.png
+: FAILED open or read
+windows-installed/research-preregistration-390-zh.png
+: FAILED open or read
+woodpecker-1153-failure.log
+: FAILED open or read
+woodpecker-1154-failure.log
+: FAILED open or read
+woodpecker-1155-failure.log
+: FAILED open or read
+woodpecker-1156-failure.log
+: FAILED open or read

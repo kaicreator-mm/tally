@@ -1,0 +1,18 @@
+Reading additional input from stdin...
+2026-12-30T05:00:01.952492Z ERROR codex_models_manager::cache: failed to load models cache: unknown variant `audio`, expected `text` or `image` at line 137 column 15
+OpenAI Codex v0.143.0
+--------
+workdir: <R91_TMP>\final-local\codex-gpt55-fD9fO3
+model: gpt-5.5
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: none
+reasoning summaries: none
+session id: 01a2c551-cf54-7550-815c-869e46c079d9
+--------
+user
+Create exactly codex.txt containing only CODEX_R91_OK. Do not modify or create any other file. Do not use git or network tools.
+warning: Skill descriptions were shortened to fit the 2% skills context budget. Codex can still see every skill, but some descriptions are shorter. Disable unused skills or plugins to leave more room for the rest.
+ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'gpt-5.5' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}
+ERROR: {"type":"error","status":400,"error":{"type":"invalid_request_error","message":"The 'gpt-5.5' model is not supported when using Codex with a ChatGPT account.","code":"model_not_found","subreason":"model_not_in_accessible_catalog"}}

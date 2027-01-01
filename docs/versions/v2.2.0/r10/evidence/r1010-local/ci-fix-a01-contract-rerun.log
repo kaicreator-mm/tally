@@ -1,0 +1,10 @@
+✔ every business consumer verifies the pinned core before its locked install (1.7698ms)
+✔ legacy business runners install the locked SDK and ajv before testing (3.3389ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.603
