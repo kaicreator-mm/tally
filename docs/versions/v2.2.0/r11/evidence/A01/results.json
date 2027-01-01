@@ -12,10 +12,10 @@
     {"id":"A02_REGRESSION","command":"node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"","exitCode":0,"discovered":38,"pass":38,"fail":0,"skip":0,"status":"PASS"},
     {"id":"R10_REGRESSION","command":"node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"","exitCode":0,"discovered":36,"pass":36,"fail":0,"skip":0,"status":"PASS","repair":"Installed the pinned Domain Harness 0.11.11 artifact in Host and Engineering with pnpm after two dependency-missing RED runs"},
     {"id":"TYPECHECK","command":"node \"$EXISTING_TYPESCRIPT/bin/tsc\" --noEmit -p packages/tally-contracts/tsconfig.json","exitCode":0,"status":"PASS","tool":"TypeScript 5.7.2 from existing shared worktree; no dependency declaration or lockfile change"},
-    {"id":"WOODPECKER","status":"FAIL","pipeline":1163,"previousPipelines":[1160,1162],"url":"https://ci.kaicreator.com/repos/12/pipeline/1163/1","observedSha":"de0f4c2ff67869c7e2a52b9f41575bb7bb84778a","reason":"R11 UNKNOWN_TASK persists because scripts/v220/targets.json registration is outside the A01 write set; TASK_PACK_DEFECT recorded on #788/#786/#801"}
+    {"id":"WOODPECKER","status":"FAIL","pipeline":1164,"previousPipelines":[1160,1162,1163],"url":"https://ci.kaicreator.com/repos/12/pipeline/1164/1","observedSha":"cbb99b95399ccc9200f04cdeeccd703f4b4cdc87","reason":"R11 UNKNOWN_TASK persists because scripts/v220/targets.json registration is outside the A01 write set; TASK_PACK_DEFECT recorded on #788/#786/#801"}
   ],
   "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml",
   "physical": {"status":"NOT_RUN","reason":"pure DTO concern; no device, training, browser or installation claim"},
-  "independentReview": {"status":"NOT_RUN","reason":"repaired candidate is being prepared for a separate reviewer context"},
+  "independentReview": {"status":"PASS","reviewedSha":"cbb99b95399ccc9200f04cdeeccd703f4b4cdc87","comment":8291044365,"p0":0,"p1":0,"p2":0,"p3":2,"scope":"DTO source only; CI and merge remain BLOCKED"},
   "taskLearning": "Reuse the existing strict DTO/canonical boundary and keep lock fields outside the hashed body at both parse and verification stages. A valid hex string is not evidence of an unchanged artifact; bind the complete checkpoint manifest."
 }
