@@ -1,0 +1,179 @@
+[
+  {
+    "args": [
+      "node",
+      "scripts/v220/package/stage.mjs",
+      "<ISOLATED_TEMP> 安装"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r92evidence-k3",
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 172 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-22V49x/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-22V49x/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-22V49x/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-22V49x/\u001b[22m\u001b[36massets/ElementDirectory-D1XcNqud.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-22V49x/\u001b[22m\u001b[36massets/index-COpqHcbk.js             \u001b[39m\u001b[1m\u001b[33m689.21 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 237.38 kB\u001b[22m\n\u001b[32m✓ built in 4.59s\u001b[39m\n{\"pin\":\"7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576\",\"files\":943,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "node",
+      "scripts/v220/package/stage.mjs",
+      "<ISOLATED_TEMP> 安装"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 176 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-PXwGwJ/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-PXwGwJ/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-PXwGwJ/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-PXwGwJ/\u001b[22m\u001b[36massets/ElementDirectory-C5wA-0wx.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/.tally-stage-PXwGwJ/\u001b[22m\u001b[36massets/index-CndqXu1H.js             \u001b[39m\u001b[1m\u001b[33m705.93 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 243.81 kB\u001b[22m\n\u001b[32m✓ built in 3.05s\u001b[39m\n{\"pin\":\"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac\",\"files\":956,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "init",
+      "<ISOLATED_TEMP> R9.2 数据",
+      "50594",
+      "<PIN>"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r92evidence-k3",
+    "exit": null,
+    "ready": {
+      "origin": "http://127.0.0.1:50594",
+      "pin": "7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576",
+      "generation": 1,
+      "directLlm": {
+        "profiles": {}
+      }
+    }
+  },
+  {
+    "args": [
+      "stop-via-stdin"
+    ],
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:50594\",\"pin\":\"7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576\",\"generation\":1,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "D:\\xDev\\tally\\tally-i783-r1010-k3\\tests\\v220\\nodes\\R10\\cutover-helper.mjs",
+      "<ISOLATED_TEMP> 安装",
+      "7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576",
+      "<ISOLATED_TEMP> 安装",
+      "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac",
+      "<ISOLATED_TEMP> 升级副本"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "{\"cutover\":\"FIXTURE_ONLY\",\"priorPin\":\"7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576\",\"nextPin\":\"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac\",\"generation\":2,\"active\":\"ACTIVE\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "<ISOLATED_TEMP> 升级副本",
+      "64158",
+      "<PIN>"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": null,
+    "ready": {
+      "origin": "http://127.0.0.1:64158",
+      "pin": "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac",
+      "generation": 2,
+      "directLlm": {
+        "profiles": {}
+      }
+    }
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "<ISOLATED_TEMP> 升级副本",
+      "64166",
+      "<PIN>"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "node:fs:621\n  return binding.open(\n                 ^\n\nError: EEXIST: file already exists, open '<ISOLATED_TEMP> 升级副本\\writer.lock'\n    at openSync (node:fs:621:18)\n    at acquireWriterLock (file:///<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/R10%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:88:13)\n    at startInstalled (file:///<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/R10%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:129:11)\n    at async file:///<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/R10%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:185:24 {\n  errno: -4075,\n  code: 'EEXIST',\n  syscall: 'open',\n  path: '<ISOLATED_TEMP> 升级副本\\\\writer.lock'\n}\n\nNode.js v24.21.0\n"
+  },
+  {
+    "args": [
+      "stop-via-stdin"
+    ],
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:64158\",\"pin\":\"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac\",\"generation\":2,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "<ISOLATED_TEMP> 升级副本",
+      "64169",
+      "<PIN>"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": null,
+    "ready": {
+      "origin": "http://127.0.0.1:64169",
+      "pin": "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac",
+      "generation": 2,
+      "directLlm": {
+        "profiles": {}
+      }
+    }
+  },
+  {
+    "args": [
+      "stop-via-stdin"
+    ],
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:64169\",\"pin\":\"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac\",\"generation\":2,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "<ISOLATED_TEMP>",
+      "60785",
+      "<PIN>"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r92evidence-k3",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "file:///<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/R9.2%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:150\n  if(result.kind!=='opened')throw Error(result.reason==='UNREGISTERED_MIGRATION'?'FENCED':result.reason)\n                                  ^\n\nError: FENCED\n    at startInstalled (file:///<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/R9.2%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:150:35)\n    at async file:///<HOME>/AppData/Local/Temp/r10-r92-migration-os_819b3/R9.2%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:187:24\n\nNode.js v24.21.0\n"
+  },
+  {
+    "args": [
+      "node",
+      "start.mjs",
+      "open",
+      "<ISOLATED_TEMP> 回退副本",
+      "63055",
+      "<PIN>"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r92evidence-k3",
+    "exit": null,
+    "ready": {
+      "origin": "http://127.0.0.1:63055",
+      "pin": "7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576",
+      "generation": 1,
+      "directLlm": {
+        "profiles": {}
+      }
+    }
+  },
+  {
+    "args": [
+      "stop-via-stdin"
+    ],
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:63055\",\"pin\":\"7a8a2cc31c5a4abbe6cd08986b425cf220219de927829dd5beab49fb35844576\",\"generation\":1,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": ""
+  }
+]

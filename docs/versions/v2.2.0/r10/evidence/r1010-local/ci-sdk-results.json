@@ -1,0 +1,82 @@
+[
+    {
+        "name":  "ci-00-legacy-ajv-install",
+        "command":  "npm --prefix D:\\xDev\\_tmp\\tally-i783-r1010-k3\\legacy-ajv install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund ajv@8.17.1",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:32:18.8799441Z",
+        "ended":  "2027-01-01T15:32:23.1428024Z",
+        "durationMs":  4255
+    },
+    {
+        "name":  "ci-01-native-c-install",
+        "command":  "npm --prefix packages/tally-github-native-c install --ignore-scripts --no-package-lock --no-save --no-audit --no-fund",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:32:23.1651768Z",
+        "ended":  "2027-01-01T15:32:30.8284535Z",
+        "durationMs":  7663
+    },
+    {
+        "name":  "ci-02-original-missing-sdk-repro",
+        "command":  "node --test \u003call web/v2/*.test.mjs\u003e packages/tally-engineering-business/test/business-policy.test.mjs packages/tally-github-c/test/project-intake.test.mjs experiments/v2/project-intake/host-project.test.mjs packages/tally-github-c/test/maintenance-effects.test.mjs experiments/v2/maintenance/host-maintenance.test.mjs experiments/v2/release/installed-journey.test.mjs experiments/v2/selected-business-build/version-task-dag-host.test.mjs experiments/v2/selected-business-build/claim-target.test.mjs experiments/v2/selected-business-build/builder-target.test.mjs experiments/v2/selected-business-build/prebuilt-consumer.test.mjs",
+        "exitCode":  1,
+        "expectedExit":  1,
+        "ok":  true,
+        "started":  "2027-01-01T15:32:30.8304534Z",
+        "ended":  "2027-01-01T15:32:33.0603067Z",
+        "durationMs":  2228
+    },
+    {
+        "name":  "sdk-03-stage-fixed-core",
+        "command":  "stage SHA-256 pinned core into Host and Engineering vendor directories; npm ci both packages",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:32:33.0613102Z",
+        "ended":  "2027-01-01T15:32:41.1391273Z",
+        "durationMs":  8076
+    },
+    {
+        "name":  "ci-04-same-tests-with-fixed-sdk",
+        "command":  "node --test \u003call web/v2/*.test.mjs\u003e packages/tally-engineering-business/test/business-policy.test.mjs packages/tally-github-c/test/project-intake.test.mjs experiments/v2/project-intake/host-project.test.mjs packages/tally-github-c/test/maintenance-effects.test.mjs experiments/v2/maintenance/host-maintenance.test.mjs experiments/v2/release/installed-journey.test.mjs experiments/v2/selected-business-build/version-task-dag-host.test.mjs experiments/v2/selected-business-build/claim-target.test.mjs experiments/v2/selected-business-build/builder-target.test.mjs experiments/v2/selected-business-build/prebuilt-consumer.test.mjs",
+        "exitCode":  1,
+        "expectedExit":  0,
+        "ok":  false,
+        "started":  "2027-01-01T15:32:41.1401299Z",
+        "ended":  "2027-01-01T15:32:45.2720713Z",
+        "durationMs":  4131
+    },
+    {
+        "name":  "sdk-05-extract-full-archive",
+        "command":  "node scripts/v220/sdk-extract.mjs D:\\xDev\\_tmp\\tally-i782-r91-k3\\sdk-download\\dh-sdk-0.11.11-r4-exact.tar.gz D:\\xDev\\_tmp\\tally-i783-r1010-k3/sdk-bundle",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:32:45.2731916Z",
+        "ended":  "2027-01-01T15:32:45.4639466Z",
+        "durationMs":  189
+    },
+    {
+        "name":  "sdk-06-clean-install-and-displaced-reinstall",
+        "command":  "node scripts/v220/sdk-install.mjs \u003carchive\u003e \u003cbundle\u003e \u003ckit\u003e D:\\xDev\\_tmp\\tally-i783-r1010-k3/sdk-install D:\\xDev\\_tmp\\tally-i783-r1010-k3/sdk-reinstall --offline",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:32:45.4649479Z",
+        "ended":  "2027-01-01T15:32:51.4398639Z",
+        "durationMs":  5974
+    },
+    {
+        "name":  "sdk-07-public-import-and-lock-check",
+        "command":  "node scripts/v220/sdk-check.mjs with absolute archive/install/reinstall paths",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:32:51.4413734Z",
+        "ended":  "2027-01-01T15:32:52.2604348Z",
+        "durationMs":  818
+    }
+]

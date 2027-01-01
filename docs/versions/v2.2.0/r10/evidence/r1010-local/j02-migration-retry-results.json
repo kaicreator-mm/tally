@@ -1,0 +1,18 @@
+[
+    {
+        "name":  "j02-04-migration-r92-retry",
+        "command":  "python tests/v220/nodes/R10/migration.py --r92-source <R92_SOURCE> --evidence \u003cisolated-evidence\u003e",
+        "exitCode":  0,
+        "started":  "2027-01-01T16:03:00.8842668Z",
+        "ended":  "2027-01-01T16:04:03.6168374Z",
+        "durationMs":  62730
+    },
+    {
+        "name":  "j02-05-migration-r104-retry",
+        "command":  "python tests/v220/nodes/R10/migration-r104.py --r104-source <R104_SOURCE> --evidence \u003cisolated-evidence\u003e",
+        "exitCode":  0,
+        "started":  "2027-01-01T16:04:03.6261809Z",
+        "ended":  "2027-01-01T16:04:49.8804707Z",
+        "durationMs":  46246
+    }
+]

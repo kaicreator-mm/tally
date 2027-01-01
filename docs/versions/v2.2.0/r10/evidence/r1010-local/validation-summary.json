@@ -1,0 +1,76 @@
+{
+  "output": "TALLY_V220_R1010_LOCAL_ACCEPTANCE_AND_R9_R10_CLOSEOUT",
+  "candidate": {
+    "branch": "version/v2.2.0-r10.10",
+    "head": "32ac2dede61cd99478839929a5e384cc0545ece3",
+    "tree": "0c3931b5fa9760733c187e0fdcc88264c4c9abf4",
+    "parents": [
+      "dbb394b657009e29d714e0f9835e8d099d4af5a5",
+      "52b4aceae5c47dcf98e618c239320c99969d6492"
+    ],
+    "sourceTreeDiffFromR109": false,
+    "controlledWorktreeClean": true
+  },
+  "ads": "4.18.0",
+  "environment": {
+    "os": "Windows 11 10.0.26300 x64",
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "pythonPlaywright": "3.12.13",
+    "pythonSystem": "3.14.6",
+    "chrome": "159.0.8154.113",
+    "sdk": "0.11.11",
+    "sdkCoreSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+    "sdkArchiveSha256": "c3607b166123ffd32afa25377b418a3af0c77978e98b5f936760ec72a6bf0e81",
+    "sdkArchivePackages": 13,
+    "sdkDisplacedReinstall": "PASS",
+    "sdkPublicImport": "PASS"
+  },
+  "results": {
+    "r10": {"passed": 36, "failed": 0, "skipped": 0},
+    "joint": {"passed": 98, "failed": 0, "skipped": 0},
+    "web": {"passed": 184, "failed": 0, "skipped": 0},
+    "r91": {"passed": 11, "failed": 0, "skipped": 0},
+    "cancelAdapterDispatch": {"passed": 50, "failed": 0, "skipped": 0},
+    "contracts": {"passed": 38, "failed": 0, "skipped": 0},
+    "cutoverFiles": 956,
+    "installedChecks": 55,
+    "r92Migration": {"passed": 8, "failed": 0},
+    "r104Migration": {"passed": 19, "failed": 0},
+    "r81C08": {"passed": 23, "failed": 0, "skipped": 0},
+    "e03Adapter": {"passed": 24, "failed": 0, "skipped": 0},
+    "researchEvidenceSha256": {"verified": 37, "failed": 0},
+    "r92HistoricalEvidence": {"verified": 46, "notAvailable": 2, "r926Verified": 9},
+    "dagMatrix": {"passed": 16, "failed": 0},
+    "softwareDispatchKeys": 8
+  },
+  "findings": {"p0": 0, "p1": 0, "p2": 1},
+  "environmentLimits": {
+    "nativeScale": "ENV_BLOCKED(CURRENT_DISPLAY_RATIO_1_4): settings 100/125/150 produced Chrome DPR 1.4/1.75/2.1; restored 125%",
+    "nativeScaleRun": {"checksPresent": 53, "checksTotal": 55, "status": "FAIL_TRUNCATED_AT_FIRST_DPR_ASSERTION"},
+    "codex": "BLOCKED_MODEL_NOT_ACCESSIBLE",
+    "r923Logs": "NOT_AVAILABLE(2)"
+  },
+  "notRun": [
+    "GPU training",
+    "real model quality",
+    "production deployment or cutover",
+    "Narrator speech",
+    "Release Qualification",
+    "main merge",
+    "R11"
+  ],
+  "ciFix": {
+    "branch": "version/v2.2.0-r10.10-ci1153",
+    "head": "03484a4b7c4fb0466b0bd2fdb5b3f8f430166330",
+    "tree": "40f56ed1060a3464dda8ec62a468138150b0f417",
+    "pipeline1153": "FAIL",
+    "pipeline1154": "FAIL",
+    "pipeline1155": "FAIL",
+    "pipeline1156": "FAIL",
+    "pipeline1157": "SUCCESS",
+    "pipeline1157SuccessLog": "NOT_AVAILABLE_AFTER_TWO_QUERIES"
+  },
+  "r10Verdict": "ACCEPT_SCOPED_ENGINEERING_CLOSEOUT",
+  "evidenceSha256": {"entries": 111, "verified": 111, "failed": 0, "initialCrlfFailureRetained": true}
+}

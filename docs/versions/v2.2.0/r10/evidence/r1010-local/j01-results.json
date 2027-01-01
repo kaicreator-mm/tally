@@ -1,0 +1,102 @@
+[
+    {
+        "name":  "j01-00-r10-browser-real-chrome",
+        "command":  "python tests/v220/nodes/R10/browser.py",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:40:48.8083063Z",
+        "ended":  "2027-01-01T15:40:57.5241577Z",
+        "durationMs":  8701
+    },
+    {
+        "name":  "j01-01-r92-interaction-real-chrome",
+        "command":  "python tests/v220/journeys/r92/interaction.py",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:40:57.5428489Z",
+        "ended":  "2027-01-01T15:41:14.5171154Z",
+        "durationMs":  16974
+    },
+    {
+        "name":  "j01-02-r92-pointer-emulated-dpr",
+        "command":  "python tests/v220/journeys/r92/pointer.py",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:41:14.5191159Z",
+        "ended":  "2027-01-01T15:41:31.9142330Z",
+        "durationMs":  17394
+    },
+    {
+        "name":  "j01-03-r9-production-installed",
+        "command":  "python tests/v220/nodes/R9/production.py",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:41:31.9152318Z",
+        "ended":  "2027-01-01T15:41:40.7897076Z",
+        "durationMs":  8873
+    },
+    {
+        "name":  "j01-04-r8-browser-real-chrome",
+        "command":  "python tests/v220/nodes/R8/browser.py",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:41:40.7948122Z",
+        "ended":  "2027-01-01T15:41:52.5080912Z",
+        "durationMs":  11713
+    },
+    {
+        "name":  "j01-05-w04-browser-real-chrome",
+        "command":  "python tests/v220/nodes/W04/browser.py",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:41:52.5110956Z",
+        "ended":  "2027-01-01T15:42:00.1515106Z",
+        "durationMs":  7640
+    },
+    {
+        "name":  "j01-06-w04-dag-matrix",
+        "command":  "python tests/v220/nodes/W04/dag_matrix.py",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:42:00.1535092Z",
+        "ended":  "2027-01-01T15:42:08.9551795Z",
+        "durationMs":  8801
+    },
+    {
+        "name":  "j01-07-r81-c08",
+        "command":  "node --test tests/v220/nodes/R81/C08/*.test.mjs",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:42:08.9571787Z",
+        "ended":  "2027-01-01T15:42:49.7791568Z",
+        "durationMs":  40821
+    },
+    {
+        "name":  "j01-08-r91-software-eight-dispatch",
+        "command":  "node tests/v220/nodes/R91/chat.mjs --software",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:42:49.7811560Z",
+        "ended":  "2027-01-01T15:43:08.2407758Z",
+        "durationMs":  18459
+    },
+    {
+        "name":  "j01-09-r10-windows-installed-initial",
+        "command":  "python tests/v220/nodes/R10/windows.py (without scale driver; scale gap preserved)",
+        "exitCode":  0,
+        "expectedExit":  0,
+        "ok":  true,
+        "started":  "2027-01-01T15:43:08.2427509Z",
+        "ended":  "2027-01-01T15:45:16.8349294Z",
+        "durationMs":  128591
+    }
+]

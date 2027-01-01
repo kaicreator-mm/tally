@@ -1,0 +1,146 @@
+{
+  "status": "FAIL",
+  "platform": "win32",
+  "syntheticData": true,
+  "checks": {
+    "chineseSpacesPackage": true,
+    "installReadonlyStart": true,
+    "browserProjectVersionCreate": true,
+    "independentLoginsAndSingleWriterSeed": true,
+    "repeatConfirmSingleCommit": true,
+    "sixTypesPreviewAndConfirm": true,
+    "previewHasNoPersistentWrite": true,
+    "engineeringAlwaysPresent": true,
+    "cpuProviderPreview": true,
+    "installedNarrow390NoOverflow": true,
+    "installedEnglishChinese": true,
+    "installedUnmountRemount": true,
+    "facetComposition": true,
+    "keyboardFacetToggle": true,
+    "twoWindowSingleRevisionCAS": true,
+    "unlockRestoreHistory": true,
+    "rapidProjectSwitchKeepsScope": true,
+    "dataArchitectureJourney": true,
+    "invalidFitRejectedThenRecovered": true,
+    "unacceptedArtifactRejected": true,
+    "dataTranslationCoverageAttached": true,
+    "wrongArtifactUseRejected": true,
+    "dataOperationsJourney": true,
+    "acceptedArtifactBindingIdentity": true,
+    "followDatasetAutomaticallyBoundRecipe": true,
+    "invalidCpuRecipeCannotDispatch": true,
+    "modelTrainingBilingualNarrowWide": true,
+    "realCpuHalfTrainingAndPausedAcceptDenied": true,
+    "modelTranslationDirectionAttached": true,
+    "restartResumeRealCpuTraining": true,
+    "resumeMatchesContinuousAndCheckpointSingleUse": true,
+    "modelAdapterAccepted": true,
+    "modelExportDownloadMatchesAcceptedBody": true,
+    "followModelAutomaticallyBoundScoreDev": true,
+    "independentProjectReloadAndOriginalDevRescore": true,
+    "authorizedFullCpuReplayAndProtectedRedaction": true,
+    "secondRestartModelAndEvaluationStable": true,
+    "followEvaluationAutomaticallyBoundCompare": true,
+    "researchStudyLockedWithTranslation": true,
+    "researchPreregistrationBilingualNarrowWide": true,
+    "unacceptedPreregistrationRejectedAndDisabled": true,
+    "pairedDirectionsQualifiedWithoutRecipePromotion": true,
+    "researchReportAcceptedExportedAndDirectionalUX": true,
+    "independentNegativeAndStoppedWithoutModel": true,
+    "negativeAndStoppedAcceptedExportedWithUX": true,
+    "restartAllCrossDomainReferencesAndArtifactsStable": true,
+    "duplicateProduceDoesNotDuplicateArtifact": true,
+    "lessonAuthorCannotSelfReview": true,
+    "reviewedLessonNewPreviewOnly": true,
+    "unreviewedLessonExcluded": true,
+    "oldProjectReadableOperable": true,
+    "restartPlansAndConfigurationStable": true,
+    "dataDirectoryDenyAndRecovery": true
+  },
+  "scale": [],
+  "limitations": [
+    "The short local specialization adapter has no persistent process observation; controlled recovery tests are separate evidence."
+  ],
+  "cpuCheckpoint": {
+    "state": "paused",
+    "step": 4,
+    "pin": "238f9bb18c7f318692414b383c8c86f304e9ad84254622ae89191939b9c6415a",
+    "digest": "40c85744d94936046fd7b9bb370e0d689bf66bf1e512db4ca879371cdd83cc02",
+    "acceptPausedStatus": 409,
+    "weightsArchived": false
+  },
+  "cpuTraining": {
+    "scope": "CPU_FIXTURE",
+    "resumedAt": 4,
+    "E1EqualsContinuous": true,
+    "E1": [
+      {
+        "label": "SFT",
+        "updates": 72,
+        "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+        "protocol": "e3eb08a0bbb921d20fb74be1f090f85fbe061e0349cf570796a3b1b8e4125be4",
+        "loss": 2.4946875927948113
+      },
+      {
+        "label": "D2",
+        "updates": 72,
+        "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+        "protocol": "e3eb08a0bbb921d20fb74be1f090f85fbe061e0349cf570796a3b1b8e4125be4",
+        "loss": 2.4946875927948113
+      }
+    ],
+    "E2": {
+      "label": "SFT",
+      "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+      "protocol": "e3eb08a0bbb921d20fb74be1f090f85fbe061e0349cf570796a3b1b8e4125be4"
+    },
+    "D2": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+    "comparison": {
+      "namespace": "engineering_fixture",
+      "budget_digest": "dcbeb5447992a74207093f3892c9b2e948c041063f900ebece3b7ab66c84e1bf",
+      "result_digest": "d119d20dc0920f804ff464dc444c118a443e746ff18ab3e33b69a9aa00702bbf",
+      "comparable": true
+    },
+    "deploymentAuthorized": false
+  },
+  "modelExport": {
+    "bodyMatchesAcceptedArtifact": true,
+    "sha256": "60bf181e8dc08a73b0c93a0cdeb0bf52dc12302f6647d8c60eef0db1da49e697",
+    "bytes": 3934,
+    "artifactDigest": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+    "rawWeightsArchived": false
+  },
+  "modelRescore": {
+    "scope": "DEV_SELECTION",
+    "loss": 2.4946875927948113,
+    "tokens": 9,
+    "selection": {
+      "label": "SFT",
+      "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+      "protocol": "e3eb08a0bbb921d20fb74be1f090f85fbe061e0349cf570796a3b1b8e4125be4"
+    },
+    "matchesOriginalEvaluation": true
+  },
+  "fullCpuReplay": {
+    "scope": "FULL_CPU_REPLAY",
+    "bothArmsMatch": true,
+    "retentionLossesMatch": true,
+    "decision": "ROLLBACK_TO_BASELINE",
+    "protectedRowsArchived": false,
+    "originalPoolsArchived": false
+  },
+  "research": {
+    "qualifiedDirections": [
+      "zh-my",
+      "my-zh"
+    ],
+    "negativeAccepted": true,
+    "stoppedAccepted": true,
+    "independentWithoutModel": true,
+    "automaticPromotion": false,
+    "reportSha256": "ae8b65b4fcb5cb7b40afc548d92f0a5682a9d95d4160235f0b6ca5db946998f7"
+  },
+  "error": "AssertionError: {'devicePixelRatio': 1.399999976158142, 'innerWidth': 888, 'innerHeight': 997, 'screenWidth': 1829, 'screenHeight': 1143}",
+  "restoredDisplayScale": "125%",
+  "commands": 30
+}

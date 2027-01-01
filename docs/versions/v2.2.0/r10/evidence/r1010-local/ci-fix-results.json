@@ -1,0 +1,92 @@
+[
+  {
+    "name": "ci-fix-00-bash-syntax",
+    "command": "bash -n scripts/v220/ci-sdk-core.sh",
+    "exitCode": 0,
+    "expectedExit": 0,
+    "ok": true,
+    "started": "2027-01-01T16:41:35.2514930Z",
+    "ended": "2027-01-01T16:41:35.3604579Z",
+    "durationMs": 91
+  },
+  {
+    "name": "ci-fix-01-materialize-idempotent",
+    "command": "bash scripts/v220/ci-sdk-core.sh (cached exact core)",
+    "exitCode": 0,
+    "expectedExit": 0,
+    "ok": true,
+    "started": "2027-01-01T16:41:35.3810589Z",
+    "ended": "2027-01-01T16:41:35.9507132Z",
+    "durationMs": 569
+  },
+  {
+    "name": "ci-fix-02-root-ci",
+    "command": "npm ci --ignore-scripts --no-audit --no-fund",
+    "exitCode": 0,
+    "expectedExit": 0,
+    "ok": true,
+    "started": "2027-01-01T16:41:35.9529749Z",
+    "ended": "2027-01-01T16:41:37.3742669Z",
+    "durationMs": 1420
+  },
+  {
+    "name": "ci-fix-03-web-ci-rebuild",
+    "command": "npm --prefix apps/tally-web ci; npm --prefix apps/tally-web rebuild esbuild rollup",
+    "exitCode": 0,
+    "expectedExit": 0,
+    "ok": true,
+    "started": "2027-01-01T16:41:37.3762646Z",
+    "ended": "2027-01-01T16:41:48.7221926Z",
+    "durationMs": 11346
+  },
+  {
+    "name": "ci-fix-04-contracts-ci",
+    "command": "npm --prefix packages/tally-contracts ci --ignore-scripts --no-audit --no-fund",
+    "exitCode": 0,
+    "expectedExit": 0,
+    "ok": true,
+    "started": "2027-01-01T16:41:48.7243051Z",
+    "ended": "2027-01-01T16:41:50.6003395Z",
+    "durationMs": 1876
+  },
+  {
+    "name": "ci-fix-05-w02-sdk-proof",
+    "command": "node --test tests/v220/nodes/W02/settings.test.mjs",
+    "exitCode": 0,
+    "expectedExit": 0,
+    "ok": true,
+    "started": "2027-01-01T16:41:50.6023405Z",
+    "ended": "2027-01-01T16:41:53.8137399Z",
+    "durationMs": 3210
+  },
+  {
+    "name": "ci-fix-06-source-ci",
+    "command": "node scripts/v220/verify.mjs --ci",
+    "exitCode": 0,
+    "expectedExit": 0,
+    "ok": true,
+    "started": "2027-01-01T16:41:53.8157430Z",
+    "ended": "2027-01-01T16:42:18.7396749Z",
+    "durationMs": 24923
+  },
+  {
+    "name": "ci-fix-07-runtime-gate",
+    "command": "npm run verify:runtime",
+    "exitCode": 0,
+    "expectedExit": 0,
+    "ok": true,
+    "started": "2027-01-01T16:42:18.7416740Z",
+    "ended": "2027-01-01T16:42:19.8139589Z",
+    "durationMs": 1071
+  },
+  {
+    "name": "ci-fix-08-full-sdk-negative-control",
+    "command": "npm run verify:sdk (no full distribution env; must exit 2)",
+    "exitCode": 2,
+    "expectedExit": 2,
+    "ok": true,
+    "started": "2027-01-01T16:42:19.8149700Z",
+    "ended": "2027-01-01T16:42:20.5921657Z",
+    "durationMs": 777
+  }
+]

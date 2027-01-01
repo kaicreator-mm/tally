@@ -1,0 +1,277 @@
+{
+  "status": "PASS",
+  "platform": "win32",
+  "syntheticData": true,
+  "checks": {
+    "chineseSpacesPackage": true,
+    "installReadonlyStart": true,
+    "browserProjectVersionCreate": true,
+    "independentLoginsAndSingleWriterSeed": true,
+    "repeatConfirmSingleCommit": true,
+    "sixTypesPreviewAndConfirm": true,
+    "previewHasNoPersistentWrite": true,
+    "engineeringAlwaysPresent": true,
+    "cpuProviderPreview": true,
+    "installedNarrow390NoOverflow": true,
+    "installedEnglishChinese": true,
+    "installedUnmountRemount": true,
+    "facetComposition": true,
+    "keyboardFacetToggle": true,
+    "twoWindowSingleRevisionCAS": true,
+    "unlockRestoreHistory": true,
+    "rapidProjectSwitchKeepsScope": true,
+    "dataArchitectureJourney": true,
+    "invalidFitRejectedThenRecovered": true,
+    "unacceptedArtifactRejected": true,
+    "dataTranslationCoverageAttached": true,
+    "wrongArtifactUseRejected": true,
+    "dataOperationsJourney": true,
+    "acceptedArtifactBindingIdentity": true,
+    "followDatasetAutomaticallyBoundRecipe": true,
+    "invalidCpuRecipeCannotDispatch": true,
+    "modelTrainingBilingualNarrowWide": true,
+    "realCpuHalfTrainingAndPausedAcceptDenied": true,
+    "modelTranslationDirectionAttached": true,
+    "restartResumeRealCpuTraining": true,
+    "resumeMatchesContinuousAndCheckpointSingleUse": true,
+    "modelAdapterAccepted": true,
+    "modelExportDownloadMatchesAcceptedBody": true,
+    "followModelAutomaticallyBoundScoreDev": true,
+    "independentProjectReloadAndOriginalDevRescore": true,
+    "authorizedFullCpuReplayAndProtectedRedaction": true,
+    "secondRestartModelAndEvaluationStable": true,
+    "followEvaluationAutomaticallyBoundCompare": true,
+    "researchStudyLockedWithTranslation": true,
+    "researchPreregistrationBilingualNarrowWide": true,
+    "unacceptedPreregistrationRejectedAndDisabled": true,
+    "pairedDirectionsQualifiedWithoutRecipePromotion": true,
+    "researchReportAcceptedExportedAndDirectionalUX": true,
+    "independentNegativeAndStoppedWithoutModel": true,
+    "negativeAndStoppedAcceptedExportedWithUX": true,
+    "restartAllCrossDomainReferencesAndArtifactsStable": true,
+    "duplicateProduceDoesNotDuplicateArtifact": true,
+    "lessonAuthorCannotSelfReview": true,
+    "reviewedLessonNewPreviewOnly": true,
+    "unreviewedLessonExcluded": true,
+    "oldProjectReadableOperable": true,
+    "restartPlansAndConfigurationStable": true,
+    "dataDirectoryDenyAndRecovery": true,
+    "revokedSourceAccessDenied": true,
+    "grantRestoredWithAccurateHistoricalReferences": true
+  },
+  "scale": [],
+  "limitations": [
+    "The short local specialization adapter has no persistent process observation; controlled recovery tests are separate evidence."
+  ],
+  "cpuCheckpoint": {
+    "state": "paused",
+    "step": 4,
+    "pin": "086d2359843050e0c506ba9d3b994a8698690791384889f12355e27980edf433",
+    "digest": "40c85744d94936046fd7b9bb370e0d689bf66bf1e512db4ca879371cdd83cc02",
+    "acceptPausedStatus": 409,
+    "weightsArchived": false
+  },
+  "cpuTraining": {
+    "scope": "CPU_FIXTURE",
+    "resumedAt": 4,
+    "E1EqualsContinuous": true,
+    "E1": [
+      {
+        "label": "SFT",
+        "updates": 72,
+        "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+        "protocol": "f570edba255d73ba01b11a02fde9e647e526d68e526c41f618574222272af339",
+        "loss": 2.4946875927948113
+      },
+      {
+        "label": "D2",
+        "updates": 72,
+        "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+        "protocol": "f570edba255d73ba01b11a02fde9e647e526d68e526c41f618574222272af339",
+        "loss": 2.4946875927948113
+      }
+    ],
+    "E2": {
+      "label": "SFT",
+      "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+      "protocol": "f570edba255d73ba01b11a02fde9e647e526d68e526c41f618574222272af339"
+    },
+    "D2": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+    "comparison": {
+      "namespace": "engineering_fixture",
+      "budget_digest": "f05107535bc22f42a88d396e26bf9c1ef63a03395e47a7b68f47a2a263283cc5",
+      "result_digest": "85c69f3ed94c78c726d15476d50eaa0a93ebac996526542b21269fc74af43322",
+      "comparable": true
+    },
+    "deploymentAuthorized": false
+  },
+  "modelExport": {
+    "bodyMatchesAcceptedArtifact": true,
+    "sha256": "11e3e14786aba73a2b814ab8f89500e2a92c6bd9f3328d086d67a5c770432fe1",
+    "bytes": 3934,
+    "artifactDigest": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+    "rawWeightsArchived": false
+  },
+  "modelRescore": {
+    "scope": "DEV_SELECTION",
+    "loss": 2.4946875927948113,
+    "tokens": 9,
+    "selection": {
+      "label": "SFT",
+      "candidate": "8ae94fdd01aaff719eac2dee7dc09b3bac19ed96df991d862bd35fa7d7184a31",
+      "protocol": "f570edba255d73ba01b11a02fde9e647e526d68e526c41f618574222272af339"
+    },
+    "matchesOriginalEvaluation": true
+  },
+  "fullCpuReplay": {
+    "scope": "FULL_CPU_REPLAY",
+    "bothArmsMatch": true,
+    "retentionLossesMatch": true,
+    "decision": "ROLLBACK_TO_BASELINE",
+    "protectedRowsArchived": false,
+    "originalPoolsArchived": false
+  },
+  "research": {
+    "qualifiedDirections": [
+      "zh-my",
+      "my-zh"
+    ],
+    "negativeAccepted": true,
+    "stoppedAccepted": true,
+    "independentWithoutModel": true,
+    "automaticPromotion": false,
+    "reportSha256": "be30dba9c8b77909260682de74c4a359e41239ed6b18f5808cb483ab2517a95e"
+  },
+  "grantsBeforeRevoke": [
+    [
+      "5c2bc6e4-7e96-4e6c-a1dd-3c97113ab16e",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ],
+    [
+      "ae4ed6ea-bb85-49a2-9b1a-28327c1ac3b1",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ],
+    [
+      "cc6b6224-bdb6-4d23-a874-81c4c2712e77",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ],
+    [
+      "cc6df69e-faed-40e7-8b01-d9358dcef175",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ],
+    [
+      "cc6df69e-faed-40e7-8b01-d9358dcef175",
+      "reviewer",
+      "write"
+    ],
+    [
+      "d1106f16-e280-470c-9c65-229107c1e445",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ],
+    [
+      "d1106f16-e280-470c-9c65-229107c1e445",
+      "reviewer",
+      "write"
+    ],
+    [
+      "eb2e73da-28ad-4f2c-824c-b9b186a4e9d3",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ]
+  ],
+  "grantsAfterRevoke": [
+    [
+      "5c2bc6e4-7e96-4e6c-a1dd-3c97113ab16e",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ],
+    [
+      "ae4ed6ea-bb85-49a2-9b1a-28327c1ac3b1",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ],
+    [
+      "cc6b6224-bdb6-4d23-a874-81c4c2712e77",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ],
+    [
+      "cc6df69e-faed-40e7-8b01-d9358dcef175",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ],
+    [
+      "cc6df69e-faed-40e7-8b01-d9358dcef175",
+      "reviewer",
+      "write"
+    ],
+    [
+      "d1106f16-e280-470c-9c65-229107c1e445",
+      "reviewer",
+      "write"
+    ],
+    [
+      "eb2e73da-28ad-4f2c-824c-b9b186a4e9d3",
+      "b9312925-f824-41d9-aad2-df84a3a06de7",
+      "write"
+    ]
+  ],
+  "revocationReadback": {
+    "links": [
+      {
+        "project": "d1106f16-e280-470c-9c65-229107c1e445",
+        "version": "582dd342-d86d-4919-843b-d4b497f81d00",
+        "id": "edce17f9-31fa-4811-b073-f32f537c7fd8",
+        "kind": "dataset",
+        "task": "recipe"
+      }
+    ],
+    "consumerRead": 403,
+    "transitiveEvaluationRead": 403,
+    "researchRead": 403,
+    "independentResearchRead": 200,
+    "manifest": 403,
+    "researchManifest": 403
+  },
+  "freshRevocation": {
+    "source": 403,
+    "consumerPreview": 403,
+    "consumerOutputs": 403,
+    "evaluationOutputs": 403,
+    "researchOutputs": 403,
+    "independentResearch": 200
+  },
+  "grantRestoration": {
+    "allLinkedProjectsReadable": true,
+    "historicalReferencesAccurate": true,
+    "researchReportSha256": "be30dba9c8b77909260682de74c4a359e41239ed6b18f5808cb483ab2517a95e"
+  },
+  "projectTypes": [
+    "engineering.general",
+    "software.development",
+    "data.dataset",
+    "model.finetune",
+    "model.evaluate",
+    "research.study"
+  ],
+  "previewDigests": {
+    "engineering.general": "1b1e2b716840db15d59c674f79cdcd2dab57a889654c0577dff9e356e86e1b8c",
+    "software.development": "00ac5061bc07473ff2d8f97f51979b345aeb180770beb6b333f80a34090a3079",
+    "data.dataset": "86162f10fe3989e4604f0bba4edb85c768bb3cb6f2061052e3546f9a653d0515",
+    "model.finetune": "5ee24eacb2309e28f4e61608f45edb942950fc768bc1cf73bdd3565ccb9b9eee",
+    "model.evaluate": "559f8aa0e14dde7504ad22ef57818e8090c080591f2d30487829d7f254b32f53",
+    "research.study": "2aebcc1a4ac75487871d4df0d9bd14d5391ffa4c3444aecedff491b008aac0e1"
+  },
+  "sourceArtifact": {
+    "kind": "dataset",
+    "role": "FIT",
+    "purpose": "recipe",
+    "sha256": "59f3d9387bc9a2c581a9f0b90109d7f9367eccec68dbccc6bd0fae22ae8c0ebc"
+  },
+  "commands": 34
+}

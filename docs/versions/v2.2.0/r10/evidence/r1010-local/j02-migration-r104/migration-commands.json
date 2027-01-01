@@ -1,0 +1,294 @@
+[
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Local\\fnm_multishells\\31184_1798819380005\\node.EXE",
+      "-v"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "v24.21.0\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r104source-k3",
+    "exit": 0,
+    "stdout": "3256db6b136dc088b94525c0906b3066b5587975\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r104source-k3",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "32ac2dede61cd99478839929a5e384cc0545ece3\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "scripts/v220/package/stage.mjs",
+      "<ISOLATED_TEMP> 安装"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r104source-k3",
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 173 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-SYhGZz/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-SYhGZz/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-SYhGZz/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-SYhGZz/\u001b[22m\u001b[36massets/ElementDirectory-BbCuJNpn.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-SYhGZz/\u001b[22m\u001b[36massets/index-Cas2rQth.js             \u001b[39m\u001b[1m\u001b[33m692.22 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 238.64 kB\u001b[22m\n\u001b[32m✓ built in 3.36s\u001b[39m\n{\"pin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"files\":948,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "scripts/v220/package/stage.mjs",
+      "<ISOLATED_TEMP> 安装"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "\u001b[36mvite v6.0.7 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m✓\u001b[39m 176 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-OCyliI/\u001b[22m\u001b[32mindex.html                           \u001b[39m\u001b[1m\u001b[2m  0.47 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.33 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-OCyliI/\u001b[22m\u001b[32m.vite/manifest.json                  \u001b[39m\u001b[1m\u001b[2m  0.55 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.24 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-OCyliI/\u001b[22m\u001b[35massets/index-D20XWQat.css            \u001b[39m\u001b[1m\u001b[2m 63.95 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  11.48 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-OCyliI/\u001b[22m\u001b[36massets/ElementDirectory-C5wA-0wx.js  \u001b[39m\u001b[1m\u001b[2m 38.38 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   5.84 kB\u001b[22m\n\u001b[2m<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/.tally-stage-OCyliI/\u001b[22m\u001b[36massets/index-CndqXu1H.js             \u001b[39m\u001b[1m\u001b[33m705.93 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 243.81 kB\u001b[22m\n\u001b[32m✓ built in 3.18s\u001b[39m\n{\"pin\":\"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac\",\"files\":956,\"platform\":\"win32\",\"arch\":\"x64\"}\n",
+    "stderr": "\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m\n"
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "<ISOLATED_TEMP> 安装\\scripts\\v220\\package\\start.mjs",
+      "init",
+      "<ISOLATED_TEMP> R10.4 数据",
+      "50248",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r104source-k3",
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:50248\",\"pin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"generation\":1,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": "",
+    "ready": {
+      "origin": "http://127.0.0.1:50248",
+      "pin": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+      "generation": 1,
+      "directLlm": {
+        "profiles": {}
+      }
+    },
+    "stoppedViaStdin": true
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "--input-type=module",
+      "-e",
+      "const {parseTaskKey}=await import(process.env.TASK_KEY_MODULE_URL);const r=parseTaskKey(JSON.parse(process.env.TASK_KEY_JSON));if(!r.ok){console.error(JSON.stringify(r));process.exit(1)}console.log(JSON.stringify(r.value));"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "{\"projectId\":\"e5f672ce-0ff8-4114-923a-2ef9b5b9645d\",\"versionId\":\"70004d69-0e5a-4a4b-b307-47add43b7f30\",\"phase\":\"implementation\",\"taskId\":\"D1\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "<ISOLATED_TEMP> 安装\\scripts\\v220\\package\\start.mjs",
+      "open",
+      "<ISOLATED_TEMP>",
+      "50272",
+      "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:143\n    if(state?.mode!=='ACTIVE'||state.build!==pin)throw Error('FENCED')\n                                                       ^\n\nError: FENCED\n    at Object.apply (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:143:56)\n    at file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/apps/tally-host/src/storage/store.ts:276:84\n    at file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/apps/tally-host/src/storage/store.ts:172:32\n    at SQLiteDatabaseElement.transaction (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/node_modules/@kaicreator/domain-harness/dist/standard-sqlite.js:315:28)\n    at Object.transact (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/apps/tally-host/src/storage/store.ts:161:31)\n    at openKnown (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/apps/tally-host/src/storage/store.ts:276:23)\n    at startInstalled (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:147:51)\n    at async file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:185:24\n\nNode.js v24.21.0\n",
+    "timedOut": false
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "D:\\xDev\\tally\\tally-i783-r1010-k3\\tests\\v220\\nodes\\R10\\cutover-helper.mjs",
+      "<ISOLATED_TEMP> 安装",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+      "<ISOLATED_TEMP> 安装",
+      "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac",
+      "<ISOLATED_TEMP>"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "{\"cutover\":\"FIXTURE_ONLY\",\"priorPin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"nextPin\":\"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac\",\"generation\":2,\"active\":\"ACTIVE\"}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "<ISOLATED_TEMP> 安装\\scripts\\v220\\package\\start.mjs",
+      "open",
+      "<ISOLATED_TEMP>",
+      "53523",
+      "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:53523\",\"pin\":\"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac\",\"generation\":2,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": "",
+    "ready": {
+      "origin": "http://127.0.0.1:53523",
+      "pin": "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac",
+      "generation": 2,
+      "directLlm": {
+        "profiles": {}
+      }
+    },
+    "stoppedViaStdin": true
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "<ISOLATED_TEMP> 安装\\scripts\\v220\\package\\start.mjs",
+      "open",
+      "<ISOLATED_TEMP>",
+      "55866",
+      "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "node:fs:621\n  return binding.open(\n                 ^\n\nError: EEXIST: file already exists, open '<ISOLATED_TEMP>    at openSync (node:fs:621:18)\n    at acquireWriterLock (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:88:13)\n    at startInstalled (file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:129:11)\n    at async file:///<HOME>/AppData/Local/Temp/r10-r104-migration-fiqbilnh/%E5%BD%93%E5%89%8D%20%E5%AE%89%E8%A3%85/scripts/v220/package/start.mjs:185:24 {\n  errno: -4075,\n  code: 'EEXIST',\n  syscall: 'open',\n  path: '<ISOLATED_TEMP> v24.21.0\n",
+    "timedOut": false
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "<ISOLATED_TEMP> 安装\\scripts\\v220\\package\\start.mjs",
+      "open",
+      "<ISOLATED_TEMP>",
+      "55868",
+      "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:55868\",\"pin\":\"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac\",\"generation\":2,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": "",
+    "ready": {
+      "origin": "http://127.0.0.1:55868",
+      "pin": "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac",
+      "generation": 2,
+      "directLlm": {
+        "profiles": {}
+      }
+    },
+    "stoppedViaStdin": true
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "<ISOLATED_TEMP> 安装\\scripts\\v220\\package\\start.mjs",
+      "open",
+      "<ISOLATED_TEMP>",
+      "55874",
+      "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r1010-k3",
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:55874\",\"pin\":\"d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac\",\"generation\":2,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": "",
+    "ready": {
+      "origin": "http://127.0.0.1:55874",
+      "pin": "d94ec09b979b6b591e5d83d9854f63f15d6c14b60e63fe76e3038bd227e763ac",
+      "generation": 2,
+      "directLlm": {
+        "profiles": {}
+      }
+    },
+    "stoppedViaStdin": true
+  },
+  {
+    "args": [
+      "C:\\Users\\cc\\AppData\\Roaming\\fnm\\node-versions\\v24.21.0\\installation\\node.exe",
+      "<ISOLATED_TEMP> 安装\\scripts\\v220\\package\\start.mjs",
+      "open",
+      "<ISOLATED_TEMP> 回滚副本",
+      "61523",
+      "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r104source-k3",
+    "exit": 0,
+    "stdout": "{\"origin\":\"http://127.0.0.1:61523\",\"pin\":\"bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c\",\"generation\":1,\"directLlm\":{\"profiles\":{}}}\n",
+    "stderr": "",
+    "ready": {
+      "origin": "http://127.0.0.1:61523",
+      "pin": "bdd08ea77e73736ebc16fd52d78dd14c2b90ad63ad6f6ba6610a7c08a65b1e5c",
+      "generation": 1,
+      "directLlm": {
+        "profiles": {}
+      }
+    },
+    "stoppedViaStdin": true
+  },
+  {
+    "args": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r104source-k3",
+    "exit": 0,
+    "stdout": "3256db6b136dc088b94525c0906b3066b5587975\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r104source-k3",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r104source-k3",
+    "exit": 0,
+    "stdout": "3256db6b136dc088b94525c0906b3066b5587975\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "git",
+      "status",
+      "--porcelain"
+    ],
+    "cwd": "D:\\xDev\\tally\\tally-i783-r104source-k3",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

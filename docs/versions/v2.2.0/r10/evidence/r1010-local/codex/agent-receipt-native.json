@@ -1,0 +1,10 @@
+{
+  "codex": "BLOCKED_MODEL_NOT_ACCESSIBLE",
+  "zcode": "PASS_REAL_SIMPLE_TASK",
+  "cancel": "PASS_MANAGED_CANCEL_AND_PROCESS_ISOLATION",
+  "restart": "PASS_NEW_PROVIDER_RECONCILE",
+  "external": "PASS_EXTERNAL_UNCHANGED",
+  "codexDetail": "CATALOG_UNAVAILABLE",
+  "candidate": "dc5442c91d534c46ad834e65b3743e3df6593b6b",
+  "attemptId": "r91write1798606574295"
+}
