@@ -21,9 +21,11 @@ function body(x:unknown):SourceLockInput{
   const pins=artifacts(o.artifacts,'artifacts')
   const purposes=strings(o.purposes,'purposes').map(v=>literal(v,PURPOSES,'purposes'))
   const roles=strings(o.roles,'roles').map(v=>literal(v,ROLES,'roles'))
+  const project=id(o.project,'project'),version=id(o.version,'version')
+  requireValue(pins.every(p=>p.project===project&&p.version===version),'artifacts.project')
   requireValue(pins.every(p=>roles.includes(p.role as Role)&&purposes.includes(p.purpose as Purpose)),'artifacts.role')
   requireValue(!purposes.includes('FIT')||pins.some(p=>p.purpose==='FIT'),'artifacts')
-  return {schemaVersion:1,project:id(o.project,'project'),version:id(o.version,'version'),artifacts:pins,
+  return {schemaVersion:1,project,version,artifacts:pins,
     licenseScope:id(o.licenseScope,'licenseScope'),reviewDigest:digest(o.reviewDigest,'reviewDigest'),purposes,roles,
     directions:strings(o.directions,'directions'),familyDigest:digest(o.familyDigest,'familyDigest'),
     orderingVersion:id(o.orderingVersion,'orderingVersion'),filteringVersion:id(o.filteringVersion,'filteringVersion'),

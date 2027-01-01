@@ -53,6 +53,18 @@ export function artifact(x:unknown,path:string):ArtifactPin{
     kind:id(o.kind,path+'.kind'),sha:digest(o.sha,path+'.sha'),schema:id(o.schema,path+'.schema'),
     role:id(o.role,path+'.role'),purpose:id(o.purpose,path+'.purpose'),reviewDigest:digest(o.reviewDigest,path+'.reviewDigest')}
 }
+export function stringsInOrder(x:unknown,path:string):string[]{
+  requireValue(Array.isArray(x)&&x.length>0,path)
+  const values=(x as unknown[]).map(v=>id(v,path))
+  requireValue(new Set(values).size===values.length,path)
+  return values
+}
+export function artifactSequence(x:unknown,path:string):ArtifactPin[]{
+  requireValue(Array.isArray(x)&&x.length>0,path)
+  const values=(x as unknown[]).map((v,i)=>artifact(v,`${path}[${i}]`))
+  requireValue(new Set(values.map(v=>canonical(v))).size===values.length,path)
+  return values
+}
 export function artifacts(x:unknown,path:string,allowEmpty=false):ArtifactPin[]{
   requireValue(Array.isArray(x)&&(allowEmpty||x.length>0),path)
   const values=(x as unknown[]).map((v,i)=>artifact(v,`${path}[${i}]`))

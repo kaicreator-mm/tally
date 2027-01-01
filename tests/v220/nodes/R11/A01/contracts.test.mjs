@@ -28,7 +28,7 @@ test('equivalent JSON object and set ordering produces the same SourceLock',asyn
 test('version, purpose and data family mutations change SourceLock',async()=>{
   const base=await createSourceLock(sampleSourceLockInput)
   for(const mutate of [
-    x=>{x.version+='-next'},
+    x=>{x.version+='-next';for(const pin of x.artifacts)pin.version=x.version},
     x=>{x.purposes=['FIT','DEV'];x.roles=['FIT','DEV'];x.artifacts=x.artifacts.filter(a=>a.purpose!=='RETENTION')},
     x=>{x.familyDigest='f'.repeat(64)},
     x=>{x.artifacts[0].sha='e'.repeat(64)},

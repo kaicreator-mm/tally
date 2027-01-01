@@ -2,7 +2,7 @@ import {canonical} from '../extensions.ts'
 import type {ArtifactPin,Attempt} from '../extensions.ts'
 import type {Result,TaskKey} from '../index.ts'
 import {id,requireValue,revision} from '../values.ts'
-import {artifact,artifacts,attemptOf,digest,invalid,literal,parsed,positive,record,sha256,strings,taskKey,timestamp} from './common.ts'
+import {artifact,artifacts,artifactSequence,attemptOf,digest,invalid,literal,parsed,positive,record,sha256,taskKey,timestamp} from './common.ts'
 import type {Digest} from './common.ts'
 
 export type Recipe={id:string,version:string,digest:Digest}
@@ -57,7 +57,7 @@ export function reduceRunEvent(current:RunEvent,incoming:unknown):EventReduction
   if(!previous.ok||!next.ok)throw Error('INVALID_EVENT')
   const a=previous.value,b=next.value
   if(canonical(a)===canonical(b))return {kind:'IDEMPOTENT',event:a}
-  if(a.effect!==b.effect||a.leaseEpoch!==b.leaseEpoch||canonical(a.attempt)!==canonical(b.attempt))throw Error('CONFLICT')
+  if(a.effect!==b.effect||a.leaseEpoch!==b.leaseEpoch||a.deviceUuid!==b.deviceUuid||canonical(a.attempt)!==canonical(b.attempt))throw Error('CONFLICT')
   if(b.seq<=a.seq)throw Error('CONFLICT')
   if(b.seq>a.seq+1)return {kind:'READ_REQUIRED',fromSeq:a.seq+1}
   if(b.actualSteps<a.actualSteps)throw Error('CONFLICT')
@@ -72,7 +72,7 @@ function checkpointBody(x:unknown):Omit<Checkpoint,'manifest'>{
   return {schemaVersion:1,owner:id(o.owner,'owner'),effect:digest(o.effect,'effect'),runLock:digest(o.runLock,'runLock'),
     globalStep:revision(o.globalStep,'globalStep'),optimizer:artifact(o.optimizer,'optimizer'),scheduler:artifact(o.scheduler,'scheduler'),
     scaler:o.scaler===null?null:artifact(o.scaler,'scaler'),samplingCursor:id(o.samplingCursor,'samplingCursor'),rng:artifact(o.rng,'rng'),
-    shards:artifacts(o.shards,'shards')}
+    shards:artifactSequence(o.shards,'shards')}
 }
 export function createCheckpoint(x:unknown):Checkpoint{
   const value=checkpointBody(x)

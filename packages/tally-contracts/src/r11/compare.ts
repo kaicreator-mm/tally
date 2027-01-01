@@ -1,7 +1,7 @@
 import type {ArtifactPin} from '../extensions.ts'
 import type {Result} from '../index.ts'
 import {id,requireValue,revision} from '../values.ts'
-import {artifact,digest,literal,parsed,positive,record,strings} from './common.ts'
+import {artifact,digest,literal,parsed,positive,record,stringsInOrder} from './common.ts'
 import type {Digest} from './common.ts'
 
 export type MetricSet={digest:Digest,samples:number,failures:number}
@@ -56,7 +56,7 @@ export function parseCompare(x:unknown):Result<CompareDTO>{
       const baselineSteps=positive(budget.baselineSteps,`directions[${i}].budget.baselineSteps`),candidateSteps=positive(budget.candidateSteps,`directions[${i}].budget.candidateSteps`)
       const verdict=literal(d.verdict,['BASELINE','CANDIDATE','TIE','INCOMPLETE'] as const,`directions[${i}].verdict`)
       requireValue(baselineSteps===candidateSteps||verdict==='INCOMPLETE',`directions[${i}].verdict`)
-      const sampleIds=strings(d.sampleIds,`directions[${i}].sampleIds`),baseline=arm(d.baseline,`directions[${i}].baseline`),candidate=arm(d.candidate,`directions[${i}].candidate`)
+      const sampleIds=stringsInOrder(d.sampleIds,`directions[${i}].sampleIds`),baseline=arm(d.baseline,`directions[${i}].baseline`),candidate=arm(d.candidate,`directions[${i}].candidate`)
       requireValue(baseline.totalSamples===sampleIds.length&&candidate.totalSamples===sampleIds.length,`directions[${i}].sampleIds`)
       return {direction:id(d.direction,`directions[${i}].direction`),sampleIds,baseline,candidate,budget:{baselineSteps,candidateSteps},verdict}
     })
