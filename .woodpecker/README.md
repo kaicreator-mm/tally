@@ -33,7 +33,12 @@ to both `clone.settings.sparse` and the relevant `when.path` rules.
 - No step executes `git clone`, `git fetch` or a live GitHub observation.
   The workflow no longer repeatedly clones DomainHarness or ADS for historical
   T06/GitHub-only experiments. Any new external code dependency requires a
-  separate explicit, scoped qualification decision.
+  separate explicit, scoped qualification decision. The R10.10 #783 CI repair
+  admits only `scripts/v220/ci-sdk-core.sh`: it downloads the immutable public
+  DomainHarness source archive, verifies its two build manifests, and refuses
+  use unless the rebuilt core has the already pinned size and SHA-256. This is
+  not a second Git checkout, a secret, a floating dependency, or proof of the
+  private 13-package distribution and displaced reinstall.
 - Exact HEAD is checked against `CI_COMMIT_SHA`. Ordinary head commits
   require a `Refs:` trailer; actual merge commits are identified from the
   fetched commit object without fetching extra Git history. Complete PR history
