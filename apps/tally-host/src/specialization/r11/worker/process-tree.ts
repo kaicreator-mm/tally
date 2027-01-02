@@ -1,17 +1,20 @@
 // Real OS process identity and controlled-tree inspection for the R11 worker port.
-// Linux uses /proc (pid, ppid, process group/session and start time); Windows uses CIM.
-import {execFile} from 'node:child_process'
+// Linux uses /proc (pid, ppid, process group/session and start time); Windows uses a bounded
+// persistent PowerShell CIM reader with one-shot fallback. Each scan is a real OS snapshot.
+import {execFile,spawn,type ChildProcess} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import {readFile} from 'node:fs/promises'
 import {readdir} from 'node:fs/promises'
 import {promisify} from 'node:util'
 
 export type ProcessEntry={pid:number,ppid:number,pgid:number|null,sid:number|null,birth:number}
+export type ProcessSnapshot={capturedAt:number,entries:ProcessEntry[],byPid:Map<number,ProcessEntry>}
 export type TreeMember={pid:number,birth:string}
 export type TreeView={root:TreeMember|null,members:TreeMember[],orphans:TreeMember[]}
 const execFileAsync=promisify(execFile)
 export const birthToleranceMs=2500
 export const sleep=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms))
+let pendingSnapshot:Promise<ProcessSnapshot>|null=null
 
 export function processAlive(pid:number):boolean{
  if(process.platform==='linux'){
@@ -64,31 +67,176 @@ async function listLinux():Promise<ProcessEntry[]>{
  return entries
 }
 type WinProcess={ProcessId:number,ParentProcessId:number,Birth:number|null}
-async function listWindows():Promise<ProcessEntry[]>{
- const script='$items = @(Get-CimInstance Win32_Process | ForEach-Object { $b = $null; if ($_.CreationDate) { $b = [DateTimeOffset]::new($_.CreationDate.ToUniversalTime()).ToUnixTimeMilliseconds() }; [pscustomobject]@{ProcessId=[int]$_.ProcessId; ParentProcessId=[int]$_.ParentProcessId; Birth=$b} }); $items | ConvertTo-Json -Compress -Depth 3'
+type HelperQuery={resolve:(items:WinProcess[])=>void,reject:(error:Error)=>void,timer:NodeJS.Timeout,settled:boolean}
+type HelperState={proc:ChildProcess,pending:HelperQuery[],buffer:string,closed:boolean}
+const WINDOWS_SCAN_SCRIPT=[
+ "$ErrorActionPreference='Stop'",
+ "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)",
+ "while (($line = [Console]::In.ReadLine()) -ne $null) {",
+ " if ($line -eq 'QUIT') { break }",
+ " try {",
+ "  $items = @(Get-CimInstance Win32_Process | ForEach-Object { $b = $null; if ($_.CreationDate) { $b = [DateTimeOffset]::new($_.CreationDate.ToUniversalTime()).ToUnixTimeMilliseconds() }; [pscustomobject]@{ProcessId=[int]$_.ProcessId; ParentProcessId=[int]$_.ParentProcessId; Birth=$b} })",
+ "  [Console]::Out.WriteLine('OK ' + ($items | ConvertTo-Json -Compress -Depth 3))",
+ "  [Console]::Out.Flush()",
+ " } catch {",
+ "  [Console]::Out.WriteLine('ERR ' + $_.Exception.Message)",
+ "  [Console]::Out.Flush()",
+ " }",
+ "}",
+].join('\n')
+const WINDOWS_SCAN_ENCODED=Buffer.from(WINDOWS_SCAN_SCRIPT,'utf16le').toString('base64')
+const WINDOWS_SCAN_ONESHOT='$items = @(Get-CimInstance Win32_Process | ForEach-Object { $b = $null; if ($_.CreationDate) { $b = [DateTimeOffset]::new($_.CreationDate.ToUniversalTime()).ToUnixTimeMilliseconds() }; [pscustomobject]@{ProcessId=[int]$_.ProcessId; ParentProcessId=[int]$_.ParentProcessId; Birth=$b} }); $items | ConvertTo-Json -Compress -Depth 3'
+let windowsHelper:HelperState|null=null
+function stopWindowsHelper(){
+ const state=windowsHelper
+ windowsHelper=null
+ if(!state){return}
+ state.closed=true
+ for(const item of state.pending){
+  clearTimeout(item.timer)
+  if(!item.settled){item.settled=true;item.reject(Error('PS_HELPER_CLOSED'))}
+ }
+ state.pending=[]
+ try{state.proc.stdin?.end('QUIT\n')}catch{}
+ try{state.proc.kill()}catch{}
+}
+if(process.platform==='win32')process.once('exit',stopWindowsHelper)
+function ensureWindowsHelper():HelperState{
+ if(windowsHelper&&!windowsHelper.closed&&windowsHelper.proc.exitCode===null)return windowsHelper
+ const proc=spawn('powershell.exe',['-NoProfile','-NoLogo','-NonInteractive','-ExecutionPolicy','Bypass','-EncodedCommand',WINDOWS_SCAN_ENCODED],
+  {windowsHide:true,stdio:['pipe','pipe','pipe']})
+ const state:HelperState={proc,pending:[],buffer:'',closed:false}
+ windowsHelper=state
+ proc.stdout?.setEncoding('utf8')
+ proc.stdout?.on('data',chunk=>{
+  state.buffer+=String(chunk)
+  let newline=-1
+  while((newline=state.buffer.indexOf('\n'))>=0){
+   const line=state.buffer.slice(0,newline).replace(/\r$/,'')
+   state.buffer=state.buffer.slice(newline+1)
+   if(!line)continue
+   const item=state.pending.shift()
+   if(!item)continue
+   clearTimeout(item.timer)
+   if(item.settled)continue
+   item.settled=true
+   if(line.startsWith('OK ')){
+    try{
+     const raw=JSON.parse(line.slice(3)) as WinProcess[]|WinProcess|null
+     const list=raw===null?[]:Array.isArray(raw)?raw:[raw]
+     item.resolve(list)
+    }catch(error){item.reject(error instanceof Error?error:Error('PS_HELPER_PARSE'))}
+   }else{
+    item.reject(Error('PS_HELPER_'+line.slice(0,120)))
+    stopWindowsHelper()
+   }
+  }
+ })
+ proc.stderr?.on('data',()=>{})
+ const fail=(error:Error)=>{
+  if(state.closed)return
+  state.closed=true
+  if(windowsHelper===state)windowsHelper=null
+  for(const item of state.pending){
+   clearTimeout(item.timer)
+   if(!item.settled){item.settled=true;item.reject(error)}
+  }
+  state.pending=[]
+ }
+ proc.on('error',error=>fail(error))
+ proc.on('close',()=>fail(Error('PS_HELPER_CLOSED')))
+ // Unref the helper and its pipes so it never keeps the Host test process alive; the exit
+ // handler closes it explicitly and EOF on stdin closes it if the Host is killed.
+ const unrefStream=(stream:unknown)=>{
+  const unref=(stream as {unref?:()=>void}|null)?.unref
+  if(typeof unref==='function')unref.call(stream)
+ }
+ unrefStream(proc.stdin)
+ unrefStream(proc.stdout)
+ unrefStream(proc.stderr)
+ proc.unref()
+ return state
+}
+function windowsQuery():Promise<WinProcess[]>{
+ let state:HelperState
+ try{state=ensureWindowsHelper()}catch(error){return Promise.reject(error)}
+ return new Promise((resolve,reject)=>{
+  const item:HelperQuery={resolve,reject,timer:setTimeout(()=>{},1),settled:false}
+  item.timer=setTimeout(()=>{
+   if(item.settled)return
+   item.settled=true
+   reject(Error('PS_HELPER_TIMEOUT'))
+   try{state.proc.kill()}catch{}
+  },15000)
+  state.pending.push(item)
+  try{state.proc.stdin?.write('SNAP\n')}catch(error){
+   clearTimeout(item.timer)
+   if(!item.settled){item.settled=true;reject(error instanceof Error?error:Error('PS_HELPER_WRITE'))}
+  }
+ })
+}
+function parseWindows(list:WinProcess[]):ProcessEntry[]{
+ return list.filter(item=>Number.isSafeInteger(item.ProcessId)&&item.ProcessId>0).map(item=>({
+  pid:item.ProcessId,ppid:Number.isSafeInteger(item.ParentProcessId)?item.ParentProcessId:0,
+  pgid:null,sid:null,birth:typeof item.Birth==='number'&&Number.isFinite(item.Birth)?Math.round(item.Birth):0,
+ }))
+}
+async function listWindowsOneShot():Promise<ProcessEntry[]>{
  let last:unknown
  for(let attempt=0;attempt<2;attempt++){
   try{
-   const {stdout}=await execFileAsync('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],
+   const {stdout}=await execFileAsync('powershell.exe',['-NoProfile','-NonInteractive','-Command',WINDOWS_SCAN_ONESHOT],
     {timeout:15000,windowsHide:true,maxBuffer:8*1024*1024})
    const parsed=JSON.parse(String(stdout).trim()||'[]') as WinProcess[]|WinProcess
    const list=Array.isArray(parsed)?parsed:[parsed]
    if(!Array.isArray(list))throw Error('PROC_SCAN_FAILED')
-   return list.filter(item=>Number.isSafeInteger(item.ProcessId)&&item.ProcessId>0).map(item=>({
-    pid:item.ProcessId,ppid:Number.isSafeInteger(item.ParentProcessId)?item.ParentProcessId:0,
-    pgid:null,sid:null,birth:typeof item.Birth==='number'&&Number.isFinite(item.Birth)?Math.round(item.Birth):0,
-   }))
+   return parseWindows(list)
   }catch(error){last=error}
  }
  throw last instanceof Error?last:Error('PROC_SCAN_FAILED')
 }
-export async function listProcesses():Promise<ProcessEntry[]>{
+async function listWindows():Promise<ProcessEntry[]>{
+ try{
+  const entries=parseWindows(await windowsQuery())
+  if(!entries.length)throw Error('PROC_SCAN_EMPTY')
+  return entries
+ }catch{
+  return listWindowsOneShot()
+ }
+}
+async function scanProcesses():Promise<ProcessEntry[]>{
  if(process.platform==='linux')return listLinux()
  if(process.platform==='win32')return listWindows()
  throw Error('PROC_SCAN_UNSUPPORTED')
 }
-export async function osBirthMs(pid:number):Promise<number|null>{
+// One real OS snapshot can be captured once and reused for members/orphans/exit checks in
+// the same logical round. Concurrent callers in the same tick share the in-flight scan; a
+// completed snapshot is never reused across later operations unless the caller passes it.
+export async function processSnapshot(options:{fresh?:boolean}={}):Promise<ProcessSnapshot>{
+ if(!options.fresh&&pendingSnapshot)return pendingSnapshot
+ const run=(async()=>{
+  const entries=await scanProcesses()
+  return {capturedAt:Date.now(),entries,byPid:new Map(entries.map(entry=>[entry.pid,entry]))}
+ })()
+ pendingSnapshot=run
+ try{return await run}finally{if(pendingSnapshot===run)pendingSnapshot=null}
+}
+export async function listProcesses(source?:ProcessSnapshot|ProcessEntry[]):Promise<ProcessEntry[]>{
+ if(source)return Array.isArray(source)?source:source.entries
+ return (await processSnapshot()).entries
+}
+export function snapshotBirth(source:ProcessSnapshot|ProcessEntry[],pid:number):number|null{
  if(!Number.isSafeInteger(pid)||pid<=0)return null
+ if(Array.isArray(source)){
+  const entry=source.find(item=>item.pid===pid)
+  return entry&&entry.birth>0?entry.birth:null
+ }
+ const entry=source.byPid.get(pid)
+ return entry&&entry.birth>0?entry.birth:null
+}
+export async function osBirthMs(pid:number,source?:ProcessSnapshot|ProcessEntry[]):Promise<number|null>{
+ if(!Number.isSafeInteger(pid)||pid<=0)return null
+ if(source)return snapshotBirth(source,pid)
  if(process.platform==='linux'){
   let btime:number
   try{btime=await linuxBtime()}catch{return null}
@@ -143,8 +291,9 @@ function controlledEntries(list:ProcessEntry[],rootPid:number,expectedBirth:stri
  }
  return {root:rootEntry&&rootOk?rootEntry:null,controlled:[...controlled.values()],rootReused:false}
 }
-export async function treeOf(rootPid:number,expectedBirth?:string|null,list?:ProcessEntry[]):Promise<TreeView>{
- const entries=list??await listProcesses()
+export async function treeOf(rootPid:number,expectedBirth?:string|null,source?:ProcessSnapshot|ProcessEntry[]):Promise<TreeView>{
+ const snapshot=source?null:await processSnapshot()
+ const entries=source?(Array.isArray(source)?source:source.entries):snapshot!.entries
  const {root,controlled}=controlledEntries(entries,rootPid,expectedBirth)
  const rootBirth=expectedBirth??(root?String(root.birth):null)
  const rootMember=root&&rootBirth?{pid:rootPid,birth:rootBirth}:null
@@ -156,13 +305,15 @@ export async function treeOf(rootPid:number,expectedBirth?:string|null,list?:Pro
  const orphans=controlled.filter(entry=>entry.pid!==rootPid).map(entry=>({pid:entry.pid,birth:String(entry.birth)}))
  return {root:null,members:[],orphans}
 }
-export async function killControlledTree(rootPid:number,expectedBirth:string|null|undefined,timeoutMs=5000):Promise<{killed:number[],remaining:number[]}>{
+export async function killControlledTree(rootPid:number,expectedBirth:string|null|undefined,timeoutMs=5000,initial?:ProcessSnapshot):Promise<{killed:number[],remaining:number[]}>{
  const killed=new Set<number>()
  const end=Date.now()+timeoutMs
  let remaining:number[]=[]
+ let pending:ProcessSnapshot|undefined=initial
  for(let round=0;round<40&&Date.now()<end;round++){
-  const entries=await listProcesses()
-  const {root,controlled,rootReused}=controlledEntries(entries,rootPid,expectedBirth)
+  const snapshot=pending??await processSnapshot({fresh:true})
+  pending=undefined
+  const {root,controlled,rootReused}=controlledEntries(snapshot.entries,rootPid,expectedBirth)
   if(rootReused||controlled.length===0){remaining=[];break}
   const targets=controlled.filter(entry=>entry.pid!==rootPid).sort((a,b)=>b.pid-a.pid)
   if(root)targets.push(root)
