@@ -39,15 +39,18 @@ export function checkpointBinding(a:Attempt){
   return sha({key:a.key,graphRevision:a.graphRevision,inputs:a.inputs,provider:a.provider,build:a.build})
 }
 type Receipt={sha256:string,value:unknown}
-type Observation={state:'complete',receipt:Receipt}|{state:'failed'|'unknown'}
+export type Observation={state:'complete',receipt:Receipt,leaseEpoch?:number}|{state:'failed'|'unknown',leaseEpoch?:number}
+type Submit=(effect:string)=>Promise<Observation>
 export type WorkerPort={
-  lease:{device:string,expires:number}
+  lease:{device:string,expires:number,epoch?:number}
   checkpoint?:(id:string)=>Promise<string|null>
-  run:(effect:string)=>Promise<Observation>
   observe:(effect:string)=>Promise<Observation>
   identity:(effect:string)=>Promise<string|null>
   cancel:(effect:string,identity:string)=>Promise<void>
-}
+  confirmExit?:(effect:string)=>Promise<boolean>
+  // Host-owned preflight runs before a new attempt is recorded (external occupancy, durable launch).
+  preflight?:(effect:string)=>Promise<void>
+}&({submit:Submit,run?:Submit}|{submit?:Submit,run:Submit})
 // Host-owned ports only. A timeout or a lost child handle cannot establish terminal status.
 // Reuse inflight/completed attempts. Only a confirmed failure permits a new request.
 export function nextAttempt(db:Store,key:Attempt['key'],graphRevision:number){
@@ -62,6 +65,7 @@ export async function executeOnce(db:Store,a:Attempt,port:WorkerPort,authorize:(
   if(!PHASES.includes(a.key.phase)||!Number.isSafeInteger(a.attempt)||a.attempt<1||
      !Number.isSafeInteger(a.graphRevision)||a.graphRevision<0||!a.inputs||!a.device||!a.build||!a.provider)return conflict()
   await authorize()
+  if(port.lease.device!==a.device||(port.lease.epoch!==undefined&&(!Number.isSafeInteger(port.lease.epoch)||port.lease.epoch<1)))return conflict()
   if(a.checkpoint!==null){
     if(!port.checkpoint||await port.checkpoint(a.checkpoint)!==checkpointBinding(a))return conflict()
     await authorize()
@@ -72,13 +76,17 @@ export async function executeOnce(db:Store,a:Attempt,port:WorkerPort,authorize:(
   if(old?.state==='complete')return JSON.parse(old.receipt) as Receipt
   if(old?.state==='failed')return conflict()
   if(!old){
-    if(!port.lease||(port.lease.device!==a.device||!Number.isSafeInteger(port.lease.expires)||port.lease.expires<=Date.now()))return conflict()
+    if(!Number.isSafeInteger(port.lease.expires)||port.lease.expires<=Date.now())return conflict()
     if(db.select("SELECT effect FROM domain_attempts WHERE device=? AND state IN ('running','unknown')",[a.device],1).length)return conflict()
+    if(port.preflight)await port.preflight(effect)
     const op=db.transact(db.snapshot().revision,tx=>tx.run('INSERT INTO domain_attempts VALUES(?,?,?,?,?,?,?)',
       [effect,a.key.projectId,a.key.versionId,a.device,sha(a),'running',null]))
     if(op.kind!=='applied')return conflict()
   }
-  const outcome:Observation=await Promise.resolve().then(()=>old?port.observe(effect):port.run(effect)).catch(()=>({state:'unknown' as const}))
+  const submit=port.submit??port.run
+  if(!old&&!submit)return conflict()
+  const outcome:Observation=await Promise.resolve().then(()=>old?port.observe(effect):submit!(effect)).catch(()=>({state:'unknown' as const}))
+  if(outcome.leaseEpoch!==undefined&&(!Number.isSafeInteger(outcome.leaseEpoch)||outcome.leaseEpoch!==port.lease.epoch))return conflict()
   if(outcome.state==='complete'&&!/^[a-f0-9]{64}$/.test(outcome.receipt.sha256))return conflict()
   const receipt=outcome.state==='complete'?JSON.stringify(outcome.receipt):null
   const changed=db.transact(db.snapshot().revision,tx=>tx.run("UPDATE domain_attempts SET state=?,receipt=? WHERE effect=? AND state IN ('running','unknown')",[outcome.state,receipt,effect]))
