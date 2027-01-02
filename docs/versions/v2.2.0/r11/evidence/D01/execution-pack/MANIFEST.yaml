@@ -1,18 +1,22 @@
 pack_id: tally-v220-r11-d01-796109fb
+pack_revision: 2
 task_id: R11-D01
 repository: kaicreator-mm/tally
 version: v2.2.0
 base_sha: 796109fbe8d65eca8878c380c81cccf7c06eba9b
 base_tree: fa06378dcac8e41396494f5b4140bbe2fc0ef622
-source_sha: 3df15295352e1a46ee041246480b99c572472932
-source_tree: 8098686a90e0058ad5a09f8d11a2c95dbd99b578
+reviewed_source_sha: 3df15295352e1a46ee041246480b99c572472932
+reviewed_source_tree: 8098686a90e0058ad5a09f8d11a2c95dbd99b578
+source_sha: 1f11227e3a0b15a3334d08321bee2a3343f85279
+source_tree: 5cc2f195e910d97f3e363d72c199535320858b03
 version_baseline_sha: a35bea05900323371b9c349a074d36c48d712046
 task_pack_ref: https://github.com/kaicreator-mm/tally/blob/4c8ea5232470689b2f9a63b90498ebef2bba843b/docs/versions/v2.2.0/r11/L3.md#r11-d01
 branch: task/tally-i791-r11-d01-k3
 agent_freedom: F1_BOUNDED_IMPLEMENTATION
 pinned_standard_revision: 2c395c55569fe2edf3f4135f12d3d069e526d0b7
 generated_by: zcode:tally-r11-d01-builder-k3
-generated_at: 2027-01-02T03:42:50Z
+generated_at: 2027-01-02T04:06:13Z
+review_remediation: [P2, P3]
 dependency_completion:
   - task_id: R11-A01
     issue: 788

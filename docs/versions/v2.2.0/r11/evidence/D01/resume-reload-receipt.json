@@ -1,6 +1,7 @@
 {
   "task": "R11-D01",
   "unit": "synthetic-micro-cpu-fixture",
+  "contract": "fixture requests are built with createFixedTrainingRequest and fed directly to entry.py",
   "backend": {
     "adapter": "low-rank-residual",
     "base": "copy-prior-v1",
@@ -52,6 +53,8 @@
     "state": "complete",
     "resumedAt": 0,
     "actualSteps": 6,
+    "nextStep": 7,
+    "workerReportedSteps": 6,
     "completedSteps": [
       1,
       2,
@@ -69,8 +72,9 @@
   "resume": {
     "state": "complete",
     "resumedAt": 3,
-    "nextStep": 4,
     "actualSteps": 6,
+    "nextStep": 7,
+    "workerReportedSteps": 6,
     "completedSteps": [
       1,
       2,
@@ -149,6 +153,14 @@
       "resultWritten": false
     },
     "tokenizer": {
+      "exit": 1,
+      "resultWritten": false
+    },
+    "runLock": {
+      "exit": 1,
+      "resultWritten": false
+    },
+    "codeDigest": {
       "exit": 1,
       "resultWritten": false
     },

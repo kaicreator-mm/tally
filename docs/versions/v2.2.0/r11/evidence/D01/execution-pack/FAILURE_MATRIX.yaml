@@ -44,11 +44,42 @@ failures:
     exit_code: 1
     observed: sha256sum -c was invoked inside evidence/D01 although entries are repository-root-relative; 10 files could not be read
     disposition: reran from the repository root after regenerating SHA256SUMS
-  - id: D01-GREEN
-    phase: final local rerun at source SHA 3df15295352e1a46ee041246480b99c572472932
+  - id: D01-GREEN-1
+    phase: first local final rerun at source SHA 3df15295352e1a46ee041246480b99c572472932
     exit_code: 0
     observed: D01 9/9, R11 33/33, R10 36/36, Web 184/184, generic CI and runtime gate passed
     disposition: PASS only for the recorded local tuples; source Woodpecker #1169 was independently read back as success at 2027-01-02T03:46:20Z
+  - id: D01-REVIEW-P2
+    phase: first independent review (PASS with mandatory P2)
+    exit_code: null
+    observed: >-
+      createFixedTrainingRequest output could not be fed directly to entry.py (unsupported action) while
+      Python fixed.py kept a separate RunSpec-to-worker mapping; a tampered runLock was still accepted by
+      the TS mapper and parseRunSpec/runLock/codeDigest validation was not converged.
+    disposition: >-
+      remediation 1f11227e emits the single entry.py request contract from TS, validates parseRunSpec/runLock
+      and fixed codeDigest, and consumes the mapped spec in Python (mapped_request) with consistency checks.
+      Retained in REVIEW_HISTORY.md; no finding deleted.
+  - id: D01-REVIEW-P3
+    phase: first independent review (P3)
+    exit_code: null
+    observed: >-
+      completed-state nextStep was not budget+1/null; actualSteps was copied from the request budget rather
+      than the actual worker report; tests lacked direct TS-output-to-entry.py integration and tampered
+      runLock/receipt coverage.
+    disposition: >-
+      remediation 1f11227e reports completed nextStep=actual+1 (7) and takes actualSteps from worker
+      lock.recipe.steps (validated), paused from result["step"]; added mapping/runLock/codeDigest tests and
+      direct integration positive/negatives, expanding D01 from 9 to 11 tests. Retained in REVIEW_HISTORY.md.
+  - id: D01-REVIEW-GREEN
+    phase: remediation rerun at source SHA 1f11227e3a0b15a3334d08321bee2a3343f85279
+    exit_code: 0
+    observed: >-
+      D01 11/11, R11 full 35/35 plus contracts typecheck, Web 184/184 and production build,
+      R10 36/36 plus Host/Contracts typecheck, A02 38/38, generic CI 15 public groups,
+      TypeScript/Python syntax/runtime gate/R11 plan/task-check passed.
+    disposition: PASS only for these local Windows Node 24 / Python 3.14.6 fixture tuples; re-review pending
 notes:
-  - No test was skipped or deleted to reach green.
-  - Physical GPU/1.8B, installed Host/browser and independent review are NOT_RUN by this builder.
+  - No test was skipped or deleted to reach green; the old completed nextStep assertion encoded the P3 defect and was corrected to 7 per review.
+  - Original review P2/P3 remain in REVIEW_HISTORY.md and are not moved to the remediation commit.
+  - Physical GPU/1.8B, installed Host/browser and independent re-review are NOT_RUN/PENDING by this builder.
