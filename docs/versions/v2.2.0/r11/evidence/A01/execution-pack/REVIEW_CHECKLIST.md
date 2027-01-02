@@ -1,6 +1,6 @@
 # R11-A01 Review Checklist
 
-- [ ] Review exact source `bbeff878254031bd6aa69a58e6a95fdd046bafd2`, not a later evidence SHA.
+- [ ] Review exact source `c85825ecb01c5066484db2241b60354534ca3921`, not a later evidence SHA.
 - [ ] Confirm all product writes are inside the A01 source/test grants and evidence is a separate commit.
 - [ ] Confirm root and `teams` runtime export snapshots remain unchanged.
 - [ ] Re-run R11 24 tests and A02 38 tests under Node 24; no undiscovered tests counted as PASS.

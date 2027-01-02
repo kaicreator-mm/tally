@@ -24,6 +24,16 @@ failures:
     exit_code: 2
     observed: record helper lacked default path; sample TaskKey used unbranded strings
     disposition: defaulted path and parsed the sample TaskKey through the existing contract
+  - id: A01-TARGET-REGISTRATION-RED
+    phase: Woodpecker integration
+    exit_code: 1
+    observed: Woodpecker #1160/#1162/#1163/#1164/#1165 failed with R11 UNKNOWN_TASK; registration file initially outside write set
+    disposition: owner approved minimal scope revision (#788 comment 8297309315); registered public contracts/Web targets and Woodpecker #1166 PASS
+  - id: A01-WEB-TOOLCHAIN-RED
+    phase: local full verification
+    exit_code: 1
+    observed: pnpm isolated layout hid transitive esbuild; later full mode lacked local contracts tsc
+    disposition: installed with pnpm hoisted layout and added existing contracts tooling without lockfile changes; generic CI, R11 full 24/24, Web 184/184, build and runtime gate PASS
   - id: A01-CONFLICT-PRECEDENCE-RED
     phase: final independent review P2 remediation
     exit_code: 1

@@ -12,6 +12,6 @@
 | `tests/v220/nodes/R11/A01/invariants.test.mjs` | Three upstream identity, ordered shard/sample and device substitution negatives |
 | `tests/v220/nodes/R11/A01/authority.test.mjs` | Nine role/effect/transition/conflict-precedence/arm-budget/JSON/shard-size/incomplete/legacy-plan tests |
 | `tests/v220/nodes/R11/A01/snapshot.test.mjs` | Three SHA-256 interoperability, frozen lock and shard substitution tests |
-| `canonical-examples.json` | Actual serialized DTO examples generated from source commit `bbeff878` |
+| `canonical-examples.json` | Actual serialized DTO examples generated from source commit `c85825ec` |
 
 R10 `legacy-plan.json` supplied the existing `planDigest`, SDK and domain-lock context; the R11 RunSpec sample intentionally carries a digest reference rather than rewriting that legacy plan. xModel-Ext `RunSpec` provided the established identity boundary: immutable recipe/input/adapter/parameter identity is not execution authorization.

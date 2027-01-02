@@ -1,6 +1,6 @@
 profile: concern
 runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64
-source_sha: bbeff878254031bd6aa69a58e6a95fdd046bafd2
+source_sha: c85825ecb01c5066484db2241b60354534ca3921
 cases:
   - id: A01-CONTRACTS
     command: node --experimental-strip-types --test "tests/v220/nodes/R11/A01/contracts.test.mjs"
@@ -25,6 +25,18 @@ cases:
   - id: R10-REGRESSION
     command: node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs"
     expected: 36 discovered / 36 pass / 0 fail / 0 skip
+    result: PASS
+  - id: R11-FULL
+    command: node scripts/v220/verify.mjs --task R11
+    expected: 24/24 plus contracts typecheck, Web 184/184 and production build exit 0
+    result: PASS
+  - id: GENERIC-CI
+    command: node scripts/v220/verify.mjs --ci
+    expected: CI_SOURCE_CHECKS_PASSED; R11 24/24 and all public W groups complete
+    result: PASS
+  - id: RUNTIME-GATE
+    command: npm run verify:runtime
+    expected: ok=true, findings=[]
     result: PASS
   - id: A01-TYPECHECK
     command: node <existing-typescript>/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json
