@@ -220,6 +220,9 @@ type CoreResult = {
     reasons: Record<string, number>,
     loadedFit: number, loadedIsolation: number, loadedTerminology: number,
     byPool: Record<string, {raw: number, families: number, loaded: number, filtered: number, loadedFit: number, loadedIsolation: number, loadedTerminology: number, admitted: boolean, reviewOk: boolean, admission_problems: string[]}>,
+    // byDirection-domain: non-dictionary text-directional rows in sourceMapping/all_directional.
+    // Every entry satisfies raw = loaded + filtered and loaded = loadedFit + loadedIsolation; sum(raw) == counts.directed == sourceMapping.length.
+    // Note counts.raw (physical non-sealed rows, incl. MM-Dict and non-string source rows) can be larger than sum(byDirection.raw).
     byDirection: Record<string, {raw: number, loaded: number, loadedFit: number, loadedIsolation: number, filtered: number}>,
   }
   admission_problems: Array<{pool: string, code: string}>
@@ -529,7 +532,10 @@ export async function importR11Intake(manifestInput: string | IntakeManifest | R
   const outputDir = options.outputDir ? resolve(options.outputDir) : undefined
   const stateFile: string | undefined = options.stateFile === false
     ? undefined
-    : (typeof options.stateFile === 'string' ? resolve(options.stateFile) : (outputDir ? join(outputDir, 'intake-ledger.json') : undefined))
+    : (typeof options.stateFile === 'string'
+        ? resolve(options.stateFile)
+        // Default mutable ledger lives OUTSIDE the immutable publication outputDir (scoped per resolved outputDir path).
+        : (outputDir ? join(dirname(outputDir), '.r11-intake-ledger', nodeSha(resolve(outputDir)).slice(0, 32) + '.json') : undefined))
 
   // Default persistent ledger: merge on-disk stateFile (if any) with optional caller ledger.
   const mergedEntries = new Map<string, LedgerEntry>()

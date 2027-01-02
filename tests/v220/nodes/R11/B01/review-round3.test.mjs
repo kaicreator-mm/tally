@@ -328,7 +328,7 @@ test('R3-fix ledgerSize never mixes mergedEntries and caller ledger (union synce
   const {manifest} = cleanBundle(dir)
   const manifestPath = join(dir, 'manifest.json')
   writeFileSync(manifestPath, JSON.stringify(manifest))
-  const stateFile = join(out, 'intake-ledger.json')
+  const stateFile = join(dir, 'external-state.json')
 
   // Pre-seed default stateFile with 2 unrelated prior entries from an earlier import.
   const seededEntries = [
@@ -339,7 +339,7 @@ test('R3-fix ledgerSize never mixes mergedEntries and caller ledger (union synce
   writeFileSync(stateFile, JSON.stringify({schema: 'tally-r11-intake-ledger/v1', entries: seededEntries}))
 
   const callerLedger = createIntakeLedger() // fresh empty in-memory ledger; persisted file already has 2
-  const r1 = await importR11Intake(manifestPath, {baseDir: dir, outputDir: out, ledger: callerLedger})
+  const r1 = await importR11Intake(manifestPath, {baseDir: dir, outputDir: out, stateFile, ledger: callerLedger})
   assert.equal(r1.trainingAuthorized, true)
   assert.equal(r1.addedRows, 4)
   assert.equal(r1.ledgerSize, 6, 'ledgerSize must be effective merged ledger size (2 prior + 4 new)')
@@ -347,7 +347,7 @@ test('R3-fix ledgerSize never mixes mergedEntries and caller ledger (union synce
 
   // Second fresh caller ledger (empty) + same stateFile -> addedRows 0, ledgerSize 6, caller ledger.size synced to 6.
   const callerLedger2 = createIntakeLedger()
-  const r2 = await importR11Intake(manifestPath, {baseDir: dir, outputDir: out, ledger: callerLedger2})
+  const r2 = await importR11Intake(manifestPath, {baseDir: dir, outputDir: out, stateFile, ledger: callerLedger2})
   assert.equal(r2.addedRows, 0)
   assert.equal(r2.ledgerSize, 6)
   assert.equal(callerLedger2.size, 6)

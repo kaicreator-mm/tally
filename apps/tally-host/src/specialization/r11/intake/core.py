@@ -853,7 +853,9 @@ def run_request(request):
                     rv = raw["role"]
                     if not isinstance(rv, str) or not rv.strip():
                         role_label_reasons.append("INVALID_ROLE_LABEL")
-                    elif rv.strip().upper() != role:
+                    elif ROLES_MAP.get(rv.strip().upper()) != role:
+                        # Exact reviewer rule: ROLES_MAP.get(rv.strip().upper()) === canonical pool role
+                        # (DEV_SELECTION compatible in DEV pools, still rejected in FIT pools).
                         role_label_reasons.append("ROLE_MISMATCH")
                 raw_split_lo = raw["split"].strip().lower() if isinstance(raw.get("split"), str) else None
                 if isinstance(raw.get("split"), str):
@@ -1203,6 +1205,8 @@ def run_request(request):
                 bd["loadedFit"] += 1
             else:
                 bd["loadedIsolation"] += 1
+    # byDirection-domain: non-dictionary text-directional rows in all_directional (== sourceMapping, counts.directed).
+    # Excludes non-string-source rows, seal-guard rows and MM-Dict terminology rows (physical counts.raw includes them).
     by_direction_clean = {
         k: {
             "raw": v["raw"], "loaded": v["loaded"], "loadedFit": v["loadedFit"],
@@ -1454,6 +1458,12 @@ def run_request(request):
             tp = info.get("_term_pin_candidate")
             if tp and term_pools_summary.get(pkey, {}).get("admitted"):
                 terminology_pins_out.append({k: v for k, v in tp.items() if not k.startswith("_")})
+    # Terminology freeze boundary: cross-pool training freeze suppresses terminology pin release (released=0),
+    # while screening counts (accepted/raw) remain auditable and reconcile with byPool loaded/raw.
+    released_pool_keys = {pkey for pkey, ps in term_pools_summary.items() if (not freeze_blocked and ps["admitted"])}
+    require(len(released_pool_keys) == len(terminology_pins_out), "terminology pin release mismatch")
+    for pkey, ps in term_pools_summary.items():
+        ps["released"] = ps["accepted"] if pkey in released_pool_keys else 0
 
     raw_count_total = sum(v["raw"] for v in counts_by_pool.values())
     families_count = len(all_raw_families)
@@ -1470,6 +1480,9 @@ def run_request(request):
         "accepted": terminology_accepted_total,
         # Strict AND across all terminology pools: never OR across pools.
         "admitted": bool(term_pools_summary) and all(p["admitted"] for p in term_pools_summary.values()),
+        "frozen": bool(freeze_blocked),
+        "pinsReleasedCount": len(terminology_pins_out),
+        "releasedTotal": sum(p["released"] for p in term_pools_summary.values()),
         "sha256": id_hash(terminology_digests_for_summary) if terminology_digests_for_summary else None,
         "trainingRowsAdded": 0,
         "pools": term_pools_summary,
