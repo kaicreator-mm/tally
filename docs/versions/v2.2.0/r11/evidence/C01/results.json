@@ -2,32 +2,369 @@
   "task": "R11-C01",
   "issue": 790,
   "claimComment": 8297580167,
+  "pr": 809,
   "baseSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
   "baseTree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
-  "previousSourceShas": ["f934cf59b46602a96b743f012feb32a508dbda01", "832bfa7b93ed022c0dc13c439a229708fa082cd9"],
-  "previousEvidenceShas": ["727682c31e98e512a4cbb2d276d800a1b2af1ac6", "32de72ed6c1bfb6d7dc72eea713351cdcc283429"],
-  "sourceSha": "cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885",
-  "sourceTree": "dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d",
+  "integrationBase": {
+    "sha": "6537c1b7ad691792d62c624ec69b632a80be06c9",
+    "tree": "21756bbb0a527bfe1937cd85d8b5036ac5a593d4",
+    "note": "PR #809 integration base origin/version/v2.2.0 including B01 tsc hotfix"
+  },
+  "previousSourceShas": [
+    "f934cf59b46602a96b743f012feb32a508dbda01",
+    "832bfa7b93ed022c0dc13c439a229708fa082cd9",
+    "cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885",
+    "2e992d73cd83df350cc24db5f747faf5cfdb937b"
+  ],
+  "previousEvidenceShas": [
+    "727682c31e98e512a4cbb2d276d800a1b2af1ac6",
+    "32de72ed6c1bfb6d7dc72eea713351cdcc283429",
+    "1bffba28c305c95565bf4b1bf4d326033d89f571"
+  ],
+  "sourceSha": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+  "sourceTree": "9a05936a2c913f49dd9bdb7d72e890f619ab43fa",
+  "sourceParent": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+  "reviewedHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+  "reviewedHeadTree": "d21c270ff6e0ef71dcca02bdf5c78bcd76cb8e03",
+  "reviewedSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+  "reviewedSourceTree": "1aea96e122a79e1cf1b1a63582425b41e54a1593",
   "runtime": "Node.js v24.21.0",
-  "platform": "Windows win32 10.0.26300 x64; Linux container Node 24.21.0 clean copy without Host SDK",
+  "platform": "Windows win32 10.0.26300 x64; Linux container Node 24.21.0 clean copy without Host SDK (historical rc3)",
   "results": [
-    {"id":"C01","command":"node --experimental-strip-types --test \"tests/v220/nodes/R11/C01/*.test.mjs\"","exitCode":0,"discovered":16,"pass":16,"fail":0,"skip":0,"status":"PASS"},
-    {"id":"R11_FULL","command":"node scripts/v220/verify.mjs --task R11","exitCode":0,"discovered":40,"pass":40,"fail":0,"skip":0,"webDiscovered":184,"webPass":184,"contractsTypecheck":"PASS","webBuild":"PASS","status":"PASS"},
-    {"id":"LINUX_NO_SDK","command":"Linux container clean copy without host node_modules: node scripts/v220/verify.mjs --task R11 --source","exitCode":0,"discovered":40,"pass":40,"fail":0,"skip":0,"fallback":"node:sqlite test-store","status":"PASS"},
-    {"id":"R10_REGRESSION","command":"node scripts/v220/verify.mjs --task R10","exitCode":0,"discovered":36,"pass":36,"fail":0,"skip":0,"hostTypecheck":"PASS","contractsTypecheck":"PASS","status":"PASS"},
-    {"id":"A02_REGRESSION","command":"node scripts/v220/verify.mjs --task A02","exitCode":0,"discovered":38,"pass":38,"fail":0,"skip":0,"status":"PASS"},
-    {"id":"TYPECHECK","command":"tsc --noEmit -p apps/tally-host/tsconfig.json && tsc --noEmit -p packages/tally-contracts/tsconfig.json","exitCode":0,"status":"PASS"},
-    {"id":"RUNTIME_GATE","command":"node scripts/v220/runtime-gate.mjs","exitCode":0,"ok":true,"findings":[],"status":"PASS"},
-    {"id":"WOODPECKER_1174_FAIL","status":"FAIL_RETAINED","pipeline":1174,"sha":"727682c31e98e512a4cbb2d276d800a1b2af1ac6","step":"v220-task-source-verify exit=1","failure":"tests/v220/nodes/R11/C01/worker.test.mjs test failed; R11 discovered 24 passed 24 failed 0 reason TEST_FAILED","rootCause":"source-only CI lacks apps/tally-host dependencies; C01 top-level import needs @kaicreator/domain-harness","evidence":"ci-1174-failure.txt"},
-    {"id":"INDEPENDENT_REVIEW_1_FAIL","status":"FAIL_RETAINED_REMEDIATED","reviewedSha":"f934cf59b46602a96b743f012feb32a508dbda01","findings":["P1-1","P1-2","P2"]},
-    {"id":"INDEPENDENT_REVIEW_2_FAIL","status":"FAIL_RETAINED_REMEDIATED","reviewedSha":"832bfa7b93ed022c0dc13c439a229708fa082cd9","findings":["launch receipt failure released live worker","failed row short-circuit","recordLaunch real osBirthMs","launch table migration","inFlight authorization/dead assertion"],"evidence":"REVIEW_REMEDIATION.md"},
-    {"id":"WOODPECKER_1188_CANCELED","status":"CANCELED_NOT_PASS","pipeline":1188,"sha":"6105e0eb38b8d1fa5c82eb2ae7a7dc0fce011d00","url":"https://ci.kaicreator.com/repos/12/pipeline/1188/1","note":"canceled is recorded as non-PASS; this evidence commit triggers a fresh exact-SHA pipeline"},
-    {"id":"INDEPENDENT_REVIEW_3","status":"PASS","reviewedSha":"cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885","reviewedTree":"dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d","p0":0,"p1":0,"p2":0,"p3":4,"p3Blocking":false,"selfSigned":false,"note":"third-round independent reviewer verdict; builder does not self-sign"}
+    {
+      "id": "C01",
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R11/C01/*.test.mjs",
+      "startedAt": "2027-01-02T10:56:38Z",
+      "finishedAt": "2027-01-02T10:57:24Z",
+      "elapsedMs": 46093,
+      "exitCode": 0,
+      "discovered": 22,
+      "pass": 22,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS",
+      "newTests": [
+        "C01-17",
+        "C01-18",
+        "C01-19",
+        "C01-20",
+        "C01-21",
+        "C01-22"
+      ],
+      "log": "performance/remediated-c01.txt"
+    },
+    {
+      "id": "R11_SOURCE",
+      "command": "node scripts/v220/verify.mjs --task R11 --source",
+      "startedAt": "2027-01-02T10:57:31Z",
+      "finishedAt": "2027-01-02T10:59:50Z",
+      "elapsedMs": 138899,
+      "exitCode": 0,
+      "discovered": 234,
+      "pass": 234,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS",
+      "reason": "SOURCE_CHECKS_PASSED",
+      "log": "performance/remediated-r11-source.txt"
+    },
+    {
+      "id": "R10_REGRESSION",
+      "command": "node scripts/v220/verify.mjs --task R10",
+      "startedAt": "2027-01-02T11:00:00Z",
+      "finishedAt": "2027-01-02T11:01:11Z",
+      "elapsedMs": 70969,
+      "exitCode": 0,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "hostTypecheck": "PASS",
+      "contractsTypecheck": "PASS",
+      "status": "PASS",
+      "log": "performance/remediated-r10.txt"
+    },
+    {
+      "id": "CI_SOURCE",
+      "command": "node scripts/v220/verify.mjs --ci",
+      "startedAt": "2027-01-02T11:01:18Z",
+      "finishedAt": "2027-01-02T11:04:03Z",
+      "elapsedMs": 164618,
+      "exitCode": 0,
+      "ranTasks": 15,
+      "notRunTasks": 40,
+      "r11Discovered": 234,
+      "r11Pass": 234,
+      "failed": [],
+      "status": "PASS",
+      "log": "performance/remediated-ci.txt"
+    },
+    {
+      "id": "TYPECHECK",
+      "command": "tsc --noEmit -p apps/tally-host/tsconfig.json && tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "startedAt": "2027-01-02T11:04:23Z",
+      "finishedAt": "2027-01-02T11:04:39Z",
+      "elapsedMs": 15439,
+      "exitCode": 0,
+      "hostExitCode": 0,
+      "contractsExitCode": 0,
+      "status": "PASS",
+      "log": "performance/remediated-typecheck.txt"
+    },
+    {
+      "id": "TASK_CHECK",
+      "command": "bash <xDev>/tools/task-check.sh <worktree>",
+      "startedAt": "2027-01-02T11:04:43Z",
+      "finishedAt": "2027-01-02T11:04:45Z",
+      "elapsedMs": 1650,
+      "exitCode": 0,
+      "status": "PASS",
+      "log": "performance/remediated-task-check.txt"
+    },
+    {
+      "id": "RED_REGRESSION",
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R11/C01/performance-regression.test.mjs",
+      "recordedAt": "2027-01-02T10:56:08Z",
+      "durationMs": 8853,
+      "exitCode": 1,
+      "discovered": 6,
+      "pass": 0,
+      "fail": 6,
+      "status": "RED_RETAINED",
+      "log": "performance/red-regression.txt"
+    },
+    {
+      "id": "R11_SOURCE_D01_TRANSIENT",
+      "command": "node scripts/v220/verify.mjs --task R11 --source",
+      "startedAt": "2027-01-02T10:20:25Z",
+      "finishedAt": "2027-01-02T10:22:57Z",
+      "elapsedMs": 151999,
+      "exitCode": 2,
+      "discovered": 234,
+      "passed": 233,
+      "failed": 1,
+      "status": "FAIL_RETAINED",
+      "failure": "D01 Windows PermissionError [WinError 5] at train/fixed.py:177; not modified by PR #809; exact-SHA rerun passed 234/234",
+      "log": "performance/failure-r11-source-d01-windows.txt"
+    },
+    {
+      "id": "INDEPENDENT_REVIEW_4_PERF_FAIL",
+      "status": "FAIL_RETAINED_REMEDIATED",
+      "reviewedHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+      "reviewedSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+      "severity": {
+        "P0": 0,
+        "P1": 1,
+        "P2": 1,
+        "P3": 3
+      },
+      "commentUrl": "https://github.com/kaicreator-mm/tally/pull/809#issuecomment-8304878799",
+      "evidence": "performance/REMEDIATION.md"
+    },
+    {
+      "id": "WOODPECKER_1206",
+      "status": "SUCCESS_ON_FAIL_HEAD",
+      "pipeline": 1206,
+      "sha": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1206/1",
+      "note": "does not close the P1 FAIL"
+    },
+    {
+      "id": "WOODPECKER_1174_FAIL",
+      "status": "FAIL_RETAINED",
+      "pipeline": 1174,
+      "sha": "727682c31e98e512a4cbb2d276d800a1b2af1ac6",
+      "step": "v220-task-source-verify exit=1",
+      "failure": "tests/v220/nodes/R11/C01/worker.test.mjs test failed; R11 discovered 24 passed 24 failed 0 reason TEST_FAILED",
+      "rootCause": "source-only CI lacks apps/tally-host dependencies; C01 top-level import needs @kaicreator/domain-harness",
+      "evidence": "ci-1174-failure.txt"
+    },
+    {
+      "id": "WOODPECKER_1188_CANCELED",
+      "status": "CANCELED_NOT_PASS",
+      "pipeline": 1188,
+      "sha": "6105e0eb38b8d1fa5c82eb2ae7a7dc0fce011d00",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1188/1",
+      "note": "canceled is recorded as non-PASS"
+    },
+    {
+      "id": "INDEPENDENT_REVIEW_3_HISTORICAL",
+      "status": "PASS_HISTORICAL",
+      "reviewedSha": "cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885",
+      "reviewedTree": "dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d",
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 4,
+      "p3Blocking": false,
+      "selfSigned": false,
+      "note": "third-round independent reviewer verdict on historical source; builder does not self-sign"
+    }
+  ],
+  "historicalResults": [
+    {
+      "id": "C01",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/C01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 16,
+      "pass": 16,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R11_FULL",
+      "command": "node scripts/v220/verify.mjs --task R11",
+      "exitCode": 0,
+      "discovered": 40,
+      "pass": 40,
+      "fail": 0,
+      "skip": 0,
+      "webDiscovered": 184,
+      "webPass": 184,
+      "contractsTypecheck": "PASS",
+      "webBuild": "PASS",
+      "status": "PASS"
+    },
+    {
+      "id": "LINUX_NO_SDK",
+      "command": "Linux container clean copy without host node_modules: node scripts/v220/verify.mjs --task R11 --source",
+      "exitCode": 0,
+      "discovered": 40,
+      "pass": 40,
+      "fail": 0,
+      "skip": 0,
+      "fallback": "node:sqlite test-store",
+      "status": "PASS"
+    },
+    {
+      "id": "R10_REGRESSION",
+      "command": "node scripts/v220/verify.mjs --task R10",
+      "exitCode": 0,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "hostTypecheck": "PASS",
+      "contractsTypecheck": "PASS",
+      "status": "PASS"
+    },
+    {
+      "id": "A02_REGRESSION",
+      "command": "node scripts/v220/verify.mjs --task A02",
+      "exitCode": 0,
+      "discovered": 38,
+      "pass": 38,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "TYPECHECK",
+      "command": "tsc --noEmit -p apps/tally-host/tsconfig.json && tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "RUNTIME_GATE",
+      "command": "node scripts/v220/runtime-gate.mjs",
+      "exitCode": 0,
+      "ok": true,
+      "findings": [],
+      "status": "PASS"
+    },
+    {
+      "id": "WOODPECKER_1174_FAIL",
+      "status": "FAIL_RETAINED",
+      "pipeline": 1174,
+      "sha": "727682c31e98e512a4cbb2d276d800a1b2af1ac6",
+      "step": "v220-task-source-verify exit=1",
+      "failure": "tests/v220/nodes/R11/C01/worker.test.mjs test failed; R11 discovered 24 passed 24 failed 0 reason TEST_FAILED",
+      "rootCause": "source-only CI lacks apps/tally-host dependencies; C01 top-level import needs @kaicreator/domain-harness",
+      "evidence": "ci-1174-failure.txt"
+    },
+    {
+      "id": "INDEPENDENT_REVIEW_1_FAIL",
+      "status": "FAIL_RETAINED_REMEDIATED",
+      "reviewedSha": "f934cf59b46602a96b743f012feb32a508dbda01",
+      "findings": [
+        "P1-1",
+        "P1-2",
+        "P2"
+      ]
+    },
+    {
+      "id": "INDEPENDENT_REVIEW_2_FAIL",
+      "status": "FAIL_RETAINED_REMEDIATED",
+      "reviewedSha": "832bfa7b93ed022c0dc13c439a229708fa082cd9",
+      "findings": [
+        "launch receipt failure released live worker",
+        "failed row short-circuit",
+        "recordLaunch real osBirthMs",
+        "launch table migration",
+        "inFlight authorization/dead assertion"
+      ],
+      "evidence": "REVIEW_REMEDIATION.md"
+    },
+    {
+      "id": "WOODPECKER_1188_CANCELED",
+      "status": "CANCELED_NOT_PASS",
+      "pipeline": 1188,
+      "sha": "6105e0eb38b8d1fa5c82eb2ae7a7dc0fce011d00",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1188/1",
+      "note": "canceled is recorded as non-PASS; this evidence commit triggers a fresh exact-SHA pipeline"
+    },
+    {
+      "id": "INDEPENDENT_REVIEW_3",
+      "status": "PASS",
+      "reviewedSha": "cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885",
+      "reviewedTree": "dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d",
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 4,
+      "p3Blocking": false,
+      "selfSigned": false,
+      "note": "third-round independent reviewer verdict; builder does not self-sign"
+    }
   ],
   "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml",
-  "evidence": ["fault-timeline.json","lease-log.json","process-checks.json","ci-1174-failure.txt","REVIEW_REMEDIATION.md"],
-  "physical": {"status":"NOT_RUN","reason":"CPU fixture and temporary SQLite; no GPU, training, browser, installation or production claim"},
-  "independentReview": {"status":"PASS","round":3,"reviewedSha":"cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885","reviewedTree":"dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d","p0":0,"p1":0,"p2":0,"p3":4,"p3NonBlocking":true,"selfSigned":false},
-  "woodpecker": {"status":"CANCELED_NOT_PASS","owner":"exact-SHA pipeline after push","canceledPipeline":1188,"canceledSha":"6105e0eb38b8d1fa5c82eb2ae7a7dc0fce011d00","canceledUrl":"https://ci.kaicreator.com/repos/12/pipeline/1188/1","previousFailedPipeline":1174,"note":"canceled is not PASS; fresh exact-SHA pipeline triggered by final evidence commit"},
-  "taskLearning": "A launch receipt failure is not proof of process death: discover live OS-birth-verified identity and verify the real tree before releasing a device. Never short-circuit terminal rows without OS evidence; additive migrations; authorization precedes in-flight windows."
+  "evidence": [
+    "performance/PERFORMANCE.md",
+    "performance/REMEDIATION.md",
+    "performance/results.json",
+    "performance/red-regression.txt",
+    "performance/failure-r11-source-d01-windows.txt",
+    "fault-timeline.json",
+    "lease-log.json",
+    "process-checks.json",
+    "ci-1174-failure.txt",
+    "REVIEW_REMEDIATION.md"
+  ],
+  "physical": {
+    "status": "NOT_RUN",
+    "reason": "CPU fixture and temporary SQLite; no GPU, training, browser, installation or production claim"
+  },
+  "independentReview": {
+    "status": "FAIL_RETAINED_PENDING_NEW_REVIEW",
+    "round": 4,
+    "reviewedHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+    "reviewedSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+    "verdict": "FAIL",
+    "p0": 0,
+    "p1": 1,
+    "p2": 1,
+    "p3": 3,
+    "remediatedSource": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+    "selfSigned": false,
+    "note": "new independent review pending; this evidence does not self-sign"
+  },
+  "woodpecker": {
+    "priorPipeline": 1206,
+    "priorSha": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+    "priorStatus": "SUCCESS",
+    "priorUrl": "https://ci.kaicreator.com/repos/12/pipeline/1206/1",
+    "note": "exact-SHA pipeline triggered by this evidence commit is reported in PR #809 delivery; prior #1174 FAIL/#1188 CANCELED retained"
+  },
+  "taskLearning": "Freshness is a safety property: never reuse an in-flight or prior process snapshot for exit/failure/cancel/lease decisions; validate root+descendants/orphans with PID+birth, re-verify PID+birth before SIGKILL, and fail closed on empty tables or helper timeouts within budget."
 }

@@ -45,3 +45,10 @@ remediation_of:
   independent_review_1: FAIL P1-1, P1-2, P2 items
   woodpecker_pipeline: 1174 FAIL (source-only CI missing host SDK dependency)
   incremental_review_2: FAIL launch receipt failure released live worker; failed-row short-circuit; launch table migration; inFlight authorization/dead assertion
+performance_remediation:
+  pr: 809
+  independent_review: FAIL on head 1bffba28c305c95565bf4b1bf4d326033d89f571 / source 2e992d73cd83df350cc24db5f747faf5cfdb937b (P0=0 P1=1 P2=1 P3=3)
+  source_sha: fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed
+  source_tree: 9a05936a2c913f49dd9bdb7d72e890f619ab43fa
+  evidence: ../performance/PERFORMANCE.md
+  note: Original execution-pack fields above are retained as historical rc3 content; PR #809 remediation evidence is in ../performance/.

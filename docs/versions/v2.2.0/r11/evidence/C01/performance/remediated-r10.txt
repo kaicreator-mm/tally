@@ -1,0 +1,16 @@
+command: node scripts/v220/verify.mjs --task R10
+sourceSha: fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed
+startedAt: 2027-01-02T11:00:00Z
+finishedAt: 2027-01-02T11:01:11Z
+elapsedMs: 70969
+exitCode: 0
+--- raw output ---
+
+> @kaicreator/tally-host@0.0.0-v2-development typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> @kaicreator/tally-contracts@2.2.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+{"task":"R10","mode":"full","discovered":36,"passed":36,"failed":0,"skipped":0,"checks":[{"name":"node:test","exit":0},{"name":"apps/tally-host typecheck","exit":0},{"name":"packages/tally-contracts typecheck","exit":0}],"exitCode":0,"reason":"SOURCE_CHECKS_PASSED"}

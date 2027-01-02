@@ -1,0 +1,9 @@
+command: node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p apps/tally-host/tsconfig.json && node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json
+sourceSha: fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed
+startedAt: 2027-01-02T11:04:23Z
+--- apps/tally-host ---
+hostExitCode: 0
+--- packages/tally-contracts ---
+contractsExitCode: 0
+finishedAt: 2027-01-02T11:04:39Z
+elapsedMs: 15439

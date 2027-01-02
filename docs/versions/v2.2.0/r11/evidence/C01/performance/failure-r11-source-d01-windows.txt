@@ -1,0 +1,26 @@
+stage: intermediate R11 source run during remediation
+command: node scripts/v220/verify.mjs --task R11 --source
+startedAt: 2027-01-02T10:20:25Z
+finishedAt: 2027-01-02T10:22:57Z
+elapsedMs: 151999
+exitCode: 2
+observed: discovered 234, passed 233, failed 1, skipped 0, reason TEST_FAILED
+failure: D01 independent process reload test hit Windows transient PermissionError [WinError 5] at apps/tally-host/src/specialization/r11/train/fixed.py:177 save_checkpoint rename; file not modified by R11-C01/PR #809; same baseline issue independently observed by the reviewer at 1bffba28.
+resolution: rerun on exact source fa7cb0a4 passed 234/234 in 138,899ms (remediated-r11-source.txt). Raw output retained below.
+note: Workspace/temp/python absolute paths in the raw Python traceback are redacted as <worktree>/<temp>/<python>.
+--- raw output ---
+incomplete optimizer, missing manifest and corrupted weight shards refuse recovery train exited 1: Traceback (most recent call last):
+  File "<worktree>\apps\tally-host\src\specialization\r11\train\entry.py", line 12, in <module>
+    sys.stdout.buffer.write(canonical(train(request)) + b"\n")
+                                      ~~~~~^^^^^^^^^
+  File "<worktree>\apps\tally-host\src\specialization\r11\train\fixed.py", line 273, in train
+    contract = save_checkpoint(result, run, fit, work_dir)
+  File "<worktree>\apps\tally-host\src\specialization\r11\train\fixed.py", line 177, in save_checkpoint
+    stage.rename(final)
+    ~~~~~~~~~~~~^^^^^^^
+  File "<python>\Lib\pathlib\__init__.py", line 1076, in rename
+    os.rename(self, target)
+    ~~~~~~~~~^^^^^^^^^^^^^^
+PermissionError: [WinError 5] 拒绝访问。: '<temp>\\tally-r11-d01-cGCz9H\\original\\.checkpoint-rnsp7n68' -> '<temp>\\tally-r11-d01-cGCz9H\\original\\checkpoint'
+
+{"task":"R11","mode":"source","discovered":234,"passed":233,"failed":1,"skipped":0,"checks":[{"name":"node:test","exit":1}],"exitCode":2,"reason":"TEST_FAILED"}
