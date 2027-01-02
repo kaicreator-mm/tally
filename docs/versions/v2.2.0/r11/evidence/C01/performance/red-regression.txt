@@ -1,0 +1,159 @@
+stage: RED regression tests added before remediation
+command: node --experimental-strip-types --test tests/v220/nodes/R11/C01/performance-regression.test.mjs
+priorSource: 2e992d73cd83df350cc24db5f747faf5cfdb937b
+priorHead: 1bffba28c305c95565bf4b1bf4d326033d89f571
+base: 6537c1b7ad691792d62c624ec69b632a80be06c9
+recordedAt: 2027-01-02T10:56:08Z
+durationMs: 8853
+exitCode: 1
+note: Workspace absolute paths in raw stack traces are redacted as <worktree>. Behavioral RED used the prior 1bffba28 source with only additive test seams (scan provider injection + parseWindowsProcessOutput export) to execute the new regression tests; in-flight snapshot sharing, stale cancel kill-round reuse, narrow guard and unbounded helper timeout/empty-output behavior were unchanged. An untouched prior-source run also failed at module load because the new exports did not exist (see section 2).
+summary: 6/6 new regression tests fail on prior behavior (C01-17 stale orphan confirmExit true; C01-18 mismatched birth confirmExit true; C01-19 stale snapshot killed unrelated PID; C01-20 timeout/empty bounds absent; C01-21 failed row observe=failed; C01-22 complete result with live orphan marked complete).
+--- section 1: behavioral RED raw output ---
+✖ C01-17 stale shared snapshot never confirms exit with live orphan; lease and device stay held (2121.0228ms)
+✖ C01-18 live PID with mismatched or unverifiable birth fails closed for confirmExit, failed rows and launch checks (969.2114ms)
+✖ C01-19 cancel re-scans fresh each kill round and never kills an unrelated PID on birth mismatch (1020.6276ms)
+✖ C01-20 empty process tables are rejected and helper timeouts stay bounded without one-shot cascade (927.8482ms)
+✖ C01-21 failed row with live orphan and stale in-flight snapshot stays unknown and keeps the lease (1414.1817ms)
+✖ C01-22 complete result with live orphan and stale snapshot never marks complete or releases the lease (1901.1336ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8853.1242
+
+✖ failing tests:
+
+test at tests\v220\nodes\R11\C01\performance-regression.test.mjs:89:1
+✖ C01-17 stale shared snapshot never confirms exit with live orphan; lease and device stay held (2121.0228ms)
+  AssertionError [ERR_ASSERTION]: stale shared snapshot missing live orphan must not confirm exit
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/C01/performance-regression.test.mjs:101:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\C01\performance-regression.test.mjs:129:1
+✖ C01-18 live PID with mismatched or unverifiable birth fails closed for confirmExit, failed rows and launch checks (969.2114ms)
+  AssertionError [ERR_ASSERTION]: root PID present with mismatched birth must not confirm exit
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/C01/performance-regression.test.mjs:144:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\C01\performance-regression.test.mjs:177:1
+✖ C01-19 cancel re-scans fresh each kill round and never kills an unrelated PID on birth mismatch (1020.6276ms)
+  AssertionError [ERR_ASSERTION]: stale verification snapshot must never kill a PID whose birth changed
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/C01/performance-regression.test.mjs:207:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\C01\performance-regression.test.mjs:236:1
+✖ C01-20 empty process tables are rejected and helper timeouts stay bounded without one-shot cascade (927.8482ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/C01/performance-regression.test.mjs:255:2)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /PROC_SCAN_TIMEOUT/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\C01\performance-regression.test.mjs:293:1
+✖ C01-21 failed row with live orphan and stale in-flight snapshot stays unknown and keeps the lease (1414.1817ms)
+  AssertionError [ERR_ASSERTION]: failed row with a live orphan must not be exited from a stale snapshot
+  + actual - expected
+
+  + 'failed'
+  - 'unknown'
+
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/C01/performance-regression.test.mjs:303:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'failed',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\C01\performance-regression.test.mjs:324:1
+✖ C01-22 complete result with live orphan and stale snapshot never marks complete or releases the lease (1901.1336ms)
+  AssertionError [ERR_ASSERTION]: complete result must not mark complete while the orphan lives
+  + actual - expected
+
+  + 'complete'
+  - 'unknown'
+
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/C01/performance-regression.test.mjs:346:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'complete',
+    expected: 'unknown',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+--- section 2: raw output of untouched prior source (missing seam exports) ---
+file:///<worktree>/tests/v220/nodes/R11/C01/performance-regression.test.mjs:11
+ killControlledTree,osBirthMs,parseWindowsProcessOutput,processAlive,processSnapshot,
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: The requested module '../../../../../apps/tally-host/src/specialization/r11/worker/process-tree.ts' does not provide an export named 'parseWindowsProcessOutput'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0
+✖ tests\v220\nodes\R11\C01\performance-regression.test.mjs (258.2891ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280.747
+
+✖ failing tests:
+
+test at tests\v220\nodes\R11\C01\performance-regression.test.mjs:1:1
+✖ tests\v220\nodes\R11\C01\performance-regression.test.mjs (258.2891ms)
+  'test failed'

@@ -1,0 +1,11 @@
+command: bash <xDev>/tools/task-check.sh <worktree> (worktree root)
+sourceSha: fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed
+startedAt: 2027-01-02T11:04:43Z
+finishedAt: 2027-01-02T11:04:45Z
+elapsedMs: 1650
+exitCode: 0
+--- raw output ---
+-- lint (仓库未定义, 跳过)
+-- typecheck (仓库未定义, 跳过)
+-- test (仓库未定义, 跳过)
+task-check: 全绿

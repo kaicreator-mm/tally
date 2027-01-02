@@ -1,0 +1,37 @@
+command: node --experimental-strip-types --test tests/v220/nodes/R11/C01/*.test.mjs
+sourceSha: fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed
+startedAt: 2027-01-02T10:56:38Z
+finishedAt: 2027-01-02T10:57:24Z
+elapsedMs: 46093
+exitCode: 0
+--- raw output ---
+✔ C01-17 stale shared snapshot never confirms exit with live orphan; lease and device stay held (5838.7128ms)
+✔ C01-18 live PID with mismatched or unverifiable birth fails closed for confirmExit, failed rows and launch checks (2789.0085ms)
+✔ C01-19 cancel re-scans fresh each kill round and never kills an unrelated PID on birth mismatch (962.0909ms)
+✔ C01-20 empty process tables are rejected and helper timeouts stay bounded without one-shot cascade (1906.2921ms)
+✔ C01-21 failed row with live orphan and stale in-flight snapshot stays unknown and keeps the lease (4456.2257ms)
+✔ C01-22 complete result with live orphan and stale snapshot never marks complete or releases the lease (4500.9803ms)
+✔ C01-01 killed Host reconnects to one durable Worker and preserves timeline/exit checks (3876.3321ms)
+✔ C01-02 two projects contending for one physical device submit only once (3160.2466ms)
+✔ C01-03 lost lease/expiry and external occupancy never authorize preemption (3539.9153ms)
+✔ C01-04 wrong PID, process birth and fencing token cannot cancel; exact identity can (3793.8991ms)
+✔ C01-05 old fencing token cannot write a terminal receipt; epoch is mandatory (115.839ms)
+✔ C01-06 checkpoint resumes only after confirmed exit and is consumed once (4963.0095ms)
+✔ C01-07 independent CPU devices run in parallel with distinct processes (2800.3847ms)
+✔ C01-08 SQLite identity is authoritative and disk identity cannot redirect cancel (3395.679ms)
+✔ C01-09 crash windows and exit-before-identity reconcile to failed and free the device (1548.6587ms)
+✔ C01-10 authorization hook and missing lease fail closed (1289.9035ms)
+✔ C01-11 File NOT_DIRECTORY is a 409 and missing outcome epoch is rejected (69.4492ms)
+✔ C01-12 real RunSpec binds runLock, inputs, key and step budget (1361.3225ms)
+✔ C01-13 real OS tree, orphan detection, kill tree and confirmExit (8286.0431ms)
+✔ C01-14 launch receipt failure keeps lease and blocks a second project on the same device (4236.2829ms)
+✔ C01-15 failed row does not short-circuit confirmExit or observe (2726.3959ms)
+✔ C01-16 launch table is additive r11-worker/2 and r11-worker/1 stays unchanged (0.7325ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45746.4211

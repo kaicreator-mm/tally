@@ -1,0 +1,470 @@
+{
+  "task": "R11-C01",
+  "issue": 790,
+  "claimComment": 8297580167,
+  "pr": 809,
+  "branch": "task/tally-i790-r11-c01-perf-k3",
+  "integrationBase": {
+    "sha": "6537c1b7ad691792d62c624ec69b632a80be06c9",
+    "tree": "21756bbb0a527bfe1937cd85d8b5036ac5a593d4",
+    "note": "origin/version/v2.2.0 including B01 tsc hotfix"
+  },
+  "baselineSource": {
+    "sha": "aa7f520c732c053df4729938b01bc323e0d81b29",
+    "branchBaseBeforeRebase": true,
+    "note": "pre-rebase version/v2.2.0 base",
+    "tree": "7b28773c523bdb5fbe8444f7f40d6319a5e3129e"
+  },
+  "reviewedCandidate": {
+    "head": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+    "headTree": "d21c270ff6e0ef71dcca02bdf5c78bcd76cb8e03",
+    "source": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+    "sourceTree": "1aea96e122a79e1cf1b1a63582425b41e54a1593",
+    "verdict": "FAIL",
+    "severity": {
+      "P0": 0,
+      "P1": 1,
+      "P2": 1,
+      "P3": 3
+    },
+    "report": "review-C01-perf-independent.md",
+    "commentUrl": "https://github.com/kaicreator-mm/tally/pull/809#issuecomment-8304878799",
+    "commentAt": "2027-01-02T10:35:32Z"
+  },
+  "source": {
+    "sha": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+    "tree": "9a05936a2c913f49dd9bdb7d72e890f619ab43fa",
+    "parent": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+    "note": "remediated after independent FAIL; includes C01 performance-regression.test.mjs (C01-17..C01-22)"
+  },
+  "evidence": {
+    "note": "Evidence commit HEAD/tree are reported in PR #809 delivery; SHA256SUMS files cover all C01 evidence files."
+  },
+  "environment": {
+    "node": "v24.21.0",
+    "platform": "win32 10.0.26300 x64",
+    "shell": "cmd/Windows PowerShell 5.1 CIM"
+  },
+  "baseline": {
+    "c01": {
+      "elapsedMs": 83985,
+      "discovered": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "testsMs": {
+        "C01-01": 3808.863,
+        "C01-02": 5494.559,
+        "C01-03": 6449.715,
+        "C01-04": 6398.501,
+        "C01-05": 177.791,
+        "C01-06": 8020.533,
+        "C01-07": 3575.184,
+        "C01-08": 6948.113,
+        "C01-09": 2393.585,
+        "C01-10": 2218.589,
+        "C01-11": 72.005,
+        "C01-12": 2241.295,
+        "C01-13": 17902.223,
+        "C01-14": 8440.661,
+        "C01-15": 8768.376,
+        "C01-16": 0.764
+      }
+    },
+    "r11Source": {
+      "elapsedMs": 162109,
+      "discovered": 224,
+      "passed": 224,
+      "failed": 0,
+      "skipped": 0
+    },
+    "note": "Baseline before process-tree optimization; R11 source count 224 before hotfix B01 added 4 tests."
+  },
+  "optimized": {
+    "c01": {
+      "elapsedMs": 41454,
+      "discovered": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "testsMs": {
+        "C01-01": 4287.498,
+        "C01-02": 2462.982,
+        "C01-03": 2950.039,
+        "C01-04": 2870.595,
+        "C01-05": 132.889,
+        "C01-06": 3801.06,
+        "C01-07": 2140.609,
+        "C01-08": 2728.676,
+        "C01-09": 1652.34,
+        "C01-10": 1417.596,
+        "C01-11": 69.807,
+        "C01-12": 1639.376,
+        "C01-13": 7239.411,
+        "C01-14": 4003.078,
+        "C01-15": 2977.224,
+        "C01-16": 1.83
+      }
+    },
+    "r11Source": {
+      "elapsedMs": 111295,
+      "discovered": 228,
+      "passed": 228,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ci": {
+      "elapsedMs": 139804,
+      "r11Discovered": 228,
+      "r11Passed": 228,
+      "failed": []
+    },
+    "r10": {
+      "discovered": 36,
+      "passed": 36,
+      "failed": 0,
+      "hostTypecheck": "PASS",
+      "contractsTypecheck": "PASS"
+    },
+    "linuxNoSdkC01": {
+      "discovered": 16,
+      "passed": 16,
+      "failed": 0,
+      "note": "Node 24.21.0 Linux container without Host node_modules; test-store node:sqlite fallback"
+    }
+  },
+  "remediated": {
+    "startedAt": "2027-01-02T10:56:38Z",
+    "c01": {
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R11/C01/*.test.mjs",
+      "startedAt": "2027-01-02T10:56:38Z",
+      "finishedAt": "2027-01-02T10:57:24Z",
+      "elapsedMs": 46093,
+      "exitCode": 0,
+      "discovered": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "testsMs": {
+        "C01-17": 5838.7128,
+        "C01-18": 2789.0085,
+        "C01-19": 962.0909,
+        "C01-20": 1906.2921,
+        "C01-21": 4456.2257,
+        "C01-22": 4500.9803,
+        "C01-01": 3876.3321,
+        "C01-02": 3160.2466,
+        "C01-03": 3539.9153,
+        "C01-04": 3793.8991,
+        "C01-05": 115.839,
+        "C01-06": 4963.0095,
+        "C01-07": 2800.3847,
+        "C01-08": 3395.679,
+        "C01-09": 1548.6587,
+        "C01-10": 1289.9035,
+        "C01-11": 69.4492,
+        "C01-12": 1361.3225,
+        "C01-13": 8286.0431,
+        "C01-14": 4236.2829,
+        "C01-15": 2726.3959,
+        "C01-16": 0.7325
+      },
+      "log": "remediated-c01.txt"
+    },
+    "r11Source": {
+      "command": "node scripts/v220/verify.mjs --task R11 --source",
+      "startedAt": "2027-01-02T10:57:31Z",
+      "finishedAt": "2027-01-02T10:59:50Z",
+      "elapsedMs": 138899,
+      "exitCode": 0,
+      "discovered": 234,
+      "passed": 234,
+      "failed": 0,
+      "skipped": 0,
+      "reason": "SOURCE_CHECKS_PASSED",
+      "log": "remediated-r11-source.txt"
+    },
+    "r10": {
+      "command": "node scripts/v220/verify.mjs --task R10",
+      "startedAt": "2027-01-02T11:00:00Z",
+      "finishedAt": "2027-01-02T11:01:11Z",
+      "elapsedMs": 70969,
+      "exitCode": 0,
+      "discovered": 36,
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "hostTypecheck": "PASS",
+      "contractsTypecheck": "PASS",
+      "log": "remediated-r10.txt"
+    },
+    "ci": {
+      "command": "node scripts/v220/verify.mjs --ci",
+      "startedAt": "2027-01-02T11:01:18Z",
+      "finishedAt": "2027-01-02T11:04:03Z",
+      "elapsedMs": 164618,
+      "exitCode": 0,
+      "reason": "CI_SOURCE_CHECKS_PASSED",
+      "r11Discovered": 234,
+      "r11Passed": 234,
+      "failed": [],
+      "ranTasks": 15,
+      "notRunTasks": 40,
+      "log": "remediated-ci.txt"
+    },
+    "typecheck": {
+      "command": "tsc --noEmit -p apps/tally-host/tsconfig.json && tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "startedAt": "2027-01-02T11:04:23Z",
+      "finishedAt": "2027-01-02T11:04:39Z",
+      "elapsedMs": 15439,
+      "exitCode": 0,
+      "hostExitCode": 0,
+      "contractsExitCode": 0,
+      "log": "remediated-typecheck.txt"
+    },
+    "taskCheck": {
+      "command": "bash <xDev>/tools/task-check.sh <worktree>",
+      "startedAt": "2027-01-02T11:04:43Z",
+      "finishedAt": "2027-01-02T11:04:45Z",
+      "elapsedMs": 1650,
+      "exitCode": 0,
+      "log": "remediated-task-check.txt"
+    },
+    "redRegression": {
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R11/C01/performance-regression.test.mjs",
+      "priorSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+      "priorHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+      "recordedAt": "2027-01-02T10:56:08Z",
+      "durationMs": 8853,
+      "exitCode": 1,
+      "discovered": 6,
+      "passed": 0,
+      "failed": 6,
+      "log": "red-regression.txt"
+    },
+    "r11SourceD01FailureRetained": {
+      "command": "node scripts/v220/verify.mjs --task R11 --source",
+      "startedAt": "2027-01-02T10:20:25Z",
+      "finishedAt": "2027-01-02T10:22:57Z",
+      "elapsedMs": 151999,
+      "exitCode": 2,
+      "discovered": 234,
+      "passed": 233,
+      "failed": 1,
+      "skipped": 0,
+      "reason": "TEST_FAILED",
+      "failure": "D01 independent process reload Windows PermissionError [WinError 5] at train/fixed.py:177 (file not modified by PR #809; baseline issue also observed by reviewer)",
+      "resolution": "exact-SHA rerun passed 234/234 in 138,899 ms",
+      "log": "failure-r11-source-d01-windows.txt"
+    }
+  },
+  "helperBenchmarkMs": {
+    "oneshotCim": 1389,
+    "getProcessBirth": 732,
+    "helperFirstScan": 1174,
+    "helperWarmScan": 390
+  },
+  "remediatedHelperBenchmarkMs": [
+    1171,
+    456,
+    439,
+    420
+  ],
+  "optimization": [
+    "processSnapshot() always performs a new real OS scan; fresh:false is rejected and in-flight/completed snapshots are never shared across operations (monotonic generation, explicit reuse only within one logical round).",
+    "assessTree() validates root state (matched/missing/reused/unverified) plus descendants/orphans and PID+OS birth; mismatched/unverifiable birth or missing-alive root fails closed.",
+    "confirmExit/exitConfirmed/rowExitState/observe/cancel and default exitStateOf use fresh snapshots; live orphans block terminal transitions and lease release.",
+    "killControlledTree() removed initial-snapshot reuse; every round including round 0 fresh-scans within the 5s budget and a second fresh pre-kill scan re-verifies root and target PID+OS birth; timeouts/reuse/unconfirmed trees fail closed.",
+    "Windows persistent PowerShell CIM helper: fixed encoded script, per-query timeout bounded by remaining scan budget, timeout closes helper state and clears all pending without one-shot cascade; fast failures fall back to bounded one-shot; empty stdout/table rejected.",
+    "Existing C01-01..C01-16 assertions retained; six new regression tests C01-17..C01-22 added."
+  ],
+  "safety": {
+    "testsChanged": true,
+    "existingTestsChanged": false,
+    "newTests": [
+      "C01-17",
+      "C01-18",
+      "C01-19",
+      "C01-20",
+      "C01-21",
+      "C01-22"
+    ],
+    "testStrengthReduced": false,
+    "assertionsSkipped": false,
+    "testsDeleted": false,
+    "processTreeSource": "real OS (/proc on Linux; Win32_Process CIM on Windows)",
+    "birthValidation": "PID+OS birth validated for root and re-verified for each kill target; mismatched/unverifiable fails closed",
+    "priorClaimCorrected": "Earlier same-tick coalescing and broad alive-PID fail-closed claims were inaccurate and are withdrawn; see PERFORMANCE.md.",
+    "c01FaultInjectionsPassed": [
+      "C01-04",
+      "C01-08",
+      "C01-13",
+      "C01-14",
+      "C01-15",
+      "C01-17",
+      "C01-18",
+      "C01-19",
+      "C01-20",
+      "C01-21",
+      "C01-22"
+    ]
+  },
+  "delta": {
+    "c01Ms": -37892,
+    "c01Percent": -45.1,
+    "r11SourceMs": -23210,
+    "r11SourcePercent": -14.3
+  },
+  "retainedFailures": [
+    {
+      "id": "INDEPENDENT_REVIEW_PERF_FAIL",
+      "sha": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+      "source": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+      "verdict": "FAIL",
+      "severity": {
+        "P0": 0,
+        "P1": 1,
+        "P2": 1,
+        "P3": 3
+      },
+      "evidence": "REMEDIATION.md"
+    },
+    {
+      "id": "PERF_RED_REGRESSION",
+      "priorSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+      "exitCode": 1,
+      "newTestsFailed": 6,
+      "evidence": "red-regression.txt"
+    },
+    {
+      "id": "R11_D01_WINDOWS_TRANSIENT",
+      "exitCode": 2,
+      "passed": 233,
+      "failed": 1,
+      "evidence": "failure-r11-source-d01-windows.txt"
+    }
+  ],
+  "independentReview": {
+    "status": "PASS",
+    "round": 5,
+    "reviewedHead": "2e668a539866e87e4535f19620660959619f7fe5",
+    "reviewedHeadTree": "833f0d4307df486df8e43fab082c243f66d7d1c9",
+    "reviewedSource": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+    "reviewedSourceTree": "9a05936a2c913f49dd9bdb7d72e890f619ab43fa",
+    "verdict": "PASS",
+    "p0": 0,
+    "p1": 0,
+    "p2": 0,
+    "p3": 2,
+    "report": "review-C01-perf-r2-independent.md",
+    "receipt": "REVIEW_RECEIPT_R2.md",
+    "recordedAt": "2027-01-02T11:34:09Z",
+    "reviewerRuns": {
+      "c01": {
+        "passed": 22,
+        "discovered": 22,
+        "durationMs": 47420.3275,
+        "wallMs": 47900,
+        "exitCode": 0
+      },
+      "r11Source": {
+        "passed": 234,
+        "discovered": 234,
+        "wallMs": 140860,
+        "exitCode": 0
+      },
+      "ci": {
+        "exitCode": 0,
+        "r11Passed": 234,
+        "r11Discovered": 234,
+        "failed": [],
+        "wallMs": 158290,
+        "reason": "CI_SOURCE_CHECKS_PASSED"
+      },
+      "r10": {
+        "passed": 36,
+        "discovered": 36,
+        "hostTypecheck": "PASS",
+        "contractsTypecheck": "PASS",
+        "wallMs": 71600,
+        "exitCode": 0
+      },
+      "red": {
+        "failed": 6,
+        "discovered": 6,
+        "exitCode": 1,
+        "note": "independent RED on prior 1bffba28 + minimal seam; failure lines 101/144/207/255/303/346 match red-regression.txt"
+      },
+      "helper": {
+        "firstMs": 1168,
+        "warmMs": 437
+      }
+    },
+    "p3Retained": [
+      {
+        "id": "P3-1",
+        "blocking": false,
+        "title": "test-only scan provider seam exported from production module without runtime guard",
+        "location": "process-tree.ts:27-30,239-251; tests/.../performance-regression.test.mjs:52-68",
+        "disposition": "retained; no source change in receipt commit; suggested test-only build entry/environment guard or removal"
+      },
+      {
+        "id": "P3-2",
+        "blocking": false,
+        "title": "snapshotCaptureGraceMs=250 can extend stuck real-path scan kill budget by ~250ms; kill-budget test only covers provider path",
+        "location": "process-tree.ts:25,273,386-411; tests/.../performance-regression.test.mjs:260-270",
+        "disposition": "retained; still fail-closed/bounded; suggested graceMs=0 for kill scans or include grace in timeoutMs plus real-path timeout test"
+      }
+    ],
+    "selfSigned": false,
+    "note": "Independent reviewer PASS recorded; builder does not self-sign or merge; previous round-4 FAIL retained in independentReviewRound4/reviewedCandidate/retainedFailures."
+  },
+  "woodpecker": {
+    "priorPipeline": 1206,
+    "priorSha": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+    "priorStatus": "SUCCESS",
+    "priorUrl": "https://ci.kaicreator.com/repos/12/pipeline/1206/1",
+    "reviewedPipeline": 1208,
+    "reviewedSha": "2e668a539866e87e4535f19620660959619f7fe5",
+    "reviewedStatus": "SUCCESS",
+    "reviewedUrl": "https://ci.kaicreator.com/repos/12/pipeline/1208/1",
+    "reviewedCreatedAt": "2027-01-02T11:16:49Z",
+    "note": "Prior pipeline 1206 was on FAIL head; pipeline 1208 SUCCESS is the reviewed remediation head 2e668a53. Exact-SHA pipeline for the round-5 receipt evidence commit is reported in PR #809 delivery."
+  },
+  "independentReviewRound4": {
+    "status": "FAIL_RETAINED_REMEDIATED",
+    "reviewedHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+    "reviewedSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+    "verdict": "FAIL",
+    "p0": 0,
+    "p1": 1,
+    "p2": 1,
+    "p3": 3,
+    "selfSigned": false,
+    "note": "Round-4 FAIL retained; remediated in fa7cb0a4; subsequent round-5 independent review PASS is recorded in independentReview."
+  },
+  "independentReviewHistory": [
+    {
+      "round": 4,
+      "reviewedHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+      "reviewedSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+      "verdict": "FAIL",
+      "p0": 0,
+      "p1": 1,
+      "p2": 1,
+      "p3": 3,
+      "commentUrl": "https://github.com/kaicreator-mm/tally/pull/809#issuecomment-8304878799"
+    },
+    {
+      "round": 5,
+      "reviewedHead": "2e668a539866e87e4535f19620660959619f7fe5",
+      "reviewedSource": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+      "verdict": "PASS",
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 2,
+      "receipt": "REVIEW_RECEIPT_R2.md"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+command: node scripts/v220/verify.mjs --task R11 --source
+sourceSha: fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed
+startedAt: 2027-01-02T10:57:31Z
+finishedAt: 2027-01-02T10:59:50Z
+elapsedMs: 138899
+exitCode: 0
+--- raw output ---
+{"task":"R11","mode":"source","discovered":234,"passed":234,"failed":0,"skipped":0,"checks":[{"name":"node:test","exit":0},{"name":"packages/tally-contracts typecheck","status":"NOT_RUN"},{"name":"apps/tally-web test","status":"NOT_RUN"},{"name":"apps/tally-web build","status":"NOT_RUN"}],"exitCode":0,"reason":"SOURCE_CHECKS_PASSED"}

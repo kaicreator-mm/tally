@@ -49,3 +49,27 @@ failures:
     phase: final source-SHA rerun
     exit_code: 0
     observed: C01 16/16; R11 full 40/40 + Web 184/184 + build; Linux no-SDK R11 source 40/40; R10 36/36 + typechecks; A02 38/38; runtime gate ok
+  - id: INDEPENDENT-REVIEW-4-PERF-FAIL
+    phase: independent performance review of PR #809 head 1bffba28 / source 2e992d73
+    exit_code: 1
+    observed: P0=0 P1=1 P2=1 P3=3; non-fresh shared snapshot reached final exit/failed-row/confirm/cancel/default treeOf and missed live orphans; PID-present birth mismatch not fail-closed; cancel reused verification snapshot as round-0 kill; helper empty/timeout bounds weak; no concurrency/helper tests; PERFORMANCE.md same-tick/fail-closed overstatement
+    disposition: remediated in fa7cb0a4 with fresh per-decision scans, assessTree root+descendant/orphan PID+birth fail-closed validation, fresh per-round cancel kill with pre-kill PID+birth confirmation, bounded helper timeout/pending cleanup and empty-table rejection; C01-17..22; evidence retained in performance/
+  - id: PERF-RED-REGRESSION
+    phase: RED regression tests added before performance remediation
+    exit_code: 1
+    observed: 6/6 new tests fail on prior 1bffba28 behavior; stale snapshot confirmExit true / failed-row observe failed / complete result marked complete with live orphan; mismatched birth confirmExit true; stale cancel snapshot killed unrelated live PID; provider timeout not rejected
+    disposition: raw output in performance/red-regression.txt; green C01 22/22 on fa7cb0a4 (C01 46,093 ms)
+  - id: R11-D01-WINDOWS-TRANSIENT-RETAINED
+    phase: intermediate R11 source run during remediation
+    exit_code: 2
+    observed: discovered 234 passed 233 failed 1 (D01 independent process reload PermissionError [WinError 5] at train/fixed.py:177 save_checkpoint rename, file not modified by PR #809; baseline Windows transient also observed by reviewer at 1bffba28); elapsed 151,999 ms
+    disposition: raw output in performance/failure-r11-source-d01-windows.txt; exact-SHA rerun on fa7cb0a4 passed 234/234 in 138,899 ms
+  - id: C01-PERF-GREEN
+    phase: PR #809 remediation validation on fa7cb0a4
+    exit_code: 0
+    observed: C01 22/22 46,093 ms; R11 source 234/234 138,899 ms; full --ci exit 0 164,618 ms failed=[]; R10 36/36 + host/contracts typecheck; explicit typechecks exit 0; task-check.sh exit 0
+  - id: INDEPENDENT-REVIEW-5-PASS
+    phase: independent performance re-review of PR #809 exact head 2e668a53 / source fa7cb0a4
+    exit_code: 0
+    observed: PASS P0=0 P1=0 P2=0 P3=2; previous P1/P2/P3 closed; reviewer independently ran C01 22/22, R11 source 234/234, --ci 158.29s failed=[], R10 36/36 + typechecks, and 6/6 behavioral RED on prior 1bffba28
+    disposition: retained non-blocking P3s in performance/REVIEW_RECEIPT_R2.md (P3-1 production-exported test seam without runtime guard; P3-2 snapshotCaptureGraceMs=250 can extend real-path kill budget ~250ms); no source/test change in receipt commit; old FAIL entries retained

@@ -20,8 +20,8 @@ import {
  type CheckpointRow,type ConsumptionRow,type LaunchRow,type LeaseRow,type WorkerRow,
 } from '../../../domains/r11/worker.ts'
 import {
- birthNumber,birthToleranceMs,killControlledTree,matchesBirth,osBirthMs,processAlive,sleep,
- treeOf,type TreeView,
+ assessTree,birthNumber,birthToleranceMs,killControlledTree,matchesBirth,osBirthMs,processAlive,processSnapshot,
+ sleep,snapshotBirth,treeOf,type ProcessSnapshot,type TreeView,
 } from './process-tree.ts'
 
 type FileInfo={name:string,type:'file'|'dir',size:number|null}
@@ -220,8 +220,12 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   }
   return true
  }
- const liveBirth=async(pid:number):Promise<string|null>=>{
+ const liveBirth=async(pid:number,snapshot?:ProcessSnapshot):Promise<string|null>=>{
   if(!processAlive(pid))return null
+  if(snapshot){
+   const value=snapshotBirth(snapshot,pid)
+   if(value!==null)return String(value)
+  }
   for(let attempt=0;attempt<2;attempt++){
    const value=await osBirthMs(pid)
    if(value!==null)return String(value)
@@ -229,10 +233,18 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   }
   return null
  }
- const exitStateOf=async(pid:number,birth:string|null|undefined):Promise<'alive'|'exited'|'unknown'>=>{
+ const exitStateOf=async(pid:number,birth:string|null|undefined,snapshot?:ProcessSnapshot):Promise<'alive'|'exited'|'unknown'>=>{
   try{
-   const view=await treeOf(pid,birth)
-   return view.root!==null||view.orphans.length>0?'alive':'exited'
+   // Every safety decision uses a fresh snapshot unless the caller explicitly passes one captured
+   // fresh in this same logical round. Validate root/descendants/orphans plus PID+birth; a root
+   // PID present with mismatched/unverifiable birth is never treated as exited.
+   const current=snapshot??await processSnapshot()
+   const assessment=assessTree(current,pid,birth)
+   if(assessment.rootState==='reused'||assessment.rootState==='unverified')return 'unknown'
+   if(assessment.rootState==='matched')return 'alive'
+   if(assessment.view.orphans.length>0)return 'alive'
+   if(processAlive(pid))return 'unknown'
+   return 'exited'
   }catch{return 'unknown'}
  }
  const hasDispatch=(effectValue:string)=>
@@ -260,10 +272,12 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
  }
  const rowExitState=async(effectValue:string,row:WorkerRow):Promise<'alive'|'exited'|'unknown'>=>{
   try{
+   // One fresh OS snapshot for every candidate check in this row-exit round.
+   const snapshot=await processSnapshot()
    let candidates=0,unknown=false
    const probe=async(pid:number,birth:string|null|undefined)=>{
     candidates+=1
-    const state=await exitStateOf(pid,birth)
+    const state=await exitStateOf(pid,birth,snapshot)
     if(state==='alive')return 'alive'
     if(state==='unknown')unknown=true
     return null
@@ -280,7 +294,7 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
     if(fileLaunch)launch={effect:effectValue,pid:fileLaunch.pid,birth:null,at:fileLaunch.at}
    }
    if(launch){
-    const birth=launch.birth??await liveBirth(launch.pid)
+    const birth=launch.birth??await liveBirth(launch.pid,snapshot)
     const state=await probe(launch.pid,birth)
     if(state)return state
    }
@@ -292,7 +306,8 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
      let identity:WorkerIdentity
      try{identity=parseIdentity(text,{effect:effectValue,epoch:row.epoch})}catch{return 'unknown'}
      if(processAlive(identity.root.pid)){
-      const actual=await osBirthMs(identity.root.pid)
+      const fromSnapshot=snapshotBirth(snapshot,identity.root.pid)
+      const actual=fromSnapshot??await osBirthMs(identity.root.pid)
       const expected=birthNumber(identity.root.birth)
       if(actual===null||expected===null||Math.abs(actual-expected)>birthToleranceMs)return 'unknown'
       const state=await probe(identity.root.pid,String(actual))
@@ -336,12 +351,18 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   if(!persisted.unchanged)return null
   try{return parseIdentity(persisted.identity,{effect:row.effect,epoch:row.epoch})}catch{return null}
  }
- const exitConfirmed=async(identity:WorkerIdentity):Promise<boolean>=>{
+ const treeExitConfirmed=async(pid:number,birth:string|null|undefined):Promise<boolean>=>{
   try{
-   const view=await treeOf(identity.root.pid,identity.root.birth)
-   return view.root===null&&view.orphans.length===0
+   // Fresh scan; root + all descendants/orphans must be gone and PID+birth must be verifiable.
+   const snapshot=await processSnapshot()
+   const assessment=assessTree(snapshot,pid,birth)
+   if(assessment.rootState==='reused'||assessment.rootState==='unverified')return false
+   if(assessment.view.root!==null||assessment.view.orphans.length>0)return false
+   if(processAlive(pid))return false
+   return true
   }catch{return false}
  }
+ const exitConfirmed=async(identity:WorkerIdentity):Promise<boolean>=>treeExitConfirmed(identity.root.pid,identity.root.birth)
  const waitExitConfirmed=async(identity:WorkerIdentity,timeoutMs:number):Promise<boolean>=>{
   const end=Date.now()+timeoutMs
   while(Date.now()<end){
@@ -604,9 +625,13 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   }
   if(processAlive(identity.root.pid))return {state:'running',leaseEpoch:row.epoch}
   if(row.state==='cancelling')return {state:'unknown',leaseEpoch:row.epoch}
-  let view:TreeView
-  try{view=await treeOf(identity.root.pid,identity.root.birth)}catch{return {state:'unknown',leaseEpoch:row.epoch}}
-  if(view.root===null&&view.orphans.length>0)return {state:'unknown',leaseEpoch:row.epoch}
+  let assessment:{rootState:string,view:TreeView}
+  try{assessment=assessTree(await processSnapshot(),identity.root.pid,identity.root.birth)}catch{return {state:'unknown',leaseEpoch:row.epoch}}
+  // Never mark failed while the root, a descendant, or an orphan may still be alive, or when the
+  // root PID exists with a mismatched/unverifiable birth.
+  if(assessment.rootState!=='missing')return {state:'unknown',leaseEpoch:row.epoch}
+  if(assessment.view.orphans.length>0)return {state:'unknown',leaseEpoch:row.epoch}
+  if(processAlive(identity.root.pid))return {state:'unknown',leaseEpoch:row.epoch}
   markWorkerFailed(db,effectValue,now(),{reason:'EXITED_WITHOUT_RESULT'})
   return {state:'failed',leaseEpoch:row.epoch}
  }
@@ -630,7 +655,7 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   if(!row)return emptyTree()
   const stored=storedIdentity(row)
   if(!stored)return emptyTree()
-  try{return await treeOf(stored.root.pid,stored.root.birth)}catch{conflict()}
+  try{return await treeOf(stored.root.pid,stored.root.birth,await processSnapshot())}catch{conflict()}
  }
 
  async function cancel(effectValue:string,token:string):Promise<void>{
@@ -644,11 +669,17 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   if(!stored)conflict()
   if(typeof token!=='string')conflict()
   parseToken(token,stored,row)
-  let view:TreeView
-  try{view=await treeOf(stored.root.pid,stored.root.birth)}catch{conflict()}
+  // Fresh verification snapshot; it is never carried across the DB transaction as a kill snapshot.
+  const snapshot=await processSnapshot()
+  const assessment=assessTree(snapshot,stored.root.pid,stored.root.birth)
+  if(assessment.rootState==='reused'||assessment.rootState==='unverified')conflict()
   // The DB-bound root may already be gone while controlled descendants remain; both are part of
   // the verified tree rooted at the stored PID/process group.
-  if(view.root===null&&view.orphans.length===0)conflict()
+  if(assessment.rootState==='matched'){
+   if(assessment.view.root===null)conflict()
+  }else if(assessment.rootState==='missing'){
+   if(assessment.view.orphans.length===0||processAlive(stored.root.pid))conflict()
+  }else conflict()
   workerTransaction(db,tx=>{
    const current=tx.get<WorkerRow>('SELECT * FROM r11_workers WHERE effect=?',[effectValue])
    if(!current||current.epoch!==row.epoch||!['submitted','running','unknown','cancelling'].includes(current.state))conflict()
@@ -656,8 +687,9 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
    appendTimelineTx(tx,effectValue,now(),'CANCEL_REQUESTED',{epoch:row.epoch,pid:stored.root.pid})
   })
   let killed:{killed:number[],remaining:number[]}
+  // Every kill round starts from a fresh scan and re-verifies PID+OS birth before SIGKILL.
   try{killed=await killControlledTree(stored.root.pid,stored.root.birth,5000)}catch{conflict()}
-  // killControlledTree's final rescan is the post-kill tree verification.
+  // killControlledTree confirms an empty tree with a post-kill fresh scan before returning.
   if(killed.remaining.length>0)conflict()
   appendTimeline(db,effectValue,now(),'CANCEL_SIGNALED',{epoch:row.epoch,pid:stored.root.pid,killed:killed.killed})
  }
@@ -672,12 +704,7 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
    return await rowExitState(effectValue,row)==='exited'
   }
   const stored=storedIdentity(row)
-  if(stored){
-   try{
-    const view=await treeOf(stored.root.pid,stored.root.birth)
-    return view.root===null&&view.orphans.length===0
-   }catch{return false}
-  }
+  if(stored)return treeExitConfirmed(stored.root.pid,stored.root.birth)
   if(row.identity!==null)return false
   if(inFlightLaunches.has(effectValue))return false
   let launch:LaunchRow|null=null
