@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {sha256} from '../../../../../packages/tally-contracts/src/r11/index.ts'
 import {evaluateDirections,termGaps} from '../../../../../packages/tally-research-business/src/r11/quality.ts'
 import {design,devRuns,retentionSamples,retentionOutputs} from './fixtures.mjs'
 
@@ -21,12 +22,14 @@ test('per-direction paired tables preserve frozen sample order and direction sep
   assert.equal(zh.verdict,'CANDIDATE')
   assert.equal(my.verdict,'CANDIDATE')
   assert.equal(zh.totalSamples,2)
+  assert.equal(zh.qualityDenominator,2)
+  assert.deepEqual(zh.scoredSamples,{baseline:2,candidate:2})
   assert.equal(my.totalSamples,2)
   const reversed=evaluateDirections(design,[...devRuns].reverse(),arms,policy)
   assert.deepEqual(reversed,tables)
 })
 
-test('NFC terminology, empty failed output and missing terms remain independent checks',()=>{
+test('NFC terminology, empty failed output, real ms/mib and missing terms remain independent checks',()=>{
   assert.deepEqual(termGaps(['é'],'e\u0301'),[])
   assert.deepEqual(termGaps(['仰光'],'仰光市'),[])
   assert.deepEqual(termGaps(['仰光'],'其他'),['仰光'])
@@ -34,16 +37,22 @@ test('NFC terminology, empty failed output and missing terms remain independent 
   assert.deepEqual(termGaps(['仰光'],null),['仰光'])
   const failed=[...devRuns]
   const index=failed.findIndex(run=>run.sample==='zh-my-2'&&run.arm==='candidate')
-  failed[index]={sample:'zh-my-2',arm:'candidate',protocol:design.protocol,budget:design.budget,failure:'timeout'}
+  failed[index]={sample:'zh-my-2',arm:'candidate',protocol:design.protocol,budget:design.budget,
+    failure:'timeout',ms:15,mib:22}
   const zh=evaluateDirections(design,failed,arms,policy)[0]
   const row=zh.rows.find(item=>item.id==='zh-my-2')
   assert.equal(row.candidate.status,'FAILED')
   assert.equal(row.candidate.quality,null)
+  assert.equal(row.candidate.ms,15)
+  assert.equal(row.candidate.mib,22)
+  assert.equal(row.candidate.outputDigest,sha256(''))
   assert.equal(row.delta,null)
   assert.deepEqual(row.candidate.missingTerms,['ဆေးရုံ'])
   assert.equal(zh.failures.candidate,1)
   assert.equal(zh.failureRate.candidate,0.5)
   assert.equal(zh.totalSamples,2)
+  assert.equal(zh.qualityDenominator,2)
+  assert.deepEqual(zh.scoredSamples,{baseline:2,candidate:1})
   assert.equal(zh.verdict,'BASELINE')
   assert.equal(zh.reason,'FAILED_SAMPLE')
 })
@@ -56,6 +65,8 @@ test('missing rows and unequal budgets are incomplete rather than silently ranke
   assert.equal(zh.reason,'MISSING_ARM')
   assert.deepEqual(zh.missing,[{sample:'zh-my-1',arm:'baseline'}])
   assert.equal(zh.totalSamples,2)
+  assert.equal(zh.qualityDenominator,2)
+  assert.deepEqual(zh.scoredSamples,{baseline:1,candidate:2})
   assert.equal(zh.rows[0].baseline.status,'MISSING')
   assert.equal(tables[1].verdict,'CANDIDATE')
   const budget=evaluateDirections(design,devRuns,arms,{budgetEqual:false})

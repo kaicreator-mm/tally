@@ -15,13 +15,15 @@ type Design={hypothesis:string,protocol:string,baseline:string,candidate:string,
 export type Environment={id:string,version:string,digest:Digest}
 export type EvaluationBudget={baselineSteps:number,candidateSteps:number,baselineTokens:number,candidateTokens:number}
 export type CandidateRef={runLock:Digest,artifact:ArtifactPin}
+export type EvaluationPins={dev:ArtifactPin,retention:ArtifactPin}
 export type EvaluationArms={baseline:{outputDigest:Digest,metricDigest:Digest,environment:Environment},
   candidate:{outputDigest:Digest,metricDigest:Digest,environment:Environment}}
-export type EvaluationSide={sampleIds:string[],directions:CompareDirection[],pairs:DirectionEvaluation[],
+export type SideStatus='COMPLETE'|'STOPPED'|'INCOMPLETE'
+export type EvaluationSide={status:SideStatus,sampleIds:string[],directions:CompareDirection[],pairs:DirectionEvaluation[],
   failureDenominator:number,failures:{baseline:number,candidate:number},failureRate:{baseline:number,candidate:number},
   verdict:Verdict,incompleteReason:string|null,digest:Digest}
 export type EvaluationRecord={schemaVersion:1,kind:'R11.EvalRecord',design:Design,designDigest:Digest,protocolDigest:Digest,
-  sampleOrder:string[],sampleOrderDigest:Digest,candidate:CandidateRef,baseline:{runLock:Digest},
+  pins:EvaluationPins,sampleOrder:string[],sampleOrderDigest:Digest,candidate:CandidateRef,baseline:{runLock:Digest},
   environment:{baseline:Environment,candidate:Environment},budget:EvaluationBudget,arms:EvaluationArms,
   dev:EvaluationSide,retention:EvaluationSide,compare:CompareDTO,winner:Verdict,incompleteReason:string|null,
   differenceDigest:Digest,inputDigest:Digest,recordDigest:Digest}
@@ -29,11 +31,14 @@ export type EvaluationReference={protocolDigest?:Digest,candidate?:CandidateRef}
 export type EvaluationOutcome={ok:boolean,recompute:'FULL_CPU_REPLAY'|'READ_ONLY',inputDigest:Digest|null,
   completeRecompute:boolean,differences:string[],compare:CompareDTO|null}
 export type ReevaluationOutcome={ok:boolean,recompute:'FULL_CPU_REPLAY',inputDigest:Digest,completeRecompute:boolean,
-  differences:string[],match:boolean,record:EvaluationRecord,compare:CompareDTO}
+  differences:string[],match:boolean,record:EvaluationRecord|null,compare:CompareDTO|null}
 
 const VERDICTS=['BASELINE','CANDIDATE','TIE','INCOMPLETE'] as const
-const RECORD_KEYS=['schemaVersion','kind','design','designDigest','protocolDigest','sampleOrder','sampleOrderDigest','candidate',
-  'baseline','environment','budget','arms','dev','retention','compare','winner','incompleteReason','differenceDigest','inputDigest','recordDigest']
+const SIDE_STATUSES=['COMPLETE','STOPPED','INCOMPLETE'] as const
+const RECORD_KEYS=['schemaVersion','kind','design','designDigest','protocolDigest','pins','sampleOrder','sampleOrderDigest',
+  'candidate','baseline','environment','budget','arms','dev','retention','compare','winner','incompleteReason',
+  'differenceDigest','inputDigest','recordDigest']
+const EMPTY_OUTPUT_DIGEST=sha256('')
 
 function label(x:unknown,path:string):string{
   requireValue(typeof x==='string'&&x.trim()!==''&&x.length<=512,path)
@@ -64,9 +69,24 @@ function environmentPairOf(x:unknown,path='environment'):{baseline:Environment,c
   const o=exact(x,'baseline candidate',path)
   return {baseline:environmentOf(o.baseline,path+'.baseline'),candidate:environmentOf(o.candidate,path+'.candidate')}
 }
+function rejectProtectedPin(pin:ArtifactPin,path:string){
+  requireValue(pin.purpose!=='SEALED_TEST'&&pin.purpose!=='FIT'&&pin.role!=='SEALED_TEST'&&pin.role!=='FIT',path)
+}
 function candidateOf(x:unknown,path='candidate'):CandidateRef{
   const o=exact(x,'runLock artifact',path)
-  return {runLock:digestOf(o.runLock,path+'.runLock'),artifact:artifact(o.artifact,path+'.artifact')}
+  const pin=artifact(o.artifact,path+'.artifact')
+  rejectProtectedPin(pin,path+'.artifact')
+  return {runLock:digestOf(o.runLock,path+'.runLock'),artifact:pin}
+}
+function pinsOf(x:unknown,path='pins'):EvaluationPins{
+  const o=exact(x,'dev retention',path)
+  const dev=artifact(o.dev,path+'.dev'),retention=artifact(o.retention,path+'.retention')
+  rejectProtectedPin(dev,path+'.dev')
+  rejectProtectedPin(retention,path+'.retention')
+  requireValue(dev.purpose==='DEV',path+'.dev.purpose')
+  requireValue(retention.purpose==='RETENTION',path+'.retention.purpose')
+  requireValue(canonical(dev)!==canonical(retention),path)
+  return {dev,retention}
 }
 function baselineOf(x:unknown,path='baseline'):{runLock:Digest}{
   return {runLock:digestOf(exact(x,'runLock',path).runLock,path+'.runLock')}
@@ -107,12 +127,14 @@ function countPair(x:unknown,path:string):{baseline:number,candidate:number}{
   return {baseline:countOf(o.baseline,path+'.baseline'),candidate:countOf(o.candidate,path+'.candidate')}
 }
 function ratePair(x:unknown,path:string):{baseline:number,candidate:number}{
-  const value=countPair(x,path)
-  requireValue(value.baseline<=1&&value.candidate<=1,path)
-  return value
+  const o=exact(x,'baseline candidate',path)
+  const baseline=finiteOf(o.baseline,path+'.baseline')
+  const candidate=finiteOf(o.candidate,path+'.candidate')
+  requireValue(baseline>=0&&baseline<=1&&candidate>=0&&candidate<=1,path)
+  return {baseline,candidate}
 }
 function detailOf(x:unknown,path:string):DirectionEvaluation{
-  const o=exact(x,'direction sampleIds rows totalSamples failures failureRate missing losses termMissing eligible degraded meanDelta verdict reason',path)
+  const o=exact(x,'direction sampleIds rows totalSamples qualityDenominator scoredSamples failures failureRate missing losses termMissing eligible degraded meanDelta verdict reason',path)
   const direction=label(o.direction,path+'.direction')
   const sampleIds=stringsInOrder(o.sampleIds,path+'.sampleIds')
   requireValue(Array.isArray(o.rows),path+'.rows')
@@ -120,6 +142,12 @@ function detailOf(x:unknown,path:string):DirectionEvaluation{
   requireValue(rows.length===sampleIds.length,path+'.rows')
   const totalSamples=positiveInt(o.totalSamples,path+'.totalSamples')
   requireValue(totalSamples===rows.length,path+'.totalSamples')
+  const qualityDenominator=positiveInt(o.qualityDenominator,path+'.qualityDenominator')
+  requireValue(qualityDenominator===totalSamples,path+'.qualityDenominator')
+  const scored=exact(o.scoredSamples,'baseline candidate',path+'.scoredSamples')
+  const scoredSamples={baseline:countOf(scored.baseline,path+'.scoredSamples.baseline'),
+    candidate:countOf(scored.candidate,path+'.scoredSamples.candidate')}
+  requireValue(scoredSamples.baseline<=totalSamples&&scoredSamples.candidate<=totalSamples,path+'.scoredSamples')
   const failures=countPair(o.failures,path+'.failures')
   const failureRate=ratePair(o.failureRate,path+'.failureRate')
   requireValue(Array.isArray(o.missing),path+'.missing')
@@ -140,8 +168,8 @@ function detailOf(x:unknown,path:string):DirectionEvaluation{
   const meanDelta=nullableFinite(o.meanDelta,path+'.meanDelta')
   const verdict=literal(o.verdict,VERDICTS,path+'.verdict')
   const reason=o.reason===null?null:label(o.reason,path+'.reason')
-  return {direction,sampleIds,rows,totalSamples,failures,failureRate,missing,losses,termMissing,
-    eligible:o.eligible,degraded:o.degraded,meanDelta,verdict,reason}
+  return {direction,sampleIds,rows,totalSamples,qualityDenominator,scoredSamples,failures,failureRate,missing,losses,
+    termMissing,eligible:o.eligible,degraded:o.degraded,meanDelta,verdict,reason}
 }
 function armEvalOf(x:unknown,path:string):ArmEvaluation{
   const o=exact(x,'outputDigest metricDigest failedSamples totalSamples',path)
@@ -163,7 +191,8 @@ function compareDirectionOf(x:unknown,path:string):CompareDirection{
     verdict:literal(o.verdict,VERDICTS,path+'.verdict')}
 }
 function sideOf(x:unknown,path:string):EvaluationSide{
-  const o=exact(x,'sampleIds directions pairs failureDenominator failures failureRate verdict incompleteReason digest',path)
+  const o=exact(x,'status sampleIds directions pairs failureDenominator failures failureRate verdict incompleteReason digest',path)
+  const status=literal(o.status,SIDE_STATUSES,path+'.status')
   const sampleIds=stringsInOrder(o.sampleIds,path+'.sampleIds')
   requireValue(Array.isArray(o.directions),path+'.directions')
   const directions=(o.directions as unknown[]).map((entry,index)=>compareDirectionOf(entry,`${path}.directions[${index}]`))
@@ -175,7 +204,7 @@ function sideOf(x:unknown,path:string):EvaluationSide{
   const verdict=literal(o.verdict,VERDICTS,path+'.verdict')
   const incompleteReason=o.incompleteReason===null?null:label(o.incompleteReason,path+'.incompleteReason')
   const digestValue=digestOf(o.digest,path+'.digest')
-  return {sampleIds,directions,pairs,failureDenominator,failures,failureRate,verdict,incompleteReason,digest:digestValue}
+  return {status,sampleIds,directions,pairs,failureDenominator,failures,failureRate,verdict,incompleteReason,digest:digestValue}
 }
 function armsOf(x:unknown,path='arms'):EvaluationArms{
   const o=exact(x,'baseline candidate',path)
@@ -194,17 +223,34 @@ function sortedRuns(runs:AnyRun[]):AnyRun[]{
     return a<b?-1:a>b?1:0
   })
 }
+function reportRuns(runs:AnyRun[]):unknown[]{
+  return runs.map((run,index)=>{
+    requireValue(run!==null&&typeof run==='object'&&!Array.isArray(run),`runs[${index}]`)
+    if('failure' in run){
+      const keys=Object.keys(run)
+      const allowed=['sample','arm','protocol','budget','failure','ms','mib','output']
+      requireValue(keys.every(key=>allowed.includes(key)),`runs[${index}]`)
+      requireValue(typeof run.failure==='string'&&run.failure.trim()!=='',`runs[${index}].failure`)
+      if(run.ms!==undefined)requireValue(typeof run.ms==='number'&&Number.isFinite(run.ms)&&run.ms>=0,`runs[${index}].ms`)
+      if(run.mib!==undefined)requireValue(typeof run.mib==='number'&&Number.isFinite(run.mib)&&run.mib>=0,`runs[${index}].mib`)
+      if(run.output!==undefined)requireValue(run.output==='',`runs[${index}].output`)
+      return {sample:run.sample,arm:run.arm,protocol:run.protocol,budget:run.budget,failure:run.failure}
+    }
+    return run
+  })
+}
 function armEvaluation(detail:DirectionEvaluation,arm:'baseline'|'candidate'):ArmEvaluation{
   const rows=detail.rows
   const outputDigest=sha256({type:'R11.ArmOutput',arm,direction:detail.direction,
     rows:rows.map(row=>({id:row.id,outputDigest:row[arm].outputDigest}))})
   const metricDigest=sha256({type:'R11.ArmMetric',arm,direction:detail.direction,
-    rows:rows.map(row=>({id:row.id,status:row[arm].status,quality:row[arm].quality,ms:row[arm].ms,mib:row[arm].mib}))})
+    rows:rows.map(row=>({id:row.id,status:row[arm].status,quality:row[arm].quality,ms:row[arm].ms,mib:row[arm].mib,
+      missingTerms:row[arm].missingTerms}))})
   return {outputDigest,metricDigest,failedSamples:rows.filter(row=>row[arm].status==='FAILED').length,totalSamples:rows.length}
 }
-function compareDirection(detail:DirectionEvaluation,budget:EvaluationBudget):CompareDirection{
+function compareDirection(detail:DirectionEvaluation,budget:EvaluationBudget,verdict:Verdict=detail.verdict):CompareDirection{
   return {direction:detail.direction,sampleIds:[...detail.sampleIds],baseline:armEvaluation(detail,'baseline'),
-    candidate:armEvaluation(detail,'candidate'),budget:{...budget},verdict:detail.verdict}
+    candidate:armEvaluation(detail,'candidate'),budget:{...budget},verdict}
 }
 function overallOf(details:DirectionEvaluation[]):{verdict:Verdict,incompleteReason:string|null}{
   if(details.some(detail=>detail.verdict==='INCOMPLETE')){
@@ -216,24 +262,46 @@ function overallOf(details:DirectionEvaluation[]):{verdict:Verdict,incompleteRea
   if(values.size===1)return {verdict:details[0]!.verdict,incompleteReason:null}
   return {verdict:'INCOMPLETE',incompleteReason:'DIRECTION_DISAGREEMENT'}
 }
-function sideForDifference(side:EvaluationSide){
-  return {sampleIds:side.sampleIds,directions:side.directions,pairs:side.pairs,failureDenominator:side.failureDenominator,
-    failures:side.failures,failureRate:side.failureRate,digest:side.digest}
+function expectedSideOutcome(design:Design,pairs:DirectionEvaluation[],retentionVerdict:Verdict|null,isDev:boolean){
+  const totalFailures=pairs.reduce((sum,item)=>sum+item.failures.baseline+item.failures.candidate,0)
+  const stopped=totalFailures>=design.maxFailures
+  const raw=overallOf(pairs)
+  if(stopped)return {verdict:'INCOMPLETE' as Verdict,reason:'STOPPED' as string|null,status:'STOPPED' as SideStatus,stopped,raw}
+  let verdict=raw.verdict
+  let reason=raw.incompleteReason
+  if(isDev&&verdict==='CANDIDATE'&&retentionVerdict!==null&&retentionVerdict!=='CANDIDATE'&&retentionVerdict!=='TIE'){
+    verdict='INCOMPLETE'
+    reason=retentionVerdict==='BASELINE'?'RETENTION_REGRESSION':'RETENTION_INCOMPLETE'
+  }
+  const status:SideStatus=verdict==='INCOMPLETE'?'INCOMPLETE':'COMPLETE'
+  return {verdict,reason,status,stopped,raw}
 }
-function buildSide(samples:EvalSample[],design:Design,runs:AnyRun[],budget:EvaluationBudget):EvaluationSide{
+function sideCore(side:Omit<EvaluationSide,'digest'>|EvaluationSide){
+  return {status:side.status,sampleIds:side.sampleIds,directions:side.directions,pairs:side.pairs,
+    failureDenominator:side.failureDenominator,failures:side.failures,failureRate:side.failureRate,
+    verdict:side.verdict,incompleteReason:side.incompleteReason}
+}
+function sideDigest(side:Omit<EvaluationSide,'digest'>|EvaluationSide):Digest{
+  return sha256({type:'R11.EvalSide',value:sideCore(side)})
+}
+function sideForDifference(side:EvaluationSide){
+  return {...sideCore(side),digest:side.digest}
+}
+function buildSide(samples:EvalSample[],design:Design,runs:AnyRun[],budget:EvaluationBudget,
+  options:{isDev:boolean,retentionVerdict:Verdict|null}):EvaluationSide{
   const budgetEqual=budget.baselineSteps===budget.candidateSteps&&budget.baselineTokens===budget.candidateTokens
   const pairs=evaluateDirections({samples,minQuality:design.minQuality},runs,{baseline:design.baseline,candidate:design.candidate},{budgetEqual})
-  const directions=pairs.map(detail=>compareDirection(detail,budget))
+  const outcome=expectedSideOutcome(design,pairs,options.retentionVerdict,options.isDev)
+  const override=outcome.stopped||(options.isDev&&outcome.raw.verdict==='CANDIDATE'&&outcome.verdict==='INCOMPLETE')
+  const directions=pairs.map(detail=>compareDirection(detail,budget,override?'INCOMPLETE':detail.verdict))
   const totalSamples=samples.length
   const bFailures=pairs.reduce((sum,item)=>sum+item.failures.baseline,0)
   const cFailures=pairs.reduce((sum,item)=>sum+item.failures.candidate,0)
   const failures={baseline:bFailures,candidate:cFailures}
   const failureRate={baseline:totalSamples?bFailures/totalSamples:0,candidate:totalSamples?cFailures/totalSamples:0}
-  const sampleIds=samples.map(sample=>sample.id)
-  const overall=overallOf(pairs)
-  const core={sampleIds,directions,pairs,failureDenominator:totalSamples,failures,failureRate,
-    verdict:overall.verdict,incompleteReason:overall.incompleteReason}
-  return {...core,digest:sha256({type:'R11.EvalSide',value:core})}
+  const core={status:outcome.status,sampleIds:samples.map(sample=>sample.id),directions,pairs,
+    failureDenominator:totalSamples,failures,failureRate,verdict:outcome.verdict,incompleteReason:outcome.reason}
+  return {...core,digest:sideDigest(core)}
 }
 function orderedRows(side:EvaluationSide,order:string[]):PairRow[]{
   const map=new Map<string,PairRow>()
@@ -248,58 +316,71 @@ function armSummary(rows:PairRow[],arm:'baseline'|'candidate',environment:Enviro
   return {outputDigest:sha256({type:'R11.ArmOutput',arm,order:rows.map(row=>row.id),
       rows:rows.map(row=>({id:row.id,outputDigest:row[arm].outputDigest}))}),
     metricDigest:sha256({type:'R11.ArmMetric',arm,order:rows.map(row=>row.id),
-      rows:rows.map(row=>({id:row.id,status:row[arm].status,quality:row[arm].quality,ms:row[arm].ms,mib:row[arm].mib}))}),
+      rows:rows.map(row=>({id:row.id,status:row[arm].status,quality:row[arm].quality,ms:row[arm].ms,mib:row[arm].mib,
+        missingTerms:row[arm].missingTerms}))}),
     environment}
+}
+function differenceCore(input:{baselineRunLock:Digest,candidate:CandidateRef,protocolDigest:Digest,designDigest:Digest,
+  sampleOrder:string[],budget:EvaluationBudget,environment:{baseline:Environment,candidate:Environment},arms:EvaluationArms,
+  pins:EvaluationPins,dev:EvaluationSide,retention:EvaluationSide,winner:Verdict,incompleteReason:string|null,inputDigest:Digest}){
+  return {baseline:input.baselineRunLock,candidate:input.candidate,protocolDigest:input.protocolDigest,
+    designDigest:input.designDigest,sampleOrder:input.sampleOrder,budget:input.budget,environment:input.environment,
+    arms:input.arms,pins:input.pins,dev:sideForDifference(input.dev),retention:sideForDifference(input.retention),
+    winner:input.winner,incompleteReason:input.incompleteReason,inputDigest:input.inputDigest}
+}
+function differenceDigestOf(value:ReturnType<typeof differenceCore>):Digest{
+  return sha256({type:'R11.EvalDifference',value})
 }
 function parseInput(x:unknown){
   const o=object(x,'$')
   const keys=Object.keys(o)
-  const required=['schemaVersion','design','runs','retention','candidate','baseline','environment']
+  const required=['schemaVersion','design','pins','runs','retention','candidate','baseline','environment']
   requireValue(required.every(key=>Object.hasOwn(o,key))&&keys.every(key=>required.includes(key)||key==='budget'),'$')
   requireValue(o.schemaVersion===1,'schemaVersion')
   const design=designOf(o.design)
   requireValue(Array.isArray(o.runs)&&o.runs.length>0,'runs')
   const runs=o.runs as AnyRun[]
-  report(design,JSON.stringify(runs))
+  report(design,JSON.stringify(reportRuns(runs)))
   const retention=exact(o.retention,'samples runs','retention')
   requireValue(Array.isArray(retention.samples)&&retention.samples.length>0,'retention.samples')
   requireValue(Array.isArray(retention.runs)&&retention.runs.length>0,'retention.runs')
   const retentionDesign=register(JSON.stringify({...design,samples:retention.samples}),true) as Design
   requireValue(!retentionDesign.samples.some(sample=>design.samples.some(dev=>dev.id===sample.id)),'retention.samples')
   const retentionRuns=retention.runs as AnyRun[]
-  report(retentionDesign,JSON.stringify(retentionRuns))
+  report(retentionDesign,JSON.stringify(reportRuns(retentionRuns)))
   const candidate=candidateOf(o.candidate)
   const baseline=baselineOf(o.baseline)
   requireValue(baseline.runLock!==candidate.runLock,'candidate.runLock')
+  const pins=pinsOf(o.pins)
   const environment=environmentPairOf(o.environment)
   const budget=o.budget===undefined?defaultBudget(design):budgetOf(o.budget)
-  return {design,runs,retentionDesign,retentionRuns,candidate,baseline,environment,budget}
+  return {design,runs,retentionDesign,retentionRuns,candidate,baseline,pins,environment,budget}
 }
 function buildRecord(x:unknown):EvaluationRecord{
   const input=parseInput(x)
-  const {design,candidate,baseline,environment,budget}=input
-  const dev=buildSide(design.samples,design,input.runs,budget)
-  const retention=buildSide(input.retentionDesign.samples,input.retentionDesign,input.retentionRuns,budget)
+  const {design,candidate,baseline,pins,environment,budget}=input
+  const retention=buildSide(input.retentionDesign.samples,input.retentionDesign,input.retentionRuns,budget,{isDev:false,retentionVerdict:null})
+  const dev=buildSide(design.samples,design,input.runs,budget,{isDev:true,retentionVerdict:retention.verdict})
   const sampleOrder=design.samples.map(sample=>sample.id)
   const devRows=orderedRows(dev,sampleOrder)
   const arms={baseline:armSummary(devRows,'baseline',environment.baseline),candidate:armSummary(devRows,'candidate',environment.candidate)}
   const designDigest=sha256(design)
   const protocolDigest=sha256({type:'R11.EvalProtocol',value:design})
   const sampleOrderDigest=sha256(sampleOrder)
-  const normalized={schemaVersion:1,design,runs:sortedRuns(input.runs),
+  const normalized={schemaVersion:1,design,pins,runs:sortedRuns(input.runs),
     retention:{samples:input.retentionDesign.samples,runs:sortedRuns(input.retentionRuns)},
     candidate,baseline,environment,budget}
   const inputDigest=sha256({type:'R11.EvalInput',value:normalized})
   const winner=dev.verdict,incompleteReason=dev.incompleteReason
-  const differenceDigest=sha256({type:'R11.EvalDifference',value:{baseline:baseline.runLock,candidate:candidate.runLock,
-    protocolDigest,designDigest,sampleOrder,budget,environment,arms,
-    dev:sideForDifference(dev),retention:sideForDifference(retention),winner,incompleteReason}})
+  const differenceDigest=differenceDigestOf(differenceCore({baselineRunLock:baseline.runLock,candidate,protocolDigest,
+    designDigest,sampleOrder,budget,environment,arms,pins,dev,retention,winner,incompleteReason,inputDigest}))
   const compare:CompareDTO={schemaVersion:1,baselineRunLock:baseline.runLock,candidateRunLock:candidate.runLock,
     protocolDigest,inputDigest,directions:dev.directions,winner,recompute:'FULL_CPU_REPLAY',differenceDigest,incompleteReason}
   const checked=parseCompare(compare)
   requireValue(checked.ok,'compare')
-  const body={schemaVersion:1 as const,kind:'R11.EvalRecord' as const,design,designDigest,protocolDigest,sampleOrder,sampleOrderDigest,
-    candidate,baseline,environment,budget,arms,dev,retention,compare,winner,incompleteReason,differenceDigest,inputDigest}
+  const body={schemaVersion:1 as const,kind:'R11.EvalRecord' as const,design,designDigest,protocolDigest,pins,sampleOrder,
+    sampleOrderDigest,candidate,baseline,environment,budget,arms,dev,retention,compare,winner,incompleteReason,
+    differenceDigest,inputDigest}
   return {...body,recordDigest:sha256({type:'R11.EvalRecord',value:body})}
 }
 
@@ -312,7 +393,8 @@ export function evaluationRecordDigest(record:unknown):Digest{
 function rowConsistent(row:PairRow):boolean{
   const checkArm=(arm:ArmRow)=>{
     if(arm.status==='OK')return typeof arm.quality==='number'&&typeof arm.ms==='number'&&typeof arm.mib==='number'&&typeof arm.outputDigest==='string'
-    if(arm.status==='FAILED')return arm.quality===null&&arm.ms===null&&arm.mib===null&&arm.outputDigest===null
+    if(arm.status==='FAILED')return arm.quality===null&&(arm.ms===null||arm.ms>=0)&&(arm.mib===null||arm.mib>=0)
+      &&arm.outputDigest===EMPTY_OUTPUT_DIGEST
     return arm.quality===null&&arm.ms===null&&arm.mib===null&&arm.outputDigest===null&&arm.missingTerms.length===0
   }
   if(!checkArm(row.baseline)||!checkArm(row.candidate))return false
@@ -320,7 +402,8 @@ function rowConsistent(row:PairRow):boolean{
     return row.delta===row.candidate.quality!-row.baseline.quality!
   return row.delta===null
 }
-function verifySide(side:EvaluationSide,design:Design,budget:EvaluationBudget,expectedIds:string[]|null):string[]{
+function verifySide(side:EvaluationSide,design:Design,budget:EvaluationBudget,expectedIds:string[]|null,
+  retentionVerdict:Verdict|null):{problems:string[],verdict:Verdict|undefined}{
   const problems:string[]=[]
   const budgetEqual=budget.baselineSteps===budget.candidateSteps&&budget.baselineTokens===budget.candidateTokens
   const rowMap=new Map<string,PairRow>()
@@ -335,6 +418,7 @@ function verifySide(side:EvaluationSide,design:Design,budget:EvaluationBudget,ex
   const allRowIds=side.pairs.flatMap(detail=>detail.rows.map(row=>row.id))
   if(canonical([...allRowIds].sort())!==canonical([...side.sampleIds].sort()))problems.push('sampleIds')
   if(side.directions.length!==side.pairs.length)problems.push('directions')
+  const recomputedPairs:DirectionEvaluation[]=[]
   for(const detail of side.pairs){
     if(canonical(detail.sampleIds)!==canonical(detail.rows.map(row=>row.id)))problems.push('rows')
     if(expectedIds){
@@ -354,32 +438,40 @@ function verifySide(side:EvaluationSide,design:Design,budget:EvaluationBudget,ex
     }
     try{
       const recomputed=summarizeDirection(detail.direction,detail.sampleIds,detail.rows,design.minQuality,budgetEqual)
+      recomputedPairs.push(recomputed)
       if(canonical(recomputed)!==canonical(detail))problems.push('pairs')
-      const expectedDirection=compareDirection(recomputed,budget)
-      const storedDirection=side.directions.find(item=>item.direction===detail.direction)
-      if(!storedDirection||canonical(storedDirection)!==canonical(expectedDirection))problems.push('directions')
-    }catch{problems.push('pairs')}
+    }catch{
+      recomputedPairs.push(detail)
+      problems.push('pairs')
+    }
+  }
+  const outcome=expectedSideOutcome(design,recomputedPairs,retentionVerdict,expectedIds!==null)
+  const override=outcome.stopped||(expectedIds!==null&&outcome.raw.verdict==='CANDIDATE'&&outcome.verdict==='INCOMPLETE')
+  const expectedDirections=recomputedPairs.map(detail=>compareDirection(detail,budget,override?'INCOMPLETE':detail.verdict))
+  for(const expectedDirection of expectedDirections){
+    const storedDirection=side.directions.find(item=>item.direction===expectedDirection.direction)
+    if(!storedDirection||canonical(storedDirection)!==canonical(expectedDirection))problems.push('directions')
   }
   const total=side.pairs.reduce((sum,detail)=>sum+detail.rows.length,0)
   if(side.failureDenominator!==total)problems.push('denominator')
-  const failures={baseline:side.pairs.reduce((sum,item)=>sum+item.failures.baseline,0),
-    candidate:side.pairs.reduce((sum,item)=>sum+item.failures.candidate,0)}
+  const failures={baseline:recomputedPairs.reduce((sum,item)=>sum+item.failures.baseline,0),
+    candidate:recomputedPairs.reduce((sum,item)=>sum+item.failures.candidate,0)}
   if(canonical(side.failures)!==canonical(failures))problems.push('failures')
   const failureRate={baseline:total?failures.baseline/total:0,candidate:total?failures.candidate/total:0}
   if(canonical(side.failureRate)!==canonical(failureRate))problems.push('failureRate')
-  const overall=overallOf(side.pairs)
-  if(side.verdict!==overall.verdict||side.incompleteReason!==overall.incompleteReason)problems.push('verdict')
-  if(side.digest!==sha256({type:'R11.EvalSide',value:{sampleIds:side.sampleIds,directions:side.directions,pairs:side.pairs,
-    failureDenominator:side.failureDenominator,failures:side.failures,failureRate:side.failureRate,verdict:side.verdict,
-    incompleteReason:side.incompleteReason}}))problems.push('digest')
-  return problems
+  if(side.verdict!==outcome.verdict||side.incompleteReason!==outcome.reason)problems.push('verdict')
+  if(side.status!==outcome.status)problems.push('status')
+  const expectedCore={status:outcome.status,sampleIds:side.sampleIds,directions:expectedDirections,pairs:side.pairs,
+    failureDenominator:total,failures,failureRate,verdict:outcome.verdict,incompleteReason:outcome.reason}
+  if(side.digest!==sideDigest(expectedCore))problems.push('digest')
+  return {problems,verdict:outcome.verdict}
 }
 
 export function reviewEvaluation(record:unknown,reference?:EvaluationReference):EvaluationOutcome{
   const differences:string[]=[]
   const add=(name:string)=>{if(!differences.includes(name))differences.push(name)}
   const outcome=(compare:CompareDTO|null):EvaluationOutcome=>({ok:differences.length===0,recompute:'READ_ONLY',
-    inputDigest:null,completeRecompute:false,differences,compare})
+    inputDigest:null,completeRecompute:false,differences,compare:differences.length===0?compare:null})
   let o:Record<string,unknown>
   try{
     o=object(record,'record')
@@ -392,11 +484,12 @@ export function reviewEvaluation(record:unknown,reference?:EvaluationReference):
     return outcome(null)
   }
   let design:Design|undefined,candidate:CandidateRef|undefined,baseline:{runLock:Digest}|undefined
-  let environment:{baseline:Environment,candidate:Environment}|undefined,budget:EvaluationBudget|undefined
+  let pins:EvaluationPins|undefined,environment:{baseline:Environment,candidate:Environment}|undefined,budget:EvaluationBudget|undefined
   let arms:EvaluationArms|undefined,dev:EvaluationSide|undefined,retention:EvaluationSide|undefined,sampleOrder:string[]|undefined
   try{design=designOf(o.design)}catch{add('design')}
   try{candidate=candidateOf(o.candidate)}catch{add('candidate')}
   try{baseline=baselineOf(o.baseline)}catch{add('baseline')}
+  try{pins=pinsOf(o.pins)}catch{add('pins')}
   try{environment=environmentPairOf(o.environment)}catch{add('environment')}
   try{budget=budgetOf(o.budget)}catch{add('budget')}
   try{arms=armsOf(o.arms)}catch{add('arms')}
@@ -421,8 +514,16 @@ export function reviewEvaluation(record:unknown,reference?:EvaluationReference):
     }
   }
   if(candidate&&baseline&&candidate.runLock===baseline.runLock)add('candidate')
-  if(design&&dev&&budget&&verifySide(dev,design,budget,design.samples.map(sample=>sample.id)).length)add('dev')
-  if(design&&retention&&budget&&verifySide(retention,design,budget,null).length)add('retention')
+  let retentionVerdict:Verdict|undefined
+  if(design&&retention&&budget){
+    const checked=verifySide(retention,design,budget,null,null)
+    retentionVerdict=checked.verdict
+    if(checked.problems.length)add('retention')
+  }
+  if(design&&dev&&budget){
+    const checked=verifySide(dev,design,budget,design.samples.map(sample=>sample.id),retentionVerdict??null)
+    if(checked.problems.length)add('dev')
+  }
   if(design&&arms&&environment&&dev&&budget){
     try{
       const devRows=orderedRows(dev,dev.sampleIds)
@@ -432,16 +533,15 @@ export function reviewEvaluation(record:unknown,reference?:EvaluationReference):
     }catch{add('arms')}
   }
   if(dev){
-    const overall=overallOf(dev.pairs)
-    if(o.winner!==overall.verdict)add('winner')
-    if(o.incompleteReason!==overall.incompleteReason)add('incompleteReason')
-    if(dev.verdict!==overall.verdict||dev.incompleteReason!==overall.incompleteReason)add('dev')
+    if(o.winner!==dev.verdict)add('winner')
+    if(o.incompleteReason!==dev.incompleteReason)add('incompleteReason')
   }
-  if(design&&candidate&&baseline&&environment&&budget&&arms&&dev&&retention&&sampleOrder){
+  if(design&&candidate&&baseline&&pins&&environment&&budget&&arms&&dev&&retention&&sampleOrder&&typeof o.inputDigest==='string'){
     try{
-      const expectedDifference=sha256({type:'R11.EvalDifference',value:{baseline:baseline.runLock,
-        candidate:candidate.runLock,protocolDigest:o.protocolDigest,designDigest:o.designDigest,sampleOrder,budget,environment,arms,
-        dev:sideForDifference(dev),retention:sideForDifference(retention),winner:o.winner,incompleteReason:o.incompleteReason}})
+      const expectedDifference=differenceDigestOf(differenceCore({baselineRunLock:baseline.runLock,candidate,
+        protocolDigest:o.protocolDigest as Digest,designDigest:o.designDigest as Digest,sampleOrder,budget,environment,
+        arms,pins,dev,retention,winner:o.winner as Verdict,incompleteReason:o.incompleteReason as string|null,
+        inputDigest:o.inputDigest as Digest}))
       if(expectedDifference!==o.differenceDigest)add('differenceDigest')
     }catch{add('differenceDigest')}
   }
@@ -473,9 +573,9 @@ export function reviewEvaluation(record:unknown,reference?:EvaluationReference):
     }catch{add('reference')}
   }
   let compareView:CompareDTO|null=null
-  if(rawCompare){
+  if(differences.length===0&&rawCompare){
     try{
-      const view={...(rawCompare as unknown as CompareDTO),recompute:'READ_ONLY' as const,inputDigest:null}
+      const view={...(structuredClone(rawCompare) as unknown as CompareDTO),recompute:'READ_ONLY' as const,inputDigest:null}
       if(parseCompare(view).ok)compareView=view
     }catch{compareView=null}
   }
@@ -490,9 +590,9 @@ function sameDigest(left:unknown,right:unknown):boolean{
 function diffRecords(expected:EvaluationRecord,record:unknown):string[]{
   const differences:string[]=[]
   const stored=record!==null&&typeof record==='object'&&!Array.isArray(record)?record as Record<string,unknown>:{}
-  const fields=['schemaVersion','kind','design','designDigest','protocolDigest','sampleOrder','sampleOrderDigest','candidate',
-    'baseline','environment','budget','arms','dev','retention','compare','winner','incompleteReason','differenceDigest',
-    'inputDigest','recordDigest'] as const
+  const fields=['schemaVersion','kind','design','designDigest','protocolDigest','pins','sampleOrder','sampleOrderDigest',
+    'candidate','baseline','environment','budget','arms','dev','retention','compare','winner','incompleteReason',
+    'differenceDigest','inputDigest','recordDigest'] as const
   for(const field of fields){
     if(!sameDigest(expected[field],stored[field]))differences.push(field)
   }
@@ -507,8 +607,9 @@ export function recomputeEvaluation(record:unknown,input:unknown):EvaluationOutc
   if(input===null||input===undefined)throw Error('INPUT_REQUIRED')
   const expected=buildRecord(input)
   const differences=diffRecords(expected,record)
-  return {ok:differences.length===0,recompute:'FULL_CPU_REPLAY',inputDigest:expected.inputDigest,
-    completeRecompute:true,differences,compare:expected.compare}
+  const ok=differences.length===0
+  return {ok,recompute:'FULL_CPU_REPLAY',inputDigest:expected.inputDigest,
+    completeRecompute:true,differences,compare:ok?expected.compare:null}
 }
 
 export function reevaluateEvaluation(record:unknown,input:unknown):ReevaluationOutcome{
@@ -525,6 +626,7 @@ export function reevaluateEvaluation(record:unknown,input:unknown):ReevaluationO
   }
   const expected=buildRecord(input)
   const differences=diffRecords(expected,stored)
-  return {ok:true,recompute:'FULL_CPU_REPLAY',inputDigest:expected.inputDigest,completeRecompute:true,
-    differences,match:differences.length===0,record:expected,compare:expected.compare}
+  const ok=differences.length===0
+  return {ok,recompute:'FULL_CPU_REPLAY',inputDigest:expected.inputDigest,completeRecompute:true,
+    differences,match:ok,record:ok?expected:null,compare:ok?expected.compare:null}
 }

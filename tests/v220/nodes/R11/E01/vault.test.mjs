@@ -22,6 +22,18 @@ test('vault seals private records and serves recompute or read-only results',()=
   assert.equal(review.inputDigest,null)
   assert.equal(review.completeRecompute,false)
   assert.equal(parseCompare(review.compare).ok,true)
+  review.compare.directions[0].verdict='BASELINE'
+  review.compare.directions[0].sampleIds.reverse()
+  review.compare.winner='BASELINE'
+  assert.equal(review.compare.recompute,'READ_ONLY')
+  const again=vault.review(digest)
+  assert.equal(again.ok,true)
+  assert.equal(again.compare.winner,'CANDIDATE')
+  assert.equal(again.compare.directions[0].verdict,'CANDIDATE')
+  assert.deepEqual(again.compare.directions[0].sampleIds,['zh-my-1','zh-my-2'])
+  assert.equal(parseCompare(again.compare).ok,true)
+  sealed.dev.pairs[0].rows[0].candidate.quality=1
+  assert.equal(vault.review(digest).compare.winner,'CANDIDATE')
   assert.throws(()=>vault.recompute(digest),/INPUT_REQUIRED/)
   const full=vault.recompute(digest,make())
   assert.equal(full.ok,true)
@@ -32,17 +44,31 @@ test('vault seals private records and serves recompute or read-only results',()=
   assert.throws(()=>vault.recompute('0'.repeat(64),make()),/UNKNOWN_RECORD/)
 })
 
-test('vault recompute detects tamper and D2 re-evaluation keeps the actual candidate',()=>{
+test('vault recompute detects tamper and D2 re-evaluation keeps the actual candidate and all locks',()=>{
   const vault=createEvaluationVault()
   const sealed=vault.seal(make())
   const digest=sealed.recordDigest
   const tampered=vault.recompute(digest,make(value=>{value.runs[0].output='changed'}))
   assert.equal(tampered.ok,false)
+  assert.equal(tampered.compare,null)
   assert.ok(tampered.differences.length>0)
   assert.throws(()=>vault.reevaluate(digest,make(value=>{value.candidate.artifact.sha='e'.repeat(64)})),/CANDIDATE_MISMATCH/)
   const again=vault.reevaluate(digest,make())
   assert.equal(again.ok,true)
   assert.equal(again.recompute,'FULL_CPU_REPLAY')
+  assert.ok(again.record)
+  assert.ok(again.compare)
   assert.equal(again.record.candidate.artifact.sha,sealed.candidate.artifact.sha)
+  again.record.dev.pairs[0].rows[0].candidate.quality=1
+  assert.equal(vault.review(digest).compare.winner,'CANDIDATE')
+  const drift=vault.reevaluate(digest,make(value=>{for(const run of value.runs)if(run.arm==='candidate')run.quality=95}))
+  assert.equal(drift.ok,false)
+  assert.equal(drift.match,false)
+  assert.equal(drift.record,null)
+  assert.equal(drift.compare,null)
+  const baseline=vault.reevaluate(digest,make(value=>{value.baseline.runLock='b'.repeat(64)}))
+  assert.equal(baseline.ok,false)
+  assert.equal(baseline.record,null)
+  assert.equal(baseline.compare,null)
   assert.deepEqual(vault.digests(),[digest])
 })

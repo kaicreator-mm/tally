@@ -13,7 +13,7 @@ export function missingTerms(terms:string[],output:string){
 }
 export type EvalSample={id:string,scenario:string,direction:string,terms:string[]}
 export type EvalRun={sample:string,arm:string,protocol:string,budget:number,quality:number,ms:number,mib:number,output:string}
-export type EvalFailure={sample:string,arm:string,protocol:string,budget:number,failure:string}
+export type EvalFailure={sample:string,arm:string,protocol:string,budget:number,failure:string,ms?:number,mib?:number,output?:string}
 export type AnyRun=EvalRun|EvalFailure
 export type ArmNames={baseline:string,candidate:string}
 export type DirectionPolicy={budgetEqual:boolean,minQuality?:number}
@@ -23,9 +23,12 @@ export type PairRow={id:string,scenario:string,direction:string,baseline:ArmRow,
 export type TermGap={sample:string,terms:string[]}
 export type DirectionVerdict='BASELINE'|'CANDIDATE'|'TIE'|'INCOMPLETE'
 export type DirectionEvaluation={direction:string,sampleIds:string[],rows:PairRow[],totalSamples:number,
+  qualityDenominator:number,scoredSamples:{baseline:number,candidate:number},
   failures:{baseline:number,candidate:number},failureRate:{baseline:number,candidate:number},
   missing:{sample:string,arm:string}[],losses:string[],termMissing:TermGap[],eligible:boolean,degraded:boolean,
   meanDelta:number|null,verdict:DirectionVerdict,reason:string|null}
+
+const EMPTY_OUTPUT_DIGEST=sha256('')
 
 export function termGaps(terms:string[],output:string|null|undefined):string[]{
   requireValue(Array.isArray(terms)&&terms.every(term=>typeof term==='string'&&term.trim()!==''),'terms')
@@ -58,11 +61,20 @@ function indexRuns(runs:AnyRun[]):Map<string,AnyRun>{
   return index
 }
 
+function failureMetric(run:EvalFailure,key:'ms'|'mib'):number|null{
+  const value=run[key]
+  if(value===undefined)return null
+  requireValue(typeof value==='number'&&Number.isFinite(value)&&value>=0,`runs.${key}`)
+  return value
+}
+
 function rowOf(sample:EvalSample,run:AnyRun|undefined):ArmRow{
   if(!run)return {status:'MISSING',quality:null,ms:null,mib:null,outputDigest:null,missingTerms:[]}
   if('failure' in run){
     requireValue(typeof run.failure==='string'&&run.failure.trim()!=='','runs.failure')
-    return {status:'FAILED',quality:null,ms:null,mib:null,outputDigest:null,missingTerms:termGaps(sample.terms,'')}
+    // Failed outputs keep the empty translation for the fixed denominator and retain real resource consumption.
+    return {status:'FAILED',quality:null,ms:failureMetric(run,'ms'),mib:failureMetric(run,'mib'),
+      outputDigest:EMPTY_OUTPUT_DIGEST,missingTerms:termGaps(sample.terms,'')}
   }
   requireValue(typeof run.quality==='number'&&Number.isFinite(run.quality)&&run.quality>=0&&run.quality<=100,'runs.quality')
   requireValue(typeof run.ms==='number'&&Number.isFinite(run.ms)&&run.ms>=0,'runs.ms')
@@ -77,6 +89,7 @@ export function summarizeDirection(direction:string,sampleIds:string[],rows:Pair
   requireValue(typeof budgetEqual==='boolean','budgetEqual')
   requireValue(sampleIds.length===rows.length,'ROWS')
   const failures={baseline:0,candidate:0}
+  const scoredSamples={baseline:0,candidate:0}
   const missing:{sample:string,arm:string}[]=[]
   const losses:string[]=[]
   const termMissing:TermGap[]=[]
@@ -85,6 +98,8 @@ export function summarizeDirection(direction:string,sampleIds:string[],rows:Pair
   for(let i=0;i<rows.length;i++){
     const row=rows[i]!
     requireValue(row.id===sampleIds[i],'ROWS')
+    if(row.baseline.status==='OK')scoredSamples.baseline++
+    if(row.candidate.status==='OK')scoredSamples.candidate++
     if(row.baseline.status==='FAILED')failures.baseline++
     if(row.candidate.status==='FAILED')failures.candidate++
     if(row.baseline.status==='MISSING')missing.push({sample:row.id,arm:'baseline'})
@@ -116,8 +131,8 @@ export function summarizeDirection(direction:string,sampleIds:string[],rows:Pair
   else if(meanDelta!==null&&meanDelta>0){verdict='CANDIDATE';reason=null}
   else if(meanDelta===0){verdict='TIE';reason=null}
   else {verdict='INCOMPLETE';reason='NO_PAIRS'}
-  return {direction,sampleIds:[...sampleIds],rows,totalSamples,failures,failureRate,missing,losses,termMissing,
-    eligible,degraded,meanDelta,verdict,reason}
+  return {direction,sampleIds:[...sampleIds],rows,totalSamples,qualityDenominator:totalSamples,scoredSamples,
+    failures,failureRate,missing,losses,termMissing,eligible,degraded,meanDelta,verdict,reason}
 }
 
 export function evaluateDirections(

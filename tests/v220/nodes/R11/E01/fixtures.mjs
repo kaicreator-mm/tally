@@ -51,10 +51,19 @@ export const candidateArtifact=(sha='a')=>({
   role:'CANDIDATE',purpose:'DEV',reviewDigest:'9'.repeat(64),
 })
 
+export const datasetPin=(id,sha,role,purpose)=>({
+  project:'P',version:'v1',id,kind:'dataset',sha:sha.repeat(64),schema:'artifact/v1',
+  role,purpose,reviewDigest:'9'.repeat(64),
+})
+
 export function baseInput(){
   return {
     schemaVersion:1,
     design:structuredClone(design),
+    pins:{
+      dev:datasetPin('dev-view','2','DEV','DEV'),
+      retention:datasetPin('retention-view','3','RETENTION','RETENTION'),
+    },
     runs:structuredClone(devRuns),
     retention:{samples:structuredClone(retentionSamples),runs:structuredClone(retentionRuns)},
     candidate:{runLock:'d'.repeat(64),artifact:candidateArtifact()},
