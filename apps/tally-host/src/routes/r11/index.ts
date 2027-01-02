@@ -1,0 +1,948 @@
+// R11-G01 Host wiring: one authorized route surface over B01 intake, C01 persistent worker,
+// D01 fixed train/reload, E01 persisted evaluation vault and F01 persisted chat/task receipts.
+// Host derives actor/grant from the session, owns every path and never trusts HTTP auth fields.
+import {createHash} from 'node:crypto'
+import {existsSync,mkdirSync,readFileSync} from 'node:fs'
+import {spawnSync} from 'node:child_process'
+import {dirname,isAbsolute,join,resolve,sep} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import type {SQLiteTransaction} from '@kaicreator/domain-harness'
+import {migration,type Migration} from '../../storage/migrations.ts'
+import type {Store} from '../../storage/store.ts'
+import {Refusal} from '../../ports/index.ts'
+import {canonical} from '../../../../../packages/tally-contracts/src/extensions.ts'
+import type {Attempt} from '../../../../../packages/tally-contracts/src/extensions.ts'
+import type {Step} from '../../entry.ts'
+import {parseRunSpec,runEffect,sha256,sampleArtifact} from '../../../../../packages/tally-contracts/src/r11/index.ts'
+import type {RunSpec} from '../../../../../packages/tally-contracts/src/r11/index.ts'
+import {importR11Intake,parseIntakeManifest} from '../../../../../packages/tally-data-business/src/r11/index.ts'
+import {createFixedTrainingRequest,FIXED_CPU_BACKEND,FIXED_CPU_CODE_DIGEST} from '../../../../../packages/tally-model-business/src/r11/index.ts'
+import {freezeEvaluation,recomputeEvaluation,reevaluateEvaluation,reviewEvaluation} from '../../../../../packages/tally-research-business/src/r11/index.ts'
+import {
+ archiveDailySummary,continueCrossDay,createChatState,fillProposalFields,inspectR14Capability,
+ listDailySummaries,listProjectProposals,revokeSourceRef,submitChatInput,withdrawSummary,confirmProposal,
+} from '../../../../../packages/tally-engineering-business/src/r11/index.ts'
+import type {AuthContext,ChatState,KnownVisibleTask,R14Bindings,TaskPort,VisibleTask} from '../../../../../packages/tally-engineering-business/src/r11/index.ts'
+import {cancelObserved,executeOnce,nextAttempt,checkpointBinding} from '../../domains/state.ts'
+import {confirmWorkerFailure} from '../../domains/r11/recovery.ts'
+import {leaseOf,workerOf,workerTimeline,r11WorkerMigrations} from '../../domains/r11/worker.ts'
+import {createPersistentWorkerPort} from '../../specialization/r11/worker/index.ts'
+import type {PersistentWorkerOptions} from '../../specialization/r11/worker/index.ts'
+
+const HERE=dirname(fileURLToPath(import.meta.url))
+const defaultWorkerEntry=fileURLToPath(new URL('../../specialization/r11/worker/worker-entry.ts',import.meta.url))
+const defaultTrainEntry=fileURLToPath(new URL('../../specialization/r11/train/entry.py',import.meta.url))
+const defaultReloadEntry=fileURLToPath(new URL('../../specialization/r11/train/reload.py',import.meta.url))
+const HEX=/^[a-f0-9]{64}$/
+const ID=/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
+const SAFE_REL=/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/
+const forbiddenKeys=new Set(['auth','session','userId','actor','grantId','grantEpoch','workDir','python','workerEntry','entry','root'])
+const sha=(value:unknown)=>createHash('sha256').update(canonical(value as never)).digest('hex')
+function invalid(path?:string):never{throw new Refusal(422,'INVALID_INPUT',path?{path}:undefined)}
+function conflict():never{throw new Refusal(409,'CONFLICT')}
+function denied():never{throw new Refusal(403,'FORBIDDEN')}
+function notFound():never{throw new Refusal(404,'NOT_FOUND')}
+function text(value:unknown,path:string,max=4096){
+ if(typeof value!=='string'||!value.trim()||value.length>max||value.includes('\0'))invalid(path)
+ return value.trim()
+}
+function revisionInput(value:unknown){
+ if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0)invalid('revision')
+ return value
+}
+function migrationTables(tx:SQLiteTransaction){
+ tx.run('CREATE TABLE r11_state(project TEXT NOT NULL,version TEXT NOT NULL,revision INTEGER NOT NULL,PRIMARY KEY(project,version))',[])
+ tx.run('CREATE TABLE r11_grant_state(project TEXT NOT NULL,user_id TEXT NOT NULL,access TEXT NOT NULL,epoch INTEGER NOT NULL,active INTEGER NOT NULL,PRIMARY KEY(project,user_id))',[])
+ tx.run('CREATE TABLE r11_plans(id TEXT PRIMARY KEY,project TEXT NOT NULL,version TEXT NOT NULL,kind TEXT NOT NULL,digest TEXT NOT NULL,'
+  +'run_lock TEXT NOT NULL,device TEXT NOT NULL,state TEXT NOT NULL,task_id TEXT NOT NULL,effect TEXT,attempt INTEGER,checkpoint TEXT,'
+  +'body TEXT NOT NULL,created_at INTEGER NOT NULL,created_by TEXT NOT NULL)',[])
+ tx.run('CREATE TABLE r11_attempt_plans(effect TEXT PRIMARY KEY,plan_id TEXT NOT NULL)',[])
+ tx.run('CREATE TABLE r11_deliveries(id TEXT PRIMARY KEY,project TEXT NOT NULL,version TEXT NOT NULL,plan_id TEXT NOT NULL,'
+  +'effect TEXT NOT NULL UNIQUE,result_digest TEXT NOT NULL,body TEXT NOT NULL,actor TEXT NOT NULL,at INTEGER NOT NULL)',[])
+ tx.run('CREATE TABLE r11_eval_records(record_digest TEXT PRIMARY KEY,project TEXT NOT NULL,version TEXT NOT NULL,'
+  +'winner TEXT NOT NULL,body TEXT NOT NULL,actor TEXT NOT NULL,at INTEGER NOT NULL)',[])
+ tx.run('CREATE TABLE r11_intakes(id TEXT PRIMARY KEY,project TEXT NOT NULL,version TEXT NOT NULL,digest TEXT NOT NULL,'
+  +'status TEXT NOT NULL,body TEXT NOT NULL,actor TEXT NOT NULL,at INTEGER NOT NULL)',[])
+ tx.run('CREATE TABLE r11_chat_states(user_id TEXT NOT NULL,project TEXT NOT NULL,version TEXT NOT NULL,grant_id TEXT NOT NULL,'
+  +'grant_epoch INTEGER NOT NULL,state TEXT NOT NULL,updated_at INTEGER NOT NULL,PRIMARY KEY(user_id,project,version,grant_id,grant_epoch))',[])
+ tx.run('CREATE TABLE r11_task_receipts(task_id TEXT PRIMARY KEY,idempotency_key TEXT NOT NULL UNIQUE,user_id TEXT NOT NULL,'
+  +'project TEXT NOT NULL,version TEXT NOT NULL,body TEXT NOT NULL,created_at INTEGER NOT NULL)',[])
+ tx.run('CREATE TABLE r11_train_runs(plan_id TEXT NOT NULL,run_id TEXT NOT NULL,project TEXT NOT NULL,version TEXT NOT NULL,'
+  +'state TEXT NOT NULL,body TEXT NOT NULL,actor TEXT NOT NULL,at INTEGER NOT NULL,PRIMARY KEY(plan_id,run_id))',[])
+}
+export const R11_MIGRATIONS:readonly Migration[]=[migration('r11-g01/1',migrationTables)]
+
+export type R11HostOptions={
+ dataRoot?:string,intakeRoot?:string,devices?:readonly string[],workerEntry?:string,
+ trainEntry?:string,reloadEntry?:string,python?:string,now?:()=>number,
+ inspectExternal?:()=>Promise<Array<{pid:number,birth:string}>>,r14?:R14Bindings|null
+}
+type Scope={project:string,version:string}
+type Row={
+ id:string,project:string,version:string,kind:string,digest:string,run_lock:string,device:string,state:string,
+ task_id:string,effect:string|null,attempt:number|null,checkpoint:string|null,body:string,created_at:number,created_by:string
+}
+type AttemptRow={effect:string,project:string,version:string,device:string,request:string,state:string,receipt:string|null}
+type PlanBody={kind:'cpu-fixture'|'fixed-train',runLock:string,taskId:string,steps?:number,checkpointAt?:number,
+ holdAfterCheckpoint?:boolean,runSpec?:RunSpec,recipe?:Record<string,unknown>,fit?:Array<Record<string,unknown>>,
+ dev?:Array<Record<string,unknown>>,retention?:Array<Record<string,unknown>>}
+
+function config(store:Store,options:R11HostOptions){
+ const dataRoot=resolve(options.dataRoot??join(dirname(store.path),'r11'))
+ const intakeRoot=resolve(options.intakeRoot??join(dataRoot,'intake'))
+ const devices=options.devices&&options.devices.length?[...options.devices]:['cpu-0']
+ return {
+  dataRoot,intakeRoot,devices,
+  workerRoot:join(dataRoot,'workers'),
+  workerEntry:options.workerEntry??defaultWorkerEntry,
+  trainEntry:options.trainEntry??defaultTrainEntry,
+  reloadEntry:options.reloadEntry??defaultReloadEntry,
+  python:options.python??process.env.PYTHON??(process.platform==='win32'?'python':'python3'),
+  now:options.now??Date.now,
+  inspectExternal:options.inspectExternal,
+  r14:options.r14??null,
+ }
+}
+function writeTx<T>(db:Store,work:(tx:SQLiteTransaction)=>T):T{
+ for(let retry=0;retry<16;retry++){
+  const outcome=db.transact(db.snapshot().revision,work)
+  if(outcome.kind==='applied')return outcome.value
+  if(outcome.kind==='refused')conflict()
+ }
+ return conflict()
+}
+function currentRevision(db:Store,scope:Scope){
+ return db.select<{revision:number}>('SELECT revision FROM r11_state WHERE project=? AND version=?',[scope.project,scope.version],1)[0]?.revision??0
+}
+function bumpTx(tx:SQLiteTransaction,scope:Scope){
+ const row=tx.get<{revision:number}>('SELECT revision FROM r11_state WHERE project=? AND version=?',[scope.project,scope.version])
+ const next=(row?.revision??0)+1
+ if(row)tx.run('UPDATE r11_state SET revision=? WHERE project=? AND version=?',[next,scope.project,scope.version])
+ else tx.run('INSERT INTO r11_state(project,version,revision) VALUES(?,?,?)',[scope.project,scope.version,next])
+ return next
+}
+function readable(db:Store,actor:string,scope:Scope){
+ return db.select('SELECT 1 FROM versions v JOIN grants g ON v.project_id=g.project_id WHERE g.account_id=? AND v.project_id=? AND v.version_id=? AND g.access IN (\'read\',\'write\')',
+  [actor,scope.project,scope.version],1).length>0
+}
+function checkInput(input:Record<string,unknown>){
+ for(const key of Object.keys(input))if(forbiddenKeys.has(key))invalid(key)
+}
+function parseScope(scope:Record<string,unknown>):Scope{
+ const project=scope.project,version=scope.version
+ if(typeof project!=='string'||!project||typeof version!=='string'||!version)invalid()
+ return {project,version}
+}
+function planView(row:Row,body:PlanBody){
+ return {planId:row.id,kind:row.kind,digest:row.digest,runLock:row.run_lock,device:row.device,state:row.state,
+  taskId:row.task_id,attempt:row.attempt??null,effect:row.effect??null,
+  ...(body.kind==='cpu-fixture'?{steps:body.steps??1,...(body.checkpointAt!==undefined?{checkpointAt:body.checkpointAt}:{}),
+   holdAfterCheckpoint:body.holdAfterCheckpoint===true}:{fit:body.fit?.length??0,dev:body.dev?.length??0,retention:body.retention?.length??0})}
+}
+function planRow(db:Store,scope:Scope,planId:string){
+ const row=db.select<Row>('SELECT * FROM r11_plans WHERE id=? AND project=? AND version=?',[planId,scope.project,scope.version],1)[0]
+ if(!row)return null
+ return {row,body:JSON.parse(row.body) as PlanBody}
+}
+function attemptForKey(db:Store,plan:{row:Row,body:PlanBody},attemptNo:number,checkpoint:string|null=plan.row.checkpoint??null):Attempt{
+ const latest=plan.row.effect?db.select<AttemptRow>('SELECT * FROM domain_attempts WHERE effect=?',[plan.row.effect],1)[0]:null
+ const graphRevision=typeof plan.body.runSpec?.graphRevision==='number'?plan.body.runSpec.graphRevision:
+  (plan.body.kind==='fixed-train'?0:1)
+ const device=plan.row.device
+ return {key:{projectId:plan.row.project,versionId:plan.row.version,phase:'implementation',taskId:plan.body.taskId} as unknown as Attempt['key'],
+  graphRevision,attempt:attemptNo,provider:plan.body.kind==='fixed-train'?'r11-fixed-train':'r11-cpu-fixture',
+  build:plan.row.digest,device,inputs:plan.body.runLock,checkpoint}
+}
+function workerPortInputs(db:Store,plan:{row:Row,body:PlanBody},attempt:Attempt,cfg:ReturnType<typeof config>){
+ const options:PersistentWorkerOptions={attempt,runLock:plan.body.runLock,root:cfg.workerRoot,
+  job:{steps:plan.body.steps??1,...(plan.body.checkpointAt!==undefined?{checkpointAt:plan.body.checkpointAt}:{}),
+   ...(plan.body.holdAfterCheckpoint!==undefined?{holdAfterCheckpoint:plan.body.holdAfterCheckpoint}:{})},
+  now:cfg.now,...(cfg.inspectExternal?{inspectExternal:cfg.inspectExternal}:{})}
+ return createPersistentWorkerPort(db,options)
+}
+function checkpointFromDisk(cfg:ReturnType<typeof config>,effect:string,epoch:number){
+ try{
+  const file=join(cfg.workerRoot,effect,'checkpoint.json')
+  if(!existsSync(file))return null
+  const raw=JSON.parse(readFileSync(file,'utf8')) as Record<string,unknown>
+  if(raw.schemaVersion!==1||raw.type!=='R11.CpuFixtureCheckpoint'||raw.effect!==effect||raw.leaseEpoch!==epoch||
+     typeof raw.globalStep!=='number'||!Number.isSafeInteger(raw.globalStep)||raw.globalStep<1)return null
+  return sha256({type:'R11.CpuFixtureCheckpoint',effect,leaseEpoch:epoch,globalStep:raw.globalStep})
+ }catch{return null}
+}
+function registerCheckpoint(db:Store,cfg:ReturnType<typeof config>,port:ReturnType<typeof createPersistentWorkerPort>,effect:string){
+ const row=workerOf(db,effect)
+ if(!row)return null
+ const id=checkpointFromDisk(cfg,effect,row.epoch)
+ if(!id)return null
+ return port.checkpoint(id)
+}
+function stateOfAttempt(db:Store,effect:string){
+ return db.select<AttemptRow>('SELECT * FROM domain_attempts WHERE effect=?',[effect],1)[0]??null
+}
+async function observeAttempt(db:Store,plan:{row:Row,body:PlanBody},attempt:Attempt,cfg:ReturnType<typeof config>,authorize:()=>Promise<unknown>){
+ const port=workerPortInputs(db,plan,attempt,cfg)
+ const effect=runEffect(attempt)
+ const before=stateOfAttempt(db,effect)
+ let result:unknown
+ try{
+  const out=await executeOnce(db,attempt,port,authorize)
+  if(out&&typeof out==='object'&&typeof (out as {sha256?:unknown}).sha256==='string'&&'value' in out)
+   result={state:'complete',receipt:out}
+  else result=out
+ }catch(error){
+  if(error instanceof Refusal&&error.status===409){
+   const after=stateOfAttempt(db,effect)
+   if(!after)throw error
+   const state=after.state
+   if(['failed','unknown'].includes(state))result={state}
+   else if(after.state===before?.state)throw error
+   else result={state}
+  }else throw error
+ }
+ if(result&&typeof result==='object'&&(result as {state?:string}).state==='running'){
+  try{await registerCheckpoint(db,cfg,port,effect)}catch{}
+ }
+ return {result:result as {state:string,effect?:string,leaseEpoch?:number,receipt?:{sha256:string,value:unknown}},port,effect}
+}
+async function requireReadable(db:Store,actor:string,scope:Scope,recheck:()=>Promise<unknown>){
+ if(!readable(db,actor,scope))denied()
+ await recheck()
+ if(!readable(db,actor,scope))denied()
+}
+
+function validateManifestPaths(value:unknown,path='manifest'){
+ if(typeof value==='string')return
+ if(Array.isArray(value)){value.forEach((item,i)=>validateManifestPaths(item,`${path}[${i}]`));return}
+ if(!value||typeof value!=='object')return
+ for(const [key,item] of Object.entries(value as Record<string,unknown>)){
+  if(['file','dir','projectDir','reviewFile'].includes(key)&&typeof item==='string'){
+   if(isAbsolute(item)||/^[A-Za-z]:/.test(item)||item.includes('\\')||item.includes('\0')||
+      !SAFE_REL.test(item)||item.split('/').some(part=>part==='..'||part==='.'))invalid(`${path}.${key}`)
+  }else validateManifestPaths(item,`${path}.${key}`)
+ }
+}
+function syncGrantAllowed(db:Store,scope:Scope,actor:string,access:string){
+ const seen=db.select<{access:string,epoch:number,active:number}>('SELECT access,epoch,active FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor],1)[0]
+ if(seen&&seen.access===access&&seen.active===1)return seen.epoch
+ return writeTx(db,tx=>{
+  const row=tx.get<{access:string,epoch:number,active:number}>('SELECT access,epoch,active FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor])
+  if(!row){tx.run('INSERT INTO r11_grant_state(project,user_id,access,epoch,active) VALUES(?,?,?,?,?)',[scope.project,actor,access,1,1]);return 1}
+  if(row.access!==access||row.active!==1){
+   const epoch=row.epoch+1
+   tx.run('UPDATE r11_grant_state SET access=?,epoch=?,active=1 WHERE project=? AND user_id=?',[access,epoch,scope.project,actor])
+   return epoch
+  }
+  return row.epoch
+ })
+}
+function syncGrantRevoked(db:Store,scope:Scope,actor:string){
+ try{writeTx(db,tx=>{
+  const row=tx.get<{active:number}>('SELECT active FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor])
+  if(row&&row.active===1)tx.run('UPDATE r11_grant_state SET epoch=epoch+1,active=0 WHERE project=? AND user_id=?',[scope.project,actor])
+ }) }catch{}
+}
+function chatAuthOf(db:Store,actor:string,scope:Scope):AuthContext{
+ const grant=db.select<{access:string}>('SELECT access FROM grants WHERE project_id=? AND account_id=?',[scope.project,actor],1)[0]
+ if(!grant)denied()
+ const epoch=db.select<{epoch:number}>('SELECT epoch FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor],1)[0]?.epoch??1
+ const grantId=sha({type:'R11.Grant',project:scope.project,user:actor,access:grant!.access,epoch})
+ return {userId:actor,grantId,epoch,projectIds:[scope.project],versionId:scope.version}
+}
+function loadChat(db:Store,actor:string,scope:Scope,timeZone='UTC'){
+ const auth=chatAuthOf(db,actor,scope)
+ const row=db.select<{state:string}>('SELECT state FROM r11_chat_states WHERE user_id=? AND project=? AND version=? AND grant_id=? AND grant_epoch=?',
+  [actor,scope.project,scope.version,auth.grantId,auth.epoch],1)[0]
+ const state:ChatState=row?JSON.parse(row.state) as ChatState:createChatState({projectId:scope.project,versionId:scope.version,timeZone})
+ return {auth,state}
+}
+function chatSave(db:Store,actor:string,scope:Scope,auth:AuthContext,state:ChatState,now:number,bump:boolean){
+ return writeTx(db,tx=>{
+  tx.run('INSERT INTO r11_chat_states(user_id,project,version,grant_id,grant_epoch,state,updated_at) VALUES(?,?,?,?,?,?,?) '
+   +'ON CONFLICT(user_id,project,version,grant_id,grant_epoch) DO UPDATE SET state=excluded.state,updated_at=excluded.updated_at',
+   [actor,scope.project,scope.version,auth.grantId,auth.epoch,JSON.stringify(state),now])
+  return bump?bumpTx(tx,scope):currentRevision(db,scope)
+ })
+}
+function visibleTasksOf(db:Store,actor:string,scope:Scope):VisibleTask[]{
+ return db.select<{task_id:string,body:string}>('SELECT task_id,body FROM r11_task_receipts WHERE user_id=? AND project=? AND version=? ORDER BY created_at',
+  [actor,scope.project,scope.version],1000).map(row=>{
+   const body=JSON.parse(row.body) as {phase?:string,status?:string,projectPhase?:string}
+   return {id:row.task_id,revision:0,phase:body.phase??'waitingUser',status:body.status??body.phase??'waitingUser',
+    allowedOps:['continue','read'],...(body.projectPhase?{projectPhase:body.projectPhase}:{})}
+  })
+}
+function chatView(db:Store,actor:string,scope:Scope,cfg:ReturnType<typeof config>){
+ const grant=db.select<{access:string}>('SELECT access FROM grants WHERE project_id=? AND account_id=?',[scope.project,actor],1)[0]
+ const capability=inspectR14Capability(cfg.r14)
+ if(!grant)return {completion:capability.completion,r14Connected:capability.connected,capability,proposals:[],summaries:[],tasks:[]}
+ const {auth,state}=loadChat(db,actor,scope)
+ const now=cfg.now()
+ const proposals=listProjectProposals(state,{auth,now,projectId:scope.project})
+ const listed=listDailySummaries(state,{auth,now,projectId:scope.project,r14:cfg.r14})
+ const summaries=listed.ok?listed.summaries:[]
+ return {completion:capability.completion,r14Connected:capability.connected,capability,proposals,summaries,
+  tasks:state.tasks.filter(t=>t.userId===auth.userId&&t.grantId===auth.grantId&&t.grantEpoch===auth.epoch)}
+}
+function projection(db:Store,actor:string,scope:Scope,cfg:ReturnType<typeof config>){
+ const plans=db.select<Row>('SELECT * FROM r11_plans WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],100)
+  .map(row=>planView(row,JSON.parse(row.body) as PlanBody))
+ const attempts=db.select<AttemptRow>('SELECT * FROM domain_attempts WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],1000)
+  .map(row=>{
+   const worker=workerOf(db,row.effect),lease=leaseOf(db,row.device)
+   const plan=db.select<{plan_id:string}>('SELECT plan_id FROM r11_attempt_plans WHERE effect=?',[row.effect],1)[0]
+   const events=workerTimeline(db,row.effect)
+   return {effect:row.effect,planId:plan?.plan_id??null,state:row.state,device:row.device,
+    workerState:worker?.state??null,epoch:worker?.epoch??null,leaseExpires:lease?.effect===row.effect?lease.expires:null,
+    checkpoints:db.select<{id:string}>('SELECT id FROM r11_checkpoints WHERE effect=? ORDER BY global_step',[row.effect],100).map(x=>x.id),
+    lastEvent:events.at(-1)??null}
+  })
+ const deliveries=db.select<{id:string,plan_id:string,effect:string,result_digest:string,body:string,actor:string,at:number}>(
+  'SELECT id,plan_id,effect,result_digest,body,actor,at FROM r11_deliveries WHERE project=? AND version=? ORDER BY rowid DESC',
+  [scope.project,scope.version],100).map(row=>({deliveryId:row.id,planId:row.plan_id,effect:row.effect,resultDigest:row.result_digest,
+   value:(JSON.parse(row.body) as {value:unknown}).value,deliveredAt:row.at,actor:row.actor}))
+ const evaluations=db.select<{record_digest:string,winner:string,at:number}>(
+  'SELECT record_digest,winner,at FROM r11_eval_records WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],100)
+  .map(row=>({recordDigest:row.record_digest,winner:row.winner,createdAt:row.at}))
+ const intakes=db.select<{id:string,digest:string,status:string,body:string,at:number}>(
+  'SELECT id,digest,status,body,at FROM r11_intakes WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],100)
+  .map(row=>{const body=JSON.parse(row.body) as Record<string,unknown>;return {runId:row.id,digest:row.digest,status:row.status,
+   sourceLock:body.sourceLock??null,trainingAuthorized:body.trainingAuthorized===true,counts:body.counts??null,at:row.at}})
+ const trains=db.select<{run_id:string,plan_id:string,state:string,body:string,at:number}>(
+  'SELECT run_id,plan_id,state,body,at FROM r11_train_runs WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],100)
+  .map(row=>{const body=JSON.parse(row.body) as Record<string,unknown>;return {runId:row.run_id,planId:row.plan_id,state:row.state,
+   resultDigest:body.resultDigest??null,actualSteps:body.actualSteps??null,at:row.at}})
+ return {projectId:scope.project,versionId:scope.version,revision:currentRevision(db,scope),
+  plan:plans[0]??null,plans,attempts,deliveries,evaluations,intakes,trains,
+  chat:chatView(db,actor,scope,cfg),
+  worker:{installed:existsSync(cfg.workerEntry),entry:'specialization/r11/worker/worker-entry.ts',devices:cfg.devices}}
+}
+
+function planAction(db:Store,actor:string,scope:Scope,scopeInput:Record<string,unknown>,cfg:ReturnType<typeof config>){
+ const kind=text(scopeInput.kind,'kind')
+ if(kind!=='cpu-fixture'&&kind!=='fixed-train')invalid('kind')
+ const device=scopeInput.device===undefined?cfg.devices[0]!:text(scopeInput.device,'device',64)
+ if(!cfg.devices.includes(device))invalid('device')
+ let body:PlanBody
+ let taskId:string,runLock:string,steps:number|undefined,checkpointAt:number|undefined,hold:boolean|undefined,graphRevision=1
+ if(kind==='cpu-fixture'){
+  taskId=scopeInput.taskId===undefined?'cpu-fixture':text(scopeInput.taskId,'taskId',64)
+  if(!ID.test(taskId))invalid('taskId')
+  const rawRunLock=scopeInput.runLock
+  if(typeof rawRunLock!=='string'||!HEX.test(rawRunLock))invalid('runLock')
+  runLock=rawRunLock
+  steps=scopeInput.steps===undefined?1:Number(scopeInput.steps)
+  if(!Number.isSafeInteger(steps)||steps<1||steps>64)invalid('steps')
+  if(scopeInput.checkpointAt!==undefined){checkpointAt=Number(scopeInput.checkpointAt)
+   if(!Number.isSafeInteger(checkpointAt)||checkpointAt<1||checkpointAt>steps)invalid('checkpointAt')}
+  if(scopeInput.holdAfterCheckpoint!==undefined){const rawHold=scopeInput.holdAfterCheckpoint
+   if(typeof rawHold!=='boolean')invalid('holdAfterCheckpoint')
+   hold=rawHold}
+  body={kind,runLock,taskId,steps,...(checkpointAt!==undefined?{checkpointAt}:{}),...(hold!==undefined?{holdAfterCheckpoint:hold}:{})}
+  graphRevision=1
+ }else{
+  const parsed=parseRunSpec(scopeInput.runSpec)
+  if(!parsed.ok)invalid('runSpec')
+  const runSpec=parsed.value
+  if(runSpec.key.projectId!==scope.project||runSpec.key.versionId!==scope.version)invalid('runSpec.key')
+  if(runSpec.key.phase!=='implementation')invalid('runSpec.key.phase')
+  taskId=runSpec.key.taskId
+  if(!ID.test(taskId))invalid('runSpec.key.taskId')
+  runLock=runSpec.runLock
+  if(!scopeInput.recipe||typeof scopeInput.recipe!=='object'||Array.isArray(scopeInput.recipe))invalid('recipe')
+  if(!Array.isArray(scopeInput.fit)||!scopeInput.fit.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))invalid('fit')
+  const devRaw=scopeInput.dev??[],retentionRaw=scopeInput.retention??[]
+  if(!Array.isArray(devRaw)||!devRaw.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))invalid('dev')
+  if(!Array.isArray(retentionRaw)||!retentionRaw.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))invalid('retention')
+  const recipe=scopeInput.recipe as Record<string,unknown>
+  const fit=scopeInput.fit as Array<Record<string,unknown>>
+  const dev=(scopeInput.dev??[]) as Array<Record<string,unknown>>
+  const retention=(scopeInput.retention??[]) as Array<Record<string,unknown>>
+  if(!Array.isArray(fit)||!Array.isArray(dev)||!Array.isArray(retention))invalid('rows')
+  try{
+   createFixedTrainingRequest(runSpec,recipe as never,fit as never,dev as never,retention as never,
+    {workDir:join(cfg.dataRoot,'train','validate')})
+  }catch(error){
+   throw new Refusal(422,'INVALID_INPUT',{path:String(error instanceof Error?error.message:'run')})
+  }
+  body={kind,runLock,taskId,runSpec,recipe,fit,dev,retention}
+  graphRevision=runSpec.graphRevision
+ }
+ const planId=sha({type:'R11.Plan',project:scope.project,version:scope.version,device,body})
+ const existing=db.select<Row>('SELECT * FROM r11_plans WHERE id=?',[planId],1)[0]
+ if(existing)return {...planView(existing,body),revision:currentRevision(db,scope)}
+ const now=cfg.now(),created=writeTx(db,tx=>{
+  if(tx.get('SELECT id FROM r11_plans WHERE id=?',[planId]))conflict()
+  tx.run('INSERT INTO r11_plans(id,project,version,kind,digest,run_lock,device,state,task_id,effect,attempt,checkpoint,body,created_at,created_by) '
+   +'VALUES(?,?,?,?,?,?,?,?,?,NULL,NULL,NULL,?,?,?)',
+   [planId,scope.project,scope.version,kind,planId,runLock,device,'planned',taskId,JSON.stringify(body),now,actor])
+  return {revision:bumpTx(tx,scope),planId}
+ })
+ return {...planView({id:planId,project:scope.project,version:scope.version,kind,digest:planId,run_lock:runLock,
+  device,state:'planned',task_id:taskId,effect:null,attempt:null,checkpoint:null,body:JSON.stringify(body),created_at:now,created_by:actor},body),
+  revision:created.revision,graphRevision}
+}
+function preflightChecks(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,device:string){
+ if(!readable(db,actor,scope))denied()
+ if(!cfg.devices.includes(device))invalid('device')
+ if(!existsSync(cfg.workerEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+ if(plan.body.kind==='fixed-train'){
+  if(plan.body.runSpec?.codeDigest!==FIXED_CPU_CODE_DIGEST)invalid('runSpec.codeDigest')
+  if(!existsSync(cfg.trainEntry)||!existsSync(cfg.reloadEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+  if(!isAbsolute(join(cfg.dataRoot,'train',plan.row.id,'run')))invalid('workDir')
+ }
+ return {ready:true,planId:plan.row.id,device,runLock:plan.body.runLock,worker:{installed:true,entry:'specialization/r11/worker/worker-entry.ts'},
+  checks:['permission','device','worker-entry','revision']}
+}
+async function submitFixture(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,
+ recheck:()=>Promise<unknown>,resume:boolean){
+ const device=plan.row.device
+ const previous=plan.row.effect?stateOfAttempt(db,plan.row.effect):null
+ if(previous&&!['failed'].includes(previous.state)){
+  const attempt=attemptForKey(db,plan,plan.row.attempt??1)
+  const watched=await observeAttempt(db,plan,attempt,cfg,recheck)
+  const state=watched.result.state
+  const rev=writeTx(db,tx=>{
+   tx.run('UPDATE r11_plans SET state=? WHERE id=?',[state==='complete'?'submitted':'submitted',plan.row.id])
+   return currentRevision(db,scope)
+  })
+  return {revision:rev,planId:plan.row.id,effect:watched.effect,state,attempt:plan.row.attempt??1,
+   ...(watched.result.leaseEpoch!==undefined?{leaseEpoch:watched.result.leaseEpoch}:{})}
+ }
+ let checkpoint:string|null=null
+ let resumeFromEffect:string|undefined
+ let checkpointId:string|undefined
+ const attemptNo=nextAttempt(db,attemptForKey(db,plan,1,null).key,attemptForKey(db,plan,1,null).graphRevision)
+ const base=attemptForKey(db,plan,attemptNo,null)
+ if(resume&&previous?.state==='failed'){
+  const cp=db.select<{id:string,effect:string,epoch:number,global_step:number,binding:string}>(
+   'SELECT * FROM r11_checkpoints WHERE effect=? ORDER BY global_step DESC LIMIT 1',[previous.effect],1)[0]
+  if(!cp||cp.binding!==checkpointBinding(base))conflict()
+  checkpoint=cp.id;resumeFromEffect=previous.effect;checkpointId=cp.id
+ }
+ let attempt:Attempt={...base,checkpoint}
+ const port=workerPortInputs(db,plan,attempt,cfg)
+ if(resumeFromEffect){
+  // Rebuild the port with the resumeFromEffect constraint so the worker reads the source checkpoint.
+  const resumed=createPersistentWorkerPort(db,{attempt,runLock:plan.body.runLock,root:cfg.workerRoot,
+   job:{steps:plan.body.steps??1,...(plan.body.checkpointAt!==undefined?{checkpointAt:plan.body.checkpointAt}:{}),
+    ...(plan.body.holdAfterCheckpoint!==undefined?{holdAfterCheckpoint:plan.body.holdAfterCheckpoint}:{})},
+   resumeFromEffect,now:cfg.now,...(cfg.inspectExternal?{inspectExternal:cfg.inspectExternal}:{})})
+  return startSubmit(db,actor,scope,plan,attempt,resumed,cfg,recheck,checkpointId)
+ }
+ return startSubmit(db,actor,scope,plan,attempt,port,cfg,recheck,checkpointId)
+}
+async function startSubmit(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},attempt:Attempt,
+ port:ReturnType<typeof createPersistentWorkerPort>,cfg:ReturnType<typeof config>,recheck:()=>Promise<unknown>,checkpointId?:string){
+ const effect=runEffect(attempt)
+ await recheck()
+ // Confirm worker entry again immediately before the attempt is recorded.
+ if(!existsSync(cfg.workerEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+ if(cfg.inspectExternal){
+  let found:unknown
+  try{found=await cfg.inspectExternal()}catch{conflict()}
+  if(!Array.isArray(found))conflict()
+  if(found.length)conflict()
+ }
+ let outcome
+ try{
+  const out=await executeOnce(db,attempt,port,recheck)
+  if(out&&typeof out==='object'&&typeof (out as {sha256?:unknown}).sha256==='string'&&'value' in out)outcome={state:'complete',receipt:out}
+  else outcome=out
+ }catch(error){
+  if(error instanceof Refusal&&error.status===409){
+   const row=stateOfAttempt(db,effect)
+   if(!row)throw error
+   outcome={state:row.state}
+  }else throw error
+ }
+ if(outcome&&typeof outcome==='object'&&(outcome as {state?:string}).state==='running'){
+  try{await registerCheckpoint(db,cfg,port,effect)}catch{}
+ }
+ const revision=writeTx(db,tx=>{
+  tx.run('INSERT OR IGNORE INTO r11_attempt_plans(effect,plan_id) VALUES(?,?)',[effect,plan.row.id])
+  tx.run('UPDATE r11_plans SET state=?,effect=?,attempt=?,checkpoint=? WHERE id=?',['submitted',effect,attempt.attempt,checkpointId??null,plan.row.id])
+  return bumpTx(tx,scope)
+ })
+ const view=outcome as {state:string,leaseEpoch?:number}
+ return {revision,planId:plan.row.id,effect,attempt:attempt.attempt,state:view.state,device:attempt.device,
+  ...(view.leaseEpoch!==undefined?{leaseEpoch:view.leaseEpoch}:{}),...(checkpointId?{checkpointId}:{})}
+}
+async function trainRun(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,
+ runId:string,recheck:()=>Promise<unknown>){
+ if(plan.body.kind!=='fixed-train'||!plan.body.runSpec)invalid('planId')
+ await recheck()
+ if(!existsSync(cfg.trainEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+ const existing=db.select<{state:string,body:string}>('SELECT state,body FROM r11_train_runs WHERE run_id=? AND plan_id=?',
+  [runId,plan.row.id],1)[0]
+ if(existing){
+  const body=JSON.parse(existing.body) as Record<string,unknown>
+  return {runId,planId:plan.row.id,state:existing.state,actualSteps:body.actualSteps??null,resultDigest:body.resultDigest??null,
+   revision:currentRevision(db,scope),idempotent:true}
+ }
+ const workDir=join(cfg.dataRoot,'train',plan.row.id,'run-'+runId)
+ if(!workDir.startsWith(cfg.dataRoot+sep)||workDir.includes('\0'))invalid('runId')
+ mkdirSync(workDir,{recursive:true})
+ let request
+ try{
+  request=createFixedTrainingRequest(plan.body.runSpec,plan.body.recipe as never,plan.body.fit as never,
+   plan.body.dev as never,(plan.body.retention??[]) as never,{workDir})
+ }catch(error){throw new Refusal(422,'INVALID_INPUT',{path:String(error instanceof Error?error.message:'request')})}
+ const started=cfg.now()
+ const run=spawnSync(cfg.python,['-I','-B',cfg.trainEntry],{cwd:workDir,input:JSON.stringify(request),encoding:'utf8',
+  maxBuffer:64*1024*1024,timeout:120000,env:{...process.env,PYTHONIOENCODING:'utf-8',PYTHONDONTWRITEBYTECODE:'1'}})
+ if(run.error||run.status!==0)throw new Refusal(422,'INVALID_INPUT',{path:'train'})
+ let result
+ try{result=JSON.parse(run.stdout) as Record<string,unknown>}catch{throw new Refusal(422,'INVALID_INPUT',{path:'train'})}
+ if(result.state!=='complete')throw new Refusal(409,'CONFLICT')
+ const resultDigest=sha256(result)
+ const body={resultDigest,actualSteps:result.actualSteps,checkpoint:result.checkpoint??null,
+  fixedBackend:result.fixedBackend??null,lock:result.lock??null,finishedAt:cfg.now(),startedAt:started}
+ const revision=writeTx(db,tx=>{
+  const prior=tx.get<{run_id:string}>('SELECT run_id FROM r11_train_runs WHERE plan_id=? AND run_id=?',[plan.row.id,runId])
+  if(prior)return currentRevision(db,scope)
+  tx.run('INSERT INTO r11_train_runs(plan_id,run_id,project,version,state,body,actor,at) VALUES(?,?,?,?,?,?,?,?)',
+   [plan.row.id,runId,scope.project,scope.version,'complete',JSON.stringify(body),actor,cfg.now()])
+  tx.run('INSERT INTO r11_deliveries(id,project,version,plan_id,effect,result_digest,body,actor,at) VALUES(?,?,?,?,?,?,?,?,?)',
+   ['train:'+plan.row.id+':'+runId,scope.project,scope.version,plan.row.id,'train:'+plan.row.id+':'+runId,resultDigest,
+    JSON.stringify({value:{runId,state:'complete',actualSteps:result.actualSteps,resultDigest}}),actor,cfg.now()])
+  tx.run('UPDATE r11_plans SET state=? WHERE id=?',['delivered',plan.row.id])
+  return bumpTx(tx,scope)
+ })
+ return {revision,runId,planId:plan.row.id,state:'complete',actualSteps:result.actualSteps,resultDigest,idempotent:false}
+}
+function reloadRun(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,runId:string){
+ if(plan.body.kind!=='fixed-train'||!plan.body.runSpec)invalid('planId')
+ if(!existsSync(cfg.reloadEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+ const run=db.select<{state:string}>('SELECT state FROM r11_train_runs WHERE run_id=? AND plan_id=? AND project=? AND version=?',
+  [runId,plan.row.id,scope.project,scope.version],1)[0]
+ if(!run||run.state!=='complete')conflict()
+ const modelPath=join(cfg.dataRoot,'train',plan.row.id,'run-'+runId,'result.json')
+ if(!existsSync(modelPath))conflict()
+ const dev=plan.body.dev??[]
+ const out=spawnSync(cfg.python,['-I','-B',cfg.reloadEntry],{encoding:'utf8',maxBuffer:64*1024*1024,timeout:120000,
+  input:JSON.stringify({modelPath,dev}),env:{...process.env,PYTHONIOENCODING:'utf-8',PYTHONDONTWRITEBYTECODE:'1'}})
+ if(out.error||out.status!==0)throw new Refusal(422,'INVALID_INPUT',{path:'reload'})
+ let result:Record<string,unknown>
+ try{result=JSON.parse(out.stdout) as Record<string,unknown>}catch{throw new Refusal(422,'INVALID_INPUT',{path:'reload'})}
+ return {scope:result.scope,score:result.score,translations:result.translations,modelDigest:result.modelDigest,
+  base:result.base,tokenizer:result.tokenizer,adapter:result.adapter,revision:currentRevision(db,scope)}
+}
+function evaluateSeal(db:Store,actor:string,scope:Scope,input:unknown,now:number){
+ let record:ReturnType<typeof freezeEvaluation>
+ try{record=freezeEvaluation(input)}catch{invalid('input');throw Error('unreachable')}
+ const body=JSON.stringify(record)
+ const existing=db.select<{project:string,version:string,body:string}>('SELECT project,version,body FROM r11_eval_records WHERE record_digest=?',
+  [record.recordDigest],1)[0]
+ if(existing){
+  if(existing.project!==scope.project||existing.version!==scope.version)conflict()
+  return {recordDigest:record.recordDigest,winner:record.winner,differenceDigest:record.differenceDigest,
+   revision:currentRevision(db,scope),idempotent:true}
+ }
+ const revision=writeTx(db,tx=>{
+  tx.run('INSERT INTO r11_eval_records(record_digest,project,version,winner,body,actor,at) VALUES(?,?,?,?,?,?,?)',
+   [record.recordDigest,scope.project,scope.version,record.winner,body,actor,now])
+  return bumpTx(tx,scope)
+ })
+ return {revision,recordDigest:record.recordDigest,winner:record.winner,differenceDigest:record.differenceDigest,idempotent:false}
+}
+function evaluateReview(db:Store,actor:string,scope:Scope,recordDigest:string){
+ if(!HEX.test(recordDigest))invalid('recordDigest')
+ const row=db.select<{body:string}>('SELECT body FROM r11_eval_records WHERE record_digest=? AND project=? AND version=?',
+  [recordDigest,scope.project,scope.version],1)[0]
+ if(!row)notFound()
+ let outcome
+ try{outcome=reviewEvaluation(JSON.parse(row.body))}catch{conflict()}
+ return {recordDigest,...outcome}
+}
+function evaluateRecompute(db:Store,actor:string,scope:Scope,recordDigest:string,input:unknown){
+ if(!HEX.test(recordDigest))invalid('recordDigest')
+ const row=db.select<{body:string}>('SELECT body FROM r11_eval_records WHERE record_digest=? AND project=? AND version=?',
+  [recordDigest,scope.project,scope.version],1)[0]
+ if(!row)notFound()
+ if(input===undefined||input===null)invalid('input')
+ let outcome
+ try{outcome=recomputeEvaluation(JSON.parse(row.body),input)}catch(error){
+  if(error instanceof Error&&error.message==='INPUT_REQUIRED')invalid('input')
+  throw error
+ }
+ return {recordDigest,...outcome}
+}
+function evaluateReevaluate(db:Store,actor:string,scope:Scope,recordDigest:string,input:unknown){
+ if(!HEX.test(recordDigest))invalid('recordDigest')
+ const row=db.select<{body:string}>('SELECT body FROM r11_eval_records WHERE record_digest=? AND project=? AND version=?',
+  [recordDigest,scope.project,scope.version],1)[0]
+ if(!row)notFound()
+ if(input===undefined||input===null)invalid('input')
+ let outcome
+ try{outcome=reevaluateEvaluation(JSON.parse(row.body),input)}catch(error){
+  if(error instanceof Error&&/CANDIDATE_MISMATCH|INPUT_REQUIRED|UNKNOWN_RECORD/.test(error.message)){
+   if(error.message==='INPUT_REQUIRED')invalid('input')
+   conflict()
+  }
+  throw error
+ }
+ return {recordDigest,...outcome}
+}
+async function parseIntake(db:Store,actor:string,scope:Scope,input:Record<string,unknown>,cfg:ReturnType<typeof config>,recheck:()=>Promise<unknown>){
+ await recheck()
+ const raw=input.manifest
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))invalid('manifest')
+ validateManifestPaths(raw)
+ let manifest:ReturnType<typeof parseIntakeManifest>
+ try{manifest=parseIntakeManifest(raw as Record<string,unknown>)}catch{invalid('manifest');throw Error('unreachable')}
+ if(manifest.project!==scope.project||manifest.version!==scope.version)invalid('manifest.project')
+ const runId=sha({type:'R11.Intake',project:scope.project,version:scope.version,manifest})
+ const existing=db.select<{digest:string,status:string,body:string}>('SELECT digest,status,body FROM r11_intakes WHERE id=? AND project=? AND version=?',
+  [runId,scope.project,scope.version],1)[0]
+ if(existing){
+  const body=JSON.parse(existing.body) as Record<string,unknown>
+  return {revision:currentRevision(db,scope),runId,digest:existing.digest,status:existing.status,idempotent:true,
+   sourceLock:body.sourceLock??null,trainingAuthorized:body.trainingAuthorized===true,counts:body.counts??null,
+   artifactPins:body.artifactPins??[],denominators:body.denominators??null}
+ }
+ const outputDir=join(cfg.intakeRoot,'published',runId)
+ if(!outputDir.startsWith(cfg.intakeRoot+sep)||outputDir.includes('\0'))invalid('manifest')
+ return importR11Intake(manifest,{baseDir:cfg.intakeRoot,outputDir,stateFile:false,pythonExecutable:cfg.python}).then(async result=>{
+  await recheck()
+  const digest=result.sourceLock?sha(result.sourceLock):sha({status:result.status,counts:result.counts})
+  const stored={runId,digest,status:result.status,freezeBlocked:result.freezeBlocked,trainingAuthorized:result.trainingAuthorized,
+   sourceLock:result.sourceLock,counts:result.counts,denominators:result.denominators,
+   artifactPins:result.artifactPins,terminologyPins:result.terminologyPins,
+   readback:{published:result.readback.published,verified:result.readback.verified,rows:result.readback.rows,fitRows:result.readback.fitRows}}
+  const revision=writeTx(db,tx=>{
+   if(tx.get('SELECT id FROM r11_intakes WHERE id=?',[runId]))conflict()
+   tx.run('INSERT INTO r11_intakes(id,project,version,digest,status,body,actor,at) VALUES(?,?,?,?,?,?,?,?)',
+    [runId,scope.project,scope.version,digest,result.status,JSON.stringify(stored),actor,cfg.now()])
+   return bumpTx(tx,scope)
+  })
+  return {revision,runId,digest,status:result.status,idempotent:false,sourceLock:result.sourceLock,
+   trainingAuthorized:result.trainingAuthorized,counts:result.counts,artifactPins:result.artifactPins,
+   denominators:result.denominators,freezeBlocked:result.freezeBlocked,readback:stored.readback}
+ })
+}
+
+export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:Record<string,unknown>,write:boolean,
+ recheck:()=>Promise<unknown>,options?:R11HostOptions}){
+ const {store,actor,recheck}=args
+ const scope=parseScope(args.scope as unknown as Record<string,unknown>),cfg=config(store,args.options??{})
+ const grantRow=store.select<{access:string}>('SELECT access FROM grants WHERE project_id=? AND account_id=?',[scope.project,actor],1)[0]
+ if(!grantRow){syncGrantRevoked(store,scope,actor);denied()}
+ syncGrantAllowed(store,scope,actor,grantRow!.access)
+ if(!args.write){
+  await requireReadable(store,actor,scope,recheck)
+  return projection(store,actor,scope,cfg)
+ }
+ checkInput(args.input)
+ const rev=revisionInput(args.input.revision)
+ if(!readable(store,actor,scope))denied()
+ if(rev!==currentRevision(store,scope))conflict()
+ const action=text(args.input.action,'action',64)
+ const input=args.input,now=cfg.now()
+ if(action==='plan'){
+  if(!readable(store,actor,scope))denied()
+  return planAction(store,actor,scope,input,cfg)
+ }
+ if(action==='preflight'){
+  const planId=text(input.planId,'planId',64)
+  const found=planRow(store,scope,planId)
+  if(!found)notFound()
+  const device=input.device===undefined?found.row.device:text(input.device,'device',64)
+  const result=preflightChecks(store,actor,scope,found,cfg,device)
+  await recheck()
+  return {revision:rev,...result}
+ }
+ if(action==='submit'){
+  if(input.confirm!==true)invalid('confirm')
+  const planId=text(input.planId,'planId',64)
+  const found=planRow(store,scope,planId)
+  if(!found)notFound()
+  await recheck()
+  preflightChecks(store,actor,scope,found,cfg,found.row.device)
+  if(found.body.kind==='fixed-train')invalid('kind')
+  const resume=input.resume===true
+  return submitFixture(store,actor,scope,found,cfg,recheck,resume)
+ }
+ if(action==='observe'){
+  let planId=input.planId===undefined?null:text(input.planId,'planId',64)
+  let found=planId?planRow(store,scope,planId):null
+  if(!planId&&typeof input.effect==='string'){
+   const mapping=store.select<{plan_id:string}>('SELECT plan_id FROM r11_attempt_plans WHERE effect=?',[input.effect],1)[0]
+   if(mapping)found=planRow(store,scope,mapping.plan_id)
+  }
+  if(!found||!found.row.effect)notFound()
+  await recheck()
+  const attempt=attemptForKey(store,found,found.row.attempt??1)
+  const watched=await observeAttempt(store,found,attempt,cfg,recheck)
+  return {revision:rev,planId:found.row.id,effect:watched.effect,attempt:found.row.attempt??1,
+   state:watched.result.state,...(watched.result.leaseEpoch!==undefined?{leaseEpoch:watched.result.leaseEpoch}:{}),
+   ...(watched.result.receipt?{receipt:{sha256:watched.result.receipt.sha256,value:watched.result.receipt.value}}:{})}
+ }
+ if(action==='cancel'){
+  const found=resolvePlanOrEffect(store,scope,input)
+  if(!found||!found.row.effect)notFound()
+  await recheck()
+  const attempt=attemptForKey(store,found,found.row.attempt??1)
+  const port=workerPortInputs(store,found,attempt,cfg)
+  try{await cancelObserved(store,attempt,port,recheck)}catch(error){
+   if(error instanceof Refusal&&error.status===409)conflict()
+   throw error
+  }
+  const revision=writeTx(store,tx=>bumpTx(tx,scope))
+  return {revision,planId:found.row.id,effect:found.row.effect,cancelled:true}
+ }
+ if(action==='recover'){
+  const found=resolvePlanOrEffect(store,scope,input)
+  if(!found||!found.row.effect)notFound()
+  await recheck()
+  const attempt=attemptForKey(store,found,found.row.attempt??1)
+  const port=workerPortInputs(store,found,attempt,cfg)
+  const effect=runEffect(attempt)
+  const existing=stateOfAttempt(store,effect)
+  if(!existing)return {revision:rev,planId:found.row.id,effect,state:'none',reconciled:false,nextAttempt:null}
+  let watched
+  try{watched=await observeAttempt(store,found,attempt,cfg,recheck)}
+  catch(error){if(error instanceof Refusal&&error.status===409)watched={result:{state:existing.state}};else throw error}
+  let state=watched.result.state
+  let reconciled=false
+  if(state==='failed'||state==='unknown'){
+   if(existsSync(cfg.workerEntry)){
+    try{
+     const confirmed=await confirmWorkerFailure(store,attempt,port,recheck)
+     if(confirmed){reconciled=true;state='failed'}
+    }catch{}
+   }
+   const row=stateOfAttempt(store,effect)
+   if(row)state=row.state
+  }
+  const next=state==='failed'?nextAttempt(store,attempt.key,attempt.graphRevision):null
+  const revision=writeTx(store,tx=>bumpTx(tx,scope))
+  return {revision,planId:found.row.id,effect,state,reconciled,
+   ...(next!==null?{nextAttempt:next}:{}),...(watched.result.leaseEpoch!==undefined?{leaseEpoch:watched.result.leaseEpoch}:{})}
+ }
+ if(action==='deliver'){
+  if(input.confirm!==true)invalid('confirm')
+  const found=resolvePlanOrEffect(store,scope,input)
+  if(!found||!found.row.effect)notFound()
+  await recheck()
+  if(!readable(store,actor,scope))denied()
+  const effect=found.row.effect
+  const attemptRow=stateOfAttempt(store,effect)
+  if(!attemptRow||attemptRow.state!=='complete'||!attemptRow.receipt)conflict()
+  let receipt:{sha256:string,value:unknown}
+  try{receipt=JSON.parse(attemptRow.receipt) as {sha256:string,value:unknown}}catch{conflict()}
+  if(!receipt||typeof receipt.sha256!=='string'||!HEX.test(receipt.sha256)||!('value' in receipt))conflict()
+  if(sha256(receipt.value)!==receipt.sha256)conflict()
+  const existing=store.select<{id:string,result_digest:string}>('SELECT id,result_digest FROM r11_deliveries WHERE effect=? AND project=? AND version=?',
+   [effect,scope.project,scope.version],1)[0]
+  if(existing)return {revision:rev,planId:found.row.id,effect,deliveryId:existing.id,resultDigest:existing.result_digest,
+   value:receipt.value,idempotent:true}
+  const deliveryId='dlv_'+sha256({effect,project:scope.project,version:scope.version}).slice(0,24)
+  const revision=writeTx(store,tx=>{
+   const prior=tx.get<{id:string}>('SELECT id FROM r11_deliveries WHERE effect=?',[effect])
+   if(prior)return currentRevision(store,scope)
+   tx.run('INSERT INTO r11_deliveries(id,project,version,plan_id,effect,result_digest,body,actor,at) VALUES(?,?,?,?,?,?,?,?,?)',
+    [deliveryId,scope.project,scope.version,found.row.id,effect,receipt.sha256,JSON.stringify({value:receipt.value}),actor,now])
+   tx.run('UPDATE r11_plans SET state=? WHERE id=?',['delivered',found.row.id])
+   return bumpTx(tx,scope)
+  })
+  return {revision,planId:found.row.id,effect,deliveryId,resultDigest:receipt.sha256,value:receipt.value,idempotent:false}
+ }
+ if(action==='train'){
+  if(input.confirm!==true)invalid('confirm')
+  const planId=text(input.planId,'planId',64)
+  const runId=text(input.runId??'r1','runId',32)
+  if(!ID.test(runId))invalid('runId')
+  const found=planRow(store,scope,planId)
+  if(!found)notFound()
+  return trainRun(store,actor,scope,found,cfg,runId,recheck)
+ }
+ if(action==='reload'){
+  const planId=text(input.planId,'planId',64)
+  const runId=text(input.runId??'r1','runId',32)
+  if(!ID.test(runId))invalid('runId')
+  const found=planRow(store,scope,planId)
+  if(!found)notFound()
+  await recheck()
+  return reloadRun(store,actor,scope,found,cfg,runId)
+ }
+ if(action==='intake'){
+  await recheck()
+  return parseIntake(store,actor,scope,input,cfg,recheck)
+ }
+ if(action==='evalSeal'){
+  await recheck()
+  return evaluateSeal(store,actor,scope,input.input,now)
+ }
+ if(action==='evalReview'){
+  await recheck()
+  return {...evaluateReview(store,actor,scope,text(input.recordDigest,'recordDigest',64)),revision:rev}
+ }
+ if(action==='evalRecompute'){
+  await recheck()
+  return {...evaluateRecompute(store,actor,scope,text(input.recordDigest,'recordDigest',64),input.input),revision:rev}
+ }
+ if(action==='evalReevaluate'){
+  await recheck()
+  return {...evaluateReevaluate(store,actor,scope,text(input.recordDigest,'recordDigest',64),input.input),revision:rev}
+ }
+ if(action.startsWith('chat')){
+  await recheck()
+  return chatAction(store,actor,scope,action,input,cfg,recheck,rev)
+ }
+ invalid('action')
+}
+function resolvePlanOrEffect(db:Store,scope:Scope,input:Record<string,unknown>){
+ if(input.planId!==undefined){const planId=text(input.planId,'planId',64);return planRow(db,scope,planId)}
+ if(typeof input.effect==='string'&&HEX.test(input.effect)){
+  const mapping=db.select<{plan_id:string}>('SELECT plan_id FROM r11_attempt_plans WHERE effect=?',[input.effect],1)[0]
+  if(mapping)return planRow(db,scope,mapping.plan_id)
+  return null
+ }
+ return null
+}
+async function chatAction(db:Store,actor:string,scope:Scope,action:string,input:Record<string,unknown>,cfg:ReturnType<typeof config>,
+ recheck:()=>Promise<unknown>,rev:number){
+ const {auth,state}=loadChat(db,actor,scope)
+ const now=cfg.now()
+ const visible=visibleTasksOf(db,actor,scope)
+ if(action==='chatSend'){
+  const messageId=text(input.messageId,'messageId',256)
+  const body=text(input.text,'text',4096)
+  const res=submitChatInput(state,{messageId,text:body,now,auth,r14:cfg.r14,visibleTasks:visible,
+   ...(typeof input.timeZone==='string'?{}:{}),...(Number.isSafeInteger(input.ttlMs)?{ttlMs:input.ttlMs as number}:{})})
+  if(!res.ok)return chatRefusal(res.code)
+  if(res.code==='ALREADY_RECORDED')return {revision:rev,...res,state:undefined}
+  const revision=chatSave(db,actor,scope,auth,res.state,now,true)
+  return {revision,...res,state:undefined}
+ }
+ if(action==='chatFill'){
+  const proposalId=text(input.proposalId,'proposalId',128)
+  const patch=(input.patch&&typeof input.patch==='object'&&!Array.isArray(input.patch)?input.patch:{}) as Record<string,unknown>
+  const res=fillProposalFields(state,{proposalId,patch,now,auth,r14:cfg.r14,...(typeof input.requestId==='string'?{requestId:input.requestId}:{})})
+  if(!res.ok)return chatRefusal(res.code)
+  const revision=chatSave(db,actor,scope,auth,res.state,now,true)
+  return {revision,...res,state:undefined}
+ }
+ if(action==='chatConfirm'){
+  const proposalId=text(input.proposalId,'proposalId',128)
+  const port:TaskPort={
+   createOrGet(req){
+    if(req.autoStart===true||req.trainingRequested===true)throw Error('AUTO_START_DENIED')
+    const key=typeof req.idempotencyKey==='string'?req.idempotencyKey:''
+    if(!key)throw Error('IDEMPOTENCY_KEY')
+    const existing=db.select<{task_id:string,user_id:string,project:string,version:string}>('SELECT task_id,user_id,project,version FROM r11_task_receipts WHERE idempotency_key=?',[key],1)[0]
+    if(existing){
+     if(existing.user_id!==actor||existing.project!==scope.project||existing.version!==scope.version)throw Error('IDEMPOTENCY_SCOPE')
+     return {taskId:existing.task_id}
+    }
+    const taskId=typeof req.taskId==='string'?req.taskId:''
+    if(!taskId||!ID.test(taskId))throw Error('TASK_ID')
+    const taskKey=req.taskKey as {projectId?:string,versionId?:string,phase?:string,taskId?:string}|undefined
+    if(!taskKey||taskKey.projectId!==scope.project||taskKey.versionId!==scope.version||typeof taskKey.phase!=='string')throw Error('TASK_KEY')
+    const receipt={taskId,taskKey,proposalId:typeof req.proposalId==='string'?req.proposalId:'',userId:actor,
+     projectId:scope.project,versionId:scope.version,values:req.values??{},phase:taskKey.phase,initialStatus:'waitingUser',
+     status:'waitingUser',action:'CREATE',openedAt:now,idempotencyKey:key,autoStart:false as const,grantId:auth.grantId,grantEpoch:auth.epoch}
+    writeTx(db,tx=>{
+     const prior=tx.get<{task_id:string}>('SELECT task_id FROM r11_task_receipts WHERE idempotency_key=?',[key])
+     if(prior)return prior.task_id
+     tx.run('INSERT INTO r11_task_receipts(task_id,idempotency_key,user_id,project,version,body,created_at) VALUES(?,?,?,?,?,?,?)',
+      [taskId,key,actor,scope.project,scope.version,JSON.stringify(receipt),now])
+     return taskId
+    })
+    return {taskId}
+   },
+   openExisting(req){
+    const targetId=typeof req.targetTaskId==='string'?req.targetTaskId:typeof req.taskId==='string'?req.taskId:''
+    if(!targetId)throw Error('TASK_ID')
+    const row=db.select<{task_id:string}>('SELECT task_id FROM r11_task_receipts WHERE task_id=? AND user_id=? AND project=? AND version=?',
+     [targetId,actor,scope.project,scope.version],1)[0]
+    if(!row)throw Error('TASK_NOT_FOUND')
+    return {taskId:row.task_id}
+   },
+  }
+  const res=await confirmProposal(state,{proposalId,now,auth,r14:cfg.r14,visibleTasks:visible,taskPort:port,
+   ...(typeof input.confirmationId==='string'?{confirmationId:input.confirmationId}:{})})
+  if(!res.ok)return chatRefusal(res.code)
+  const changed=JSON.stringify(res.state)!==JSON.stringify(state)
+  const revision=chatSave(db,actor,scope,auth,res.state,now,changed)
+  return {revision,ok:res.ok,code:res.code,taskId:res.taskId??null,taskKey:res.taskKey??null,created:res.created,
+   openedExisting:res.openedExisting,duplicate:res.duplicate,completion:res.completion,r14Connected:res.r14Connected,
+   dispatched:false,trainingTriggered:false,autoStart:false}
+ }
+ if(action==='chatArchive'){
+  const res=archiveDailySummary(state,{now,auth,timeZone:typeof input.timeZone==='string'?input.timeZone:state.timeZone,
+   r14:cfg.r14,...(Number.isSafeInteger(input.ttlMs)?{ttlMs:input.ttlMs as number}:{})})
+  if(!res.ok)return chatRefusal(res.code)
+  const revision=chatSave(db,actor,scope,auth,res.state,now,true)
+  return {revision,ok:true,summary:res.summary,completion:res.completion,r14Connected:res.r14Connected}
+ }
+ if(action==='chatWithdraw'){
+  const res=withdrawSummary(state,{summaryId:text(input.summaryId,'summaryId',128),now,auth})
+  if(!res.ok)return chatRefusal(res.code)
+  const revision=chatSave(db,actor,scope,auth,res.state,now,res.code!=='ALREADY_WITHDRAWN')
+  return {revision,...res,state:undefined}
+ }
+ if(action==='chatRevoke'){
+  const res=revokeSourceRef(state,{messageId:text(input.messageId,'messageId',256),now,auth})
+  if(!res.ok)return chatRefusal(res.code)
+  const revision=chatSave(db,actor,scope,auth,res.state,now,true)
+  return {revision,...res,state:undefined}
+ }
+ if(action==='chatContinue'){
+  const res=continueCrossDay(state,{now,auth,r14:cfg.r14,
+   ...(Number.isSafeInteger(input.lookbackDays)?{lookbackDays:input.lookbackDays as number}:{})})
+  if(!res.ok)return chatRefusal(res.code)
+  return {revision:rev,...res,state:undefined}
+ }
+ if(action==='chatList'){
+  const listed=listDailySummaries(state,{now,auth,r14:cfg.r14,
+   ...(typeof input.date==='string'?{date:input.date}:{})})
+  if(!listed.ok)return chatRefusal(listed.code)
+  return {revision:rev,...listed,state:undefined,proposals:listProjectProposals(state,{auth,now,projectId:scope.project})}
+ }
+ invalid('action')
+}
+function chatRefusal(code:string):never{
+ if(typeof code==='string'&&code.startsWith('AUTH_'))denied()
+ if(code==='PROPOSAL_NOT_FOUND'||code==='SUMMARY_NOT_FOUND'||code==='SOURCE_NOT_FOUND')notFound()
+ if(['MESSAGE_CONFLICT','CROSS_GRANT_REARCHIVE'].includes(code))conflict()
+ if(typeof code==='string'&&code.startsWith('TARGET_'))throw new Refusal(403,'FORBIDDEN')
+ throw new Refusal(422,'INVALID_INPUT',{path:String(code)})
+}
+
+export function r11Routes(args:{store:Store,options?:R11HostOptions,sessions:any,projects:any}):Step[]{
+ const pattern=/^\/api\/v1\/engineering\/r11$/
+ const scopeOf=(value:Record<string,unknown>)=>{
+  const project=value.projectId,version=value.versionId
+  if(typeof project!=='string'||!project||typeof version!=='string'||!version)invalid()
+  return {project,version}
+ }
+ return [
+  {method:'GET' as const,path:'/api/v1/engineering/r11',pattern,run:async(ctx:any)=>{
+   const {account:{accountId:who}}=await args.sessions.live(ctx)
+   const query=(ctx.request.query??{}) as Record<string,unknown>
+   const scope=scopeOf(query)
+   const role=await args.projects.access(scope.project,who)
+   if(!role){syncGrantRevoked(args.store,scope,who);denied()}
+   if(!(await args.projects.versions(scope.project)).some((v:any)=>v.versionId===scope.version))notFound()
+   const recheck=async()=>{await args.sessions.live(ctx);if(!await args.projects.access(scope.project,who))denied()}
+   const body=await r11Route({store:args.store,actor:who,scope,input:query,write:false,recheck,...(args.options?{options:args.options}:{})})
+   return {status:200,body}
+  }},
+  {method:'POST' as const,path:'/api/v1/engineering/r11',pattern,run:async(ctx:any)=>{
+   const {account:{accountId:who}}=await args.sessions.writer(ctx)
+   const input=(ctx.request.body??{}) as Record<string,unknown>
+   const scope=scopeOf(input)
+   const role=await args.projects.access(scope.project,who)
+   if(!role){syncGrantRevoked(args.store,scope,who);denied()}
+   if(role!=='write')denied()
+   if(!(await args.projects.versions(scope.project)).some((v:any)=>v.versionId===scope.version))notFound()
+   const recheck=async()=>{const held=await args.sessions.writer(ctx)
+    if(held.account.accountId!==who||await args.projects.access(scope.project,who)!=='write')denied()}
+   const body=await r11Route({store:args.store,actor:who,scope,input,write:true,recheck,...(args.options?{options:args.options}:{})})
+   return {status:200,body}
+  }},
+ ]
+}
+export type {R11HostOptions as R11Options}

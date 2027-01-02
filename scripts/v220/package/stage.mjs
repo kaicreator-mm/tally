@@ -1,6 +1,6 @@
 import {fileURLToPath} from 'node:url'
 import {resolve,join,sep} from 'node:path'
-import {mkdirSync,mkdtempSync,rmSync,realpathSync,lstatSync,readFileSync,readdirSync,writeFileSync,copyFileSync,constants} from 'node:fs'
+import {mkdirSync,mkdtempSync,rmSync,realpathSync,lstatSync,readFileSync,readdirSync,writeFileSync,copyFileSync,constants,existsSync} from 'node:fs'
 import {buildWeb} from './build.mjs'
 import {gate} from '../runtime-gate.mjs'
 import {hash,inventory,verify} from './integrity.mjs'
@@ -8,6 +8,30 @@ const source=realpathSync.native(fileURLToPath(new URL('../../../',import.meta.u
 if(!process.argv[2]||process.argv.length!==3||process.versions.node.split('.')[0]!=='24')throw Error('NEED_NODE_24_AND_NEW_OUTPUT_DIRECTORY')
 const out=resolve(process.argv[2]),parent=realpathSync.native(resolve(out,'..'))
 if(parent===source||parent.startsWith(source+sep)||parent!==resolve(out,'..'))throw Error('CHOOSE_SEPARATE_OUTPUT')
+// R11-G01 install manifest completeness: the package is unusable if any fixed worker entry is absent.
+const r11Required=[
+ 'apps/tally-host/src/specialization/r11/worker/worker-entry.ts',
+ 'apps/tally-host/src/specialization/r11/worker/index.ts',
+ 'apps/tally-host/src/specialization/r11/worker/process-tree.ts',
+ 'apps/tally-host/src/specialization/r11/train/entry.py',
+ 'apps/tally-host/src/specialization/r11/train/fixed.py',
+ 'apps/tally-host/src/specialization/r11/train/reload.py',
+ 'apps/tally-host/src/specialization/r11/intake/cli.py',
+ 'apps/tally-host/src/specialization/r11/intake/core.py',
+ 'apps/tally-host/src/specialization/r11/eval/index.ts',
+ 'apps/tally-host/src/routes/r11/index.ts',
+ 'apps/tally-host/src/domains/r11/worker.ts',
+ 'apps/tally-host/src/domains/r11/recovery.ts',
+ 'packages/tally-model-business/src/r11/index.ts',
+ 'packages/tally-data-business/src/r11/intake.ts',
+ 'packages/tally-research-business/src/r11/index.ts',
+ 'packages/tally-engineering-business/src/r11/index.ts',
+]
+for(const rel of r11Required){
+ let stat=null
+ try{stat=lstatSync(join(source,rel))}catch{}
+ if(!stat?.isFile())throw Error('R11_RUNTIME_MISSING:'+rel)
+}
 // Build, inspect and copy the exact same private bundle. Another stage or a Web build
 // may replace apps/tally-web/dist at any time, including after the feature check.
 const web=mkdtempSync(join(parent,'.tally-stage-'))
@@ -59,6 +83,10 @@ for(const name of expected){
  const key='node_modules/'+name,actual=JSON.parse(readFileSync(join(host,key,'package.json'),'utf8'))
  if(actual.name!==name||actual.version!==packages[key]?.version)throw Error('INSTALL_DRIFT')
  copy(join(host,key),join(out,key))
+}
+for(const rel of r11Required){
+ const file=join(out,rel)
+ if(!existsSync(file)||lstatSync(file).nlink!==1)throw Error('R11_INSTALL_MISSING:'+rel)
 }
 const codeDir=join(out,'scripts/v220/package')
 mkdirSync(codeDir,{recursive:true})
