@@ -1,0 +1,148 @@
+{
+  "task": "R11-C01",
+  "issue": 790,
+  "inSupportOf": "process-tree performance on Windows",
+  "branch": "task/tally-i790-r11-c01-perf-k3",
+  "integrationBase": {
+    "sha": "6537c1b7ad691792d62c624ec69b632a80be06c9",
+    "tree": "21756bbb0a527bfe1937cd85d8b5036ac5a593d4",
+    "note": "origin/version/v2.2.0 including B01 tsc hotfix"
+  },
+  "baselineSource": {
+    "sha": "aa7f520c732c053df4729938b01bc323e0d81b29",
+    "branchBaseBeforeRebase": true,
+    "note": "pre-rebase version/v2.2.0 base",
+    "tree": "7b28773c523bdb5fbe8444f7f40d6319a5e3129e"
+  },
+  "source": {
+    "sha": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+    "tree": "1aea96e122a79e1cf1b1a63582425b41e54a1593",
+    "note": "rebased onto 6537c1b7"
+  },
+  "environment": {
+    "node": "v24.21.0",
+    "platform": "win32 10.0.26300 x64",
+    "shell": "cmd/Windows PowerShell 5.1 CIM"
+  },
+  "baseline": {
+    "c01": {
+      "elapsedMs": 83985,
+      "discovered": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "testsMs": {
+        "C01-01": 3808.863,
+        "C01-02": 5494.559,
+        "C01-03": 6449.715,
+        "C01-04": 6398.501,
+        "C01-05": 177.791,
+        "C01-06": 8020.533,
+        "C01-07": 3575.184,
+        "C01-08": 6948.113,
+        "C01-09": 2393.585,
+        "C01-10": 2218.589,
+        "C01-11": 72.005,
+        "C01-12": 2241.295,
+        "C01-13": 17902.223,
+        "C01-14": 8440.661,
+        "C01-15": 8768.376,
+        "C01-16": 0.764
+      }
+    },
+    "r11Source": {
+      "elapsedMs": 162109,
+      "discovered": 224,
+      "passed": 224,
+      "failed": 0,
+      "skipped": 0
+    },
+    "note": "Baseline before process-tree optimization; R11 source count 224 before hotfix B01 added 4 tests."
+  },
+  "optimized": {
+    "c01": {
+      "elapsedMs": 41454,
+      "discovered": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "testsMs": {
+        "C01-01": 4287.498,
+        "C01-02": 2462.982,
+        "C01-03": 2950.039,
+        "C01-04": 2870.595,
+        "C01-05": 132.889,
+        "C01-06": 3801.06,
+        "C01-07": 2140.609,
+        "C01-08": 2728.676,
+        "C01-09": 1652.34,
+        "C01-10": 1417.596,
+        "C01-11": 69.807,
+        "C01-12": 1639.376,
+        "C01-13": 7239.411,
+        "C01-14": 4003.078,
+        "C01-15": 2977.224,
+        "C01-16": 1.83
+      }
+    },
+    "r11Source": {
+      "elapsedMs": 111295,
+      "discovered": 228,
+      "passed": 228,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ci": {
+      "elapsedMs": 139804,
+      "r11Discovered": 228,
+      "r11Passed": 228,
+      "failed": []
+    },
+    "r10": {
+      "discovered": 36,
+      "passed": 36,
+      "failed": 0,
+      "hostTypecheck": "PASS",
+      "contractsTypecheck": "PASS"
+    },
+    "linuxNoSdkC01": {
+      "discovered": 16,
+      "passed": 16,
+      "failed": 0,
+      "note": "Node 24.21.0 Linux container without Host node_modules; test-store node:sqlite fallback"
+    }
+  },
+  "delta": {
+    "c01Ms": -42531,
+    "c01Percent": -50.6,
+    "r11SourceMs": -50814,
+    "r11SourcePercent": -31.3
+  },
+  "helperBenchmarkMs": {
+    "oneshotCim": 1389,
+    "getProcessBirth": 732,
+    "helperFirstScan": 1174,
+    "helperWarmScan": 390
+  },
+  "optimization": [
+    "process-tree.ts exports ProcessSnapshot; processSnapshot coalesces concurrent scans and returns entries+byPid.",
+    "index.ts reuses one snapshot for rowExitState probes (stored identity, launch receipt, discoverable identity) and passes cancel's verified snapshot into the first kill round.",
+    "Windows persistent PowerShell CIM reader (fixed encoded script, bounded 15s timeout, one-shot fallback, unref+exit cleanup) removes repeated PowerShell startup; each scan is a fresh real OS process list.",
+    "treeOf/osBirthMs/snapshotBirth accept snapshot; controlled members/orphans/exit use the same real entries; PID/birth checks unchanged; kill rounds after the initial snapshot always rescan fresh."
+  ],
+  "safety": {
+    "testsChanged": false,
+    "testStrengthReduced": false,
+    "assertionsSkipped": false,
+    "processTreeSource": "real OS (/proc on Linux; Win32_Process CIM on Windows)",
+    "birthValidation": "unchanged; helper snapshots provide real CreationDate; Get-Process birth remains for osBirthMs",
+    "c01FaultInjectionsPassed": [
+      "C01-04",
+      "C01-08",
+      "C01-13",
+      "C01-14",
+      "C01-15"
+    ],
+    "note": "Guard added: exitStateOf/confirmExit fail closed if a snapshot misses a PID that is alive."
+  }
+}

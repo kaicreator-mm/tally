@@ -1,0 +1,1 @@
+{"task":"R11","mode":"source","discovered":224,"passed":224,"failed":0,"skipped":0,"checks":[{"name":"node:test","exit":0},{"name":"packages/tally-contracts typecheck","status":"NOT_RUN"},{"name":"apps/tally-web test","status":"NOT_RUN"},{"name":"apps/tally-web build","status":"NOT_RUN"}],"exitCode":0,"reason":"SOURCE_CHECKS_PASSED"}

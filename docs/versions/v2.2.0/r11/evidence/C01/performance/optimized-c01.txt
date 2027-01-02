@@ -1,0 +1,24 @@
+✔ C01-01 killed Host reconnects to one durable Worker and preserves timeline/exit checks (4287.4982ms)
+✔ C01-02 two projects contending for one physical device submit only once (2462.9816ms)
+✔ C01-03 lost lease/expiry and external occupancy never authorize preemption (2950.0388ms)
+✔ C01-04 wrong PID, process birth and fencing token cannot cancel; exact identity can (2870.5946ms)
+✔ C01-05 old fencing token cannot write a terminal receipt; epoch is mandatory (132.8888ms)
+✔ C01-06 checkpoint resumes only after confirmed exit and is consumed once (3801.0602ms)
+✔ C01-07 independent CPU devices run in parallel with distinct processes (2140.6088ms)
+✔ C01-08 SQLite identity is authoritative and disk identity cannot redirect cancel (2728.6762ms)
+✔ C01-09 crash windows and exit-before-identity reconcile to failed and free the device (1652.3397ms)
+✔ C01-10 authorization hook and missing lease fail closed (1417.5961ms)
+✔ C01-11 File NOT_DIRECTORY is a 409 and missing outcome epoch is rejected (69.8073ms)
+✔ C01-12 real RunSpec binds runLock, inputs, key and step budget (1639.3761ms)
+✔ C01-13 real OS tree, orphan detection, kill tree and confirmExit (7239.4106ms)
+✔ C01-14 launch receipt failure keeps lease and blocks a second project on the same device (4003.0781ms)
+✔ C01-15 failed row does not short-circuit confirmExit or observe (2977.2236ms)
+✔ C01-16 launch table is additive r11-worker/2 and r11-worker/1 stays unchanged (1.8301ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40967.1332
