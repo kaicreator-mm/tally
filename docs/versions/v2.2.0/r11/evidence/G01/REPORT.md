@@ -69,11 +69,11 @@ The C01-merged baseline (without G01's draft-branch tests) has 234 R11 tests and
 
 | Item | Status | Reason |
 |---|---|---|
-| R11 combined `verify.mjs --task R11 --source` / full `--ci` | **TIMEOUT (wrapper)** | 180s fixed child timeout in `scripts/v220/verify.mjs` (outside G01 write set); C01-merged non-G01 baseline ~139s mainline/125s local + G01 sequential probe ~100s; D01 transient Windows PermissionError also observed; G01/C01/D01/E01 run separately green |
+| R11 combined `verify.mjs --task R11 --source` / full `--ci` (local Windows) | **TIMEOUT (local wrapper)** | 180s fixed child timeout in `scripts/v220/verify.mjs` (outside G01 write set); C01-merged non-G01 baseline ~139s mainline/125s local + G01 sequential probe ~100s; D01 transient Windows PermissionError also observed; G01/C01/D01/E01 run separately green. Woodpecker Linux PR pipeline 1213 on exact source 71562c3b + evidence 61c69e56 PASSED (`ci/woodpecker/pr/ci` success; `results.json`). |
 | P3-04 in-place access `A->B->A` with no intervening R11 request | **retained P3 limitation** | Post-commit identical row; SDK Store single-statement contract forbids trigger DDL (semicolons); delete+re-insert revoke/regrant and single access changes fixed/tested |
 | E01 sparse `study-bridge.ts` global hook + reverse re-export + `.woodpecker/ci.yaml` sparse paths | **P2 follow-up, not modified** | Outside G01 write set |
 | Independent re-review | **NOT_RUN** | Requested after push; builder does not self-sign; Round 1/2 FAIL retained |
-| Exact-SHA Woodpecker pipeline | **see `CI_R3.txt`/post-push readback** | CI status recorded only from actual gh/pipeline readback; never inferred |
+| Exact-SHA Woodpecker pipeline | **PASS pipeline 1213** | gh status `ci/woodpecker/pr/ci` success on source 71562c3b + evidence 61c69e56 (https://ci.kaicreator.com/repos/12/pipeline/1213/1); pipeline 1212 failed exact-source because evidence HEAD lacked `Refs: #794` trailer; local Windows `verify --ci` exit 1 only at R11 fixed 180s timeout |
 | Merge / release / R11-H01/I01 onward | **NOT_RUN / NOT_AUTHORIZED** | Draft PR only, no merge; no real model/GPU claims |
 
 No GPU, real model quality claim, private corpus/weights/secrets, sealed Test, production project or deployment access used. CPU fixtures and temporary SQLite only.

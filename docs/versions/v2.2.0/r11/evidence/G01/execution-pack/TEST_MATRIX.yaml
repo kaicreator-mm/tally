@@ -39,7 +39,7 @@ cases:
     result: TIMEOUT (180s fixed child timeout in verify.mjs; C01-merged non-G01 R11 baseline ~139s mainline/125s local + G01 sequential probe ~100s; script outside G01 write set; also observed D01 transient Windows PermissionError unrelated to G01)
   - id: CI
     command: node scripts/v220/verify.mjs --ci
-    result: FAIL (exit 1; R11 TIMEOUT at fixed 180s; A01/A02/A03/R8/W01..W10 all passed, see CI_R3.txt)
+    result: local Windows FAIL (exit 1; only R11 TIMEOUT at fixed 180s; A01/A02/A03/R8/W01..W10 passed); Woodpecker Linux PR pipeline 1213 PASS on source 71562c3b/evidence 61c69e56 (A01/A02/A03/R8/W01..W10 pass; v220-task-source-verify pass)
 assertions:
   - G01-01..03 Host preflight/submit/lost observe/restart/recover/checkpoint/deliver; lease expiry/busy; revoke/cross-project
   - G01-04 fixed train durable worker/executeOnce/lease/deliver/reload; G01-05 intake; G01-06 E01 read table; G01-07 chat/TaskPort

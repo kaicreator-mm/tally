@@ -514,7 +514,12 @@
     "round3": "PENDING_RE_REVIEW"
   },
   "woodpecker": {
-    "status": "PENDING_POST_PUSH_READBACK"
+    "status": "SUCCESS",
+    "pipeline": 1213,
+    "context": "ci/woodpecker/pr/ci",
+    "targetUrl": "https://ci.kaicreator.com/repos/12/pipeline/1213/1",
+    "verifiedHead": "61c69e569a5af53e94567a36a65724cf314ea04d",
+    "note": "Woodpecker Linux PR pipeline 1213 passed on exact source 71562c3b + evidence 61c69e56 after adding Refs: #794 trailer; pipeline 1212 failed exact-source because head lacked Refs trailer; local Windows verify --ci exited 1 only at R11 fixed 180s probe timeout while all other tasks passed"
   },
   "taskLearning": "Runtime entry completeness must cover train-worker-entry and all Python/service entries and be checked inside executeOnce preflight; fixed-train corpus must move to a Host-owned private request file bound to attempt/effect/runEffect/attemptDigest with argv carrying only root+effect; launch-lost/exit12 recovery must adopt alive OS-verified disk identity and converge bound result only after real tree exit with controlled readText; intake admission-referenced paths need lexical+realpath containment; concurrency needs scope lock + SQLite constraint mapping and both Store tests; SDK single-statement contract forbids triggers so grant incarnation must be additive; reload must bind stored resultDigest; legacy attempts enumerate recorded checkpoints.",
   "sourceFilesGitBlobSha256": {
