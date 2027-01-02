@@ -1,0 +1,137 @@
+{
+  "source": "synthetic bilingual fixtures; recompute differences shown as field lists",
+  "read_only": {
+    "recompute": "READ_ONLY",
+    "inputDigest": null,
+    "completeRecompute": false
+  },
+  "full_cpu_replay": {
+    "recompute": "FULL_CPU_REPLAY",
+    "inputDigest": "530468627f8a0c9ccdd571350a9c13b5fc91e45a77671d021a78cee3f1b5a180",
+    "completeRecompute": true,
+    "differences": []
+  },
+  "tamper_matrix": {
+    "non_winning_arm_tamper": {
+      "ok": false,
+      "differences": [
+        "arms",
+        "dev",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest"
+      ]
+    },
+    "retention_tamper": {
+      "ok": false,
+      "differences": [
+        "retention",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest"
+      ]
+    },
+    "sample_order_tamper": {
+      "ok": false,
+      "differences": [
+        "design",
+        "designDigest",
+        "protocolDigest",
+        "sampleOrder",
+        "sampleOrderDigest",
+        "arms",
+        "dev",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest"
+      ]
+    },
+    "protocol_tamper": {
+      "ok": false,
+      "differences": [
+        "design",
+        "designDigest",
+        "protocolDigest",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest"
+      ]
+    },
+    "winner_label_resealed": {
+      "ok": false,
+      "differences": [
+        "winner",
+        "incompleteReason",
+        "differenceDigest",
+        "compare"
+      ]
+    },
+    "protocol_resealed": {
+      "ok": false,
+      "differences": [
+        "protocolDigest",
+        "differenceDigest"
+      ]
+    },
+    "missing_arm": {
+      "ok": false,
+      "differences": [
+        "winner=INCOMPLETE",
+        "reason=MISSING_ARM"
+      ]
+    },
+    "degradation": {
+      "ok": false,
+      "differences": [
+        "winner=INCOMPLETE",
+        "my-zh=REGRESSION",
+        "zh-my=CANDIDATE"
+      ]
+    },
+    "missing_terms": {
+      "ok": false,
+      "differences": [
+        "zh-my=TERM_MISSING",
+        "winner=INCOMPLETE"
+      ]
+    },
+    "budget_mismatch": {
+      "ok": false,
+      "differences": [
+        "winner=INCOMPLETE",
+        "reason=BUDGET_MISMATCH"
+      ]
+    },
+    "tie": {
+      "ok": true,
+      "differences": [
+        "winner=TIE"
+      ]
+    },
+    "failed_denominator": {
+      "ok": false,
+      "differences": [
+        "denominator=4",
+        "candidateFailed=1",
+        "rate=0.25",
+        "zh-my=FAILED_SAMPLE"
+      ]
+    },
+    "d2_candidate_mismatch": {
+      "ok": false,
+      "differences": [
+        "CANDIDATE_MISMATCH"
+      ]
+    },
+    "no_input_full_recompute": {
+      "ok": false,
+      "differences": [
+        "INPUT_REQUIRED"
+      ]
+    }
+  }
+}
