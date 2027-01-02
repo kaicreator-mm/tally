@@ -1,0 +1,1518 @@
+{
+  "schema": "tally-r11-private-measurement/v1",
+  "measuredAt": "2027-01-02T04:08:30.237Z",
+  "hostKind": "windows-local-node24",
+  "nodeVersion": "v24.21.0",
+  "scenario": "P1-real-manifests-as-is",
+  "authorizationKind": "REAL_UPSTREAM_ADMISSION_ONLY_FOR_ADMITTED_POOLS; MM_DICT_AND_TRILINGUAL_UNADMITTED",
+  "logicalLocators": {
+    "admittedPools": "gdrive:MT-Corpus/admission/MT_CORPUS_LOCAL_ADMISSION_V1_1_FOCUSED_DELTA/pools/{train_targeted_repair,train_retention}",
+    "mmDict": "gdrive:MM-Dict/dictionary-Burmese.jsonl",
+    "trilingual": "gdrive:MT-Pruning-R39-R2-v2.6.3-TRILINGUAL (8 train shards, verified against manifest.json)",
+    "sealed": "metadata-only declaration; nonexistent decoy path never opened"
+  },
+  "upstreamProvenance": {
+    "pools": {
+      "train_targeted_repair": {
+        "sha256": "1bc82f90eb905ed8eab782a9e1092369a8853206a0775b11f0f9bddc887da231",
+        "review_sha256": "c893a426bafd7a7c122506c9ef7fc88c4a0a347c30384e70712e1abb7be1e4a5",
+        "fit_rows": 5120,
+        "directions": {
+          "en-my": 187,
+          "en-zh": 187,
+          "my-en": 187,
+          "my-zh": 2186,
+          "zh-en": 187,
+          "zh-my": 2186
+        },
+        "sixFlags": {
+          "training_admitted": true,
+          "external_accepted": true,
+          "historical_checked": true,
+          "dev_disjoint": true,
+          "test_fingerprints_disjoint": true,
+          "family_disjoint": true
+        },
+        "trainer_directions_supported": false,
+        "admission_id": "MT_CORPUS_LOCAL_ADMISSION_V1_1_FOCUSED_DELTA"
+      },
+      "train_retention": {
+        "sha256": "4ed09b6e55dda8a110d7a23466200a6b37de7c2a639aa6bc421f012579bd8a08",
+        "review_sha256": "a86cd81c37622410493574f9fe046969720343c58b2754dde060a5b4ad287638",
+        "fit_rows": 12,
+        "directions": {
+          "en-my": 1,
+          "en-zh": 1,
+          "my-en": 1,
+          "my-zh": 4,
+          "zh-en": 1,
+          "zh-my": 4
+        },
+        "sixFlags": {
+          "training_admitted": true,
+          "external_accepted": true,
+          "historical_checked": true,
+          "dev_disjoint": true,
+          "test_fingerprints_disjoint": true,
+          "family_disjoint": true
+        },
+        "trainer_directions_supported": false,
+        "admission_id": "MT_CORPUS_LOCAL_ADMISSION_V1_1_FOCUSED_DELTA"
+      }
+    },
+    "trilingualSourceManifest": {
+      "logicalLocator": "gdrive:MT-Pruning-R39-R2-v2.6.3-TRILINGUAL",
+      "sha256": "04a7ee9b0908a2f86833819211a4de190c82d69c431b62b6ef0dbd4e9f980239",
+      "training_admitted": false,
+      "admission_status": "PENDING_VERIFICATION",
+      "external_accepted": false,
+      "protected_data_policy": "Eval/calibration pools strictly unread.",
+      "counts": {
+        "total_target_candidates": 49279,
+        "train_target": 44365,
+        "dev_target": 4914,
+        "trilingual_candidates_total": 2002,
+        "trilingual_candidates_train": 1933,
+        "trilingual_candidates_dev": 69,
+        "quarantined_new_total": 47277,
+        "quarantined_parent_preserved": 0,
+        "review_queue_repairable_total": 0,
+        "revision_ledger_entries": 7,
+        "grouping_manifest_records": 2002,
+        "total_processed": 49279,
+        "remaining_unprocessed": 0
+      },
+      "verification": {
+        "audit_round": "R39-R2-Batch44",
+        "schema_key_counts": [
+          32
+        ],
+        "all_5_hashes_verified": true,
+        "zero_duplicate_ids": true,
+        "zero_train_dev_group_leakage": true,
+        "train_dev_scenario_family_overlap": 0,
+        "issues_count": 0
+      },
+      "shardsFieldCount": 108
+    },
+    "trilingualShards": [
+      {
+        "file": "candidates/train/D01_daily_train_shard10_trilingual.jsonl",
+        "count": 4,
+        "sha256": "67dd5a743aa066b18744926147635aee5fc5d802a4b2f1b48da0b7153445ed31",
+        "verified": true
+      },
+      {
+        "file": "candidates/train/D02_workplace_train_shard02_trilingual.jsonl",
+        "count": 37,
+        "sha256": "8713b44e0861bc414247dc1829241d952a0d3bc1247b2eaf9e5081550485f2ef",
+        "verified": true
+      },
+      {
+        "file": "candidates/train/D03_commerce_train_shard10_trilingual.jsonl",
+        "count": 6,
+        "sha256": "6688a052001d9fd00cff129ead240479817fd4109e5c48414e0b05bd07747b39",
+        "verified": true
+      },
+      {
+        "file": "candidates/train/D04_software_train_shard09_trilingual.jsonl",
+        "count": 4,
+        "sha256": "c256266df846e2231cc80a6f7f2f921a5db838fe5132dcbcb7db6ea0ebc4e6f7",
+        "verified": true
+      },
+      {
+        "file": "candidates/train/D05_industry_train_shard03_trilingual.jsonl",
+        "count": 3,
+        "sha256": "7bf40ef3211afc65ecade45ff2cfbe39c736074612a9e0d2b4481c02e5044389",
+        "verified": true
+      },
+      {
+        "file": "candidates/train/D06_medical_train_shard03_trilingual.jsonl",
+        "count": 5,
+        "sha256": "b787fcdedcc7cc5df21919a2d899cfb46ad2710cead1086df1abb1ed8f553e66",
+        "verified": true
+      },
+      {
+        "file": "candidates/train/D07_civic_train_shard08_trilingual.jsonl",
+        "count": 10,
+        "sha256": "7d7aed42f613b830768f0c7cf466eb461997e0b1901df009527dbd52a37a2693",
+        "verified": true
+      },
+      {
+        "file": "candidates/train/D08_education_train_shard02_trilingual.jsonl",
+        "count": 13,
+        "sha256": "999bdbb3110400fdc8e179dac152c17ebfd09ac78691798b77623fb1adb569e5",
+        "verified": true
+      }
+    ],
+    "mmDict": {
+      "logicalLocator": "gdrive:MM-Dict/dictionary-Burmese.jsonl",
+      "localSha256": "cebafc524b9b8227546963f1a4717953438a6c925da04d9b582a54bbaf8673bd",
+      "driveSha256": "cebafc524b9b8227546963f1a4717953438a6c925da04d9b582a54bbaf8673bd",
+      "bytes": 19003552
+    },
+    "syntheticReviewSha256": "b8952f219ad68991ead8ac300046aaf52ba9a20fa3b135ad51537a25010b719f"
+  },
+  "first": {
+    "status": "FILTERED",
+    "trainingAuthorized": true,
+    "freezeBlocked": false,
+    "trainingRowsCount": 4380,
+    "trainingByDirection": {
+      "my-zh": 2190,
+      "zh-my": 2190
+    },
+    "denominators": {
+      "raw": 15719,
+      "families": 648,
+      "directed": 5214
+    },
+    "counts": {
+      "raw": 15719,
+      "families": 648,
+      "directed": 5214,
+      "loaded": 4380,
+      "filtered": 11339,
+      "training": 4380,
+      "conflicted": 0,
+      "byPool": {
+        "mm-dict-raw": {
+          "admitted": false,
+          "families": 0,
+          "filtered": 10505,
+          "loaded": 0,
+          "raw": 10505,
+          "reviewOk": false
+        },
+        "train_retention": {
+          "admitted": true,
+          "families": 4,
+          "filtered": 4,
+          "loaded": 8,
+          "raw": 12,
+          "reviewOk": true
+        },
+        "train_targeted_repair": {
+          "admitted": true,
+          "families": 587,
+          "filtered": 748,
+          "loaded": 4372,
+          "raw": 5120,
+          "reviewOk": true
+        },
+        "tri-shard-1": {
+          "admitted": false,
+          "families": 4,
+          "filtered": 4,
+          "loaded": 0,
+          "raw": 4,
+          "reviewOk": false
+        },
+        "tri-shard-2": {
+          "admitted": false,
+          "families": 17,
+          "filtered": 37,
+          "loaded": 0,
+          "raw": 37,
+          "reviewOk": false
+        },
+        "tri-shard-3": {
+          "admitted": false,
+          "families": 6,
+          "filtered": 6,
+          "loaded": 0,
+          "raw": 6,
+          "reviewOk": false
+        },
+        "tri-shard-4": {
+          "admitted": false,
+          "families": 3,
+          "filtered": 4,
+          "loaded": 0,
+          "raw": 4,
+          "reviewOk": false
+        },
+        "tri-shard-5": {
+          "admitted": false,
+          "families": 3,
+          "filtered": 3,
+          "loaded": 0,
+          "raw": 3,
+          "reviewOk": false
+        },
+        "tri-shard-6": {
+          "admitted": false,
+          "families": 5,
+          "filtered": 5,
+          "loaded": 0,
+          "raw": 5,
+          "reviewOk": false
+        },
+        "tri-shard-7": {
+          "admitted": false,
+          "families": 10,
+          "filtered": 10,
+          "loaded": 0,
+          "raw": 10,
+          "reviewOk": false
+        },
+        "tri-shard-8": {
+          "admitted": false,
+          "families": 10,
+          "filtered": 13,
+          "loaded": 0,
+          "raw": 13,
+          "reviewOk": false
+        }
+      },
+      "byDirection": {
+        "en-my": {
+          "filtered": 188,
+          "loaded": 0,
+          "raw": 188
+        },
+        "en-zh": {
+          "filtered": 188,
+          "loaded": 0,
+          "raw": 188
+        },
+        "my-en": {
+          "filtered": 188,
+          "loaded": 0,
+          "raw": 188
+        },
+        "my-zh": {
+          "filtered": 68,
+          "loaded": 2190,
+          "raw": 2258
+        },
+        "zh-en": {
+          "filtered": 188,
+          "loaded": 0,
+          "raw": 188
+        },
+        "zh-my": {
+          "filtered": 14,
+          "loaded": 2190,
+          "raw": 2204
+        }
+      }
+    },
+    "filterReasons": {
+      "DIRECTION_UNSUPPORTED": 752,
+      "MISSING_REVIEW": 10587,
+      "ROW_NOT_ADMITTED": 10587
+    },
+    "loaderReasonCounts": {},
+    "blockers": [],
+    "artifactPins": [
+      {
+        "pinIndex": 0,
+        "kind": "dataset-view",
+        "role": "FIT",
+        "purpose": "FIT",
+        "sha": "e6fba154467b4f884f4b6900877c7ec8e9b6e662079d8cb4823ec62d8f4f1841",
+        "reviewDigest": "a86cd81c37622410493574f9fe046969720343c58b2754dde060a5b4ad287638"
+      },
+      {
+        "pinIndex": 1,
+        "kind": "dataset-view",
+        "role": "FIT",
+        "purpose": "FIT",
+        "sha": "d8c0a25b4fdb160217d39b348b0d73902597c52d4dd72bd2f55ff51f75de2e91",
+        "reviewDigest": "c893a426bafd7a7c122506c9ef7fc88c4a0a347c30384e70712e1abb7be1e4a5"
+      },
+      {
+        "pinIndex": 2,
+        "kind": "sealed-metadata",
+        "role": "SEALED_TEST",
+        "purpose": "RETENTION",
+        "sha": "9b7ad5203bd6b696f7db93f78e86264a5fc88d10bf3bb645b09dac7445d5fd1c",
+        "reviewDigest": "0daadf6c1f0d7f0a017785dc59c314e8b4881688634f7d4e9407e2d7c43203b0"
+      }
+    ],
+    "terminologyPins": [],
+    "terminology": {
+      "sources": 1,
+      "rawEntries": 10505,
+      "accepted": 0,
+      "admitted": false,
+      "sha256": null,
+      "trainingRowsAdded": 0
+    },
+    "sealed": {
+      "bytesRead": 0,
+      "declaredPools": 1,
+      "declaredRows": 0,
+      "filesOpened": 0,
+      "rowsInTraining": 0
+    },
+    "readback": {
+      "verified": true,
+      "rows": 4380,
+      "fitRows": 4380,
+      "sha256Verified": true,
+      "sourceLockVerified": true,
+      "mismatches": []
+    },
+    "equivalence": [
+      {
+        "name": "raw-denominator-reconciliation",
+        "left": 15719,
+        "right": 15719,
+        "equal": true
+      },
+      {
+        "name": "directed-mapping-cardinality",
+        "left": 5214,
+        "right": 5214,
+        "equal": true
+      },
+      {
+        "name": "published-expected-rows",
+        "left": 4380,
+        "right": 4380,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-rows",
+        "left": 4380,
+        "right": 4380,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-id-set",
+        "left": "90723e459aa0f812b0b96b0e57804accce159cf6bb5b23692b6e0a7feeff49ae",
+        "right": "90723e459aa0f812b0b96b0e57804accce159cf6bb5b23692b6e0a7feeff49ae",
+        "equal": true
+      },
+      {
+        "name": "source-mapping-inverse-roundtrip",
+        "left": 5214,
+        "right": 5214,
+        "equal": true
+      },
+      {
+        "name": "training-projection-boundary",
+        "left": 4380,
+        "right": 4380,
+        "equal": true
+      }
+    ],
+    "loaderChecks": {
+      "perDirection": {
+        "my-zh": {
+          "accepted": 2190,
+          "checked": 2190,
+          "filtered": 0,
+          "reasons": {}
+        },
+        "zh-my": {
+          "accepted": 2190,
+          "checked": 2190,
+          "filtered": 0,
+          "reasons": {}
+        }
+      },
+      "existingModules": [
+        "xmodel_ext.data.quality.assess",
+        "xmodel_ext.data.intake.publish_rows",
+        "xmodel_ext.data._legacy_jsonl.read_rows",
+        "xmodel_ext.data._legacy_jsonl.check_data",
+        "batch.compare_pools (key/grams/MAX_PAIRS rule)"
+      ]
+    },
+    "sourceLock": {
+      "lock": "b1fdb177c9279b21790ec96d790cb78500814b63e2dcb4ddeb5da97818a840f2",
+      "denominators": {
+        "raw": 15719,
+        "families": 648,
+        "directed": 5214
+      },
+      "directions": [
+        "my-zh",
+        "zh-my"
+      ],
+      "pinRoles": [
+        "SEALED_TEST",
+        "FIT"
+      ]
+    },
+    "findingsCount": 11339,
+    "findingsKindCounts": {
+      "FILTER": 11339
+    },
+    "findingsLocatorsSample": [
+      {
+        "pool": "train_targeted_repair",
+        "line": 3999,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "751aa2a51c7a552d",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4000,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "86c4f056aa9f5d32",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4001,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "b356eaa2c7fae598",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4003,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "7f37718a5de98211",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4005,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "1a540016f6d20cbd",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4006,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "7ba1d210e807dae3",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4007,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "ab73bde713dd13ff",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4009,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "8aca94a51a8aaf75",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4011,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "4d9c16f3c7afe2cc",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4012,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "50ece3391cf8b9a3",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4013,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "656c1af5fc62c35c",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4015,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "2c3c41c142ffa17c",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4017,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "f42ce2ba2f7617b8",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4018,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "400340f34442f1bb",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4019,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "e6b4ab7990414dad",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4021,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "bb60411f16433d9f",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4023,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "39a983e525739af7",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4024,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "9a7a63cd30a6723d",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4025,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "6cff481d2779679f",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4027,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "43dfc472fead6122",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4029,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "1c67f30eb6d999c2",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4030,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "6750f5393d5b4581",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4031,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "c3c4040121c8f2de",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4033,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "4dc075d8646940d8",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4035,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "4ed2c5167d84d7e1",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4036,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "2cb26eb20508ac57",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4037,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "4a9dd4d0d1bda7df",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4039,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "a4d40bf68f808ce0",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4041,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "fc6f4a4401523e6b",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4042,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "1f2990b80d4ff0b9",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4043,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "4229492f8c45aa32",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4045,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "cb71e6feb69fc8e8",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4047,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "f102bfa0b3979417",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4048,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "1f86af3f1cae416e",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4049,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "9b762b56c78cb801",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4051,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "1d78ad47a67f48dd",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4053,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "c3a0d3813ebbdf84",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4054,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "5ef5febc3cc54916",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4055,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "7feca7c906b3e948",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4057,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "bc68750a468f5a5e",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4059,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "b6d793cd8c984aa7",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4060,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "3090d8cf1894f562",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4061,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "9ad9835aa06cd346",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4063,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "6902ce3b8beba58d",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4065,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "6269a8edd2cfd784",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4066,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "95a9bc198825d822",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4067,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "38a45e9980cf6c34",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4069,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "b3fde240e3403c06",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4071,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "3e6f0aeb4c704670",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4072,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "9ca4261ec348bc0d",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4073,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "9cdc8c2716e848fc",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4075,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "44a87280c599ee0b",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4077,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "19ccbc8b2013b358",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4078,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "e798514d83faf542",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4079,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "3c6ae79d714af28c",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4081,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "aa1c2ee70255946a",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4083,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "d3f6a284425ea6d6",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4084,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "f7a8774408afa143",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4085,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "bd73139b23101194",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4087,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "aaab7f1f2f9c6f9b",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4089,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "1cebd82ca9607c18",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4090,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "3da4526227edaffb",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4091,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "c3694704146fc754",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4093,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "144e9f838583ce13",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4095,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "287c495a893d4e28",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4096,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "381431fa18c7a62e",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4097,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "3772a1655d3705d8",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4099,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "de66ed7168fa9715",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4101,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "69f3682e6f76a704",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4102,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "6f85d85bb3a4f456",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4103,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "5522b48976776ec7",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4105,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "badf72a9f5091c0f",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4107,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "5cf6407ad8fb57bb",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4108,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "08c5375934bf9405",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4109,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "8ff268ce34db6728",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4111,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "f14e4734bb751020",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4113,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "fd9bf5f985d9b2a4",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4114,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "3789b5760f378415",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4115,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "d388a184f5904906",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4117,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "e2bb6b6db843321c",
+        "relatedCount": 0
+      }
+    ],
+    "sourceMappingCount": 5214,
+    "sourceMappingSample": [
+      {
+        "pool": "train_targeted_repair",
+        "line": 1,
+        "index": 0,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "1bc82f90eb905ed8eab782a9e1092369a8853206a0775b11f0f9bddc887da231",
+        "idDigest": "77b3c8f45f94901c"
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 2,
+        "index": 1,
+        "direction": "zh-my",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "1bc82f90eb905ed8eab782a9e1092369a8853206a0775b11f0f9bddc887da231",
+        "idDigest": "e0ce9bb42a0fd567"
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 3,
+        "index": 2,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "1bc82f90eb905ed8eab782a9e1092369a8853206a0775b11f0f9bddc887da231",
+        "idDigest": "1f05d9f2a70028e6"
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 4,
+        "index": 3,
+        "direction": "zh-my",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "1bc82f90eb905ed8eab782a9e1092369a8853206a0775b11f0f9bddc887da231",
+        "idDigest": "acfdc154ee25500b"
+      },
+      {
+        "pool": "train_targeted_repair",
+        "line": 5,
+        "index": 4,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "1bc82f90eb905ed8eab782a9e1092369a8853206a0775b11f0f9bddc887da231",
+        "idDigest": "6b340442b00629b4"
+      }
+    ]
+  },
+  "reimport": {
+    "addedRows": 0,
+    "ledgerSize": 4380,
+    "trainingRows": 4380,
+    "status": "FILTERED",
+    "sourceLockSame": true,
+    "publishedFileListUnchanged": true
+  },
+  "checks": {
+    "sealedZeroRead": true,
+    "mmDictShaUnchanged": true,
+    "reimportAddedZero": true,
+    "perPoolRawReconciles": true,
+    "trilingualUnadmittedRowsLocatable": true,
+    "mmDictUnadmittedLocatable": true,
+    "durationMsFirstAndReimport": 9827
+  }
+}

@@ -1,0 +1,32 @@
+# R11-B01 Implementation Map
+
+## Production code (source commit `b20f493f41035a0b9e823bcb561dbf2841a75715`)
+
+| Path | Responsibility |
+|---|---|
+| `packages/tally-data-business/src/r11/index.ts` | Subpath barrel (`r11/`) exporting `importR11Intake`, `parseIntakeManifest`, `createIntakeLedger` and DTO types. Root `packages/tally-data-business/src/index.ts` and `package.json` untouched (outside write set). |
+| `packages/tally-data-business/src/r11/intake.ts` | `parseIntakeManifest` (uses A01 `parseManifestJSON` strict duplicate-key / non-finite rejection + schema/pool/role validation); `importR11Intake` (spawns isolated `python -I -B cli.py` with minimal non-secret env; builds per-purpose `ArtifactPin[]` and `terminologyPins`; builds A01 `SourceLock` via `createSourceLock` and self-checks `parseSourceLock`; content-bound idempotent `IntakeLedger` with optional atomic `stateFile` persistence; independent TS readback of published shard files via `parseManifestJSON` and SHA-256 + sorted-ID digest comparison; 7-row `equivalence` table). |
+| `apps/tally-host/src/specialization/r11/intake/__init__.py` | Package marker docstring for the intake directory. |
+| `apps/tally-host/src/specialization/r11/intake/cli.py` | JSON-only stdin/stdout entry point for `python -I -B cli.py` (sets `sys.dont_write_bytecode = True`, inserts `specialization` and local dir into `sys.path`, parses via `xmodel_ext.contracts.loads` rejecting duplicate JSON keys and non-finite numbers). |
+| `apps/tally-host/src/specialization/r11/intake/core.py` | Read-only source/pool reader, `dir` trainer-pool admission contract (six flags `is True`, `fit.jsonl` SHA-256, non-empty `review.md` SHA-256 — mirrors `r42-queue-v1/plan.py` `admitted()`), `file` mode with expected SHA-256 and pool/source review binding, MM-Dict normalization into terminology-only stream, trilingual family-first assignment before direction expansion, row filters (`MISSING_REVIEW`, `RESPONSE_TOO_LONG`, `ROW_NOT_ADMITTED`, `DIRECTION_UNSUPPORTED`, `SOURCE_HASH_MISMATCH`, `ROLE_MISMATCH`, `INVALID_FIELD`, `SEALED_ROLE_IN_SOURCE` smuggle guard), chunked `quality.assess` (96 rows), cross-role family/near/exact/reverse/trilingual-source isolation using `batch.py` `key`/`grams`/`MAX_PAIRS`, sealed metadata-only pin path (zero filesystem touch for `SEALED_TEST` pools), sharded content-addressed publish via `publish_rows` and Python readback via `_legacy_jsonl.read_rows`/`check_data` + strict `loads`. |
+
+## Existing authorities reused (read-only imports, zero modifications)
+
+- **A01 DTOs** (`packages/tally-contracts/src/r11/` and `extensions.ts`): `ArtifactPin`, `SourceLock` (`createSourceLock`, `parseSourceLock`, `sha256`), `parseManifestJSON`, `canonical`. Root/teams exports unchanged.
+- **Data 0.2 screening** (`specialization/batch.py`): `key` (NFKC + casefold + whitespace removal), `grams` (3-grams), `MAX_PAIRS` (4096) and `compare_pools` comparison rule (`h.source` for same direction else `h.target`, exact or Jaccard ≥ 0.75 for len ≥ 6) reused for cross-role near/exact/reverse checks; fail-closed `ISOLATION_SCAN_TRUNCATED` blocker when `MAX_PAIRS` is hit.
+- **FIT quality screening** (`xmodel_ext/data/quality.py` `assess`): translation structural/script/length (`>4096` chars, surfaced as `RESPONSE_TOO_LONG` + original `INVALID_target` in `loaderReasons`)/duplicate/near/conflict checks. Original loader reason codes are preserved in every finding's `loaderReasons` while public canonical codes are in `reasons`.
+- **Content-addressed publish** (`xmodel_ext/data/intake.py` `publish_rows`) and **strict readback** (`xmodel_ext/data/_legacy_jsonl.py` `read_rows`, `check_data`): every published shard is written atomically by content hash (`os.link` no-overwrite) and re-read from disk; TS then independently re-reads every shard from `outputDir` and compares row counts, byte SHA-256 and sorted-ID SHA-256 against Python's readback.
+
+## Boundary and production wiring (owned by R11-G01, not silently claimed here)
+
+- `packages/tally-data-business/package.json` `exports` is `"./src/index.ts"` and `src/index.ts` is outside B01's `allowed_changes`. Callers currently import the new source subpath directly via relative path `packages/tally-data-business/src/r11/index.ts` (same pattern as A01 `packages/tally-contracts/src/r11/index.ts`). Adding a package export map entry and registering controlled Host operations/routes (`engineering.ts`, `state.ts`, `catalog.ts`) is **R11-G01 Host 接线及权限复核** per L3 DAG (`G01` depends on `B01`). This node delivers the pure business intake module + isolated Python loader bridge, tested through both.
+- Local Python entry uses stdlib + existing repository `specialization` modules only; no GPU, no torch/transformers load, no model, no queue access, no network calls.
+
+## Tests and evidence (separated)
+
+| Path | Content |
+|---|---|
+| `tests/v220/nodes/R11/B01/fixtures.mjs` | Deterministic synthetic Chinese/Myanmar sentences (trigram Jaccard ≤ 0.089 pairwise so clean fixtures never self-trigger near-match), trainer-pool `dir` builder, clean bundle with nonexistent-path sealed decoy pool. |
+| `tests/v220/nodes/R11/B01/intake.test.mjs` | 18 top-level tests (22 test points including 4 nested subtests): denominators/pins/SourceLock/readback, re-import idempotence on ledger and disk, cross-role family (FIT-DEV, FIT-RET, FIT-SEALED declared), near-duplicate, reverse pair, trilingual same-source (cross-pool and conflicting target), missing review/overlong/unadmitted exact line locators, trainer `dir` six-flag/review contracts, unadmitted trilingual, original loader reason preservation (`TARGET_SCRIPT_UNEXPECTED`), sealed smuggle guard + nonexistent/directory decoys, MM-Dict terminology-only and unadmitted dictionary, family-before-expansion + trainer direction filter, strict manifest parsing + hash drift, read-only `projectDir` non-mutation. |
+| `tests/v220/nodes/R11/B01/private-measure.mjs` | Explicit private measured test (non-glob filename; ENV_BLOCKED exit 1 without `TALLY_R11_PRIVATE_MANIFEST`, full import + re-import + sealed non-read + reconciliation assertions with env; writes sanitized receipt when `TALLY_R11_PRIVATE_RECEIPT` is set). |
+| `docs/versions/v2.2.0/r11/evidence/B01/` | JIT six files, `REPORT.md`, `PRIVATE_RECONCILIATION.md`, `results.json`, `canonical-example.json`, `private-receipts/`, re-runnable relative-path `private-manifests/` and `SHA256SUMS`. |
