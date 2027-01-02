@@ -1,0 +1,30 @@
+failures:
+  - id: C01-RED-0
+    phase: initial test wiring before implementation
+    exit_code: 1
+    observed: 0 pass / 1 file fail; ERR_MODULE_NOT_FOUND apps/tally-host/src/specialization/r11/worker/index.ts
+    disposition: expected RED; implemented persistent WorkerPort, fixed worker entry, ledger migration and recovery adapter
+  - id: C01-RED-1
+    phase: first implementation
+    exit_code: 1
+    observed: C01 6 pass / 1 fail; C01-06 settle TIMEOUT because worker-entry parsed resume integer fields from the resume object instead of its scalar property
+    disposition: corrected sourceEpoch/globalStep parsing; resumed attempt starts at step 2 and completes once
+  - id: C01-RED-2
+    phase: full R11 combined run
+    exit_code: 1
+    observed: R11 30 pass / 1 fail; C01-01 stderr contained Node 'unsettled top-level await' because the host-child fixture could exit when the event loop drained before the parent kill
+    disposition: host-child keeps an interval handle alive after durable launch and emits SUBMIT_DURABLE only after base submit committed identity to the Host ledger; parent kills after that marker. Three consecutive C01 runs 7/7 PASS
+  - id: R10-DEPS-RED
+    phase: public regression before module install
+    exit_code: 1
+    observed: R10 28 pass / 4 file fail; missing @kaicreator/domain-harness from engineering business; host typecheck failed on same package
+    disposition: copied exact pinned 0.11.11 vendor tarball into ignored dist/vendor and installed with pnpm offline; no manifest or lock change; R10 36/36 and both typechecks exit 0
+  - id: WEB-LAYOUT-RED
+    phase: full R11 web suite
+    exit_code: 0
+    observed: Web 140 pass / 44 skipped with pnpm isolated layout because esbuild was not resolvable from the test directory
+    disposition: reinstalled web dependencies with pnpm hoisted layout offline; generated pnpm lockfile removed; Web 184/184 pass / 0 skip and production build exit 0
+  - id: C01-GREEN
+    phase: final source-SHA rerun
+    exit_code: 0
+    observed: C01 7/7; R11 full 31/31 + Web 184/184 + build; R10 36/36 + typechecks; A02 38/38; runtime gate ok

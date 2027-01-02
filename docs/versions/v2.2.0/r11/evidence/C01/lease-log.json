@@ -1,0 +1,224 @@
+{
+  "task": "R11-C01",
+  "issue": 790,
+  "sourceSha": "f934cf59b46602a96b743f012feb32a508dbda01",
+  "sourceTree": "5f0c1f92200d2ea593307fd79a4425923ebe1911",
+  "scenarios": {
+    "c01-01-reconnect": {
+      "leases": [],
+      "leaseLog": [
+        {
+          "device": "cpu-one",
+          "epoch": 1,
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "event": "ACQUIRE",
+          "at": 1798861710235,
+          "expires": 1798861740232,
+          "detail": "{\"projectId\":\"p-one\"}"
+        },
+        {
+          "device": "cpu-one",
+          "epoch": 1,
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "event": "RELEASE",
+          "at": 1798861710888,
+          "expires": null,
+          "detail": "{\"outcome\":\"complete\"}"
+        }
+      ],
+      "checkpoints": [],
+      "consumption": []
+    },
+    "c01-02-contention": {
+      "leases": [],
+      "leaseLog": [
+        {
+          "device": "gpu-shared",
+          "epoch": 1,
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "event": "ACQUIRE",
+          "at": 1798861711028,
+          "expires": 1798861741025,
+          "detail": "{\"projectId\":\"project-a\"}"
+        },
+        {
+          "device": "gpu-shared",
+          "epoch": 1,
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "event": "RELEASE",
+          "at": 1798861712294,
+          "expires": null,
+          "detail": "{\"outcome\":\"failed\"}"
+        }
+      ],
+      "checkpoints": [],
+      "consumption": []
+    },
+    "c01-03-expiry-external": {
+      "leases": [],
+      "leaseLog": [
+        {
+          "device": "gpu-expiry",
+          "epoch": 1,
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "event": "ACQUIRE",
+          "at": 1798861712344,
+          "expires": 1798861712394,
+          "detail": "{\"projectId\":\"project-a\"}"
+        },
+        {
+          "device": "gpu-expiry",
+          "epoch": 1,
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "event": "EXPIRE",
+          "at": 1798861712844,
+          "expires": 1798861712394,
+          "detail": "{\"effect\":\"2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64\"}"
+        },
+        {
+          "device": "gpu-expiry",
+          "epoch": 1,
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "event": "RELEASE",
+          "at": 1798861714246,
+          "expires": null,
+          "detail": "{\"outcome\":\"failed\"}"
+        }
+      ],
+      "checkpoints": [],
+      "consumption": []
+    },
+    "c01-04-identity-fencing": {
+      "leases": [],
+      "leaseLog": [
+        {
+          "device": "cpu-one",
+          "epoch": 1,
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "event": "ACQUIRE",
+          "at": 1798861714350,
+          "expires": 1798861744349,
+          "detail": "{\"projectId\":\"p-one\"}"
+        },
+        {
+          "device": "cpu-one",
+          "epoch": 1,
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "event": "RELEASE",
+          "at": 1798861715658,
+          "expires": null,
+          "detail": "{\"outcome\":\"failed\"}"
+        }
+      ],
+      "checkpoints": [],
+      "consumption": []
+    },
+    "c01-05-fencing-writeback": {
+      "leases": [],
+      "leaseLog": [],
+      "checkpoints": [],
+      "consumption": []
+    },
+    "c01-06-checkpoint-resume": {
+      "leases": [],
+      "leaseLog": [
+        {
+          "device": "cpu-resume",
+          "epoch": 1,
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "event": "ACQUIRE",
+          "at": 1798861715871,
+          "expires": 1798861745870,
+          "detail": "{\"projectId\":\"project-a\"}"
+        },
+        {
+          "device": "cpu-resume",
+          "epoch": 1,
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "event": "RELEASE",
+          "at": 1798861716991,
+          "expires": null,
+          "detail": "{\"outcome\":\"failed\"}"
+        },
+        {
+          "device": "cpu-resume",
+          "epoch": 2,
+          "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
+          "event": "ACQUIRE",
+          "at": 1798861717053,
+          "expires": 1798861747052,
+          "detail": "{\"projectId\":\"project-a\"}"
+        },
+        {
+          "device": "cpu-resume",
+          "epoch": 2,
+          "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
+          "event": "RELEASE",
+          "at": 1798861717698,
+          "expires": null,
+          "detail": "{\"outcome\":\"complete\"}"
+        }
+      ],
+      "checkpoints": [
+        {
+          "id": "e41570e800c65ad6419ea1c8ca6918a4dabec1924ef0d2b753faaea5761973f2",
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "epoch": 1,
+          "global_step": 2,
+          "binding": "d77662ddee89bbdb8eb8a794d8ab504ff04e4a15ef6d0b142310f30c6fb84e40"
+        }
+      ],
+      "consumption": [
+        {
+          "id": "e41570e800c65ad6419ea1c8ca6918a4dabec1924ef0d2b753faaea5761973f2",
+          "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
+          "source_effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "epoch": 1
+        }
+      ]
+    },
+    "c01-07-cpu-parallel": {
+      "leases": [],
+      "leaseLog": [
+        {
+          "device": "cpu-a",
+          "epoch": 1,
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "event": "ACQUIRE",
+          "at": 1798861717870,
+          "expires": 1798861747868,
+          "detail": "{\"projectId\":\"project-a\"}"
+        },
+        {
+          "device": "cpu-a",
+          "epoch": 1,
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "event": "RELEASE",
+          "at": 1798861718608,
+          "expires": null,
+          "detail": "{\"outcome\":\"complete\"}"
+        },
+        {
+          "device": "cpu-b",
+          "epoch": 1,
+          "effect": "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0",
+          "event": "ACQUIRE",
+          "at": 1798861717897,
+          "expires": 1798861747895,
+          "detail": "{\"projectId\":\"project-b\"}"
+        },
+        {
+          "device": "cpu-b",
+          "epoch": 1,
+          "effect": "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0",
+          "event": "RELEASE",
+          "at": 1798861718674,
+          "expires": null,
+          "detail": "{\"outcome\":\"complete\"}"
+        }
+      ],
+      "checkpoints": [],
+      "consumption": []
+    }
+  }
+}

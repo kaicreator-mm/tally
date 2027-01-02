@@ -1,0 +1,26 @@
+{
+  "task": "R11-C01",
+  "issue": 790,
+  "claimComment": 8297580167,
+  "baseSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
+  "baseTree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
+  "sourceSha": "f934cf59b46602a96b743f012feb32a508dbda01",
+  "sourceTree": "5f0c1f92200d2ea593307fd79a4425923ebe1911",
+  "runtime": "Node.js v24.21.0",
+  "platform": "Windows win32 10.0.26300 x64",
+  "results": [
+    {"id":"C01","command":"node --experimental-strip-types --test \"tests/v220/nodes/R11/C01/*.test.mjs\"","exitCode":0,"discovered":7,"pass":7,"fail":0,"skip":0,"status":"PASS"},
+    {"id":"R11_FULL","command":"node scripts/v220/verify.mjs --task R11","exitCode":0,"discovered":31,"pass":31,"fail":0,"skip":0,"webDiscovered":184,"webPass":184,"contractsTypecheck":"PASS","webBuild":"PASS","status":"PASS"},
+    {"id":"R10_REGRESSION","command":"node scripts/v220/verify.mjs --task R10","exitCode":0,"discovered":36,"pass":36,"fail":0,"skip":0,"hostTypecheck":"PASS","contractsTypecheck":"PASS","status":"PASS","repair":"Installed pinned 0.11.11 SDK/ajv via pnpm offline after 28 pass / 4 file fail missing dependency; no lock change"},
+    {"id":"A02_REGRESSION","command":"node scripts/v220/verify.mjs --task A02","exitCode":0,"discovered":38,"pass":38,"fail":0,"skip":0,"status":"PASS"},
+    {"id":"TYPECHECK","command":"tsc --noEmit -p apps/tally-host/tsconfig.json && tsc --noEmit -p packages/tally-contracts/tsconfig.json","exitCode":0,"status":"PASS"},
+    {"id":"RUNTIME_GATE","command":"node scripts/v220/runtime-gate.mjs","exitCode":0,"ok":true,"findings":[],"status":"PASS"},
+    {"id":"BASELINE_RED","command":"node --experimental-strip-types --test \"tests/v220/nodes/R11/C01/*.test.mjs\"","exitCode":1,"discovered":1,"pass":0,"fail":1,"skip":0,"status":"EXPECTED_RED","reason":"missing specialization/r11/worker/index.ts"}
+  ],
+  "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml",
+  "evidence": ["fault-timeline.json","lease-log.json","process-checks.json"],
+  "physical": {"status":"NOT_RUN","reason":"CPU fixture and temporary SQLite; no GPU, training, browser, installation or production claim"},
+  "independentReview": {"status":"NOT_RUN","owner":"independent-validator"},
+  "woodpecker": {"status":"NOT_RUN","owner":"exact-SHA pipeline after push"},
+  "taskLearning": "Persist submit intent/lease before detached launch; identity file is the durable rendezvous; terminal completion requires observed result plus OS exit; reject stale fencing epoch at executeOnce and consume checkpoints once; lease expiry only triggers reconciliation, never preemption."
+}
