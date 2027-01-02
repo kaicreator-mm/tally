@@ -1,0 +1,38 @@
+failures:
+  - id: D01-RED-0
+    phase: initial tests before implementation
+    exit_code: 2
+    observed: >-
+      entry.py absent (python could not open the file), r11/index.ts absent (mapping import failed);
+      the four training behavior tests failed with the absent entry and mapping tests failed at import.
+      No test was counted as passed at this stage.
+    disposition: expected RED; implemented the RunSpec mapper and fixed-worker adapter inside the granted write set
+  - id: D01-PARTIAL-GREEN
+    phase: archived session partial implementation
+    exit_code: 0
+    observed: >-
+      6 tests discovered / 6 passed after the first adapter implementation; audit then found the backend
+      receipt did not bind the worker file digest, environment digest or Python version, and reload receipt
+      lacked base/tokenizer fields, and negative coverage lacked fit/DEV/scheduler/RNG content and reload tamper.
+    disposition: added workerDigest/environmentDigest/recovery to the backend receipt, base/tokenizer/adapter
+      to reload output, and three further tests; no existing assertion was weakened
+  - id: D01-GREEN
+    phase: final local rerun
+    exit_code: 0
+    observed: >-
+      D01 9/9, R11 full 33/33 plus contracts typecheck and Web 184/184 plus production build,
+      R10 36/36 plus Host/Contracts typecheck, A02 38/38, runtime gate ok=true with no findings.
+    disposition: PASS for the stated local Windows Node 24 / Python 3.14.6 fixture tuples only
+  - id: D01-DEPENDENCY-SETUP
+    phase: local regression dependency setup
+    exit_code: 0
+    observed: >-
+      Fresh worktree had no node_modules and no vendor tarball; pinned Domain Harness core
+      0.11.11 tarball SHA-256 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3 was
+      reused from the existing sibling worktree into ignored dist/vendor paths, then installed with pnpm
+      offline from the local store. pnpm created pnpm-lock.yaml files despite --lockfile=false; they were
+      removed and no package-lock.json was changed.
+    disposition: runtime dependencies available for regression; lockfiles unchanged; no dependency committed
+notes:
+  - No test was skipped or deleted to reach green.
+  - Physical GPU/1.8B, installed Host/browser and independent review are NOT_RUN by this builder.

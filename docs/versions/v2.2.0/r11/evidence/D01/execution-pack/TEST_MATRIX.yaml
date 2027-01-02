@@ -1,0 +1,39 @@
+profile: concern
+runtime: Node.js v24.21.0 / npm 11.19.0 / Python 3.14.6 / Windows win32 10.0.26300 x64
+source_sha: 3df15295352e1a46ee041246480b99c572472932
+cases:
+  - id: D01-FOCUSED
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/D01/*.test.mjs"
+    expected: 9 discovered / 9 pass / 0 fail / 0 skip
+    result: PASS
+  - id: R11-FULL
+    command: node scripts/v220/verify.mjs --task R11
+    expected: 33 discovered (A01 24 + D01 9) / 33 pass; contracts typecheck PASS; Web 184/184 PASS; Web build PASS
+    result: PASS (exit 0, discovered 33, passed 33, failed 0, skipped 0)
+  - id: R10-REGRESSION
+    command: node scripts/v220/verify.mjs --task R10
+    expected: 36 discovered / 36 pass; Host and Contracts typecheck PASS
+    result: PASS (exit 0, discovered 36, passed 36, failed 0, skipped 0)
+  - id: A02-CONTRACTS-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/A02/*.test.mjs"
+    expected: 38 discovered / 38 pass / 0 fail / 0 skip
+    result: PASS
+  - id: D01-TYPECHECK
+    command: node <existing-typescript>/bin/tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --target ES2022 --module NodeNext --moduleResolution NodeNext packages/tally-model-business/src/r11/index.ts
+    expected: exit 0 (TypeScript 5.7.2 reused; no dependency or lockfile change)
+    result: PASS
+  - id: RUNTIME-GATE
+    command: npm run verify:runtime
+    expected: ok=true, findings=[]
+    result: PASS
+  - id: WEB-TEST
+    command: npm --prefix apps/tally-web test
+    expected: 184 discovered / 184 pass / 0 fail / 0 skip
+    result: PASS
+  - id: DEPENDENCY-INSTALL
+    command: pnpm install --ignore-scripts --prefer-offline (packages/tally-contracts, apps/tally-host, packages/tally-engineering-business); pnpm install --config.node-linker=hoisted --ignore-scripts --prefer-offline (apps/tally-web)
+    expected: exit 0 from local pnpm store and pinned Domain Harness core 0.11.11 tarball; no package.json/package-lock change and no committed pnpm lockfile
+    result: PASS
+physical: NOT_RUN - no GPU, real Hy-MT3 1.8B weights, real translation quality, installation or V100 recovery; R11-I01 remains GPU/NOT_RUN
+independent_review: PENDING - builder does not self-sign; Draft PR #802 requires independent exact-SHA review
+woodpecker: read back separately from exact source/evidence commits; builder does not infer CI PASS from local results
