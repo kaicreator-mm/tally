@@ -37,6 +37,28 @@ Additional confirmed defects from review tail:
 - `messageId` idempotency lookup in `submitChatInput` was global by `messageId` only (cross-user/project collision DoS); manual cards synthesized `messageId = 'manual:' + entryId` colliding with chat messageIds in `revokeSourceRef` and summary joins; `entryId` type not validated (`entryId: ''`, numbers or JSON-shape collisions with content mode).
 - `INTERACTION_TRACE.json` step `confirmWithRevokedAuth` created a manual proposal on a discarded throwaway state and then confirmed that nonexistent proposalId on `s`, producing `PROPOSAL_NOT_FOUND` and `cardStatus: undefined` instead of testing revoked authorization on a real pending card.
 
+## Round 2 — Independent Re-review FAIL on source `15b4e4af` / head `fe80711b`
+
+- Reviewed Round-2 source commit: `15b4e4af7a693266f8a5504a8cf3653a688fe534` (tree `03555381ed5aae346d3797013e2a82e870e89323`).
+- Reviewed Round-2 evidence / branch head: `fe80711bf3b11002b615e9363ab185cdc031cb35` (tree `a20bad6c33d39c3328c79934b05c031dd0fdf4a7`), Draft PR #805.
+- Historical CI fact (does NOT override review FAIL): Woodpecker `ci/woodpecker/pr/ci` pipeline #1187 (`https://ci.kaicreator.com/repos/12/pipeline/1187/1`) reported GitHub status `SUCCESS` on head `fe80711b` (status context startedAt `2027-01-02T04:52:24Z` read back from GitHub). CI green never implies review PASS.
+- **Independent re-review verdict: FAIL** (1 P1 + P2 items + P3 items). Original FAIL wording preserved verbatim below (delivered out-of-band to builder session):
+
+> F01 Round-2 复审仍有 P1：TaskChatPanel 在 await 后 commit(res.state) 用旧快照整棵覆盖，乱序 resolve 会让兄弟卡 consumed→pending、丢 receipt 并重复 create。请改 confirmCard 在最新 stateRef.current/函数式 setState 上按 proposalId 局部合并，所有在途 mutation 串行/rebase，新增双卡乱序真实 Chromium 测试，确保两卡都 consumed、两 receipt 都在、每 proposal create 恒1次。同步修 P2：OPEN_EXISTING 无可见性信息默认拒绝；listProjectProposals/UI expiresAt/grant 投影统一 checkScopeAuth；revokeSourceRef find 加 userId/grantId/epoch。修 P3：同 entryId 不同 values 冲突、ASCII 逗号拆分、withdrawSummary expiresAt、浏览器 taskId 属性断言和“浏览器内异步测试 TaskPort”措辞。保留 FAIL，提交推送新 HEAD，不合并，并请求复审。
+
+### Builder root-cause confirmation for Round-2 FAIL (checked before editing)
+
+- **P1 confirmed**: `TaskChatPanel.tsx` `confirmCard` awaited `confirmProposal(stateRef.current, ...)` and then called `commit(res.state)` where `commit` did `setState(next)` directly from the pre-await snapshot. Two concurrent confirms A (slow) and B (fast) both computed from the same pending-both state S0; B resolves first (B consumed + receipt B), then A resolves with `resA.state` built from S0 (A consumed, B still `pending`, only receipt A) and `commit(resA.state)` overwrites the whole tree, reverting B to `pending` and dropping receipt B; subsequent click on B calls `taskPort.createOrGet` a second time. Also `applyFields`/`sendChat`/`submitManual`/`archiveToday`/`withdraw` used full-state replacement via `commit`, and duplicate in-flight clicks on different cards had no rebase/merge against latest `stateRef.current`.
+- **P2 confirmed**:
+  1. `confirmProposal` `OPEN_EXISTING` only denied when `hasTrackedVisibility && !visibleEntry`, so a proposal with NO visibility info anywhere (`state.visibleTasks` empty and `input.visibleTasks` omitted, e.g. manual `targetTaskId`) was allowed to open.
+  2. `listProjectProposals` used ad-hoc checks (ignored `auth.revoked`, `auth.expiresAt` via `checkScopeAuth`, `grantId`/`grantEpoch` and compared `versionId` against `auth.versionId` instead of state scope); `proposalCardViews` did its own divergent filtering (showed revoked cards with a custom status instead of applying `checkScopeAuth`, and did not filter out old-grant cards).
+  3. `revokeSourceRef` looked up `state.messages.find(m => m.messageId === ... && m.projectId === ... && m.versionId === ...)` WITHOUT `userId`/`grantId`/`epoch` in `find`, then checked triple on that first match — so when two users (or grants) share the same `messageId` string, the later owner's legitimate revocation hits the earlier owner's record and is wrongly denied (`AUTH_DENIED`).
+- **P3 confirmed**:
+  1. `createManualProposal` with an existing `entryId` but different `values`/`templateId` either silently returned `{ok:true, code:'ALREADY_EXISTS'}` with the old values or (for different `templateId` where `proposalId` hash differed) created a second card with the same `entryId`, never reporting a conflict.
+  2. `segmentText` did not split on ASCII comma `,` (only `，`).
+  3. `withdrawSummary` checked `auth.revoked` manually instead of `checkScopeAuth` — so `auth.expiresAt <= now` (expired authorization) could still withdraw summaries; summaries also had no optional `expiresAt` filter.
+  4. Browser assertions read `data-opened-task` off `<article>` in one place (fixed in R2) and lacked a strict assertion comparing DOM `data-task-id` attribute directly to the port-returned `taskId` on both cards; browser capture/report copy called the page-local mock port `真实异步 TaskPort` / `真实 TaskPort` instead of explicitly naming it “浏览器内异步测试 TaskPort（页面内 test double，非真实 Host 持久化后端）”.
+
 ## Remediation rounds (appended below — builder evidence only, not independent verdicts)
 
-Round 2 builder remediation evidence is recorded in `REPORT.md`, `execution-pack/FAILURE_MATRIX.yaml`, `execution-pack/TEST_MATRIX.yaml`, `results.json` and the browser artifacts under `browser/` after implementation and local verification complete. Status remains subject to independent re-review (`独立复审`).
+Round 3 (post Round-2 review FAIL) and Round 2 builder evidence are recorded in `REPORT.md`, `execution-pack/FAILURE_MATRIX.yaml`, `execution-pack/TEST_MATRIX.yaml`, `results.json` and the browser artifacts under `browser/` after implementation and local verification complete. Status remains subject to independent re-review (`独立复审`).

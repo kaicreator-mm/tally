@@ -1,6 +1,6 @@
-# R11-F01 Implementation Map (Round-2 remediated, source `15b4e4af`)
+# R11-F01 Implementation Map (Round-2 remediated, source `f2a76b50`)
 
-Base: `796109fbe8d65eca8878c380c81cccf7c06eba9b` (`version/v2.2.0` with A01 #801). Remediated source/test commit: `15b4e4af7a693266f8a5504a8cf3653a688fe534` (tree `03555381ed5aae346d3797013e2a82e870e89323`). Round-1 candidate `4791d937` (reviewed FAIL) is preserved in Git history and `../REVIEW_HISTORY.md`.
+Base: `796109fbe8d65eca8878c380c81cccf7c06eba9b` (`version/v2.2.0` with A01 #801). Remediated source/test commit: `f2a76b5089b3250601feb682b8536e6013605331` (tree `7f40d750de5919e75245076b2df194559e8a1835`). Round-1 candidate `4791d937` (reviewed FAIL) is preserved in Git history and `../REVIEW_HISTORY.md`.
 
 ## Production modules (`packages/tally-engineering-business/src/r11/`)
 
@@ -35,3 +35,12 @@ Base: `796109fbe8d65eca8878c380c81cccf7c06eba9b` (`version/v2.2.0` with A01 #801
 - G01/H01 MUST pass `taskPort` (an object implementing async `createOrGet` / `openExisting` against real Host APIs with idempotency keys) into `TaskChatPanel` and `confirmProposal`. F01 intentionally refuses to fabricate task creation without one.
 - G01/H01 MUST pass current `AuthContext` (`userId`, `grantId`, `epoch`, `projectIds`, `versionId`, `revoked`, `expiresAt`, `revokedRefs`) and current `r14` bindings (or `null`). R14 bindings loaded from an external checkout must supply `pin.commit` and all 9 `digests` matching `R14_FILE_SHA256` to run in `CONNECTED_R14_1`; otherwise UI and state explicitly report `PARTIAL_NO_R14`.
 - Failure handling per L3 unchanged: unaccepted F01 outputs remain confined to F01 paths and never wired into legacy flows by this PR; rollback is reverting the F01 PR with no old locks or persistent state touched.
+
+## Round-3 delta map (source `f2a76b5089b3250601feb682b8536e6013605331`)
+
+- `view.ts`: `proposalCardViews` now gates via shared `checkScopeAuth` and identical grant/expiry filter as `listProjectProposals`; adds pure idempotent merge helpers `mergeProposalOutcome` (per-proposal card replace + receipt dedupe + audit JSON dedupe), `mergeAppendOutcome` and `mergeSummaryOutcome`. `dailySummaryViews` respects optional `summary.expiresAt` for `canWithdraw`.
+- `TaskChatPanel.tsx`: replaces `commit(next)` whole-state replacement with `commitMerged(producer)` (`setState(prev => ...)` updating `stateRef.current`), `inflightRef` Map sharing in-flight `confirmProposal` promises per proposal, auth-key drift guard after `await`, `useEffect` `onStateChange` on committed `state`, `data-task-id` attributes on opened-task badge and article, and neutral TaskPort wording.
+- `chat.ts`: ASCII `,` added to delimiter regex; `OPEN_EXISTING` requires a concrete `visibleEntry` (no-visibility defaults to `TARGET_NOT_VISIBLE`); `createManualProposal` returns `ENTRY_ID_CONFLICT` on same `entryId` with different canonical values/template/target; `listProjectProposals` delegates authorization to `checkScopeAuth` and filters exact grant triple + expiry.
+- `memory.ts`: `revokeSourceRef` `.find` predicate includes `userId`/`grantId`/`epoch`; `withdrawSummary` delegates to `checkScopeAuth` (enforces `auth.expiresAt`); `archiveDailySummary` accepts `ttlMs` and sets `summary.expiresAt`, honored by `activeSummariesFor`.
+- `types.ts`: `DailySummary.expiresAt?: number`.
+- Tests: new `tests/v220/nodes/R11/F01/review-round2-p2p3.test.mjs`; `browser-harness.tsx` adds `delaysByMatch`, `__portResolveOrder` and `__lastChatState`; `browser_runner.py` adds `run_out_of_order_check` (modes `test` and `p1`) and strict `data-task-id` assertions plus 7th screenshot `07-zh-out-of-order-two-consumed.png`; `component-mount.test.mjs` adds dedicated P1 test (2 browser tests total); `view.test.ts` adds merge idempotency unit test and unified `checkScopeAuth` test.

@@ -4,7 +4,8 @@
 - Integration target: `version/v2.2.0`; PR #805 (**Draft**, base `version/v2.2.0`, no merge, no self-signed review).
 - Integration base: `796109fbe8d65eca8878c380c81cccf7c06eba9b`, tree `fa06378dcac8e41396494f5b4140bbe2fc0ef622` (merge of A01 #801, matches Claim `expected_base_sha`).
 - Round-1 source/test candidate (reviewed **FAIL**): `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3` / tree `4d7c42b0f5ad92b117473b65f38ce6d24f019016`, evidence head `cd6733f5804a72a059e12a2da8717576b92f709f`. Original FAIL is preserved in `../REVIEW_HISTORY.md` and must never be overwritten.
-- Round-2 remediated source/test commit: `15b4e4af7a693266f8a5504a8cf3653a688fe534`, tree `03555381ed5aae346d3797013e2a82e870e89323`.
+- Round-2 source commit (`15b4e4af...` — Round-2 independent re-review **FAIL**, preserved in `../REVIEW_HISTORY.md` along with Round-1 FAIL).
+- **Round-3 remediated source/test commit (current)**: `f2a76b5089b3250601feb682b8536e6013605331`, tree `7f40d750de5919e75245076b2df194559e8a1835`.
 - Claim: #793 comment `8297583055` (`dispatch_id: tally-v220-r11-f01-builder-20270102-k3`). ADS 4.18.0 pin `2c395c55569fe2edf3f4135f12d3d069e526d0b7`, `F1_BOUNDED_IMPLEMENTATION`.
 - Allowed write set (strict, unchanged from Issue #793 contract):
   - `apps/tally-web/src/features/v220/engineering/r11/chat/`
@@ -39,3 +40,23 @@ Additional remediated invariants:
 ## Completion boundary
 
 Local Node 24 tests (including real local Chromium mount), Web tests, R11 verify, typechecks, production build, runtime gates and real local screenshots/video passing are builder-local evidence only. Independent re-review and independent `concern` validation remain required and are **not** self-signed. PR stays Draft and unmerged.
+
+## Round-3 binding contract additions (from Round-2 review FAIL)
+
+1. **UI concurrency safety (P1)**:
+   - `TaskChatPanel` never calls `commit(res.state)` with a pre-await snapshot. All state mutations commit via functional `setState(prev => producer(prev))` using pure, **idempotent** merge functions exported from `view.ts`:
+     - `mergeProposalOutcome(latest, outcome, proposalId, auditFromIndex)` replaces ONLY the card with `proposalId` from `outcome`, appends task receipts for `proposalId` that are not already in `latest.tasks` (dedupe by `proposalId`), and merges only new audit entries (dedupe by canonical entry JSON). Sibling cards' statuses and all existing receipts are untouched.
+     - `mergeAppendOutcome` (propose/manual creation) appends new proposals/messages/receipts without reverting any existing card.
+     - `mergeSummaryOutcome` (archive/withdraw) updates summaries by `summaryId` and applies only non-destructive proposal invalidation/expiry to non-consumed cards.
+   - `confirmCard` shares the in-flight Promise per `proposalId` (`inflightRef` Map), so duplicate invocations for one proposal while awaiting share one port call. After `await`, if `auth.revoked` or the auth/grant key changed during flight, the stale result is discarded (`AUTH_GRANT_CHANGED`) and never overwrites newer state.
+   - Observer callback `onStateChange` fires from `useEffect` on committed React `state` (so external observers see true post-merge state, not pre-merge outcome branches).
+   - Required browser proof: two cards confirmed back-to-back in one JS tick with slow port (350 ms) and fast port (20 ms) resolve in order `[fast, slow]` (`window.__portResolveOrder` verified), and BOTH end `consumed` in DOM and committed React state, BOTH receipts are present (`tasks.length === 2`), and after additional double-click on a card `create` count per proposal stays **exactly 1**.
+2. **P2**:
+   - `OPEN_EXISTING` requires `visibleEntry` in effective visibility (`input.visibleTasks` else `state.visibleTasks`) and no `dispatchBlock`; with NO visibility information anywhere it returns `ok:false, code:'TARGET_NOT_VISIBLE'` and does not consume or call port.
+   - `listProjectProposals` and `proposalCardViews` both call `checkScopeAuth(input.auth, projectId, state.versionId, input.now)` (returning `[]` on failure) and apply the identical filter (`userId`, `projectId`, `versionId`, `grantId`, `grantEpoch`) and expiry rule (`now >= expiresAt` -> expired). Root UI still renders revoked banner via `authBanner` and disables write controls via `props.auth.revoked`.
+   - `revokeSourceRef` looks up source message with `userId`, `grantId`, `epoch` INSIDE the `.find` predicate, so multiple users/grants sharing a `messageId` string each find their own record; no match returns `ok:false, code:'SOURCE_NOT_FOUND'` with state unchanged.
+3. **P3**:
+   - `createManualProposal` with an existing `entryId` in the same `(user, project, version, grant triple)` scope and different `values` (canonical SHA-256 compare), `templateId` or `targetTaskId` returns `{ok:false, code:'ENTRY_ID_CONFLICT'}` leaving original card and list untouched; identical retry remains `ok:true` idempotent.
+   - Segmentation splits on ASCII comma `,` in addition to `，`/`;`/`and` with contiguous spans.
+   - `withdrawSummary` uses `checkScopeAuth` (enforcing `now`, `auth.revoked`, **`auth.expiresAt`** and scope) plus triple ownership; summaries accept optional `ttlMs` producing `summary.expiresAt` which excludes summaries from `listDailySummaries`/`continueCrossDay` and `canWithdraw` once `now >= expiresAt`.
+   - DOM exposes `data-task-id` on `<article>` and `<p data-opened-task data-task-id>` when opened; browser assertions compare `data-task-id` directly to the port-returned `taskId`. Port terminology in browser evidence is explicitly **“浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）”** and UI strings use neutral “配置的 TaskPort”.

@@ -1,0 +1,43 @@
+context=Round-3 remediation RED after Round-2 independent re-review FAIL (candidate 15b4e4af / head fe80711b; original FAIL in REVIEW_HISTORY.md)
+exit_code=1
+command=node --experimental-strip-types --test apps/tally-web/src/features/v220/engineering/r11/chat/view.test.ts
+node=v24.21.0
+note=Includes dedicated P1 real-Chromium out-of-order two-card test failing on Round-2 code (only 1 card remains consumed after slow card resolves last), P2/P3 business counterexamples, and updated view.test.ts checkScopeAuth projection test.
+
+✔ capabilityBanner explicitly labels PARTIAL_NO_R14 in zh and en (1.8447ms)
+✔ proposalCardViews shows two independent cards, missing fields and disables confirm until ready/expired (7.6839ms)
+✔ proposalCardViews never leaks another user or project cards (1.2466ms)
+✔ manualEntryFields exposes deterministic schema fields with enum options and labels (0.5781ms)
+✔ dailySummaryViews renders source provenance, clue-only notice and withdraw affordance (0.6313ms)
+✖ revoked auth UI projection: unified checkScopeAuth yields empty card projection and withdraw disabled (2.7517ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 315.6101
+
+✖ failing tests:
+
+test at apps\tally-web\src\features\v220\engineering\r11\chat\view.test.ts:85:1
+✖ revoked auth UI projection: unified checkScopeAuth yields empty card projection and withdraw disabled (2.7517ms)
+  AssertionError [ERR_ASSERTION]: proposalCardViews shares checkScopeAuth with listProjectProposals and returns empty on revoked
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/apps/tally-web/src/features/v220/engineering/r11/chat/view.test.ts:90:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

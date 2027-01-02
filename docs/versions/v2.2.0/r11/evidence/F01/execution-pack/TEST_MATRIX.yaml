@@ -1,106 +1,88 @@
 schema: tally-r11-jit-test-matrix-v1
 task_id: R11-F01
-source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
-source_tree: 03555381ed5aae346d3797013e2a82e870e89323
-prior_review_fail_ref: ../REVIEW_HISTORY.md
+source_sha: f2a76b5089b3250601feb682b8536e6013605331
+source_tree: 7f40d750de5919e75245076b2df194559e8a1835
+round: 3
+prior_review_fail_ref: ../REVIEW_HISTORY.md (Round-1 and Round-2 FAILs preserved verbatim)
 red_records:
-  round0_original_red_node: ../RED_NODE.txt (exit 1, 3 files ERR_MODULE_NOT_FOUND, 0 pass)
-  round0_original_red_web: ../RED_WEB.txt (exit 1)
-  round2_review_counterexamples_red: '../RED_REVIEW_R1_NODE.txt (exit 1, 70 tests: 43 pass / 27 fail / 0 skipped — all 27 failures are new review counterexamples failing against Round-1 code)'
-matrix:
-- review_item: 1 中文逗号/英文 and 双意图拆卡
+  round0_red_node: ../RED_NODE.txt (exit 1, original RED)
+  round0_red_web: ../RED_WEB.txt (exit 1, original RED)
+  round2_counterexample_red_node: '../RED_REVIEW_R1_NODE.txt (exit 1, 70 tests: 43 pass / 27 fail / 0 skip)'
+  round3_review_p1p2p3_red_node: '../RED_REVIEW_R2_NODE.txt (exit 1, 81 tests: 71 pass / 10 fail / 0 skip — includes dedicated real Chromium P1 out-of-order test failing because only 1 card stayed consumed)'
+  round3_review_red_web: '../RED_REVIEW_R2_WEB.txt (exit 1, view.test.ts 6 tests: 5 pass / 1 fail on unified checkScopeAuth projection)'
+round3_review_items:
+- item: P1 TaskChatPanel stale whole-state overwrite after await / out-of-order resolve
+  fix_summary: Functional setState(prev=>merge(prev)) with idempotent mergeProposalOutcome / mergeAppendOutcome / mergeSummaryOutcome in view.ts; confirmCard rebases by proposalId, shares in-flight Promise per proposal, ignores stale result if authKey changed during flight, notifies onStateChange via useEffect on committed state.
   tests:
-  - 'review-regressions.test.mjs: [review1][manual / real R14.1] Chinese comma / English and two cards (+ brand no-split)'
-  - 'browser_runner.py Scenario 1: real mounted Chromium Chinese comma and English and -> 2 cards'
+  - 'component-mount.test.mjs dedicated P1 test (browser_runner.py --mode p1): slow 350ms vs fast 20ms async test port -> resolveOrder [fast, slow], both cards consumed in DOM and __lastChatState, 2 receipts, data-task-id == port taskIds, re-click double-click create per proposal == 1'
+  - component-mount.test.mjs full --mode test includes Scenario 1b out-of-order check
+  - view.test.ts mergeProposalOutcome rebases out-of-order sibling confirmations idempotently (runs in Web suite and CI without browser)
+  status: PASS (P1 RED failed on Round-2 code with consumed count timeout)
+- item: P2-1 OPEN_EXISTING 无可见性信息默认拒绝
+  tests:
+  - 'review-round2-p2p3.test.mjs [r3-openvis] manual and real R14: no visibility anywhere -> ok:false TARGET_NOT_VISIBLE, card pending, 0 openExisting calls; with visibleTasks -> opens'
   status: PASS (RED failed before fix)
-- review_item: 2 强制 userId+grantId+epoch 隔离 / 禁越权撤销与跨 grant 重归档
+- item: P2-2 listProjectProposals/UI expiresAt/grant 投影统一 checkScopeAuth
   tests:
-  - '[review2][manual & real R14.1] revokeSourceRef cross-user / cross-grant / nonexistent pre-poisoning denied'
-  - '[review2] archiveDailySummary cross-grant re-archive CROSS_GRANT_REARCHIVE + only own triple sources'
-  - '[review2] continueCrossDay user/grant tasks, pendingCards, summaries isolation'
+  - 'review-round2-p2p3.test.mjs [r3-scope]: revoked, version mismatch, auth.expiresAt expired, invalid grant all return [] in BOTH listProjectProposals and proposalCardViews; cross-grant cards excluded; same-grant IDs identical; expiry status consistent at now === expiresAt'
+  - view.test.ts unified checkScopeAuth revoked/expired projection
+  - 'browser Scenario 4: revoked -> 0 proposal articles, 0 summary rows, all write buttons disabled, revoked banner visible'
   status: PASS (RED failed before fix)
-- review_item: 3 R14 六探针 + 9 模块闭包摘要必检 + 缓存不穿透 + planMemory 失败不虚报 connected
+- item: P2-3 revokeSourceRef find 加 userId/grantId/epoch
   tests:
-  - 'r14-adversarial.test.mjs: 9-module closure pinned, missing map/missing graph/tampered closure digests rejected'
-  - six individual capability mutants + planMemory ignores revocation mutant + assessData SHAPE swallowing mutant
-  - 'cache non-penetration: frozen report mutation + in-place bindings/digest mutation after cached success'
-  - planMemory runtime throw & hallucinated selectedRefs -> ok:false / R14_PLAN_MEMORY_FAILED / r14Connected:false / PARTIAL_NO_R14 / summaries:[]
-  status: PASS (5/5 RED failed before fix)
-- review_item: 4 R14/手动切换 values/r14Doc 同步、手动始终可用且连接真实
-  tests:
-  - '[review4] R14 -> manual -> R14 keeps values/r14Doc deep-equal and maxSteps 48 (never stale 24)'
-  - '[review4] manual-created card later handled by R14 and manual confirm reporting r14Connected false'
-  - 'browser_runner.py: R14 -> PARTIAL_NO_R14 -> manual card -> CONNECTED_R14_1 banner transitions'
+  - 'review-round2-p2p3.test.mjs [r3-revfind]: u1 and u2 share messageId dup-msg-id -> u2 self-revoke succeeds and only invalidates u2 card (u1 stays pending); u1 self-revoke then succeeds too'
   status: PASS (RED failed before fix)
-- review_item: 5 TaskPort async / UI 必传真实 port / 无 port 不伪造 / 异步失败不消费
+- item: P3-1 同 entryId 不同 values 冲突
   tests:
-  - '[review5][manual & real R14.1] confirmProposal returns Promise; no port -> TASK_PORT_REQUIRED + pending'
-  - async port rejection TASK_PORT_FAILED + pending + retry success; invalid return rejected; sync port works; OPEN_EXISTING requires openExisting
-  - 'browser_runner.py: real async port in Chromium; rapid double synchronous click -> exactly 1 create call; failNext async rejection leaves card pending in DOM; missing taskPort shows TASK_PORT_REQUIRED with zero openedTask'
-  status: PASS (6/6 unit RED failed before fix; UI browser verified)
-- review_item: 6 真实组件挂载交互 + 中文截图/录像
-  tests:
-  - 'component-mount.test.mjs: esbuild real bundle + Chromium createRoot mount + 13 Playwright assertion groups (runs inside F01 *.test.mjs and verify.mjs --task R11; 0 skipped)'
-  - browser/screenshots/01..06 Chinese PNGs (visually inspected)
-  - browser/task-chat-interaction-zh.mp4 (H.264 yuv420p 1360x1060, ~10.44s, ffprobe verified; frame extracted and visually inspected)
-  - browser/BROWSER_INTERACTION_LOG.json (real DOM steps, screenshots and video SHA-256)
-  status: PASS (screenshots/video now real artifacts, no longer NOT_RUN)
-- review_item: 另修 OPEN_EXISTING 可见性和真实 phase/status
-  tests:
-  - '[open-existing][manual & real R14.1] active/running target -> receipt phase active status running; confirm with visibleTasks:[] -> TARGET_NOT_VISIBLE and no port open call; completed target keeps completed status; live revision 7 passed'
+  - 'review-round2-p2p3.test.mjs [r3-entry]: same entryId different values or template -> ok:false ENTRY_ID_CONFLICT, original card unchanged and no extra card; same values idempotent'
   status: PASS (RED failed before fix)
-- review_item: 另修 NaN 时间
+- item: P3-2 ASCII 逗号拆分
   tests:
-  - '[NaN-time] NaN, +/-Infinity, -1, 1.5, string and undefined now rejected everywhere with state unchanged and 0 port calls; NaN expiresAt fails closed; localDateOf(NaN) throws'
+  - 'review-round2-p2p3.test.mjs [r3-ascii-comma] manual & real R14: Chinese and English inputs separated by ASCII comma , yield 2 cards (train + intake)'
   status: PASS (RED failed before fix)
-- review_item: 另修撤权 UI 投影
+- item: P3-3 withdrawSummary expiresAt
   tests:
-  - 'view.test.ts: revoked auth UI projection test (effectiveStatus revoked, disabled, canWithdraw false)'
-  - 'browser_runner.py Scenario 4 + screenshot 05: revoked banner, data-auth-revoked=true, all writes disabled, zero summary rows'
-  status: PASS
-- review_item: 另修 message/entryId 碰撞
-  tests:
-  - '[collision] cross-user same messageId independent; chat messageId manual:entry-X revocation does not touch manual entryId entry-X card; entryId 123 / empty rejected'
+  - 'review-round2-p2p3.test.mjs [r3-withdraw-exp]: withdrawSummary with expired auth.expiresAt <= now returns ok:false and keeps summary active; summary ttlMs sets summary.expiresAt excluded at now >= expiresAt in listDailySummaries/continueCrossDay; dailySummaryViews canWithdraw false for expired summary'
   status: PASS (RED failed before fix)
-- review_item: 另修错误 INTERACTION_TRACE
+- item: P3-4 浏览器 taskId 属性断言与“浏览器内异步测试 TaskPort”措辞
   tests:
-  - 'capture-browser-evidence.mjs assertion-verified trace: step 8 uses real pending manual card existing in state -> ok:false code AUTH_REVOKED cardStatus invalidated; cross-referenced media hashes verified'
-  status: PASS
-- review_item: 既有 AC5 合同与公共回归
-  counts:
-    f01_all_with_real_r14:
-      discovered: 72
-      passed: 72
-      failed: 0
-      skipped: 0
-    f01_without_r14_simulated:
-      discovered: 41
-      passed: 41
-      failed: 0
-      skipped: 0
-    web_test:
-      discovered: 190
-      passed: 190
-      failed: 0
-      skipped: 0
-    verify_r11_full_node:
-      discovered: 96
-      passed: 96
-      failed: 0
-      skipped: 0
-    business_suite:
-      discovered: 196
-      passed: 196
-      failed: 0
-      skipped: 0
-    a02:
-      discovered: 38
-      passed: 38
-      failed: 0
-      skipped: 0
-    r10:
-      discovered: 36
-      passed: 36
-      failed: 0
-      skipped: 0
-  status: PASS
+  - DOM <p data-opened-task data-task-id> and <article data-task-id>; browser_runner.py asserts data-task-id is non-empty task_* string equal to port-returned taskId and data-opened-task in Scenario 1, P1 scenario and capture step 3 (capture log stores taskIdAttribute and taskIdFromPort, never null on article)
+  - browser_runner.py capture log and captions + REPORT/EXECUTION_CONTRACT use exact wording “浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）”; TaskChatPanel UI strings use neutral “配置的 TaskPort”
+  status: PASS (RED failed before fix)
+preserved_prior_round_items_status: Round-1 six items and Round-2 additional six items remain PASS (all their tests re-run green in 81 F01 tests and 191 Web tests).
+aggregate_verified_counts:
+  f01_with_real_r14:
+    discovered: 81
+    passed: 81
+    failed: 0
+    skipped: 0
+  f01_without_r14:
+    discovered: 48
+    passed: 48
+    failed: 0
+    skipped: 0
+  verify_r11_node:
+    discovered: 105
+    passed: 105
+    failed: 0
+    skipped: 0
+  web_test:
+    discovered: 191
+    passed: 191
+    failed: 0
+    skipped: 0
+  business:
+    discovered: 196
+    passed: 196
+    failed: 0
+    skipped: 0
+  a02:
+    discovered: 38
+    passed: 38
+    failed: 0
+    skipped: 0
+  r10:
+    discovered: 36
+    passed: 36
+    failed: 0
+    skipped: 0

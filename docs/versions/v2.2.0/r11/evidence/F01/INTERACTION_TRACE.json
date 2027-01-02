@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "kind": "VERIFIED_INTERACTION_TRACE",
-  "generatedAt": "2027-01-02T04:34:57.706Z",
+  "generatedAt": "2027-01-02T05:14:30.863Z",
   "description": "Assertion-verified consumer state-machine trace plus references to real Chromium component mount screenshots and MP4 video (browser/BROWSER_INTERACTION_LOG.json).",
   "r14ConnectedInLogicTrace": true,
   "steps": [
@@ -135,8 +135,8 @@
     "interactionLog": "browser/BROWSER_INTERACTION_LOG.json",
     "video": {
       "file": "task-chat-interaction-zh.mp4",
-      "bytes": 662106,
-      "sha256": "a7f6f853dacd2fbab2f380f2045518e56e844194a1d2bd24bb7645d05deb5af6",
+      "bytes": 817949,
+      "sha256": "ceb0a0c7affd4e83077158ec021edf259415ece7aadf94eca0f37907b24bfa47",
       "encodingNote": "system ffmpeg (from PATH) libx264 yuv420p mp4"
     },
     "screenshots": [
@@ -154,34 +154,43 @@
       },
       {
         "file": "browser/screenshots/03-zh-confirmed-real-port.png",
-        "captionZh": "补全字段后经真实异步 TaskPort 打开 Task（幂等，不重复创建）",
+        "captionZh": "补全字段后经浏览器内异步测试 TaskPort（test double）确认卡片并核验 taskId 属性",
         "sha256": "bb75dc7ecfc059f843f5d0b659430235544d39084d7ad9fda0c29f9fe8f98c8c",
         "bytes": 66193
       },
       {
         "file": "browser/screenshots/04-zh-cross-day-summaries.png",
         "captionZh": "跨日续接：按日有来源的线索摘要（非任务状态/审批/训练指令）",
-        "sha256": "a764ca388b2b6c0fc699383e32acf0fd2de7aa39d1cb7efc3e4712890b4db675",
-        "bytes": 79479
+        "sha256": "b2a24b1b91f82d0f4f28a16d656504a258692a006703ea6ba67814ff4952065e",
+        "bytes": 79474
       },
       {
         "file": "browser/screenshots/05-zh-revoked-ui-projection.png",
         "captionZh": "撤权后的界面投影：红色撤权警示、全部写操作禁用、摘要不可见",
-        "sha256": "949adfe4e330c7f3576baf09ea5f40f52d51d133d9eba0720c1c4ca77f24e9d0",
-        "bytes": 65021
+        "sha256": "76172092f58c315443bc3d86134f6a844aebeabeeaa129307708e14dfd070303",
+        "bytes": 46457
       },
       {
         "file": "browser/screenshots/06-zh-partial-no-r14-manual.png",
         "captionZh": "未连接 R14 时明确显示 PARTIAL_NO_R14 部分完成，手动入口仍可用",
         "sha256": "feaab4e0ece14c6e5544520ab038680118c1f4d03a34ef5d389d1c4c647f27b5",
         "bytes": 56717
+      },
+      {
+        "file": "browser/screenshots/07-zh-out-of-order-two-consumed.png",
+        "captionZh": "双卡乱序 resolve 后局部合并：两卡均 consumed、两份回执齐全、每 proposal 仅创建一次",
+        "sha256": "a39fe33509b615b7260c92e9977fd637577e705c143002ad81cde428a75d9f75",
+        "bytes": 65368
       }
     ],
     "browserChannel": "chrome.exe",
-    "realBrowserAssertionsPassed": 6,
-    "sourceCommit": "15b4e4af7a693266f8a5504a8cf3653a688fe534"
+    "realBrowserAssertionsPassed": 7,
+    "sourceCommit": "f2a76b5089b3250601feb682b8536e6013605331",
+    "taskPortLabel": "浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）",
+    "outOfOrderScreenshot": "browser/screenshots/07-zh-out-of-order-two-consumed.png"
   },
-  "sourceSha": "15b4e4af7a693266f8a5504a8cf3653a688fe534",
-  "sourceTree": "03555381ed5aae346d3797013e2a82e870e89323",
-  "reviewHistoryRef": "REVIEW_HISTORY.md (Round-1 FAIL preserved; Round-1 candidate 4791d937)"
+  "round": 3,
+  "sourceSha": "f2a76b5089b3250601feb682b8536e6013605331",
+  "sourceTree": "7f40d750de5919e75245076b2df194559e8a1835",
+  "reviewHistoryRef": "REVIEW_HISTORY.md (Round-1 and Round-2 FAILs preserved verbatim)"
 }

@@ -1,34 +1,27 @@
-# R11-F01 Review Checklist (Round-2 builder self-check — NOT independent review)
+# R11-F01 Review Checklist (Round-3 builder self-check — NOT independent review)
 
-Reviewed source commit (Round 1, **independent review FAIL preserved in `../REVIEW_HISTORY.md`**): `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3` / head `cd6733f5804a72a059e12a2da8717576b92f709f`.
-Remediated source/test commit (Round 2): `15b4e4af7a693266f8a5504a8cf3653a688fe534` (tree `03555381ed5aae346d3797013e2a82e870e89323`).
+History preserved:
+- Round-1 independent review **FAIL** on `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3` (head `cd6733f5804a72a059e12a2da8717576b92f709f`) — verbatim in `../REVIEW_HISTORY.md`.
+- Round-2 independent review **FAIL** on `15b4e4af7a693266f8a5504a8cf3653a688fe534` (head `fe80711bf3b11002b615e9363ab185cdc031cb35`) — verbatim in `../REVIEW_HISTORY.md` (historical Woodpecker #1175/#1187 `SUCCESS` never override FAIL).
 
-**Authority boundary:** `[x]` below are builder self-checks backed by executed local evidence. This checklist is **not** independent review. Independent re-review is explicitly requested and remains `NOT_RUN` until signed by an independent reviewer (`validation_owner: independent-validator`).
+Current Round-3 source/test commit: `f2a76b5089b3250601feb682b8536e6013605331` (tree `7f40d750de5919e75245076b2df194559e8a1835`).
 
-## Round-1 FAIL items self-checks
+`[x]` items are builder self-checks only; independent re-review remains `NOT_RUN` until an independent reviewer signs.
 
-- [x] **1. Chinese comma / English `and`**: `'用中缅语料训练 8 步，导入 MM-Dict 作为 FIT'` and `'Train 8 steps on zh-my data and import MM-Dict as FIT'` each yield 2 independent cards (`train`, `intake`) in manual and real-R14 modes; `'brand'` does not split; spans tile `[0, text.length]` (no R14 `SEGMENT` errors). Counterexamples in `review-regressions.test.mjs` failed RED on Round-1 code (27 failures) and pass now.
-- [x] **2. Triple isolation (`userId+grantId+epoch`)**: cross-user revoke (`u2` on `u1` message), cross-grant revoke, nonexistent source tombstone pre-poisoning all rejected with state unchanged; cross-grant re-archive of same day rejected (`CROSS_GRANT_REARCHIVE`) without superseding or altering old summary; summaries aggregate only same-triple messages/cards/tasks; `continueCrossDay` filters summaries, pending cards AND task receipts by exact caller triple and triple-scoped source revocation.
-- [x] **3. Six probes + 9 digests + no cache penetration + `planMemory` failure**:
-  - All 6 capabilities have positive+negative behavioral probes; single-capability mutants for each of the 6 all return `connected:false` (`r14-adversarial.test.mjs`).
-  - Exact 9-module closure (`R14_CLOSURE_FILES`) exported and all 9 digests mandatory (`missing map`, missing `core/graph.mjs` and tampered `core/graph.mjs`/`core/dag.mjs`/`core/fields.mjs` all rejected).
-  - Zero cross-call cache: mutating frozen returned report throws TypeError (or has no effect on fresh calls); mutating `planMemory` or `core/graph.mjs` digest on a previously verified bindings object is caught immediately on next call.
-  - `planMemory` throwing on trigger text or returning hallucinated candidate IDs yields `ok:false`, `code:'R14_PLAN_MEMORY_FAILED'`, `r14Connected:false`, `completion:'PARTIAL_NO_R14'` and zero leaked summaries in both `listDailySummaries` and `continueCrossDay`.
-- [x] **4. Mode switch sync & truthful connection**: R14 -> manual `fillProposalFields` updates `card.values` AND `card.r14Doc.values` and sets card + result `r14Connected:false` / `PARTIAL_NO_R14`; switching back to R14 edit/confirm uses latest values (`maxSteps:48`, never stale 24) and `taskPort` receives those latest values; manual-created card attaches synced `r14Doc` when handled by R14; manual confirm reports `r14Connected:false` / `PARTIAL_NO_R14`.
-- [x] **5. Async TaskPort & real port required**: `confirmProposal` returns a Promise; without `taskPort` returns `ok:false, code:'TASK_PORT_REQUIRED'` and card stays `pending` (no fabricated `TASK_CREATED`); `createOrGet` async rejection (`NETWORK_DROP`/`BACKEND_TIMEOUT`) returns `TASK_PORT_FAILED` and leaves card `pending` so retry can succeed; invalid/empty port return also fails without consuming; sync ports work via `await`; `OPEN_EXISTING` requires `openExisting` (never uses `createOrGet`); UI `taskPort` prop required and passed, rapid double-click guarded by `busyRef`, `onOpenTask` only after real success (verified in real Chromium DOM).
-- [x] **6. Real component mount & Chinese screenshot/video**: `component-mount.test.mjs` mounts real `TaskChatPanel` via `createRoot` in Chromium and executes 13 DOM assertion groups (run under F01 Node command and `verify.mjs --task R11` — not just `view` pure functions). Six real Chinese PNG screenshots and a real 10.44 s H.264 MP4 (`1360x1060`) are committed under `../browser/` and were visually inspected (`Read` on PNGs and extracted MP4 frame: Chinese fonts crisp, zero tofu, states accurate).
+- [x] **P1 local merge & out-of-order concurrency**: `TaskChatPanel` uses functional `setState` with pure idempotent merges; `mergeProposalOutcome` touches only target `proposalId` card + deduped receipt for that proposal; `inflightRef` dedupes concurrent same-proposal calls; `authKey` drift during flight discards stale results; `onStateChange` driven by committed React `state`.
+- [x] **P1 real Chromium out-of-order test**: dedicated P1 test (`--mode p1`) and in-suite Scenario 1b force slow card 350 ms vs fast card 20 ms in one-tick click burst, assert `window.__portResolveOrder === [pid_fast, pid_slow]`, both cards `consumed` in DOM and `__lastChatState`, `tasks.length === 2` with matching `proposalId`s, and create count === 1 for both proposals even after extra double-click on slow card. RED on Round-2 code failed this exact 2-consumed check (`RED_REVIEW_R2_NODE.txt`).
+- [x] **P2-1 `OPEN_EXISTING` default deny without visibility**: no visibility anywhere -> `ok:false, code:'TARGET_NOT_VISIBLE'`, card stays `pending`, `openExisting` not called; with target in `visibleTasks` -> opens.
+- [x] **P2-2 unified `checkScopeAuth` on `listProjectProposals` & `proposalCardViews`**: revoked, version mismatch, `auth.expiresAt` expired and invalid grant return `[]` in both; grant triple filter and expiry rule identical; root UI still shows red revoked banner and disables write controls.
+- [x] **P2-3 `revokeSourceRef` `find` triple**: `.find` predicate includes `userId`/`grantId`/`epoch`; two users sharing `messageId` can each revoke their own message without affecting the other's cards.
+- [x] **P3-1 `entryId` conflict**: same `entryId` with different canonical `values` or `templateId` returns `ENTRY_ID_CONFLICT` (`ok:false`, original card and length unchanged); identical retry idempotent.
+- [x] **P3-2 ASCII comma**: `,` included in delimiters; Chinese and English ASCII-comma inputs produce 2 cards with contiguous R14 spans.
+- [x] **P3-3 `withdrawSummary` `expiresAt`**: `checkScopeAuth` enforces `auth.expiresAt` (`AUTH_REVOKED` when `now >= auth.expiresAt` without withdrawing); `summary.expiresAt` excludes expired summaries from `listDailySummaries`/`continueCrossDay`/`canWithdraw`.
+- [x] **P3-4 browser `taskId` attribute & test-double wording**: `<p data-opened-task data-task-id>` and `<article data-task-id>`; browser assertions compare `data-task-id` to port-returned `taskId` (`startswith('task_')`, never `None`); capture log records `taskIdAttribute` and `taskIdFromPort`; wording states “浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）” and UI uses “配置的 TaskPort”.
+- [x] **Prior rounds still green**: Round-1 and Round-2 tests all pass in F01 **81/81** (with real R14) and **48/48** (without R14), Web **191/191**.
+- [x] **Scope & evidence integrity**: only 4 allowed directories changed; lockfiles/manifests untouched; `Refs: #793` trailers; `SHA256SUMS` matches `git archive` blobs; zero machine paths; 7 Chinese PNGs + MP4 (`12.560000s` H.264) captured on committed source and visually inspected.
 
-## Additional review tail items
+## Still NOT_RUN (never self-signed by builder)
 
-- [x] `OPEN_EXISTING` visibility & real phase/status: hidden at confirm returns `TARGET_NOT_VISIBLE` and card stays `pending` (no `openExisting` port call); active target with `phase:'active', status:'running'` records `receipt.phase === 'active'` and `receipt.status === 'running'` (not hardcoded `waitingUser`); `completed` target keeps `phase/status = 'completed'`; `openExisting` receives live target revision (`7`).
-- [x] `NaN` time: `NaN`, `±Infinity`, `-1`, `1.5`, `'1000'`, `undefined` rejected on all functions returning `ok:false` with state unchanged and zero port calls; corrupted `expiresAt = NaN` fails closed; `localDateOf(NaN)` throws.
-- [x] Revoked UI projection: view model `effectiveStatus === 'revoked'`, disabled buttons/fields, summary rows hidden, withdraw hidden/disabled (`canWithdraw === false` for revoked/other user/other grant), real DOM verified in Chromium and screenshot `05`.
-- [x] `message/entryId` collision: same `messageId` for `u1` and `u2` creates independent cards; chat `messageId:'manual:entry-X'` revocation invalidates only the chat card and leaves manual `entryId:'entry-X'` card confirmable; `entryId:123` and `entryId:''` rejected; entry-id vs content hash namespaces disjoint.
-- [x] Corrected `INTERACTION_TRACE.json`: generated with per-step `assert` calls; revoked step uses a real pending manual card present in `s` (`proposalExistedBeforeConfirm:true`, `code:'AUTH_REVOKED'`, `cardStatus:'invalidated'`); cross-references actual browser screenshot/video SHA-256 from `browser/BROWSER_INTERACTION_LOG.json`.
-- [x] Write set & locks: only the 4 `allowed_changes` directories changed across commits; no `package.json` or lockfile edits; `Refs: #793` on all commits; no machine absolute paths or secrets in evidence.
-
-## Items still NOT claimed PASS by builder
-
-- Independent re-review after remediation: `NOT_RUN` (re-review explicitly requested on PR #805 and #793).
-- Independent validator `concern` gate and Hidden Validation: `NOT_RUN`.
-- Remote Woodpecker pipeline on Round-2 pushed HEAD: recorded separately once read back from GitHub status context (Round-1 #1175 `SUCCESS` on `cd6733f5` is historical and never transfers to a new HEAD, nor overrides Round-1 review FAIL).
+- Independent re-review of Round-3 HEAD: **NOT_RUN** (explicitly requested on PR #805 and Issue #793).
+- Independent `concern` validation and Hidden Validation: **NOT_RUN**.
+- Remote Woodpecker on Round-3 HEAD: read back separately from GitHub `ci/woodpecker/pr/ci` after push (prior #1175/#1187 results never transfer).

@@ -55,3 +55,7 @@
 | 浏览器内运行 | 本任务在真实 Chromium 内打包执行了 6 个 R14 入口模块（`node:crypto` 以纯 JS SHA-256 shim 支持 `task-template`），真实跑通 `CONNECTED_R14_1` 交互 | 同一真实组件传入 `r14:null` 实测横幅切换与手动建卡（截图 06 与录像覆盖） |
 
 机器可读快照见 `CAPABILITY_MATRIX.json`（包含 9 模块闭包摘要、六能力探针描述与差异表）。
+
+---
+
+Round-3 溯源说明：R14 适配器 `r14.ts` 在本轮（P1/P2/P3 整改）未修改，上述 9 模块闭包摘要与六能力双向探针不变；已在源码 commit `f2a76b5089b3250601feb682b8536e6013605331` 上重跑全部 R14 测试通过（F01 含真实 R14 81/81，含 R14 `verify.mjs --task R11` node 105/105）。

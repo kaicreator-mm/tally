@@ -1,121 +1,118 @@
-# R11-F01 Implementation Evidence (Round 2 — post independent-review-FAIL remediation)
+'''# R11-F01 Implementation Evidence (Round 3 — post Round-2 review-FAIL remediation)
 
-## 1. Review status and preserved Round-1 FAIL
+## 1. Preserved review FAIL history and exact Round-3 coordinates
 
-- **Round-1 independent review verdict on candidate `4791d937` (head `cd6733f5`): FAIL.** Full original FAIL wording, root-cause analysis and Round-1 context are preserved verbatim in `REVIEW_HISTORY.md` and are **not** overwritten by this Round-2 remediation report.
-- Round-1 commits retained in branch history: source `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3` (tree `4d7c42b0f5ad92b117473b65f38ce6d24f019016`), evidence `cd6733f5804a72a059e12a2da8717576b92f709f`.
-- Historical CI on Round-1 head: Woodpecker #1175 (`https://ci.kaicreator.com/repos/12/pipeline/1175/1`) reported `SUCCESS` — recorded as historical fact only; CI green never overrides independent review FAIL and never transfers to a new HEAD.
-- Issue / Claim: #793 / comment `8297583055` (`dispatch_id: tally-v220-r11-f01-builder-20270102-k3`, `session_ref: tally-r11-f01-20270102-k3`).
-- Integration target / base: `version/v2.2.0` at `796109fbe8d65eca8878c380c81cccf7c06eba9b`, base tree `fa06378dcac8e41396494f5b4140bbe2fc0ef622` (contains merged R11-A01 #801; merge-base unchanged).
-- **Round-2 remediated source/test commit: `15b4e4af7a693266f8a5504a8cf3653a688fe534`**, tree `03555381ed5aae346d3797013e2a82e870e89323`.
-- **Evidence commit: separate commit on `task/tally-i793-r11-f01-k3` containing only `docs/versions/v2.2.0/r11/evidence/F01/`** (exact HEAD SHA recorded in updated Draft PR #805 body and #793 re-review request comment; `SHA256SUMS` covers every evidence file and all committed source/test blobs).
-- PR: https://github.com/kaicreator-mm/tally/pull/805 — **Draft**, base `version/v2.2.0`, **not merged, not self-approved**.
-- ADS 4.18.0 `2c395c55569fe2edf3f4135f12d3d069e526d0b7` (`A1_MANUAL_PROTOCOL`); F1 bounded implementation; `validation_owner: independent-validator`, `review_policy: required`.
-- Toolchain: Node `v24.21.0`, npm `11.19.0`, pnpm `10.34.5` (`--lockfile=false --node-linker=hoisted`, zero lock/manifest edits), TypeScript `5.7.2`, Python Playwright + Chromium/Chrome locally, system `ffmpeg` (`libx264`); Windows `win32 10.0.26300 x64`.
+- **Round-1 independent review: FAIL** on source `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3` / head `cd6733f5804a72a059e12a2da8717576b92f709f`. **Round-2 independent review: FAIL** on source `15b4e4af7a693266f8a5504a8cf3653a688fe534` / head `fe80711bf3b11002b615e9363ab185cdc031cb35`. Both original FAIL texts are preserved **verbatim** in `REVIEW_HISTORY.md` and never overwritten by this report.
+- Historical remote CI (facts only, never overriding FAIL and never transferring to new HEAD):
+  - Woodpecker #1175 (`https://ci.kaicreator.com/repos/12/pipeline/1175/1`) `SUCCESS` on Round-1 head `cd6733f5`.
+  - Woodpecker #1187 (`https://ci.kaicreator.com/repos/12/pipeline/1187/1`) `SUCCESS` on Round-2 head `fe80711b` (read back from GitHub `ci/woodpecker/pr/ci` status context).
+- Issue / Claim: #793 / comment `8297583055` (`dispatch_id: tally-v220-r11-f01-builder-20270102-k3`).
+- Integration target / base: `version/v2.2.0` at `796109fbe8d65eca8878c380c81cccf7c06eba9b`, base tree `fa06378dcac8e41396494f5b4140bbe2fc0ef622` (contains merged A01 #801).
+- **Round-3 source/test commit: `f2a76b5089b3250601feb682b8536e6013605331`**, tree `7f40d750de5919e75245076b2df194559e8a1835`.
+- **Evidence commit: separate commit on `task/tally-i793-r11-f01-k3` touching only `docs/versions/v2.2.0/r11/evidence/F01/`** (HEAD SHA/tree reported in PR #805 body and #793 re-review comment).
+- PR: https://github.com/kaicreator-mm/tally/pull/805 — **Draft, OPEN, not merged, no builder self-approval**.
+- ADS 4.18.0 `2c395c55569fe2edf3f4135f12d3d069e526d0b7`; F1 bounded implementation; `validation_owner: independent-validator`, `review_policy: required`.
+- Toolchain: Node `v24.21.0`, npm `11.19.0`, pnpm `10.34.5` (`--lockfile=false --node-linker=hoisted`, zero lock/manifest edits), TypeScript `5.7.2`, Python Playwright + Chromium locally, system `ffmpeg` (`libx264`); Windows `win32 10.0.26300 x64`.
 
-## 2. Strict write set (unchanged)
+## 2. Strict write set
 
-Across all commits relative to base `796109fb`, only the four contract `allowed_changes` directories are touched:
+Only the four contract `allowed_changes` directories changed relative to base `796109fb`:
 - `apps/tally-web/src/features/v220/engineering/r11/chat/`
 - `packages/tally-engineering-business/src/r11/`
-- `tests/v220/nodes/R11/F01/` (business counterexamples, R14 adversarial tests, real Chromium mount harness + Playwright scripts)
-- `docs/versions/v2.2.0/r11/evidence/F01/` (this evidence, JIT pack in `execution-pack/`, `browser/` screenshots + MP4 + log)
+- `tests/v220/nodes/R11/F01/`
+- `docs/versions/v2.2.0/r11/evidence/F01/`
 
-No `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `scripts/v220/targets.json` or `apps/tally-host/src` files modified. Browser test temporary bundles/videos are written to OS temp dirs and cleaned up.
+## 3. Round-3 review findings remediation and RED-first counterexamples
 
-## 3. Round-1 FAIL findings -> root cause -> remediation -> counterexample mapping
+Original Round-3 counterexample RED logs are preserved in `RED_REVIEW_R2_NODE.txt` and `RED_REVIEW_R2_WEB.txt`:
+- Node RED (before touching Round-3 implementation): `exit 1`, **tests 81 / pass 71 / fail 10 / skip 0**.
+  - Dedicated P1 real Chromium test (`browser_runner.py --mode p1`, slow port 350 ms vs fast port 20 ms, two confirm clicks in one JS tick) failed at `expect 2 consumed cards` (only 1 remained `consumed`) — direct reproduction of stale `commit(res.state)` reverting the fast card to `pending` and losing its receipt on Round-2 code.
+  - 8 new P2/P3 business counterexamples failed on Round-2 code (`OPEN_EXISTING` without visibility opened, `listProjectProposals`/UI divergent under revoked/grant, `u2` self-revoke blocked by `u1`'s same-`messageId` entry, `entryId` conflict silently returned OK, ASCII comma 1 card, expired `auth.expiresAt` withdrew summary).
+- Web `view.test.ts` RED: `exit 1`, 6 tests: 5 pass / 1 fail (new unified `checkScopeAuth` projection assertion).
 
-| # | 审查 FAIL 项 | Round-1 根因 | 整改实现 | 反例测试 / 证据 | 本地结果 |
-|---|---|---|---|---|---|
-| 1 | 中文逗号/英文 `and` 双意图拆卡 | `segmentText` 正则只切 `;；。\n` 和 `然后\|另外`，漏掉 `，` 与英文 `and` | `chat.ts` 分隔正则加入 `，` 与 `\s+and\s+`（词内 `brand` 不切），`span` 连续覆盖 `[0,text.length]` | `review-regressions.test.mjs` `review1`（manual + 真实 R14 各中英文）；真实浏览器 Playwright 输入中英文双意图断言 2 卡；RED 中原先 1 卡失败 | PASS（先 RED 后转绿） |
-| 2 | `continueCrossDay`/`revokeSourceRef`/`archiveDailySummary` 强制 user+grant+epoch 隔离、禁越权撤销与跨 grant 重归档 | 撤销只看项目版本不看属主与 grant，且不存在的 ID 也进撤销表；归档跨 grant 汇总消息并按不含 grant 的 key 取代旧摘要；`tasks` 未按 user/grant 过滤 | `revokeSourceRef` 要求存在源消息且 `userId/grantId/epoch` 三元完全相等，只影响同三元 `origin==='chat'` 卡片与同三元摘要并记 `revokedSources` 结构记录；`archiveDailySummary` 只聚合同三元来源且同日已有他 grant active 摘要时报 `CROSS_GRANT_REARCHIVE` 不动旧摘要；`continueCrossDay` 对摘要、待确认卡、`tasks` 全部按三元过滤，来源撤权按三元匹配 | `review-regressions` `review2` 6 个测试（越权撤销、预投毒、跨 grant 重归档、跨 grant 来源混入、`u2` 读取不到 `u1` tasks）RED 全失败后转绿 | PASS |
-| 3 | 六能力探针 + 9 模块闭包摘要必检 + 缓存不穿透 + `planMemory` 失败不虚报 connected | 只探针 3 项函数，另 3 项仅查类型；只列 6 个入口文件摘要且可选；WeakMap 缓存可变 report 且只按对象引用命中；`planMemory` catch 返回候选却仍报 `r14Connected:true` | `r14.ts` 零跨调用缓存、每次全新冻结 report、一次性快照函数引用供探针与 `fns` 使用；六能力全部正负探针；9 模块闭包摘要全必检；`memory.ts` `planMemory` 抛错/非数组/幻觉 ID 一律 `R14_PLAN_MEMORY_FAILED` 失败关闭且 `r14Connected:false` | `r14-adversarial.test.mjs` 5 大对抗测试（含 6 个单能力变异、双向 planMemory/assessData 变异、缓存投毒/穿透尝试、planMemory 运行期失败与伪造 ID）RED 全失败后转绿 | PASS |
-| 4 | R14/手动切换保持 values/r14Doc 同步，手动可用且连接真实 | 手动 edit 只改 `card.values` 不改 `r14Doc.values`，`fill` 不返回 `r14Connected`，`confirm` 返回建卡时的旧连接状态 | `fillProposalFields` 手动分支同步 `toDraftR14Doc`（清旧 review、回 draft）并返回实际模式 `r14Connected/completion`；R14 分支以 `reduceProposal` 输出回写 `values` 与 `r14Doc`；`confirmProposal` 以本次实际使用模式输出与写卡状态，手动建卡在 R14 编辑时自动补齐同步 `r14Doc` | `review-regressions` `review4`（R14->手动->R14 `maxSteps` 24->48 确认拿到 48 而非旧 24；手动建卡切 R14 再手动确认）及浏览器横幅 `CONNECTED_R14_1` -> `PARTIAL_NO_R14` 切换 | PASS |
-| 5 | TaskPort 支持 async、UI 必传真实 port、无 port 不伪造 TASK_CREATED、异步失败不消费 | `confirmProposal` 同步未 await Promise；无 port 仍 `TASK_CREATED` 消费；UI 不传 `taskPort` | `confirmProposal` 改 `async`，统一 `await Promise.resolve(port...)`；无对应方法返回 `TASK_PORT_REQUIRED` 不消费；port 抛错/拒绝/创建返回空 ID 返回 `TASK_PORT_FAILED` 保持 `pending`；port 成功才写 `consumed` 与 `TaskReceipt`；已消费重放走幂等回执不再调 port；UI `taskPort` 必传并透传，`busyRef` 同步防连点，仅成功后回调 `onOpenTask` | `review-regressions` `review5` 6 项；`TaskChatPanel` 真实浏览器 async port 双击（同一 JS tick 连点 2 次 → port 只调 1 次）、注入 `NETWORK_DROP_INJECTED` 失败后 DOM 仍 `pending` 且无 `data-opened-task`、无 port 显示 `TASK_PORT_REQUIRED` | PASS |
-| 6 | 真实组件挂载交互 + 中文截图/录像，不能只靠 view 纯函数 | Round 1 截图/录像为 NOT_RUN，仅 `view.test.ts` 测纯函数 | esbuild 打包真实 `TaskChatPanel.tsx` 与真实 R14 模块（`node:crypto` 纯 JS SHA-256 shim），`createRoot` 挂入 Chromium DOM；Python Playwright 做真实输入、选择、点击、连点、异步失败注入、props 重渲染撤权/换 grant/切 R14；`record_video_dir` 录真实浏览器视频并用 ffmpeg 编码 H.264 MP4 | `component-mount.test.mjs`（纳入 `*.test.mjs` 与 `verify.mjs --task R11`，本地真实跑 0 skip）；`browser/screenshots/` 6 张中文 PNG（已逐张人工视觉核验无乱码）+ `browser/task-chat-interaction-zh.mp4` + `browser/BROWSER_INTERACTION_LOG.json` | **PASS（真实文件，非 NOT_RUN）** |
-| 7 | 另修 `OPEN_EXISTING` 可见性和真实 `phase`/`status` | 确认时若未传 `visibleTasks` 跳过重查；`phase` 用模板 phase，`status` 硬编码 `waitingUser`；`expectedRevision` 优先旧快照 | 确认按 `input.visibleTasks`（传入时同步进 state）否则 `state.visibleTasks` 重查可见性；回执 `phase/status` 取目标真实生命周期值（终态保持 `completed`）；`expectedRevision` 取当前可见任务 revision；`openExisting` 带 `readOnly:true` | `review-regressions` `open-existing`（active/running、确认时变不可见拒绝且不消费、completed 保持 completed） | PASS |
-| 8 | 另修 `NaN` 时间 | 多处未校验 `now`，`NaN >= expiresAt` 为 false 绕过过期检查 | 全部入口统一 `isValidNow`（`Number.isSafeInteger && >=0`），`NaN`/`±Infinity`/负数/小数/字符串均拒绝且状态不变；`expiresAt` 非安全整数按过期失败关闭；`localDateOf` 对非法时间抛 `INVALID_TIME` | `review-regressions` `[NaN-time]`（7 种非法 `now` × 9 个函数逐一断言） | PASS |
-| 9 | 另修撤权 UI 投影 | `proposalCardViews` 在 `auth.revoked` 时仍给 `pending`，`canWithdraw` 恒 true，按钮不禁用、旧摘要与提示残留 | `view.ts` 撤权时 `effectiveStatus:'revoked'`、`confirmDisabled`、`fieldsEditable:false`、明确撤权原因，`canWithdraw` 校验非撤权且 user/grant 三元匹配；UI 根节点 `data-auth-revoked`、红色撤权警示、全部写按钮禁用、`authKey` 变化清空跨日缓存/草稿/旧提示 | `view.test.ts` 撤权投影测试 + 浏览器 Scenario 4 + 截图 `05`（已视觉核验） | PASS |
-| 10 | 另修 `message/entryId` 碰撞 | 消息幂等只按全局 `messageId`；手动卡拼 `manual:<entryId>` 作 messageId 与聊天消息串扰；`entryId` 类型未校验 | 消息幂等按 `(messageId,userId,projectId,versionId)` 作用域；手动卡 `messageId` 用卡唯一 `'manual-card:'+proposalId` 且撤销只匹配 `origin==='chat'`；`proposalId` 哈希分 `'entry-id'` 与 `'content-addressed'` 命名空间并拒绝非字符串/空 `entryId` | `review-regressions` `[collision]`（跨用户同 `messageId` 独立、前缀碰撞互不干扰、`entryId:123`/`''` 拒绝） | PASS |
-| 11 | 另修错误 `INTERACTION_TRACE` | 旧脚本在临时 state 建了手动卡却用原 state `s` 确认不存在的卡，得到 `PROPOSAL_NOT_FOUND` 且 `cardStatus` undefined | `capture-browser-evidence.mjs` 用硬 `assert` 生成 trace（卡片先真实入 `s` 并断言存在再撤权确认），写入已断言的 `code:'AUTH_REVOKED'`、`cardStatus:'invalidated'`，并与真实浏览器截图/视频 SHA-256 交叉引用 | `INTERACTION_TRACE.json`（10 个已断言步骤 + `browserEvidence` 哈希经脚本逐一比对） | PASS |
+| 审查项 | 根因 | 整改实现 | 反例验证 | 结果 |
+|---|---|---|---|---|
+| **P1** `TaskChatPanel` await 后整棵旧快照覆盖导致兄弟卡回退/丢 receipt/重复 create | `confirmCard` 把 `confirmProposal` 基于启动时快照算出的 `res.state` 直接 `setState(res.state)` 覆盖整树；乱序完成时后完成的慢卡携带的旧快照里快卡还是 `pending` | `view.ts` 提供纯且幂等的 `mergeProposalOutcome`（只替换目标 `proposalId` 卡、按 `proposalId` 去重补回执、审计按内容去重）、`mergeAppendOutcome`、`mergeSummaryOutcome`；`TaskChatPanel` 统一 `commitMerged` 走函数式 `setState(prev => merge(prev))` 并同步 `stateRef.current`；`confirmCard` 用 `inflightRef` 共享同卡 in-flight Promise，等待期间 `authKey` 变化则丢弃过期结果；`onStateChange` 由 `useEffect` 在提交后 `state` 上触发 | 独立真实 Chromium P1 测试（`--mode p1`）+ 主套件 Scenario 1b + `view.test.ts` 乱序幂等合并单测：验证 `resolveOrder=[fast,slow]`、两卡 DOM 与 state 均 `consumed`、2 份回执齐全、再连点后每 proposal `create` 恒 1、`data-task-id` 与 port 返回 taskId 一致 | PASS（先 RED 后绿） |
+| **P2** `OPEN_EXISTING` 无可见性信息默认拒绝 | 无可见性信息时 `hasTrackedVisibility` 为 false 放行了 | 必须存在 `visibleEntry` 且无 `dispatchBlock`，否则 `TARGET_NOT_VISIBLE` 不消费不调 port | `[r3-openvis]`（manual + 真实 R14）：无任何可见性信息拒绝且不消费，给 `visibleTasks` 后可开 | PASS |
+| **P2** `listProjectProposals`/UI `expiresAt`/`grant` 统一 `checkScopeAuth` | 两处各自为政：`listProjectProposals` 漏查 revoked/auth.expiresAt/grant，UI 给自定义 `revoked` 状态且不过滤他 grant 卡 | 两者都先调 `checkScopeAuth(input.auth, projectId, state.versionId, input.now)`，失败均返回 `[]`；随后用完全相同的 `userId/projectId/versionId/grantId/grantEpoch` 过滤与 `expiresAt` 规则；UI 根组件仍由 `authBanner` 渲染撤权红横幅并禁用写按钮 | `[r3-scope]` 与 `view.test.ts` 逐项比对两种投影在 revoked / 版本不符 / `auth.expiresAt` 过期 / 无效 grant / 跨 grant 下一致为空，同 grant 时 proposalId 列表一致、过期边界一致；浏览器撤权 DOM 断言 0 卡 0 摘要 | PASS |
+| **P2** `revokeSourceRef` `find` 加 `userId/grantId/epoch` | `.find` 先按 `messageId` 找到第一个人的记录再查三元，共享 `messageId` 时后一个用户撤销自己被前一条挡住 | 把 `m.userId === input.auth.userId`、`m.grantId === input.auth.grantId`、`m.grantEpoch === input.auth.epoch` 放进 `.find` 条件；找不到返回 `SOURCE_NOT_FOUND`（不泄露存在性也不写墓碑） | `[r3-revfind]`：`u1`、`u2` 共用 `messageId` 时，`u2` 先撤销自己成功且只失效 `u2` 卡，`u1` 随后撤销自己也成功；对方卡不受误伤 | PASS |
+| **P3** 同 `entryId` 不同 `values` 冲突 | 同 `entryId` 改 `values` 哈希相同导致静默 `ALREADY_EXISTS` 返回旧值；改 `templateId` 甚至生成两张同 `entryId` 卡 | 同作用域三元内按 `entryId` 查已有手动卡，比较 canonical `sha256(values)`、`templateId`、`targetTaskId`，不同即 `ENTRY_ID_CONFLICT` 不改状态；相同则幂等返回 | `[r3-entry]` 覆盖改 values、改 template 均冲突且原卡不变、同值幂等成功 | PASS |
+| **P3** ASCII 逗号拆分 | 分隔符漏 ASCII `,` | 正则字符类加入 `,`（`[;；。\n，,]+`），`span` 保持连续 | `[r3-ascii-comma]`（中英文 ASCII 逗号各拆 2 卡） | PASS |
+| **P3** `withdrawSummary` `expiresAt` | `withdrawSummary` 手工检查 `revoked` 未走 `checkScopeAuth`，过期 `auth.expiresAt` 仍可撤回；摘要无 `expiresAt` | `withdrawSummary` 走 `checkScopeAuth`（含 `auth.expiresAt` 过期拒绝）+ 三元属主校验；摘要支持 `ttlMs` 生成 `summary.expiresAt` 并在 `activeSummariesFor` 与 `dailySummaryViews` 过滤 | `[r3-withdraw-exp]` 过期 `auth.expiresAt` 撤回被拒且摘要仍 active；摘要到期后 `listDailySummaries`/`continueCrossDay` 均排除 | PASS |
+| **P3** 浏览器 `taskId` 属性断言与“浏览器内异步测试 TaskPort”措辞 | 旧 capture 曾在 `<article>` 取 `data-opened-task` 得到 `None`；旧证据文案容易把页面内测试端口误读成真实 Host 后端 | `<p data-opened-task data-task-id>` 与 `<article data-task-id>` 都写真实 taskId；浏览器断言直接比对 `data-task-id` 与 port 返回 `taskId` 非空相等，capture 记录 `taskIdAttribute`/`taskIdFromPort`；证据与截图文案统一写“**浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）**”，UI 文案用中性“配置的 TaskPort” | 浏览器 `test` 与 `capture` 均断言属性非空且等于 port `taskId`；`BROWSER_INTERACTION_LOG.json` 记录实际属性值 | PASS |
 
-## 4. Executed verification results (Node 24, remediated source tree)
+### Evidence boundary of browser tests
 
-All commands below were actually executed locally on the remediated source tree (`git diff 15b4e4af -- apps packages tests` is empty; `f01_source_commit_exact` also ran after committing source). Structured timestamps and exit codes are in `results.json`.
+Browser evidence mounts the real React `TaskChatPanel` component in a real Chromium browser and exercises real DOM events and async timing. The `taskPort` passed in this harness is a **浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）**: it implements the `TaskPort` async contract, records physical calls (`window.__portCalls`) and returns deterministic `taskId`s after real timer delays. It proves UI/component state-machine wiring and async safety; it does **not** claim Host database transaction persistence (which belongs to G01 #794).
 
-| Check | Exact command | Exit | Discovered / counts | Status |
-|---|---|---:|---|---|
-| F01 focused suite (incl. real Chromium mount, real R14.1) | `node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"` | 0 | **72 / pass 72 / fail 0 / skip 0** | PASS |
-| F01 without R14 (`TALLY_F01_DISABLE_REAL_R14=1`) | `TALLY_F01_DISABLE_REAL_R14=1 node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"` | 0 | **41 / pass 41 / fail 0 / skip 0** | PASS |
-| R11 target via official runner | `node scripts/v220/verify.mjs --task R11` | 0 | node **96/96/0/0** (A01 24 + F01 72，含浏览器挂载测试；`probe.mjs` 0 skip)；contracts typecheck exit 0；Web 190/190；Web build exit 0 | PASS |
-| R11 source-only without R14 | `TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --task R11 --source` | 0 | node **65/65/0/0**（A01 24 + F01 41） | PASS |
-| CI source gate (no R14 and with R14) | `TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --ci` 与 `node scripts/v220/verify.mjs --ci` | 0 | `CI_SOURCE_CHECKS_PASSED`；`R11` 组分别为 **65/65/0/0** 与 **96/96/0/0** | PASS |
-| Web unit tests | `npm --prefix apps/tally-web test` | 0 | **190 / pass 190 / fail 0 / skip 0**（184 基线 + 6 F01 视图/撤权投影测试） | PASS |
-| Web production build | `npm --prefix apps/tally-web run build` | 0 | Vite 生产包构建完成（exit 0） | PASS |
-| Runtime gate (source & built bundle) | `npm run verify:runtime`；`node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist` | 0 | 均 `{"ok":true,"findings":[]}` | PASS |
-| TypeScript (3 packages + strict r11) | `tsc --noEmit -p` on `packages/tally-contracts`、`packages/tally-engineering-business`、`apps/tally-web`；strict flags on `src/r11/index.ts` | 0 | 全部 exit 0（0 errors） | PASS |
-| Business / A02 / R10 regressions | `node --test packages/tally-engineering-business/test/*.test.mjs`；A02 `*.test.mjs`；R10 `*.test.mjs` | 0 | **196/196**；**38/38**；**36/36**（均 0 skip） | PASS |
-| Real Chromium component mount isolated check | `node --experimental-strip-types --test "tests/v220/nodes/R11/F01/component-mount.test.mjs"` | 0 | 2/2 PASS（含 13 组 DOM 断言），0 skip（亦包含在上述 F01 72 项中） | PASS |
+## 4. Executed local verification results (17 checks, all exit 0)
 
-### Preserved RED and failure history
+| ID | Command | Exit | Verified result (from raw logs) |
+|---|---|---:|---|
+| `f01_node_all` | `node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"` | 0 | `{"discovered": 81, "passed": 81, "failed": 0, "skipped": 0}` |
+| `f01_node_no_r14` | `TALLY_F01_DISABLE_REAL_R14=1 node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"` | 0 | `{"discovered": 48, "passed": 48, "failed": 0, "skipped": 0}` |
+| `web_test` | `npm --prefix apps/tally-web test` | 0 | `{"discovered": 191, "passed": 191, "failed": 0, "skipped": 0}` |
+| `web_build` | `npm --prefix apps/tally-web run build` | 0 | `{"build": "vite production build completed"}` |
+| `runtime_gate` | `npm run verify:runtime` | 0 | `{"ok": true, "findings": []}` |
+| `runtime_gate_dist` | `node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist` | 0 | `{"ok": true, "findings": []}` |
+| `verify_r11` | `node scripts/v220/verify.mjs --task R11` | 0 | `{"node": {"discovered": 105, "passed": 105, "failed": 0, "skipped": 0}, "packageChecks": [{"name": "node:test", "exit": 0}, {"name": "packages/tally-contracts typecheck", "exit"...` |
+| `verify_r11_no_r14_source` | `TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --task R11 --source` | 0 | `{"node": {"discovered": 72, "passed": 72, "failed": 0, "skipped": 0}, "packageChecks": [{"name": "node:test", "exit": 0}, {"name": "packages/tally-contracts typecheck", "status"...` |
+| `verify_ci_no_r14` | `TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --ci` | 0 | `{"reason": "CI_SOURCE_CHECKS_PASSED", "r11Group": {"id": "R11", "discovered": 72, "passed": 72, "failed": 0, "skipped": 0, "reason": "SOURCE_CHECKS_PASSED"}, "ranGroups": 15}` |
+| `verify_ci_with_r14` | `node scripts/v220/verify.mjs --ci` | 0 | `{"reason": "CI_SOURCE_CHECKS_PASSED", "r11Group": {"id": "R11", "discovered": 105, "passed": 105, "failed": 0, "skipped": 0, "reason": "SOURCE_CHECKS_PASSED"}, "ranGroups": 15}` |
+| `contracts_tsc` | `node packages/tally-contracts/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json` | 0 | `{"tsc": "exit 0, zero diagnostics"}` |
+| `web_tsc` | `node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p apps/tally-web/tsconfig.json` | 0 | `{"tsc": "exit 0, zero diagnostics"}` |
+| `business_tsc` | `node packages/tally-engineering-business/node_modules/typescript/bin/tsc --noEmit -p packages/tally-engineering-business/tsconfig.json` | 0 | `{"tsc": "exit 0, zero diagnostics"}` |
+| `strict_r11_tsc` | `tsc --noEmit (strict exactOptionalPropertyTypes flags) packages/tally-engineering-business/src/r11/index.ts` | 0 | `{"tsc": "exit 0, zero diagnostics"}` |
+| `business_test` | `node --test "packages/tally-engineering-business/test/*.test.mjs"` | 0 | `{"discovered": 196, "passed": 196, "failed": 0, "skipped": 0}` |
+| `a02_test` | `node --experimental-strip-types --test "tests/v220/nodes/A02/*.test.mjs"` | 0 | `{"discovered": 38, "passed": 38, "failed": 0, "skipped": 0}` |
+| `r10_test` | `node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs"` | 0 | `{"discovered": 36, "passed": 36, "failed": 0, "skipped": 0}` |
 
-- Round 0 original RED: `RED_NODE.txt` / `RED_WEB.txt` (preserved unchanged).
-- Round 2 remediation counterexample RED (before touching implementation): `RED_REVIEW_R1_NODE.txt` — `exit_code=1`, **tests 70 / pass 43 / fail 27 / skip 0**. All 27 failing tests are the new review counterexamples (Chinese comma/and, triple isolation, 6 probes/9 digests/cache/planMemory, mode sync, async port/no-port, OPEN_EXISTING, NaN, collision). Note: first RED attempt before decoupling test helper from new export name failed at link time; test loader was then decoupled so each of the 27 counterexamples fails at its exact assertion, which is the preserved log.
-- Intermediate browser harness bring-up and whitespace fixes are recorded in `execution-pack/FAILURE_MATRIX.yaml` (`HARNESS-01`..`HARNESS-03`, `EVIDENCE-04`, `TS-EOF-WHITESPACE`) and `FAILURE_MATRIX.yaml` does not erase them.
+Summary of key counts:
+- F01 with real R14.1 and Chromium mount: **81 / 81 pass, 0 fail, 0 skip**.
+- F01 without R14 (`TALLY_F01_DISABLE_REAL_R14=1`): **48 / 48 pass, 0 fail, 0 skip**.
+- `node scripts/v220/verify.mjs --task R11`: node **105 / 105 / 0 / 0** (A01 24 + F01 81), contracts typecheck exit 0, Web **191/191**, Web build exit 0.
+- Web tests `npm --prefix apps/tally-web test`: **191 / 191 pass** (184 baseline + 7 F01 view/merge tests).
+- `verify.mjs --ci` both modes: `CI_SOURCE_CHECKS_PASSED` (`R11` **72/72** without R14, **105/105** with R14, 0 skip).
+- Business **196/196**, A02 **38/38**, R10 **36/36**; all three package `tsc` and strict r11 `tsc` exit 0; runtime gate source & dist `ok=true`.
 
-## 5. Real Chinese screenshots and interaction video evidence (executed, not NOT_RUN)
+## 5. Real Chinese screenshots and MP4 video (7 screenshots now include P1 proof)
 
-All artifacts below were produced by mounting the **actual** `TaskChatPanel` component in a real Chromium browser (`createRoot`) and driving real DOM interactions via Python Playwright. Reproduce with:
-`node --experimental-strip-types tests/v220/nodes/R11/F01/capture-browser-evidence.mjs`
+Reproduce: `node --experimental-strip-types tests/v220/nodes/R11/F01/capture-browser-evidence.mjs` (run on source commit `f2a76b5089b3250601feb682b8536e6013605331`).
 
-### 5.1 Chinese PNG screenshots (all 6 visually inspected by builder via image viewer — crisp Chinese glyphs, no tofu, expected state visible)
-
-| 相对路径 (`browser/` 下) | 字节数 | SHA-256 | 中文画面说明 |
+| 文件 | 字节 | SHA-256 | 说明 |
 |---|---:|---|---|
-| `screenshots/01-zh-two-intent-comma-cards.png` | 66099 | `e3f49c987f9a859072a96e42c110dfe2d173d76395fbd220a17bcd3b863bd453` | 中文逗号双意图拆成两张独立待确认卡（真实组件挂载） |
-| `screenshots/02-zh-missing-fields.png` | 68918 | `a601d0e0475586a30fc698ed8dad5542ac67844978d3778592daa6582cc3f78d` | 缺少关键字段时禁用确认，提示先补全必填字段 |
-| `screenshots/03-zh-confirmed-real-port.png` | 66193 | `bb75dc7ecfc059f843f5d0b659430235544d39084d7ad9fda0c29f9fe8f98c8c` | 补全字段后经真实异步 TaskPort 打开 Task（幂等，不重复创建） |
-| `screenshots/04-zh-cross-day-summaries.png` | 79479 | `a764ca388b2b6c0fc699383e32acf0fd2de7aa39d1cb7efc3e4712890b4db675` | 跨日续接：按日有来源的线索摘要（非任务状态/审批/训练指令） |
-| `screenshots/05-zh-revoked-ui-projection.png` | 65021 | `949adfe4e330c7f3576baf09ea5f40f52d51d133d9eba0720c1c4ca77f24e9d0` | 撤权后的界面投影：红色撤权警示、全部写操作禁用、摘要不可见 |
-| `screenshots/06-zh-partial-no-r14-manual.png` | 56717 | `feaab4e0ece14c6e5544520ab038680118c1f4d03a34ef5d389d1c4c647f27b5` | 未连接 R14 时明确显示 PARTIAL_NO_R14 部分完成，手动入口仍可用 |
+| `browser/browser/screenshots/01-zh-two-intent-comma-cards.png` | 66099 | `e3f49c987f9a859072a96e42c110dfe2d173d76395fbd220a17bcd3b863bd453` | 中文逗号双意图拆成两张独立待确认卡（真实组件挂载） |
+| `browser/browser/screenshots/02-zh-missing-fields.png` | 68918 | `a601d0e0475586a30fc698ed8dad5542ac67844978d3778592daa6582cc3f78d` | 缺少关键字段时禁用确认，提示先补全必填字段 |
+| `browser/browser/screenshots/03-zh-confirmed-real-port.png` | 66193 | `bb75dc7ecfc059f843f5d0b659430235544d39084d7ad9fda0c29f9fe8f98c8c` | 补全字段后经浏览器内异步测试 TaskPort（test double）确认卡片并核验 taskId 属性 |
+| `browser/browser/screenshots/04-zh-cross-day-summaries.png` | 79474 | `b2a24b1b91f82d0f4f28a16d656504a258692a006703ea6ba67814ff4952065e` | 跨日续接：按日有来源的线索摘要（非任务状态/审批/训练指令） |
+| `browser/browser/screenshots/05-zh-revoked-ui-projection.png` | 46457 | `76172092f58c315443bc3d86134f6a844aebeabeeaa129307708e14dfd070303` | 撤权后的界面投影：红色撤权警示、全部写操作禁用、摘要不可见 |
+| `browser/browser/screenshots/06-zh-partial-no-r14-manual.png` | 56717 | `feaab4e0ece14c6e5544520ab038680118c1f4d03a34ef5d389d1c4c647f27b5` | 未连接 R14 时明确显示 PARTIAL_NO_R14 部分完成，手动入口仍可用 |
+| `browser/browser/screenshots/07-zh-out-of-order-two-consumed.png` | 65368 | `a39fe33509b615b7260c92e9977fd637577e705c143002ad81cde428a75d9f75` | 双卡乱序 resolve 后局部合并：两卡均 consumed、两份回执齐全、每 proposal 仅创建一次 |
 
-### 5.2 Real interaction video
+- **新截图 07**（`browser/screenshots/07-zh-out-of-order-two-consumed.png`）已人工查看核验：`慢卡任务` 与 `快卡任务` 两张卡均为 `consumed`，并各自显示不同的已打开 Task ID（`task_...`），直观证明乱序 resolve 后两张卡都保持已确认状态、未回退。
+- 截图 05（`05-zh-revoked-ui-projection.png`）已重新查看：统一 `checkScopeAuth` 后显示撤权红横幅、无卡片、无摘要、全部写按钮禁用。
+- **真实视频**：`browser/task-chat-interaction-zh.mp4` — ffprobe 实测 `h264` / `yuv420p`、`1360x1060`、时长 **12.560000s**、`817949` bytes，SHA-256 `ceb0a0c7affd4e83077158ec021edf259415ece7aadf94eca0f37907b24bfa47`（Playwright 原生录制后经系统 ffmpeg libx264 编码，包含乱序两卡确认场景）。
+- `browser/BROWSER_INTERACTION_LOG.json` 与 `results.json` 记录全部媒体 SHA-256；`INTERACTION_TRACE.json`（10 个逐步断言逻辑步骤 + 7 张截图与视频交叉引用哈希）已核验一致。
 
-- File: `browser/task-chat-interaction-zh.mp4`
-- Bytes: `662106`；SHA-256: `a7f6f853dacd2fbab2f380f2045518e56e844194a1d2bd24bb7645d05deb5af6`
-- Verified container/codec (ffprobe): H.264 (`h264`), `yuv420p`, resolution `1360x1060`, duration **10.44 seconds** (`10.440000`), non-empty decoded frames verified by extracting frame at 9s and viewing it (frame shows real Chinese `PARTIAL_NO_R14` manual-entry state — consistent with the last phase of the recording).
-- Recorder: Playwright native `record_video_dir` recording of the browser session (steps: Chinese comma two cards -> missing-fields gate -> field fill & real TaskPort confirm & duplicate click -> cross-day source summaries -> revoked UI projection -> `PARTIAL_NO_R14` manual card creation), encoded to MP4 via `system ffmpeg (from PATH) libx264 yuv420p mp4`.
-- Machine interaction log: `browser/BROWSER_INTERACTION_LOG.json` records each real step with timestamp, observed DOM counts, physical `TaskPort` create counts (proving duplicate click caused 0 extra creates), screenshot SHA-256 and final video SHA-256. Cross-check script asserts every `INTERACTION_TRACE.json` browserEvidence hash equals these files.
+## 6. Preserved artifacts and history
 
-## 6. R14.1 component versions & capability differences
-
-See `CAPABILITY_MATRIX.md` and `CAPABILITY_MATRIX.json`:
-- Exact commit `56fd42b0203c93d3543e8453c462e7eb2dfd6a79`, package version `0.1.0-alpha.12`; all **9** transitive-closure modules listed with exact LF git-blob SHA-256s (mandatory).
-- All **6** capabilities have positive & negative behavioral probes (table of exact probe inputs/expectations in `CAPABILITY_MATRIX.md`), stateless zero-cache verification and snapshotted executable `fns`.
-- Real R14.1 modules were executed both in Node consumer tests and inside Chromium browser bundle (`CONNECTED_R14_1` green banner in screenshots 01–05); `r14: null` manual mode also executed in browser (`PARTIAL_NO_R14` yellow banner in screenshot 06).
-- Lockfiles and DomainHarness SDK version (`0.11.11`) unchanged. Upstream `docs/r14/adoption.md` still lists external adoption `PENDING_EXTERNAL`; F01 supplies consumer verification evidence, not independent qualification.
+- Prior review FAILs: Round 1 (`4791d937`/`cd6733f5`) and Round 2 (`15b4e4af`/`fe80711b`) both verbatim in `REVIEW_HISTORY.md`; historical CI #1175/#1187 noted without letting CI override FAIL.
+- RED logs retained: `RED_NODE.txt`, `RED_WEB.txt` (Round 0), `RED_REVIEW_R1_NODE.txt` (Round 2), `RED_REVIEW_R2_NODE.txt`, `RED_REVIEW_R2_WEB.txt` (Round 3, includes isolated P1 browser failure).
+- Intermediate Round-3 test-script threshold adjustment (no-R14 assertion count 13 vs optional 14th) is recorded in `execution-pack/FAILURE_MATRIX.yaml` (`R3-HARNESS-THRESHOLD-NO-R14`); `results.json` is computed only from verified passing raw logs (`verified_summary_r3.json`).
+- R14.1 adapter unchanged from Round 2 (`56fd42b0` / `0.1.0-alpha.12`, 9 closure digests and 6 two-sided probes in `CAPABILITY_MATRIX.md`/`.json`, stateless no-cache, `planMemory` fail-closed), re-verified green in Round-3 runs.
 
 ## 7. NOT_RUN / pending independent gates (never self-signed)
 
 | Item | Status | Reason |
 |---|---|---|
-| Independent re-review (`独立复审`) of Round-2 HEAD | **NOT_RUN (requested)** | Requested explicitly on Draft PR #805 and Issue #793 via re-review request comments; only non-builder independent reviewer can sign PASS. |
-| Independent `concern` validation / Hidden Validation | **NOT_RUN** | Owned by `independent-validator` / release gate. |
-| Remote Woodpecker on Round-2 pushed HEAD | **Pending read-back after push** | New HEAD triggers new Woodpecker run; read from GitHub `ci/woodpecker/pr/ci` status context. Round-1 pipeline #1175 `SUCCESS` on `cd6733f5` is historical only and never overrides review FAIL or transfers to new HEAD. |
-| Merge / release / production deploy | **NOT_RUN / NOT_AUTHORIZED** | PR #805 remains Draft and unmerged; merge requires independent gates and Owner approval. |
-| Host route/DB wiring (G01 #794), workspace integration (H01 #795), GPU/training/sealed Test | **NOT_APPLICABLE to F01 write set / NOT_RUN** | F01 deliberately stays inside its 4 directories and exports pure state machine + real-port UI for G01/H01 to wire. |
+| Round-3 独立复审 | **NOT_RUN（已请求）** | 已在 Draft PR #805 与 Issue #793 请求非 Builder 的独立复审；Builder 从不自签。 |
+| Independent `concern` validation / Hidden Validation | **NOT_RUN** | `validation_owner: independent-validator` / release gate. |
+| Round-3 远程 Woodpecker（push 后新 pipeline） | **PENDING_UNTIL_READBACK** | push 后从 GitHub `ci/woodpecker/pr/ci` 读回；历史 #1175/#1187 不转移。 |
+| 合并 / 发布 / Host 持久化接线（G01） / 工作区接入（H01） | **NOT_RUN / NOT_AUTHORIZED / NOT_APPLICABLE** | PR 保持 Draft 不合并；Host 写接归 G01。 |
 
-## 8. Reusable feedback / TASK_LEARNING (with applicability conditions)
+## 8. Reusable lessons from Round-2 review FAIL (`TASK_LEARNING`)
 
-`TASK_LEARNING`:
-1. **Bilingual chat segmentation must treat Chinese full-width comma `，` and standalone English conjunction `and` as intent boundaries** while keeping R14 `span` contiguous over raw `[0, text.length]` and avoiding splitting inside words (`\s+and\s+`). Applicability: Tally project chat intent routers and any R14 `planRoutes` consumer in Chinese/English mixed projects.
-2. **Revocation and memory archival must be triple-scoped (`userId`, `grantId`, `epoch`) and tombstones may only be created for verified existing source records**: global `messageId` string blacklists permit cross-user revocation (same `messageId` reused by another user) and ID pre-poisoning. Applicability: any ACL-bound chat/memory reducer, and G01 when mapping Host ACL projections to `revokeSourceRef`.
-3. **Capability verification of pure libraries needs two-sided probes on EVERY named capability, all transitive module digests, and stateless/snapshot binding**:
-   - a stub returning `{selectedRefs:[]}` or `valid:false` passes single canned checks; pair positive with negative probes (revoked `sourceRefs`, `CLOSED` guard, `FORBIDDEN_FIELD` vs `INTENT`, `SHAPE` throw);
-   - hashing only entry files misses dependency tampering (`fields.mjs`/`graph.mjs`/`dag.mjs`); pin the full transitive import closure;
-   - WeakMap caches of mutable reports allow mutation of cached results or bindings; stateless verification (~10–30 ms per batch of calls, negligible compared to any Task work) + frozen reports + calling the exact snapshotted refs removes cache penetration and TOCTOU completely. Applicability: F01 consumers G01/H01 loading R14 in Host or browser.
-4. **When bypassing a pure state reducer (`reduceProposal`) in a manual fallback, never leave a parallel document stale**: keep fallback document `values`/`fieldSources` synced (reset to `draft` and drop stale preview `review`), or rebuild draft from `values` before re-entering the reducer, and tag each result with the mode that ACTUALLY executed rather than the card's creation mode. Applicability: any dual-mode reducer adapter.
-5. **Async side-effect ports must be awaited before state consumption and UI must pass real ports**: consuming optimistically before `await` causes unrecoverable consumed cards on network rejection; synchronous re-entrancy locks (`busyRef`) are needed in addition to React state `disabled` because two synchronous `.click()` events fire before React re-renders. Applicability: G01 Host TaskPort and H01 workspace buttons.
-6. **Evidence generators should assert their own narrative**: build `INTERACTION_TRACE.json` by asserting every recorded return code/status on real objects in the same state (never assembling hand-written steps against a discarded temporary state), cross-reference media by recomputed SHA-256, inspect screenshots/video frames visually, and scrub binary/browser absolute paths from tool metadata. Applicability: all R11 evidence receipts.
-
-These lessons apply to F01 remediation and R14.1 consumers in Tally; they do not certify other nodes' behavior.
+1. **Async React state updates must rebase onto latest state via functional `setState` and scoped idempotent merges, never commit a pre-await snapshot branch**: for an operation scoped to entity `proposalId`, merge only that entity's new state and append missing receipts by `proposalId` (plus deduped audit), so applying outcome B then A or A then B converges to the same fixed point. Make merge functions idempotent so React StrictMode updater double-invocation is harmless. Applicability: `TaskChatPanel` and any G01/H01 async task action panels.
+2. **Same-entity in-flight deduplication belongs above the pure async transition**: a `Map<proposalId, Promise>` of in-flight calls prevents concurrent duplicate port invocation even before card status flips, while per-entity functional merges prevent cross-card interference. Also discard in-flight results when the authorization/grant key changed during flight. Applicability: Host-backed task confirm buttons.
+3. **Projected views and list helpers must share one authorization guard (`checkScopeAuth`)**: divergent ad-hoc guards between UI views and list helpers produce inconsistent behavior under `revoked`/`auth.expiresAt`/`grant` changes. Find-by-triple inside `.find` (not find-then-filter) avoids cross-tenant collisions on shared client-generated IDs like `messageId`. Applicability: all multi-user chat memory helpers.
+4. **Be explicit about evidence doubles in receipts**: call page-local async port implementations “浏览器内异步测试 TaskPort（页面内 async test double）” rather than implying a real Host task backend; put verifiable IDs in explicit DOM attributes and assert them against port return values. Applicability: all F01/G01/H01 browser evidence reports.
