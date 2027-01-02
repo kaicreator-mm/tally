@@ -1,0 +1,27 @@
+✔ G01-13 old effect/attempt cannot observe, cancel, recover or deliver the newer attempt (12558.7689ms)
+✔ G01-14 true unknown lost observation preserves lease/attempt and never preempts or auto-starts (7037.1057ms)
+✔ G01-18 task receipt and consumed chat state commit atomically or roll back together (1088.7875ms)
+✔ G01-06 E01 evaluation vault persists across restart and stays scoped per project/version/grant (1282.0109ms)
+✔ G01-07 F01 chat and TaskPort persist in Host SQLite: two cards, idempotent confirm, autoStart=false, no dispatch (801.9413ms)
+✔ G01-01 real temp Host preflight/submit/lost-observe/restart/recover/checkpoint-resume/deliver (10551.7048ms)
+✔ G01-02 expired lease is observed without preemption and a second submit on the busy device conflicts (5847.206ms)
+✔ G01-03 revoke hides every r11 projection and cross-project results are isolated (2552.5917ms)
+✔ G01-RED missing worker-entry is refused in preflight before any domain_attempts row (1017.8816ms)
+✔ G01-08 legacy SQLite schema/lock migrates additively and a paired pre-migration copy still rolls back (817.8109ms)
+✔ G01-09 public migration registration and install manifest include every R11 runtime entry (6.3356ms)
+✔ G01-16 production createNew/openKnown/withCutover/registerRoutes migration, old-program refusal and rollback (5.9544ms)
+✔ G01-17 real installed stage/start rejects a package missing worker-entry before ledger rows (2.4151ms)
+✔ G01-15 read-only actions keep the R11 revision and every command returns the stored revision (4623.3974ms)
+✔ G01-10 every mutating R11 action rejects a stale revision without side effects (1025.9219ms)
+✔ G01-04 fixed train runs through durable worker executeOnce/lease/domain_attempts/r11_workers, delivers once and reloads (5354.4142ms)
+✔ G01-11 missing worker-entry rejects fixed train before any ledger row (335.0484ms)
+✔ G01-12 train completion and delivery recheck permission after training (3079.3178ms)
+✔ G01-05 B01 intake runs under the Host root, rejects path escape and never returns corpus text (809.7067ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20186.0889

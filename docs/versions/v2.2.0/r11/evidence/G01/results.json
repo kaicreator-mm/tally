@@ -2,10 +2,19 @@
   "task": "R11-G01",
   "issue": 794,
   "claimComment": 8301236153,
-  "baseSha": "aa7f520c732c053df4729938b01bc323e0d81b29",
-  "baseTree": "7b28773c523bdb5fbe8444f7f40d6319a5e3129e",
-  "sourceSha": "01278f6811b0ab8f9f0408861f787666121e2045",
-  "sourceTree": "fb185af2a58059fa382a368bb491c59f781e03c4",
+  "baseSha": "6537c1b7",
+  "baseTree": "21756bbb0a527bfe1937cd85d8b5036ac5a593d4",
+  "sourceSha": "8eeb49f545e3d5333583dd9995cd0e01ea4d610d",
+  "sourceTree": "2efeee54c84655a463fdc9d95f006ff52fbb1920",
+  "previousSourceShas": [
+    "01278f6811b0ab8f9f0408861f787666121e2045",
+    "c01faaf4"
+  ],
+  "previousEvidenceShas": [
+    "171d051313ed0aef6f197186d8c6659239d82ab6",
+    "3a1dae39"
+  ],
+  "round1Review": "FAIL retained in REVIEW_HISTORY.md (reviewed source 01278f6811b0ab8f9f0408861f787666121e2045 / tree fb185af2a58059fa382a368bb491c59f781e03c4)",
   "branch": "task/tally-i794-r11-g01-k3",
   "ads": "4.18.0 2c395c55569fe2edf3f4135f12d3d069e526d0b7",
   "agentFreedom": "F1_BOUNDED_IMPLEMENTATION",
@@ -21,8 +30,9 @@
     "docs/versions/v2.2.0/r11/evidence/G01/"
   ],
   "changedPaths": [
-    "apps/tally-host/src/routes/index.ts",
     "apps/tally-host/src/routes/r11/index.ts",
+    "apps/tally-host/src/routes/r11/train-worker.ts",
+    "apps/tally-host/src/routes/r11/train-worker-entry.ts",
     "scripts/v220/package/stage.mjs",
     "tests/v220/nodes/R11/G01/",
     "docs/versions/v2.2.0/r11/evidence/G01/"
@@ -32,21 +42,23 @@
       "id": "G01_FOCUSED",
       "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/G01/*.test.mjs\"",
       "exitCode": 0,
-      "discovered": 11,
-      "pass": 11,
+      "discovered": 19,
+      "pass": 19,
       "fail": 0,
       "skip": 0,
-      "status": "PASS"
+      "status": "PASS",
+      "log": "TEST_LOG_R2.txt"
     },
     {
       "id": "G01_SOURCE_ONLY",
       "command": "same suite with apps/tally-host/node_modules and packages/tally-engineering-business/node_modules removed",
       "exitCode": 0,
-      "discovered": 11,
-      "pass": 11,
+      "discovered": 19,
+      "pass": 19,
       "fail": 0,
       "skip": 0,
-      "status": "PASS"
+      "status": "PASS",
+      "log": "TEST_LOG_SOURCE_ONLY_R2.txt"
     },
     {
       "id": "E01_REGRESSION",
@@ -59,25 +71,20 @@
       "status": "PASS"
     },
     {
-      "id": "R10_NODE",
-      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"",
+      "id": "R10_VERIFY",
+      "command": "node scripts/v220/verify.mjs --task R10",
       "exitCode": 0,
       "discovered": 36,
       "pass": 36,
       "fail": 0,
       "skip": 0,
-      "status": "PASS"
-    },
-    {
-      "id": "R10_VERIFY",
-      "command": "node scripts/v220/verify.mjs --task R10",
-      "exitCode": 2,
-      "discovered": 36,
-      "pass": 36,
-      "fail": 0,
-      "skip": 0,
-      "status": "FAIL_BASELINE_TYPECHECK",
-      "note": "node:test 36/36 pass; apps/tally-host typecheck exit 2 with 3 pre-existing errors in unmodified packages/tally-data-business/src/r11/intake.ts (lines 385,656); 0 errors in G01 files"
+      "checks": [
+        "node:test 36/36",
+        "apps/tally-host typecheck exit 0",
+        "packages/tally-contracts typecheck exit 0"
+      ],
+      "status": "PASS",
+      "log": "R10_VERIFY_R2.txt"
     },
     {
       "id": "A02_VERIFY",
@@ -94,17 +101,16 @@
       "status": "PASS"
     },
     {
-      "id": "CONTRACTS_TSC",
-      "command": "tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "id": "HOST_TSC",
+      "command": "tsc --noEmit -p apps/tally-host/tsconfig.json",
       "exitCode": 0,
       "status": "PASS"
     },
     {
-      "id": "HOST_TSC",
-      "command": "tsc --noEmit -p apps/tally-host/tsconfig.json",
-      "exitCode": 2,
-      "status": "FAIL_BASELINE",
-      "note": "only 3 errors in unmodified packages/tally-data-business/src/r11/intake.ts; G01 files 0 errors"
+      "id": "CONTRACTS_TSC",
+      "command": "tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "exitCode": 0,
+      "status": "PASS"
     },
     {
       "id": "WEB_TEST",
@@ -134,7 +140,8 @@
       "id": "INSTALL_SMOKE",
       "command": "node tests/v220/cutover/smoke.mjs",
       "exitCode": 0,
-      "files": 989,
+      "files": 991,
+      "pin": "1f6af44b26c3309bccce7838fedaae1b58f50d250b2dccfe1d0bd4ec72d9c2a3",
       "restored": true,
       "driftRefused": true,
       "status": "PASS"
@@ -143,7 +150,7 @@
       "id": "STAGE_MANIFEST",
       "command": "node scripts/v220/package/stage.mjs OUT",
       "exitCode": 0,
-      "files": 989,
+      "files": 991,
       "requiredR11Present": true,
       "status": "PASS",
       "evidence": "install-manifest.json"
@@ -158,55 +165,93 @@
       "status": "PASS"
     },
     {
+      "id": "PROD_MIGRATION_ROLLBACK",
+      "command": "G01-16 production createNew/openKnown/withCutover/registerRoutes",
+      "exitCode": 0,
+      "status": "PASS",
+      "notes": "old program UNREGISTERED_MIGRATION; paired rollback opens old layout; r11-g01/1->/2 additive"
+    },
+    {
+      "id": "PROD_INSTALLED_MISSING_WORKER",
+      "command": "G01-17 real stage.mjs + delete worker-entry + real start.mjs",
+      "exitCode": 0,
+      "status": "PASS",
+      "notes": "original pin UNVERIFIED_PACKAGE; consistent manifest start preflight/submit 503 with 0 ledger rows"
+    },
+    {
       "id": "R11_VERIFY_SOURCE",
       "command": "node scripts/v220/verify.mjs --task R11 --source",
       "exitCode": 2,
       "status": "TIMEOUT",
-      "note": "full R11 suite exceeded verify.mjs 180s child timeout; not a G01 assertion failure"
+      "note": "verify.mjs 180s child timeout on combined R11 suite; assigned to mainline C01 performance fix; not a G01 assertion failure"
     }
   ],
   "blockers": [
     {
-      "id": "BASELINE_DATA_BUSINESS_TYPECHECK",
-      "severity": "P1_BASELINE_OUTSIDE_WRITE_SET",
-      "detail": "packages/tally-data-business/src/r11/intake.ts(385,42),(385,66),(656,11) fail apps/tally-host strict tsc; file unchanged from base aa7f520; cannot edit outside G01 write set"
-    },
-    {
       "id": "R11_FULL_SOURCE_TIMEOUT",
-      "severity": "P2",
-      "detail": "verify.mjs --task R11 --source times out at 180s when running the entire R11 suite; G01 focused and E01/R10/A02 counts were executed separately"
+      "severity": "P2_MAINLINE_C01_PERF",
+      "detail": "verify.mjs --task R11 --source times out at its 180s child timeout when running the entire R11 suite; C01 performance fix assigned to mainline, not modified from G01; G01 focused/source-only, E01, R10, A02, Web run separately"
     },
     {
       "id": "E01_SPARSE_BRIDGE_CLEANUP",
       "severity": "P2_FOLLOWUP",
-      "detail": "packages/tally-research-business/src/r11/study-bridge.ts global resolve hook and tally-translation-business reverse re-export remain; .woodpecker/ci.yaml sparse paths not modified (out of G01 write set)"
+      "detail": "packages/tally-research-business/src/r11/study-bridge.ts global resolve hook and .woodpecker/ci.yaml sparse paths remain out of G01 write set; not modified"
     },
     {
       "id": "INDEPENDENT_GATES",
       "severity": "NOT_RUN",
-      "detail": "independent-validator concern review, Woodpecker exact-SHA pipeline, merge and release are NOT_RUN; builder does not self-sign"
+      "detail": "independent-validator re-review, exact-SHA Woodpecker pipeline, merge and release are NOT_RUN; builder does not self-sign"
     }
   ],
+  "round2Remediation": {
+    "reviewFindings": [
+      "durable train worker instead of spawnSync",
+      "exact effect+attempt resolution",
+      "production Store/registerRoutes/openKnown/withCutover migration/rollback and installed stage/start missing worker",
+      "true unknown observation and revision bump rules",
+      "E01 read-only per-direction compare",
+      "P3 cleanup: complete branch, timeZone, atomic receipt, unused imports"
+    ],
+    "trainWorker": "routes/r11/train-worker.ts + train-worker-entry.ts reuse C01 ledger tables/helpers with executeOnce and runEffect; C01 files untouched",
+    "readOnlyActions": [
+      "preflight",
+      "evalReview",
+      "evalRecompute",
+      "evalReevaluate",
+      "reload",
+      "chatContinue",
+      "chatList"
+    ],
+    "newMigration": "r11-g01/2 adds r11_attempts; r11-g01/1 unchanged"
+  },
   "independentReview": {
     "status": "NOT_RUN",
-    "owner": "independent-validator"
+    "owner": "independent-validator",
+    "round1": "FAIL",
+    "round2": "PENDING_RE_REVIEW"
   },
   "woodpecker": {
     "status": "NOT_RUN",
     "note": "pending push/pipeline readback"
   },
-  "taskLearning": "Wire R11 only through a session-derived single Host route surface; keep the R11 revision per project/version and bump it on every explicit command; check worker-entry existence before recording domain_attempts; persist checkpoint id with the plan attempt so observation reconstructs the exact Attempt request hash; bump grant epoch on revocation/access change so re-grant cannot resurrect old chat/memory; TaskPort creates only task receipts with autoStart=false and never dispatch/attempt rows; keep additive migration IDs public in registerMigrations and stage prechecks.",
+  "taskLearning": "Run D01 training through the durable worker ledger/executeOnce with a Host fixed entry rather than Host spawnSync; persist every attempt in an additive attempt table so effect+attempt resolution is exact; test production store/registerRoutes/openKnown/withCutover with real old-program refusal and real installed-package worker deletion; bump grant epoch/revision by rule and test read-only non-bump; commit F01 TaskPort receipts atomically with consumed chat state; read grants need a read-only compare table and a POST read-only allowlist.",
   "sourceFilesGitBlobSha256": {
     "apps/tally-host/src/routes/index.ts": "a8cff78d531a0467d4c2ca9063ec181f3e6bfb003f8e561723e310b85d74dcf6",
-    "apps/tally-host/src/routes/r11/index.ts": "85e907591fd72c97b05ac2b480aee7ae3e79e63055d99161f4fd753c14553c6e",
-    "scripts/v220/package/stage.mjs": "b2443a392d6f852bc6c04a023aefc94fff7ca3181caca74b4b2d676eb7e99fd0",
-    "tests/v220/nodes/R11/G01/eval-chat.test.mjs": "e51ec35f6a304f0bd254cd94d41bb088a91c8ec6d5f570d83ebe673a307bda06",
+    "apps/tally-host/src/routes/r11/index.ts": "a0809175fab4519c4cc1988288fc0b705bfbeae77570ddb705c3ec21da42f3c5",
+    "apps/tally-host/src/routes/r11/train-worker-entry.ts": "e1d949801d46d03d81641e25b4eee715f50706e0a16c6582d1566c83cfc04e41",
+    "apps/tally-host/src/routes/r11/train-worker.ts": "6ec75a024bd70469d6d0aa5ee07f67e03806c9e0986f161e6ca27c346ff62936",
+    "scripts/v220/package/stage.mjs": "f5493a6f266715f59e542a70b1abfcd59c3b19d8239da95f15dd0b68c69c863c",
+    "tests/v220/nodes/R11/G01/attempt-isolation.test.mjs": "dbff35d3a9eef6fdad968ab704dc03569e29d30627e634070b700f60889f85f0",
+    "tests/v220/nodes/R11/G01/chat-atomicity.test.mjs": "b10bb84f53ac45b70cb6f15d88fee6f11de4c2cb3bb4b4e905b4f04f7dda620c",
+    "tests/v220/nodes/R11/G01/eval-chat.test.mjs": "7561c135a73ab0c29fac081e8afdd4e5d8e673938921546bb0eb01af714ad878",
     "tests/v220/nodes/R11/G01/helpers.mjs": "52344b9e36b8b12317a6e84f338ce29021c5676bc14a10bcbf9bb886c42dcc43",
     "tests/v220/nodes/R11/G01/host-worker.test.mjs": "50a5d71d98ba74015db05120adedd56085a30ed80d34a59494af940e708b548a",
     "tests/v220/nodes/R11/G01/install-manifest.test.mjs": "51191318a9a8e474b887247fabe63540f1bf841cfe883a7319e6f7fe3ba24821",
-    "tests/v220/nodes/R11/G01/migration-install.test.mjs": "9fa0a865849909b5b03e36ef7ca8e8488d771d231001d968ee75c3cdf1c8294e",
+    "tests/v220/nodes/R11/G01/migration-install.test.mjs": "062f7bafed044d3c22424c2783e77b8015ba773a55a0fb7051f04e00e30bf8f9",
+    "tests/v220/nodes/R11/G01/production.test.mjs": "641b7841ebf3e0321000cb47a00fc61fd59b5b5526812eb583ccb56b1d3e578e",
+    "tests/v220/nodes/R11/G01/revision-rules.test.mjs": "be97517eab4dbb5c65d6de3c2f2b8b09f827ee8c1f2fbe63c73abbe43cdf387f",
     "tests/v220/nodes/R11/G01/sqlite-store.mjs": "1bae8fbf3c98da5f470378969a4104610e961c3d9c1577bbe237ce4034783f95",
     "tests/v220/nodes/R11/G01/stale-revision.test.mjs": "729ad4446ab507d0e5bf446050bb95ff15a59cc1759c2455f507e5caca6e0e43",
-    "tests/v220/nodes/R11/G01/train-intake.test.mjs": "1da98c86dd68b24d1c6d9a193ce5bfff77a164d5c917741e34853a63c980e50d"
+    "tests/v220/nodes/R11/G01/train-intake.test.mjs": "f1c5f132853a14fa06a7e2c66a0626862addcc4c71982bc93ba4b5e643ba999b"
   }
 }

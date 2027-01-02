@@ -1,0 +1,2 @@
+{"task":"R11","mode":"source","discovered":0,"passed":0,"failed":0,"skipped":0,"checks":[{"name":"node:test","exit":null}],"exitCode":2,"reason":"TIMEOUT"}
+R11_EXIT=2

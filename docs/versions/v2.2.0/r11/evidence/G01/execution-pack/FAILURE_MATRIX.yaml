@@ -1,25 +1,30 @@
 failures:
   - id: G01-RED-1
-    phase: minimal RED before any implementation
+    phase: Round 1 minimal RED before implementation (retained)
     exit_code: 1
-    observed: 1 file / 0 pass / 1 fail; ERR_MODULE_NOT_FOUND apps/tally-host/src/routes/r11/index.ts
-    disposition: expected RED; evidence RED_MINIMAL.txt retained
+    observed: ERR_MODULE_NOT_FOUND routes/r11/index.ts; 1 file / 0 pass / 1 fail
+    disposition: expected RED; later green as G01-RED
   - id: G01-RED-2
-    phase: first full G01 run after initial route wiring
+    phase: Round 1 first full run after initial wiring (retained)
     exit_code: 1
-    observed: 10 discovered / 5 pass / 5 fail; observe resume 409 (checkpoint not persisted on plan), busy-device submit returned 200 unknown (over-broad 409 catch), test Host ID reset across restart (UNIQUE project_id), legacy fixture missing tables, intake fixture cross-pool duplicates
-    disposition: persisted r11_plans.checkpoint; narrowed 409 conversion to existing attempt rows; persistent test ID counter; explicit legacy DDL; distinct intake fixture rows; all five green with no weakened assertions; RED_LOG.txt retained
-  - id: HOST-TSC-BASELINE
-    phase: apps/tally-host typecheck after pnpm dependency install
+    observed: 10 discovered / 5 pass / 5 fail (checkpoint persistence, over-broad 409 catch, test ID reset, legacy fixture tables, intake fixture duplicates)
+    disposition: fixed in Round 1; all assertions preserved
+  - id: REVIEW-1-FAIL
+    phase: independent review of source 01278f6811b0ab8f9f0408861f787666121e2045 / tree fb185af2a58059fa382a368bb491c59f781e03c4
+    exit_code: 1
+    observed: 6 findings retained in REVIEW_HISTORY.md — train spawnSync not durable; old effect could target new attempt; migration/install not production-real; unknown/revision gaps; E01 read-only compare missing; P3 cleanup (complete branch, timeZone, receipt atomicity, unused imports)
+    disposition: remediated in source 8eeb49f545e3d5333583dd9995cd0e01ea4d610d; new counterexamples G01-11..G01-18; independent re-review NOT_RUN
+  - id: BASELINE-TSC
+    phase: Round 1 host tsc on base aa7f520c
     exit_code: 2
-    observed: 3 errors only in unmodified packages/tally-data-business/src/r11/intake.ts lines 385,656 (noUncheckedIndexedAccess/exactOptionalPropertyTypes); G01 files 0 errors
-    disposition: baseline outside G01 write set; not modified; recorded as blocker in REPORT.md/results.json
+    observed: 3 pre-existing errors in unmodified packages/tally-data-business/src/r11/intake.ts
+    disposition: resolved by merged B01 tsc hotfix, rebased base 6537c1b7; host tsc exit 0 in Round 2
   - id: R11-SOURCE-VERIFY-TIMEOUT
-    phase: full R11 --source verification wrapper
+    phase: Round 2 full R11 --source wrapper
     exit_code: 2
     observed: verify.mjs child timeout 180s on combined R11 suite; no G01 assertion failure
-    disposition: G01 focused 11/11 and source-only 11/11 executed directly; recorded TIMEOUT not PASS
-  - id: G01-GREEN
-    phase: final source SHA rerun
+    disposition: mainline C01 performance fix assigned; G01 focused/source-only, E01, R10, A02, Web run separately; not fixed outside G01 write set
+  - id: G01-GREEN-R2
+    phase: final Round 2 source SHA rerun
     exit_code: 0
-    observed: G01 11/11; source-only 11/11; E01 24/24; R10 node 36/36; A02 38/38; Web 192/192 + build; runtime gate ok; stage/smoke 989 files; prod e2e PASS
+    observed: G01 19/19; source-only 19/19; E01 24/24; R10 verify 36/36 + host/contracts tsc 0; A02 38/38; Web 192/192 + build; runtime gate ok; stage/smoke 991 files; production e2e PASS; G01-16/17 real production migration/install PASS

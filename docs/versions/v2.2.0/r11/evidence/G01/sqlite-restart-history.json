@@ -1,7 +1,8 @@
 {
-  "sourceSha": "01278f6811b0ab8f9f0408861f787666121e2045",
-  "sourceTree": "fb185af2a58059fa382a368bb491c59f781e03c4",
-  "runtime": "Node.js v24.21.0, Windows win32 10.0.26300 x64, temporary SQLite Host test store and real createNew/registerRoutes smoke",
+  "sourceSha": "8eeb49f545e3d5333583dd9995cd0e01ea4d610d",
+  "sourceTree": "2efeee54c84655a463fdc9d95f006ff52fbb1920",
+  "baseSha": "6537c1b7",
+  "runtime": "Node.js v24.21.0, Windows win32 10.0.26300 x64, temporary SQLite Host test store and production SDK Store createNew/openKnown/registerRoutes",
   "cases": [
     {
       "case": "G01-01 Host restart reconnect and checkpoint recovery",
@@ -12,32 +13,62 @@
       }
     },
     {
-      "case": "G01-04 fixed train/reload restart",
+      "case": "G01-04 fixed train durable worker + restart",
       "observed": {
-        "r11_train_runs": "1 row after idempotent repeat; actualSteps=6; resultDigest stable",
-        "afterRestart": "trains=1, deliveries=1; reload after restart returns identical translations/modelDigest"
+        "attempt": "effect=runEffect(attempt), provider r11-fixed-train, build planId, inputs runSpec.sourceLock; domain_attempts=1, r11_workers=1, r11_worker_leases=1, timeline SUBMIT/DISPATCH",
+        "deliver": "single domain_attempts receipt delivered once; repeated deliver idempotent same deliveryId; r11_deliveries=1; plan delivered; r11_train_runs unused; resubmit observes complete attempt 1 with no new attempt",
+        "afterRestart": "trains=1, deliveries=1; reload by exact effect+attempt returns identical translations/modelDigest; attempt mismatch 409"
       }
     },
     {
-      "case": "G01-06 E01 vault restart",
+      "case": "G01-06 E01 vault restart and read-only compare",
       "observed": {
-        "afterRestart": "evaluations=1 with same recordDigest/winner; READ_ONLY review ok; FULL_CPU_REPLAY ok; tampered recompute ok=false; evalReevaluate ok; candidate mismatch 409"
+        "afterRestart": "evaluations=1 with same recordDigest/winner; review READ_ONLY CompareDTO + dev/retention per-direction meanQuality/failureRate/cost(ms,mib)/budget table; FULL_CPU_REPLAY ok; tampered ok=false; reevaluate candidate mismatch 409; read grant GET+evalReview+evalRecompute 200 and mutations 403"
       }
     },
     {
-      "case": "G01-07 F01 chat restart",
+      "case": "G01-07 F01 chat restart and isolation",
       "observed": {
-        "afterRestart": "2 proposals (1 consumed, 1 pending), 1 task receipt autoStart=false, summary text source-attributed",
-        "isolation": "other project/version/user empty; grant write->read denies POST and empties projection; re-grant after revocation epoch bump shows empty chat (no old summaries)"
+        "afterRestart": "2 proposals (1 consumed, 1 pending), 1 task receipt autoStart=false, summary source-attributed, timeZone Asia/Shanghai",
+        "isolation": "other project/version/user empty; grant write->read denies mutations and empties projection; re-grant after revocation epoch bump shows empty chat"
       }
     },
     {
-      "case": "G01-08 legacy SQLite migration and rollback",
+      "case": "G01-14 true unknown lost observation",
       "observed": {
-        "legacy": "host-core/1+2, engineering/1, extensions/1, r11-worker/1 rows retained; old domain_plans lock, engineering_outputs body/sha, r11_workers complete row byte-identical",
-        "upgrade": "applied r11-worker/2 (r11_worker_launches) and r11-g01/1 (r11_state, r11_grant_state, r11_plans, r11_attempt_plans, r11_deliveries, r11_eval_records, r11_intakes, r11_chat_states, r11_task_receipts, r11_train_runs)",
-        "lock": "with SDK present R10 previousRegistry lock validates true after migration; rollback copy opens under legacy migration set without r11 tables",
-        "publicRegistration": "registerMigrations() and withCutover([]) both include r11-worker/1, r11-worker/2, r11-g01/1 (31 migrations total)"
+        "leaseDeleted": "observe returns unknown without bumping revision; GET attempts=1 state=unknown workerState=running leaseExpires=null; LEASE_MISSING logged; resubmit observes only attempt 1; other project submit 409; recover unknown reconciled=false no nextAttempt; restored lease -> cancel + confirmed failure nextAttempt=2"
+      }
+    },
+    {
+      "case": "G01-15 revision rules",
+      "observed": {
+        "readOnly": "GET/preflight/observe/evalReview/evalRecompute/evalReevaluate/chatContinue/chatList/reload and idempotent repeats keep revision",
+        "mutating": "plan/submit/deliver/evalSeal/chatSend/chatArchive/chatWithdraw/chatRevoke each bump exactly once and return the stored revision"
+      }
+    },
+    {
+      "case": "G01-16 production Store migration, old-program refusal, rollback and additive /2",
+      "observed": {
+        "store": "real createNew/openKnown/withCutover(CUTOVER)/registerRoutes on pinned SDK Store",
+        "oldProgram": "openKnown with pre-G01 migration list on migrated database returns isolated UNREGISTERED_MIGRATION",
+        "rollback": "paired pre-migration DB+evidence copy opens with old migrations; no r11 tables; old domain_plans lock row unchanged and state.valid=true",
+        "upgrade": "old R10 previousRegistry lock valid after migration; public /api/v1/engineering extension.plan digest matches and stale=false; GET /api/v1/engineering/r11 200 revision 0",
+        "additive": "database at r11-g01/1 without r11_attempts upgrades to r11-g01/2 preserving r11_plans and r11_attempt_plans rows"
+      }
+    },
+    {
+      "case": "G01-17 real installed stage/start missing worker-entry",
+      "observed": {
+        "stage": "real stage.mjs produced 991 files with pin 1f6af44b26c3309bccce7838fedaae1b58f50d250b2dccfe1d0bd4ec72d9c2a3; integrity contains worker-entry.ts and train-worker-entry.ts",
+        "deleteWorker": "removed apps/tally-host/src/specialization/r11/worker/worker-entry.ts from installed package",
+        "originalPinStart": "real start.mjs exits non-zero with UNVERIFIED_PACKAGE",
+        "consistentManifestStart": "rewrote inventory/pin without worker-entry; installed Host starts, plan 200, preflight 503, submit 503; SQLite domain_attempts=0 r11_workers=0 r11_worker_leases=0"
+      }
+    },
+    {
+      "case": "G01-18 atomic task receipt and consumed chat state",
+      "observed": {
+        "collision": "pre-existing r11_task_receipts row with candidate task_id causes chatConfirm 409; receipt count unchanged and proposal remains pending; deleting collision makes retry commit receipt + consumed state + revision atomically"
       }
     },
     {

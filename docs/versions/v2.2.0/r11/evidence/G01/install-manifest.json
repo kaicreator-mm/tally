@@ -3,8 +3,8 @@
   "platform": "win32",
   "arch": "x64",
   "abi": "137",
-  "stagedFileCount": 989,
-  "stagePin": "74d6baeb6e506da86be7fe69abc812c441afdee7e4eaf02c61bc8c10ce7186f8",
+  "stagedFileCount": 991,
+  "stagePin": "1f6af44b26c3309bccce7838fedaae1b58f50d250b2dccfe1d0bd4ec72d9c2a3",
   "stageCommand": "node scripts/v220/package/stage.mjs OUT",
   "requiredR11Runtime": [
     {
@@ -55,7 +55,17 @@
     {
       "path": "apps/tally-host/src/routes/r11/index.ts",
       "present": true,
-      "sha256": "50353f4195d5a51905bb5fbd012a3c85b7a1c112977b1cb6fa05486ca8e7b6e2"
+      "sha256": "f5253f5f07f5c6f04418a2261de2ffad660a223daf44afef17744359fea49eb2"
+    },
+    {
+      "path": "apps/tally-host/src/routes/r11/train-worker.ts",
+      "present": true,
+      "sha256": "8e3d12e2c282913f36c7d61c0611c21cf39c2847ac1004693aa90c5726647f7d"
+    },
+    {
+      "path": "apps/tally-host/src/routes/r11/train-worker-entry.ts",
+      "present": true,
+      "sha256": "2fc7592e3c845ad97b3eaa94c6708f31d930e7752eef379af3df556884dcb127"
     },
     {
       "path": "apps/tally-host/src/domains/r11/worker.ts",
@@ -75,7 +85,7 @@
     {
       "path": "packages/tally-data-business/src/r11/intake.ts",
       "present": true,
-      "sha256": "2f21c87b6705260e68b70f849192125b8dc81da88a6d5dd56cb2f9ff71c4bf59"
+      "sha256": "62633d4dc544d834846e7f8cb8a910b3e4ceff10ed045f217febe7b009876c96"
     },
     {
       "path": "packages/tally-research-business/src/r11/index.ts",
@@ -89,6 +99,17 @@
     }
   ],
   "workerEntries": [
+    "apps/tally-host/src/routes/r11/index.ts",
+    "apps/tally-host/src/routes/r11/train-worker-entry.ts",
+    "apps/tally-host/src/routes/r11/train-worker.ts",
+    "apps/tally-host/src/specialization/r11/eval/index.ts",
+    "apps/tally-host/src/specialization/r11/intake/__init__.py",
+    "apps/tally-host/src/specialization/r11/intake/cli.py",
+    "apps/tally-host/src/specialization/r11/intake/core.py",
+    "apps/tally-host/src/specialization/r11/train/__init__.py",
+    "apps/tally-host/src/specialization/r11/train/entry.py",
+    "apps/tally-host/src/specialization/r11/train/fixed.py",
+    "apps/tally-host/src/specialization/r11/train/reload.py",
     "apps/tally-host/src/specialization/r11/worker/index.ts",
     "apps/tally-host/src/specialization/r11/worker/process-tree.ts",
     "apps/tally-host/src/specialization/r11/worker/worker-entry.ts"
@@ -97,13 +118,23 @@
   "installSmoke": {
     "command": "node tests/v220/cutover/smoke.mjs",
     "exitCode": 0,
-    "files": 989,
-    "pin": "578dfd2f9e58a27e45083355b3e6d3ce2a6e719a8cb1d637bcb6f4587857aa15",
+    "files": 991,
+    "pin": "1f6af44b26c3309bccce7838fedaae1b58f50d250b2dccfe1d0bd4ec72d9c2a3",
     "restored": true,
     "driftRefused": true
   },
+  "installedMissingWorkerTest": {
+    "test": "G01-17",
+    "stageDeletedWorker": "apps/tally-host/src/specialization/r11/worker/worker-entry.ts",
+    "originalPinStart": "exit non-zero UNVERIFIED_PACKAGE",
+    "consistentManifestStart": "started; preflight/submit 503; domain_attempts=0 r11_workers=0 r11_worker_leases=0"
+  },
   "missingWorkerPreflight": {
-    "test": "G01 install-manifest + G01-01",
-    "behavior": "preflight and submit refuse with 503 before any domain_attempts/r11_workers row and without creating worker files"
+    "tests": [
+      "G01-RED",
+      "G01-01",
+      "G01-11"
+    ],
+    "behavior": "preflight and submit refuse with 503 before any domain_attempts/r11_workers/r11_worker_leases row and without creating worker files"
   }
 }
