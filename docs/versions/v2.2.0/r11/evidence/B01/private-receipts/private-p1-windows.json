@@ -1,6 +1,6 @@
 {
   "schema": "tally-r11-private-measurement/v1",
-  "measuredAt": "2027-01-02T04:08:30.237Z",
+  "measuredAt": "2027-01-02T05:30:35.841Z",
   "hostKind": "windows-local-node24",
   "nodeVersion": "v24.21.0",
   "scenario": "P1-real-manifests-as-is",
@@ -157,26 +157,30 @@
     "status": "FILTERED",
     "trainingAuthorized": true,
     "freezeBlocked": false,
-    "trainingRowsCount": 4380,
+    "trainingRowsCount": 4378,
     "trainingByDirection": {
-      "my-zh": 2190,
-      "zh-my": 2190
+      "my-zh": 2189,
+      "zh-my": 2189
     },
     "denominators": {
-      "raw": 15719,
+      "directed": 5214,
       "families": 648,
-      "directed": 5214
+      "raw": 15719
     },
     "counts": {
       "raw": 15719,
       "families": 648,
       "directed": 5214,
-      "loaded": 4380,
-      "filtered": 11339,
-      "training": 4380,
+      "loaded": 4378,
+      "filtered": 11341,
+      "training": 4378,
       "conflicted": 0,
       "byPool": {
         "mm-dict-raw": {
+          "admission_problems": [
+            "MISSING_REVIEW",
+            "SOURCE_NOT_ADMITTED"
+          ],
           "admitted": false,
           "families": 0,
           "filtered": 10505,
@@ -185,14 +189,16 @@
           "reviewOk": false
         },
         "train_retention": {
+          "admission_problems": [],
           "admitted": true,
           "families": 4,
-          "filtered": 4,
-          "loaded": 8,
+          "filtered": 6,
+          "loaded": 6,
           "raw": 12,
           "reviewOk": true
         },
         "train_targeted_repair": {
+          "admission_problems": [],
           "admitted": true,
           "families": 587,
           "filtered": 748,
@@ -201,6 +207,11 @@
           "reviewOk": true
         },
         "tri-shard-1": {
+          "admission_problems": [
+            "ADMISSION_STATUS_PENDING_VERIFICATION",
+            "MISSING_REVIEW",
+            "SOURCE_NOT_ADMITTED"
+          ],
           "admitted": false,
           "families": 4,
           "filtered": 4,
@@ -209,6 +220,11 @@
           "reviewOk": false
         },
         "tri-shard-2": {
+          "admission_problems": [
+            "ADMISSION_STATUS_PENDING_VERIFICATION",
+            "MISSING_REVIEW",
+            "SOURCE_NOT_ADMITTED"
+          ],
           "admitted": false,
           "families": 17,
           "filtered": 37,
@@ -217,6 +233,11 @@
           "reviewOk": false
         },
         "tri-shard-3": {
+          "admission_problems": [
+            "ADMISSION_STATUS_PENDING_VERIFICATION",
+            "MISSING_REVIEW",
+            "SOURCE_NOT_ADMITTED"
+          ],
           "admitted": false,
           "families": 6,
           "filtered": 6,
@@ -225,6 +246,11 @@
           "reviewOk": false
         },
         "tri-shard-4": {
+          "admission_problems": [
+            "ADMISSION_STATUS_PENDING_VERIFICATION",
+            "MISSING_REVIEW",
+            "SOURCE_NOT_ADMITTED"
+          ],
           "admitted": false,
           "families": 3,
           "filtered": 4,
@@ -233,6 +259,11 @@
           "reviewOk": false
         },
         "tri-shard-5": {
+          "admission_problems": [
+            "ADMISSION_STATUS_PENDING_VERIFICATION",
+            "MISSING_REVIEW",
+            "SOURCE_NOT_ADMITTED"
+          ],
           "admitted": false,
           "families": 3,
           "filtered": 3,
@@ -241,6 +272,11 @@
           "reviewOk": false
         },
         "tri-shard-6": {
+          "admission_problems": [
+            "ADMISSION_STATUS_PENDING_VERIFICATION",
+            "MISSING_REVIEW",
+            "SOURCE_NOT_ADMITTED"
+          ],
           "admitted": false,
           "families": 5,
           "filtered": 5,
@@ -249,6 +285,11 @@
           "reviewOk": false
         },
         "tri-shard-7": {
+          "admission_problems": [
+            "ADMISSION_STATUS_PENDING_VERIFICATION",
+            "MISSING_REVIEW",
+            "SOURCE_NOT_ADMITTED"
+          ],
           "admitted": false,
           "families": 10,
           "filtered": 10,
@@ -257,6 +298,11 @@
           "reviewOk": false
         },
         "tri-shard-8": {
+          "admission_problems": [
+            "ADMISSION_STATUS_PENDING_VERIFICATION",
+            "MISSING_REVIEW",
+            "SOURCE_NOT_ADMITTED"
+          ],
           "admitted": false,
           "families": 10,
           "filtered": 13,
@@ -282,8 +328,8 @@
           "raw": 188
         },
         "my-zh": {
-          "filtered": 68,
-          "loaded": 2190,
+          "filtered": 69,
+          "loaded": 2189,
           "raw": 2258
         },
         "zh-en": {
@@ -292,18 +338,21 @@
           "raw": 188
         },
         "zh-my": {
-          "filtered": 14,
-          "loaded": 2190,
+          "filtered": 15,
+          "loaded": 2189,
           "raw": 2204
         }
       }
     },
     "filterReasons": {
       "DIRECTION_UNSUPPORTED": 752,
+      "DUPLICATE_ID": 2,
       "MISSING_REVIEW": 10587,
       "ROW_NOT_ADMITTED": 10587
     },
-    "loaderReasonCounts": {},
+    "loaderReasonCounts": {
+      "EXACT_DUPLICATE": 2
+    },
     "blockers": [],
     "artifactPins": [
       {
@@ -311,24 +360,16 @@
         "kind": "dataset-view",
         "role": "FIT",
         "purpose": "FIT",
-        "sha": "e6fba154467b4f884f4b6900877c7ec8e9b6e662079d8cb4823ec62d8f4f1841",
-        "reviewDigest": "a86cd81c37622410493574f9fe046969720343c58b2754dde060a5b4ad287638"
+        "sha": "c14fda0a81bd7fc08c2d75dab1a625a0851d5bc4bb59e76e2adc79a8be190fb7",
+        "reviewDigest": "c893a426bafd7a7c122506c9ef7fc88c4a0a347c30384e70712e1abb7be1e4a5"
       },
       {
         "pinIndex": 1,
         "kind": "dataset-view",
         "role": "FIT",
         "purpose": "FIT",
-        "sha": "d8c0a25b4fdb160217d39b348b0d73902597c52d4dd72bd2f55ff51f75de2e91",
-        "reviewDigest": "c893a426bafd7a7c122506c9ef7fc88c4a0a347c30384e70712e1abb7be1e4a5"
-      },
-      {
-        "pinIndex": 2,
-        "kind": "sealed-metadata",
-        "role": "SEALED_TEST",
-        "purpose": "RETENTION",
-        "sha": "9b7ad5203bd6b696f7db93f78e86264a5fc88d10bf3bb645b09dac7445d5fd1c",
-        "reviewDigest": "0daadf6c1f0d7f0a017785dc59c314e8b4881688634f7d4e9407e2d7c43203b0"
+        "sha": "90c0c4b9947e235b37d0030343b6c0ba1e82dfa8e6cc665399f9890a8f9a7f0b",
+        "reviewDigest": "a86cd81c37622410493574f9fe046969720343c58b2754dde060a5b4ad287638"
       }
     ],
     "terminologyPins": [],
@@ -337,7 +378,7 @@
       "rawEntries": 10505,
       "accepted": 0,
       "admitted": false,
-      "sha256": null,
+      "sha256": "cd372fb85148700fa88095e3492d3f9f5beb43e555e5ff26d95f5a6adc36f8e6",
       "trainingRowsAdded": 0
     },
     "sealed": {
@@ -345,14 +386,34 @@
       "declaredPools": 1,
       "declaredRows": 0,
       "filesOpened": 0,
+      "pins": [
+        {
+          "bodyIncluded": false,
+          "id": "mt-corpus-admitted-pools:sealed-metadata-decl",
+          "kind": "sealed-metadata",
+          "project": "private-real-import-p1",
+          "purpose": "SEALED_TEST",
+          "reviewDigest": "0daadf6c1f0d7f0a017785dc59c314e8b4881688634f7d4e9407e2d7c43203b0",
+          "role": "SEALED_TEST",
+          "schema": "tally.r11.sealed-metadata/v1",
+          "sha": "9b7ad5203bd6b696f7db93f78e86264a5fc88d10bf3bb645b09dac7445d5fd1c",
+          "version": "v1"
+        }
+      ],
       "rowsInTraining": 0
     },
     "readback": {
+      "published": true,
       "verified": true,
-      "rows": 4380,
-      "fitRows": 4380,
       "sha256Verified": true,
+      "idsVerified": true,
+      "pinManifestsVerified": true,
+      "publishedIndexVerified": true,
       "sourceLockVerified": true,
+      "rows": 4378,
+      "fitRows": 4378,
+      "expectedIdsDigest": "789e69bafc1f86017a3e801fca4d2d981c23ecef2760c337e2c72cd537710e6d",
+      "pythonIdsDigest": "789e69bafc1f86017a3e801fca4d2d981c23ecef2760c337e2c72cd537710e6d",
       "mismatches": []
     },
     "equivalence": [
@@ -370,20 +431,20 @@
       },
       {
         "name": "published-expected-rows",
-        "left": 4380,
-        "right": 4380,
+        "left": 4378,
+        "right": 4378,
         "equal": true
       },
       {
         "name": "python-ts-readback-rows",
-        "left": 4380,
-        "right": 4380,
+        "left": 4378,
+        "right": 4378,
         "equal": true
       },
       {
         "name": "python-ts-readback-id-set",
-        "left": "90723e459aa0f812b0b96b0e57804accce159cf6bb5b23692b6e0a7feeff49ae",
-        "right": "90723e459aa0f812b0b96b0e57804accce159cf6bb5b23692b6e0a7feeff49ae",
+        "left": "789e69bafc1f86017a3e801fca4d2d981c23ecef2760c337e2c72cd537710e6d",
+        "right": "789e69bafc1f86017a3e801fca4d2d981c23ecef2760c337e2c72cd537710e6d",
         "equal": true
       },
       {
@@ -394,53 +455,52 @@
       },
       {
         "name": "training-projection-boundary",
-        "left": 4380,
-        "right": 4380,
+        "left": 4378,
+        "right": 4378,
         "equal": true
       }
     ],
     "loaderChecks": {
       "perDirection": {
         "my-zh": {
-          "accepted": 2190,
-          "checked": 2190,
+          "accepted": 2189,
+          "checked": 2189,
           "filtered": 0,
           "reasons": {}
         },
         "zh-my": {
-          "accepted": 2190,
-          "checked": 2190,
+          "accepted": 2189,
+          "checked": 2189,
           "filtered": 0,
           "reasons": {}
         }
       },
       "existingModules": [
-        "xmodel_ext.data.quality.assess",
-        "xmodel_ext.data.intake.publish_rows",
+        "xmodel_ext.data.quality.assess (FIT-only rows, 96-row chunks)",
+        "xmodel_ext.data.intake.publish_rows (content-addressed shards)",
         "xmodel_ext.data._legacy_jsonl.read_rows",
         "xmodel_ext.data._legacy_jsonl.check_data",
-        "batch.compare_pools (key/grams/MAX_PAIRS rule)"
+        "batch.py key/grams Jaccard >=0.75 via hash/inverted index"
       ]
     },
     "sourceLock": {
-      "lock": "b1fdb177c9279b21790ec96d790cb78500814b63e2dcb4ddeb5da97818a840f2",
+      "lock": "53729285420fc0be8fd1318c76f1072c72c49a2451c4bb26fcad800420ca46db",
       "denominators": {
-        "raw": 15719,
-        "families": 648,
-        "directed": 5214
+        "raw": 4378,
+        "families": 590,
+        "directed": 4378
       },
       "directions": [
         "my-zh",
         "zh-my"
       ],
       "pinRoles": [
-        "SEALED_TEST",
         "FIT"
       ]
     },
-    "findingsCount": 11339,
+    "findingsCount": 11341,
     "findingsKindCounts": {
-      "FILTER": 11339
+      "FILTER": 11341
     },
     "findingsLocatorsSample": [
       {
@@ -1500,8 +1560,8 @@
   },
   "reimport": {
     "addedRows": 0,
-    "ledgerSize": 4380,
-    "trainingRows": 4380,
+    "ledgerSize": 0,
+    "trainingRows": 4378,
     "status": "FILTERED",
     "sourceLockSame": true,
     "publishedFileListUnchanged": true
@@ -1513,6 +1573,6 @@
     "perPoolRawReconciles": true,
     "trilingualUnadmittedRowsLocatable": true,
     "mmDictUnadmittedLocatable": true,
-    "durationMsFirstAndReimport": 9827
+    "durationMsFirstAndReimport": 11143
   }
 }

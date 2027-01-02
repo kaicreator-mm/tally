@@ -1,0 +1,97 @@
+profile: concern
+runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64; local Python 3.14.6; LAN200 Linux Python 3.14.4
+source_sha: b20f493f41035a0b9e823bcb561dbf2841a75715
+source_tree: 276de9bb0876ced4d270bf42a00667d58aee6630
+base_sha: 796109fbe8d65eca8878c380c81cccf7c06eba9b
+cases:
+  - id: B01-FIXTURE-GLOB
+    command: 'node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"'
+    expected: '22 discovered / 22 pass / 0 fail / 0 skip'
+    result: 'PASS'
+    observed: '22 discovered / 22 pass / 0 fail / 0 skip, exit 0 (pre-source-commit-test.log, final-l3-glob-v3.log)'
+  - id: B01-PRIVATE-MEASURE-WITH-ENV
+    command: 'TALLY_R11_PRIVATE_MANIFEST=<private P1 manifest> TALLY_R11_PRIVATE_BASE_DIR=<private root> TALLY_R11_PRIVATE_RECEIPT=<local receipt path> node --experimental-strip-types --test tests/v220/nodes/R11/B01/private-measure.mjs'
+    expected: '1 discovered / 1 pass / 0 fail / 0 skip (real private manifest, not fixture)'
+    result: 'PASS'
+    observed: '1/1 pass, 0 skip, exit 0; sanitized receipt in private-receipts/private-measure-node-test.json'
+  - id: B01-PRIVATE-MEASURE-NO-ENV-NEGATIVE
+    command: 'node --experimental-strip-types --test "tests/v220/nodes/R11/B01/private-measure.mjs"'
+    expected: 'exit 1 with Error ENV_BLOCKED (0 pass / 1 fail — refuses to claim unexecuted PASS)'
+    result: 'EXPECTED_REJECTION_CONFIRMED'
+    observed: 'exit 1, pass=0, fail=1, message "ENV_BLOCKED: TALLY_R11_PRIVATE_MANIFEST is required for private measurement; refusing to report PASS without execution" (private-env-blocked-proof.log). This is a negative environment check, NOT counted in the pass totals.'
+  - id: B01-PRIVATE-SCENARIOS-WINDOWS-DRIVER
+    command: 'node --experimental-strip-types <local _tmp driver running P1, P2, P3 via importR11Intake on real staged inputs>'
+    expected: 'P1/P2/P3 scenario assertions all pass, exit 0'
+    result: 'PASS'
+    observed: 'P1 trainingRows=4380 (zh-my 2190, my-zh 2190), raw=15719, filtered=11339, reimport addedRows=0; P2 trainingRows=82, terminology 10505 accepted/0 training rows; P3 freezeBlocked=true with CROSS_ROLE_FAMILY, sealed filesOpened=0. Receipts in private-receipts/.'
+  - id: B01-PRIVATE-LAN200-INPLACE
+    command: 'ssh <lan200> python3 -I -B (in-place core.run_request on existing fine-tune project pool; scratch dir cleaned after)'
+    expected: '58,050-row real pool imported read-only; source hashes/mtimes unchanged; sharded publish + readback verified; second load identical'
+    result: 'PASS'
+    observed: 'raw 58050 = training 58036 (my-zh 30166, zh-my 27870) + filtered 14 (NEAR_INPUT_MATCH); 15 content-addressed shards, 15/15 read back; roundTrip 58050/58050; re-load pin SHA and published file list identical; source fit/admission/review sha256 and directory mtimes unchanged; sealed filesOpened=0/bytesRead=0. Receipt private-receipts/private-lan200-inplace.json.'
+  - id: A01-REGRESSION
+    command: 'node --experimental-strip-types --test "tests/v220/nodes/R11/A01/*.test.mjs"'
+    expected: '24 discovered / 24 pass / 0 fail / 0 skip'
+    result: 'PASS'
+  - id: A02-CONTRACTS-REGRESSION
+    command: 'node --experimental-strip-types --test "tests/v220/nodes/A02/*.test.mjs"'
+    expected: '38 discovered / 38 pass / 0 fail / 0 skip'
+    result: 'PASS'
+  - id: R10-DIRECT-REGRESSION
+    command: 'node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs"'
+    expected: '36 discovered / 36 pass / 0 fail / 0 skip'
+    result: 'PASS'
+  - id: R10-VERIFY-TARGET
+    command: 'node scripts/v220/verify.mjs --task R10'
+    expected: '36/36 node tests, apps/tally-host typecheck exit 0, packages/tally-contracts typecheck exit 0'
+    result: 'PASS'
+    observed: 'discovered=36, passed=36, failed=0, skipped=0, SOURCE_CHECKS_PASSED, exit 0'
+  - id: R91-DATA-BUSINESS-TEST
+    command: 'node --experimental-strip-types --test "tests/v220/nodes/R91/domains.test.mjs"'
+    expected: '3 discovered / 3 pass / 0 fail / 0 skip (package script target of tally-data-business)'
+    result: 'PASS'
+  - id: R11-FULL-TARGET
+    command: 'node scripts/v220/verify.mjs --task R11'
+    expected: 'R11 node tests (A01+B01) 46/46 pass / 0 skip, contracts typecheck exit 0, Web 184/184 pass, Web production build exit 0'
+    result: 'PASS'
+    observed: 'discovered=46, passed=46, failed=0, skipped=0; apps/tally-web test tests=184 pass=184 fail=0 skipped=0; build exit 0 (verify-task-r11-final.log). Note: earlier pre-hoist run had Web 140 pass / 44 skip and is retained in FAILURE_MATRIX, not substituted.'
+  - id: GENERIC-CI-SOURCE-VERIFY
+    command: 'node scripts/v220/verify.mjs --ci'
+    expected: 'CI_SOURCE_CHECKS_PASSED, exit 0'
+    result: 'PASS'
+    observed: 'ran 15 groups all SOURCE_CHECKS_PASSED (A01, A02, A03, R11=46/46, R8, W01..W10 all with 0 fail / 0 skip); failed=[]; notRun=40 groups all reason NEEDS_PRIVATE_SDK (explicitly NOT_RUN in generic CI mode, not counted as pass). Log verify-ci-final.log.'
+  - id: TYPECHECK-CONTRACTS-HOST-R11DATA
+    command: 'node <tsc> --noEmit -p packages/tally-contracts/tsconfig.json ; node <tsc> --noEmit -p apps/tally-host/tsconfig.json ; node <tsc> --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --allowImportingTsExtensions --verbatimModuleSyntax --skipLibCheck --typeRoots <apps/tally-host/node_modules/@types> --types node packages/tally-data-business/src/r11/intake.ts packages/tally-data-business/src/r11/index.ts'
+    expected: 'exit 0 for all three (TypeScript 5.7.2 via pnpm)'
+    result: 'PASS'
+  - id: RUNTIME-GATE
+    command: 'node scripts/v220/runtime-gate.mjs ; node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist'
+    expected: 'exit 0, ok=true, findings=[]'
+    result: 'PASS'
+    observed: 'both {"ok":true,"findings":[]}'
+  - id: R11-PLAN-VERIFY
+    command: 'node docs/versions/v2.2.0/r11/verify.mjs'
+    expected: 'exit 0 plan verifier PASS'
+    result: 'PASS'
+    observed: '{"tasks":13,"edges":17,"requirements":6,"paths":57,"baseline":"a35bea05900323371b9c349a074d36c48d712046"}'
+  - id: SDK-PIN-CHECK
+    command: 'node scripts/v220/sdk-digest.mjs core apps/tally-host/dist/vendor/kaicreator-domain-harness-0.11.11.tgz'
+    expected: 'exit 0, sha256 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3'
+    result: 'PASS'
+    observed: '{"kind":"core","digest":"5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3","bytes":1412226}'
+  - id: WORKSPACE-TASK-CHECK
+    command: 'bash <workspace>/tools/task-check.sh .'
+    expected: 'exit 0'
+    result: 'PASS_WITH_EXPLICIT_SKIP_NOTE'
+    observed: 'root package.json defines no lint/typecheck/test scripts, so task-check.sh skipped all three and printed "task-check: 全绿" (exit 0). Not counted as test coverage; real tests/typechecks are listed individually above.'
+  - id: WOODPECKER-REMOTE
+    command: 'Woodpecker pipeline triggered by pull_request targeting version/v2.2.0 (v220-task-source-verify runs verify.mjs --ci, runtime gate and SDK NOT_RUN contract; exact-source checks Refs trailer)'
+    expected: 'exact SHA CI result on PR'
+    result: 'NOT_RUN_AT_EVIDENCE_FREEZE'
+    observed: 'Evidence files are committed after source commit; remote pipeline executes asynchronously after branch push / PR creation. Implementer does not claim remote CI PASS before observing it on the exact pushed SHA; result will be reported on PR and #789.'
+physical:
+  gpu: NOT_RUN (not authorized or needed for B01)
+  training: NOT_RUN (B01 is intake only; loader checks do not train a model)
+  model_quality: NOT_EVALUATED (script/structural screening is not semantic translation quality)
+  browser_physical_scaling: NOT_RUN (owned by H01/J01)
+  installation_and_migration_suites: NOT_RUN (owned by J01; R10.10 historical counts 55 / 8 / 19 not inherited as B01 measurements)

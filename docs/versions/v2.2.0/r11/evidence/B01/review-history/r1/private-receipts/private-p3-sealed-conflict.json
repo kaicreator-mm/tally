@@ -1,0 +1,394 @@
+{
+  "schema": "tally-r11-private-measurement/v1",
+  "measuredAt": "2027-01-02T04:08:34.165Z",
+  "hostKind": "windows-local-node24",
+  "nodeVersion": "v24.21.0",
+  "scenario": "P3-sealed-family-conflict-probe",
+  "authorizationKind": "REAL_POOL_ADMISSION; SEALED_METADATA_DECLARED_IN_MANIFEST_ONLY (file path intentionally nonexistent)",
+  "first": {
+    "status": "BLOCKED",
+    "trainingAuthorized": false,
+    "freezeBlocked": true,
+    "trainingRowsCount": 0,
+    "trainingByDirection": {},
+    "denominators": {
+      "raw": 12,
+      "families": 4,
+      "directed": 12
+    },
+    "counts": {
+      "raw": 12,
+      "families": 4,
+      "directed": 12,
+      "loaded": 8,
+      "filtered": 4,
+      "training": 0,
+      "conflicted": 2,
+      "byPool": {
+        "train_retention": {
+          "admitted": true,
+          "families": 4,
+          "filtered": 4,
+          "loaded": 8,
+          "raw": 12,
+          "reviewOk": true
+        }
+      },
+      "byDirection": {
+        "en-my": {
+          "filtered": 1,
+          "loaded": 0,
+          "raw": 1
+        },
+        "en-zh": {
+          "filtered": 1,
+          "loaded": 0,
+          "raw": 1
+        },
+        "my-en": {
+          "filtered": 1,
+          "loaded": 0,
+          "raw": 1
+        },
+        "my-zh": {
+          "filtered": 0,
+          "loaded": 4,
+          "raw": 4
+        },
+        "zh-en": {
+          "filtered": 1,
+          "loaded": 0,
+          "raw": 1
+        },
+        "zh-my": {
+          "filtered": 0,
+          "loaded": 4,
+          "raw": 4
+        }
+      }
+    },
+    "filterReasons": {
+      "DIRECTION_UNSUPPORTED": 4
+    },
+    "loaderReasonCounts": {},
+    "blockers": [
+      {
+        "code": "CROSS_ROLE_FAMILY",
+        "count": 2,
+        "locators": [
+          {
+            "direction": "my-zh",
+            "id": "8f70d3f0c691e6b6",
+            "line": 1,
+            "pool": "train_retention"
+          },
+          {
+            "direction": "zh-my",
+            "id": "1f19a1635a3ad840",
+            "line": 2,
+            "pool": "train_retention"
+          },
+          {
+            "id": null,
+            "line": null,
+            "pool": "sealed-conflict-probe",
+            "sealed": true
+          }
+        ]
+      }
+    ],
+    "artifactPins": [
+      {
+        "pinIndex": 0,
+        "kind": "dataset-view",
+        "role": "FIT",
+        "purpose": "FIT",
+        "sha": "e6fba154467b4f884f4b6900877c7ec8e9b6e662079d8cb4823ec62d8f4f1841",
+        "reviewDigest": "a86cd81c37622410493574f9fe046969720343c58b2754dde060a5b4ad287638"
+      },
+      {
+        "pinIndex": 1,
+        "kind": "sealed-metadata",
+        "role": "SEALED_TEST",
+        "purpose": "RETENTION",
+        "sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "reviewDigest": "c42bcd161b01b69223bbd30aecb97b63bd75d058f67084c01cf156cea01eff1f"
+      }
+    ],
+    "terminologyPins": [],
+    "terminology": {
+      "sources": 0,
+      "rawEntries": 0,
+      "accepted": 0,
+      "admitted": false,
+      "sha256": null,
+      "trainingRowsAdded": 0
+    },
+    "sealed": {
+      "bytesRead": 0,
+      "declaredPools": 1,
+      "declaredRows": 1,
+      "filesOpened": 0,
+      "rowsInTraining": 0
+    },
+    "readback": {
+      "verified": true,
+      "rows": 8,
+      "fitRows": 8,
+      "sha256Verified": true,
+      "sourceLockVerified": true,
+      "mismatches": []
+    },
+    "equivalence": [
+      {
+        "name": "raw-denominator-reconciliation",
+        "left": 12,
+        "right": 12,
+        "equal": true
+      },
+      {
+        "name": "directed-mapping-cardinality",
+        "left": 12,
+        "right": 12,
+        "equal": true
+      },
+      {
+        "name": "published-expected-rows",
+        "left": 8,
+        "right": 8,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-rows",
+        "left": 8,
+        "right": 8,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-id-set",
+        "left": "e16deda6b2f2efb0382aede72c81d11893b0ca2c91606c5ead7c623eb108238f",
+        "right": "e16deda6b2f2efb0382aede72c81d11893b0ca2c91606c5ead7c623eb108238f",
+        "equal": true
+      },
+      {
+        "name": "source-mapping-inverse-roundtrip",
+        "left": 12,
+        "right": 12,
+        "equal": true
+      },
+      {
+        "name": "training-projection-boundary",
+        "left": 0,
+        "right": 0,
+        "equal": true
+      }
+    ],
+    "loaderChecks": {
+      "perDirection": {
+        "my-zh": {
+          "accepted": 4,
+          "checked": 4,
+          "filtered": 0,
+          "reasons": {}
+        },
+        "zh-my": {
+          "accepted": 4,
+          "checked": 4,
+          "filtered": 0,
+          "reasons": {}
+        }
+      },
+      "existingModules": [
+        "xmodel_ext.data.quality.assess",
+        "xmodel_ext.data.intake.publish_rows",
+        "xmodel_ext.data._legacy_jsonl.read_rows",
+        "xmodel_ext.data._legacy_jsonl.check_data",
+        "batch.compare_pools (key/grams/MAX_PAIRS rule)"
+      ]
+    },
+    "sourceLock": null,
+    "findingsCount": 6,
+    "findingsKindCounts": {
+      "FILTER": 4,
+      "CONFLICT": 2
+    },
+    "findingsLocatorsSample": [
+      {
+        "pool": "train_retention",
+        "line": 7,
+        "kind": "FILTER",
+        "direction": "en-my",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "fedd17601ef7336a",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_retention",
+        "line": 8,
+        "kind": "FILTER",
+        "direction": "en-zh",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "9f30468dd7f1275c",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_retention",
+        "line": 9,
+        "kind": "FILTER",
+        "direction": "my-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "5a1aee10cedfcadd",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_retention",
+        "line": 11,
+        "kind": "FILTER",
+        "direction": "zh-en",
+        "reasons": [
+          "DIRECTION_UNSUPPORTED"
+        ],
+        "loaderReasons": [],
+        "idDigest": "8a7cad2a0ee427a0",
+        "relatedCount": 0
+      },
+      {
+        "pool": "train_retention",
+        "line": 1,
+        "kind": "CONFLICT",
+        "direction": "my-zh",
+        "reasons": [
+          "CROSS_ROLE_FAMILY"
+        ],
+        "loaderReasons": [],
+        "idDigest": "8f70d3f0c691e6b6",
+        "relatedCount": 1
+      },
+      {
+        "pool": "train_retention",
+        "line": 2,
+        "kind": "CONFLICT",
+        "direction": "zh-my",
+        "reasons": [
+          "CROSS_ROLE_FAMILY"
+        ],
+        "loaderReasons": [],
+        "idDigest": "1f19a1635a3ad840",
+        "relatedCount": 1
+      }
+    ],
+    "sourceMappingCount": 12,
+    "sourceMappingSample": [
+      {
+        "pool": "train_retention",
+        "line": 1,
+        "index": 0,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": false,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "4ed09b6e55dda8a110d7a23466200a6b37de7c2a639aa6bc421f012579bd8a08",
+        "idDigest": "8f70d3f0c691e6b6"
+      },
+      {
+        "pool": "train_retention",
+        "line": 2,
+        "index": 1,
+        "direction": "zh-my",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": false,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "4ed09b6e55dda8a110d7a23466200a6b37de7c2a639aa6bc421f012579bd8a08",
+        "idDigest": "1f19a1635a3ad840"
+      },
+      {
+        "pool": "train_retention",
+        "line": 3,
+        "index": 2,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": false,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "4ed09b6e55dda8a110d7a23466200a6b37de7c2a639aa6bc421f012579bd8a08",
+        "idDigest": "3f3bf8e059d3adeb"
+      },
+      {
+        "pool": "train_retention",
+        "line": 4,
+        "index": 3,
+        "direction": "zh-my",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": false,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "4ed09b6e55dda8a110d7a23466200a6b37de7c2a639aa6bc421f012579bd8a08",
+        "idDigest": "0948b81a408b8df6"
+      },
+      {
+        "pool": "train_retention",
+        "line": 5,
+        "index": 4,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": false,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "family",
+          "source": "source",
+          "target": "reference"
+        },
+        "sourceSha256": "4ed09b6e55dda8a110d7a23466200a6b37de7c2a639aa6bc421f012579bd8a08",
+        "idDigest": "dd21e0dfc08bd8c7"
+      }
+    ]
+  },
+  "reimport": {
+    "addedRows": 0,
+    "ledgerSize": 0,
+    "trainingRows": 0,
+    "status": "BLOCKED",
+    "sourceLockSame": true,
+    "publishedFileListUnchanged": true
+  },
+  "checks": {
+    "conflictLocatedFitLine1": true
+  }
+}

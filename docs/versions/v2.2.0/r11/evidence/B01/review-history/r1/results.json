@@ -1,0 +1,282 @@
+{
+  "task": "R11-B01",
+  "issue": 789,
+  "claimComment": 8297579748,
+  "operatorId": "zcode:tally-r11-b01-builder-k3",
+  "dispatchId": "tally-v220-r11-b01-builder-20270102-k3",
+  "baseSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
+  "baseTree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
+  "sourceSha": "b20f493f41035a0b9e823bcb561dbf2841a75715",
+  "sourceTree": "276de9bb0876ced4d270bf42a00667d58aee6630",
+  "branch": "task/tally-i789-r11-b01-k3",
+  "runtime": "Node.js v24.21.0; local Python 3.14.6; LAN200 Linux Python 3.14.4; TypeScript 5.7.2 (pnpm)",
+  "platform": "Windows win32 10.0.26300 x64 (plus read-only LAN200 Linux in-place run)",
+  "dependencyPolicy": "pnpm only for all installs (--lockfile=false --ignore-workspace); pinned DomainHarness 0.11.11 core tarball sha256 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3 copied from A01 worktree into gitignored dist/vendor; zero package.json or lockfile diffs",
+  "fixtures": {
+    "status": "PASS",
+    "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/B01/*.test.mjs\"",
+    "exitCode": 0,
+    "discovered": 22,
+    "pass": 22,
+    "fail": 0,
+    "skip": 0
+  },
+  "privateMeasured": {
+    "status": "PASS (measured on real data, separated from fixtures)",
+    "nodeTestCommand": "TALLY_R11_PRIVATE_MANIFEST=<private p1 manifest> node --experimental-strip-types --test tests/v220/nodes/R11/B01/private-measure.mjs",
+    "nodeTestExitCode": 0,
+    "nodeTest": {
+      "discovered": 1,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    "noEnvNegative": {
+      "exitCode": 1,
+      "pass": 0,
+      "fail": 1,
+      "error": "ENV_BLOCKED",
+      "countedAsPass": false
+    },
+    "rerunManifestTemplate": "private-manifests/p1-real.manifest.json (relative paths; requires operator private root containing the listed verified inputs)",
+    "receipts": [
+      "private-receipts/private-measure-node-test.json",
+      "private-receipts/private-p1-windows.json",
+      "private-receipts/private-p2-synthetic.json",
+      "private-receipts/private-p3-sealed-conflict.json",
+      "private-receipts/private-lan200-inplace.json"
+    ],
+    "summary": {
+      "p1RealAsIs": {
+        "raw": 15719,
+        "families": 648,
+        "directed": 5214,
+        "filtered": 11339,
+        "trainingRows": 4380,
+        "trainingByDirection": {
+          "my-zh": 2190,
+          "zh-my": 2190
+        },
+        "filterReasons": {
+          "DIRECTION_UNSUPPORTED": 752,
+          "MISSING_REVIEW": 10587,
+          "ROW_NOT_ADMITTED": 10587
+        },
+        "reimportAddedRows": 0,
+        "sourceLock": "b1fdb177c9279b21790ec96d790cb78500814b63e2dcb4ddeb5da97818a840f2",
+        "sealed": {
+          "bytesRead": 0,
+          "declaredPools": 1,
+          "declaredRows": 0,
+          "filesOpened": 0,
+          "rowsInTraining": 0
+        },
+        "mmDictUnadmittedLocatable": true,
+        "trilingualUnadmittedRowsLocatable": true
+      },
+      "p2SyntheticAuthorizationLabeled": {
+        "trainingRows": 82,
+        "trainingByDirection": {
+          "my-zh": 68,
+          "zh-my": 14
+        },
+        "terminologyRaw": 10505,
+        "terminologyAccepted": 10505,
+        "terminologyTrainingRowsAdded": 0,
+        "reimportAddedRows": 0,
+        "authorizationKind": "SYNTHETIC_LOCAL_TEST_AUTHORIZATION (explicitly not upstream/owner admission)"
+      },
+      "p3SealedConflictProbe": {
+        "freezeBlocked": true,
+        "trainingRows": 0,
+        "blockers": [
+          {
+            "code": "CROSS_ROLE_FAMILY",
+            "count": 2
+          }
+        ],
+        "sealed": {
+          "bytesRead": 0,
+          "declaredPools": 1,
+          "declaredRows": 1,
+          "filesOpened": 0,
+          "rowsInTraining": 0
+        }
+      },
+      "l1Lan200InPlace": {
+        "raw": 58050,
+        "families": 11096,
+        "directed": 58050,
+        "trainingRows": 58036,
+        "trainingByDirection": {
+          "my-zh": 30166,
+          "zh-my": 27870
+        },
+        "loaderReasonCounts": {
+          "NEAR_INPUT_MATCH": 14
+        },
+        "publishedShards": 15,
+        "sourceIntegrity": {
+          "admissionSha256Before": "c0f5a0f29ed8300c19e6cc408b658b9f7e817e3365cb7281c7d1b8e9dbdfa1c4",
+          "fitSha256Before": "11cae73333b65d97550dc0998282347d49ca7f57aa6b18de5c3816814e6c4cd7",
+          "poolAndProjectDirMtimesUnchanged": true,
+          "reviewSha256Before": "85d35bca864a655144293addbcfaeb48f6b283fe3818f87fd216d70878d74855",
+          "secondLoadPinShaIdentical": true,
+          "secondLoadPublishedFileListIdentical": true,
+          "sourceFileHashesUnchanged": true
+        },
+        "readbackVerified": true,
+        "sealed": {
+          "bytesRead": 0,
+          "declaredPools": 1,
+          "declaredRows": 0,
+          "filesOpened": 0,
+          "rowsInTraining": 0
+        }
+      }
+    }
+  },
+  "regressionsAndGates": [
+    {
+      "id": "A01",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/A01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 24,
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "A02",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 38,
+      "pass": 38,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_DIRECT",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_TARGET",
+      "command": "node scripts/v220/verify.mjs --task R10",
+      "exitCode": 0,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "hostTypecheck": "PASS",
+      "contractsTypecheck": "PASS",
+      "status": "PASS"
+    },
+    {
+      "id": "R91_DOMAINS",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R91/domains.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 3,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R11_FULL_TARGET",
+      "command": "node scripts/v220/verify.mjs --task R11",
+      "exitCode": 0,
+      "discovered": 46,
+      "pass": 46,
+      "fail": 0,
+      "skip": 0,
+      "webTests": 184,
+      "webPass": 184,
+      "webFail": 0,
+      "webSkip": 0,
+      "contractsTypecheck": "PASS",
+      "webBuild": "PASS",
+      "status": "PASS",
+      "note": "Pre-hoist intermediate run had Web 140 pass / 44 skip; final hoisted run reached 184/184 with 0 skip. Both retained in FAILURE_MATRIX."
+    },
+    {
+      "id": "GENERIC_CI",
+      "command": "node scripts/v220/verify.mjs --ci",
+      "exitCode": 0,
+      "reason": "CI_SOURCE_CHECKS_PASSED",
+      "groupsRanPass": 15,
+      "discovered": 292,
+      "pass": 292,
+      "fail": 0,
+      "skip": 0,
+      "notRunGroups": 40,
+      "notRunReason": "NEEDS_PRIVATE_SDK (not counted as PASS)",
+      "status": "PASS"
+    },
+    {
+      "id": "TYPECHECK",
+      "status": "PASS",
+      "exitCode": 0,
+      "checks": [
+        "tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+        "tsc --noEmit -p apps/tally-host/tsconfig.json",
+        "strict tsc on packages/tally-data-business/src/r11/intake.ts and index.ts"
+      ]
+    },
+    {
+      "id": "RUNTIME_GATE",
+      "status": "PASS",
+      "exitCode": 0,
+      "ok": true,
+      "findings": [],
+      "alsoWebDist": true
+    },
+    {
+      "id": "R11_PLAN_VERIFY",
+      "command": "node docs/versions/v2.2.0/r11/verify.mjs",
+      "exitCode": 0,
+      "tasks": 13,
+      "edges": 17,
+      "requirements": 6,
+      "paths": 57,
+      "status": "PASS"
+    },
+    {
+      "id": "SDK_PIN",
+      "status": "PASS",
+      "digest": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+      "bytes": 1412226
+    },
+    {
+      "id": "WORKSPACE_TASK_CHECK",
+      "exitCode": 0,
+      "status": "PASS_WITH_EXPLICIT_SKIP_NOTE",
+      "reason": "Root package.json defines no lint/typecheck/test scripts; script skipped all three"
+    },
+    {
+      "id": "WOODPECKER",
+      "status": "NOT_RUN_AT_EVIDENCE_FREEZE",
+      "reason": "Runs asynchronously on pull_request to version/v2.2.0 after push; exact SHA result reported on PR and Issue #789"
+    }
+  ],
+  "notRunOrPending": {
+    "independentReview": "NOT_RUN (implementer does not self-sign; validation_owner=independent-validator)",
+    "concernValidatorGate": "NOT_RUN (independent-validator role required)",
+    "gpuTrainingModelQuality": "NOT_RUN / NOT_EVALUATED",
+    "browserScalingInstallMigration": "NOT_RUN (H01/J01 scope; historical R10.10 counts not inherited)"
+  },
+  "predecessorNote": {
+    "a01MergeShaOnVersionBranch": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
+    "issue788NativeStateAtCheck": "open",
+    "note": "A01 merge commit is current branch base/HEAD ancestor; native blocked_by API listed issue 788 open. Flagged for validator rather than altered."
+  },
+  "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml",
+  "taskLearning": "assess returns (report, clean) with report['findings'] capped at 100 and rows capped at 10,000: screen in 96-row chunks to preserve every original reason code. publish_rows caps single assets at 16 MiB: publish content-addressed shards (<=4000 rows, <=8 MiB) so re-import writes zero new files and legacy read_rows/check_data can verify each shard. Generic verify.mjs treats skipped>0 as INCOMPLETE, so private-measure tests live outside *.test.mjs and fail with ENV_BLOCKED instead of skipping without credentials."
+}

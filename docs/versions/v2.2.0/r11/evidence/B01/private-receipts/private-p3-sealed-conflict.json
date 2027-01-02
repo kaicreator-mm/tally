@@ -1,6 +1,6 @@
 {
   "schema": "tally-r11-private-measurement/v1",
-  "measuredAt": "2027-01-02T04:08:34.165Z",
+  "measuredAt": "2027-01-02T05:30:39.522Z",
   "hostKind": "windows-local-node24",
   "nodeVersion": "v24.21.0",
   "scenario": "P3-sealed-family-conflict-probe",
@@ -12,9 +12,9 @@
     "trainingRowsCount": 0,
     "trainingByDirection": {},
     "denominators": {
-      "raw": 12,
+      "directed": 12,
       "families": 4,
-      "directed": 12
+      "raw": 12
     },
     "counts": {
       "raw": 12,
@@ -26,6 +26,7 @@
       "conflicted": 2,
       "byPool": {
         "train_retention": {
+          "admission_problems": [],
           "admitted": true,
           "families": 4,
           "filtered": 4,
@@ -87,34 +88,11 @@
             "id": "1f19a1635a3ad840",
             "line": 2,
             "pool": "train_retention"
-          },
-          {
-            "id": null,
-            "line": null,
-            "pool": "sealed-conflict-probe",
-            "sealed": true
           }
         ]
       }
     ],
-    "artifactPins": [
-      {
-        "pinIndex": 0,
-        "kind": "dataset-view",
-        "role": "FIT",
-        "purpose": "FIT",
-        "sha": "e6fba154467b4f884f4b6900877c7ec8e9b6e662079d8cb4823ec62d8f4f1841",
-        "reviewDigest": "a86cd81c37622410493574f9fe046969720343c58b2754dde060a5b4ad287638"
-      },
-      {
-        "pinIndex": 1,
-        "kind": "sealed-metadata",
-        "role": "SEALED_TEST",
-        "purpose": "RETENTION",
-        "sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-        "reviewDigest": "c42bcd161b01b69223bbd30aecb97b63bd75d058f67084c01cf156cea01eff1f"
-      }
-    ],
+    "artifactPins": [],
     "terminologyPins": [],
     "terminology": {
       "sources": 0,
@@ -129,55 +107,51 @@
       "declaredPools": 1,
       "declaredRows": 1,
       "filesOpened": 0,
+      "pins": [
+        {
+          "bodyIncluded": false,
+          "id": "real-pool-plus-sealed-conflict:sealed-conflict-probe",
+          "kind": "sealed-metadata",
+          "project": "private-sealed-conflict-p3",
+          "purpose": "SEALED_TEST",
+          "reviewDigest": "c42bcd161b01b69223bbd30aecb97b63bd75d058f67084c01cf156cea01eff1f",
+          "role": "SEALED_TEST",
+          "schema": "tally.r11.sealed-metadata/v1",
+          "sha": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "version": "v1"
+        }
+      ],
       "rowsInTraining": 0
     },
     "readback": {
-      "verified": true,
-      "rows": 8,
-      "fitRows": 8,
-      "sha256Verified": true,
-      "sourceLockVerified": true,
+      "published": false,
+      "verified": false,
+      "sha256Verified": false,
+      "idsVerified": false,
+      "pinManifestsVerified": false,
+      "publishedIndexVerified": false,
+      "sourceLockVerified": false,
+      "rows": 0,
+      "fitRows": 0,
+      "expectedIdsDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pythonIdsDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "mismatches": []
     },
     "equivalence": [
       {
-        "name": "raw-denominator-reconciliation",
-        "left": 12,
-        "right": 12,
+        "name": "unpublished-training-rows-zero",
+        "left": 0,
+        "right": 0,
         "equal": true
       },
       {
-        "name": "directed-mapping-cardinality",
-        "left": 12,
-        "right": 12,
+        "name": "unpublished-artifact-pins-zero",
+        "left": 0,
+        "right": 0,
         "equal": true
       },
       {
-        "name": "published-expected-rows",
-        "left": 8,
-        "right": 8,
-        "equal": true
-      },
-      {
-        "name": "python-ts-readback-rows",
-        "left": 8,
-        "right": 8,
-        "equal": true
-      },
-      {
-        "name": "python-ts-readback-id-set",
-        "left": "e16deda6b2f2efb0382aede72c81d11893b0ca2c91606c5ead7c623eb108238f",
-        "right": "e16deda6b2f2efb0382aede72c81d11893b0ca2c91606c5ead7c623eb108238f",
-        "equal": true
-      },
-      {
-        "name": "source-mapping-inverse-roundtrip",
-        "left": 12,
-        "right": 12,
-        "equal": true
-      },
-      {
-        "name": "training-projection-boundary",
+        "name": "unpublished-files-zero",
         "left": 0,
         "right": 0,
         "equal": true
@@ -199,11 +173,11 @@
         }
       },
       "existingModules": [
-        "xmodel_ext.data.quality.assess",
-        "xmodel_ext.data.intake.publish_rows",
+        "xmodel_ext.data.quality.assess (FIT-only rows, 96-row chunks)",
+        "xmodel_ext.data.intake.publish_rows (content-addressed shards)",
         "xmodel_ext.data._legacy_jsonl.read_rows",
         "xmodel_ext.data._legacy_jsonl.check_data",
-        "batch.compare_pools (key/grams/MAX_PAIRS rule)"
+        "batch.py key/grams Jaccard >=0.75 via hash/inverted index"
       ]
     },
     "sourceLock": null,

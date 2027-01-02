@@ -1,0 +1,50 @@
+{
+  "schema": "tally-r11-intake-v1",
+  "project": "private-real-multirole-mr1",
+  "version": "v1",
+  "licenseScope": "local-controlled-admission-scope-not-release",
+  "sources": [
+    {
+      "id": "real-admitted-fit-pool",
+      "kind": "finetune-project",
+      "admitted": true,
+      "pools": [
+        {
+          "name": "train_targeted_repair",
+          "role": "FIT",
+          "dir": "pools/train_targeted_repair"
+        },
+        {
+          "name": "train_retention",
+          "role": "FIT",
+          "dir": "pools/train_retention"
+        },
+        {
+          "name": "sealed-meta-mr1",
+          "role": "SEALED_TEST",
+          "file": "mr1-sealed-never-opened.jsonl",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "declaredRows": 0,
+          "families": []
+        }
+      ]
+    },
+    {
+      "id": "real-dev-panel-for-isolation-only",
+      "kind": "finetune-project",
+      "admitted": true,
+      "pools": [
+        {
+          "name": "mobile-dev",
+          "role": "DEV",
+          "file": "dev/mobile-dev.jsonl",
+          "sha256": "c4de63043bf7d0a1e69139cc3e01bd9ea71faa6cd89de04b1e9066517988247f",
+          "mapping": {
+            "target": "reference",
+            "group": "semantic_family"
+          }
+        }
+      ]
+    }
+  ]
+}
