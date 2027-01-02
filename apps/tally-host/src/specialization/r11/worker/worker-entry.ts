@@ -9,9 +9,9 @@ import {fileURLToPath} from 'node:url'
 import {randomUUID} from 'node:crypto'
 import {sha256} from '../../../../../../packages/tally-contracts/src/r11/common.ts'
 
-type Job={steps:number,checkpointAt?:number,holdAfterCheckpoint?:boolean}
+type Job={steps:number,checkpointAt?:number,holdAfterCheckpoint?:boolean,spawnChild?:boolean,exitBeforeIdentity?:boolean}
 type ResumeFrom={effect:string,checkpointId:string,sourceEpoch:number,globalStep:number}
-type Request={schemaVersion:1,root:string,effect:string,device:string,leaseEpoch:number,runLock:string,job:Job,resumeFrom?:ResumeFrom}
+type Request={schemaVersion:1,root:string,effect:string,device:string,leaseEpoch:number,runLock:string,job:Job,resumeFrom?:ResumeFrom,stepBudget?:number}
 type Identity={schemaVersion:1,effect:string,device:string,leaseEpoch:number,runLock:string,pid:number,birth:string,
   root:{pid:number,birth:string},startedAt:string}
 type CheckpointFile={schemaVersion:1,type:'R11.CpuFixtureCheckpoint',id:string,effect:string,leaseEpoch:number,globalStep:number,runLock:string}
@@ -36,21 +36,34 @@ function parseRequest(value:unknown):Request{
  if(!raw.job||typeof raw.job!=='object'||Array.isArray(raw.job))throw Error('INVALID_JOB')
  const jobRaw=raw.job as Record<string,unknown>
  const steps=integer(jobRaw.steps,'steps',1,1000)
+ const stepBudget=raw.stepBudget===undefined?undefined:integer(raw.stepBudget,'stepBudget',1,100000)
+ if(stepBudget!==undefined&&steps>stepBudget)throw Error('INVALID_BUDGET')
  const job:Job={steps}
  if(jobRaw.checkpointAt!==undefined)job.checkpointAt=integer(jobRaw.checkpointAt,'checkpointAt',1,steps)
  if(jobRaw.holdAfterCheckpoint!==undefined){
   if(typeof jobRaw.holdAfterCheckpoint!=='boolean')throw Error('INVALID_HOLD')
   job.holdAfterCheckpoint=jobRaw.holdAfterCheckpoint
  }
+ if(jobRaw.spawnChild!==undefined){
+  if(typeof jobRaw.spawnChild!=='boolean')throw Error('INVALID_CHILD')
+  job.spawnChild=jobRaw.spawnChild
+ }
+ if(jobRaw.exitBeforeIdentity!==undefined){
+  if(typeof jobRaw.exitBeforeIdentity!=='boolean')throw Error('INVALID_EXIT_BEFORE_IDENTITY')
+  job.exitBeforeIdentity=jobRaw.exitBeforeIdentity
+ }
  const request:Request={schemaVersion:1,root:raw.root,effect,device:raw.device,leaseEpoch,runLock,job}
+ if(stepBudget!==undefined)request.stepBudget=stepBudget
  if(raw.resumeFrom!==undefined){
   if(!raw.resumeFrom||typeof raw.resumeFrom!=='object'||Array.isArray(raw.resumeFrom))throw Error('INVALID_RESUME')
   const resumeRaw=raw.resumeFrom as Record<string,unknown>
+  const globalStep=integer(resumeRaw.globalStep,'globalStep',1,steps)
+  if(stepBudget!==undefined&&globalStep>stepBudget)throw Error('INVALID_BUDGET')
   request.resumeFrom={
    effect:digest(resumeRaw,'effect'),
    checkpointId:digest(resumeRaw,'checkpointId'),
    sourceEpoch:integer(resumeRaw.sourceEpoch,'sourceEpoch',1,Number.MAX_SAFE_INTEGER),
-   globalStep:integer(resumeRaw.globalStep,'globalStep',1,steps),
+   globalStep,
   }
  }
  return request
@@ -64,14 +77,19 @@ function atomicWrite(path:string,value:string){
  renameSync(temp,path)
 }
 async function launch(request:Request){
+ mkdirSync(request.root,{recursive:true})
  const entry=fileURLToPath(import.meta.url)
  const encoded=Buffer.from(JSON.stringify(request),'utf8').toString('base64url')
  const child=spawn(process.execPath,['--experimental-strip-types',entry,'run',encoded],{
   detached:true,stdio:'ignore',windowsHide:true,cwd:request.root,env:process.env,
  })
+ if(!child.pid)throw Error('SPAWN_FAILED')
+ atomicWrite(join(request.root,`${request.effect}.launch.json`),JSON.stringify({schemaVersion:1,effect:request.effect,
+  leaseEpoch:request.leaseEpoch,pid:child.pid,at:Date.now()}))
  child.unref()
 }
 async function run(request:Request){
+ if(request.job.exitBeforeIdentity)return
  const directory=join(request.root,request.effect)
  mkdirSync(directory,{recursive:true})
  const identityPath=join(directory,'identity.json')
@@ -93,6 +111,13 @@ async function run(request:Request){
   runLock:request.runLock,pid:process.pid,birth,root:{pid:process.pid,birth},startedAt:new Date().toISOString()}
  atomicWrite(identityPath,JSON.stringify(identity))
  event('STARTED')
+ if(request.job.spawnChild){
+  const child=spawn(process.execPath,['-e','setInterval(()=>{},60000)'],{stdio:'ignore',windowsHide:true,
+   detached:process.platform==='win32'})
+  child.on('error',()=>{})
+  child.unref()
+  event('CHILD_STARTED',{childPid:child.pid??null})
+ }
  let startStep=0
  if(request.resumeFrom){
   const resume=request.resumeFrom
@@ -119,7 +144,7 @@ async function run(request:Request){
    if(request.job.holdAfterCheckpoint)await new Promise<void>(()=>{setInterval(()=>{},60000)})
   }
  }
- const value={startStep,steps:request.job.steps,actualSteps}
+ const value={startStep,steps:request.job.steps,actualSteps,...(request.stepBudget!==undefined?{stepBudget:request.stepBudget}:{})}
  const receipt={sha256:sha256(value),value}
  atomicWrite(join(directory,'result.json'),JSON.stringify({schemaVersion:1,effect:request.effect,
   leaseEpoch:request.leaseEpoch,state:'complete',receipt}))

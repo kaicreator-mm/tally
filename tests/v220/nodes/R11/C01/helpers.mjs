@@ -1,9 +1,22 @@
 import {existsSync,mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {createNew,openKnown} from '../../../../../apps/tally-host/src/storage/index.ts'
 import {extensionMigration} from '../../../../../apps/tally-host/src/domains/state.ts'
 import {r11WorkerMigration,workerTimeline} from '../../../../../apps/tally-host/src/domains/r11/worker.ts'
+import {createTestStore,openTestStore} from './test-store.mjs'
+import {executeOnce} from '../../../../../apps/tally-host/src/domains/state.ts'
+
+// Prefer the real Host store when its pinned SDK is installed. Source-only CI checkouts run the
+// same SQLite contract through test-store.mjs instead of failing module resolution before tests.
+let storage=null
+try{
+ storage=await import('../../../../../apps/tally-host/src/storage/index.ts')
+}catch(error){
+ const missingSdk=error?.code==='ERR_MODULE_NOT_FOUND'&&String(error?.message).includes('@kaicreator/domain-harness')
+ if(!missingSdk)throw error
+}
+export const storageBackend=storage?'domain-harness-sqlite':'node-sqlite-fallback'
+const migrations=[extensionMigration,r11WorkerMigration]
 
 export const runLock='ab'.repeat(32)
 export const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -13,21 +26,30 @@ export function attempt(project='p-one',device='cpu-one',number=1,checkpoint=nul
   attempt:number,provider:'r11-cpu-fixture',build:'cd'.repeat(32),device,inputs:'ef'.repeat(32),checkpoint}
 }
 export function open(directory){
- const result=openKnown({directory,namespace:'tally',migrations:[extensionMigration,r11WorkerMigration]})
+ const options={directory,namespace:'tally',migrations}
+ const result=storage?storage.openKnown(options):openTestStore(options)
  if(result.kind!=='opened')throw Error(JSON.stringify(result))
  return result.store
 }
 export function world(t){
  const directory=mkdtempSync(join(tmpdir(),'r11-c01-')),root=join(directory,'worker')
  mkdirSync(root)
- const made=createNew({directory,namespace:'tally',migrations:[extensionMigration,r11WorkerMigration]})
+ const options={directory,namespace:'tally',migrations}
+ const made=storage?storage.createNew(options):createTestStore(options)
  if(made.kind!=='opened')throw Error(JSON.stringify(made))
  let store=made.store
  const pids=new Set()
  t.after(async()=>{
   for(const pid of pids){try{process.kill(pid,'SIGKILL')}catch{}}
+  const end=Date.now()+1500
+  while(Date.now()<end){
+   let alive=false
+   for(const pid of pids){try{process.kill(pid,0);alive=true}catch{}}
+   if(!alive)break
+   await new Promise(resolve=>setTimeout(resolve,20))
+  }
   try{store.close()}catch{}
-  rmSync(directory,{recursive:true,force:true})
+  rmSync(directory,{recursive:true,force:true,maxRetries:10,retryDelay:50})
  })
  return {directory,root,get store(){return store},set store(value){store=value},pids}
 }
@@ -45,7 +67,11 @@ export async function until(fn,timeout=15000){
 }
 export async function settle(store,a,port){
  return until(async()=>{
-  try{return await execute(store,a,port)}catch(error){
+  try{
+   const value=await executeOnce(store,a,port,auth)
+   if(value&&typeof value==='object'&&(value.state==='running'||value.state==='waiting'))return null
+   return value
+  }catch(error){
    if(error?.status===409||error?.code==='CONFLICT')return null
    throw error
   }
@@ -63,10 +89,9 @@ export function snapshot(w,label,effects,extra={}){
  const checkpoints=store.select('SELECT id,effect,epoch,global_step,binding FROM r11_checkpoints ORDER BY id',[],100)
  const consumption=store.select('SELECT * FROM r11_checkpoint_consumption ORDER BY id',[],100)
  const attempts=store.select('SELECT effect,device,state FROM domain_attempts ORDER BY effect',[],100)
+ const launches=store.select('SELECT effect,pid,birth,at FROM r11_worker_launches ORDER BY effect',[],100)
  const timelines={}
  for(const effect of effects)timelines[effect]=workerTimeline(store,effect)
  const identityFiles=effects.filter(effect=>existsSync(join(w.root,effect,'identity.json')))
- writeFileSync(join(directory,`${label}.json`),JSON.stringify({label,workers,leases,leaseLog,checkpoints,consumption,attempts,timelines,identityFiles,extra},null,2))
+ writeFileSync(join(directory,`${label}.json`),JSON.stringify({label,storageBackend,workers,leases,leaseLog,checkpoints,consumption,attempts,launches,timelines,identityFiles,extra},null,2))
 }
-import {executeOnce} from '../../../../../apps/tally-host/src/domains/state.ts'
-async function execute(store,a,port){return executeOnce(store,a,port,auth)}

@@ -1,5 +1,6 @@
 import type {SQLiteTransaction} from '@kaicreator/domain-harness'
-import {migration,type Store} from '../../storage/index.ts'
+import {migration} from '../../storage/migrations.ts'
+import type {Store} from '../../storage/store.ts'
 import {Refusal} from '../../ports/index.ts'
 
 // Host-owned execution metadata. Worker event/result files remain the only worker-written log.
@@ -12,10 +13,12 @@ export const r11WorkerMigration=migration('r11-worker/1',tx=>{
  tx.run('CREATE TABLE r11_worker_timeline(effect TEXT NOT NULL,seq INTEGER NOT NULL,at INTEGER NOT NULL,type TEXT NOT NULL,detail TEXT NOT NULL,PRIMARY KEY(effect,seq))',[])
  tx.run('CREATE TABLE r11_checkpoint_consumption(id TEXT PRIMARY KEY,effect TEXT NOT NULL,source_effect TEXT NOT NULL,epoch INTEGER NOT NULL)',[])
  tx.run('CREATE TABLE r11_lease_log(device TEXT NOT NULL,epoch INTEGER NOT NULL,effect TEXT NOT NULL,event TEXT NOT NULL,at INTEGER NOT NULL,expires INTEGER,detail TEXT NOT NULL,PRIMARY KEY(device,epoch,event))',[])
+ tx.run('CREATE TABLE r11_worker_launches(effect TEXT PRIMARY KEY,pid INTEGER NOT NULL,birth TEXT,at INTEGER NOT NULL)',[])
 })
 
 export type WorkerRow={effect:string,device:string,epoch:number,request:string,identity:string|null,result:string|null,state:string,cancel_requested:number}
 export type LeaseRow={device:string,effect:string,epoch:number,expires:number,owner:string}
+export type LaunchRow={effect:string,pid:number,birth:string|null,at:number}
 export type CheckpointRow={id:string,effect:string,epoch:number,global_step:number,binding:string}
 export type ConsumptionRow={id:string,effect:string,source_effect:string,epoch:number}
 export type LeaseLogRow={device:string,epoch:number,effect:string,event:string,at:number,expires:number|null,detail:string}
@@ -35,6 +38,9 @@ export function workerOf(db:Store,effect:string){
 }
 export function leaseOf(db:Store,device:string){
  return db.select<LeaseRow>('SELECT * FROM r11_worker_leases WHERE device=?',[device],1)[0]??null
+}
+export function launchOf(db:Store,effect:string){
+ return db.select<LaunchRow>('SELECT * FROM r11_worker_launches WHERE effect=?',[effect],1)[0]??null
 }
 export function checkpointOf(db:Store,id:string){
  return db.select<CheckpointRow>('SELECT * FROM r11_checkpoints WHERE id=?',[id],1)[0]??null
@@ -77,13 +83,49 @@ export function recordLeaseExpired(db:Store,worker:WorkerRow,lease:LeaseRow,at:n
   return true
  })
 }
-export function updateWorkerIdentity(db:Store,effect:string,identity:string,at:number){
+export function recordLeaseMissing(db:Store,worker:WorkerRow,at:number){
+ return workerTransaction(db,tx=>{
+  const existed=tx.get<{event:string}>('SELECT event FROM r11_lease_log WHERE device=? AND epoch=? AND event=?',[worker.device,worker.epoch,'MISSING'])
+  if(existed)return false
+  recordLeaseEventTx(tx,worker.device,worker.epoch,worker.effect,'MISSING',at,null,{effect:worker.effect})
+  appendTimelineTx(tx,worker.effect,at,'LEASE_MISSING',{epoch:worker.epoch})
+  return true
+ })
+}
+export function recordLaunch(db:Store,effect:string,pid:number,birth:string|null,at:number){
+ if(!Number.isSafeInteger(pid)||pid<=0)conflict()
+ return workerTransaction(db,tx=>{
+  const existing=tx.get<LaunchRow>('SELECT * FROM r11_worker_launches WHERE effect=?',[effect])
+  if(existing)return existing
+  const worker=tx.get<WorkerRow>('SELECT * FROM r11_workers WHERE effect=?',[effect])
+  if(!worker)conflict()
+  tx.run('INSERT INTO r11_worker_launches(effect,pid,birth,at) VALUES(?,?,?,?)',[effect,pid,birth,at])
+  appendTimelineTx(tx,effect,at,'LAUNCHED',{epoch:worker.epoch,pid,birth})
+  return {effect,pid,birth,at}
+ })
+}
+export function persistWorkerIdentity(db:Store,effect:string,identity:string,at:number){
  return workerTransaction(db,tx=>{
   const worker=tx.get<WorkerRow>('SELECT * FROM r11_workers WHERE effect=?',[effect])
   if(!worker||['complete','failed'].includes(worker.state))conflict()
-  const first=worker.state==='submitted'||worker.identity===null
+  if(worker.identity!==null){
+   if(worker.identity!==identity)return {stored:false,unchanged:false,identity:worker.identity}
+   return {stored:false,unchanged:true,identity:worker.identity}
+  }
   tx.run("UPDATE r11_workers SET identity=?,state=CASE WHEN state='submitted' THEN 'running' ELSE state END WHERE effect=?",[identity,effect])
-  if(first)appendTimelineTx(tx,effect,at,'STARTED',{epoch:worker.epoch,pid:JSON.parse(identity).pid})
+  const parsed=JSON.parse(identity) as {pid?:unknown}
+  appendTimelineTx(tx,effect,at,'STARTED',{epoch:worker.epoch,pid:typeof parsed.pid==='number'?parsed.pid:null})
+  return {stored:true,unchanged:true,identity}
+ })
+}
+export function markAttemptFailedWithoutWorker(db:Store,effect:string,at:number,detail:Record<string,unknown>={}){
+ return workerTransaction(db,tx=>{
+  const worker=tx.get<WorkerRow>('SELECT * FROM r11_workers WHERE effect=?',[effect])
+  if(worker)return false
+  const attempt=tx.get<{state:string}>('SELECT state FROM domain_attempts WHERE effect=?',[effect])
+  if(!attempt||['complete','failed'].includes(attempt.state))return false
+  tx.run("UPDATE domain_attempts SET state='failed' WHERE effect=? AND state IN ('running','unknown')",[effect])
+  appendTimelineTx(tx,effect,at,'RECONCILE_NOT_STARTED',detail)
   return true
  })
 }
@@ -100,7 +142,7 @@ export function markWorkerComplete(db:Store,effect:string,receipt:string,at:numb
   return true
  })
 }
-export function markWorkerFailed(db:Store,effect:string,at:number){
+export function markWorkerFailed(db:Store,effect:string,at:number,detail:Record<string,unknown>={}){
  return workerTransaction(db,tx=>{
   const worker=tx.get<WorkerRow>('SELECT * FROM r11_workers WHERE effect=?',[effect])
   if(!worker||['complete','failed'].includes(worker.state))return worker?.state==='failed'
@@ -108,7 +150,7 @@ export function markWorkerFailed(db:Store,effect:string,at:number){
   tx.run("UPDATE r11_workers SET state='failed' WHERE effect=?",[effect])
   tx.run('DELETE FROM r11_worker_leases WHERE device=? AND effect=? AND epoch=?',[worker.device,effect,worker.epoch])
   recordLeaseEventTx(tx,worker.device,worker.epoch,effect,'RELEASE',at,null,{outcome:'failed'})
-  appendTimelineTx(tx,effect,at,'EXIT_CONFIRMED',{epoch:worker.epoch})
+  appendTimelineTx(tx,effect,at,'EXIT_CONFIRMED',{epoch:worker.epoch,...detail})
   return true
  })
 }
