@@ -1,37 +1,36 @@
 profile: concern
 runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64; Linux container validation without Host SDK
-source_sha: 832bfa7b93ed022c0dc13c439a229708fa082cd9
-source_tree: 4cba02cdd5ed1a167196338a231388c321d21e1f
+source_sha: cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885
+source_tree: dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d
 cases:
   - id: C01-FOCUSED
     command: node --experimental-strip-types --test "tests/v220/nodes/R11/C01/*.test.mjs"
-    expected: 13 discovered / 13 pass / 0 fail / 0 skip
+    expected: 16 discovered / 16 pass / 0 fail / 0 skip
     result: PASS
     assertions:
       - C01-01 killed Host reconnects to one durable Worker; one SUBMIT; same PID/birth; timeline OBSERVE; empty tree
-      - C01-02 two projects contend for one physical device; one running accepted result, one conflict; one worker row
-      - C01-03 accepted running stays domain running; expired lease and external occupancy never preempt; LEASE_EXPIRED/EXTERNAL_OCCUPIED
+      - C01-02 two projects contend for one physical device; one running accepted, one conflict; one worker row
+      - C01-03 running attempt stays domain running; expired lease/external occupancy never preempt
       - C01-04 wrong PID, birth and fencing epoch reject cancel; exact DB identity cancels; repeated stale cancel rejected
-      - C01-05 old fencing token and missing leaseEpoch cannot write a terminal receipt; current epoch writes once
+      - C01-05 old fencing token and missing leaseEpoch cannot write terminal receipt; current epoch writes once
       - C01-06 checkpoint resumes at committed globalStep after confirmed exit; consumed once; third attempt no identity
       - C01-07 independent CPU devices complete in parallel with distinct PIDs
-      - C01-08 tampered disk identity cannot overwrite DB or redirect cancel; victim PID survives; IDENTITY_DRIFT logged
+      - C01-08 tampered disk identity cannot overwrite DB or redirect cancel; victim survives; IDENTITY_DRIFT logged
       - C01-09 domain/worker crash windows and exit-before-identity reconcile to failed, clear lease, nextAttempt advances
-      - C01-10 authorize hook deny blocks identity/tree/cancel/confirm; missing lease records LEASE_MISSING and fails closed
+      - C01-10 authorize hook deny blocks operations; denied submit leaks no inFlight; missing lease fail-closed
       - C01-11 File NOT_DIRECTORY is 409; missing outcome epoch and missing lease port fail closed
       - C01-12 real RunSpec binds runLock, inputs, key and step budget; over-budget/mismatch rejected
       - C01-13 real OS tree members, kill tree, orphan detection, confirmExit false until orphan removed
+      - C01-14 launch receipt write failure after spawn keeps lease, records real osBirthMs, preserves discoverable identity, blocks second project on same device, confirmExit false
+      - C01-15 failed row with live tree: confirmExit false and observe unknown; only after real exit confirmExit true/observe failed
+      - C01-16 launch table only in additive r11-worker/2; r11-worker/1 unchanged
   - id: R11-FULL
     command: node scripts/v220/verify.mjs --task R11
-    expected: 37 discovered / 37 pass / 0 fail / 0 skip; contracts typecheck; Web 184/184; production build exit 0
-    result: PASS
-  - id: CI-SOURCE
-    command: node scripts/v220/verify.mjs --ci
-    expected: R11 37/37; all runnable groups pass; failed=[]
+    expected: 40 discovered / 40 pass / 0 fail / 0 skip; contracts typecheck; Web 184/184; production build exit 0
     result: PASS
   - id: LINUX-NO-SDK
     command: Linux container clean copy without host node_modules; node scripts/v220/verify.mjs --task R11 --source
-    expected: 37/37 PASS using test-store node:sqlite fallback (reproduces Woodpecker #1174 environment)
+    expected: 40/40 PASS using test-store node:sqlite fallback
     result: PASS
   - id: R10-REGRESSION
     command: node scripts/v220/verify.mjs --task R10

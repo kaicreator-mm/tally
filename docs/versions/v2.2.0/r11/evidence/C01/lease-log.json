@@ -1,8 +1,8 @@
 {
   "task": "R11-C01",
   "issue": 790,
-  "sourceSha": "832bfa7b93ed022c0dc13c439a229708fa082cd9",
-  "sourceTree": "4cba02cdd5ed1a167196338a231388c321d21e1f",
+  "sourceSha": "cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885",
+  "sourceTree": "dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d",
   "scenarios": {
     "c01-01-reconnect": {
       "leases": [],
@@ -12,8 +12,8 @@
           "epoch": 1,
           "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
           "event": "ACQUIRE",
-          "at": 1798864514646,
-          "expires": 1798864544644,
+          "at": 1798866334350,
+          "expires": 1798866364348,
           "detail": "{\"projectId\":\"p-one\"}"
         },
         {
@@ -21,7 +21,7 @@
           "epoch": 1,
           "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
           "event": "RELEASE",
-          "at": 1798864516915,
+          "at": 1798866336683,
           "expires": null,
           "detail": "{\"outcome\":\"complete\"}"
         }
@@ -37,8 +37,8 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "ACQUIRE",
-          "at": 1798864518223,
-          "expires": 1798864548220,
+          "at": 1798866338094,
+          "expires": 1798866368091,
           "detail": "{\"projectId\":\"project-a\"}"
         },
         {
@@ -46,7 +46,7 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "RELEASE",
-          "at": 1798864525773,
+          "at": 1798866343953,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
         }
@@ -62,8 +62,8 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "ACQUIRE",
-          "at": 1798864525818,
-          "expires": 1798864525868,
+          "at": 1798866343995,
+          "expires": 1798866344045,
           "detail": "{\"projectId\":\"project-a\"}"
         },
         {
@@ -71,8 +71,8 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "EXPIRE",
-          "at": 1798864526318,
-          "expires": 1798864525868,
+          "at": 1798866344495,
+          "expires": 1798866344045,
           "detail": "{\"effect\":\"2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64\"}"
         },
         {
@@ -80,7 +80,7 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "RELEASE",
-          "at": 1798864534500,
+          "at": 1798866351292,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
         }
@@ -96,8 +96,8 @@
           "epoch": 1,
           "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
           "event": "ACQUIRE",
-          "at": 1798864534581,
-          "expires": 1798864564579,
+          "at": 1798866351390,
+          "expires": 1798866381388,
           "detail": "{\"projectId\":\"p-one\"}"
         },
         {
@@ -105,7 +105,7 @@
           "epoch": 1,
           "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
           "event": "RELEASE",
-          "at": 1798864542576,
+          "at": 1798866357726,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
         }
@@ -127,8 +127,8 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "ACQUIRE",
-          "at": 1798864544049,
-          "expires": 1798864574047,
+          "at": 1798866359146,
+          "expires": 1798866389143,
           "detail": "{\"projectId\":\"project-a\"}"
         },
         {
@@ -136,7 +136,7 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "RELEASE",
-          "at": 1798864552283,
+          "at": 1798866365222,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
         },
@@ -145,8 +145,8 @@
           "epoch": 2,
           "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
           "event": "ACQUIRE",
-          "at": 1798864552336,
-          "expires": 1798864582334,
+          "at": 1798866365275,
+          "expires": 1798866395273,
           "detail": "{\"projectId\":\"project-a\"}"
         },
         {
@@ -154,7 +154,7 @@
           "epoch": 2,
           "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
           "event": "RELEASE",
-          "at": 1798864554498,
+          "at": 1798866367339,
           "expires": null,
           "detail": "{\"outcome\":\"complete\"}"
         }
@@ -185,8 +185,8 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "ACQUIRE",
-          "at": 1798864554645,
-          "expires": 1798864584643,
+          "at": 1798866367472,
+          "expires": 1798866397471,
           "detail": "{\"projectId\":\"project-a\"}"
         },
         {
@@ -194,7 +194,7 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "RELEASE",
-          "at": 1798864556970,
+          "at": 1798866369900,
           "expires": null,
           "detail": "{\"outcome\":\"complete\"}"
         },
@@ -203,8 +203,8 @@
           "epoch": 1,
           "effect": "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0",
           "event": "ACQUIRE",
-          "at": 1798864554677,
-          "expires": 1798864584675,
+          "at": 1798866367491,
+          "expires": 1798866397490,
           "detail": "{\"projectId\":\"project-b\"}"
         },
         {
@@ -212,7 +212,7 @@
           "epoch": 1,
           "effect": "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0",
           "event": "RELEASE",
-          "at": 1798864556924,
+          "at": 1798866369859,
           "expires": null,
           "detail": "{\"outcome\":\"complete\"}"
         }
@@ -228,8 +228,8 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "ACQUIRE",
-          "at": 1798864558200,
-          "expires": 1798864588198,
+          "at": 1798866371153,
+          "expires": 1798866401151,
           "detail": "{\"projectId\":\"project-a\"}"
         },
         {
@@ -237,7 +237,7 @@
           "epoch": 1,
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
           "event": "RELEASE",
-          "at": 1798864566916,
+          "at": 1798866377818,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
         }
@@ -253,7 +253,7 @@
           "epoch": 1,
           "effect": "e0e5476dc096e09af21704d0fae51bc445ef406b973c160b6a25071dc5f7a0cc",
           "event": "RELEASE",
-          "at": 1798864567073,
+          "at": 1798866377960,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
         },
@@ -262,8 +262,8 @@
           "epoch": 1,
           "effect": "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc",
           "event": "ACQUIRE",
-          "at": 1798864567224,
-          "expires": 1798864597222,
+          "at": 1798866378089,
+          "expires": 1798866408087,
           "detail": "{\"projectId\":\"crash-c\"}"
         },
         {
@@ -271,7 +271,7 @@
           "epoch": 1,
           "effect": "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc",
           "event": "RELEASE",
-          "at": 1798864567715,
+          "at": 1798866380370,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
         }
@@ -287,8 +287,8 @@
           "epoch": 1,
           "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
           "event": "ACQUIRE",
-          "at": 1798864567826,
-          "expires": 1798864597821,
+          "at": 1798866380500,
+          "expires": 1798866410497,
           "detail": "{\"projectId\":\"project-auth\"}"
         },
         {
@@ -296,7 +296,7 @@
           "epoch": 1,
           "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
           "event": "MISSING",
-          "at": 1798864568885,
+          "at": 1798866381432,
           "expires": null,
           "detail": "{\"effect\":\"418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50\"}"
         },
@@ -305,7 +305,7 @@
           "epoch": 1,
           "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
           "event": "RELEASE",
-          "at": 1798864570048,
+          "at": 1798866382605,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
         }
@@ -319,7 +319,7 @@
           "device": "cpu-file",
           "effect": "f8d7ebc1ff4ad8ea988eb2bc572b5022bf4144d07bba2201dda6af27b59f9d54",
           "epoch": 1,
-          "expires": 1798864630102,
+          "expires": 1798866442661,
           "owner": "file-proj"
         }
       ],
@@ -335,8 +335,8 @@
           "epoch": 1,
           "effect": "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2",
           "event": "ACQUIRE",
-          "at": 1798864570207,
-          "expires": 1798864600206,
+          "at": 1798866382765,
+          "expires": 1798866412764,
           "detail": "{\"projectId\":\"run-spec-proj\"}"
         },
         {
@@ -344,7 +344,7 @@
           "epoch": 1,
           "effect": "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2",
           "event": "RELEASE",
-          "at": 1798864572529,
+          "at": 1798866384845,
           "expires": null,
           "detail": "{\"outcome\":\"complete\"}"
         }
@@ -360,8 +360,8 @@
           "epoch": 1,
           "effect": "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
           "event": "ACQUIRE",
-          "at": 1798864572641,
-          "expires": 1798864602639,
+          "at": 1798866384951,
+          "expires": 1798866414950,
           "detail": "{\"projectId\":\"tree-a\"}"
         },
         {
@@ -369,7 +369,7 @@
           "epoch": 1,
           "effect": "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
           "event": "RELEASE",
-          "at": 1798864582769,
+          "at": 1798866392123,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
         },
@@ -378,8 +378,8 @@
           "epoch": 1,
           "effect": "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e",
           "event": "ACQUIRE",
-          "at": 1798864583987,
-          "expires": 1798864613986,
+          "at": 1798866393192,
+          "expires": 1798866423190,
           "detail": "{\"projectId\":\"tree-b\"}"
         },
         {
@@ -387,9 +387,58 @@
           "epoch": 1,
           "effect": "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e",
           "event": "RELEASE",
-          "at": 1798864595550,
+          "at": 1798866402006,
           "expires": null,
           "detail": "{\"outcome\":\"failed\"}"
+        }
+      ],
+      "checkpoints": [],
+      "consumption": []
+    },
+    "c01-14-launch-receipt-failure": {
+      "leases": [],
+      "leaseLog": [
+        {
+          "device": "gpu-launch-fault",
+          "epoch": 1,
+          "effect": "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a",
+          "event": "ACQUIRE",
+          "at": 1798866403753,
+          "expires": 1798866433751,
+          "detail": "{\"projectId\":\"launch-fault-a\"}"
+        },
+        {
+          "device": "gpu-launch-fault",
+          "epoch": 1,
+          "effect": "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a",
+          "event": "RELEASE",
+          "at": 1798866412740,
+          "expires": null,
+          "detail": "{\"outcome\":\"failed\"}"
+        }
+      ],
+      "checkpoints": [],
+      "consumption": []
+    },
+    "c01-15-failed-row": {
+      "leases": [
+        {
+          "device": "cpu-failed-short",
+          "effect": "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456",
+          "epoch": 1,
+          "expires": 1798866442824,
+          "owner": "failed-row"
+        }
+      ],
+      "leaseLog": [
+        {
+          "device": "cpu-failed-short",
+          "epoch": 1,
+          "effect": "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456",
+          "event": "ACQUIRE",
+          "at": 1798866412826,
+          "expires": 1798866442824,
+          "detail": "{\"projectId\":\"failed-row\"}"
         }
       ],
       "checkpoints": [],

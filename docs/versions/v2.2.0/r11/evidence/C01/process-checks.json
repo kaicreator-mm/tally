@@ -1,8 +1,8 @@
 {
   "task": "R11-C01",
   "issue": 790,
-  "sourceSha": "832bfa7b93ed022c0dc13c439a229708fa082cd9",
-  "sourceTree": "4cba02cdd5ed1a167196338a231388c321d21e1f",
+  "sourceSha": "cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885",
+  "sourceTree": "dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d",
   "scenarios": {
     "c01-01-reconnect": {
       "workers": [
@@ -29,21 +29,21 @@
       "launches": [
         {
           "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
-          "pid": 10632,
+          "pid": 27772,
           "birth": null,
-          "at": 1798864514961
+          "at": 1798866334650
         }
       ],
       "extra": {
         "hostKilled": true,
         "submitCount": 1,
         "before": {
-          "pid": 10632,
-          "birth": "1798864514965"
+          "pid": 27772,
+          "birth": "1798866334678"
         },
         "after": {
-          "pid": 10632,
-          "birth": "1798864514965"
+          "pid": 27772,
+          "birth": "1798866334678"
         },
         "tree": {
           "root": null,
@@ -77,9 +77,9 @@
       "launches": [
         {
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
-          "pid": 6092,
-          "birth": null,
-          "at": 1798864518511
+          "pid": 8036,
+          "birth": "1798866338352",
+          "at": 1798866338371
         }
       ],
       "extra": {
@@ -113,9 +113,9 @@
       "launches": [
         {
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
-          "pid": 37652,
-          "birth": null,
-          "at": 1798864525818
+          "pid": 28528,
+          "birth": "1798866344273",
+          "at": 1798866344290
         }
       ],
       "extra": {
@@ -123,13 +123,13 @@
         "externalIdentityExists": false,
         "liveTree": {
           "root": {
-            "pid": 37652,
-            "birth": "1798864526151"
+            "pid": 28528,
+            "birth": "1798866344315"
           },
           "members": [
             {
-              "pid": 37652,
-              "birth": "1798864526151"
+              "pid": 28528,
+              "birth": "1798866344315"
             }
           ],
           "orphans": []
@@ -161,9 +161,9 @@
       "launches": [
         {
           "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
-          "pid": 24304,
-          "birth": null,
-          "at": 1798864534903
+          "pid": 35836,
+          "birth": "1798866351692",
+          "at": 1798866351709
         }
       ],
       "extra": {
@@ -243,15 +243,15 @@
       "launches": [
         {
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
-          "pid": 13436,
-          "birth": null,
-          "at": 1798864544363
+          "pid": 26116,
+          "birth": "1798866359392",
+          "at": 1798866359411
         },
         {
           "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
-          "pid": 37328,
+          "pid": 15624,
           "birth": null,
-          "at": 1798864552617
+          "at": 1798866365527
         }
       ],
       "extra": {
@@ -305,21 +305,21 @@
       "launches": [
         {
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
-          "pid": 39692,
+          "pid": 33348,
           "birth": null,
-          "at": 1798864554983
+          "at": 1798866367789
         },
         {
           "effect": "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0",
-          "pid": 35892,
+          "pid": 26832,
           "birth": null,
-          "at": 1798864555006
+          "at": 1798866367790
         }
       ],
       "extra": {
         "pids": [
-          39692,
-          35892
+          33348,
+          26832
         ],
         "distinctPids": true,
         "steps": [
@@ -365,14 +365,14 @@
       "launches": [
         {
           "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
-          "pid": 23712,
-          "birth": null,
-          "at": 1798864558492
+          "pid": 39480,
+          "birth": "1798866371396",
+          "at": 1798866371412
         }
       ],
       "extra": {
-        "tamperedPid": 41764,
-        "dbPid": 23712,
+        "tamperedPid": 34108,
+        "dbPid": 39480,
         "victimAlive": true
       }
     },
@@ -423,9 +423,9 @@
       "launches": [
         {
           "effect": "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc",
-          "pid": 38700,
+          "pid": 9640,
           "birth": null,
-          "at": 1798864567545
+          "at": 1798866378336
         }
       ],
       "extra": {
@@ -463,15 +463,16 @@
       "launches": [
         {
           "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
-          "pid": 39980,
-          "birth": null,
-          "at": 1798864568118
+          "pid": 31720,
+          "birth": "1798866380761",
+          "at": 1798866380778
         }
       ],
       "extra": {
         "authorizeDenied": true,
         "leaseMissing": true,
-        "nextAttempt": 2
+        "nextAttempt": 2,
+        "inFlightLeak": false
       }
     },
     "c01-11-file-epoch": {
@@ -531,9 +532,9 @@
       "launches": [
         {
           "effect": "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2",
-          "pid": 17572,
+          "pid": 39300,
           "birth": null,
-          "at": 1798864570500
+          "at": 1798866383041
         }
       ],
       "extra": {
@@ -582,22 +583,95 @@
       "launches": [
         {
           "effect": "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e",
-          "pid": 29880,
-          "birth": null,
-          "at": 1798864584294
+          "pid": 19168,
+          "birth": "1798866393415",
+          "at": 1798866393431
         },
         {
           "effect": "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
-          "pid": 36024,
-          "birth": null,
-          "at": 1798864572951
+          "pid": 19600,
+          "birth": "1798866385192",
+          "at": 1798866385210
         }
       ],
       "extra": {
         "treeMembers": 2,
-        "orphanChild": 28876,
+        "orphanChild": 28904,
         "orphanConfirmExit": false,
         "tokenLength": 329
+      }
+    },
+    "c01-14-launch-receipt-failure": {
+      "workers": [
+        {
+          "effect": "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a",
+          "device": "gpu-launch-fault",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a"
+      ],
+      "attempts": [
+        {
+          "effect": "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a",
+          "device": "gpu-launch-fault",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a",
+          "pid": 17452,
+          "birth": "1798866404064",
+          "at": 1798866404775
+        }
+      ],
+      "extra": {
+        "launchPid": 17452,
+        "launchBirth": "1798866404064",
+        "osBirth": 1798866404064,
+        "sameDeviceSecondBlocked": true,
+        "leaseHeld": true
+      }
+    },
+    "c01-15-failed-row": {
+      "workers": [
+        {
+          "effect": "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456",
+          "device": "cpu-failed-short",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456"
+      ],
+      "attempts": [
+        {
+          "effect": "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456",
+          "device": "cpu-failed-short",
+          "state": "running"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456",
+          "pid": 31692,
+          "birth": "1798866413079",
+          "at": 1798866413097
+        }
+      ],
+      "extra": {
+        "liveFailedConfirmExit": false,
+        "exitedFailedConfirmExit": true
       }
     }
   }

@@ -2,45 +2,50 @@ failures:
   - id: C01-RED-0
     phase: initial test wiring before implementation
     exit_code: 1
-    observed: 0 pass / 1 file fail; ERR_MODULE_NOT_FOUND apps/tally-host/src/specialization/r11/worker/index.ts
-    disposition: expected RED; implemented persistent WorkerPort, fixed worker entry, ledger migration and recovery adapter
+    observed: 0 pass / 1 file fail; ERR_MODULE_NOT_FOUND specialization/r11/worker/index.ts
+    disposition: expected RED; implemented persistent WorkerPort, fixed entry, ledger and recovery
   - id: C01-RED-1
     phase: first implementation
     exit_code: 1
-    observed: C01 6 pass / 1 fail; C01-06 settle TIMEOUT because worker-entry parsed resume integer fields from the resume object instead of its scalar property
-    disposition: corrected sourceEpoch/globalStep parsing; resumed attempt starts at step 2 and completes once
+    observed: C01 6/7; C01-06 resume TIMEOUT from parsing scalar resume fields off the object
+    disposition: corrected worker-entry resume field parsing
   - id: C01-RED-2
     phase: full R11 combined run
     exit_code: 1
-    observed: R11 30 pass / 1 fail; C01-01 stderr contained Node 'unsettled top-level await' because host-child could exit before kill
-    disposition: host-child keeps interval alive and emits SUBMIT_DURABLE only after durable ledger write; parent kills after marker
+    observed: R11 30/31; C01-01 stderr unsettled top-level await race
+    disposition: host-child keepalive + SUBMIT_DURABLE marker after durable ledger write
   - id: R10-DEPS-RED
     phase: public regression before module install
     exit_code: 1
-    observed: R10 28 pass / 4 file fail missing @kaicreator/domain-harness from engineering business; host typecheck same
-    disposition: pnpm offline install from pinned 0.11.11 vendor tarball; no manifest or lockfile change; R10 36/36
+    observed: R10 28 pass / 4 file fail missing @kaicreator/domain-harness
+    disposition: pnpm offline install from pinned vendor; no lock change; R10 36/36
   - id: WEB-LAYOUT-RED
     phase: full R11 web suite
     exit_code: 0
-    observed: Web 140 pass / 44 skipped with pnpm isolated layout
-    disposition: pnpm hoisted layout offline; generated pnpm lockfile removed; Web 184/184
+    observed: Web 140 pass / 44 skipped with isolated pnpm layout
+    disposition: pnpm hoisted layout; Web 184/184
   - id: WOODPECKER-1174-FAIL
     phase: exact-SHA Woodpecker source-only CI
     exit_code: 1
-    observed: pipeline #1174 at 727682c31e98e512a4cbb2d276d800a1b2af1ac6 failed v220-task-source-verify; tests/v220/nodes/R11/C01/worker.test.mjs test failed at module load; R11 discovered 24 passed 24 failed 0 reason TEST_FAILED
-    root_cause: CI sparse checkout installs root (zero-dependency) and web deps but not apps/tally-host deps; C01 top-level import chain needs @kaicreator/domain-harness; reproduced locally by hiding host node_modules
-    disposition: state.ts loads catalog lazily; worker modules use type-only storage imports; C01 helpers prefer real storage but fall back to node:sqlite test-store; clean Linux no-SDK R11 source 37/37 PASS; exact CI --ci failed=[] exit 0
-  - id: INDEPENDENT-REVIEW-FAIL
-    phase: independent review of f934cf59
+    observed: pipeline #1174 at 727682c3 failed v220-task-source-verify; C01 worker.test.mjs test failed at module load; R11 24/24 failed=0 TEST_FAILED
+    root_cause: source-only CI lacks apps/tally-host dependencies required by C01 top-level import
+    disposition: lazy catalog, type-only storage imports, node:sqlite test-store fallback; Linux no-SDK R11 40/40 PASS
+  - id: INDEPENDENT-REVIEW-1-FAIL
+    phase: first independent review of f934cf59
     exit_code: 1
-    observed: P1-1 disk identity could redirect cancel/overwrite DB; P1-2 exit-before-identity and two-commit crash windows could stick 409; P2 epoch match, OS tree/orphans/kill tree, running status, File NOT_DIRECTORY, authorize, missing lease, real RunSpec budget
-    disposition: remediated in 832bfa7b with C01-08..C01-13 fault counterexamples; see REVIEW_REMEDIATION.md
+    observed: P1-1 disk identity redirect; P1-2 crash windows stuck; P2 epoch/tree/running/File/authorize/lease/RunSpec
+    disposition: remediated in 832bfa7b with C01-08..C01-13
   - id: LINUX-RED-1
     phase: remediation Linux container without Host SDK
     exit_code: 1
-    observed: 9/13 pass; cancel left zombie PIDs counted as remaining; test alive helper treated zombies as alive; clean copy lacked contracts package.json causing module-type warning in child stderr
-    disposition: Linux processAlive/list skip Z/X zombies; test helper zombie-aware; copy includes contracts package.json as CI sparse checkout does; 13/13 Linux PASS
+    observed: 9/13 pass; Linux zombies counted as remaining/alive; clean copy warning
+    disposition: zombie-aware processAlive/listLinux and test helper; 13/13 Linux PASS
+  - id: INDEPENDENT-REVIEW-2-FAIL
+    phase: incremental review of 832bfa7b
+    exit_code: 1
+    observed: launcher spawn then launch.json missing/failed caused submit markWorkerFailed and lease release while worker alive; same device allowed two live Workers; observe/confirmExit short-circuited failed rows; recordLaunch stored null instead of real osBirthMs; launch receipt failure could lose discoverable identity; launch table had been added to published r11-worker/1; inFlight authorization window and dead assertion
+    disposition: remediated in cec5fa0c: launch failure resolves identity/launch and verifies real OS tree exit; unconfirmed keeps unknown/lease; failed rows verify tree for observe/confirmExit; recordLaunch queries real osBirthMs; launch receipt failure keeps discoverable live identity; r11_worker_launches moved to additive r11-worker/2; inFlight leak test + authorize-before-window; dead branch/assertion removed; counterexamples C01-14/15/16
   - id: C01-GREEN
     phase: final source-SHA rerun
     exit_code: 0
-    observed: C01 13/13; R11 full 37/37 + Web 184/184 + build; CI --ci pass; Linux no-SDK R11 source 37/37; R10 36/36 + typechecks; A02 38/38; runtime gate ok
+    observed: C01 16/16; R11 full 40/40 + Web 184/184 + build; Linux no-SDK R11 source 40/40; R10 36/36 + typechecks; A02 38/38; runtime gate ok
