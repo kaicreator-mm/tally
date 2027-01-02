@@ -1,0 +1,9 @@
+{
+  "logicalLocator": "lan200:mt-pruning-cache/r42-queue-v1/mobile-dev.jsonl (also identical bytes at r44-candidates-v2/mobile-dev.jsonl)",
+  "sha256": "c4de63043bf7d0a1e69139cc3e01bd9ea71faa6cd89de04b1e9066517988247f",
+  "bytes": 493143,
+  "rows": 1000,
+  "relativeStagePath": "dev/mobile-dev.jsonl",
+  "usage": "non-sealed DEV isolation only; mapping target=reference group=semantic_family; never enters training",
+  "notes": "mobile-dev rows have direction, source, reference, semantic_family, id, screen, token_record_sha256; protected DEV rows follow batch.py protected-row rules (reviewOk reported, not required for isolation scan, never published or trained)."
+}

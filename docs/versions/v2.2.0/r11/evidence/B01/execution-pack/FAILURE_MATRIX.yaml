@@ -1,0 +1,293 @@
+failures:
+- id: B01-RED-INITIAL-MODULE-MISSING
+  phase: TDD RED before implementation (immediately after reading L3/A01/loader)
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"
+  exit_code: 1
+  observed: Node v24.21.0 ERR_MODULE_NOT_FOUND for packages/tally-data-business/src/r11/index.ts imported by both intake.test.mjs and private.test.mjs;
+    summary tests=2 pass=0 fail=2 skip=0 (two test files failed to load). Log preserved in session _tmp (red-1.log).
+  disposition: expected RED; implemented packages/tally-data-business/src/r11 and Python bridge under apps/tally-host/src/specialization/r11/intake.
+    Did not weaken any test assertion to reach green.
+- id: B01-HARNESS-MISSING-T-PARAM
+  phase: first implementation test run
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"
+  exit_code: 1
+  observed: '23 discovered / 6 pass / 16 fail / 1 skip; 16 top-level test callbacks used tempDir(t) without declaring t, throwing ReferenceError:
+    t is not defined before exercising product code. Log: run-2.log.'
+  disposition: added t parameter to those test callbacks only (harness bug, not product failure); no assertion relaxed. Also renamed private test
+    file later for the separate skip-policy finding below.
+- id: B01-ASSESS-RETURN-SHAPE-AND-SIX-FLAGS
+  phase: product behavior run
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"
+  exit_code: 1
+  observed: '23 discovered / 14 pass / 8 fail / 1 skip. Two real bugs exposed: (1) code read report[''decisions''] from xmodel_ext.data.quality.assess,
+    but assess returns (report, clean) where report carries findings (non-accepted, capped at 100) and clean carries accepted rows; KeyError surfaced
+    as QUALITY_SCREEN_ERROR and filtered every candidate (trainingRows=0); (2) dir-mode admission.json six-flag failures were appended to admission_problems
+    but pool_admitted did not include flags_ok, so an unadmitted pool reported admitted=true. Log: run-3.log.'
+  disposition: consumed (q_report, q_clean) and q_report['findings'] mapping by row index with accepted_counts for exact non-accepted mapping;
+    set pool_admitted to include flags_ok. Re-ran; all non-ledger tests passed.
+- id: B01-FIXTURE-REVERSE-TEXT-COLLISION
+  phase: idempotent ledger test
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"
+  exit_code: 1
+  observed: '23 discovered / 21 pass / 1 fail / 1 skip; third import into shared ledger expected addedRows=1 and got 0. Root cause was test data:
+    the added FIT row reused ZH[5] as source while the existing RETENTION row had ZH[5] as target in reverse direction my-zh, which the implementation
+    correctly caught as cross-pool reverse overlap and froze training. Log: run-4.log.'
+  disposition: confirmed blocker behavior was correct (not weakened); changed only the added fixture row to globally unique Chinese/Myanmar strings
+    and asserted third.freezeBlocked === false explicitly. Full run then passed 22/22 fixtures.
+- id: B01-PNPM-NO-FUND-AND-DEPS-SETUP
+  phase: dependency installation via pnpm only
+  command: pnpm install --lockfile=false --ignore-workspace --prefer-offline --no-fund
+  exit_code: 1
+  observed: 'pnpm 10.34.5 rejected npm-only flag (--no-fund: Unknown option ''fund''), leaving packages/tally-engineering-business/node_modules
+    absent; subsequent R10 combined run had 90 pass / 4 suite-load failures (general-recovery, general, installed, research-host failing with
+    ERR_MODULE_NOT_FOUND @kaicreator/domain-harness imported from packages/tally-engineering-business/src/engineering.ts; A01+A02 90 passing cases
+    unaffected). Log: regression-1.log, pnpm-eng.log.'
+  disposition: removed --no-fund; installed Host, Engineering, Contracts and Web deps only with pnpm (--lockfile=false --ignore-workspace), copied
+    pinned DomainHarness 0.11.11 core tarball from A01 worktree (sdk-digest core PASS, sha256 5ea2a438...) into gitignored dist/vendor directories;
+    zero lockfile or package.json diffs; R10 36/36 PASS.
+- id: B01-REMOTE-PROBE-QUOTING
+  phase: read-only remote data location on LAN200
+  command: ssh ... python3 - <<PY (nested shell/f-string quoting) and long heredoc cat
+  exit_code: 1
+  observed: 'nested double-quote escaping inside single-quoted ssh heredoc caused NameError (name ''file'' is not defined); one very long bash
+    heredoc was truncated mid-file producing SyntaxError: Unexpected end of input in _tmp script.'
+  disposition: wrote remote scripts to standalone files with Write tool and piped via ssh python3 - < script.py; no source repo files involved;
+    all later remote probes and in-place runs succeeded.
+- id: B01-PRIVATE-TEST-SKIP-VS-GENERIC-VERIFY
+  phase: generic verify.mjs compatibility
+  command: node scripts/v220/verify.mjs --ci
+  exit_code: 1
+  observed: 'initial private.test.mjs called t.skip when TALLY_R11_PRIVATE_MANIFEST was unset; generic verify.mjs requires skipped==0 and marked
+    R11 {discovered:47, passed:46, skipped:1, reason:INCOMPLETE}, failing the R11 CI group (separate W01 esbuild layout issue recorded below).
+    Log: verify-ci.log.'
+  disposition: renamed private suite to non-glob private-measure.mjs (private measured separated from fixture glob by file contract). With env
+    unset it now throws ENV_BLOCKED and exits 1 (0 pass / 1 fail — verified, never reports unexecuted PASS); with env set it runs 1 test / 1 pass
+    / 0 fail / 0 skip. Default L3 glob *.test.mjs is 22/22 pass / 0 skip.
+- id: B01-VERIFY-R11-CONTRACTS-TSC-MISSING
+  phase: full R11 target verification
+  command: node scripts/v220/verify.mjs --task R11
+  exit_code: 2
+  observed: 'R11 node:test discovery passed 46/46 (0 fail / 0 skip), then packages/tally-contracts typecheck exited 1 because packages/tally-contracts/node_modules/.bin
+    had no tsc. Log: verify-task-r11.log.'
+  disposition: ran pnpm install --lockfile=false --ignore-workspace --prefer-offline inside packages/tally-contracts (typescript 5.7.2 already
+    declared in its package.json; no manifest or lock edit); subsequent --task R11 exited 0 with contracts typecheck, Web 184/184 and build exit
+    0.
+- id: B01-LAN200-REAL-16MB-PUBLISH-LIMIT
+  phase: private measured scale-up on real 58,050-row pool (LAN200 in-place)
+  command: PYTHONDONTWRITEBYTECODE=1 python3 -I -B - <remote tmp dir> (core.run_request on real r44-candidates-v2/inputs/train_zhmy_1p8b)
+  exit_code: 1
+  observed: 'ContractError: converted data too large from xmodel_ext/data/intake.py publish_rows require(len(payload)<=MAX_BYTES,"converted data
+    too large") (existing loader 16 MiB per-asset limit). Verbatim stderr was captured in terminal output before the rerun log overwrote the remote
+    temp dir; remote scratch dir was auto-removed by trap command. Anticipated related scale limits addressed at the same time: quality.assess
+    MAX_ROWS=10000 and report[''findings''][:100] cap, and naive O(n^2) cross-role pair loop over 58k rows.'
+  disposition: 'kept upstream loader limits unchanged. (a) Published loaded views via existing publish_rows in content-addressed shards bounded
+    to <=4000 rows and <=8 MiB each, each read back via existing read_rows/check_data; (b) chunked assess at 96 rows per call so findings <=96
+    (<100 cap, no reason truncation) and rows <10k; (c) cross-role pair loop iterates only distinct-role bucket pairs with existing MAX_PAIRS=4096
+    fail-closed budget; (d) pool-unique pub_id for published views (original id preserved in sourceMapping.originalRowId). LAN200 rerun exit 0:
+    58,050 raw = 58,036 training + 14 NEAR_INPUT_MATCH, 15 shards all verified, source sha256 and dir mtimes unchanged.'
+- id: B01-PNPM-NONHOISTED-ESBUILD-IN-CI-VERIFY
+  phase: local generic CI source verification with pnpm-only installs
+  command: node scripts/v220/verify.mjs --ci
+  exit_code: 1
+  observed: 'pnpm strict layout kept transitive esbuild inside .pnpm rather than package root, so W01 render tests failed with Cannot find module
+    ''esbuild'' (W01 79 pass / 18 fail) and W02/W03/W04/W09 skipped toolchain-dependent render cases (''needs esbuild+react toolchain''), reported
+    by verify.mjs as INCOMPLETE. First retry with --shamefully-hoist failed with ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY because non-TTY shell
+    omitted CI=true. Also in pre-hoist --task R11 run, apps/tally-web test had 184 discovered / 140 pass / 44 skipped (''needs esbuild+react toolchain'')
+    despite exit 0; recorded accurately and re-run after hoisting. Logs: verify-ci-2.log, verify-task-r11-2.log, pnpm-web-hoist.log.'
+  disposition: 'CI=true pnpm install --lockfile=false --ignore-workspace --shamefully-hoist --prefer-offline in apps/tally-web plus gitignored
+    node_modules junction at repo root (no package.json or lockfile change, pnpm only). After hoisting: verify --ci exit 0 CI_SOURCE_CHECKS_PASSED
+    (15 groups ran PASS, 40 NEEDS_PRIVATE_SDK NOT_RUN, R11 46/46 0 skip); verify --task R11 exit 0 with Web 184 pass / 0 fail / 0 skip and production
+    build PASS; runtime-gate --web-dist ok=true.'
+- id: B01-GREEN-FINAL
+  phase: final local verification before source commit / evidence freeze
+  exit_code: 0
+  observed: L3 glob B01 22/22 pass / 0 fail / 0 skip; private-measure.mjs with private env 1/1 pass / 0 skip (and ENV_BLOCKED exit 1 without env);
+    private scenarios P1/P2/P3 and LAN200 L1 all PASS; A01 24/24; A02 38/38; R10 36/36 direct and verify --task R10 PASS; R91 domains 3/3; tsc
+    contracts/host/r11-data all exit 0; verify --task R11 PASS (46/46 node, Web 184/184, build, typecheck); verify --ci PASS (CI_SOURCE_CHECKS_PASSED);
+    runtime-gate ok=true; R11 plan verify.mjs PASS.
+  disposition: committed source/test as b20f493f41035a0b9e823bcb561dbf2841a75715 (tree 276de9bb0876ced4d270bf42a00667d58aee6630); evidence committed
+    separately.
+- id: B01-R1-INDEPENDENT-REVIEW-FAIL
+  phase: 'independent review on R1 HEAD 0de75f79 (Woodpecker #1181 PASS, review FAIL)'
+  exit_code: N/A (review gate FAIL)
+  observed: 'Independent review returned FAIL with P1-1..P1-5 and six P2 groups (verbatim preserved in REVIEW_HISTORY.md). Root causes confirmed
+    by targeted counterexamples and code inspection: brute-force MAX_PAIRS=4096 pair budget; non-published state still exposing pins/rows and
+    writing pool views; no-outputDir readback/lock passing and TS ID digest check skipped outside outputDir guard; case-sensitive seal guard plus
+    role=''FIT'' relabeling for assess on non-FIT rows; ID/source conflicts limited to unit_id or masked by 96-row assess and post-assess filtering;
+    sealed pin purpose RETENTION; terminology cross-pool OR and shared digest; SourceLock global denominators; missing admission_problems/fit_rows
+    output and default persisted ledger.'
+  disposition: Preserved R1 snapshots in review-history/r1 (verified 19/19 against R1 SHA256SUMS) and wrote REVIEW_HISTORY.md. Added review-remediation.test.mjs
+    and ran RED on unmodified R1 code before implementing fixes.
+- id: B01-R2-REMEDIATION-RED
+  phase: TDD RED for remediation counterexamples on unmodified R1 code
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/review-remediation.test.mjs"
+  exit_code: 1
+  observed: 'Clean pre-fix RED log remediation-red-final.log: 28 discovered / 0 pass / 28 fail / 0 skip. Genuine reproduced failures included
+    clean 2,000 FIT+500 DEV+300 RETENTION frozen with ISOLATION_SCAN_TRUNCATED, role:''sealed_test'' getting QUALITY_FILTER instead of SEALED_ROLE_IN_SOURCE,
+    cross-96-chunk same-source diff-target freezeBlocked=false, cross-chunk same-id trainingAuthorized=true, cross-FIT same-source diff-target
+    freezeBlocked=false and same-id trainingAuthorized=true, plus missing helpers/pins/fields. (Earlier draft runs with missing test ''t'' params
+    and fromCodePoint typo were fixed as test typos before capturing this clean RED and are noted here for completeness.)'
+  disposition: Expected remediation RED; implemented fixes in core.py and intake.ts without deleting any new assertion.
+- id: B01-R2-SCAN-NEAR-NONE-ITERATION
+  phase: first run after core.py/intake.ts v2 rewrite
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"
+  exit_code: 1
+  observed: '23 pass / 27 fail: scan_near() had no yield (normal function calling yield_pair) so iterating `for _ in gen` threw TypeError: ''NoneType''
+    object is not iterable, crashing Python CLI for multi-row scenarios (remed-run-1.log).'
+  disposition: Changed to direct `scan_near()` invocation inside try/except _Trunc (later replaced entirely by clean dual-index function).
+- id: B01-R2-CONFLICT-MASKED-BY-ASSESS-AND-NOISE-POLLUTION
+  phase: middle remediation runs (remed-run-2 / remed-run-3)
+  exit_code: 1
+  observed: 'Two genuine product ordering bugs exposed by counterexamples: (1) ID_CONFLICT checks ran after assess so assess DUPLICATE_ROW_ID
+    (same chunk) and NEAR_INPUT_MATCH (boilerplate test strings differing in digits) removed conflicting rows from _eligible before ID check,
+    letting duplicate IDs through (trainingAuthorized=true). (2) cross-role isolation ran over all_directional including unadmitted noise rows,
+    letting unadmitted noise text create spurious cross-role overlaps with clean admitted FIT rows (SourceLock noise test froze with CROSS_ROLE_EXACT_DUPLICATE/REVERSE_PAIR_CONFLICT).'
+  disposition: 'Reordered pipeline: row-level filters set _row_valid/_eligible; global ID/source/trilingual conflicts, identical-ID dedup and
+    cross-role family/exact/near/reverse isolation all run on row-valid candidates BEFORE assess; assess runs last only on remaining genuine FIT
+    rows, followed by loaded recomputation. Non-expanded raw=loaded+filtered preserved.'
+- id: B01-R2-ISOLATION-INDEX-ITERATIONS-FANOUT-AND-MEMORY
+  phase: real multi-role scale validation (Windows MR1 and LAN200 58k+1k)
+  exit_code: 1
+  observed: 'Iterative index design exposed two false-truncation / scale traps that were caught and fixed before acceptance: (a) postings fanout
+    cap maxPostingsPerTerm=512 false-truncated real Burmese text (POSTINGS_CAP_EXCEEDED(my,591>512)) after only 42 candidate comparisons; (b)
+    full trigram Counter accumulation without lossless prefilter exceeded 100M postings-update budget (MR1 took 42.6s and still hit budget); (c)
+    first rarest-prefix attempt mixed source+target grams per language and used a global done_pairs tuple set, causing >600s memory/swap thrashing
+    on LAN200 58,050 FIT + 1,000 DEV (temp PID 32965 wrapper / 32966 python3 killed via exact <remote-scratch>/r11-b01-r2-* match; cleanup wrapper
+    matched its own command string containing the temp path and exited 255 after printing removal; verified afterwards: temp dir removed, /tmp
+    clean, zero stray r11-b01 python processes, GPU other-tenant process untouched at ~4,803 MiB).'
+  disposition: 'Replaced with dual separate source/target inverted indexes matching exact batch.py comparison sides (X.source vs Y.source for
+    same direction else Y.target), lossless rarest-first prefix probe plen=(sx//4)+1 with exact size-ratio prefilter (verified 100% recall over
+    200 set-level + 300 dual-index random trials against brute force), C-level set.union into a local per-row candidate set discarded each iteration,
+    NO global pair set, and budget only on actual Jaccard evaluations (maxComparisons default 5,000,000). Result: MR1 Windows ~5.7s/import with
+    130,351 Jaccard evaluations and clean PASS; LAN200 58k+1k multi-role ~93s/import completes without scan truncation (max fanout 22,400 handled)
+    and catches 3 real cross-pool near-duplicate leak rows at FIT lines 35961/35962 vs DEV line 300.'
+- id: B01-R2-PYTHON-TRAINING-AUTHORIZED-KEY
+  phase: remote Python driver integration
+  exit_code: 1
+  observed: Remote script accessed core.run_request()['trainingAuthorized'], which was omitted in v2 core return dict (TS computes its own trainingAuthorized
+    so TS tests did not catch it; remote run raised KeyError before producing summary).
+  disposition: 'Added ''trainingAuthorized'': python_verified to core return dict for consistent Python-side semantics (true only when eligible
+    and staged Python readback passed); TS still applies stricter TS ID/pin/index verification before setting result.trainingAuthorized.'
+- id: B01-R2-TEST-ONLY-ADJUSTMENTS-TRANSPARENT
+  phase: remediation test suite debugging
+  exit_code: 1
+  observed: 'Intermediate test-only issues (not product regressions): additional missing ''t'' callback parameters in newly written tests (P1-4/P1-5/P2/P1-3/P1-2
+    variants); P1-1 maxComparisons fixture initially used modulo-3 repeated sources causing exact-overlap blocker before candidate budget (changed
+    to unique suffix strings, then final rarest-prefix variant with maxComparisons:1); SourceLock test initially appended noise into the same
+    fit.jsonl changing file-level source_sha256 lineage (moved noise to separate unadmitted pool and asserted SourceLock equals clean-only bundle
+    lock); multi-shard test sources shared long ZH prefix and were all quality-filtered by assess NEAR_INPUT_MATCH (switched to PRNG low-overlap
+    sources).'
+  disposition: Fixed only test harness/fixture construction; kept all product assertions strict. R1 assertions changed by reviewer-mandated contract
+    changes are explicitly listed in REVIEW_HISTORY.md section 4.
+- id: B01-R2-GREEN-FINAL
+  phase: final local and private measured verification before R2 source commit / evidence freeze
+  exit_code: 0
+  observed: B01 glob 50/50 pass 0 skip; private-measure 1/1 on P1 and 1/1 on MR1 (no-env ENV_BLOCKED exit 1); Windows P1/P2/P3 and MR1 drivers
+    PASS; LAN200 in-place L1 58,036 training verified and MR-B real leak blocked without truncation; A01 24/24, A02 38/38, R10 36/36, R91 domains
+    3/3; tsc contracts/host/r11 exit 0; verify --task R11 PASS (74/74 node, Web 184/184); verify --task R10 PASS; verify --ci CI_SOURCE_CHECKS_PASSED
+    (320/320); runtime-gate ok=true. Source committed as b414b050cd80c976a4e642b660dc947e784868ca (tree eef8c07252bf852b7a43656d4fe1cea45010e09d).
+  disposition: Evidence committed separately; re-review requested on pushed new HEAD with independent reviewer (no self-sign, no merge).
+- id: B01-R2-WOODPECKER-1193-CANCELED-EXTERNALLY
+  phase: first push of R2 evidence HEAD 0de75f79 successor b3db035d5ee060816ab8e43c2dcd084ce182b299
+  command: git push -> Woodpecker pull_request pipeline https://ci.kaicreator.com/repos/12/pipeline/1193/1
+  exit_code: GitHub commit status state=error (combined status=failure), description 'Pipeline was canceled'
+  observed: 'Pipeline #1193 started at 2027-01-02T05:40:06Z and was canceled at 2027-01-02T05:42:19Z after ~2m13s. Only one pipeline existed on
+    commit b3db035d; no successor pipeline appeared on that commit (neither on version/v2.2.0 nor on same branch). Neighboring pipeline #1192
+    succeeded at 05:31:45Z. Woodpecker REST API returned 401 Unauthorized and no local token file exists, so cancel actor and step logs are not
+    readable from this environment (NOT inspected by guessing). Local tests and verify.mjs --ci on the same code were all green.'
+  disposition: 'Recorded verbatim in committed evidence without calling it PASS or code FAIL. Added this evidence-only addendum commit (source/test
+    SHA b414b050 unchanged, Refs: #789) to trigger a fresh Woodpecker pull_request pipeline on a new pushed HEAD and observe its exact-SHA terminal
+    status.'
+- id: B01-R2-INDEPENDENT-REVIEW-FAIL
+  phase: 'independent re-review on R2 code (R2 HEAD e9d26feb with Woodpecker #1194 PASS)'
+  exit_code: N/A (review gate FAIL)
+  observed: B01 R2 复审仍有 P1：FIT 文件 role:'eval'/'EVAL'/'validation'/数字/foo_bar 均可无 finding 入训并获 SourceLock。请按池角色白名单：存在 role 键必须 string 且 strip().upper()
+    精确匹配当前池角色（FIT 池只能 FIT），EVAL/VALIDATION 也纳入封存/评估守卫，补反例。P2：byDirection loaded 口径与 byPool/counts/sourceMapping 一致或拆 loadedFit/loadedIsolation，保证
+    raw=loaded+filtered 与总计一致；parseIntakeManifest 与 core.py 统一 pool.role 归一，INDEPENDENT_EVAL 无 file 的封存元数据允许且零读取，消除小写 KeyError/绝对路径泄露。顺带修 ledgerSize
+    混用、死参数 maxPostingsPerTerm、idsMatchByDigest 自比较和证据笔误。保留原 FAIL，重跑 B01/私有多角色/R11/R10/typecheck，提交推送新 HEAD，不合并，并请求复审。
+  disposition: 'Preserved R2 live-file snapshot in review-history/r2 (24 R2-authored entries verified byte-for-byte against R2 SHA256SUMS; R1
+    snapshot retained in review-history/r1). Kept #1193 CANCELED/NOT_PASS and recorded #1194 PASS accurately as pre-R3 CI. Wrote new review-round3.test.mjs
+    counterexamples and ran clean RED on unmodified R2 code before fixing.'
+- id: B01-R3-REMEDIATION-RED-CLEAN
+  phase: TDD RED on unmodified R2 code for R3 review counterexamples
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/review-round3.test.mjs"
+  exit_code: 1
+  observed: 'Log r3-red-clean.log: 8 discovered / 0 pass / 8 fail / 0 skip. Verified failures map to review items without test harness ReferenceErrors:
+    (1) bad role labels entered trainingRows (deepEqual mismatch); (2) FIT pool with only bad role labels got trainingAuthorized=true and SourceLock;
+    (3) INDEPENDENT_EVAL without file rejected by ''pool sealed-no-file requires file or dir''; (4) direct Python pool.role=''fit'' exited non-zero
+    with Traceback/KeyError and absolute paths in stderr; (5) byDirection consistency failed and loadedFit split fields missing; (6) ledgerSize
+    returned 4 instead of 6 (4 !== 6) mixing caller ledger and mergedEntries; (7) maxPostingsPerTerm accepted without exception and idsMatchByDigest(ids,
+    ids) present; (8) bad role:''foo_bar'' rows entered training and sourceMapping carried absolute input pool.file path.'
+  disposition: Implemented role whitelist + EVAL/VALIDATION guard, pool.role canonical map in both TS/Python, manifest-only INDEPENDENT_EVAL,
+    lane split accounting (loadedFit/loadedIsolation/loadedTerminology), union-synced ledgerSize, explicit rejection/removal of maxPostingsPerTerm,
+    non-self ID checks against two on-disk manifest anchors plus expectedIds arrays, logical_file_label and sanitizePythonErrorText.
+- id: B01-R3-TEST-FIXTURE-ADJUSTMENTS-TRANSPARENT
+  phase: R3 test authoring and fixture alignment
+  exit_code: 1
+  observed: 'Three test-only adjustments during R3 authoring, disclosed for reviewer audit: (a) first draft of review-round3.test.mjs contained
+    two hardcoded drive-letter absolute strings for cliPath/intake.ts — replaced with fileURLToPath(new URL(...)) BEFORE capturing clean RED log
+    r3-red-clean.log; (b) r3-run-1.log had 57 pass / 1 fail because the new byDirection test hand-appended Chinese suffixes (''保留句一''/''补充'')
+    that created REAL cross-role near-duplicate overlaps (CROSS_ROLE_NEAR_DUPLICATE blockers) — replaced only fixture text with deterministic
+    PRNG low-overlap strings while keeping the d-bad-role ROLE_MISMATCH row and all consistency assertions unchanged; (c) aligned 3 DEV-pool row
+    role labels in fixtures.mjs/intake.test.mjs from legacy ''DEV_SELECTION'' to canonical ''DEV'' so R2 cross-pool family-conflict fixtures remain
+    row-valid under the new exact-match role whitelist (conflict assertions unchanged).'
+  disposition: Disclosed in REVIEW_HISTORY.md for reviewer verification. No product assertion weakened; new R3 role-whitelist assertions test
+    the exact reviewer contract.
+- id: B01-R3-GREEN-LOCAL-ALL
+  phase: R3 final local/private/multi-role/regression/typecheck verification
+  exit_code: 0
+  observed: B01 glob 58/58 pass 0 skip; private-measure 1/1 on P1 and 1/1 on MR1 (no-env ENV_BLOCKED exit 1); Windows P1/P2/P3 and MR1 pass (with
+    lane identities on real multi-role); LAN200 R3 L1 training 58036 (15 shards verified) and MR-B zero scan truncation with 3 real near-duplicate
+    leaks blocked at FIT 35961/35962 vs DEV 300 (zero files published, lane sums asserted); A01 24/24, A02 38/38, R10 36/36, R91 3/3; tsc x3 exit
+    0; verify --task R11 PASS (node 82/82, Web 184/184); verify --task R10 PASS; verify --ci PASS (328/328); runtime-gate ok=true. R3 source/test
+    committed as 2f04fb3c9ad936794d71d7be443bb5efb871e735 (tree f6d98cdb660ba51edd556ee6a9d739c6fe5f7f97).
+  disposition: 'Evidence committed in one separate post-review evidence commit; pushed to PR #806 to trigger fresh post-review Woodpecker and
+    request independent re-review (no merge, no self-sign).'
+- id: B01-R3-INDEPENDENT-REVIEW-FAIL
+  phase: 'independent re-review on R3 code (R3 HEAD 5101c4e4 with Woodpecker #1196 PASS at 2027-01-02T06:18:16Z)'
+  exit_code: N/A (review gate FAIL)
+  observed: B01 R3 复审仍有 P1：行 role:'DEV_SELECTION' 在 DEV/DEV_SELECTION 池被 ROLE_MISMATCH 过滤并移出隔离，FIT 重叠仍 trainingAuthorized=true。请把行级白名单比较改为 ROLES_MAP.get(rv.strip().upper())
+    === role（先非空 string 校验与 sealed/eval guard），兼容 DEV_SELECTION 别名但 FIT 池仍拒绝；保留 DEV_SELECTION 跨池重叠阻断反例。顺带处理可变 stateFile 发布目录、byDirection 文档和术语冻结边界。保留原
+    FAIL，重跑 B01/私有多角色/R11/R10/typecheck，提交推送新 HEAD，不合并，并请求复审。
+  disposition: 'Preserved R3 live-file snapshot in review-history/r3 (25 non-review-history files copied byte-identical from commit 5101c4e4;
+    24 R3-authored SHA256SUMS entries verified byte-for-byte; R1 and R2 snapshots and #1193 CANCELED/NOT_PASS status also retained). Recorded
+    #1196 PASS accurately as pre-R4 CI only (third proof CI PASS != review PASS). Wrote review-round4.test.mjs (9 tests) and ran RED on unmodified
+    R3 code before fixing.'
+- id: B01-R4-REMEDIATION-RED
+  phase: TDD RED on unmodified R3 code for R4 review counterexamples
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/review-round4.test.mjs"
+  exit_code: 1
+  observed: 'Log r4-red.log: 9 discovered / 2 pass / 7 fail / 0 skip (exit 1). The 7 failures: (1) DEV pool row role DEV_SELECTION overlapping
+    FIT family not caught (ROLE_MISMATCH dropped it out of isolation); (2) DEV_SELECTION pool alias and row DEV_SELECTION reverse overlap not
+    blocked for the same reason; (3) clean DEV_SELECTION rows got ROLE_MISMATCH instead of loading into loadedIsolation; (4) whitespace/case alias
+    comparison not using ROLES_MAP.get(rv.strip().upper()); (5) default stateFile written inside outputDir as mutable intake-ledger.json; (6)
+    missing byDirection-domain documentation markers; (7) terminology summary missing frozen/pinsReleasedCount/releasedTotal/pools.released fields
+    (frozen was undefined). The 2 passing tests confirmed pre-existing FIT rejection of DEV aliases and stateFile:false / explicit-ledger isolation
+    behavior.'
+  disposition: Implemented row whitelist via ROLES_MAP.get(rv.strip().upper()) !==/!= role after non-blank string check and front-of-expand_row
+    seal/eval guard, moved default stateFile outside outputDir into sibling .r11-intake-ledger/<sha256(resolve(outputDir))[:32]>.json, added byDirection-domain
+    doc markers and domain test, and added terminology freeze/release fields with pin suppression on freeze.
+- id: B01-R4-LEDGER-TEST-PATH-ADJUSTMENT
+  phase: R4 test-path alignment for R3 ledgerSize fixture after moving default stateFile out of outputDir
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"
+  exit_code: 1
+  observed: 'Log r4-run-1.log: 67 tests / 66 pass / 1 fail / 0 skip. Only failing test: R3 ''R3-fix ledgerSize never mixes mergedEntries and caller
+    ledger'' with ''4 !== 6''. Root cause: that test pre-seeded an external stateFile at the OLD default path inside outputDir (out/intake-ledger.json)
+    WITHOUT passing the stateFile option; R4''s new external default stateFile intentionally ignores files inside outputDir. Product merged-ledger
+    behavior was correct; the test fixture pointed at a non-default path while assuming it was default.'
+  disposition: Changed ONLY the test setup in review-round3.test.mjs to write the seed ledger to join(dir, 'external-state.json') and pass that
+    explicit stateFile path to all three importR11Intake calls (initial, reimport with fresh ledger, and failed import). All expected numbers
+    and merge assertions (addedRows=4, ledgerSize=6, reimport addedRows=0, failed addedRows=0 and ledgerSize === caller ledger size) are unchanged.
+    Disclosed transparently in REVIEW_HISTORY.md.
+- id: B01-R4-GREEN-LOCAL
+  phase: R4 final local/private/multi-role/regression/typecheck verification
+  exit_code: 0
+  observed: B01 glob 67/67 pass 0 skip (TAP 22+28+8+9); private-measure 1/1 on P1 and 1/1 on MR1 (no-env ENV_BLOCKED exit 1); Windows P1/P2/P3
+    re-run pass (P2 self-contained release fields frozen=false, pinsReleasedCount=1, releasedTotal=10505) and MR1 pass (exact brute pairs 5132000,
+    Jaccard 130351, lane/byDirection/filter identities asserted); LAN200 R4 L1 training 58036 (15 shards verified) and MR-B zero scan truncation
+    with 3 real near-duplicate leaks blocked at FIT 35961/35962 vs DEV 300 (zero files published); A01 24/24, A02 38/38, R10 36/36, R91 3/3; tsc
+    x3 exit 0; verify --task R11 PASS (node 91/91, Web 184/184); verify --task R10 PASS; verify --ci PASS (337/337); runtime-gate ok=true. R4
+    source/test committed separately as f0e89044165e777683f8f50ee1e0ecc0a04bc4f2 (tree a35e36551befd3c9255e567e5ab7ae48796ea743).
+  disposition: 'R4 evidence committed in a separate commit after source commit, pushed to PR #806 to trigger fresh post-review Woodpecker on exact
+    new HEAD and request independent re-review (no merge, no self-sign; new HEAD CI status recorded as NOT_RUN_AT_EVIDENCE_FREEZE here and posted
+    on PR #806 / Issue #789 once terminal).'

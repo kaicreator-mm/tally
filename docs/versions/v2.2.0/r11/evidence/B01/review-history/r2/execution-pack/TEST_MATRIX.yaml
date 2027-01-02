@@ -1,0 +1,100 @@
+profile: concern
+round: R2 independent-review FAIL remediation
+runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64; local Python 3.14.6; LAN200 Linux Python 3.14.4; TypeScript 5.7.2 via pnpm
+source_sha: b414b050cd80c976a4e642b660dc947e784868ca
+source_tree: eef8c07252bf852b7a43656d4fe1cea45010e09d
+base_sha: 796109fbe8d65eca8878c380c81cccf7c06eba9b
+r1_history:
+  r1SourceSha: b20f493f41035a0b9e823bcb561dbf2841a75715
+  r1HeadSha: 0de75f7939f0b16496d8ae5de66bebc069cfc37d
+  reviewVerdict: FAIL
+  preservedIn:
+  - REVIEW_HISTORY.md
+  - review-history/r1/
+  remediationRed: 28 discovered / 0 pass / 28 fail / 0 skip (remediation-red-final.log on unmodified R1 code)
+cases:
+- id: B01-FIXTURE-AND-REMEDIATION-GLOB
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"
+  expected: 50/50 pass / 0 fail / 0 skip
+  result: PASS
+  observed: 50 discovered / 50 pass / 0 fail / 0 skip, exit 0 (r2-final-fixture.log)
+- id: B01-PRIVATE-MEASURE-P1
+  command: TALLY_R11_PRIVATE_MANIFEST=<p1 manifest> node --experimental-strip-types --test tests/v220/nodes/R11/B01/private-measure.mjs
+  expected: 1/1 pass 0 skip
+  result: PASS
+  observed: 1/1 pass 0 fail 0 skip; private-measure-node-test.json
+- id: B01-PRIVATE-MEASURE-MR1-MULTIROLE
+  command: TALLY_R11_PRIVATE_MANIFEST=<mr1 multi-role manifest> node --experimental-strip-types --test tests/v220/nodes/R11/B01/private-measure.mjs
+  expected: 1/1 pass 0 skip on real multi-role
+  result: PASS
+  observed: 1/1 pass 0 fail 0 skip; private-mr1-measure-node-test.json
+- id: B01-PRIVATE-MEASURE-NO-ENV
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/private-measure.mjs"
+  expected: exit 1 ENV_BLOCKED (0 pass / 1 fail, not counted as pass)
+  result: EXPECTED_ENV_BLOCKED_CONFIRMED
+  observed: exit 1 (r2-env-blocked.log)
+- id: PRIVATE-WINDOWS-P1-P2-P3
+  command: node --experimental-strip-types <private driver on staged real inputs>
+  result: PASS
+  observed: P1 training=4378 (cross-pool DUPLICATE_ID 2 filtered), raw=15719, reimport 0; P2 training 82 / terminology 10,505 (0 training); P3
+    CROSS_ROLE_FAMILY blocked, sealed 0 read. Receipts in private-receipts/.
+- id: PRIVATE-WINDOWS-MR1-CLEAN-MULTIROLE
+  command: node --experimental-strip-types <TS importR11Intake on real FIT + real DEV>
+  result: PASS
+  observed: trainingAuthorized=true, trainingRows=4378, blockers=[], candidateComparisons=130351, maxPostingBucketSizeObserved=1658, reimport
+    0, verifyPublishedIntake PASS (private-mr1-windows-multirole.json)
+- id: PRIVATE-LAN200-L1-SINGLE-FIT-INPLACE
+  result: PASS
+  observed: trainingAuthorized=true, trainingRows=58036, 15 shards read back, fit_rows matchesDeclared & directionsMatch true, source sha/mtime
+    unchanged
+- id: PRIVATE-LAN200-MR-MULTIROLE-INPLACE
+  result: PASS (real conflict correctly blocked without scan truncation)
+  observed: ISOLATION_SCAN_TRUNCATED absent, truncated=false (max fanout 22400), candidateComparisons=933426 over 58,050,000 brute pairs; caught
+    real CROSS_ROLE_NEAR_DUPLICATE (FIT lines 35961/35962 vs DEV line 300) -> trainingAuthorized=false, trainingRows=0, 0 files published, source
+    sha/mtime unchanged
+- id: A01-REGRESSION
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/A01/*.test.mjs"
+  result: PASS
+  observed: 24/24 pass / 0 fail / 0 skip
+- id: A02-REGRESSION
+  command: node --experimental-strip-types --test "tests/v220/nodes/A02/*.test.mjs"
+  result: PASS
+  observed: 38/38 pass / 0 fail / 0 skip
+- id: R10-DIRECT-AND-TARGET
+  command: node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs" ; node scripts/v220/verify.mjs --task R10
+  result: PASS
+  observed: 36/36 pass 0 skip; verify --task R10 exit 0 (36/36 + Host/Contracts typecheck SOURCE_CHECKS_PASSED)
+- id: R91-DOMAINS
+  command: node --experimental-strip-types --test "tests/v220/nodes/R91/domains.test.mjs"
+  result: PASS
+  observed: 3/3 pass
+- id: R11-FULL-TARGET
+  command: node scripts/v220/verify.mjs --task R11
+  result: PASS
+  observed: R11 node 74/74 (A01 24 + B01 50, 0 skip), contracts typecheck exit 0, Web 184/184 pass 0 skip, Web production build exit 0 (r2-verify-r11.log)
+- id: GENERIC-CI
+  command: node scripts/v220/verify.mjs --ci
+  result: PASS
+  observed: 'CI_SOURCE_CHECKS_PASSED: 15 groups ran all PASS (320/320 pass, 0 fail, 0 skip, R11 74/74); 40 groups NEEDS_PRIVATE_SDK NOT_RUN (r2-verify-ci.log)'
+- id: TYPECHECKS
+  command: tsc --noEmit -p packages/tally-contracts/tsconfig.json ; tsc --noEmit -p apps/tally-host/tsconfig.json ; strict tsc on packages/tally-data-business/src/r11/*.ts
+  result: PASS
+  observed: exit 0 for all three (r2-tsc-*.log)
+- id: RUNTIME-AND-PLAN-AND-SDK
+  command: node scripts/v220/runtime-gate.mjs (--web-dist) ; node docs/versions/v2.2.0/r11/verify.mjs ; node scripts/v220/sdk-digest.mjs core
+    ...0.11.11.tgz
+  result: PASS
+  observed: runtime gates ok=true findings=[]; plan verify 13 tasks/17 edges; sdk-digest sha256 5ea2a438…
+- id: WORKSPACE-TASK-CHECK
+  command: bash <workspace>/tools/task-check.sh .
+  result: PASS_WITH_EXPLICIT_SKIP_NOTE
+  observed: exit 0; root has no lint/typecheck/test scripts so script skipped them (not counted as tests)
+- id: WOODPECKER-R2-HEAD
+  command: 'Woodpecker pull_request pipeline on new pushed HEAD (PR #806 updated head)'
+  result: NOT_RUN_AT_EVIDENCE_FREEZE
+  observed: 'Old pipeline #1181 belongs to R1 0de75f79 and is NOT counted as R2 CI. New pipeline runs asynchronously after push; exact SHA result
+    will be posted on PR #806 and Issue #789 before re-review sign-off.'
+physical:
+  gpuTraining: NOT_RUN
+  modelQuality: NOT_EVALUATED
+  browserScalingInstallMigration: NOT_RUN (H01/J01 scope)

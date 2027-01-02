@@ -1,0 +1,294 @@
+{
+  "task": "R11-B01",
+  "round": "R4 remediation after R3 re-review FAIL",
+  "issue": 789,
+  "pullRequest": 806,
+  "claimComment": 8297579748,
+  "baseSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
+  "baseTree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
+  "sourceSha": "f0e89044165e777683f8f50ee1e0ecc0a04bc4f2",
+  "sourceTree": "a35e36551befd3c9255e567e5ab7ae48796ea743",
+  "branch": "task/tally-i789-r11-b01-k3",
+  "reviewAndCiHistory": {
+    "rounds": [
+      {
+        "round": "R1",
+        "sourceSha": "b20f493f41035a0b9e823bcb561dbf2841a75715",
+        "headSha": "0de75f7939f0b16496d8ae5de66bebc069cfc37d",
+        "reviewVerdict": "FAIL",
+        "woodpecker": [
+          {
+            "pipeline": 1181,
+            "state": "success",
+            "note": "CI PASS only, R1 review FAIL"
+          }
+        ],
+        "snapshot": "review-history/r1/ (19 SHA256SUMS entries verified)"
+      },
+      {
+        "round": "R2",
+        "sourceSha": "b414b050cd80c976a4e642b660dc947e784868ca",
+        "intermediateEvidenceSha": "b3db035d5ee060816ab8e43c2dcd084ce182b299",
+        "headSha": "e9d26febdc1bb6d250b6c9861b2f21f015e8b2cf",
+        "reviewVerdict": "FAIL",
+        "woodpecker": [
+          {
+            "pipeline": 1193,
+            "sha": "b3db035d5ee060816ab8e43c2dcd084ce182b299",
+            "state": "error",
+            "description": "Pipeline was canceled",
+            "statusNote": "CANCELED / NOT_PASS (preserved forever)",
+            "createdAt": "2027-01-02T05:40:06Z",
+            "canceledAt": "2027-01-02T05:42:19Z"
+          },
+          {
+            "pipeline": 1194,
+            "sha": "e9d26febdc1bb6d250b6c9861b2f21f015e8b2cf",
+            "state": "success",
+            "updatedAt": "2027-01-02T05:47:27Z",
+            "url": "https://ci.kaicreator.com/repos/12/pipeline/1194/1",
+            "note": "Pre-R3 CI PASS on R2 code; R2 review still FAIL afterwards"
+          }
+        ],
+        "snapshot": "review-history/r2/ (24 R2-authored SHA256SUMS entries verified)"
+      },
+      {
+        "round": "R3",
+        "sourceSha": "2f04fb3c9ad936794d71d7be443bb5efb871e735",
+        "headSha": "5101c4e41ffe88158518f31bb6d7c933d18a766c",
+        "reviewVerdict": "FAIL",
+        "verbatimReviewIn": "REVIEW_HISTORY.md R4 section",
+        "woodpecker": [
+          {
+            "pipeline": 1196,
+            "context": "ci/woodpecker/pr/ci",
+            "sha": "5101c4e41ffe88158518f31bb6d7c933d18a766c",
+            "state": "success",
+            "description": "Pipeline was successful",
+            "createdAt": "2027-01-02T06:18:16Z",
+            "updatedAt": "2027-01-02T06:18:16Z",
+            "url": "https://ci.kaicreator.com/repos/12/pipeline/1196/1",
+            "note": "Pre-R4 CI PASS on R3 code; R3 review still FAIL afterwards"
+          }
+        ],
+        "snapshot": "review-history/r3/ (25 non-review-history files byte-copied from 5101c4e4; 24 R3-authored SHA256SUMS entries verified)"
+      }
+    ],
+    "r4RemediationRed": {
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R11/B01/review-round4.test.mjs on unmodified R3 code",
+      "exitCode": 1,
+      "discovered": 9,
+      "pass": 2,
+      "fail": 7,
+      "skip": 0,
+      "log": "r4-red.log"
+    },
+    "r4IntermediateRun1": {
+      "exitCode": 1,
+      "discovered": 67,
+      "pass": 66,
+      "fail": 1,
+      "skip": 0,
+      "log": "r4-run-1.log",
+      "causeAndFix": "R3 ledgerSize test pre-seeded old default path out/intake-ledger.json without passing stateFile option; fixed test to use external stateFile path passed explicitly to all 3 calls; all merge/number assertions unchanged"
+    },
+    "receiptSelfContainmentNote": "P1/P2/P3 Windows private driver re-run on R4 source commit f0e89044 with summarize projection extended (in _tmp script outside repo) to persist terminology frozen/pinsReleasedCount/releasedTotal/pools.released and counts lane fields already asserted in memory at r4-win-private.log; re-run passed (r4-win-private-2.log)."
+  },
+  "fixtures": {
+    "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/B01/*.test.mjs\"",
+    "exitCode": 0,
+    "discovered": 67,
+    "pass": 67,
+    "fail": 0,
+    "skip": 0,
+    "status": "PASS"
+  },
+  "privateMeasured": {
+    "p1NodeTest": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "exitCode": 0
+    },
+    "mr1NodeTest": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "exitCode": 0
+    },
+    "noEnvNegative": {
+      "exitCode": 1,
+      "pass": 0,
+      "fail": 1,
+      "error": "ENV_BLOCKED",
+      "countedAsPass": false
+    },
+    "p1Windows": {
+      "trainingRows": 4378,
+      "trainingByDirection": {
+        "my-zh": 2189,
+        "zh-my": 2189
+      },
+      "raw": 15719,
+      "filtered": 11341,
+      "filterReasons": {
+        "DIRECTION_UNSUPPORTED": 752,
+        "DUPLICATE_ID": 2,
+        "MISSING_REVIEW": 10587,
+        "ROW_NOT_ADMITTED": 10587
+      },
+      "reimportAddedRows": 0,
+      "fitRowsMatchesAllDeclared": true
+    },
+    "p2TerminologyRelease": {
+      "sources": 1,
+      "rawEntries": 10505,
+      "accepted": 10505,
+      "admitted": true,
+      "sha256": "72da38719b951960ea3ac69d46c6950597b066f6f94322c106cc6f4384d31a16",
+      "trainingRowsAdded": 0,
+      "frozen": false,
+      "pinsReleasedCount": 1,
+      "releasedTotal": 10505,
+      "pools": {
+        "mm-dict-terms": {
+          "raw": 10505,
+          "accepted": 10505,
+          "released": 10505,
+          "admitted": true,
+          "contentSha256": "bd36b68fb3001c23042d551f58241bbbb4381bfa4684e9ba25b40a02a0b85cd0"
+        }
+      }
+    },
+    "mr1WindowsMultiRole": {
+      "trainingAuthorized": true,
+      "trainingRows": 4378,
+      "exactBruteForceCrossRolePairs": 5132000,
+      "candidateComparisons": 130351,
+      "reimportAddedRows": 0
+    },
+    "lan200L1SingleFit": {
+      "trainingAuthorized": true,
+      "trainingRows": 58036,
+      "shards": 15,
+      "fitRowsMatchesAllDeclared": true
+    },
+    "lan200MultiRole": {
+      "trainingAuthorized": false,
+      "isolationScanTruncatedPresent": false,
+      "candidateComparisons": 933426,
+      "maxPostingBucketSizeObserved": 22400,
+      "blockers": [
+        {
+          "code": "CROSS_ROLE_NEAR_DUPLICATE",
+          "count": 3,
+          "sampleLines": [
+            {
+              "direction": "my-zh",
+              "line": 35961,
+              "pool": "train_zhmy_1p8b"
+            },
+            {
+              "direction": "zh-my",
+              "line": 35962,
+              "pool": "train_zhmy_1p8b"
+            },
+            {
+              "direction": "my-zh",
+              "line": 300,
+              "pool": "mobile-dev"
+            }
+          ]
+        }
+      ],
+      "publishedShardCount": 0
+    }
+  },
+  "regressionsAndGates": [
+    {
+      "id": "A01",
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "A02",
+      "pass": 38,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_DIRECT",
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_TARGET",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R91_DOMAINS",
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R11_FULL_TARGET",
+      "exitCode": 0,
+      "nodePass": 91,
+      "nodeTotal": 91,
+      "nodeSkip": 0,
+      "webPass": 184,
+      "webTotal": 184,
+      "status": "PASS"
+    },
+    {
+      "id": "GENERIC_CI",
+      "exitCode": 0,
+      "reason": "CI_SOURCE_CHECKS_PASSED",
+      "groups": 15,
+      "discovered": 337,
+      "pass": 337,
+      "fail": 0,
+      "skip": 0,
+      "notRunGroups": 40,
+      "status": "PASS"
+    },
+    {
+      "id": "TSC",
+      "status": "PASS",
+      "scopes": 3,
+      "exitCode": 0
+    },
+    {
+      "id": "RUNTIME_GATE",
+      "status": "PASS",
+      "ok": true,
+      "findings": []
+    },
+    {
+      "id": "SDK_DIGEST",
+      "status": "PASS",
+      "digest": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3"
+    },
+    {
+      "id": "WOODPECKER_R4_HEAD",
+      "status": "NOT_RUN_AT_EVIDENCE_FREEZE",
+      "reason": "New pipeline triggered by pushing this post-review evidence commit on PR #806; exact pipeline number and terminal status posted on PR #806 and Issue #789. Old #1196 (R3 5101c4e4) not reused."
+    }
+  ],
+  "pendingExternalGates": [
+    "independent review (review)",
+    "concern independent-validator",
+    "V01/Z01",
+    "Release"
+  ],
+  "mergePerformed": false,
+  "selfReviewSignoff": false
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "tally-r11-intake-v1",
+  "project": "private-real-import-p1",
+  "version": "v1",
+  "licenseScope": "local-controlled-admission-scope-not-release",
+  "sources": [
+    {
+      "id": "mt-corpus-admitted-pools",
+      "kind": "finetune-project",
+      "admitted": true,
+      "pools": [
+        {
+          "name": "train_targeted_repair",
+          "role": "FIT",
+          "dir": "pools/train_targeted_repair"
+        },
+        {
+          "name": "train_retention",
+          "role": "FIT",
+          "dir": "pools/train_retention"
+        },
+        {
+          "name": "sealed-metadata-decl",
+          "role": "SEALED_TEST",
+          "file": "sealed-independent-test-must-not-open.jsonl",
+          "sha256": "9b7ad5203bd6b696f7db93f78e86264a5fc88d10bf3bb645b09dac7445d5fd1c",
+          "declaredRows": 0,
+          "families": []
+        }
+      ]
+    },
+    {
+      "id": "real-mm-dict-without-admission",
+      "kind": "mm-dict",
+      "admitted": false,
+      "licenseScope": "local-unadmitted-dictionary",
+      "pools": [
+        {
+          "name": "mm-dict-raw",
+          "role": "FIT",
+          "file": "mm-dict/dictionary-Burmese.jsonl",
+          "sha256": "cebafc524b9b8227546963f1a4717953438a6c925da04d9b582a54bbaf8673bd"
+        }
+      ]
+    },
+    {
+      "id": "real-trilingual-pending-verification",
+      "kind": "trilingual-view",
+      "admitted": false,
+      "admissionStatus": "PENDING_VERIFICATION",
+      "licenseScope": "local-unadmitted-review-pending",
+      "pools": [
+        {
+          "name": "tri-shard-1",
+          "role": "FIT",
+          "file": "trilingual/candidates/train/D01_daily_train_shard10_trilingual.jsonl",
+          "sha256": "67dd5a743aa066b18744926147635aee5fc5d802a4b2f1b48da0b7153445ed31"
+        },
+        {
+          "name": "tri-shard-2",
+          "role": "FIT",
+          "file": "trilingual/candidates/train/D02_workplace_train_shard02_trilingual.jsonl",
+          "sha256": "8713b44e0861bc414247dc1829241d952a0d3bc1247b2eaf9e5081550485f2ef"
+        },
+        {
+          "name": "tri-shard-3",
+          "role": "FIT",
+          "file": "trilingual/candidates/train/D03_commerce_train_shard10_trilingual.jsonl",
+          "sha256": "6688a052001d9fd00cff129ead240479817fd4109e5c48414e0b05bd07747b39"
+        },
+        {
+          "name": "tri-shard-4",
+          "role": "FIT",
+          "file": "trilingual/candidates/train/D04_software_train_shard09_trilingual.jsonl",
+          "sha256": "c256266df846e2231cc80a6f7f2f921a5db838fe5132dcbcb7db6ea0ebc4e6f7"
+        },
+        {
+          "name": "tri-shard-5",
+          "role": "FIT",
+          "file": "trilingual/candidates/train/D05_industry_train_shard03_trilingual.jsonl",
+          "sha256": "7bf40ef3211afc65ecade45ff2cfbe39c736074612a9e0d2b4481c02e5044389"
+        },
+        {
+          "name": "tri-shard-6",
+          "role": "FIT",
+          "file": "trilingual/candidates/train/D06_medical_train_shard03_trilingual.jsonl",
+          "sha256": "b787fcdedcc7cc5df21919a2d899cfb46ad2710cead1086df1abb1ed8f553e66"
+        },
+        {
+          "name": "tri-shard-7",
+          "role": "FIT",
+          "file": "trilingual/candidates/train/D07_civic_train_shard08_trilingual.jsonl",
+          "sha256": "7d7aed42f613b830768f0c7cf466eb461997e0b1901df009527dbd52a37a2693"
+        },
+        {
+          "name": "tri-shard-8",
+          "role": "FIT",
+          "file": "trilingual/candidates/train/D08_education_train_shard02_trilingual.jsonl",
+          "sha256": "999bdbb3110400fdc8e179dac152c17ebfd09ac78691798b77623fb1adb569e5"
+        }
+      ]
+    }
+  ]
+}

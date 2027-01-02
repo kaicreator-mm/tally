@@ -1,0 +1,72 @@
+{
+  "outputRelativePath": "derived/tri-derived.jsonl",
+  "outputSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+  "rowCount": 82,
+  "lineFormat": "one JSON object per line (compact JSON.stringify insertion order shown by fieldMapping key order below), LF newline after each row including last, UTF-8 without BOM",
+  "fieldOrder": [
+    "id",
+    "group",
+    "direction",
+    "source",
+    "target",
+    "origin",
+    "training_admitted",
+    "syntheticAuthorization",
+    "upstreamShardSha256",
+    "upstreamLine"
+  ],
+  "fieldMapping": {
+    "id": "row.id",
+    "group": "row.scenario_family_id || row.reconciled_group_id || row.id",
+    "direction": "row.direction === 'my-zh' ? 'my-zh' : 'zh-my'",
+    "source": "direction === 'zh-my' ? row.zh : row.my",
+    "target": "direction === 'zh-my' ? row.my : row.zh",
+    "origin": "synthetic-derived-from-verified-train-shard",
+    "training_admitted": true,
+    "syntheticAuthorization": true,
+    "upstreamShardSha256": "sha256 of the upstream shard (also listed in p2-synthetic-auth source 1 pool.sha256 for that shard; store mapping per row via shard order D01..D08 in fetch provenance)",
+    "upstreamLine": "1-based non-empty line index in upstream shard"
+  },
+  "shardOrder": [
+    {
+      "file": "candidates/train/D01_daily_train_shard10_trilingual.jsonl",
+      "sha256": "67dd5a743aa066b18744926147635aee5fc5d802a4b2f1b48da0b7153445ed31",
+      "count": 4
+    },
+    {
+      "file": "candidates/train/D02_workplace_train_shard02_trilingual.jsonl",
+      "sha256": "8713b44e0861bc414247dc1829241d952a0d3bc1247b2eaf9e5081550485f2ef",
+      "count": 37
+    },
+    {
+      "file": "candidates/train/D03_commerce_train_shard10_trilingual.jsonl",
+      "sha256": "6688a052001d9fd00cff129ead240479817fd4109e5c48414e0b05bd07747b39",
+      "count": 6
+    },
+    {
+      "file": "candidates/train/D04_software_train_shard09_trilingual.jsonl",
+      "sha256": "c256266df846e2231cc80a6f7f2f921a5db838fe5132dcbcb7db6ea0ebc4e6f7",
+      "count": 4
+    },
+    {
+      "file": "candidates/train/D05_industry_train_shard03_trilingual.jsonl",
+      "sha256": "7bf40ef3211afc65ecade45ff2cfbe39c736074612a9e0d2b4481c02e5044389",
+      "count": 3
+    },
+    {
+      "file": "candidates/train/D06_medical_train_shard03_trilingual.jsonl",
+      "sha256": "b787fcdedcc7cc5df21919a2d899cfb46ad2710cead1086df1abb1ed8f553e66",
+      "count": 5
+    },
+    {
+      "file": "candidates/train/D07_civic_train_shard08_trilingual.jsonl",
+      "sha256": "7d7aed42f613b830768f0c7cf466eb461997e0b1901df009527dbd52a37a2693",
+      "count": 10
+    },
+    {
+      "file": "candidates/train/D08_education_train_shard02_trilingual.jsonl",
+      "sha256": "999bdbb3110400fdc8e179dac152c17ebfd09ac78691798b77623fb1adb569e5",
+      "count": 13
+    }
+  ]
+}

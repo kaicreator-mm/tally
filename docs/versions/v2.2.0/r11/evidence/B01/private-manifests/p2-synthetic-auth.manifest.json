@@ -1,0 +1,45 @@
+{
+  "schema": "tally-r11-intake-v1",
+  "project": "private-synthetic-auth-p2",
+  "version": "v1",
+  "licenseScope": "synthetic-local-test-authorization-not-production-admission",
+  "sources": [
+    {
+      "id": "synthetic-auth-tri-derived",
+      "kind": "trilingual-view",
+      "admitted": true,
+      "reviewFile": "synthetic-review.md",
+      "pools": [
+        {
+          "name": "tri-derived-fit",
+          "role": "FIT",
+          "file": "derived/tri-derived.jsonl",
+          "sha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964"
+        },
+        {
+          "name": "sealed-meta-p2",
+          "role": "SEALED_TEST",
+          "file": "p2-sealed-never-opened.jsonl",
+          "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "declaredRows": 0,
+          "families": []
+        }
+      ]
+    },
+    {
+      "id": "synthetic-auth-mm-dict",
+      "kind": "mm-dict",
+      "admitted": true,
+      "reviewFile": "synthetic-review.md",
+      "licenseScope": "synthetic-local-test-authorization-not-production-admission",
+      "pools": [
+        {
+          "name": "mm-dict-terms",
+          "role": "FIT",
+          "file": "mm-dict/dictionary-Burmese.jsonl",
+          "sha256": "cebafc524b9b8227546963f1a4717953438a6c925da04d9b582a54bbaf8673bd"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "schema": "tally-r11-private-measurement/v1",
+  "measuredAt": "2027-01-02T05:30:38.899Z",
+  "hostKind": "windows-local-node24",
+  "nodeVersion": "v24.21.0",
+  "scenario": "P2-synthetic-authorization-over-real-nonsealed-data",
+  "authorizationKind": "SYNTHETIC_LOCAL_TEST_AUTHORIZATION (explicitly not upstream/owner admission)",
+  "logicalLocators": {
+    "derivedTrilingualView": "derived in local _tmp from the 8 sha-verified non-sealed trilingual train shards",
+    "mmDict": "gdrive:MM-Dict/dictionary-Burmese.jsonl"
+  },
+  "first": {
+    "status": "READY",
+    "trainingAuthorized": true,
+    "freezeBlocked": false,
+    "trainingRowsCount": 82,
+    "trainingByDirection": {
+      "my-zh": 68,
+      "zh-my": 14
+    },
+    "denominators": {
+      "directed": 82,
+      "families": 58,
+      "raw": 10587
+    },
+    "counts": {
+      "raw": 10587,
+      "families": 58,
+      "directed": 82,
+      "loaded": 10587,
+      "filtered": 0,
+      "training": 82,
+      "conflicted": 0,
+      "byPool": {
+        "mm-dict-terms": {
+          "admission_problems": [],
+          "admitted": true,
+          "families": 0,
+          "filtered": 0,
+          "loaded": 10505,
+          "raw": 10505,
+          "reviewOk": true
+        },
+        "tri-derived-fit": {
+          "admission_problems": [],
+          "admitted": true,
+          "families": 58,
+          "filtered": 0,
+          "loaded": 82,
+          "raw": 82,
+          "reviewOk": true
+        }
+      },
+      "byDirection": {
+        "my-zh": {
+          "filtered": 0,
+          "loaded": 68,
+          "raw": 68
+        },
+        "zh-my": {
+          "filtered": 0,
+          "loaded": 14,
+          "raw": 14
+        }
+      }
+    },
+    "filterReasons": {},
+    "loaderReasonCounts": {},
+    "blockers": [],
+    "artifactPins": [
+      {
+        "pinIndex": 0,
+        "kind": "dataset-view",
+        "role": "FIT",
+        "purpose": "FIT",
+        "sha": "a4f60034be5e40d38874e3e5dd72868f53fa77b61bd69d82fdcf7567a98b6bc3",
+        "reviewDigest": "b8952f219ad68991ead8ac300046aaf52ba9a20fa3b135ad51537a25010b719f"
+      }
+    ],
+    "terminologyPins": [
+      {
+        "role": "REFERENCE",
+        "purpose": "TERMINOLOGY",
+        "sha": "bd36b68fb3001c23042d551f58241bbbb4381bfa4684e9ba25b40a02a0b85cd0"
+      }
+    ],
+    "terminology": {
+      "sources": 1,
+      "rawEntries": 10505,
+      "accepted": 10505,
+      "admitted": true,
+      "sha256": "72da38719b951960ea3ac69d46c6950597b066f6f94322c106cc6f4384d31a16",
+      "trainingRowsAdded": 0
+    },
+    "sealed": {
+      "bytesRead": 0,
+      "declaredPools": 1,
+      "declaredRows": 0,
+      "filesOpened": 0,
+      "pins": [
+        {
+          "bodyIncluded": false,
+          "id": "synthetic-auth-tri-derived:sealed-meta-p2",
+          "kind": "sealed-metadata",
+          "project": "private-synthetic-auth-p2",
+          "purpose": "SEALED_TEST",
+          "reviewDigest": "3a138522c3bd37b12af40db8477fd2fc915c176daf004694a787c7cf4261ff87",
+          "role": "SEALED_TEST",
+          "schema": "tally.r11.sealed-metadata/v1",
+          "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "version": "v1"
+        }
+      ],
+      "rowsInTraining": 0
+    },
+    "readback": {
+      "published": true,
+      "verified": true,
+      "sha256Verified": true,
+      "idsVerified": true,
+      "pinManifestsVerified": true,
+      "publishedIndexVerified": true,
+      "sourceLockVerified": true,
+      "rows": 82,
+      "fitRows": 82,
+      "expectedIdsDigest": "2e83a141c42efefa09c8137c713b674e12c2a72d3f863e18c558e028aa0c57d1",
+      "pythonIdsDigest": "2e83a141c42efefa09c8137c713b674e12c2a72d3f863e18c558e028aa0c57d1",
+      "mismatches": []
+    },
+    "equivalence": [
+      {
+        "name": "raw-denominator-reconciliation",
+        "left": 10587,
+        "right": 10587,
+        "equal": true
+      },
+      {
+        "name": "directed-mapping-cardinality",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      },
+      {
+        "name": "published-expected-rows",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-rows",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-id-set",
+        "left": "2e83a141c42efefa09c8137c713b674e12c2a72d3f863e18c558e028aa0c57d1",
+        "right": "2e83a141c42efefa09c8137c713b674e12c2a72d3f863e18c558e028aa0c57d1",
+        "equal": true
+      },
+      {
+        "name": "source-mapping-inverse-roundtrip",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      },
+      {
+        "name": "training-projection-boundary",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      }
+    ],
+    "loaderChecks": {
+      "perDirection": {
+        "my-zh": {
+          "accepted": 68,
+          "checked": 68,
+          "filtered": 0,
+          "reasons": {}
+        },
+        "zh-my": {
+          "accepted": 14,
+          "checked": 14,
+          "filtered": 0,
+          "reasons": {}
+        }
+      },
+      "existingModules": [
+        "xmodel_ext.data.quality.assess (FIT-only rows, 96-row chunks)",
+        "xmodel_ext.data.intake.publish_rows (content-addressed shards)",
+        "xmodel_ext.data._legacy_jsonl.read_rows",
+        "xmodel_ext.data._legacy_jsonl.check_data",
+        "batch.py key/grams Jaccard >=0.75 via hash/inverted index"
+      ]
+    },
+    "sourceLock": {
+      "lock": "71ea6bd5c2755c397753d8360419985816841a4fdbd4d4e4de64d72c0898cdcc",
+      "denominators": {
+        "raw": 82,
+        "families": 58,
+        "directed": 82
+      },
+      "directions": [
+        "my-zh",
+        "zh-my"
+      ],
+      "pinRoles": [
+        "FIT"
+      ]
+    },
+    "findingsCount": 0,
+    "findingsKindCounts": {},
+    "findingsLocatorsSample": [],
+    "sourceMappingCount": 82,
+    "sourceMappingSample": [
+      {
+        "pool": "tri-derived-fit",
+        "line": 1,
+        "index": 0,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "aa2cd6530088c861"
+      },
+      {
+        "pool": "tri-derived-fit",
+        "line": 2,
+        "index": 1,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "eb81d60532609e3f"
+      },
+      {
+        "pool": "tri-derived-fit",
+        "line": 3,
+        "index": 2,
+        "direction": "zh-my",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "ac89aa0f3b54df46"
+      },
+      {
+        "pool": "tri-derived-fit",
+        "line": 4,
+        "index": 3,
+        "direction": "zh-my",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "006b128ef9b93ed5"
+      },
+      {
+        "pool": "tri-derived-fit",
+        "line": 5,
+        "index": 4,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "22e49dd164262a2d"
+      }
+    ]
+  },
+  "reimport": {
+    "addedRows": 0,
+    "ledgerSize": 0,
+    "trainingRows": 82,
+    "status": "READY",
+    "sourceLockSame": true,
+    "publishedFileListUnchanged": true
+  },
+  "checks": {
+    "syntheticReviewSha256": "b8952f219ad68991ead8ac300046aaf52ba9a20fa3b135ad51537a25010b719f",
+    "derivedFileSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+    "derivedSourceRows": 82,
+    "mmDictShaUnchanged": true,
+    "durationMs": 3040
+  }
+}

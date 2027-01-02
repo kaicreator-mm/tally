@@ -1,0 +1,214 @@
+{
+  "schema": "tally-r11-canonical-intake-example/v1",
+  "note": "Deterministic synthetic fixture example (no private corpus). Identical locks across different temp roots.",
+  "sourceLock": {
+    "schemaVersion": 1,
+    "project": "r11-b01-fixture-project",
+    "version": "v1",
+    "artifacts": [
+      {
+        "project": "r11-b01-fixture-project",
+        "version": "v1",
+        "id": "synthetic-finetune:dev",
+        "kind": "dataset-view",
+        "sha": "a8f34da0c36d3b25ba0e00bb534fd4c4a95fd05b31544d68aeec088cb39f7a46",
+        "schema": "tally.r11.view/v1",
+        "role": "DEV",
+        "purpose": "DEV",
+        "reviewDigest": "6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"
+      },
+      {
+        "project": "r11-b01-fixture-project",
+        "version": "v1",
+        "id": "synthetic-finetune:fit",
+        "kind": "dataset-view",
+        "sha": "4f934b23f7dd9671ed51e22d82c81e931261f74610e6f9af619e9940ef1d09e2",
+        "schema": "tally.r11.view/v1",
+        "role": "FIT",
+        "purpose": "FIT",
+        "reviewDigest": "6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"
+      },
+      {
+        "project": "r11-b01-fixture-project",
+        "version": "v1",
+        "id": "synthetic-finetune:retention",
+        "kind": "dataset-view",
+        "sha": "9c3b431391683d8246446d7addd74080aa6c4c81900f5555424f03587a144abb",
+        "schema": "tally.r11.view/v1",
+        "role": "RETENTION",
+        "purpose": "RETENTION",
+        "reviewDigest": "6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"
+      },
+      {
+        "project": "r11-b01-fixture-project",
+        "version": "v1",
+        "id": "synthetic-finetune:sealed-test",
+        "kind": "sealed-metadata",
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema": "tally.r11.sealed-metadata/v1",
+        "role": "SEALED_TEST",
+        "purpose": "RETENTION",
+        "reviewDigest": "cd94cd202cee734e5773295d2329ad7a92e9b4285cf7c3d48d054b327f435e1f"
+      }
+    ],
+    "licenseScope": "local-research-only",
+    "reviewDigest": "f8cc3472eb872da4a77717c4248c770be33edf00c4ef8e031405a8e13c8329e9",
+    "purposes": [
+      "DEV",
+      "FIT",
+      "RETENTION"
+    ],
+    "roles": [
+      "DEV",
+      "FIT",
+      "RETENTION",
+      "SEALED_TEST"
+    ],
+    "directions": [
+      "my-zh",
+      "zh-my"
+    ],
+    "familyDigest": "d8eba0b9463c8a93d3c8ded5309c23cb99f4eddf56f8da14376030ac7009a772",
+    "orderingVersion": "r11-source-order-v1",
+    "filteringVersion": "r11-filter-v1",
+    "loaderVersion": "r11-intake-loader-v1",
+    "denominators": {
+      "raw": 6,
+      "families": 6,
+      "directed": 6
+    },
+    "lock": "4d95f6d6d530baee1f77e459cdd4233ead978e8af6e1ec13daaa52571d0b0aac"
+  },
+  "artifactPins": [
+    {
+      "project": "r11-b01-fixture-project",
+      "version": "v1",
+      "id": "synthetic-finetune:dev",
+      "kind": "dataset-view",
+      "sha": "a8f34da0c36d3b25ba0e00bb534fd4c4a95fd05b31544d68aeec088cb39f7a46",
+      "schema": "tally.r11.view/v1",
+      "role": "DEV",
+      "purpose": "DEV",
+      "reviewDigest": "6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"
+    },
+    {
+      "project": "r11-b01-fixture-project",
+      "version": "v1",
+      "id": "synthetic-finetune:fit",
+      "kind": "dataset-view",
+      "sha": "4f934b23f7dd9671ed51e22d82c81e931261f74610e6f9af619e9940ef1d09e2",
+      "schema": "tally.r11.view/v1",
+      "role": "FIT",
+      "purpose": "FIT",
+      "reviewDigest": "6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"
+    },
+    {
+      "project": "r11-b01-fixture-project",
+      "version": "v1",
+      "id": "synthetic-finetune:retention",
+      "kind": "dataset-view",
+      "sha": "9c3b431391683d8246446d7addd74080aa6c4c81900f5555424f03587a144abb",
+      "schema": "tally.r11.view/v1",
+      "role": "RETENTION",
+      "purpose": "RETENTION",
+      "reviewDigest": "6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"
+    },
+    {
+      "project": "r11-b01-fixture-project",
+      "version": "v1",
+      "id": "synthetic-finetune:sealed-test",
+      "kind": "sealed-metadata",
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "schema": "tally.r11.sealed-metadata/v1",
+      "role": "SEALED_TEST",
+      "purpose": "RETENTION",
+      "reviewDigest": "cd94cd202cee734e5773295d2329ad7a92e9b4285cf7c3d48d054b327f435e1f"
+    }
+  ],
+  "terminologyPins": [],
+  "denominators": {
+    "raw": 6,
+    "families": 6,
+    "directed": 6
+  },
+  "countsSummary": {
+    "raw": 6,
+    "families": 6,
+    "directed": 6,
+    "loaded": 6,
+    "filtered": 0,
+    "training": 4,
+    "byDirection": {
+      "my-zh": {
+        "filtered": 0,
+        "loaded": 3,
+        "raw": 3
+      },
+      "zh-my": {
+        "filtered": 0,
+        "loaded": 3,
+        "raw": 3
+      }
+    }
+  },
+  "sealed": {
+    "bytesRead": 0,
+    "declaredPools": 1,
+    "declaredRows": 128,
+    "filesOpened": 0,
+    "rowsInTraining": 0
+  },
+  "readback": {
+    "verified": true,
+    "rows": 6,
+    "fitRows": 4,
+    "sha256Verified": true,
+    "sourceLockVerified": true,
+    "mismatches": []
+  },
+  "equivalence": [
+    {
+      "name": "raw-denominator-reconciliation",
+      "left": 6,
+      "right": 6,
+      "equal": true
+    },
+    {
+      "name": "directed-mapping-cardinality",
+      "left": 6,
+      "right": 6,
+      "equal": true
+    },
+    {
+      "name": "published-expected-rows",
+      "left": 6,
+      "right": 6,
+      "equal": true
+    },
+    {
+      "name": "python-ts-readback-rows",
+      "left": 6,
+      "right": 6,
+      "equal": true
+    },
+    {
+      "name": "python-ts-readback-id-set",
+      "left": "11e1cc239bfb17821b0debf3d8384c90922fe06fad4389792e39004f9844fe15",
+      "right": "11e1cc239bfb17821b0debf3d8384c90922fe06fad4389792e39004f9844fe15",
+      "equal": true
+    },
+    {
+      "name": "source-mapping-inverse-roundtrip",
+      "left": 6,
+      "right": 6,
+      "equal": true
+    },
+    {
+      "name": "training-projection-boundary",
+      "left": 4,
+      "right": 4,
+      "equal": true
+    }
+  ],
+  "reproducibleAcrossTempRoots": true
+}

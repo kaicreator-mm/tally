@@ -1,0 +1,208 @@
+{
+  "schema": "tally-r11-private-measurement/v1",
+  "scenario": "MR1-real-multi-role-FIT-DEV-plus-SEALED-meta",
+  "measuredAt": "2027-01-02T06:02:21.144Z",
+  "nodeVersion": "v24.21.0",
+  "logicalLocators": {
+    "fitPools": "gdrive:MT-Corpus/admission/MT_CORPUS_LOCAL_ADMISSION_V1_1_FOCUSED_DELTA/pools/{train_targeted_repair,train_retention}",
+    "devPool": "lan200:mt-pruning-cache/r42-queue-v1/mobile-dev.jsonl (non-sealed dev panel used only for local overlap isolation; 0 rows in training)",
+    "sealed": "metadata-only declaration; nonexistent decoy file never opened"
+  },
+  "devFileSha256": "c4de63043bf7d0a1e69139cc3e01bd9ea71faa6cd89de04b1e9066517988247f",
+  "isolation": {
+    "candidateComparisons": 130351,
+    "exactBucketsEvaluated": 4378,
+    "maxComparisons": 5000000,
+    "maxPostingBucketSizeObserved": 1658,
+    "mode": "HASH_AND_TRIGRAM_INVERTED_INDEX_PREFIX_PROBE",
+    "multiRole": true,
+    "recallGuarantee": "lossless rarest-first prefix probe (size ratio >= 0.75, J >= 0.75)",
+    "truncated": false,
+    "truncationReason": null,
+    "usesGlobalPairSet": false
+  },
+  "bruteForcePairsThatOldMaxPairsWouldMiscompare": 5132000,
+  "exactBruteForceCrossRolePairs": 5132000,
+  "first": {
+    "status": "FILTERED",
+    "trainingAuthorized": true,
+    "freezeBlocked": false,
+    "trainingRowsCount": 4378,
+    "trainingByDirection": {
+      "my-zh": 2189,
+      "zh-my": 2189
+    },
+    "denominators": {
+      "directed": 6132,
+      "families": 1590,
+      "raw": 6132
+    },
+    "byPool": {
+      "mobile-dev": {
+        "admission_problems": [
+          "MISSING_REVIEW"
+        ],
+        "admitted": true,
+        "families": 1000,
+        "filtered": 0,
+        "loaded": 1000,
+        "loadedFit": 0,
+        "loadedIsolation": 1000,
+        "loadedTerminology": 0,
+        "raw": 1000,
+        "reviewOk": false
+      },
+      "train_retention": {
+        "admission_problems": [],
+        "admitted": true,
+        "families": 4,
+        "filtered": 6,
+        "loaded": 6,
+        "loadedFit": 6,
+        "loadedIsolation": 0,
+        "loadedTerminology": 0,
+        "raw": 12,
+        "reviewOk": true
+      },
+      "train_targeted_repair": {
+        "admission_problems": [],
+        "admitted": true,
+        "families": 587,
+        "filtered": 748,
+        "loaded": 4372,
+        "loadedFit": 4372,
+        "loadedIsolation": 0,
+        "loadedTerminology": 0,
+        "raw": 5120,
+        "reviewOk": true
+      }
+    },
+    "filterReasons": {
+      "DIRECTION_UNSUPPORTED": 752,
+      "DUPLICATE_ID": 2
+    },
+    "blockers": [],
+    "admission_problemsCount": 1,
+    "admission_problemsSample": [
+      {
+        "code": "MISSING_REVIEW",
+        "pool": "mobile-dev"
+      }
+    ],
+    "fit_rowsSummary": {
+      "matchesAllDeclared": true,
+      "byPool": {
+        "mobile-dev": {
+          "declared": null,
+          "raw": 1000,
+          "loaded": 1000,
+          "filtered": 0,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "train_retention": {
+          "declared": 12,
+          "raw": 12,
+          "loaded": 6,
+          "filtered": 6,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "train_targeted_repair": {
+          "declared": 5120,
+          "raw": 5120,
+          "loaded": 4372,
+          "filtered": 748,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        }
+      }
+    },
+    "readback": {
+      "published": true,
+      "verified": true,
+      "sha256Verified": true,
+      "idsVerified": true,
+      "pinManifestsVerified": true,
+      "publishedIndexVerified": true,
+      "sourceLockVerified": true,
+      "rows": 4378,
+      "fitRows": 4378,
+      "expectedIdsDigest": "789e69bafc1f86017a3e801fca4d2d981c23ecef2760c337e2c72cd537710e6d",
+      "pythonIdsDigest": "789e69bafc1f86017a3e801fca4d2d981c23ecef2760c337e2c72cd537710e6d",
+      "mismatches": []
+    },
+    "equivalence": [
+      {
+        "name": "raw-denominator-reconciliation",
+        "left": 6132,
+        "right": 6132,
+        "equal": true
+      },
+      {
+        "name": "directed-mapping-cardinality",
+        "left": 6132,
+        "right": 6132,
+        "equal": true
+      },
+      {
+        "name": "published-expected-rows",
+        "left": 4378,
+        "right": 4378,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-rows",
+        "left": 4378,
+        "right": 4378,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-id-set",
+        "left": "789e69bafc1f86017a3e801fca4d2d981c23ecef2760c337e2c72cd537710e6d",
+        "right": "789e69bafc1f86017a3e801fca4d2d981c23ecef2760c337e2c72cd537710e6d",
+        "equal": true
+      },
+      {
+        "name": "source-mapping-inverse-roundtrip",
+        "left": 6132,
+        "right": 6132,
+        "equal": true
+      },
+      {
+        "name": "training-projection-boundary",
+        "left": 4378,
+        "right": 4378,
+        "equal": true
+      }
+    ],
+    "sealed": {
+      "declaredPools": 1,
+      "filesOpened": 0,
+      "bytesRead": 0,
+      "pinsPurpose": [
+        "SEALED_TEST"
+      ]
+    },
+    "sourceLock": {
+      "lock": "ae312b52d14be820887b1f7ae8cf0ca049c846b9395f3d3c1eae09098b4641bd",
+      "denominators": {
+        "raw": 4378,
+        "families": 590,
+        "directed": 4378
+      },
+      "familyDigest": "0180c46486b0b9cd62c11abca639993c25a3b437be756e93e61c44d74fffe898"
+    },
+    "conflictFindingsSample": []
+  },
+  "reimport": {
+    "addedRows": 0,
+    "ledgerSize": 4378
+  },
+  "checks": {
+    "noIsolationScanTruncated": true,
+    "sealedZeroRead": true,
+    "reimportZeroAdded": true,
+    "devZeroTrainingRows": true
+  }
+}

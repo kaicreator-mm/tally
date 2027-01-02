@@ -1,0 +1,311 @@
+{
+  "schema": "tally-r11-private-measurement/v1",
+  "measuredAt": "2027-01-02T04:08:33.498Z",
+  "hostKind": "windows-local-node24",
+  "nodeVersion": "v24.21.0",
+  "scenario": "P2-synthetic-authorization-over-real-nonsealed-data",
+  "authorizationKind": "SYNTHETIC_LOCAL_TEST_AUTHORIZATION (explicitly not upstream/owner admission)",
+  "logicalLocators": {
+    "derivedTrilingualView": "derived in local _tmp from the 8 sha-verified non-sealed trilingual train shards",
+    "mmDict": "gdrive:MM-Dict/dictionary-Burmese.jsonl"
+  },
+  "first": {
+    "status": "READY",
+    "trainingAuthorized": true,
+    "freezeBlocked": false,
+    "trainingRowsCount": 82,
+    "trainingByDirection": {
+      "my-zh": 68,
+      "zh-my": 14
+    },
+    "denominators": {
+      "raw": 10587,
+      "families": 58,
+      "directed": 82
+    },
+    "counts": {
+      "raw": 10587,
+      "families": 58,
+      "directed": 82,
+      "loaded": 10587,
+      "filtered": 0,
+      "training": 82,
+      "conflicted": 0,
+      "byPool": {
+        "mm-dict-terms": {
+          "admitted": true,
+          "families": 0,
+          "filtered": 0,
+          "loaded": 10505,
+          "raw": 10505,
+          "reviewOk": true
+        },
+        "tri-derived-fit": {
+          "admitted": true,
+          "families": 58,
+          "filtered": 0,
+          "loaded": 82,
+          "raw": 82,
+          "reviewOk": true
+        }
+      },
+      "byDirection": {
+        "my-zh": {
+          "filtered": 0,
+          "loaded": 68,
+          "raw": 68
+        },
+        "zh-my": {
+          "filtered": 0,
+          "loaded": 14,
+          "raw": 14
+        }
+      }
+    },
+    "filterReasons": {},
+    "loaderReasonCounts": {},
+    "blockers": [],
+    "artifactPins": [
+      {
+        "pinIndex": 0,
+        "kind": "dataset-view",
+        "role": "FIT",
+        "purpose": "FIT",
+        "sha": "1ae8eb5b7f356d91055325ab4f6eea68f81f162cebc1ed2e813dcd1c64cc68e6",
+        "reviewDigest": "b8952f219ad68991ead8ac300046aaf52ba9a20fa3b135ad51537a25010b719f"
+      },
+      {
+        "pinIndex": 1,
+        "kind": "sealed-metadata",
+        "role": "SEALED_TEST",
+        "purpose": "RETENTION",
+        "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "reviewDigest": "3a138522c3bd37b12af40db8477fd2fc915c176daf004694a787c7cf4261ff87"
+      }
+    ],
+    "terminologyPins": [
+      {
+        "role": "REFERENCE",
+        "purpose": "TERMINOLOGY",
+        "sha": "0b143d20b96f9f20b927783b6e2e8231cea5d717687bcdd38e3bda72bcd8fce7"
+      }
+    ],
+    "terminology": {
+      "sources": 1,
+      "rawEntries": 10505,
+      "accepted": 10505,
+      "admitted": true,
+      "sha256": "3a4c29af6a37054139fe0ce4e4230acfb3a58876ec170d71b9f28d8d7586ea5c",
+      "trainingRowsAdded": 0
+    },
+    "sealed": {
+      "bytesRead": 0,
+      "declaredPools": 1,
+      "declaredRows": 0,
+      "filesOpened": 0,
+      "rowsInTraining": 0
+    },
+    "readback": {
+      "verified": true,
+      "rows": 82,
+      "fitRows": 82,
+      "sha256Verified": true,
+      "sourceLockVerified": true,
+      "mismatches": []
+    },
+    "equivalence": [
+      {
+        "name": "raw-denominator-reconciliation",
+        "left": 10587,
+        "right": 10587,
+        "equal": true
+      },
+      {
+        "name": "directed-mapping-cardinality",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      },
+      {
+        "name": "published-expected-rows",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-rows",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      },
+      {
+        "name": "python-ts-readback-id-set",
+        "left": "2e83a141c42efefa09c8137c713b674e12c2a72d3f863e18c558e028aa0c57d1",
+        "right": "2e83a141c42efefa09c8137c713b674e12c2a72d3f863e18c558e028aa0c57d1",
+        "equal": true
+      },
+      {
+        "name": "source-mapping-inverse-roundtrip",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      },
+      {
+        "name": "training-projection-boundary",
+        "left": 82,
+        "right": 82,
+        "equal": true
+      }
+    ],
+    "loaderChecks": {
+      "perDirection": {
+        "my-zh": {
+          "accepted": 68,
+          "checked": 68,
+          "filtered": 0,
+          "reasons": {}
+        },
+        "zh-my": {
+          "accepted": 14,
+          "checked": 14,
+          "filtered": 0,
+          "reasons": {}
+        }
+      },
+      "existingModules": [
+        "xmodel_ext.data.quality.assess",
+        "xmodel_ext.data.intake.publish_rows",
+        "xmodel_ext.data._legacy_jsonl.read_rows",
+        "xmodel_ext.data._legacy_jsonl.check_data",
+        "batch.compare_pools (key/grams/MAX_PAIRS rule)"
+      ]
+    },
+    "sourceLock": {
+      "lock": "5b7e53ef98d162381599fa7ce89743d2190166780bfb7685883661004080e092",
+      "denominators": {
+        "raw": 10587,
+        "families": 58,
+        "directed": 82
+      },
+      "directions": [
+        "my-zh",
+        "zh-my"
+      ],
+      "pinRoles": [
+        "SEALED_TEST",
+        "FIT"
+      ]
+    },
+    "findingsCount": 0,
+    "findingsKindCounts": {},
+    "findingsLocatorsSample": [],
+    "sourceMappingCount": 82,
+    "sourceMappingSample": [
+      {
+        "pool": "tri-derived-fit",
+        "line": 1,
+        "index": 0,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "aa2cd6530088c861"
+      },
+      {
+        "pool": "tri-derived-fit",
+        "line": 2,
+        "index": 1,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "eb81d60532609e3f"
+      },
+      {
+        "pool": "tri-derived-fit",
+        "line": 3,
+        "index": 2,
+        "direction": "zh-my",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "ac89aa0f3b54df46"
+      },
+      {
+        "pool": "tri-derived-fit",
+        "line": 4,
+        "index": 3,
+        "direction": "zh-my",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "006b128ef9b93ed5"
+      },
+      {
+        "pool": "tri-derived-fit",
+        "line": 5,
+        "index": 4,
+        "direction": "my-zh",
+        "role": "FIT",
+        "purpose": "FIT",
+        "loaded": true,
+        "inTraining": true,
+        "fieldMapping": {
+          "direction": "direction",
+          "group": "group",
+          "source": "source",
+          "target": "target"
+        },
+        "sourceSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+        "idDigest": "22e49dd164262a2d"
+      }
+    ]
+  },
+  "reimport": {
+    "addedRows": 0,
+    "ledgerSize": 82,
+    "trainingRows": 82,
+    "status": "READY",
+    "sourceLockSame": true,
+    "publishedFileListUnchanged": true
+  },
+  "checks": {
+    "syntheticReviewSha256": "b8952f219ad68991ead8ac300046aaf52ba9a20fa3b135ad51537a25010b719f",
+    "derivedFileSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
+    "derivedSourceRows": 82,
+    "mmDictShaUnchanged": true,
+    "durationMs": 3240
+  }
+}
