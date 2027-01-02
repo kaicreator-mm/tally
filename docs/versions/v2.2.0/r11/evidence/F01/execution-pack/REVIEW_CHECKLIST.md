@@ -1,33 +1,34 @@
-# R11-F01 Review Checklist
+# R11-F01 Review Checklist (Round-2 builder self-check — NOT independent review)
 
-Source commit under review: `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3` (tree `4d7c42b0f5ad92b117473b65f38ce6d24f019016`).
-Base: `796109fbe8d65eca8878c380c81cccf7c06eba9b` (`origin/version/v2.2.0`).
+Reviewed source commit (Round 1, **independent review FAIL preserved in `../REVIEW_HISTORY.md`**): `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3` / head `cd6733f5804a72a059e12a2da8717576b92f709f`.
+Remediated source/test commit (Round 2): `15b4e4af7a693266f8a5504a8cf3653a688fe534` (tree `03555381ed5aae346d3797013e2a82e870e89323`).
 
-**Authority note:** Items below marked `[x]` are builder self-checks with local reproducible evidence only. Independent Review, Independent Validation (concern / V01), Hidden Validation and Release Qualification are **NOT** signed here. Per task contract `validation_owner: independent-validator`, `review_policy: required`, builder self-review is not independent review.
+**Authority boundary:** `[x]` below are builder self-checks backed by executed local evidence. This checklist is **not** independent review. Independent re-review is explicitly requested and remains `NOT_RUN` until signed by an independent reviewer (`validation_owner: independent-validator`).
 
-## Builder self-checks (local evidence)
+## Round-1 FAIL items self-checks
 
-- [x] Strict write set respected: `git show --stat 4791d937` touches only `apps/tally-web/src/features/v220/engineering/r11/chat/` (4 files), `packages/tally-engineering-business/src/r11/` (6 files), `tests/v220/nodes/R11/F01/` (4 files). Evidence files live only under `docs/versions/v2.2.0/r11/evidence/F01/` in a separate commit.
-- [x] No manifest or lockfile edits: `package.json`, `package-lock.json`, `pnpm-lock.yaml` and `scripts/v220/targets.json` unchanged (`git diff origin/version/v2.2.0 --stat` on source commit shows only the 14 allowed source/test files).
-- [x] Tests written and executed RED first: `RED_NODE.txt` and `RED_WEB.txt` preserve exit 1 `ERR_MODULE_NOT_FOUND` failures.
-- [x] Two intents -> two independent pending cards: verified in both manual and real R14 modes; card edit isolation and messageId idempotency/conflict checked.
-- [x] Duplicate confirm opens only the correct Task: 3 confirms on card A with 3 distinct `confirmationId`s produce 1 physical `taskPort.createOrGet` call and identical `taskId`; card B then opens its own distinct `taskId` with B's values; `OPEN_EXISTING` opens original `targetTaskId` and never calls `createOrGet`; hidden target returns `TARGET_NOT_VISIBLE`.
-- [x] Missing fields gate confirm; forbidden keys (`token`, `role`, `approved`, `execute`, `permission`, `shell`) rejected atomically; expiry at `now === expiresAt` blocks forever, cannot be revived by `fillProposalFields` or backward clock skew.
-- [x] Cross-day resume, revocation invalidation, grant-epoch rotation invalidation, project isolation, version-switch denial, source revocation, summary withdrawal (owner-only, idempotent) and supersede-on-rearchive all tested in both modes and pass.
-- [x] Summary provenance and non-authority: `sourceRefs` contains only that partition's source messages, `sourceDigests` are 64-hex digests, `sourceVersions` recorded, `clueOnly: true`, `authoritative: false`, `kind: 'daily-clue'`; summary text cites `[src:<messageId>]`. Summaries are never fed into task creation without explicit proposal + confirm.
-- [x] No direct training / dispatch: `dispatched: false`, `trainingTriggered: false`, `initialStatus: 'waitingUser'`, `autoStart: false` on all paths; R14 `guardTransition` checked for `ask` -> `waitingUser`.
-- [x] R14.1 pinned to exact implementation commit `56fd42b0203c93d3543e8453c462e7eb2dfd6a79` (`0.1.0-alpha.12`); module SHA-256 verified on LF-normalized bytes; wrong commit, wrong digest, missing exports and lookalike stubs all rejected to explicit `PARTIAL_NO_R14`.
-- [x] No-R14 explicit partial completion: machine fields (`completion`, `mode`, `r14Connected`, `partial`, `capability.missingCapabilities`), card fields, view model banner (`PARTIAL_NO_R14` + `部分完成`) and DOM data attribute (`data-r14-completion="PARTIAL_NO_R14"`).
-- [x] Deterministic manual entry always available: business `createManualProposal` works with `r14: null`, is idempotent by `entryId` or canonical content hash, requires confirmation; UI `<section data-manual-entry="always">` renders unconditionally.
-- [x] Runtime & bundle closure gates pass: `npm run verify:runtime` (`ok=true, findings=[]`) and `node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist` (`ok=true`).
-- [x] Commit trailers carry `Refs: #793` on both source and evidence commits (`scripts/check-trailers.sh` semantics).
-- [x] No raw corpus, model weights, credentials, or machine absolute paths committed. Evidence logs sanitized to `<WORKTREE>` / `<USER_HOME>`. Temporary logs and scripts kept outside the repo in `_tmp/tally-i793-r11-f01/`.
+- [x] **1. Chinese comma / English `and`**: `'用中缅语料训练 8 步，导入 MM-Dict 作为 FIT'` and `'Train 8 steps on zh-my data and import MM-Dict as FIT'` each yield 2 independent cards (`train`, `intake`) in manual and real-R14 modes; `'brand'` does not split; spans tile `[0, text.length]` (no R14 `SEGMENT` errors). Counterexamples in `review-regressions.test.mjs` failed RED on Round-1 code (27 failures) and pass now.
+- [x] **2. Triple isolation (`userId+grantId+epoch`)**: cross-user revoke (`u2` on `u1` message), cross-grant revoke, nonexistent source tombstone pre-poisoning all rejected with state unchanged; cross-grant re-archive of same day rejected (`CROSS_GRANT_REARCHIVE`) without superseding or altering old summary; summaries aggregate only same-triple messages/cards/tasks; `continueCrossDay` filters summaries, pending cards AND task receipts by exact caller triple and triple-scoped source revocation.
+- [x] **3. Six probes + 9 digests + no cache penetration + `planMemory` failure**:
+  - All 6 capabilities have positive+negative behavioral probes; single-capability mutants for each of the 6 all return `connected:false` (`r14-adversarial.test.mjs`).
+  - Exact 9-module closure (`R14_CLOSURE_FILES`) exported and all 9 digests mandatory (`missing map`, missing `core/graph.mjs` and tampered `core/graph.mjs`/`core/dag.mjs`/`core/fields.mjs` all rejected).
+  - Zero cross-call cache: mutating frozen returned report throws TypeError (or has no effect on fresh calls); mutating `planMemory` or `core/graph.mjs` digest on a previously verified bindings object is caught immediately on next call.
+  - `planMemory` throwing on trigger text or returning hallucinated candidate IDs yields `ok:false`, `code:'R14_PLAN_MEMORY_FAILED'`, `r14Connected:false`, `completion:'PARTIAL_NO_R14'` and zero leaked summaries in both `listDailySummaries` and `continueCrossDay`.
+- [x] **4. Mode switch sync & truthful connection**: R14 -> manual `fillProposalFields` updates `card.values` AND `card.r14Doc.values` and sets card + result `r14Connected:false` / `PARTIAL_NO_R14`; switching back to R14 edit/confirm uses latest values (`maxSteps:48`, never stale 24) and `taskPort` receives those latest values; manual-created card attaches synced `r14Doc` when handled by R14; manual confirm reports `r14Connected:false` / `PARTIAL_NO_R14`.
+- [x] **5. Async TaskPort & real port required**: `confirmProposal` returns a Promise; without `taskPort` returns `ok:false, code:'TASK_PORT_REQUIRED'` and card stays `pending` (no fabricated `TASK_CREATED`); `createOrGet` async rejection (`NETWORK_DROP`/`BACKEND_TIMEOUT`) returns `TASK_PORT_FAILED` and leaves card `pending` so retry can succeed; invalid/empty port return also fails without consuming; sync ports work via `await`; `OPEN_EXISTING` requires `openExisting` (never uses `createOrGet`); UI `taskPort` prop required and passed, rapid double-click guarded by `busyRef`, `onOpenTask` only after real success (verified in real Chromium DOM).
+- [x] **6. Real component mount & Chinese screenshot/video**: `component-mount.test.mjs` mounts real `TaskChatPanel` via `createRoot` in Chromium and executes 13 DOM assertion groups (run under F01 Node command and `verify.mjs --task R11` — not just `view` pure functions). Six real Chinese PNG screenshots and a real 10.44 s H.264 MP4 (`1360x1060`) are committed under `../browser/` and were visually inspected (`Read` on PNGs and extracted MP4 frame: Chinese fonts crisp, zero tofu, states accurate).
 
-## Items deliberately NOT marked PASS
+## Additional review tail items
 
-- Independent code Review by a non-builder context: **NOT_RUN** (no self-signing).
-- Independent validator `concern` gate (V01/independent-validator): **NOT_RUN**.
-- Real Chrome screenshots / interaction video recording: **NOT_RUN** (logic trace in `INTERACTION_TRACE.json` only; real browser UI journeys owned by H01 #795 / J01 #798).
-- Remote Woodpecker pipeline on pushed PR head: recorded from GitHub/Woodpecker read-back if available in PR body, otherwise **NOT_RUN** at commit time; never inferred from local green.
-- Host route wiring / persistence through DomainHarness Host (G01 #794), Workspace five-phase page integration (H01 #795): **NOT_APPLICABLE** to F01 write set (F01 provides the consumer modules and props for G01/H01 to wire).
-- GPU, real training, sealed Test, production deployment, merge to `version/v2.2.0`: **NOT_RUN / NOT_AUTHORIZED** by this task.
+- [x] `OPEN_EXISTING` visibility & real phase/status: hidden at confirm returns `TARGET_NOT_VISIBLE` and card stays `pending` (no `openExisting` port call); active target with `phase:'active', status:'running'` records `receipt.phase === 'active'` and `receipt.status === 'running'` (not hardcoded `waitingUser`); `completed` target keeps `phase/status = 'completed'`; `openExisting` receives live target revision (`7`).
+- [x] `NaN` time: `NaN`, `±Infinity`, `-1`, `1.5`, `'1000'`, `undefined` rejected on all functions returning `ok:false` with state unchanged and zero port calls; corrupted `expiresAt = NaN` fails closed; `localDateOf(NaN)` throws.
+- [x] Revoked UI projection: view model `effectiveStatus === 'revoked'`, disabled buttons/fields, summary rows hidden, withdraw hidden/disabled (`canWithdraw === false` for revoked/other user/other grant), real DOM verified in Chromium and screenshot `05`.
+- [x] `message/entryId` collision: same `messageId` for `u1` and `u2` creates independent cards; chat `messageId:'manual:entry-X'` revocation invalidates only the chat card and leaves manual `entryId:'entry-X'` card confirmable; `entryId:123` and `entryId:''` rejected; entry-id vs content hash namespaces disjoint.
+- [x] Corrected `INTERACTION_TRACE.json`: generated with per-step `assert` calls; revoked step uses a real pending manual card present in `s` (`proposalExistedBeforeConfirm:true`, `code:'AUTH_REVOKED'`, `cardStatus:'invalidated'`); cross-references actual browser screenshot/video SHA-256 from `browser/BROWSER_INTERACTION_LOG.json`.
+- [x] Write set & locks: only the 4 `allowed_changes` directories changed across commits; no `package.json` or lockfile edits; `Refs: #793` on all commits; no machine absolute paths or secrets in evidence.
+
+## Items still NOT claimed PASS by builder
+
+- Independent re-review after remediation: `NOT_RUN` (re-review explicitly requested on PR #805 and #793).
+- Independent validator `concern` gate and Hidden Validation: `NOT_RUN`.
+- Remote Woodpecker pipeline on Round-2 pushed HEAD: recorded separately once read back from GitHub status context (Round-1 #1175 `SUCCESS` on `cd6733f5` is historical and never transfers to a new HEAD, nor overrides Round-1 review FAIL).

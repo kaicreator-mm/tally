@@ -1,115 +1,91 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2027-01-02T03:51:51.423Z",
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-02T04:43:44Z",
+  "sourceSha": "15b4e4af7a693266f8a5504a8cf3653a688fe534",
+  "sourceTree": "03555381ed5aae346d3797013e2a82e870e89323",
   "r14Pin": {
     "repository": "kaicreator-mm/domain-elements",
     "commit": "56fd42b0203c93d3543e8453c462e7eb2dfd6a79",
     "packageVersion": "0.1.0-alpha.12",
     "standard": "R14.1"
   },
-  "moduleLfSha256": {
-    "core/router.mjs": "3fc0827f767c511ff5dd118f13ae8bb34ba569991b2c34755826a3d7861ee6de",
+  "closureModuleCount": 9,
+  "closureFiles": [
+    "core/dag.mjs",
+    "core/fields.mjs",
+    "core/graph.mjs",
+    "core/proposal.mjs",
+    "core/router.mjs",
+    "core/task-memory.mjs",
+    "core/task-policy.mjs",
+    "core/task-template.mjs",
+    "data/task-view.mjs"
+  ],
+  "moduleLfGitBlobSha256": {
+    "core/dag.mjs": "70b4a3dc07c3327d453395f2dfef15a0e59da3ecee6bb8cff17b9e02e29a3653",
+    "core/fields.mjs": "40f2496dab13c9687e04d4769e025ecd00ce2806759772e3057c17c921b7f082",
+    "core/graph.mjs": "9e9f0e2ab012d4f3ae4ebedf644bb95c10bc37074534a577d4a545005e80a4fc",
     "core/proposal.mjs": "a97cc78bedb46f4294f4e8264c52b965cea6810b74a0d0cd5d632d5c888cfa7f",
+    "core/router.mjs": "3fc0827f767c511ff5dd118f13ae8bb34ba569991b2c34755826a3d7861ee6de",
     "core/task-memory.mjs": "e9825674c34dbe53f92d8c3330bff2c618a2222f836a01bff190dafd749d03f1",
     "core/task-policy.mjs": "b3d6f246dffae85a8da1de3dfe23fdfd11c0c7a6086e8005628d8852ce29d984",
     "core/task-template.mjs": "28a24baf58d8a63d6c9ba6e3fb4dfe4e898cb5f119692c0ce6f7feaf52f4c3f2",
     "data/task-view.mjs": "fc032efbcd14a343e47f4e575ef8fbc21fa9afb61e2548c193ecc4f1dba4d98c"
   },
-  "noteOnDigests": "SHA-256 over canonical LF (git blob) bytes at 56fd42b0203c93d3543e8453c462e7eb2dfd6a79; Windows CRLF working-tree files normalized CRLF->LF before hashing. Verified byte-content-identical to de-r14-task-router-k3 (HEAD 56d4586 docs-only descendant, git diff 56fd42b..HEAD -- packages/ empty).",
-  "officialAdoptionStatusFromR14Doc": "PENDING_EXTERNAL (docs/r14/adoption.md); Tally R11-F01 is consumer verification, not a replacement for V01/Z01 or production qualification",
-  "modes": {
-    "verifiedR14_1": {
-      "completion": "CONNECTED_R14_1",
-      "connected": true,
-      "componentVersion": "de-core@0.1.0-alpha.12+56fd42b0203c",
-      "capabilities": {
-        "planRoutes": true,
-        "reduceProposal": true,
-        "planMemory": true,
-        "guardTransition": true,
-        "validateTemplate": true,
-        "assessData": true
-      },
-      "consumerProbes": {
-        "planRoutes": "NEW_TASK / PASS_THROUGH / CLARIFY(hidden_target) rows mapped to per-part cards; full-span coverage [0,text.length) required",
-        "reduceProposal": "draft -> edit/preview -> confirm emits createIntent with idempotencyKey proposal:<id>:r<rev>; card stores r14CreateIntent",
-        "guardTransition": "CREATE guarded via ask -> waitingUser (WAITING_USER) before opening task; never dispatchAcknowledged",
-        "planMemory": "Host pre-filters user/project/version/grant/source-revocation then planMemory selects over layer=daily kind=inference records; intersection returned",
-        "validateTemplate": {
-          "exportVerified": true,
-          "probe": "validateTemplate({template:{definitionId,version},catalog:[],bindings:[]}) -> valid:false with issues (invalid template never published)"
-        },
-        "assessData": {
-          "exportVerified": true,
-          "probe": "assessData missing contract -> availability:blocked, gap reason:missing, next:manual (aligned with manual fallback, never auto-collect)"
-        }
-      }
-    },
-    "manualFallbackNoR14": {
-      "completion": "PARTIAL_NO_R14",
-      "connected": false,
-      "componentVersion": "manual-fallback (de-core@0.1.0-alpha.12 not connected)",
-      "capabilities": {
-        "planRoutes": false,
-        "reduceProposal": false,
-        "planMemory": false,
-        "guardTransition": false,
-        "validateTemplate": false,
-        "assessData": false
-      },
-      "missingCapabilities": [
-        "planRoutes",
-        "reduceProposal",
-        "planMemory",
-        "guardTransition",
-        "validateTemplate",
-        "assessData"
-      ],
-      "reasonCodes": [
-        "R14_NOT_PROVIDED"
-      ],
-      "explicitPartialSignaling": {
-        "resultField": "completion",
-        "cardField": "card.completion",
-        "uiBadge": "PARTIAL_NO_R14",
-        "bannerTextZh": "部分完成"
-      }
-    },
-    "partialBindingsExample": {
-      "provided": [
-        "planRoutes"
-      ],
-      "missingCapabilities": [
-        "reduceProposal",
-        "planMemory",
-        "guardTransition",
-        "validateTemplate",
-        "assessData"
-      ],
-      "connected": false,
-      "completion": "PARTIAL_NO_R14"
-    }
+  "digestRule": "All 9 digests mandatory in r14.digests or r14.pin.digests; missing map, missing any key or mismatch -> connected=false (PARTIAL_NO_R14) with DIGEST_* reasonCodes.",
+  "cachePolicy": "No cross-call cache at all (stateless fresh verification per call). Returned report and nested fields are frozen; function refs snapshotted once per call are used for both probes and returned fns to eliminate TOCTOU/cache penetration.",
+  "sixCapabilityProbes": {
+    "planRoutes": [
+      "answer part -> DIRECT_ANSWER row key p0",
+      "new part with declared definitionRef -> kind NEW_TASK row key k1 decision NEW_TASK"
+    ],
+    "reduceProposal": [
+      "preview -> previewed then confirm -> consumed with createIntent idempotencyKey proposal:probe-p:r1 and values.goal g",
+      "derivedFrom token inheritance -> issues include INHERIT_FORBIDDEN"
+    ],
+    "guardTransition": [
+      "active ask -> allowed true nextPhase waitingUser",
+      "completed ask -> allowed false reason CLOSED"
+    ],
+    "planMemory": [
+      "valid daily inference record -> selectedRefs contains probe_sum_1 and invalidRefs is array",
+      "source in revokedRefs -> selectedRefs excludes probe_sum_1 and invalidRefs is array"
+    ],
+    "validateTemplate": [
+      "shell field -> valid false with FORBIDDEN_FIELD at path shell",
+      "missing intent -> valid false with INTENT at path intent"
+    ],
+    "assessData": [
+      "missing contract -> availability blocked, single gap reason missing next manual",
+      "requirements wrong type -> throws with code SHAPE"
+    ]
   },
-  "capabilityDifferences": [
+  "planMemoryRuntimeFailurePolicy": "Throws, non-array selectedRefs or hallucinated candidate IDs fail closed with ok:false, code R14_PLAN_MEMORY_FAILED, r14Connected:false, completion PARTIAL_NO_R14 and empty summaries. Never returns unfiltered candidates or reports connected.",
+  "modeDifferences": [
     {
-      "aspect": "Intent segmentation",
-      "r14": "Caller/adapter supplies contiguous span parts covering full text; planRoutes assigns NEW_TASK / EXISTING_TASK / PASS_THROUGH / CLARIFY(hidden_target)",
-      "manual": "Deterministic delimiter segmentation (;；。\n 然后 另外) + rule classifier (train/intake/general); never claims R14 routing"
+      "aspect": "Labels",
+      "r14": "CONNECTED_R14_1 / R14_1",
+      "manual": "PARTIAL_NO_R14 / MANUAL_FALLBACK (explicit partial completion on result, card and UI)"
     },
     {
-      "aspect": "Proposal field reduction",
-      "r14": "reduceProposal preview+confirm validates schema, whitelist inheritance and reviewRef/revision binding; emits createIntent",
-      "manual": "Local schema validator over the same static PROPOSAL_TEMPLATES + identical forbidden/unknown-key atomic rejection; marked MANUAL_FALLBACK"
+      "aspect": "Routing",
+      "r14": "planRoutes decisions on contiguous spans",
+      "manual": "deterministic local classification on identical contiguous segments"
+    },
+    {
+      "aspect": "Field reduction & sync",
+      "r14": "reduceProposal values source of truth; manual-created cards attach synced draft r14Doc",
+      "manual": "local schema validation; card.values and r14Doc.values kept deep-equal and draft status"
     },
     {
       "aspect": "Memory selection",
-      "r14": "Host ACL filter intersected with planMemory selectedRefs (adds supersede, conflict and source-closure filtering)",
-      "manual": "Host-side ACL/grant/version/source filter only (status active, current grant epoch, non-revoked sources)"
+      "r14": "Host triple ACL filter intersect planMemory selection (fail closed on planner error)",
+      "manual": "Host triple ACL/grant/source-revocation filter only (labeled r14Connected false)"
     },
     {
-      "aspect": "What never changes",
-      "r14": "Two intents -> two cards; explicit confirm; idempotent per proposal; expiry/auth/version/project checks; no auto-dispatch/training",
-      "manual": "Identical guarantees; only component integration is partial and explicitly labelled PARTIAL_NO_R14"
+      "aspect": "Invariant across modes",
+      "r14": "manual entry always available; TaskPort required and async-awaited; never dispatches or trains",
+      "manual": "identical guarantees"
     }
   ]
 }

@@ -1,101 +1,121 @@
-# R11-F01 Implementation Evidence
+# R11-F01 Implementation Evidence (Round 2 — post independent-review-FAIL remediation)
 
-## Identity, Claim and immutable pins
+## 1. Review status and preserved Round-1 FAIL
 
-- Issue / Claim: #793 / comment `8297583055` (`DISPATCH_CLAIMED`, `dispatch_id: tally-v220-r11-f01-builder-20270102-k3`, `session_ref: tally-r11-f01-20270102-k3`, `operator_id: zcode:tally-r11-f01-builder-k3`). Native predecessor `blocked_by` R11-A01 (#788) already merged into `version/v2.2.0` at `796109fbe8d65eca8878c380c81cccf7c06eba9b` (PR #801).
-- Integration target / base branch: `version/v2.2.0` at `origin/version/v2.2.0` = `796109fbe8d65eca8878c380c81cccf7c06eba9b`, base tree `fa06378dcac8e41396494f5b4140bbe2fc0ef622`. Merge-base of branch HEAD with `origin/version/v2.2.0` equals `expected_base_sha` from Claim (`796109fbe8d65eca8878c380c81cccf7c06eba9b`).
-- Source/test commit: `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3`, tree `4d7c42b0f5ad92b117473b65f38ce6d24f019016`.
-- Evidence commit: separate commit on `task/tally-i793-r11-f01-k3` containing only `docs/versions/v2.2.0/r11/evidence/F01/` (exact SHA recorded in Draft PR body and #793 handoff comment; `SHA256SUMS` covers all evidence files).
-- ADS: 4.18.0 at `2c395c55569fe2edf3f4135f12d3d069e526d0b7` (`A1_MANUAL_PROTOCOL` per `.dev-standard/PROJECT_OVERRIDES.md`); F1 bounded implementation (`agent_freedom: F1_BOUNDED_IMPLEMENTATION`); `validation_scope: concern`, `validation_owner: independent-validator`, `review_policy: required`, `required_gates: [concern, review, woodpecker]`.
-- Runtime / toolchain: Node `v24.21.0`, npm `11.19.0` (bundled with Node 24.21.0, matches overrides), pnpm `10.34.5` (used with `--lockfile=false --node-linker=hoisted`, zero lockfile changes), TypeScript `5.7.2`. Platform: Windows `win32 10.0.26300 x64`.
-- JIT execution pack: `execution-pack/` (`MANIFEST.yaml`, `EXECUTION_CONTRACT.md`, `TEST_MATRIX.yaml`, `FAILURE_MATRIX.yaml`, `IMPLEMENTATION_MAP.md`, `REVIEW_CHECKLIST.md`), matching Claim `execution_pack_ref` `docs/versions/v2.2.0/r11/evidence/F01/execution-pack/`.
+- **Round-1 independent review verdict on candidate `4791d937` (head `cd6733f5`): FAIL.** Full original FAIL wording, root-cause analysis and Round-1 context are preserved verbatim in `REVIEW_HISTORY.md` and are **not** overwritten by this Round-2 remediation report.
+- Round-1 commits retained in branch history: source `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3` (tree `4d7c42b0f5ad92b117473b65f38ce6d24f019016`), evidence `cd6733f5804a72a059e12a2da8717576b92f709f`.
+- Historical CI on Round-1 head: Woodpecker #1175 (`https://ci.kaicreator.com/repos/12/pipeline/1175/1`) reported `SUCCESS` — recorded as historical fact only; CI green never overrides independent review FAIL and never transfers to a new HEAD.
+- Issue / Claim: #793 / comment `8297583055` (`dispatch_id: tally-v220-r11-f01-builder-20270102-k3`, `session_ref: tally-r11-f01-20270102-k3`).
+- Integration target / base: `version/v2.2.0` at `796109fbe8d65eca8878c380c81cccf7c06eba9b`, base tree `fa06378dcac8e41396494f5b4140bbe2fc0ef622` (contains merged R11-A01 #801; merge-base unchanged).
+- **Round-2 remediated source/test commit: `15b4e4af7a693266f8a5504a8cf3653a688fe534`**, tree `03555381ed5aae346d3797013e2a82e870e89323`.
+- **Evidence commit: separate commit on `task/tally-i793-r11-f01-k3` containing only `docs/versions/v2.2.0/r11/evidence/F01/`** (exact HEAD SHA recorded in updated Draft PR #805 body and #793 re-review request comment; `SHA256SUMS` covers every evidence file and all committed source/test blobs).
+- PR: https://github.com/kaicreator-mm/tally/pull/805 — **Draft**, base `version/v2.2.0`, **not merged, not self-approved**.
+- ADS 4.18.0 `2c395c55569fe2edf3f4135f12d3d069e526d0b7` (`A1_MANUAL_PROTOCOL`); F1 bounded implementation; `validation_owner: independent-validator`, `review_policy: required`.
+- Toolchain: Node `v24.21.0`, npm `11.19.0`, pnpm `10.34.5` (`--lockfile=false --node-linker=hoisted`, zero lock/manifest edits), TypeScript `5.7.2`, Python Playwright + Chromium/Chrome locally, system `ffmpeg` (`libx264`); Windows `win32 10.0.26300 x64`.
 
-## Strict write set (actual)
+## 2. Strict write set (unchanged)
 
-Source/test commit `4791d937dfec3cfe2f9965ade6209c39f9fe4ea3` adds exactly 14 files, all inside three allowed directories:
+Across all commits relative to base `796109fb`, only the four contract `allowed_changes` directories are touched:
+- `apps/tally-web/src/features/v220/engineering/r11/chat/`
+- `packages/tally-engineering-business/src/r11/`
+- `tests/v220/nodes/R11/F01/` (business counterexamples, R14 adversarial tests, real Chromium mount harness + Playwright scripts)
+- `docs/versions/v2.2.0/r11/evidence/F01/` (this evidence, JIT pack in `execution-pack/`, `browser/` screenshots + MP4 + log)
 
-- `apps/tally-web/src/features/v220/engineering/r11/chat/`: `TaskChatPanel.tsx`, `index.ts`, `view.ts`, `view.test.ts`
-- `packages/tally-engineering-business/src/r11/`: `chat.ts`, `index.ts`, `memory.ts`, `r14.ts`, `templates.ts`, `types.ts`
-- `tests/v220/nodes/R11/F01/`: `helpers.mjs`, `proposals.test.mjs`, `memory-auth.test.mjs`, `r14-capability.test.mjs`
+No `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `scripts/v220/targets.json` or `apps/tally-host/src` files modified. Browser test temporary bundles/videos are written to OS temp dirs and cleaned up.
 
-Evidence commit touches only `docs/versions/v2.2.0/r11/evidence/F01/`. Nothing outside the four contract `allowed_changes` directories is modified. No `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `scripts/v220/targets.json`, frozen contract, old lock or `apps/tally-host/src` file was touched.
+## 3. Round-1 FAIL findings -> root cause -> remediation -> counterexample mapping
 
-## Validation results (executed on source HEAD tree)
+| # | 审查 FAIL 项 | Round-1 根因 | 整改实现 | 反例测试 / 证据 | 本地结果 |
+|---|---|---|---|---|---|
+| 1 | 中文逗号/英文 `and` 双意图拆卡 | `segmentText` 正则只切 `;；。\n` 和 `然后\|另外`，漏掉 `，` 与英文 `and` | `chat.ts` 分隔正则加入 `，` 与 `\s+and\s+`（词内 `brand` 不切），`span` 连续覆盖 `[0,text.length]` | `review-regressions.test.mjs` `review1`（manual + 真实 R14 各中英文）；真实浏览器 Playwright 输入中英文双意图断言 2 卡；RED 中原先 1 卡失败 | PASS（先 RED 后转绿） |
+| 2 | `continueCrossDay`/`revokeSourceRef`/`archiveDailySummary` 强制 user+grant+epoch 隔离、禁越权撤销与跨 grant 重归档 | 撤销只看项目版本不看属主与 grant，且不存在的 ID 也进撤销表；归档跨 grant 汇总消息并按不含 grant 的 key 取代旧摘要；`tasks` 未按 user/grant 过滤 | `revokeSourceRef` 要求存在源消息且 `userId/grantId/epoch` 三元完全相等，只影响同三元 `origin==='chat'` 卡片与同三元摘要并记 `revokedSources` 结构记录；`archiveDailySummary` 只聚合同三元来源且同日已有他 grant active 摘要时报 `CROSS_GRANT_REARCHIVE` 不动旧摘要；`continueCrossDay` 对摘要、待确认卡、`tasks` 全部按三元过滤，来源撤权按三元匹配 | `review-regressions` `review2` 6 个测试（越权撤销、预投毒、跨 grant 重归档、跨 grant 来源混入、`u2` 读取不到 `u1` tasks）RED 全失败后转绿 | PASS |
+| 3 | 六能力探针 + 9 模块闭包摘要必检 + 缓存不穿透 + `planMemory` 失败不虚报 connected | 只探针 3 项函数，另 3 项仅查类型；只列 6 个入口文件摘要且可选；WeakMap 缓存可变 report 且只按对象引用命中；`planMemory` catch 返回候选却仍报 `r14Connected:true` | `r14.ts` 零跨调用缓存、每次全新冻结 report、一次性快照函数引用供探针与 `fns` 使用；六能力全部正负探针；9 模块闭包摘要全必检；`memory.ts` `planMemory` 抛错/非数组/幻觉 ID 一律 `R14_PLAN_MEMORY_FAILED` 失败关闭且 `r14Connected:false` | `r14-adversarial.test.mjs` 5 大对抗测试（含 6 个单能力变异、双向 planMemory/assessData 变异、缓存投毒/穿透尝试、planMemory 运行期失败与伪造 ID）RED 全失败后转绿 | PASS |
+| 4 | R14/手动切换保持 values/r14Doc 同步，手动可用且连接真实 | 手动 edit 只改 `card.values` 不改 `r14Doc.values`，`fill` 不返回 `r14Connected`，`confirm` 返回建卡时的旧连接状态 | `fillProposalFields` 手动分支同步 `toDraftR14Doc`（清旧 review、回 draft）并返回实际模式 `r14Connected/completion`；R14 分支以 `reduceProposal` 输出回写 `values` 与 `r14Doc`；`confirmProposal` 以本次实际使用模式输出与写卡状态，手动建卡在 R14 编辑时自动补齐同步 `r14Doc` | `review-regressions` `review4`（R14->手动->R14 `maxSteps` 24->48 确认拿到 48 而非旧 24；手动建卡切 R14 再手动确认）及浏览器横幅 `CONNECTED_R14_1` -> `PARTIAL_NO_R14` 切换 | PASS |
+| 5 | TaskPort 支持 async、UI 必传真实 port、无 port 不伪造 TASK_CREATED、异步失败不消费 | `confirmProposal` 同步未 await Promise；无 port 仍 `TASK_CREATED` 消费；UI 不传 `taskPort` | `confirmProposal` 改 `async`，统一 `await Promise.resolve(port...)`；无对应方法返回 `TASK_PORT_REQUIRED` 不消费；port 抛错/拒绝/创建返回空 ID 返回 `TASK_PORT_FAILED` 保持 `pending`；port 成功才写 `consumed` 与 `TaskReceipt`；已消费重放走幂等回执不再调 port；UI `taskPort` 必传并透传，`busyRef` 同步防连点，仅成功后回调 `onOpenTask` | `review-regressions` `review5` 6 项；`TaskChatPanel` 真实浏览器 async port 双击（同一 JS tick 连点 2 次 → port 只调 1 次）、注入 `NETWORK_DROP_INJECTED` 失败后 DOM 仍 `pending` 且无 `data-opened-task`、无 port 显示 `TASK_PORT_REQUIRED` | PASS |
+| 6 | 真实组件挂载交互 + 中文截图/录像，不能只靠 view 纯函数 | Round 1 截图/录像为 NOT_RUN，仅 `view.test.ts` 测纯函数 | esbuild 打包真实 `TaskChatPanel.tsx` 与真实 R14 模块（`node:crypto` 纯 JS SHA-256 shim），`createRoot` 挂入 Chromium DOM；Python Playwright 做真实输入、选择、点击、连点、异步失败注入、props 重渲染撤权/换 grant/切 R14；`record_video_dir` 录真实浏览器视频并用 ffmpeg 编码 H.264 MP4 | `component-mount.test.mjs`（纳入 `*.test.mjs` 与 `verify.mjs --task R11`，本地真实跑 0 skip）；`browser/screenshots/` 6 张中文 PNG（已逐张人工视觉核验无乱码）+ `browser/task-chat-interaction-zh.mp4` + `browser/BROWSER_INTERACTION_LOG.json` | **PASS（真实文件，非 NOT_RUN）** |
+| 7 | 另修 `OPEN_EXISTING` 可见性和真实 `phase`/`status` | 确认时若未传 `visibleTasks` 跳过重查；`phase` 用模板 phase，`status` 硬编码 `waitingUser`；`expectedRevision` 优先旧快照 | 确认按 `input.visibleTasks`（传入时同步进 state）否则 `state.visibleTasks` 重查可见性；回执 `phase/status` 取目标真实生命周期值（终态保持 `completed`）；`expectedRevision` 取当前可见任务 revision；`openExisting` 带 `readOnly:true` | `review-regressions` `open-existing`（active/running、确认时变不可见拒绝且不消费、completed 保持 completed） | PASS |
+| 8 | 另修 `NaN` 时间 | 多处未校验 `now`，`NaN >= expiresAt` 为 false 绕过过期检查 | 全部入口统一 `isValidNow`（`Number.isSafeInteger && >=0`），`NaN`/`±Infinity`/负数/小数/字符串均拒绝且状态不变；`expiresAt` 非安全整数按过期失败关闭；`localDateOf` 对非法时间抛 `INVALID_TIME` | `review-regressions` `[NaN-time]`（7 种非法 `now` × 9 个函数逐一断言） | PASS |
+| 9 | 另修撤权 UI 投影 | `proposalCardViews` 在 `auth.revoked` 时仍给 `pending`，`canWithdraw` 恒 true，按钮不禁用、旧摘要与提示残留 | `view.ts` 撤权时 `effectiveStatus:'revoked'`、`confirmDisabled`、`fieldsEditable:false`、明确撤权原因，`canWithdraw` 校验非撤权且 user/grant 三元匹配；UI 根节点 `data-auth-revoked`、红色撤权警示、全部写按钮禁用、`authKey` 变化清空跨日缓存/草稿/旧提示 | `view.test.ts` 撤权投影测试 + 浏览器 Scenario 4 + 截图 `05`（已视觉核验） | PASS |
+| 10 | 另修 `message/entryId` 碰撞 | 消息幂等只按全局 `messageId`；手动卡拼 `manual:<entryId>` 作 messageId 与聊天消息串扰；`entryId` 类型未校验 | 消息幂等按 `(messageId,userId,projectId,versionId)` 作用域；手动卡 `messageId` 用卡唯一 `'manual-card:'+proposalId` 且撤销只匹配 `origin==='chat'`；`proposalId` 哈希分 `'entry-id'` 与 `'content-addressed'` 命名空间并拒绝非字符串/空 `entryId` | `review-regressions` `[collision]`（跨用户同 `messageId` 独立、前缀碰撞互不干扰、`entryId:123`/`''` 拒绝） | PASS |
+| 11 | 另修错误 `INTERACTION_TRACE` | 旧脚本在临时 state 建了手动卡却用原 state `s` 确认不存在的卡，得到 `PROPOSAL_NOT_FOUND` 且 `cardStatus` undefined | `capture-browser-evidence.mjs` 用硬 `assert` 生成 trace（卡片先真实入 `s` 并断言存在再撤权确认），写入已断言的 `code:'AUTH_REVOKED'`、`cardStatus:'invalidated'`，并与真实浏览器截图/视频 SHA-256 交叉引用 | `INTERACTION_TRACE.json`（10 个已断言步骤 + `browserEvidence` 哈希经脚本逐一比对） | PASS |
 
-| Check | Exact command | Exit | Discovered | Pass | Fail | Skip | Status |
-|---|---|---:|---:|---:|---:|---:|---|
-| F01 focused tests (real R14.1 verified & loaded) | `node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"` | 0 | 43 | 43 | 0 | 0 | PASS |
-| F01 focused tests (simulated CI sparse without R14: `TALLY_F01_DISABLE_REAL_R14=1`) | `TALLY_F01_DISABLE_REAL_R14=1 node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"` | 0 | 26 | 26 | 0 | 0 | PASS |
-| F01 focused tests without R14 via `verify.mjs` child runner | `TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --task R11 --source` | 0 | 50 (A01 24 + F01 26) | 50 | 0 | 0 | PASS |
-| Combined R11 node target + contracts typecheck + Web test + Web build | `node scripts/v220/verify.mjs --task R11` | 0 | node 67 (A01 24 + F01 43); Web 189 in package step | 67 node + 189 Web | 0 | 0 | PASS |
-| Web unit tests | `npm --prefix apps/tally-web test` | 0 | 189 (184 baseline + 5 new F01 view tests) | 189 | 0 | 0 | PASS |
-| Web production build | `npm --prefix apps/tally-web run build` | 0 | N/A (Vite production bundle emitted) | PASS | 0 | N/A | PASS |
-| Runtime production closure gate | `npm run verify:runtime` | 0 | N/A | `ok=true, findings=[]` | 0 | N/A | PASS |
-| Runtime gate on built Web bundle | `node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist` | 0 | N/A | `ok=true, findings=[]` | 0 | N/A | PASS |
-| Contracts TypeScript | `node packages/tally-contracts/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json` | 0 | N/A | PASS | 0 | N/A | PASS |
-| Web TypeScript (entire `apps/tally-web`) | `node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p apps/tally-web/tsconfig.json` | 0 | N/A | PASS | 0 | N/A | PASS |
-| Business TypeScript (entire `packages/tally-engineering-business`) | `node packages/tally-engineering-business/node_modules/typescript/bin/tsc --noEmit -p packages/tally-engineering-business/tsconfig.json` | 0 | N/A | PASS | 0 | N/A | PASS |
-| Strict targeted business r11 tsc (`--exactOptionalPropertyTypes --noUncheckedIndexedAccess --verbatimModuleSyntax`) | `tsc --noEmit --strict --exactOptionalPropertyTypes ... packages/tally-engineering-business/src/r11/index.ts` | 0 | N/A | PASS | 0 | N/A | PASS |
-| Engineering business existing test suite | `node --test "packages/tally-engineering-business/test/*.test.mjs"` | 0 | 196 | 196 | 0 | 0 | PASS |
-| Contracts A02 regression | `node --experimental-strip-types --test "tests/v220/nodes/A02/*.test.mjs"` | 0 | 38 | 38 | 0 | 0 | PASS |
-| R10 regression (after installing pinned Host SDK deps via pnpm) | `node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs"` | 0 | 36 | 36 | 0 | 0 | PASS |
-| CI source gate (both default and `TALLY_F01_DISABLE_REAL_R14=1`) | `node scripts/v220/verify.mjs --ci` | 0 | all CI-runnable groups (`R11` 67 with R14 / 50 without) | `CI_SOURCE_CHECKS_PASSED` | 0 | 0 | PASS |
+## 4. Executed verification results (Node 24, remediated source tree)
 
-Timestamps (UTC) of primary battery: started `2027-01-02T03:46:24Z`, battery completed `2027-01-02T03:47:26Z`; R10 rerun after Host SDK pnpm install passed 36/36 with exit 0; `verify --ci` and both R14 modes also run on final source tree. Detailed structured records (exit codes, start/end timestamps per step, counts) are in `results.json`.
+All commands below were actually executed locally on the remediated source tree (`git diff 15b4e4af -- apps packages tests` is empty; `f01_source_commit_exact` also ran after committing source). Structured timestamps and exit codes are in `results.json`.
 
-## Real R14.1 adoption evidence vs upstream tests
+| Check | Exact command | Exit | Discovered / counts | Status |
+|---|---|---:|---|---|
+| F01 focused suite (incl. real Chromium mount, real R14.1) | `node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"` | 0 | **72 / pass 72 / fail 0 / skip 0** | PASS |
+| F01 without R14 (`TALLY_F01_DISABLE_REAL_R14=1`) | `TALLY_F01_DISABLE_REAL_R14=1 node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"` | 0 | **41 / pass 41 / fail 0 / skip 0** | PASS |
+| R11 target via official runner | `node scripts/v220/verify.mjs --task R11` | 0 | node **96/96/0/0** (A01 24 + F01 72，含浏览器挂载测试；`probe.mjs` 0 skip)；contracts typecheck exit 0；Web 190/190；Web build exit 0 | PASS |
+| R11 source-only without R14 | `TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --task R11 --source` | 0 | node **65/65/0/0**（A01 24 + F01 41） | PASS |
+| CI source gate (no R14 and with R14) | `TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --ci` 与 `node scripts/v220/verify.mjs --ci` | 0 | `CI_SOURCE_CHECKS_PASSED`；`R11` 组分别为 **65/65/0/0** 与 **96/96/0/0** | PASS |
+| Web unit tests | `npm --prefix apps/tally-web test` | 0 | **190 / pass 190 / fail 0 / skip 0**（184 基线 + 6 F01 视图/撤权投影测试） | PASS |
+| Web production build | `npm --prefix apps/tally-web run build` | 0 | Vite 生产包构建完成（exit 0） | PASS |
+| Runtime gate (source & built bundle) | `npm run verify:runtime`；`node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist` | 0 | 均 `{"ok":true,"findings":[]}` | PASS |
+| TypeScript (3 packages + strict r11) | `tsc --noEmit -p` on `packages/tally-contracts`、`packages/tally-engineering-business`、`apps/tally-web`；strict flags on `src/r11/index.ts` | 0 | 全部 exit 0（0 errors） | PASS |
+| Business / A02 / R10 regressions | `node --test packages/tally-engineering-business/test/*.test.mjs`；A02 `*.test.mjs`；R10 `*.test.mjs` | 0 | **196/196**；**38/38**；**36/36**（均 0 skip） | PASS |
+| Real Chromium component mount isolated check | `node --experimental-strip-types --test "tests/v220/nodes/R11/F01/component-mount.test.mjs"` | 0 | 2/2 PASS（含 13 组 DOM 断言），0 skip（亦包含在上述 F01 72 项中） | PASS |
 
-Domain Elements R14.1's own tests were not used as evidence of Tally adoption. `tests/v220/nodes/R11/F01/` loads the real `.mjs` modules from Domain Elements only after matching all six module SHA-256 digests against `56fd42b0203c93d3543e8453c462e7eb2dfd6a79` (LF/git-blob bytes), injects them into Tally's consumer adapter, and executes Tally-specific negative and positive scenarios against them (`planRoutes`, `reduceProposal`, `guardTransition`, `planMemory`, plus direct consumer calls to `validateTemplate` and `assessData`).
+### Preserved RED and failure history
 
-- Real-R14 consumer assertions include `cf.card.r14CreateIntent.proposalId === cf.card.proposalId` (emitted by real `reduceProposal`), `r14.planMemory` filtering `sourceRefs` revoked entries, `guardTransition` returning `WAITING_USER` for `ask`, and hidden targets rejected as `CLARIFY(hidden_target)` -> `TARGET_NOT_VISIBLE` with zero task sink calls.
-- Upstream R14 docs (`docs/r14/adoption.md`) still list Tally external adoption as `PENDING_EXTERNAL`. F01 provides real local consumer verification of the pure functions, not Host persistent transaction wiring (G01), not independent validation (V01) and not Release Qualification.
+- Round 0 original RED: `RED_NODE.txt` / `RED_WEB.txt` (preserved unchanged).
+- Round 2 remediation counterexample RED (before touching implementation): `RED_REVIEW_R1_NODE.txt` — `exit_code=1`, **tests 70 / pass 43 / fail 27 / skip 0**. All 27 failing tests are the new review counterexamples (Chinese comma/and, triple isolation, 6 probes/9 digests/cache/planMemory, mode sync, async port/no-port, OPEN_EXISTING, NaN, collision). Note: first RED attempt before decoupling test helper from new export name failed at link time; test loader was then decoupled so each of the 27 counterexamples fails at its exact assertion, which is the preserved log.
+- Intermediate browser harness bring-up and whitespace fixes are recorded in `execution-pack/FAILURE_MATRIX.yaml` (`HARNESS-01`..`HARNESS-03`, `EVIDENCE-04`, `TS-EOF-WHITESPACE`) and `FAILURE_MATRIX.yaml` does not erase them.
 
-## Failures, repairs and preserved RED
+## 5. Real Chinese screenshots and interaction video evidence (executed, not NOT_RUN)
 
-Original failures are preserved, never erased by later green. Full chronology is in `execution-pack/FAILURE_MATRIX.yaml`; raw RED output (sanitized to `<WORKTREE>` / `<USER_HOME>`) is in `RED_NODE.txt` and `RED_WEB.txt`.
+All artifacts below were produced by mounting the **actual** `TaskChatPanel` component in a real Chromium browser (`createRoot`) and driving real DOM interactions via Python Playwright. Reproduce with:
+`node --experimental-strip-types tests/v220/nodes/R11/F01/capture-browser-evidence.mjs`
 
-1. **RED (intentional)**: Node F01 tests failed exit 1 (3 test files, 0 pass, 3 fail, `ERR_MODULE_NOT_FOUND` for `src/r11/index.ts`); Web `view.test.ts` failed exit 1 (`ERR_MODULE_NOT_FOUND` for `view.ts`).
-2. **Environment (pnpm & DNS)**: Default isolated pnpm linker required proxy env `127.0.0.1:10808` for registry access and did not hoist transitive `esbuild` for 12 pre-existing web test files' `tsc` resolution. Repaired with pnpm `--lockfile=false --node-linker=hoisted` (same layout as A01 `.modules.yaml`); `tsc` web exit 0, Web tests 189/189, build PASS. Zero lockfile changes.
-3. **CRLF vs LF module digests**: Initial raw-byte SHA-256 of Windows CRLF working-tree files did not match git-blob LF digests, so real R14 loader correctly refused to trust them and stayed in manual mode (26 tests). Verified `packages/` unchanged between `56fd42b0` and checkout HEAD, normalized `CRLF->LF` before SHA-256, and all six digests matched.
-4. **Real R14 `planRoutes` `SEGMENT` rejection (21 real-R14 test failures on first real-R14 run)**: `segmentText` span boundary overlapped by the separator width (`part0.span=[0,12]`, `part1.span=[11,29]`). R14 `planRoutes` failed closed with `SEGMENT`, adapter fell back explicitly and missing `r14Doc` then rejected confirm (`PROPOSAL_REJECTED`). Fixed span boundary to `ranges[i][0]` so spans tile `[0, text.length]` exactly; also fixed a test file's missing `confirmProposal` import. Rerun passed all real-R14 tests without relaxing a single product assertion.
-5. **Strict TypeScript findings**: Branded `Id` mismatch for `TaskKey` (fixed by constructing through `parseTaskKey`), `exactOptionalPropertyTypes` `r14` optional mismatch (widened internal parameter type), unused type import/local in `view.ts` (removed). All three package `tsc -p` runs now exit 0.
-6. **R10 initial dependency failure**: First R10 run in the fresh worktree exited 1 (tests 13, pass 5, fail 8 at file load) solely because `apps/tally-host` private SDK dependency was not installed (`ERR_MODULE_NOT_FOUND` for `@kaicreator/domain-harness`). Installed the verified pinned vendor tarball (SHA-256 `5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3`) with pnpm `--lockfile=false` into gitignored `node_modules`/`dist` and reran: **36/36 PASS**.
+### 5.1 Chinese PNG screenshots (all 6 visually inspected by builder via image viewer — crisp Chinese glyphs, no tofu, expected state visible)
 
-## Acceptance evidence mapping
+| 相对路径 (`browser/` 下) | 字节数 | SHA-256 | 中文画面说明 |
+|---|---:|---|---|
+| `screenshots/01-zh-two-intent-comma-cards.png` | 66099 | `e3f49c987f9a859072a96e42c110dfe2d173d76395fbd220a17bcd3b863bd453` | 中文逗号双意图拆成两张独立待确认卡（真实组件挂载） |
+| `screenshots/02-zh-missing-fields.png` | 68918 | `a601d0e0475586a30fc698ed8dad5542ac67844978d3778592daa6582cc3f78d` | 缺少关键字段时禁用确认，提示先补全必填字段 |
+| `screenshots/03-zh-confirmed-real-port.png` | 66193 | `bb75dc7ecfc059f843f5d0b659430235544d39084d7ad9fda0c29f9fe8f98c8c` | 补全字段后经真实异步 TaskPort 打开 Task（幂等，不重复创建） |
+| `screenshots/04-zh-cross-day-summaries.png` | 79479 | `a764ca388b2b6c0fc699383e32acf0fd2de7aa39d1cb7efc3e4712890b4db675` | 跨日续接：按日有来源的线索摘要（非任务状态/审批/训练指令） |
+| `screenshots/05-zh-revoked-ui-projection.png` | 65021 | `949adfe4e330c7f3576baf09ea5f40f52d51d133d9eba0720c1c4ca77f24e9d0` | 撤权后的界面投影：红色撤权警示、全部写操作禁用、摘要不可见 |
+| `screenshots/06-zh-partial-no-r14-manual.png` | 56717 | `feaab4e0ece14c6e5544520ab038680118c1f4d03a34ef5d389d1c4c647f27b5` | 未连接 R14 时明确显示 PARTIAL_NO_R14 部分完成，手动入口仍可用 |
 
-- **Two intents -> two independent pending cards**: `proposals.test.mjs` in both modes (`用中缅语料训练 8 步；导入 MM-Dict 作为 FIT` -> `train` card with `direction:'zh-my'`, `maxSteps:8` and `intake` card with `source:'MM-Dict'`, `purpose:'FIT'`, distinct `proposalId`s, `status:'pending'`). Editing card A leaves card B deep-equal. Identical `messageId` retry dedupes cards; different text with same `messageId` rejected `MESSAGE_CONFLICT`.
-- **Duplicate confirm only opens correct Task**: 3 confirmations on card A with different `confirmationId`s invoke `taskPort.createOrGet` exactly once and return identical `taskId`; card B confirmation creates its own distinct `taskId` with B's `values` (`purpose:'DEV'` vs A's edited `goal`). `OPEN_EXISTING` opens `targetTaskId` via `openExisting` and never calls `createOrGet`; invisible target denied `TARGET_NOT_VISIBLE`. All tasks have `initialStatus:'waitingUser'`, `autoStart:false`, `trainingTriggered:false`, `dispatched:false`.
-- **Field completion / 补字段**: incomplete inputs (`帮我微调模型；帮我导入词典`) produce non-empty `missingFields` and confirm returns `MISSING_FIELDS` with zero task sink calls until `fillProposalFields` fills required fields. Forbidden authority keys (`token`, `role`, `approved`, `execute`, `permission`, `shell`) are rejected atomically so partial patches never leak through.
-- **Expired proposals never dispatched**: `now === expiresAt` expires; `fillProposalFields` on expired returns `PROPOSAL_EXPIRED`; subsequent `confirmProposal` with earlier clock value (`now < expiresAt`) still returns `PROPOSAL_EXPIRED` with zero task sink calls.
-- **Cross-day resume & source-attributed daily summary**: summaries partition by `(userId, projectId, versionId, localDate, timeZone)` with `Intl` IANA zone dates; carry `sourceRefs`, 64-hex `sourceDigests`, `sourceVersions`, `supersedes` and supersede old version on same-day re-archive. Next-day `continueCrossDay` returns yesterday's source-attributed clues and unexpired, grant-matching pending cards (which can be confirmed on day 2 into distinct tasks). Summaries are `clueOnly:true`, `authoritative:false`, `kind:'daily-clue'` and never treated as task state, approval or training instructions.
-- **Revocation invalidation, project isolation, version switch, withdrawal**: revoked `auth` blocks confirmation (`AUTH_REVOKED`) and invalidates the pending card (`status:'invalidated'`), blocks `archiveDailySummary` and returns empty `summaries`/`pendingCards` on retrieval; re-granting a new `grantId`/`epoch` does not revive invalidated cards and rejects old-epoch cards with `AUTH_GRANT_CHANGED` and excludes old-epoch summaries. Project filter and `projectIds` ACL prevent cross-project memory/card leakage (`PROJECT_FORBIDDEN` for unauthorized project); version mismatch returns `VERSION_MISMATCH`. `withdrawSummary` is owner-only and idempotent; `revokeSourceRef` invalidates citing pending proposals and excludes citing summaries (both in Host filter and R14 `planMemory`).
-- **No R14 -> explicit partial completion**: all paths report `completion: 'PARTIAL_NO_R14'`, `mode: 'MANUAL_FALLBACK'`, `r14Connected: false`, `partial: true` (result) and `manualEntryAvailable: true`. Missing export, wrong commit pin, digest mismatch and lookalike stub functions all fail capability probes and resolve to `PARTIAL_NO_R14` with specific `missingCapabilities` / `reasonCodes`.
-- **Component versions & capability differences**: `CAPABILITY_MATRIX.md` and `CAPABILITY_MATRIX.json` list exact component version (`0.1.0-alpha.12`), commit (`56fd42b0...`), six module LF SHA-256s, six capability probe outcomes, R14 vs manual behavioral differences and lockfile/SDK non-upgrade rationale.
+### 5.2 Real interaction video
 
-## NOT_RUN / NOT_APPLICABLE / boundary items (never inferred PASS)
+- File: `browser/task-chat-interaction-zh.mp4`
+- Bytes: `662106`；SHA-256: `a7f6f853dacd2fbab2f380f2045518e56e844194a1d2bd24bb7645d05deb5af6`
+- Verified container/codec (ffprobe): H.264 (`h264`), `yuv420p`, resolution `1360x1060`, duration **10.44 seconds** (`10.440000`), non-empty decoded frames verified by extracting frame at 9s and viewing it (frame shows real Chinese `PARTIAL_NO_R14` manual-entry state — consistent with the last phase of the recording).
+- Recorder: Playwright native `record_video_dir` recording of the browser session (steps: Chinese comma two cards -> missing-fields gate -> field fill & real TaskPort confirm & duplicate click -> cross-day source summaries -> revoked UI projection -> `PARTIAL_NO_R14` manual card creation), encoded to MP4 via `system ffmpeg (from PATH) libx264 yuv420p mp4`.
+- Machine interaction log: `browser/BROWSER_INTERACTION_LOG.json` records each real step with timestamp, observed DOM counts, physical `TaskPort` create counts (proving duplicate click caused 0 extra creates), screenshot SHA-256 and final video SHA-256. Cross-check script asserts every `INTERACTION_TRACE.json` browserEvidence hash equals these files.
 
-| Item | Status | Reason / evidence |
+## 6. R14.1 component versions & capability differences
+
+See `CAPABILITY_MATRIX.md` and `CAPABILITY_MATRIX.json`:
+- Exact commit `56fd42b0203c93d3543e8453c462e7eb2dfd6a79`, package version `0.1.0-alpha.12`; all **9** transitive-closure modules listed with exact LF git-blob SHA-256s (mandatory).
+- All **6** capabilities have positive & negative behavioral probes (table of exact probe inputs/expectations in `CAPABILITY_MATRIX.md`), stateless zero-cache verification and snapshotted executable `fns`.
+- Real R14.1 modules were executed both in Node consumer tests and inside Chromium browser bundle (`CONNECTED_R14_1` green banner in screenshots 01–05); `r14: null` manual mode also executed in browser (`PARTIAL_NO_R14` yellow banner in screenshot 06).
+- Lockfiles and DomainHarness SDK version (`0.11.11`) unchanged. Upstream `docs/r14/adoption.md` still lists external adoption `PENDING_EXTERNAL`; F01 supplies consumer verification evidence, not independent qualification.
+
+## 7. NOT_RUN / pending independent gates (never self-signed)
+
+| Item | Status | Reason |
 |---|---|---|
-| Real browser screenshots (`交互录像或截图` 中的截图) | **NOT_RUN(no real browser session launched)** | No browser automation session was launched by F01 builder. Logic-level state transition trace is recorded in `INTERACTION_TRACE.json` (`kind: 'LOGIC_INTERACTION_TRACE'`), and Web view/component logic is covered by `view.test.ts` + Vite production build. Real Chrome screenshots/journeys are explicitly owned by R11-H01 (#795) and R11-J01 (#798). |
-| Real browser interaction video recording | **NOT_RUN(no real browser session launched)** | Same as above; not replaced by fabricated images. |
-| Independent source Review (`review_policy: required`, non-builder context) | **NOT_RUN** | Builder must not self-sign review (`PROJECT_OVERRIDES.md`). Draft PR left open and unmerged for independent review. |
-| Independent validation `concern` (`validation_owner: independent-validator`) and Hidden Validation | **NOT_RUN** | Held-out/independent gates belong to independent validator / V01; builder never executes or tunes to hidden validation. |
-| Remote Woodpecker pipeline result on final pushed SHA | **NOT_RUN_AT_EVIDENCE_COMMIT_TIME** | Local gates above are real local runs. Woodpecker remote result, if triggered on push, is read back separately on GitHub/PR and never inferred from local PASS. |
-| Host route registration, Host SQLite/DomainHarness persistence wiring, real installation package execution | **NOT_APPLICABLE_TO_F01_WRITE_SET** (owned by G01 #794) | F01 intentionally ships pure consumer state machine + React panel + adapter inside its four allowed directories and does not edit `apps/tally-host/**` or `engineering/index.tsx`. |
-| GPU, real 1.8B training, model quality, sealed Test, production cutover, PR merge, closeout | **NOT_RUN / NOT_AUTHORIZED** | Outside F01 scope and forbidden by task contract. |
+| Independent re-review (`独立复审`) of Round-2 HEAD | **NOT_RUN (requested)** | Requested explicitly on Draft PR #805 and Issue #793 via re-review request comments; only non-builder independent reviewer can sign PASS. |
+| Independent `concern` validation / Hidden Validation | **NOT_RUN** | Owned by `independent-validator` / release gate. |
+| Remote Woodpecker on Round-2 pushed HEAD | **Pending read-back after push** | New HEAD triggers new Woodpecker run; read from GitHub `ci/woodpecker/pr/ci` status context. Round-1 pipeline #1175 `SUCCESS` on `cd6733f5` is historical only and never overrides review FAIL or transfers to new HEAD. |
+| Merge / release / production deploy | **NOT_RUN / NOT_AUTHORIZED** | PR #805 remains Draft and unmerged; merge requires independent gates and Owner approval. |
+| Host route/DB wiring (G01 #794), workspace integration (H01 #795), GPU/training/sealed Test | **NOT_APPLICABLE to F01 write set / NOT_RUN** | F01 deliberately stays inside its 4 directories and exports pure state machine + real-port UI for G01/H01 to wire. |
 
-## Reusable feedback (consumer -> Domain Elements / upstream R14)
+## 8. Reusable feedback / TASK_LEARNING (with applicability conditions)
 
-Reusable lessons with exact applicability conditions (apply to G01/H01 consumers of R14.1 pure functions; they are not evidence of other domains' correctness):
+`TASK_LEARNING`:
+1. **Bilingual chat segmentation must treat Chinese full-width comma `，` and standalone English conjunction `and` as intent boundaries** while keeping R14 `span` contiguous over raw `[0, text.length]` and avoiding splitting inside words (`\s+and\s+`). Applicability: Tally project chat intent routers and any R14 `planRoutes` consumer in Chinese/English mixed projects.
+2. **Revocation and memory archival must be triple-scoped (`userId`, `grantId`, `epoch`) and tombstones may only be created for verified existing source records**: global `messageId` string blacklists permit cross-user revocation (same `messageId` reused by another user) and ID pre-poisoning. Applicability: any ACL-bound chat/memory reducer, and G01 when mapping Host ACL projections to `revokeSourceRef`.
+3. **Capability verification of pure libraries needs two-sided probes on EVERY named capability, all transitive module digests, and stateless/snapshot binding**:
+   - a stub returning `{selectedRefs:[]}` or `valid:false` passes single canned checks; pair positive with negative probes (revoked `sourceRefs`, `CLOSED` guard, `FORBIDDEN_FIELD` vs `INTENT`, `SHAPE` throw);
+   - hashing only entry files misses dependency tampering (`fields.mjs`/`graph.mjs`/`dag.mjs`); pin the full transitive import closure;
+   - WeakMap caches of mutable reports allow mutation of cached results or bindings; stateless verification (~10–30 ms per batch of calls, negligible compared to any Task work) + frozen reports + calling the exact snapshotted refs removes cache penetration and TOCTOU completely. Applicability: F01 consumers G01/H01 loading R14 in Host or browser.
+4. **When bypassing a pure state reducer (`reduceProposal`) in a manual fallback, never leave a parallel document stale**: keep fallback document `values`/`fieldSources` synced (reset to `draft` and drop stale preview `review`), or rebuild draft from `values` before re-entering the reducer, and tag each result with the mode that ACTUALLY executed rather than the card's creation mode. Applicability: any dual-mode reducer adapter.
+5. **Async side-effect ports must be awaited before state consumption and UI must pass real ports**: consuming optimistically before `await` causes unrecoverable consumed cards on network rejection; synchronous re-entrancy locks (`busyRef`) are needed in addition to React state `disabled` because two synchronous `.click()` events fire before React re-renders. Applicability: G01 Host TaskPort and H01 workspace buttons.
+6. **Evidence generators should assert their own narrative**: build `INTERACTION_TRACE.json` by asserting every recorded return code/status on real objects in the same state (never assembling hand-written steps against a discarded temporary state), cross-reference media by recomputed SHA-256, inspect screenshots/video frames visually, and scrub binary/browser absolute paths from tool metadata. Applicability: all R11 evidence receipts.
 
-1. **Segment spans must cover `[0, text.length]` contiguously including separators** (`span[i].start === span[i-1].end`). Splitting on delimiters and trimming content for `fragment` is fine, but passing trimmed-only non-contiguous spans throws `SEGMENT`. Applicability: any consumer calling `planRoutes` on natural language strings with `；` / punctuation.
-2. **`reduceProposal` schema uses per-property `required: true`** and rejects extra keys on the `schema` root object (`fields.mjs` `shape()`). Keep UI metadata (`label`, `options`, `fields` list) outside `schema.properties` objects passed in `policy.schema`. Also, `edit` responses include `REQUIRED` entries in `issues` for other still-empty required fields — filter `code !== 'REQUIRED'` when deciding whether an incremental field edit was accepted. Applicability: incremental multi-field forms on R14 proposals.
-3. **`planMemory` conflict and merge keys use `(scope, subject, key, kind)`**, `byId` requires unique `id` without `@` ambiguity (since `parseRef` splits on `@`), and `sourceRefs` IDs matching record IDs in the same batch trigger `VERSION_MISMATCH` checks. For versioned daily summaries use `id = <unique per version summaryId>` (no `@`), `subject = summaryId`, `key = localDate`, `kind = 'inference'` (never `'fact'` for unverified summaries), `scope = user|project|version` (shared scope for all candidates so `OUT_OF_SCOPE` never misfires), and keep `sourceRefs` pointing to message/source IDs distinct from summary IDs. Pass withdrawn summary IDs and revoked message IDs in `revokedRefs` so `REVOKED` and `SOURCE_REVOKED` compose naturally. Applicability: any consumer adapting `planMemory` to partitioned summaries.
-4. **Windows checkout CRLF breaks naive raw-file SHA-256 pinning of LF git blobs**: normalize `CRLF -> LF` (or hash via `git show <commit>:<path>` / git blob hash) and document the canonical byte basis. Applicability: cross-repo source pinning on Windows builders.
-5. **Web runtime-gate and built-bundle gate constraints**: `runtime-gate.mjs` rejects `@kaicreator/*` imports other than static root DomainHarness in business `src`, rejects dynamic `import(expr)` and machine paths, and `checkWebDist` rejects **any** `@kaicreator/` substring inside emitted JS chunks (even non-import display strings). Avoid npm-scope display literals in Web-imported business strings and use relative imports to Tally contracts (as existing `continuity/intent.ts` and `ConversationPage.tsx` do). Applicability: any Web + business cross-package TS feature on `version/v2.2.0`.
-6. **Fresh-worktree pnpm setup without lockfile changes**: pass `HTTP_PROXY`/`HTTPS_PROXY` (`127.0.0.1:10808` locally) and use `pnpm install --lockfile=false --node-linker=hoisted` plus the pinned DH 0.11.11 vendor tarball (`dist/vendor/kaicreator-domain-harness-0.11.11.tgz`, SHA-256 `5ea2a438...`) for packages declaring `file:dist/vendor/...`. Default isolated linker hides transitive `esbuild` from `tsc` on existing web tests. Applicability: Windows local builders running Web/Host tests in fresh R11 worktrees without touching lockfiles.
-7. **Keep sparse-checkout CI green without faking R14**: when tests optionally consume an external repo checkout, register extra real-R14 tests conditionally (`if (hasVerifiedR14) test(...)`) rather than `t.skip()`, and never inject fake modules under an R14 label. Verified locally that both modes (`43/43` with R14, `26/26` without R14) report `skipped: 0` and `verify.mjs --ci` returns `CI_SOURCE_CHECKS_PASSED`.
-
-## Rollback / isolation per L3
-
-If F01 is not accepted: stop consuming `r11` exports and `r11/chat` panel (nothing in existing pages imports them yet — no production or legacy entry point was switched). Original R10 manual project flows and old locks remain untouched. Unaccepted outputs are isolated to the four F01 directories; no old lock or frozen assertion was modified. Revert is a clean revert of the F01 PR without touching migrated data because F01 writes no persistent store.
+These lessons apply to F01 remediation and R14.1 consumers in Tally; they do not certify other nodes' behavior.

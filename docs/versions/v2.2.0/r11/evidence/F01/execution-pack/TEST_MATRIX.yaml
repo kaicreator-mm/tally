@@ -1,86 +1,106 @@
 schema: tally-r11-jit-test-matrix-v1
 task_id: R11-F01
-source_sha: 4791d937dfec3cfe2f9965ade6209c39f9fe4ea3
-runner: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs" (Node v24.21.0)
-red_first: true
+source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+source_tree: 03555381ed5aae346d3797013e2a82e870e89323
+prior_review_fail_ref: ../REVIEW_HISTORY.md
 red_records:
-  node: ../RED_NODE.txt (exit 1, 3 test files failed ERR_MODULE_NOT_FOUND, 0 passed)
-  web: ../RED_WEB.txt (exit 1, view.test.ts failed ERR_MODULE_NOT_FOUND)
+  round0_original_red_node: ../RED_NODE.txt (exit 1, 3 files ERR_MODULE_NOT_FOUND, 0 pass)
+  round0_original_red_web: ../RED_WEB.txt (exit 1)
+  round2_review_counterexamples_red: '../RED_REVIEW_R1_NODE.txt (exit 1, 70 tests: 43 pass / 27 fail / 0 skipped — all 27 failures are new review counterexamples failing against Round-1 code)'
 matrix:
-- acceptance: 两个意图两张独立待确认卡 / sibling independence
+- review_item: 1 中文逗号/英文 and 双意图拆卡
   tests:
-  - '[manual-fallback (no R14)] two intents in one input produce two independent pending cards'
-  - '[real R14.1 @56fd42b0] two intents in one input produce two independent pending cards'
-  - editing one card never mutates the sibling card (both modes)
-  - re-submitting identical messageId is idempotent and never duplicates cards (both modes)
+  - 'review-regressions.test.mjs: [review1][manual / real R14.1] Chinese comma / English and two cards (+ brand no-split)'
+  - 'browser_runner.py Scenario 1: real mounted Chromium Chinese comma and English and -> 2 cards'
+  status: PASS (RED failed before fix)
+- review_item: 2 强制 userId+grantId+epoch 隔离 / 禁越权撤销与跨 grant 重归档
+  tests:
+  - '[review2][manual & real R14.1] revokeSourceRef cross-user / cross-grant / nonexistent pre-poisoning denied'
+  - '[review2] archiveDailySummary cross-grant re-archive CROSS_GRANT_REARCHIVE + only own triple sources'
+  - '[review2] continueCrossDay user/grant tasks, pendingCards, summaries isolation'
+  status: PASS (RED failed before fix)
+- review_item: 3 R14 六探针 + 9 模块闭包摘要必检 + 缓存不穿透 + planMemory 失败不虚报 connected
+  tests:
+  - 'r14-adversarial.test.mjs: 9-module closure pinned, missing map/missing graph/tampered closure digests rejected'
+  - six individual capability mutants + planMemory ignores revocation mutant + assessData SHAPE swallowing mutant
+  - 'cache non-penetration: frozen report mutation + in-place bindings/digest mutation after cached success'
+  - planMemory runtime throw & hallucinated selectedRefs -> ok:false / R14_PLAN_MEMORY_FAILED / r14Connected:false / PARTIAL_NO_R14 / summaries:[]
+  status: PASS (5/5 RED failed before fix)
+- review_item: 4 R14/手动切换 values/r14Doc 同步、手动始终可用且连接真实
+  tests:
+  - '[review4] R14 -> manual -> R14 keeps values/r14Doc deep-equal and maxSteps 48 (never stale 24)'
+  - '[review4] manual-created card later handled by R14 and manual confirm reporting r14Connected false'
+  - 'browser_runner.py: R14 -> PARTIAL_NO_R14 -> manual card -> CONNECTED_R14_1 banner transitions'
+  status: PASS (RED failed before fix)
+- review_item: 5 TaskPort async / UI 必传真实 port / 无 port 不伪造 / 异步失败不消费
+  tests:
+  - '[review5][manual & real R14.1] confirmProposal returns Promise; no port -> TASK_PORT_REQUIRED + pending'
+  - async port rejection TASK_PORT_FAILED + pending + retry success; invalid return rejected; sync port works; OPEN_EXISTING requires openExisting
+  - 'browser_runner.py: real async port in Chromium; rapid double synchronous click -> exactly 1 create call; failNext async rejection leaves card pending in DOM; missing taskPort shows TASK_PORT_REQUIRED with zero openedTask'
+  status: PASS (6/6 unit RED failed before fix; UI browser verified)
+- review_item: 6 真实组件挂载交互 + 中文截图/录像
+  tests:
+  - 'component-mount.test.mjs: esbuild real bundle + Chromium createRoot mount + 13 Playwright assertion groups (runs inside F01 *.test.mjs and verify.mjs --task R11; 0 skipped)'
+  - browser/screenshots/01..06 Chinese PNGs (visually inspected)
+  - browser/task-chat-interaction-zh.mp4 (H.264 yuv420p 1360x1060, ~10.44s, ffprobe verified; frame extracted and visually inspected)
+  - browser/BROWSER_INTERACTION_LOG.json (real DOM steps, screenshots and video SHA-256)
+  status: PASS (screenshots/video now real artifacts, no longer NOT_RUN)
+- review_item: 另修 OPEN_EXISTING 可见性和真实 phase/status
+  tests:
+  - '[open-existing][manual & real R14.1] active/running target -> receipt phase active status running; confirm with visibleTasks:[] -> TARGET_NOT_VISIBLE and no port open call; completed target keeps completed status; live revision 7 passed'
+  status: PASS (RED failed before fix)
+- review_item: 另修 NaN 时间
+  tests:
+  - '[NaN-time] NaN, +/-Infinity, -1, 1.5, string and undefined now rejected everywhere with state unchanged and 0 port calls; NaN expiresAt fails closed; localDateOf(NaN) throws'
+  status: PASS (RED failed before fix)
+- review_item: 另修撤权 UI 投影
+  tests:
+  - 'view.test.ts: revoked auth UI projection test (effectiveStatus revoked, disabled, canWithdraw false)'
+  - 'browser_runner.py Scenario 4 + screenshot 05: revoked banner, data-auth-revoked=true, all writes disabled, zero summary rows'
   status: PASS
-- acceptance: 重复确认只打开正确 Task / 幂等与目标身份正确
+- review_item: 另修 message/entryId 碰撞
   tests:
-  - duplicate confirm opens only its own Task once (both modes; 3 confirms -> 1 physical create per card; B opens B's own task & values)
-  - continue/open intent opens the original Task identity, never duplicates it (both modes)
-  - invisible (unauthorized) target is never opened or replaced by a new task (both modes)
+  - '[collision] cross-user same messageId independent; chat messageId manual:entry-X revocation does not touch manual entryId entry-X card; entryId 123 / empty rejected'
+  status: PASS (RED failed before fix)
+- review_item: 另修错误 INTERACTION_TRACE
+  tests:
+  - 'capture-browser-evidence.mjs assertion-verified trace: step 8 uses real pending manual card existing in state -> ok:false code AUTH_REVOKED cardStatus invalidated; cross-referenced media hashes verified'
   status: PASS
-- acceptance: 补字段后确认 + 禁止权限字段继承 + 过期提议不派发
-  tests:
-  - missing key fields block confirm until filled (both modes)
-  - forbidden / unknown fields (token, role, approved, execute) are rejected atomically (both modes)
-  - expired proposal is never dispatched, even if clock moves back or fields are filled later (both modes; now === expiresAt boundary)
-  status: PASS
-- acceptance: 跨日可续 + 按日有来源摘要 + 摘要非权威
-  tests:
-  - cross-day continuation finds yesterday's clues and unfinished pending work with provenance (both modes)
-  - re-archiving a day supersedes its previous summary version (no duplicate clues) (both modes)
-  - timeZone partition is part of summary identity
-  - localDateOf partitions by explicit IANA timeZone, not server-local clock
-  status: PASS
-- acceptance: 撤权失效 + 授权切换 + 项目隔离 / 版本切换
-  tests:
-  - revoked authorization immediately invalidates pending cards and blocks memory retrieval (both modes)
-  - switching grant epoch (after revoke/re-auth) never reuses old authorization or old-epoch summaries (both modes)
-  - project isolation and version switch never mix cards or memory (both modes)
-  status: PASS
-- acceptance: 支持撤回 + 来源撤权
-  tests:
-  - source revocation and summary withdrawal remove clues and block source proposals (both modes)
-  - withdrawSummary is idempotent for owner and removes summary from retrieval (both modes)
-  status: PASS
-- acceptance: 无 R14 明确部分完成 + 确定性手动入口
-  tests:
-  - no R14 bindings -> explicit PARTIAL_NO_R14 (never silently reported as full)
-  - missing one required R14 export -> PARTIAL_NO_R14 with named missing capability
-  - wrong R14 commit pin is rejected even if all function names exist
-  - mismatched module digest is rejected (tampered or unverified R14 source)
-  - lookalike stub functions that fail behavioral probes are not treated as R14
-  - manual entry fallback works and reports PARTIAL_NO_R14 without R14 bindings
-  - deterministic manual entry is always available, idempotent and confirmation-gated (both modes)
-  - manual entry remains available and deterministic while R14 capability is partial
-  - manualEntryFields exposes deterministic schema fields (web view)
-  status: PASS
-- acceptance: R14.1 实际导出与兼容性核验（六能力）
-  tests:
-  - R14.1 pin is the exact Domain Elements implementation commit from L2/README
-  - real Domain Elements R14.1 @56fd42b0 passes all capability and behavioral probes (also calls validateTemplate and assessData)
-  - conditional real-R14 variants of all core flow tests (17 tests registered when digest-verified R14.1 modules are present; omitted from registration, never skipped, when absent so CI sparse checkout stays green with skipped=0)
-  status: PASS_LOCAL_REAL_R14 / PASS_CI_SPARSE_MANUAL_MODE
-- acceptance: Web 组件与视图模型测试 / 生产构建 / 运行时闭包门禁
-  command:
-  - npm --prefix apps/tally-web test
-  - npm --prefix apps/tally-web run build
-  - npm run verify:runtime
-  - node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist
+- review_item: 既有 AC5 合同与公共回归
   counts:
-    web_test:
-      discovered: 189
-      passed: 189
+    f01_all_with_real_r14:
+      discovered: 72
+      passed: 72
       failed: 0
       skipped: 0
-      note: 184 baseline + 5 new r11/chat/view.test.ts tests
-    build: PASS
-    runtime_gate_source: ok=true, findings=[]
-    runtime_gate_web_dist: ok=true, findings=[]
+    f01_without_r14_simulated:
+      discovered: 41
+      passed: 41
+      failed: 0
+      skipped: 0
+    web_test:
+      discovered: 190
+      passed: 190
+      failed: 0
+      skipped: 0
+    verify_r11_full_node:
+      discovered: 96
+      passed: 96
+      failed: 0
+      skipped: 0
+    business_suite:
+      discovered: 196
+      passed: 196
+      failed: 0
+      skipped: 0
+    a02:
+      discovered: 38
+      passed: 38
+      failed: 0
+      skipped: 0
+    r10:
+      discovered: 36
+      passed: 36
+      failed: 0
+      skipped: 0
   status: PASS
-- acceptance: 交互录像或截图
-  artifacts:
-  - INTERACTION_TRACE.json (deterministic logic-level interaction trace of actual state transitions)
-  screenshots: NOT_RUN(no real browser session launched in builder environment)
-  video_recording: NOT_RUN(no real browser session launched in builder environment; real Chrome journeys are owned by H01/J01)

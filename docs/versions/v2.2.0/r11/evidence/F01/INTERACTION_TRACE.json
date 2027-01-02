@@ -1,30 +1,36 @@
 {
-  "schemaVersion": 1,
-  "kind": "LOGIC_INTERACTION_TRACE",
-  "browserScreenshot": "NOT_RUN",
-  "browserVideo": "NOT_RUN",
-  "reason": "No real browser session was launched in this builder environment; real Chrome journey and screenshots belong to R11-H01 / R11-J01. Trace below records actual function inputs and state transitions from the consumer state machine.",
+  "schemaVersion": 2,
+  "kind": "VERIFIED_INTERACTION_TRACE",
+  "generatedAt": "2027-01-02T04:34:57.706Z",
+  "description": "Assertion-verified consumer state-machine trace plus references to real Chromium component mount screenshots and MP4 video (browser/BROWSER_INTERACTION_LOG.json).",
+  "r14ConnectedInLogicTrace": true,
   "steps": [
     {
       "step": 1,
-      "action": "init",
+      "action": "createChatState",
       "projectId": "p1",
       "versionId": "v1",
+      "userId": "u1",
+      "grantId": "grant-1",
+      "epoch": 1,
       "proposalCount": 0
     },
     {
       "step": 2,
-      "action": "submitChatInput",
-      "input": "用中缅语料训练 8 步；导入 MM-Dict 作为 FIT",
+      "action": "submitChatInput:zh-comma-two-intents",
+      "text": "帮我微调模型，导入 MM-Dict 作为 FIT",
       "cards": [
         {
-          "proposalId": "prop_59ee4a1ce1753af001efe21d830c8c30",
+          "proposalId": "prop_9f790d32f1b5ef52855b1862aa6f4d29",
           "templateId": "train",
           "status": "pending",
-          "missingFields": []
+          "missingFields": [
+            "direction",
+            "maxSteps"
+          ]
         },
         {
-          "proposalId": "prop_7e259f8869159017e051745d29e499e0",
+          "proposalId": "prop_2e81522ad56859f9dd822fa88cba8110",
           "templateId": "intake",
           "status": "pending",
           "missingFields": []
@@ -35,46 +41,147 @@
     },
     {
       "step": 3,
-      "action": "duplicateConfirmCardA",
-      "firstTaskId": "task_a34ea8c15df218e9b5985930",
-      "secondTaskId": "task_a34ea8c15df218e9b5985930",
-      "secondDuplicate": true,
-      "physicalCreateCallsForA": 1
+      "action": "fillProposalFields:cardA",
+      "proposalId": "prop_9f790d32f1b5ef52855b1862aa6f4d29",
+      "values": {
+        "goal": "帮我微调模型",
+        "direction": "zh-my",
+        "maxSteps": 16
+      },
+      "missingFields": [],
+      "r14Connected": true
     },
     {
       "step": 4,
-      "action": "confirmCardB",
-      "taskId": "task_27130d6a05bd3372fff6389f",
-      "distinctFromA": true,
-      "purpose": "FIT"
+      "action": "duplicateConfirm:cardA",
+      "proposalId": "prop_9f790d32f1b5ef52855b1862aa6f4d29",
+      "firstTaskId": "task_c01628d9803018f99d8f1333",
+      "duplicateTaskId": "task_c01628d9803018f99d8f1333",
+      "physicalCreatesForA": 1,
+      "cardStatus": "consumed"
     },
     {
       "step": 5,
-      "action": "archiveDailySummary",
-      "summaryId": "sum_a89e6105e0a1727a94890bc4fb57b8ed",
-      "localDate": "2026-03-01",
-      "sourceRefs": [
-        "m-demo"
-      ],
-      "clueOnly": true,
-      "authoritative": false
+      "action": "confirm:cardB",
+      "proposalId": "prop_2e81522ad56859f9dd822fa88cba8110",
+      "taskId": "task_efb76c517442a84398e29350",
+      "distinctFromCardA": true,
+      "values": {
+        "source": "MM-Dict",
+        "purpose": "FIT"
+      }
     },
     {
       "step": 6,
-      "action": "continueCrossDayNextDay",
-      "ok": true,
-      "summaries": 1,
+      "action": "archiveDailySummary:day1",
+      "summaryId": "sum_269621c3efeb84a60dc9e1cb21858d59",
+      "partition": {
+        "userId": "u1",
+        "projectId": "p1",
+        "versionId": "v1",
+        "localDate": "2026-03-01",
+        "timeZone": "UTC",
+        "grantId": "grant-1",
+        "grantEpoch": 1,
+        "key": "u1|p1|v1|2026-03-01|UTC|grant-1|1"
+      },
       "sourceRefs": [
-        "m-demo"
+        "trace-msg-1"
+      ],
+      "clueOnly": true,
+      "authoritative": false,
+      "status": "active"
+    },
+    {
+      "step": 7,
+      "action": "continueCrossDay:day2",
+      "today": "2026-03-02",
+      "summaryIds": [
+        "sum_269621c3efeb84a60dc9e1cb21858d59"
+      ],
+      "summarySourceRefs": [
+        "trace-msg-1"
       ],
       "cluesOnly": true
     },
     {
-      "step": 7,
-      "action": "confirmWithRevokedAuth",
+      "step": 8,
+      "action": "confirmWithRevokedAuth:realPendingCard",
+      "proposalId": "man_db68ca0a18420ca2230234df3de00cd2",
+      "proposalExistedBeforeConfirm": true,
       "ok": false,
-      "code": "PROPOSAL_NOT_FOUND",
-      "physicalCreateCallsTotal": 2
+      "code": "AUTH_REVOKED",
+      "cardStatus": "invalidated",
+      "physicalCreateCallsUnchanged": true
+    },
+    {
+      "step": 9,
+      "action": "confirmExpiredProposal:realExpiredCard",
+      "proposalId": "prop_9e88a81f87a1731fa2940d9c0f0ca3fb",
+      "code": "PROPOSAL_EXPIRED",
+      "status": "expired"
+    },
+    {
+      "step": 10,
+      "action": "manualFallback:createManualProposal",
+      "proposalId": "man_a7c81883ef0f1da86032202a2c4fee2d",
+      "completion": "PARTIAL_NO_R14",
+      "r14Connected": false,
+      "manualEntryAvailable": true
     }
-  ]
+  ],
+  "browserEvidence": {
+    "artifactDir": "browser/",
+    "interactionLog": "browser/BROWSER_INTERACTION_LOG.json",
+    "video": {
+      "file": "task-chat-interaction-zh.mp4",
+      "bytes": 662106,
+      "sha256": "a7f6f853dacd2fbab2f380f2045518e56e844194a1d2bd24bb7645d05deb5af6",
+      "encodingNote": "system ffmpeg (from PATH) libx264 yuv420p mp4"
+    },
+    "screenshots": [
+      {
+        "file": "browser/screenshots/01-zh-two-intent-comma-cards.png",
+        "captionZh": "中文逗号双意图拆成两张独立待确认卡（真实组件挂载）",
+        "sha256": "e3f49c987f9a859072a96e42c110dfe2d173d76395fbd220a17bcd3b863bd453",
+        "bytes": 66099
+      },
+      {
+        "file": "browser/screenshots/02-zh-missing-fields.png",
+        "captionZh": "缺少关键字段时禁用确认，提示先补全必填字段",
+        "sha256": "a601d0e0475586a30fc698ed8dad5542ac67844978d3778592daa6582cc3f78d",
+        "bytes": 68918
+      },
+      {
+        "file": "browser/screenshots/03-zh-confirmed-real-port.png",
+        "captionZh": "补全字段后经真实异步 TaskPort 打开 Task（幂等，不重复创建）",
+        "sha256": "bb75dc7ecfc059f843f5d0b659430235544d39084d7ad9fda0c29f9fe8f98c8c",
+        "bytes": 66193
+      },
+      {
+        "file": "browser/screenshots/04-zh-cross-day-summaries.png",
+        "captionZh": "跨日续接：按日有来源的线索摘要（非任务状态/审批/训练指令）",
+        "sha256": "a764ca388b2b6c0fc699383e32acf0fd2de7aa39d1cb7efc3e4712890b4db675",
+        "bytes": 79479
+      },
+      {
+        "file": "browser/screenshots/05-zh-revoked-ui-projection.png",
+        "captionZh": "撤权后的界面投影：红色撤权警示、全部写操作禁用、摘要不可见",
+        "sha256": "949adfe4e330c7f3576baf09ea5f40f52d51d133d9eba0720c1c4ca77f24e9d0",
+        "bytes": 65021
+      },
+      {
+        "file": "browser/screenshots/06-zh-partial-no-r14-manual.png",
+        "captionZh": "未连接 R14 时明确显示 PARTIAL_NO_R14 部分完成，手动入口仍可用",
+        "sha256": "feaab4e0ece14c6e5544520ab038680118c1f4d03a34ef5d389d1c4c647f27b5",
+        "bytes": 56717
+      }
+    ],
+    "browserChannel": "chrome.exe",
+    "realBrowserAssertionsPassed": 6,
+    "sourceCommit": "15b4e4af7a693266f8a5504a8cf3653a688fe534"
+  },
+  "sourceSha": "15b4e4af7a693266f8a5504a8cf3653a688fe534",
+  "sourceTree": "03555381ed5aae346d3797013e2a82e870e89323",
+  "reviewHistoryRef": "REVIEW_HISTORY.md (Round-1 FAIL preserved; Round-1 candidate 4791d937)"
 }

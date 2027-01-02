@@ -1,63 +1,84 @@
 schema: tally-r11-jit-failure-matrix-v1
 task_id: R11-F01
-source_sha: 4791d937dfec3cfe2f9965ade6209c39f9fe4ea3
-policy: Original failures are preserved verbatim (sanitized of machine absolute paths) and never overwritten by later PASS.
+source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+policy: Original RED and Round-1 review FAIL are preserved verbatim and never overwritten by later PASS.
 failures:
-- id: RED-01-NODE
-  stage: red
+- id: REVIEW-R1-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: 4791d937dfec3cfe2f9965ade6209c39f9fe4ea3
+  reviewed_head_sha: cd6733f5804a72a059e12a2da8717576b92f709f
+  summary: Independent review failed Round 1 with 6 numbered findings and 6 additional tail findings (segmentation Chinese comma/and, triple isolation on revoke/archive/continue, six probes + 9 closure digests + cache penetration + planMemory connected lie, values/r14Doc mode switch sync, async TaskPort + UI real port + no fabricated create + failure non-consumption, real component mount + Chinese screenshots/video; plus OPEN_EXISTING visibility/phase/status, NaN time, revoked UI projection, message/entryId collision, wrong INTERACTION_TRACE).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1175 SUCCESS on cd6733f5 never overrides this independent review FAIL.'
+- id: RED-01-NODE-R0
+  stage: round0-red
   command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
   exit_code: 1
-  discovered_summary: tests 3 (file-level), pass 0, fail 3, skipped 0
-  cause: ModuleNotFoundError for packages/tally-engineering-business/src/r11/index.ts (implementation intentionally absent after tests written first).
+  counts: file-level tests 3, pass 0, fail 3 (ERR_MODULE_NOT_FOUND)
   evidence: ../RED_NODE.txt
-  repair: Implemented business r11 modules and chat state machine.
-  rerun_result: PASS (43/43 with verified real R14.1; 26/26 manual-only when R14 modules absent).
-- id: RED-02-WEB
-  stage: red
+  rerun_result: PASS (superseded by later Round-1 review FAIL; kept as historical RED)
+- id: RED-02-WEB-R0
+  stage: round0-red
   command: node --experimental-strip-types --test apps/tally-web/src/features/v220/engineering/r11/chat/view.test.ts
   exit_code: 1
-  cause: ERR_MODULE_NOT_FOUND for view.ts (Web view model intentionally absent in RED).
   evidence: ../RED_WEB.txt
-  repair: Implemented view.ts pure view model and TaskChatPanel.tsx.
-  rerun_result: PASS (included in web suite 189/189).
-- id: DEP-03-WEB-LINKER
-  stage: environment-setup
-  command: pnpm --dir apps/tally-web install --lockfile=false --prefer-offline (default isolated node-linker)
-  cause: 'Two environment issues sequentially observed: (1) registry.npmjs.org DNS ENOTFOUND until local proxy 127.0.0.1:10808 env was passed; (2) with default pnpm isolated linker, 12 pre-existing web test files importing transitive esbuild failed tsc resolution because esbuild was not hoisted to root node_modules.'
-  repair: Re-ran pnpm with HTTPS_PROXY=http://127.0.0.1:10808 and --lockfile=false --node-linker=hoisted (same hoisted layout recorded in A01 .modules.yaml). No package.json or lockfile modified.
-  rerun_result: PASS (web tsc --noEmit exit 0, 0 errors; npm --prefix apps/tally-web test 189/189; build exit 0).
-- id: BUG-04-CRLF-DIGEST
-  stage: first-r14-integration-run
-  symptom: hasRealR14 was false although Domain Elements checkout existed; only 26 manual-mode tests registered.
-  root_cause: Windows checkout files in de-r14-task-router-k3 had CRLF line endings on disk while git blobs at 56fd42b0 store LF, so raw on-disk byte SHA-256 differed from pinned blob SHA-256.
-  verification: git diff 56fd42b0 HEAD -- packages/ is empty; after normalizing CRLF to LF, all six SHA-256 matched pinned values exactly.
-  repair: Hash LF-normalized UTF-8 text in test loader and documented canonical LF git-blob digest basis in r14.ts and CAPABILITY_MATRIX.md.
-  rerun_result: PASS (real R14.1 bindings verified and loaded).
-- id: BUG-05-R14-SEGMENT
-  stage: first-real-r14-run
-  symptom: 'With real R14.1 loaded, 21 real-R14 tests failed: card.r14Connected false (PLAN_ROUTES_RUNTIME_FAILED) and subsequent confirm PROPOSAL_REJECTED due to missing r14Doc.'
-  root_cause: segmentText computed span[i].start from ranges[i-1][1] (end of prior content before separator) instead of ranges[i][0] (start of current content = boundary after separator), making part i-1 span [0,12] and part i span [11,29] overlap at index 11. R14 planRoutes correctly rejected non-contiguous coverage with TypeError code SEGMENT.
-  repair: Fixed span start to ranges[i][0] so spans are contiguous over [0, text.length] ([0,12] and [12,29]). Also fixed one test file missing confirmProposal import (test authoring bug, not an assertion weakening).
-  evidence_note: Preserved in this record per L3 requirement to retain original failure and repair rerun; Node TAP output of that run was captured in session log before overwrite.
-  rerun_result: PASS (43/43 with real R14.1, 0 skipped).
-- id: TS-06-STRICT-TYPES
-  stage: typecheck
-  symptom:
-  - TS2322 string not assignable to branded Id when constructing TaskKey.
-  - TS2379 exactOptionalPropertyTypes mismatch passing optional r14 into memory.ts activeSummariesFor parameter.
-  - TS6196 unused ProposalCard type import in view.ts (and temporary unused local).
-  repair: Construct TaskKey via parseTaskKey (runtime validated + branded TaskKey return), widened internal parameter optional types to include undefined, removed unused imports/locals.
-  rerun_result: PASS (tsc --noEmit -p business tsconfig exit 0; web tsc exit 0; contracts tsc exit 0; strict targeted flags on r11/index.ts exit 0).
-- id: ENV-07-R10-INITIAL
-  stage: regression
-  command: node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs"
+  rerun_result: PASS
+- id: R1-SEGMENT-COMMA
+  stage: review-discovery
+  root_cause: segmentText delimiter regex omitted Chinese comma and English and
+  fix: Added ， and \s+and\s+ to delimiters keeping contiguous spans
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: R1-CROSS-GRANT-REVOKE-ARCHIVE
+  stage: review-discovery
+  root_cause: revokeSourceRef lacked owner/grant checks and accepted nonexistent IDs; archiveDailySummary aggregated across grants and superseded by non-grant partition key; continueCrossDay tasks unscoped by user/grant
+  fix: Triple-isolated revocation/aggregation/supersede, existing-source requirement, CROSS_GRANT_REARCHIVE guard and triple-scoped source revocation
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: R1-R14-PROBE-DIGEST-CACHE-MEM
+  stage: review-discovery
+  root_cause: Only 3 of 6 capabilities probed; 6 digests optional; WeakMap cached mutable reports by object identity only; planMemory catch returned candidates while reporting connected=true
+  fix: 6 two-sided probes, mandatory 9 closure digests, stateless verification with snapshotted fns + frozen reports, fail-closed R14_PLAN_MEMORY_FAILED
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: R1-MODE-SYNC-DESYNC
+  stage: review-discovery
+  root_cause: Manual fill did not update r14Doc.values; fill/confirm reported creation-time connection status
+  fix: Bidirectional values/r14Doc synchronization and per-operation truthful mode/completion flags
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: R1-SYNC-PORT-FABRICATION
+  stage: review-discovery
+  root_cause: confirmProposal sync, TaskPort sync-typed, missing taskPort fabricated TASK_CREATED, async rejection consumed card, UI omitted taskPort
+  fix: async confirmProposal awaiting real required taskPort, TASK_PORT_REQUIRED/TASK_PORT_FAILED without consumption, UI taskPort required + busyRef re-entrancy guard
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: RED-R2-27-COUNTEREXAMPLES
+  stage: round2-red-before-code-fix
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
   exit_code: 1
-  counts: tests 13, pass 5, fail 8 (8 files failing to load), skipped 0
-  cause: Fresh worktree had no apps/tally-host/node_modules, so apps/tally-host/src imports of @kaicreator/domain-harness failed ERR_MODULE_NOT_FOUND before test execution. F01 does not touch apps/tally-host.
-  repair: Copied pinned kaicreator-domain-harness-0.11.11.tgz into gitignored apps/tally-host/dist/vendor/ (SHA-256 verified 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3 per PROJECT_OVERRIDES) and installed with pnpm install --lockfile=false --node-linker=hoisted. No lockfile or tracked host file changed.
-  rerun_result: PASS (36/36 tests, exit 0).
-- id: NOTRUN-08-BROWSER
-  stage: acceptance
-  command: real Chrome interaction recording / screenshots
-  status: NOT_RUN(no real browser session launched in this builder environment)
-  reason: L3 F01 lists interaction recording or screenshots as evidence while builder instruction and honest-status rules forbid fabricating or inferring screenshots. Logic-level trace is provided in INTERACTION_TRACE.json and component logic is covered by view + Node tests; real browser journeys belong to H01 and J01.
+  counts: tests 70, pass 43, fail 27, skipped 0
+  note: All 27 failures are the newly added review counterexample tests failing on Round-1 code (initial run crashed at import on missing new export R14_CLOSURE_FILES; test loader was decoupled so each counterexample fails at assertion level for precise RED evidence).
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS (72/72 after remediation including browser mount tests)
+- id: HARNESS-01-ESBUILD-SYNC-PLUGIN
+  stage: browser-harness-bringup
+  cause: esbuild buildSync rejects plugins option (Cannot use plugins in synchronous API calls)
+  repair: Switched builder to async esbuild build() and awaited it at all call sites (fixed an initial string-replace mishap where await was applied to only one call site).
+- id: HARNESS-02-NODE-PATHS-AND-MOUNT
+  stage: browser-harness-bringup
+  cause: react resolution from tests dir needed nodePaths pointing to apps/tally-web/node_modules; initial page waited for [data-r11-chat] before harness mounted a component
+  repair: Added nodePaths and auto-mount on initial harness load plus pageerror capture in open_page.
+- id: HARNESS-03-TEST-SELECTORS
+  stage: browser-harness-bringup
+  cause: Test script queried data-opened-task on article instead of inner p, and manual card lookup used fixed nth(2) instead of semantic data-origin selector
+  repair: Fixed selectors and added data-origin attribute on cards; browser assertions then all 13 groups passed in Chromium.
+- id: EVIDENCE-04-PATH-SCRUB
+  stage: evidence-hygiene
+  cause: Initial capture log embedded full ffmpeg path in encodingNote and Chrome exe path in browserChannel
+  repair: Replaced with non-path labels and re-ran capture so committed JSONs have zero machine paths and trace hashes match final media.
+- id: TS-EOF-WHITESPACE
+  stage: git-diff-check
+  cause: Trailing blank line at EOF in TaskChatPanel.tsx flagged by git diff --cached --check
+  repair: Normalized file ending to single newline before source commit.
