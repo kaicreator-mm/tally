@@ -1,0 +1,63 @@
+schema: tally-r11-jit-failure-matrix-v1
+task_id: R11-F01
+source_sha: 4791d937dfec3cfe2f9965ade6209c39f9fe4ea3
+policy: Original failures are preserved verbatim (sanitized of machine absolute paths) and never overwritten by later PASS.
+failures:
+- id: RED-01-NODE
+  stage: red
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  discovered_summary: tests 3 (file-level), pass 0, fail 3, skipped 0
+  cause: ModuleNotFoundError for packages/tally-engineering-business/src/r11/index.ts (implementation intentionally absent after tests written first).
+  evidence: ../RED_NODE.txt
+  repair: Implemented business r11 modules and chat state machine.
+  rerun_result: PASS (43/43 with verified real R14.1; 26/26 manual-only when R14 modules absent).
+- id: RED-02-WEB
+  stage: red
+  command: node --experimental-strip-types --test apps/tally-web/src/features/v220/engineering/r11/chat/view.test.ts
+  exit_code: 1
+  cause: ERR_MODULE_NOT_FOUND for view.ts (Web view model intentionally absent in RED).
+  evidence: ../RED_WEB.txt
+  repair: Implemented view.ts pure view model and TaskChatPanel.tsx.
+  rerun_result: PASS (included in web suite 189/189).
+- id: DEP-03-WEB-LINKER
+  stage: environment-setup
+  command: pnpm --dir apps/tally-web install --lockfile=false --prefer-offline (default isolated node-linker)
+  cause: 'Two environment issues sequentially observed: (1) registry.npmjs.org DNS ENOTFOUND until local proxy 127.0.0.1:10808 env was passed; (2) with default pnpm isolated linker, 12 pre-existing web test files importing transitive esbuild failed tsc resolution because esbuild was not hoisted to root node_modules.'
+  repair: Re-ran pnpm with HTTPS_PROXY=http://127.0.0.1:10808 and --lockfile=false --node-linker=hoisted (same hoisted layout recorded in A01 .modules.yaml). No package.json or lockfile modified.
+  rerun_result: PASS (web tsc --noEmit exit 0, 0 errors; npm --prefix apps/tally-web test 189/189; build exit 0).
+- id: BUG-04-CRLF-DIGEST
+  stage: first-r14-integration-run
+  symptom: hasRealR14 was false although Domain Elements checkout existed; only 26 manual-mode tests registered.
+  root_cause: Windows checkout files in de-r14-task-router-k3 had CRLF line endings on disk while git blobs at 56fd42b0 store LF, so raw on-disk byte SHA-256 differed from pinned blob SHA-256.
+  verification: git diff 56fd42b0 HEAD -- packages/ is empty; after normalizing CRLF to LF, all six SHA-256 matched pinned values exactly.
+  repair: Hash LF-normalized UTF-8 text in test loader and documented canonical LF git-blob digest basis in r14.ts and CAPABILITY_MATRIX.md.
+  rerun_result: PASS (real R14.1 bindings verified and loaded).
+- id: BUG-05-R14-SEGMENT
+  stage: first-real-r14-run
+  symptom: 'With real R14.1 loaded, 21 real-R14 tests failed: card.r14Connected false (PLAN_ROUTES_RUNTIME_FAILED) and subsequent confirm PROPOSAL_REJECTED due to missing r14Doc.'
+  root_cause: segmentText computed span[i].start from ranges[i-1][1] (end of prior content before separator) instead of ranges[i][0] (start of current content = boundary after separator), making part i-1 span [0,12] and part i span [11,29] overlap at index 11. R14 planRoutes correctly rejected non-contiguous coverage with TypeError code SEGMENT.
+  repair: Fixed span start to ranges[i][0] so spans are contiguous over [0, text.length] ([0,12] and [12,29]). Also fixed one test file missing confirmProposal import (test authoring bug, not an assertion weakening).
+  evidence_note: Preserved in this record per L3 requirement to retain original failure and repair rerun; Node TAP output of that run was captured in session log before overwrite.
+  rerun_result: PASS (43/43 with real R14.1, 0 skipped).
+- id: TS-06-STRICT-TYPES
+  stage: typecheck
+  symptom:
+  - TS2322 string not assignable to branded Id when constructing TaskKey.
+  - TS2379 exactOptionalPropertyTypes mismatch passing optional r14 into memory.ts activeSummariesFor parameter.
+  - TS6196 unused ProposalCard type import in view.ts (and temporary unused local).
+  repair: Construct TaskKey via parseTaskKey (runtime validated + branded TaskKey return), widened internal parameter optional types to include undefined, removed unused imports/locals.
+  rerun_result: PASS (tsc --noEmit -p business tsconfig exit 0; web tsc exit 0; contracts tsc exit 0; strict targeted flags on r11/index.ts exit 0).
+- id: ENV-07-R10-INITIAL
+  stage: regression
+  command: node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs"
+  exit_code: 1
+  counts: tests 13, pass 5, fail 8 (8 files failing to load), skipped 0
+  cause: Fresh worktree had no apps/tally-host/node_modules, so apps/tally-host/src imports of @kaicreator/domain-harness failed ERR_MODULE_NOT_FOUND before test execution. F01 does not touch apps/tally-host.
+  repair: Copied pinned kaicreator-domain-harness-0.11.11.tgz into gitignored apps/tally-host/dist/vendor/ (SHA-256 verified 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3 per PROJECT_OVERRIDES) and installed with pnpm install --lockfile=false --node-linker=hoisted. No lockfile or tracked host file changed.
+  rerun_result: PASS (36/36 tests, exit 0).
+- id: NOTRUN-08-BROWSER
+  stage: acceptance
+  command: real Chrome interaction recording / screenshots
+  status: NOT_RUN(no real browser session launched in this builder environment)
+  reason: L3 F01 lists interaction recording or screenshots as evidence while builder instruction and honest-status rules forbid fabricating or inferring screenshots. Logic-level trace is provided in INTERACTION_TRACE.json and component logic is covered by view + Node tests; real browser journeys belong to H01 and J01.

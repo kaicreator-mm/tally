@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "kind": "LOGIC_INTERACTION_TRACE",
+  "browserScreenshot": "NOT_RUN",
+  "browserVideo": "NOT_RUN",
+  "reason": "No real browser session was launched in this builder environment; real Chrome journey and screenshots belong to R11-H01 / R11-J01. Trace below records actual function inputs and state transitions from the consumer state machine.",
+  "steps": [
+    {
+      "step": 1,
+      "action": "init",
+      "projectId": "p1",
+      "versionId": "v1",
+      "proposalCount": 0
+    },
+    {
+      "step": 2,
+      "action": "submitChatInput",
+      "input": "用中缅语料训练 8 步；导入 MM-Dict 作为 FIT",
+      "cards": [
+        {
+          "proposalId": "prop_59ee4a1ce1753af001efe21d830c8c30",
+          "templateId": "train",
+          "status": "pending",
+          "missingFields": []
+        },
+        {
+          "proposalId": "prop_7e259f8869159017e051745d29e499e0",
+          "templateId": "intake",
+          "status": "pending",
+          "missingFields": []
+        }
+      ],
+      "tasksCreated": 0,
+      "trainingTriggered": false
+    },
+    {
+      "step": 3,
+      "action": "duplicateConfirmCardA",
+      "firstTaskId": "task_a34ea8c15df218e9b5985930",
+      "secondTaskId": "task_a34ea8c15df218e9b5985930",
+      "secondDuplicate": true,
+      "physicalCreateCallsForA": 1
+    },
+    {
+      "step": 4,
+      "action": "confirmCardB",
+      "taskId": "task_27130d6a05bd3372fff6389f",
+      "distinctFromA": true,
+      "purpose": "FIT"
+    },
+    {
+      "step": 5,
+      "action": "archiveDailySummary",
+      "summaryId": "sum_a89e6105e0a1727a94890bc4fb57b8ed",
+      "localDate": "2026-03-01",
+      "sourceRefs": [
+        "m-demo"
+      ],
+      "clueOnly": true,
+      "authoritative": false
+    },
+    {
+      "step": 6,
+      "action": "continueCrossDayNextDay",
+      "ok": true,
+      "summaries": 1,
+      "sourceRefs": [
+        "m-demo"
+      ],
+      "cluesOnly": true
+    },
+    {
+      "step": 7,
+      "action": "confirmWithRevokedAuth",
+      "ok": false,
+      "code": "PROPOSAL_NOT_FOUND",
+      "physicalCreateCallsTotal": 2
+    }
+  ]
+}

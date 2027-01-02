@@ -1,0 +1,86 @@
+schema: tally-r11-jit-test-matrix-v1
+task_id: R11-F01
+source_sha: 4791d937dfec3cfe2f9965ade6209c39f9fe4ea3
+runner: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs" (Node v24.21.0)
+red_first: true
+red_records:
+  node: ../RED_NODE.txt (exit 1, 3 test files failed ERR_MODULE_NOT_FOUND, 0 passed)
+  web: ../RED_WEB.txt (exit 1, view.test.ts failed ERR_MODULE_NOT_FOUND)
+matrix:
+- acceptance: 两个意图两张独立待确认卡 / sibling independence
+  tests:
+  - '[manual-fallback (no R14)] two intents in one input produce two independent pending cards'
+  - '[real R14.1 @56fd42b0] two intents in one input produce two independent pending cards'
+  - editing one card never mutates the sibling card (both modes)
+  - re-submitting identical messageId is idempotent and never duplicates cards (both modes)
+  status: PASS
+- acceptance: 重复确认只打开正确 Task / 幂等与目标身份正确
+  tests:
+  - duplicate confirm opens only its own Task once (both modes; 3 confirms -> 1 physical create per card; B opens B's own task & values)
+  - continue/open intent opens the original Task identity, never duplicates it (both modes)
+  - invisible (unauthorized) target is never opened or replaced by a new task (both modes)
+  status: PASS
+- acceptance: 补字段后确认 + 禁止权限字段继承 + 过期提议不派发
+  tests:
+  - missing key fields block confirm until filled (both modes)
+  - forbidden / unknown fields (token, role, approved, execute) are rejected atomically (both modes)
+  - expired proposal is never dispatched, even if clock moves back or fields are filled later (both modes; now === expiresAt boundary)
+  status: PASS
+- acceptance: 跨日可续 + 按日有来源摘要 + 摘要非权威
+  tests:
+  - cross-day continuation finds yesterday's clues and unfinished pending work with provenance (both modes)
+  - re-archiving a day supersedes its previous summary version (no duplicate clues) (both modes)
+  - timeZone partition is part of summary identity
+  - localDateOf partitions by explicit IANA timeZone, not server-local clock
+  status: PASS
+- acceptance: 撤权失效 + 授权切换 + 项目隔离 / 版本切换
+  tests:
+  - revoked authorization immediately invalidates pending cards and blocks memory retrieval (both modes)
+  - switching grant epoch (after revoke/re-auth) never reuses old authorization or old-epoch summaries (both modes)
+  - project isolation and version switch never mix cards or memory (both modes)
+  status: PASS
+- acceptance: 支持撤回 + 来源撤权
+  tests:
+  - source revocation and summary withdrawal remove clues and block source proposals (both modes)
+  - withdrawSummary is idempotent for owner and removes summary from retrieval (both modes)
+  status: PASS
+- acceptance: 无 R14 明确部分完成 + 确定性手动入口
+  tests:
+  - no R14 bindings -> explicit PARTIAL_NO_R14 (never silently reported as full)
+  - missing one required R14 export -> PARTIAL_NO_R14 with named missing capability
+  - wrong R14 commit pin is rejected even if all function names exist
+  - mismatched module digest is rejected (tampered or unverified R14 source)
+  - lookalike stub functions that fail behavioral probes are not treated as R14
+  - manual entry fallback works and reports PARTIAL_NO_R14 without R14 bindings
+  - deterministic manual entry is always available, idempotent and confirmation-gated (both modes)
+  - manual entry remains available and deterministic while R14 capability is partial
+  - manualEntryFields exposes deterministic schema fields (web view)
+  status: PASS
+- acceptance: R14.1 实际导出与兼容性核验（六能力）
+  tests:
+  - R14.1 pin is the exact Domain Elements implementation commit from L2/README
+  - real Domain Elements R14.1 @56fd42b0 passes all capability and behavioral probes (also calls validateTemplate and assessData)
+  - conditional real-R14 variants of all core flow tests (17 tests registered when digest-verified R14.1 modules are present; omitted from registration, never skipped, when absent so CI sparse checkout stays green with skipped=0)
+  status: PASS_LOCAL_REAL_R14 / PASS_CI_SPARSE_MANUAL_MODE
+- acceptance: Web 组件与视图模型测试 / 生产构建 / 运行时闭包门禁
+  command:
+  - npm --prefix apps/tally-web test
+  - npm --prefix apps/tally-web run build
+  - npm run verify:runtime
+  - node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist
+  counts:
+    web_test:
+      discovered: 189
+      passed: 189
+      failed: 0
+      skipped: 0
+      note: 184 baseline + 5 new r11/chat/view.test.ts tests
+    build: PASS
+    runtime_gate_source: ok=true, findings=[]
+    runtime_gate_web_dist: ok=true, findings=[]
+  status: PASS
+- acceptance: 交互录像或截图
+  artifacts:
+  - INTERACTION_TRACE.json (deterministic logic-level interaction trace of actual state transitions)
+  screenshots: NOT_RUN(no real browser session launched in builder environment)
+  video_recording: NOT_RUN(no real browser session launched in builder environment; real Chrome journeys are owned by H01/J01)

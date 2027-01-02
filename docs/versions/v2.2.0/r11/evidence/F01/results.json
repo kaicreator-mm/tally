@@ -1,0 +1,262 @@
+{
+  "schema": "tally-r11-f01-evidence-v1",
+  "task_id": "R11-F01",
+  "issue": 793,
+  "claim": {
+    "issue": 793,
+    "comment_id": 8297583055,
+    "dispatch_id": "tally-v220-r11-f01-builder-20270102-k3",
+    "session_ref": "tally-r11-f01-20270102-k3",
+    "operator_id": "zcode:tally-r11-f01-builder-k3"
+  },
+  "repository": "kaicreator-mm/tally",
+  "branch": "task/tally-i793-r11-f01-k3",
+  "integration_target": "version/v2.2.0",
+  "base": {
+    "sha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
+    "tree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
+    "predecessor_r11_a01_merge_sha": "796109fbe8d65eca8878c380c81cccf7c06eba9b"
+  },
+  "source": {
+    "sha": "4791d937dfec3cfe2f9965ade6209c39f9fe4ea3",
+    "tree": "4d7c42b0f5ad92b117473b65f38ce6d24f019016"
+  },
+  "ads": {
+    "version": "4.18.0",
+    "revision": "2c395c55569fe2edf3f4135f12d3d069e526d0b7",
+    "adoption": "A1_MANUAL_PROTOCOL",
+    "agent_freedom": "F1_BOUNDED_IMPLEMENTATION"
+  },
+  "toolchain": {
+    "node": "24.21.0",
+    "npm": "11.19.0",
+    "pnpm": "10.34.5",
+    "typescript": "5.7.2",
+    "platform": "win32 10.0.26300 x64"
+  },
+  "dependency_install": {
+    "tool": "pnpm",
+    "flags": [
+      "--lockfile=false",
+      "--node-linker=hoisted",
+      "--prefer-offline"
+    ],
+    "lockfiles_changed": false,
+    "manifests_changed": false,
+    "sdk_tarball_sha256_verified": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3"
+  },
+  "r14_1": {
+    "commit": "56fd42b0203c93d3543e8453c462e7eb2dfd6a79",
+    "package_version": "0.1.0-alpha.12",
+    "upstream_adoption_status": "PENDING_EXTERNAL",
+    "loaded_in_local_tests": true,
+    "lock_upgrade_performed": false
+  },
+  "input_lock": {
+    "note": "No model/data RunSpec training locks created by F01; R14.1 module SHA-256 locks in CAPABILITY_MATRIX.json and r14.ts pin the read-only intent/memory component input."
+  },
+  "checks": [
+    {
+      "id": "f01_node_with_real_r14_1",
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R11/F01/*.test.mjs",
+      "startedAt": "2027-01-02T03:46:24Z",
+      "endedAt": "2027-01-02T03:46:25Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "counts": {
+        "discovered": 43,
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0
+      },
+      "notes": "Real Domain Elements R14.1 modules loaded after LF SHA-256 verification against 56fd42b0; both manual-fallback and real-R14 suites executed. 26 base manual tests + 17 real-R14 conditional tests = 43. Re-confirmed 43/43 on final source tree before source commit."
+    },
+    {
+      "id": "f01_node_simulated_sparse_no_r14",
+      "command": "TALLY_F01_DISABLE_REAL_R14=1 node --experimental-strip-types --test \"tests/v220/nodes/R11/F01/*.test.mjs\"",
+      "startedAt": "2027-01-02T03:46:24Z",
+      "endedAt": "2027-01-02T03:46:25Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "counts": {
+        "discovered": 26,
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      "notes": "Simulates CI sparse checkout where Domain Elements modules are absent; 17 real-R14 tests omitted from registration (not skipped), 26 tests all pass."
+    },
+    {
+      "id": "verify_r11_full",
+      "command": "node scripts/v220/verify.mjs --task R11",
+      "startedAt": "2027-01-02T03:46:41Z",
+      "endedAt": "2027-01-02T03:46:56Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "notes": "probe.mjs discovered 67 tests under tests/v220/nodes/R11 (A01 24 + F01 43), 67 passed, 0 failed, 0 skipped; then packages/tally-contracts typecheck exit 0, apps/tally-web test exit 0 (189/189), apps/tally-web build exit 0."
+    },
+    {
+      "id": "web_test",
+      "command": "npm --prefix apps/tally-web test",
+      "startedAt": "2027-01-02T03:46:25Z",
+      "endedAt": "2027-01-02T03:46:30Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "counts": {
+        "discovered": 189,
+        "passed": 189,
+        "failed": 0,
+        "skipped": 0
+      },
+      "notes": "184 baseline Web tests + 5 new r11/chat/view.test.ts tests."
+    },
+    {
+      "id": "web_build",
+      "command": "npm --prefix apps/tally-web run build",
+      "startedAt": "2027-01-02T03:46:30Z",
+      "endedAt": "2027-01-02T03:46:37Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "notes": "Vite production build via scripts/v220/package/build.mjs completed; dist emitted."
+    },
+    {
+      "id": "runtime_gate_source",
+      "command": "npm run verify:runtime",
+      "startedAt": "2027-01-02T03:46:37Z",
+      "endedAt": "2027-01-02T03:46:39Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "notes": "runtime-gate.mjs reported ok=true, findings=[] on production sources and manifests."
+    },
+    {
+      "id": "runtime_gate_web_dist",
+      "command": "node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist",
+      "startedAt": "2027-01-02T03:46:40Z",
+      "endedAt": "2027-01-02T03:46:41Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "notes": "runtime-gate.mjs --web-dist apps/tally-web/dist reported ok=true, findings=[] (no SDK or @kaicreator closure strings in bundle)."
+    },
+    {
+      "id": "contracts_typecheck",
+      "command": "node packages/tally-contracts/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "startedAt": "2027-01-02T03:46:56Z",
+      "endedAt": "2027-01-02T03:46:58Z",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "web_typecheck",
+      "command": "node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p apps/tally-web/tsconfig.json",
+      "startedAt": "2027-01-02T03:46:59Z",
+      "endedAt": "2027-01-02T03:47:14Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "notes": "tsc --noEmit -p apps/tally-web/tsconfig.json exit 0 with 0 errors."
+    },
+    {
+      "id": "business_typecheck",
+      "command": "node packages/tally-engineering-business/node_modules/typescript/bin/tsc --noEmit -p packages/tally-engineering-business/tsconfig.json",
+      "startedAt": "2027-01-02T03:47:14Z",
+      "endedAt": "2027-01-02T03:47:22Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "notes": "tsc --noEmit -p packages/tally-engineering-business/tsconfig.json exit 0 with 0 errors (pinned DomainHarness 0.11.11 SDK installed via pnpm into gitignored node_modules)."
+    },
+    {
+      "id": "business_test_regression",
+      "command": "node --test packages/tally-engineering-business/test/*.test.mjs",
+      "startedAt": "2027-01-02T03:47:22Z",
+      "endedAt": "2027-01-02T03:47:24Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "counts": {
+        "discovered": 196,
+        "passed": 196,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "a02_contracts_regression",
+      "command": "node --experimental-strip-types --test tests/v220/nodes/A02/*.test.mjs",
+      "startedAt": "2027-01-02T03:47:25Z",
+      "endedAt": "2027-01-02T03:47:26Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "counts": {
+        "discovered": 38,
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "r10_regression_rerun",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"",
+      "startedAt": "2027-01-02T03:47:24Z",
+      "endedAt": "2027-01-02T03:47:25Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "counts": {
+        "discovered": 36,
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0
+      },
+      "notes": "Rerun after installing pinned Host SDK vendor tarball (SHA-256 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3) via pnpm --lockfile=false. Initial run before Host deps install exited 1 (13 file-level: 5 pass, 8 fail ERR_MODULE_NOT_FOUND for @kaicreator/domain-harness)."
+    },
+    {
+      "id": "verify_ci_simulated_no_r14",
+      "command": "TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --ci",
+      "startedAt": "2027-01-02T03:46:41Z",
+      "endedAt": "2027-01-02T03:46:56Z",
+      "exitCode": 0,
+      "status": "PASS",
+      "notes": "Returned reason CI_SOURCE_CHECKS_PASSED, failed: []. R11 group discovered 50, passed 50, failed 0, skipped 0."
+    },
+    {
+      "id": "strict_r11_tsc_flags",
+      "command": "tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --skipLibCheck packages/tally-engineering-business/src/r11/index.ts",
+      "startedAt": "2027-01-02T03:46:56Z",
+      "endedAt": "2027-01-02T03:46:58Z",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "browser_screenshots",
+      "status": "NOT_RUN",
+      "reason": "No real browser session was launched in this builder environment. INTERACTION_TRACE.json provides deterministic logic-level state transitions only; real Chrome screenshots belong to R11-H01/R11-J01."
+    },
+    {
+      "id": "browser_interaction_recording",
+      "status": "NOT_RUN",
+      "reason": "No real browser interaction recording captured; not fabricated."
+    },
+    {
+      "id": "independent_review",
+      "status": "NOT_RUN",
+      "reason": "Independent review by non-builder context is required and must never be self-signed by builder."
+    },
+    {
+      "id": "independent_validation_concern",
+      "status": "NOT_RUN",
+      "reason": "validation_owner is independent-validator; local builder PASS is not independent validation."
+    },
+    {
+      "id": "hidden_validation",
+      "status": "NOT_RUN",
+      "reason": "Held-out hidden validation is withheld from builder per policy."
+    },
+    {
+      "id": "woodpecker_remote_on_head",
+      "status": "NOT_RUN_AT_EVIDENCE_COMMIT_TIME",
+      "reason": "Evidence committed before push; remote pipeline results read back separately on GitHub/PR and never inferred from local runs."
+    },
+    {
+      "id": "gpu_training_and_sealed_test",
+      "status": "NOT_RUN",
+      "reason": "Not authorized and not part of F01 CPU read-only scope; no training was run."
+    }
+  ]
+}
