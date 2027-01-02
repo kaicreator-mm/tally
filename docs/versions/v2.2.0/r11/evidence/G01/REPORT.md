@@ -78,6 +78,8 @@ The C01-merged baseline (without G01's draft-branch tests) has 234 R11 tests and
 
 No GPU, real model quality claim, private corpus/weights/secrets, sealed Test, production project or deployment access used. CPU fixtures and temporary SQLite only.
 
+Final evidence-only follow-up commit does not change source or tests; exact-SHA PR pipeline readback is queried from `gh pr checks 807` after push.
+
 ## 6. Evidence integrity
 
 `SHA256SUMS` covers all files in this directory except itself, paths relative to this directory. Verify with `cd docs/versions/v2.2.0/r11/evidence/G01 && sha256sum -c SHA256SUMS` in the working tree or a `git archive` extraction. Source/test git blob SHA-256 hashes are recorded in `results.json`; staged bytes in `install-manifest.json`.
