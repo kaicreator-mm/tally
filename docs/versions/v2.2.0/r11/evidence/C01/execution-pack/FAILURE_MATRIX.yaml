@@ -68,3 +68,8 @@ failures:
     phase: PR #809 remediation validation on fa7cb0a4
     exit_code: 0
     observed: C01 22/22 46,093 ms; R11 source 234/234 138,899 ms; full --ci exit 0 164,618 ms failed=[]; R10 36/36 + host/contracts typecheck; explicit typechecks exit 0; task-check.sh exit 0
+  - id: INDEPENDENT-REVIEW-5-PASS
+    phase: independent performance re-review of PR #809 exact head 2e668a53 / source fa7cb0a4
+    exit_code: 0
+    observed: PASS P0=0 P1=0 P2=0 P3=2; previous P1/P2/P3 closed; reviewer independently ran C01 22/22, R11 source 234/234, --ci 158.29s failed=[], R10 36/36 + typechecks, and 6/6 behavioral RED on prior 1bffba28
+    disposition: retained non-blocking P3s in performance/REVIEW_RECEIPT_R2.md (P3-1 production-exported test seam without runtime guard; P3-2 snapshotCaptureGraceMs=250 can extend real-path kill budget ~250ms); no source/test change in receipt commit; old FAIL entries retained

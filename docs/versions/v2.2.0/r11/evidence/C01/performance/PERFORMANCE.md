@@ -6,6 +6,7 @@
 - Baseline source (pre-rebase): `aa7f520c732c053df4729938b01bc323e0d81b29` / tree `7b28773c523bdb5fbe8444f7f40d6319a5e3129e`.
 - Prior optimized source (independent review FAIL): `2e992d73cd83df350cc24db5f747faf5cfdb937b` / tree `1aea96e122a79e1cf1b1a63582425b41e54a1593`; reviewed head `1bffba28c305c95565bf4b1bf4d326033d89f571` / tree `d21c270ff6e0ef71dcca02bdf5c78bcd76cb8e03`.
 - Independent performance review (retained): **FAIL**, `P0=0 P1=1 P2=1 P3=3`; report `review-C01-perf-independent.md`; PR comment https://github.com/kaicreator-mm/tally/pull/809#issuecomment-8304878799 (2027-01-02T10:35:32Z).
+- Independent re-review (round 5): reviewed exact HEAD `2e668a539866e87e4535f19620660959619f7fe5` / tree `833f0d4307df486df8e43fab082c243f66d7d1c9`; **PASS**, `P0=0 P1=0 P2=0 P3=2` non-blocking retained in `REVIEW_RECEIPT_R2.md`; report `review-C01-perf-r2-independent.md`; previous FAIL retained.
 - Remediated source/test commit: `fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed` / tree `9a05936a2c913f49dd9bdb7d72e890f619ab43fa` (parent `1bffba28c305c95565bf4b1bf4d326033d89f571`).
 - Evidence commit: this commit; its exact HEAD/tree are reported in the PR #809 delivery (a commit cannot embed its own hash).
 - Environment: Node.js v24.21.0, Windows 10.0.26300 x64, Windows PowerShell 5.1 CIM. All timestamps below are UTC; raw logs carry command, start/finish and exit code headers.
@@ -49,7 +50,7 @@ The implementation, tests and statements below describe the remediated behavior.
 | `tools/task-check.sh` | — | — | **exit 0, 1,650 ms** 2027-01-02T11:04:43Z–11:04:45Z |
 | Linux container without Host SDK | — | 16/16 (historical) | not rerun in this remediation round |
 
-The 180 s performance target is met on this host: C01 46.1 s; R11 source 138.9 s (41.1 s margin); full `--ci` 164.6 s (15.4 s margin). Warm persistent-helper snapshots measured 420–456 ms on this host (first helper scan 1,171 ms; prior evidence one-shot 1,389 ms). The remediated code adds fresh scans for safety decisions and a pre-kill confirmation scan per killing round, plus 6 tests; these account for the increase over the prior candidate while staying below 180 s and retaining the helper speedup. Per-test timings and all runs are in `results.json`.
+The 180 s performance target is met on this host: C01 46.1 s; R11 source 138.9 s (41.1 s margin); full `--ci` 164.6 s (15.4 s margin). Warm persistent-helper snapshots measured 420–456 ms on this host (first helper scan 1,171 ms; prior evidence one-shot 1,389 ms). The remediated code adds fresh scans for safety decisions and a pre-kill confirmation scan per killing round, plus 6 tests; these account for the increase over the prior candidate while staying below 180 s and retaining the helper speedup. Per-test timings and all runs are in `results.json`. The independent round-5 reviewer measured C01 47.4 s (`duration_ms=47420.3275`), R11 source 140.86 s, full `--ci` 158.29 s, R10 71.6 s, and helper first 1168 ms / warm 437 ms, consistent with the recorded results.
 
 ## What changed in the remediated source (fa7cb0a4)
 
@@ -74,10 +75,16 @@ node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p packages/tally-
 bash <xDev>/tools/task-check.sh <worktree>
 ```
 
-Evidence files: `results.json`, `red-regression.txt`, `failure-r11-source-d01-windows.txt`, `remediated-c01.txt`, `remediated-r11-source.txt`, `remediated-r10.txt`, `remediated-ci.txt`, `remediated-typecheck.txt`, `remediated-task-check.txt`, prior `baseline-*.txt`/`optimized-*.txt` retained.
+Evidence files: `REVIEW_RECEIPT_R2.md` (round-5 PASS receipt + retained P3s), `results.json`, `red-regression.txt`, `failure-r11-source-d01-windows.txt`, `remediated-c01.txt`, `remediated-r11-source.txt`, `remediated-r10.txt`, `remediated-ci.txt`, `remediated-typecheck.txt`, `remediated-task-check.txt`, prior `baseline-*.txt`/`optimized-*.txt` retained.
+
+## Retained non-blocking P3s from round-5 PASS (evidence-only; no source change)
+
+- **P3-1**: test-only `setProcessScanProviderForTest` seam is exported from the production `process-tree.ts` without a runtime guard. Production has no callers and tests reset it in `finally`/`t.after`; suggested follow-up is a test-only build entry/environment guard or removal.
+- **P3-2**: `snapshotCaptureGraceMs=250` means a stuck non-Windows real-path scan can exceed the kill 5 s budget by up to ~250 ms before `PROC_SCAN_TIMEOUT` (`killControlledTree` passes `timeoutMs:left`; Windows helper enforces its own deadline). This remains fail-closed and bounded, so the earlier "within 5 s budget" wording is approximate by the grace; C01-20's kill-budget test covers the provider (no-grace) path. Suggested follow-up: `graceMs=0` for kill-scoped scans or include grace in `timeoutMs`, plus a real-path timeout test. Full details in `REVIEW_RECEIPT_R2.md`; source/tests are unchanged in this receipt commit.
 
 ## CI history and status
 
 - Prior candidate pipeline #1206 at head `1bffba28` was marked SUCCESS (https://ci.kaicreator.com/repos/12/pipeline/1206/1) but does not close the independent P1 FAIL.
+- Reviewed remediation head `2e668a53` pipeline #1208 was **SUCCESS** (https://ci.kaicreator.com/repos/12/pipeline/1208/1, 2027-01-02T11:16:49Z), verified via GitHub commit status; round-5 independent review passed that exact head.
 - Historical #1174 FAIL and #1188 CANCELED remain retained in `../REPORT.md`, `../REVIEW_REMEDIATION.md` and `../ci-1174-failure.txt`.
-- The exact-SHA pipeline for this evidence commit is triggered by the push to PR #809; its status/URL is reported in the PR #809 delivery. This document does not self-sign independent acceptance or merge.
+- The exact-SHA pipeline for the round-5 receipt evidence commit is triggered by the push to PR #809; its status/URL is reported in the PR #809 delivery. This document does not self-sign independent acceptance or merge.

@@ -52,3 +52,18 @@ performance_remediation:
   source_tree: 9a05936a2c913f49dd9bdb7d72e890f619ab43fa
   evidence: ../performance/PERFORMANCE.md
   note: Original execution-pack fields above are retained as historical rc3 content; PR #809 remediation evidence is in ../performance/.
+
+independent_review_round_5:
+  verdict: PASS
+  reviewed_head: 2e668a539866e87e4535f19620660959619f7fe5
+  reviewed_head_tree: 833f0d4307df486df8e43fab082c243f66d7d1c9
+  reviewed_source: fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed
+  p0: 0
+  p1: 0
+  p2: 0
+  p3: 2
+  retained_p3:
+    - test-only setProcessScanProviderForTest exported from production module without runtime guard
+    - snapshotCaptureGraceMs=250 can extend a stuck real-path scan kill budget by ~250ms; kill-budget test covers provider path only
+  receipt: ../performance/REVIEW_RECEIPT_R2.md
+  note: Independent reviewer PASS; prior round-4 FAIL retained; builder does not self-sign or merge.

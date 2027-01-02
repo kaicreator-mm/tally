@@ -16,4 +16,4 @@
 - Independent performance review of head `1bffba28c305c95565bf4b1bf4d326033d89f571` / source `2e992d73cd83df350cc24db5f747faf5cfdb937b`: FAIL `P0=0 P1=1 P2=1 P3=3`.
 - Remediated source/test commit: `fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed` / tree `9a05936a2c913f49dd9bdb7d72e890f619ab43fa` (fresh snapshots, fail-closed tree/birth validation, per-round cancel kill verification, bounded helper/fallback; C01-17..22).
 - Evidence, corrected statements, raw RED/failure/retest logs and SHA256SUMS: `../performance/` (`PERFORMANCE.md`, `REMEDIATION.md`, `results.json`). Original pack content above is retained as historical rc3.
-- New independent review of `fa7cb0a4` is pending; not self-signed, not merged.
+- Round-5 independent review of exact head `2e668a539866e87e4535f19620660959619f7fe5` / source `fa7cb0a4`: PASS `P0=0 P1=0 P2=0 P3=2` (two non-blocking P3s retained: test seam export without runtime guard; 250 ms capture grace can extend kill budget by ~250 ms). Receipt: `../performance/REVIEW_RECEIPT_R2.md`. Not self-signed, not merged; previous FAIL retained above.

@@ -6,6 +6,7 @@
 - Historical source/evidence pairs retained in Git history: `f934cf59...`/`727682c3...`, `832bfa7b...`/`32de72ed...`, `cec5fa0c...`/`6105e0eb...`, and performance candidate `2e992d73cd83df350cc24db5f747faf5cfdb937b`/`1bffba28c305c95565bf4b1bf4d326033d89f571` (tree `d21c270ff6e0ef71dcca02bdf5c78bcd76cb8e03`).
 - Historical original Woodpecker #1174 FAIL, both earlier review FAILs, and the performance independent review FAIL are retained in `execution-pack/FAILURE_MATRIX.yaml`/`REVIEW_REMEDIATION.md`/`ci-1174-failure.txt`/`performance/REMEDIATION.md`.
 - Current source/test SHA: `fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed` / tree `9a05936a2c913f49dd9bdb7d72e890f619ab43fa` (parent `1bffba28c305c95565bf4b1bf4d326033d89f571`). Evidence commit HEAD/tree are reported in PR #809 delivery.
+- Independent re-review (round 5, performance remediation): reviewed exact HEAD `2e668a539866e87e4535f19620660959619f7fe5` / tree `833f0d4307df486df8e43fab082c243f66d7d1c9`; verdict **PASS**, `P0=0 P1=0 P2=0 P3=2` (two non-blocking P3s retained in `performance/REVIEW_RECEIPT_R2.md`; report `review-C01-perf-r2-independent.md`). Not self-signed; previous FAIL review remains retained.
 - ADS: 4.18.0 `2c395c55569fe2edf3f4135f12d3d069e526d0b7`; F1 bounded implementation. Predecessor R11-A01 `c85825ecb01c5066484db2241b60354534ca3921` merged at original base.
 
 ## Remediation summary
@@ -18,6 +19,13 @@ Independent review of head `1bffba28` / source `2e992d73`: **FAIL**, `P0=0 P1=1 
 - **P2 cancel kill snapshot reuse**: verification snapshot is validation-only and never crosses the DB transaction into kill. Every kill round (including round 0) fresh-scans within the 5 s budget and a second fresh confirmation scan re-verifies root + each target PID+OS birth immediately before SIGKILL; reuse/reappearance/birth change/timeout/unconfirmed tree fails closed (409).
 - **P3 helper/fallback**: empty process tables/stdout rejected (`PROC_SCAN_EMPTY`); helper query timeout bounded by remaining budget, closes helper state and rejects/clears all pending queries without one-shot cascade; one-shot fallback bounded by remaining deadline; `killControlledTree` fails closed within its budget.
 - **Tests/evidence**: added `tests/v220/nodes/R11/C01/performance-regression.test.mjs` with C01-17..C01-22; all six fail on prior behavior (`performance/red-regression.txt`) and pass after remediation. Existing C01-01..C01-16 unchanged. `performance/PERFORMANCE.md` corrections, timestamps, exit codes, raw logs and SHA256SUMS updated. Intermediate D01 Windows transient failure retained in `performance/failure-r11-source-d01-windows.txt`; exact-SHA rerun passed.
+
+### Independent re-review round 5 (PASS, retained)
+
+- Independent reviewer re-reviewed exact HEAD `2e668a53` / source `fa7cb0a4` on 2027-01-02 (read-only): **PASS**, `P0=0 P1=0 P2=0 P3=2`; report `review-C01-perf-r2-independent.md`, receipt `performance/REVIEW_RECEIPT_R2.md`. Previous P1/P2/P3 findings were verified closed.
+- Reviewer independently ran C01 22/22 (47.9 s wall, `duration_ms=47420.3275`), R11 source 234/234 (140.86 s), full `--ci` exit 0 / R11 234/234 `failed=[]` (158.29 s), R10 36/36 + both typechecks (71.6 s), and independently reproduced 6/6 behavioral RED of the new tests on prior `1bffba28` + minimal seam (failure lines matching `performance/red-regression.txt`); `SHA256SUMS` 16/16 and top-level all OK; CI #1208 SUCCESS at exact reviewed head.
+- Two non-blocking P3s retained (no source/test change in this evidence-only receipt commit): (P3-1) `setProcessScanProviderForTest` test seam exported from production module without runtime guard; (P3-2) `snapshotCaptureGraceMs=250` can extend a stuck real-path scan up to ~250 ms beyond the 5 s kill budget, and the kill-budget test only covers the provider path. Both are recorded with locations and suggested follow-ups in `performance/REVIEW_RECEIPT_R2.md`.
+- Reviewer limitations: Web tests/build, install smoke, Linux no-SDK container, non-source R11 Web part, and Woodpecker raw logs (API 401) were not run/read; disclosed in the report.
 
 ### Previous incremental round 2 (retained, rc3)
 
@@ -66,7 +74,7 @@ Runtime: Node 24.21.0, npm 11.19.0, pnpm 10.34.5, Windows 10.0.26300 x64; Linux 
 
 ## Evidence
 
-- `performance/`: `PERFORMANCE.md` (corrected claims, exact SHAs, timestamps, exit codes), `REMEDIATION.md` (P1/P2/P3 mapping), `results.json`, `red-regression.txt`, `failure-r11-source-d01-windows.txt`, remediated/baseline/optimized logs, `SHA256SUMS` covering all performance files.
+- `performance/`: `PERFORMANCE.md` (corrected claims, exact SHAs, timestamps, exit codes), `REMEDIATION.md` (P1/P2/P3 mapping), `REVIEW_RECEIPT_R2.md` (round-5 PASS receipt + two retained non-blocking P3s), `results.json`, `red-regression.txt`, `failure-r11-source-d01-windows.txt`, remediated/baseline/optimized logs, `SHA256SUMS` covering all performance files.
 - `fault-timeline.json`, `lease-log.json`, `process-checks.json`: 15 scenario snapshots from the historical rc3 run (16 tests; C01-16 is pure migration assertion); unchanged.
 - `ci-1174-failure.txt`, `REVIEW_REMEDIATION.md`: retained failures and remediation mapping including the performance review FAIL.
 - `execution-pack/`: JIT six-file pack (historical rc3; `FAILURE_MATRIX.yaml` appended with the performance FAIL/RED/D01 entries).
@@ -77,7 +85,8 @@ Runtime: Node 24.21.0, npm 11.19.0, pnpm 10.34.5, Windows 10.0.26300 x64; Linux 
 | Review / CI item | Result | Notes |
 |---|---|---|
 | Independent performance review (`1bffba28` / source `2e992d73`) | **FAIL_RETAINED_REMEDIATED** | P0=0 P1=1 P2=1 P3=3; PR comment https://github.com/kaicreator-mm/tally/pull/809#issuecomment-8304878799; remediated in `fa7cb0a4` |
-| New independent review of `fa7cb0a4` | **PENDING** | Not self-signed; waiting for main-session independent re-review |
+| Independent re-review round 5 (`2e668a53` / source `fa7cb0a4`) | **PASS** | P0=0 P1=0 P2=0 P3=2 non-blocking retained; report `review-C01-perf-r2-independent.md`; receipt `performance/REVIEW_RECEIPT_R2.md`; not self-signed |
+| Woodpecker #1208 (`2e668a53`) | SUCCESS | https://ci.kaicreator.com/repos/12/pipeline/1208/1 — exact reviewed head |
 | Independent review round 3 (`cec5fa0c`) | PASS_HISTORICAL | P0/P1/P2=0, P3=4 non-blocking; independent verdict, not self-signed |
 | Woodpecker #1206 (`1bffba28`) | SUCCESS_ON_FAIL_HEAD | https://ci.kaicreator.com/repos/12/pipeline/1206/1 — does not close the P1 FAIL |
 | Woodpecker #1188 (`6105e0eb`) | CANCELED_NOT_PASS | canceled is not PASS; retained |
@@ -86,6 +95,6 @@ Runtime: Node 24.21.0, npm 11.19.0, pnpm 10.34.5, Windows 10.0.26300 x64; Linux 
 
 ## Scope and limitations
 
-CPU fixture and temporary SQLite only; real OS process tree for Linux /proc and Windows CIM. Cross-host arbitration and GPU/training remain outside this task. Web suite/build and Linux no-SDK container were not rerun for this worker-only remediation; historical rc3 results remain marked historical. D01 Windows `PermissionError` remains a baseline transient outside this PR's write set (raw failure and successful exact-SHA rerun retained). This report does not self-sign independent review or Release PASS; exact-SHA Woodpecker remains to be re-read on the fresh pipeline.
+CPU fixture and temporary SQLite only; real OS process tree for Linux /proc and Windows CIM. Cross-host arbitration and GPU/training remain outside this task. Web suite/build and Linux no-SDK container were not rerun for this worker-only remediation; historical rc3 results remain marked historical. D01 Windows `PermissionError` remains a baseline transient outside this PR's write set (raw failure and successful exact-SHA rerun retained). This report records the independent reviewer's PASS verdict but does not self-sign acceptance or Release PASS; the exact-SHA Woodpecker pipeline for the final evidence commit is reported in PR #809 delivery.
 
 TASK_LEARNING: A process snapshot reused across an in-flight scan can be older than any caller; safety decisions (exit, orphan, failed-row, cancel, lease release) require a fresh OS scan per logical round with root+descendant/orphan and PID+birth validation, and PIDs must be re-verified before SIGKILL. Empty process tables and helper timeouts must fail closed within budget rather than fall through to another slow path. Never carry a verification snapshot across a DB transaction into a destructive action.

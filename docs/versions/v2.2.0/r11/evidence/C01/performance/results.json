@@ -345,7 +345,94 @@
     }
   ],
   "independentReview": {
-    "status": "FAIL_RETAINED_PENDING_NEW_REVIEW",
+    "status": "PASS",
+    "round": 5,
+    "reviewedHead": "2e668a539866e87e4535f19620660959619f7fe5",
+    "reviewedHeadTree": "833f0d4307df486df8e43fab082c243f66d7d1c9",
+    "reviewedSource": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+    "reviewedSourceTree": "9a05936a2c913f49dd9bdb7d72e890f619ab43fa",
+    "verdict": "PASS",
+    "p0": 0,
+    "p1": 0,
+    "p2": 0,
+    "p3": 2,
+    "report": "review-C01-perf-r2-independent.md",
+    "receipt": "REVIEW_RECEIPT_R2.md",
+    "recordedAt": "2027-01-02T11:34:09Z",
+    "reviewerRuns": {
+      "c01": {
+        "passed": 22,
+        "discovered": 22,
+        "durationMs": 47420.3275,
+        "wallMs": 47900,
+        "exitCode": 0
+      },
+      "r11Source": {
+        "passed": 234,
+        "discovered": 234,
+        "wallMs": 140860,
+        "exitCode": 0
+      },
+      "ci": {
+        "exitCode": 0,
+        "r11Passed": 234,
+        "r11Discovered": 234,
+        "failed": [],
+        "wallMs": 158290,
+        "reason": "CI_SOURCE_CHECKS_PASSED"
+      },
+      "r10": {
+        "passed": 36,
+        "discovered": 36,
+        "hostTypecheck": "PASS",
+        "contractsTypecheck": "PASS",
+        "wallMs": 71600,
+        "exitCode": 0
+      },
+      "red": {
+        "failed": 6,
+        "discovered": 6,
+        "exitCode": 1,
+        "note": "independent RED on prior 1bffba28 + minimal seam; failure lines 101/144/207/255/303/346 match red-regression.txt"
+      },
+      "helper": {
+        "firstMs": 1168,
+        "warmMs": 437
+      }
+    },
+    "p3Retained": [
+      {
+        "id": "P3-1",
+        "blocking": false,
+        "title": "test-only scan provider seam exported from production module without runtime guard",
+        "location": "process-tree.ts:27-30,239-251; tests/.../performance-regression.test.mjs:52-68",
+        "disposition": "retained; no source change in receipt commit; suggested test-only build entry/environment guard or removal"
+      },
+      {
+        "id": "P3-2",
+        "blocking": false,
+        "title": "snapshotCaptureGraceMs=250 can extend stuck real-path scan kill budget by ~250ms; kill-budget test only covers provider path",
+        "location": "process-tree.ts:25,273,386-411; tests/.../performance-regression.test.mjs:260-270",
+        "disposition": "retained; still fail-closed/bounded; suggested graceMs=0 for kill scans or include grace in timeoutMs plus real-path timeout test"
+      }
+    ],
+    "selfSigned": false,
+    "note": "Independent reviewer PASS recorded; builder does not self-sign or merge; previous round-4 FAIL retained in independentReviewRound4/reviewedCandidate/retainedFailures."
+  },
+  "woodpecker": {
+    "priorPipeline": 1206,
+    "priorSha": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+    "priorStatus": "SUCCESS",
+    "priorUrl": "https://ci.kaicreator.com/repos/12/pipeline/1206/1",
+    "reviewedPipeline": 1208,
+    "reviewedSha": "2e668a539866e87e4535f19620660959619f7fe5",
+    "reviewedStatus": "SUCCESS",
+    "reviewedUrl": "https://ci.kaicreator.com/repos/12/pipeline/1208/1",
+    "reviewedCreatedAt": "2027-01-02T11:16:49Z",
+    "note": "Prior pipeline 1206 was on FAIL head; pipeline 1208 SUCCESS is the reviewed remediation head 2e668a53. Exact-SHA pipeline for the round-5 receipt evidence commit is reported in PR #809 delivery."
+  },
+  "independentReviewRound4": {
+    "status": "FAIL_RETAINED_REMEDIATED",
     "reviewedHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
     "reviewedSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
     "verdict": "FAIL",
@@ -354,13 +441,30 @@
     "p2": 1,
     "p3": 3,
     "selfSigned": false,
-    "note": "Remediated in source fa7cb0a4; new independent review pending; this evidence does not self-accept."
+    "note": "Round-4 FAIL retained; remediated in fa7cb0a4; subsequent round-5 independent review PASS is recorded in independentReview."
   },
-  "woodpecker": {
-    "priorPipeline": 1206,
-    "priorSha": "1bffba28c305c95565bf4b1bf4d326033d89f571",
-    "priorStatus": "SUCCESS",
-    "priorUrl": "https://ci.kaicreator.com/repos/12/pipeline/1206/1",
-    "note": "Prior pipeline on FAIL head does not close the P1; exact-SHA pipeline triggered by this evidence push is reported in PR #809 delivery."
-  }
+  "independentReviewHistory": [
+    {
+      "round": 4,
+      "reviewedHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+      "reviewedSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+      "verdict": "FAIL",
+      "p0": 0,
+      "p1": 1,
+      "p2": 1,
+      "p3": 3,
+      "commentUrl": "https://github.com/kaicreator-mm/tally/pull/809#issuecomment-8304878799"
+    },
+    {
+      "round": 5,
+      "reviewedHead": "2e668a539866e87e4535f19620660959619f7fe5",
+      "reviewedSource": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+      "verdict": "PASS",
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 2,
+      "receipt": "REVIEW_RECEIPT_R2.md"
+    }
+  ]
 }

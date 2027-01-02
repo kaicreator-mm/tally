@@ -199,6 +199,35 @@
       "p3Blocking": false,
       "selfSigned": false,
       "note": "third-round independent reviewer verdict on historical source; builder does not self-sign"
+    },
+    {
+      "id": "INDEPENDENT_REVIEW_5_PASS",
+      "status": "PASS",
+      "reviewedHead": "2e668a539866e87e4535f19620660959619f7fe5",
+      "reviewedHeadTree": "833f0d4307df486df8e43fab082c243f66d7d1c9",
+      "reviewedSource": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+      "reviewedSourceTree": "9a05936a2c913f49dd9bdb7d72e890f619ab43fa",
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 2,
+      "p3Retained": [
+        "test seam export without runtime guard",
+        "250ms capture grace can extend kill budget ~250ms"
+      ],
+      "report": "review-C01-perf-r2-independent.md",
+      "receipt": "performance/REVIEW_RECEIPT_R2.md",
+      "selfSigned": false,
+      "note": "Independent round-5 reviewer PASS; builder does not self-sign; old FAIL retained"
+    },
+    {
+      "id": "WOODPECKER_1208",
+      "status": "SUCCESS",
+      "pipeline": 1208,
+      "sha": "2e668a539866e87e4535f19620660959619f7fe5",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1208/1",
+      "createdAt": "2027-01-02T11:16:49Z",
+      "note": "exact reviewed remediation head"
     }
   ],
   "historicalResults": [
@@ -339,14 +368,59 @@
     "lease-log.json",
     "process-checks.json",
     "ci-1174-failure.txt",
-    "REVIEW_REMEDIATION.md"
+    "REVIEW_REMEDIATION.md",
+    "performance/REVIEW_RECEIPT_R2.md"
   ],
   "physical": {
     "status": "NOT_RUN",
     "reason": "CPU fixture and temporary SQLite; no GPU, training, browser, installation or production claim"
   },
   "independentReview": {
-    "status": "FAIL_RETAINED_PENDING_NEW_REVIEW",
+    "status": "PASS",
+    "round": 5,
+    "reviewedHead": "2e668a539866e87e4535f19620660959619f7fe5",
+    "reviewedHeadTree": "833f0d4307df486df8e43fab082c243f66d7d1c9",
+    "reviewedSource": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+    "reviewedSourceTree": "9a05936a2c913f49dd9bdb7d72e890f619ab43fa",
+    "verdict": "PASS",
+    "p0": 0,
+    "p1": 0,
+    "p2": 0,
+    "p3": 2,
+    "report": "review-C01-perf-r2-independent.md",
+    "receipt": "performance/REVIEW_RECEIPT_R2.md",
+    "p3Retained": [
+      {
+        "id": "P3-1",
+        "blocking": false,
+        "title": "setProcessScanProviderForTest test seam exported from production module without runtime guard",
+        "disposition": "retained non-blocking; no source change"
+      },
+      {
+        "id": "P3-2",
+        "blocking": false,
+        "title": "snapshotCaptureGraceMs=250 can extend stuck real-path scan kill budget ~250ms; kill-budget test covers provider path only",
+        "disposition": "retained non-blocking; still fail-closed/bounded; no source change"
+      }
+    ],
+    "selfSigned": false,
+    "note": "Independent reviewer PASS on 2e668a53/fa7cb0a4; previous round-4 FAIL retained in independentReviewRound4 and results; builder does not self-sign or merge."
+  },
+  "woodpecker": {
+    "priorPipeline": 1206,
+    "priorSha": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+    "priorStatus": "SUCCESS",
+    "priorUrl": "https://ci.kaicreator.com/repos/12/pipeline/1206/1",
+    "note": "Pipeline 1208 SUCCESS on exact reviewed head 2e668a53; prior 1206 was FAIL head; exact-SHA pipeline for round-5 receipt evidence commit reported in PR #809 delivery; #1174 FAIL/#1188 CANCELED retained",
+    "reviewedPipeline": 1208,
+    "reviewedSha": "2e668a539866e87e4535f19620660959619f7fe5",
+    "reviewedStatus": "SUCCESS",
+    "reviewedUrl": "https://ci.kaicreator.com/repos/12/pipeline/1208/1",
+    "reviewedCreatedAt": "2027-01-02T11:16:49Z"
+  },
+  "taskLearning": "Freshness is a safety property: never reuse an in-flight or prior process snapshot for exit/failure/cancel/lease decisions; validate root+descendants/orphans with PID+birth, re-verify PID+birth before SIGKILL, and fail closed on empty tables or helper timeouts within budget.",
+  "independentReviewRound4": {
+    "status": "FAIL_RETAINED_REMEDIATED",
     "round": 4,
     "reviewedHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
     "reviewedSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
@@ -357,14 +431,32 @@
     "p3": 3,
     "remediatedSource": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
     "selfSigned": false,
-    "note": "new independent review pending; this evidence does not self-sign"
+    "note": "Round-4 FAIL retained; remediated in fa7cb0a4; subsequent round-5 independent review PASS is recorded in independentReview."
   },
-  "woodpecker": {
-    "priorPipeline": 1206,
-    "priorSha": "1bffba28c305c95565bf4b1bf4d326033d89f571",
-    "priorStatus": "SUCCESS",
-    "priorUrl": "https://ci.kaicreator.com/repos/12/pipeline/1206/1",
-    "note": "exact-SHA pipeline triggered by this evidence commit is reported in PR #809 delivery; prior #1174 FAIL/#1188 CANCELED retained"
-  },
-  "taskLearning": "Freshness is a safety property: never reuse an in-flight or prior process snapshot for exit/failure/cancel/lease decisions; validate root+descendants/orphans with PID+birth, re-verify PID+birth before SIGKILL, and fail closed on empty tables or helper timeouts within budget."
+  "passReviewedHead": "2e668a539866e87e4535f19620660959619f7fe5",
+  "passReviewedHeadTree": "833f0d4307df486df8e43fab082c243f66d7d1c9",
+  "independentReviewHistory": [
+    {
+      "round": 4,
+      "reviewedHead": "1bffba28c305c95565bf4b1bf4d326033d89f571",
+      "reviewedSource": "2e992d73cd83df350cc24db5f747faf5cfdb937b",
+      "verdict": "FAIL",
+      "p0": 0,
+      "p1": 1,
+      "p2": 1,
+      "p3": 3,
+      "commentUrl": "https://github.com/kaicreator-mm/tally/pull/809#issuecomment-8304878799"
+    },
+    {
+      "round": 5,
+      "reviewedHead": "2e668a539866e87e4535f19620660959619f7fe5",
+      "reviewedSource": "fa7cb0a4bd0685df40f1241fddf5bbfdfc29d9ed",
+      "verdict": "PASS",
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 2,
+      "receipt": "performance/REVIEW_RECEIPT_R2.md"
+    }
+  ]
 }
