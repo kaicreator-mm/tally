@@ -38,6 +38,7 @@ test('freezes per-arm outputs, metrics, environment and pins with FULL_CPU_REPLA
   for(const item of frozen.dev.pairs){
     assert.equal(item.qualityDenominator,item.totalSamples)
     assert.deepEqual(item.scoredSamples,{baseline:item.totalSamples,candidate:item.totalSamples})
+    assert.equal(item.scoredPairs,item.totalSamples)
   }
   assert.notEqual(frozen.arms.baseline.outputDigest,frozen.arms.candidate.outputDigest)
   assert.notEqual(frozen.arms.baseline.metricDigest,frozen.arms.candidate.metricDigest)
@@ -236,6 +237,8 @@ test('a missing arm yields INCOMPLETE without dropping the sample from the denom
   assert.equal(zh.reason,'MISSING_ARM')
   assert.equal(zh.qualityDenominator,2)
   assert.deepEqual(zh.scoredSamples,{baseline:2,candidate:1})
+  assert.equal(zh.scoredPairs,1)
+  assert.equal(zh.meanScoredDelta,8)
   assert.deepEqual(zh.missing,[{sample:'zh-my-2',arm:'candidate'}])
   assert.equal(zh.rows.find(row=>row.id==='zh-my-2').candidate.status,'MISSING')
 })
@@ -250,7 +253,8 @@ test('directional regression cannot be hidden by the other direction or a positi
   assert.deepEqual(my.losses,['my-zh-1'])
   assert.equal(my.reason,'REGRESSION')
   assert.equal(my.eligible,false)
-  assert.ok(my.meanDelta>0)
+  assert.ok(my.meanScoredDelta>0)
+  assert.equal(my.scoredPairs,2)
   assert.equal(frozen.winner,'INCOMPLETE')
   assert.notEqual(frozen.winner,'CANDIDATE')
   assert.equal(frozen.incompleteReason,'DIRECTION_DISAGREEMENT')
@@ -333,6 +337,8 @@ test('failed samples stay in the denominator with empty translation, real ms/mib
   assert.equal(zhDetail.reason,'FAILED_SAMPLE')
   assert.equal(zhDetail.qualityDenominator,2)
   assert.deepEqual(zhDetail.scoredSamples,{baseline:2,candidate:1})
+  assert.equal(zhDetail.scoredPairs,1)
+  assert.equal(zhDetail.meanScoredDelta,8)
   assert.equal(parseCompare(frozen.compare).ok,true)
   const baselineFailure=freezeEvaluation(make(value=>{
     const index=value.runs.findIndex(run=>run.sample==='zh-my-1'&&run.arm==='baseline')
@@ -454,6 +460,7 @@ test('SEALED_TEST and FIT pins are rejected and DEV/RETENTION pins are bound int
     value=>{value.pins.retention.purpose='DEV'},
     value=>{value.candidate.artifact.purpose='SEALED_TEST'},
     value=>{value.candidate.artifact.role='FIT'},
+    value=>{value.candidate.artifact.purpose='BOGUS'},
     value=>{value.pins.extra='x'},
     value=>{value.unknownTopLevel=true},
   ]) assert.throws(()=>freezeEvaluation(make(mutate)))
@@ -475,6 +482,42 @@ test('SEALED_TEST and FIT pins are rejected and DEV/RETENTION pins are bound int
   assert.equal(extraReview.ok,false)
   assert.equal(extraReview.compare,null)
   assert.ok(extraReview.differences.includes('record'))
+})
+
+test('unknown record fields fail recompute and external record/difference pins narrow READ_ONLY review',()=>{
+  const frozen=freezeEvaluation(make())
+  const extra={...structuredClone(frozen),extraTopLevel:true}
+  const extraResult=recomputeEvaluation(extra,make())
+  assert.equal(extraResult.ok,false)
+  assert.equal(extraResult.compare,null)
+  assert.ok(extraResult.differences.includes('record'))
+  const missing=structuredClone(frozen)
+  delete missing.retention
+  const missingResult=recomputeEvaluation(missing,make())
+  assert.equal(missingResult.ok,false)
+  assert.equal(missingResult.compare,null)
+  assert.ok(missingResult.differences.includes('record'))
+  const pinned=reviewEvaluation(frozen,{recordDigest:frozen.recordDigest,differenceDigest:frozen.differenceDigest,
+    protocolDigest:frozen.protocolDigest,candidate:frozen.candidate})
+  assert.equal(pinned.ok,true)
+  assert.equal(pinned.compare.winner,'CANDIDATE')
+  const badRecord=reviewEvaluation(frozen,{recordDigest:'0'.repeat(64)})
+  assert.equal(badRecord.ok,false)
+  assert.equal(badRecord.compare,null)
+  assert.ok(badRecord.differences.includes('recordDigest'))
+  const badDifference=reviewEvaluation(frozen,{differenceDigest:'0'.repeat(64)})
+  assert.equal(badDifference.ok,false)
+  assert.equal(badDifference.compare,null)
+  assert.ok(badDifference.differences.includes('differenceDigest'))
+  const edited=structuredClone(frozen)
+  edited.candidate.artifact.sha='e'.repeat(64)
+  const resigned={...edited,recordDigest:evaluationRecordDigest(edited)}
+  assert.equal(reviewEvaluation(resigned).ok,false)
+  const pinnedResigned=reviewEvaluation(resigned,{recordDigest:frozen.recordDigest})
+  assert.equal(pinnedResigned.ok,false)
+  assert.equal(pinnedResigned.compare,null)
+  assert.ok(pinnedResigned.differences.includes('recordDigest'))
+  assert.throws(()=>freezeEvaluation(make(value=>{value.candidate.artifact.purpose='BOGUS'})))
 })
 
 test('metricDigest covers missingTerms and rejects resealed term tampering',()=>{

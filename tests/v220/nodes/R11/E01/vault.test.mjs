@@ -32,6 +32,11 @@ test('vault seals private records and serves recompute or read-only results',()=
   assert.equal(again.compare.directions[0].verdict,'CANDIDATE')
   assert.deepEqual(again.compare.directions[0].sampleIds,['zh-my-1','zh-my-2'])
   assert.equal(parseCompare(again.compare).ok,true)
+  const pinned=vault.review(digest,{recordDigest:digest,differenceDigest:sealed.differenceDigest})
+  assert.equal(pinned.ok,true)
+  const badPin=vault.review(digest,{differenceDigest:'0'.repeat(64)})
+  assert.equal(badPin.ok,false)
+  assert.equal(badPin.compare,null)
   sealed.dev.pairs[0].rows[0].candidate.quality=1
   assert.equal(vault.review(digest).compare.winner,'CANDIDATE')
   assert.throws(()=>vault.recompute(digest),/INPUT_REQUIRED/)

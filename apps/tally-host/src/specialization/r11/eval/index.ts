@@ -1,6 +1,6 @@
 // R11 evaluation specialization: private per-arm vault plus recompute and read-only review results.
 import {freezeEvaluation,recomputeEvaluation,reevaluateEvaluation,reviewEvaluation} from '../../../../../../packages/tally-research-business/src/r11/index.ts'
-import type {EvaluationOutcome,EvaluationRecord,ReevaluationOutcome} from '../../../../../../packages/tally-research-business/src/r11/index.ts'
+import type {EvaluationOutcome,EvaluationRecord,EvaluationReference,ReevaluationOutcome} from '../../../../../../packages/tally-research-business/src/r11/index.ts'
 
 export type EvaluationVault=ReturnType<typeof createEvaluationVault>
 
@@ -15,10 +15,10 @@ export function createEvaluationVault(){
     digests():string[]{
       return [...records.keys()].sort()
     },
-    review(recordDigest:string):EvaluationOutcome{
+    review(recordDigest:string,reference?:EvaluationReference):EvaluationOutcome{
       const record=records.get(recordDigest)
       if(!record)throw Error('UNKNOWN_RECORD')
-      return reviewEvaluation(record)
+      return reviewEvaluation(record,reference)
     },
     recompute(recordDigest:string,input?:unknown):EvaluationOutcome{
       const record=records.get(recordDigest)

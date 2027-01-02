@@ -27,7 +27,7 @@ export type EvaluationRecord={schemaVersion:1,kind:'R11.EvalRecord',design:Desig
   environment:{baseline:Environment,candidate:Environment},budget:EvaluationBudget,arms:EvaluationArms,
   dev:EvaluationSide,retention:EvaluationSide,compare:CompareDTO,winner:Verdict,incompleteReason:string|null,
   differenceDigest:Digest,inputDigest:Digest,recordDigest:Digest}
-export type EvaluationReference={protocolDigest?:Digest,candidate?:CandidateRef}
+export type EvaluationReference={protocolDigest?:Digest,candidate?:CandidateRef,recordDigest?:Digest,differenceDigest?:Digest}
 export type EvaluationOutcome={ok:boolean,recompute:'FULL_CPU_REPLAY'|'READ_ONLY',inputDigest:Digest|null,
   completeRecompute:boolean,differences:string[],compare:CompareDTO|null}
 export type ReevaluationOutcome={ok:boolean,recompute:'FULL_CPU_REPLAY',inputDigest:Digest,completeRecompute:boolean,
@@ -35,6 +35,7 @@ export type ReevaluationOutcome={ok:boolean,recompute:'FULL_CPU_REPLAY',inputDig
 
 const VERDICTS=['BASELINE','CANDIDATE','TIE','INCOMPLETE'] as const
 const SIDE_STATUSES=['COMPLETE','STOPPED','INCOMPLETE'] as const
+const CANDIDATE_PURPOSES=['TRAIN','DEV','CANDIDATE']
 const RECORD_KEYS=['schemaVersion','kind','design','designDigest','protocolDigest','pins','sampleOrder','sampleOrderDigest',
   'candidate','baseline','environment','budget','arms','dev','retention','compare','winner','incompleteReason',
   'differenceDigest','inputDigest','recordDigest']
@@ -76,6 +77,7 @@ function candidateOf(x:unknown,path='candidate'):CandidateRef{
   const o=exact(x,'runLock artifact',path)
   const pin=artifact(o.artifact,path+'.artifact')
   rejectProtectedPin(pin,path+'.artifact')
+  requireValue(CANDIDATE_PURPOSES.includes(pin.purpose),path+'.artifact.purpose')
   return {runLock:digestOf(o.runLock,path+'.runLock'),artifact:pin}
 }
 function pinsOf(x:unknown,path='pins'):EvaluationPins{
@@ -134,7 +136,7 @@ function ratePair(x:unknown,path:string):{baseline:number,candidate:number}{
   return {baseline,candidate}
 }
 function detailOf(x:unknown,path:string):DirectionEvaluation{
-  const o=exact(x,'direction sampleIds rows totalSamples qualityDenominator scoredSamples failures failureRate missing losses termMissing eligible degraded meanDelta verdict reason',path)
+  const o=exact(x,'direction sampleIds rows totalSamples qualityDenominator scoredSamples failures failureRate missing losses termMissing eligible degraded scoredPairs meanScoredDelta verdict reason',path)
   const direction=label(o.direction,path+'.direction')
   const sampleIds=stringsInOrder(o.sampleIds,path+'.sampleIds')
   requireValue(Array.isArray(o.rows),path+'.rows')
@@ -165,11 +167,13 @@ function detailOf(x:unknown,path:string):DirectionEvaluation{
       terms:(item.terms as unknown[]).map((term,termIndex)=>label(term,`${path}.termMissing[${index}].terms[${termIndex}]`))}
   })
   requireValue(typeof o.eligible==='boolean'&&typeof o.degraded==='boolean',path)
-  const meanDelta=nullableFinite(o.meanDelta,path+'.meanDelta')
+  const scoredPairs=countOf(o.scoredPairs,path+'.scoredPairs')
+  requireValue(scoredPairs<=totalSamples,path+'.scoredPairs')
+  const meanScoredDelta=nullableFinite(o.meanScoredDelta,path+'.meanScoredDelta')
   const verdict=literal(o.verdict,VERDICTS,path+'.verdict')
   const reason=o.reason===null?null:label(o.reason,path+'.reason')
   return {direction,sampleIds,rows,totalSamples,qualityDenominator,scoredSamples,failures,failureRate,missing,losses,
-    termMissing,eligible:o.eligible,degraded:o.degraded,meanDelta,verdict,reason}
+    termMissing,eligible:o.eligible,degraded:o.degraded,scoredPairs,meanScoredDelta,verdict,reason}
 }
 function armEvalOf(x:unknown,path:string):ArmEvaluation{
   const o=exact(x,'outputDigest metricDigest failedSamples totalSamples',path)
@@ -561,7 +565,7 @@ export function reviewEvaluation(record:unknown,reference?:EvaluationReference):
   if(reference!==undefined){
     try{
       const ref=object(reference,'reference')
-      requireValue(Object.keys(ref).every(key=>['protocolDigest','candidate'].includes(key)),'reference')
+      requireValue(Object.keys(ref).every(key=>['protocolDigest','candidate','recordDigest','differenceDigest'].includes(key)),'reference')
       if(ref.protocolDigest!==undefined){
         digestOf(ref.protocolDigest,'reference.protocolDigest')
         if(ref.protocolDigest!==o.protocolDigest)add('protocolDigest')
@@ -569,6 +573,14 @@ export function reviewEvaluation(record:unknown,reference?:EvaluationReference):
       if(ref.candidate!==undefined){
         const expectedCandidate=candidateOf(ref.candidate,'reference.candidate')
         if(!candidate||canonical(expectedCandidate)!==canonical(candidate))add('candidate')
+      }
+      if(ref.recordDigest!==undefined){
+        digestOf(ref.recordDigest,'reference.recordDigest')
+        if(ref.recordDigest!==o.recordDigest)add('recordDigest')
+      }
+      if(ref.differenceDigest!==undefined){
+        digestOf(ref.differenceDigest,'reference.differenceDigest')
+        if(ref.differenceDigest!==o.differenceDigest)add('differenceDigest')
       }
     }catch{add('reference')}
   }
@@ -603,8 +615,21 @@ export function freezeEvaluation(input:unknown):EvaluationRecord{
   return buildRecord(input)
 }
 
+function recordShapeProblems(record:unknown):string[]{
+  try{
+    const o=object(record,'record')
+    const keys=Object.keys(o)
+    requireValue(keys.length===RECORD_KEYS.length&&RECORD_KEYS.every(key=>Object.hasOwn(o,key)),'record')
+    requireValue(o.schemaVersion===1&&o.kind==='R11.EvalRecord','record')
+    return []
+  }catch{return ['record']}
+}
+
 export function recomputeEvaluation(record:unknown,input:unknown):EvaluationOutcome{
   if(input===null||input===undefined)throw Error('INPUT_REQUIRED')
+  const shape=recordShapeProblems(record)
+  if(shape.length)return {ok:false,recompute:'FULL_CPU_REPLAY',inputDigest:null,completeRecompute:false,
+    differences:shape,compare:null}
   const expected=buildRecord(input)
   const differences=diffRecords(expected,record)
   const ok=differences.length===0

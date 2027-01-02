@@ -26,7 +26,7 @@ export type DirectionEvaluation={direction:string,sampleIds:string[],rows:PairRo
   qualityDenominator:number,scoredSamples:{baseline:number,candidate:number},
   failures:{baseline:number,candidate:number},failureRate:{baseline:number,candidate:number},
   missing:{sample:string,arm:string}[],losses:string[],termMissing:TermGap[],eligible:boolean,degraded:boolean,
-  meanDelta:number|null,verdict:DirectionVerdict,reason:string|null}
+  scoredPairs:number,meanScoredDelta:number|null,verdict:DirectionVerdict,reason:string|null}
 
 const EMPTY_OUTPUT_DIGEST=sha256('')
 
@@ -116,9 +116,10 @@ export function summarizeDirection(direction:string,sampleIds:string[],rows:Pair
   }
   const totalSamples=rows.length
   const failureRate={baseline:totalSamples?failures.baseline/totalSamples:0,candidate:totalSamples?failures.candidate/totalSamples:0}
-  const meanDelta=deltas.length?deltas.reduce((sum,value)=>sum+value,0)/deltas.length:null
+  const scoredPairs=deltas.length
+  const meanScoredDelta=scoredPairs?deltas.reduce((sum,value)=>sum+value,0)/scoredPairs:null
   const eligible=missing.length===0&&failures.baseline===0&&failures.candidate===0&&!belowMin&&losses.length===0&&termMissing.length===0
-  const degraded=losses.length>0||belowMin||(meanDelta!==null&&meanDelta<0)
+  const degraded=losses.length>0||belowMin||(meanScoredDelta!==null&&meanScoredDelta<0)
   let verdict:DirectionVerdict='INCOMPLETE'
   let reason:string|null=null
   if(!budgetEqual){verdict='INCOMPLETE';reason='BUDGET_MISMATCH'}
@@ -126,13 +127,13 @@ export function summarizeDirection(direction:string,sampleIds:string[],rows:Pair
   else if(failures.baseline>0){verdict='INCOMPLETE';reason='FAILURES'}
   else if(failures.candidate>0){verdict='BASELINE';reason='FAILED_SAMPLE'}
   else if(belowMin){verdict='BASELINE';reason='BELOW_MIN_QUALITY'}
-  else if(losses.length||(meanDelta!==null&&meanDelta<0)){verdict='BASELINE';reason='REGRESSION'}
+  else if(losses.length||(meanScoredDelta!==null&&meanScoredDelta<0)){verdict='BASELINE';reason='REGRESSION'}
   else if(termMissing.length){verdict='BASELINE';reason='TERM_MISSING'}
-  else if(meanDelta!==null&&meanDelta>0){verdict='CANDIDATE';reason=null}
-  else if(meanDelta===0){verdict='TIE';reason=null}
+  else if(meanScoredDelta!==null&&meanScoredDelta>0){verdict='CANDIDATE';reason=null}
+  else if(meanScoredDelta===0){verdict='TIE';reason=null}
   else {verdict='INCOMPLETE';reason='NO_PAIRS'}
   return {direction,sampleIds:[...sampleIds],rows,totalSamples,qualityDenominator:totalSamples,scoredSamples,
-    failures,failureRate,missing,losses,termMissing,eligible,degraded,meanDelta,verdict,reason}
+    failures,failureRate,missing,losses,termMissing,eligible,degraded,scoredPairs,meanScoredDelta,verdict,reason}
 }
 
 export function evaluateDirections(

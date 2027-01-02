@@ -2,6 +2,8 @@
 // The Woodpecker sparse checkout includes tally-research-business but omits
 // tally-translation-business; study.ts imports only directions/missingTerms from it.
 // When that sibling is absent, resolve just that one leaf to the equivalent R11 quality exports.
+// G01 follow-up: remove this global resolve hook and the translation->research re-export layering
+// once .woodpecker/ci.yaml sparse includes packages/tally-translation-business.
 import {existsSync} from 'node:fs'
 import {registerHooks} from 'node:module'
 import {fileURLToPath} from 'node:url'
