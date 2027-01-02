@@ -61,7 +61,20 @@
       {"pipeline":1171,"sha":"63b26fab8e24ab42bc444ec3b16f6e5dd5b01ff6","status":"PASS"},
       {"pipeline":1173,"sha":"8d38e1b5eb8decba68d35ffedec5dcee8e4dc028","status":"PASS"}
     ],
-    "remediation": "read back separately from exact remediation source/evidence commits; builder does not infer CI PASS from local results"
+    "pipeline1176": {
+      "pipeline": 1176,
+      "sha": "c48f284c5f7933fd6d75fba380da89925d916c18",
+      "status": "CANCELED",
+      "state": "error",
+      "description": "Pipeline was canceled",
+      "runningAt": "2027-01-02T04:07:27Z",
+      "canceledAt": "2027-01-02T04:13:03Z",
+      "failureLogStatus": "killed",
+      "step": {"name":"v220-task-source-verify","id":38770,"state":"killed","exit":0},
+      "diagnostic": "killed while running scripts/v220/ci-sdk-core.sh before test output; agent logs show server connection loss (grpc EOF at 04:13:31Z) and earlier agent restarts; no failing product test recorded; CANCELED is not PASS",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1176/1"
+    },
+    "remediation": "fresh pipeline triggered by the evidence commit recording re-review and #1176 cancellation; read back separately from exact new HEAD; builder does not infer CI PASS from local results"
   },
   "independentReview": {
     "initialVerdict": "PASS",
@@ -69,7 +82,17 @@
     "p2": ["TS output was not directly consumable by entry.py and Python had a separate mapping", "tampered runLock was accepted and parseRunSpec/runLock/codeDigest were not converged"],
     "p3": ["completed nextStep wrong; actualSteps not taken from worker report", "missing direct TS-to-entry integration and tampered runLock/receipt test coverage"],
     "remediationSourceSha": "1f11227e3a0b15a3334d08321bee2a3343f85279",
-    "reReview": "PENDING",
+    "reReview": {
+      "status": "PASS",
+      "reviewedSourceSha": "1f11227e3a0b15a3334d08321bee2a3343f85279",
+      "reviewedEvidenceSha": "c48f284c5f7933fd6d75fba380da89925d916c18",
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "remaining": "non-blocking P3 boundary (micro CPU fixture only; no GPU/real 1.8B quality)",
+      "selfSigned": false
+    },
+    "history": "REVIEW_HISTORY.md",
     "selfSigned": false
   },
   "taskLearning": "Use one TS-to-entry.py request contract; validate parseRunSpec/runLock/fixed codeDigest at TS and re-verify RunSpec/mapped-spec consistency in Python; report completed nextStep = actual worker steps + 1 and derive actualSteps/completedSteps from the worker report; bind sampling order in recipe digest and checkpoint cursor; reload in an independent process with explicit DEV provenance."
