@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  createChatState,submitChatInput,fillProposalFields,inspectR14Capability,
+  createChatState,submitChatInput,fillProposalFields,inspectR14Capability,confirmProposal,listProjectProposals,
 } from '../../../../../../../../packages/tally-engineering-business/src/r11/index.ts'
 import {
-  capabilityBanner,proposalCardViews,manualEntryFields,dailySummaryViews,
+  capabilityBanner,proposalCardViews,manualEntryFields,dailySummaryViews,mergeProposalOutcome,
 } from './view.ts'
 
 const T0 = Date.parse('2026-03-01T02:00:00.000Z')
@@ -82,14 +82,15 @@ test('dailySummaryViews renders source provenance, clue-only notice and withdraw
   assert.equal(rows[0].canWithdraw,true)
 })
 
-test('revoked auth UI projection: cards become non-pending disabled and summary withdraw hidden/disabled', () => {
+test('revoked auth UI projection: unified checkScopeAuth yields empty card projection and withdraw disabled', async () => {
   let s = createChatState({projectId:'p1',versionId:'v1'})
   s = submitChatInput(s,{messageId:'m-rev-ui',text:'用中缅语料训练 8 步',now:T0,auth}).state
   const revokedAuth = {...auth,revoked:true}
   const views = proposalCardViews(s,{auth:revokedAuth,now:T0+10})
-  assert.equal(views.length,1,'own cards still projected so user sees them blocked, not silently actionable')
-  assert.ok(views.every(v=>v.effectiveStatus !== 'pending' && v.confirmDisabled && !v.fieldsEditable))
-  assert.ok(views.every(v=>v.confirmReason?.includes('授权已撤销')))
+  assert.equal(views.length,0,'proposalCardViews shares checkScopeAuth with listProjectProposals and returns empty on revoked')
+  assert.equal(listProjectProposals(s,{auth:revokedAuth,now:T0+10}).length,0)
+  assert.equal(proposalCardViews(s,{auth:{...auth,expiresAt:T0+5},now:T0+10}).length,0)
+  assert.equal(listProjectProposals(s,{auth:{...auth,expiresAt:T0+5},now:T0+10}).length,0)
 
   const sum = {
     summaryId:'sum-r',version:1,status:'active',clueOnly:true,authoritative:false,kind:'daily-clue',
@@ -100,4 +101,30 @@ test('revoked auth UI projection: cards become non-pending disabled and summary 
   assert.equal(dailySummaryViews({summaries:[sum],auth:revokedAuth},'zh')[0].canWithdraw,false)
   assert.equal(dailySummaryViews({summaries:[sum],auth:{...auth,userId:'u2'}},'zh')[0].canWithdraw,false)
   assert.equal(dailySummaryViews({summaries:[sum],auth:{...auth,grantId:'other-grant'}},'zh')[0].canWithdraw,false)
+})
+
+test('mergeProposalOutcome rebases out-of-order sibling confirmations idempotently (never reverts sibling or drops receipts)', async () => {
+  let s0 = createChatState({projectId:'p1',versionId:'v1'})
+  s0 = submitChatInput(s0,{messageId:'m-merge',text:'用中缅语料训练 8 步，导入 MM-Dict 作为 FIT',now:T0,auth}).state
+  const [idA,idB] = s0.proposals.map(p=>p.proposalId)
+  const portA = {calls: [] as any[], async createOrGet(req: any){ this.calls.push(req); await new Promise(r=>setTimeout(r,5)); return {taskId:req.taskId} }}
+  const portB = {calls: [] as any[], async createOrGet(req: any){ this.calls.push(req); await new Promise(r=>setTimeout(r,1)); return {taskId:req.taskId} }}
+
+  // Both computed from same pre-confirm state s0, B resolves first then A.
+  const resB = await confirmProposal(s0,{proposalId:idB,now:T0+10,auth,taskPort:portB})
+  const resA = await confirmProposal(s0,{proposalId:idA,now:T0+20,auth,taskPort:portA})
+  assert.equal(resB.ok,true)
+  assert.equal(resA.ok,true)
+
+  const afterB = mergeProposalOutcome(s0,resB.state,idB,0)
+  const afterAB = mergeProposalOutcome(afterB,resA.state,idA,0)
+  assert.equal(afterAB.proposals.find(p=>p.proposalId===idA)?.status,'consumed')
+  assert.equal(afterAB.proposals.find(p=>p.proposalId===idB)?.status,'consumed')
+  assert.equal(afterAB.tasks.length,2,'both task receipts preserved after out-of-order merge')
+  // Idempotent re-application (e.g. React StrictMode double updater) does not duplicate tasks or audit.
+  const again = mergeProposalOutcome(afterAB,resA.state,idA,0)
+  assert.equal(again.tasks.length,2)
+  assert.equal(again.audit.length,afterAB.audit.length,'audit merge idempotent')
+  assert.equal(portA.calls.length,1)
+  assert.equal(portB.calls.length,1)
 })

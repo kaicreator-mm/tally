@@ -87,6 +87,68 @@ def find_ffmpeg():
     return None
 
 
+
+def run_out_of_order_check(page, ok):
+    # --- Scenario 1b (Round-2 P1): two-card out-of-order async resolve in real Chromium ---
+    page.evaluate(f"window.__mountF01({{useR14: true, now: {DAY0}}})")
+    page.evaluate("window.__portControl.delaysByMatch = {'慢卡任务': 350, '快卡任务': 20}; window.__portControl.delayMs = 30")
+    page.fill('[data-chat-input]', '慢卡任务用中缅训练 8 步，快卡任务导入 MM-Dict 作为 FIT')
+    page.click('[data-action="propose"]')
+    cards = page.locator('article[data-proposal-id]')
+    expect(cards).to_have_count(2, timeout=8000)
+    card_map = page.evaluate("() => Array.from(document.querySelectorAll('article[data-proposal-id]')).map(el => ({pid: el.getAttribute('data-proposal-id'), text: el.innerText}))")
+    pid_slow = next(x['pid'] for x in card_map if '慢卡任务' in x['text'])
+    pid_fast = next(x['pid'] for x in card_map if '快卡任务' in x['text'])
+    assert pid_slow != pid_fast
+
+    page.evaluate("""(pids) => {
+      const findBtn = (pid) => document.querySelector(`article[data-proposal-id="${pid}"] [data-action="confirm"]`);
+      findBtn(pids[0]).click();
+      findBtn(pids[1]).click();
+    }""", [pid_slow, pid_fast])
+
+    expect(page.locator('article[data-proposal-id][data-status="consumed"]')).to_have_count(2, timeout=7000)
+    page.wait_for_timeout(150)
+
+    order = page.evaluate('window.__portResolveOrder')
+    assert order == [pid_fast, pid_slow], f"expected genuine out-of-order resolve [{pid_fast}, {pid_slow}], got {order}"
+
+    dom_cards = page.evaluate("""() => Array.from(document.querySelectorAll('article[data-proposal-id]')).map(el => {
+      const badge = el.querySelector('[data-opened-task]');
+      return {pid: el.getAttribute('data-proposal-id'), status: el.getAttribute('data-status'),
+              taskIdAttr: badge ? badge.getAttribute('data-task-id') : null, openedAttr: badge ? badge.getAttribute('data-opened-task') : null}
+    })""")
+    port_creates = page.evaluate('window.__portCalls.filter(c=>c.op==="create").map(c=>({proposalId:c.proposalId, taskId:c.taskId}))')
+    for dc in dom_cards:
+        assert dc['status'] == 'consumed', f"card {dc['pid']} not consumed: {dc}"
+        pc = next(c for c in port_creates if c['proposalId'] == dc['pid'])
+        assert isinstance(dc['taskIdAttr'], str) and dc['taskIdAttr'].startswith('task_'), f"missing data-task-id attr: {dc}"
+        assert dc['taskIdAttr'] == pc['taskId'] and dc['openedAttr'] == pc['taskId'], f"data-task-id mismatch vs port taskId: {dc} vs {pc}"
+
+    last_state = page.evaluate('window.__lastChatState')
+    assert last_state is not None, 'onStateChange state not observed'
+    for pid in [pid_slow, pid_fast]:
+        card_st = next(c['status'] for c in last_state['proposals'] if c['proposalId'] == pid)
+        assert card_st == 'consumed', f"latest state card {pid} status {card_st} != consumed"
+    assert len(last_state['tasks']) == 2, f"expected 2 task receipts in component state, got {len(last_state['tasks'])}"
+    assert {t['proposalId'] for t in last_state['tasks']} == {pid_slow, pid_fast}, 'receipt proposalIds mismatch (receipt lost)'
+
+    page.evaluate("""(pid) => {
+      const btn = document.querySelector(`article[data-proposal-id="${pid}"] [data-action="confirm"]`);
+      btn.click(); btn.click();
+    }""", pid_slow)
+    page.wait_for_timeout(350)
+    create_counts = page.evaluate("""() => {
+      const m = {};
+      for (const c of window.__portCalls.filter(c=>c.op==='create')) m[c.proposalId] = (m[c.proposalId]||0)+1;
+      return m;
+    }""")
+    assert create_counts.get(pid_slow) == 1 and create_counts.get(pid_fast) == 1, f"duplicate create per proposal detected: {create_counts}"
+    last_state_after = page.evaluate('window.__lastChatState')
+    assert len(last_state_after['tasks']) == 2
+    assert all(c['status'] == 'consumed' for c in last_state_after['proposals'] if c['proposalId'] in (pid_slow, pid_fast))
+    ok('out-of-order resolve [fast then slow] kept both cards consumed, both receipts and create=1 per proposal', json.dumps({'resolveOrder': order, 'createCounts': create_counts}))
+
 def run_component_assertions(page, expect_r14: bool):
     results = []
 
@@ -121,9 +183,11 @@ def run_component_assertions(page, expect_r14: bool):
 
     cards.nth(1).locator('[data-action="confirm"]').click()
     expect(cards.nth(1)).to_have_attribute('data-status', 'consumed', timeout=10000)
-    ids = page.locator('article[data-proposal-id] [data-opened-task]').evaluate_all('els => els.map(e => e.getAttribute("data-opened-task"))')
-    assert ids[0] and ids[1] and ids[0] != ids[1], f"expected distinct task ids per card, got {ids}"
-    ok('second card opened its own distinct Task', ','.join(ids))
+    ids = page.locator('article[data-proposal-id] [data-opened-task]').evaluate_all('els => els.map(e => e.getAttribute("data-task-id"))')
+    opened_attr = page.locator('article[data-proposal-id] [data-opened-task]').evaluate_all('els => els.map(e => e.getAttribute("data-opened-task"))')
+    assert all(isinstance(x, str) and x.startswith('task_') for x in ids), f"data-task-id attribute missing or non-task: {ids}"
+    assert ids[0] != ids[1] and ids == opened_attr, f"data-task-id and data-opened-task mismatch: {ids} vs {opened_attr}"
+    ok('second card opened its own distinct Task (data-task-id attribute verified)', ','.join(ids))
 
     # Fresh mount for English 'and' two-intent input.
     page.evaluate(f"window.__mountF01({{useR14: true, now: {DAY0}}})")
@@ -132,6 +196,8 @@ def run_component_assertions(page, expect_r14: bool):
     cards = page.locator('article[data-proposal-id]')
     expect(cards).to_have_count(2, timeout=8000)
     ok('English "and" input produced 2 independent cards in mounted DOM')
+
+    run_out_of_order_check(page, ok)
 
     # --- Scenario 2: missing fields, async port rejection never consumes, retry works ---
     page.evaluate(f"window.__mountF01({{useR14: true, now: {DAY0}}})")
@@ -202,8 +268,8 @@ def run_component_assertions(page, expect_r14: bool):
         assert page.locator(sel).is_disabled(), f"{sel} must be disabled when revoked"
     for btn in page.locator('[data-action="confirm"]').all():
         assert btn.is_disabled(), 'confirm button enabled under revoked auth'
-    for art in page.locator('article[data-proposal-id]').all():
-        assert art.get_attribute('data-status') != 'pending', 'card still shown pending under revoked auth'
+    assert page.locator('article[data-status="pending"]').count() == 0, 'actionable pending card shown under revoked auth'
+    assert page.locator('article[data-proposal-id]').count() == 0, 'proposalCardViews unified checkScopeAuth projects no cards when revoked'
     ok('revoked auth immediately disables controls and removes summaries from mounted DOM')
 
     # Re-grant a different grantId/epoch -> old pending card B cannot confirm (AUTH_GRANT_CHANGED).
@@ -355,10 +421,14 @@ def run_capture(html_path: str, out_dir: str, expect_r14: bool):
             assert port_creates_after_dup == port_creates_after_first, 'duplicate click caused extra physical create'
             assert port_creates_after_first == 1
             assert opened_calls_after_first == 1
-            record_step('zh-filled-confirmed-real-port', '补全中缅方向与 32 步预算后确认，真实 async TaskPort 创建任务；重复点击未重复调用',
+            opened_el = cards.nth(0).locator('[data-opened-task]')
+            task_id_attr = opened_el.get_attribute('data-task-id')
+            task_id_port = page.evaluate('window.__portCalls.find(c=>c.op==="create").taskId')
+            assert isinstance(task_id_attr, str) and task_id_attr.startswith('task_') and task_id_attr == task_id_port, f"taskId attr mismatch: {task_id_attr} vs {task_id_port}"
+            record_step('zh-filled-confirmed-async-test-port', '补全中缅方向与 32 步预算后确认，经浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）返回 taskId 并更新卡片；重复点击未重复调用',
                         extra={"physicalCreateCalls": port_creates_after_dup, "openTaskCallbacks": opened_calls_after_first,
-                               "taskId": cards.nth(0).get_attribute('data-opened-task')})
-            snap(page, '03-zh-confirmed-real-port.png', '补全字段后经真实异步 TaskPort 打开 Task（幂等，不重复创建）')
+                               "taskIdAttribute": task_id_attr, "taskIdFromPort": task_id_port})
+            snap(page, '03-zh-confirmed-real-port.png', '补全字段后经浏览器内异步测试 TaskPort（test double）确认卡片并核验 taskId 属性')
             page.wait_for_timeout(500)
 
             # Step 4: Cross-day summaries.
@@ -400,6 +470,31 @@ def run_capture(html_path: str, out_dir: str, expect_r14: bool):
                         extra={"bannerBadge": "PARTIAL_NO_R14", "portCalls": page.evaluate('window.__portCalls.length')})
             assert page.evaluate('window.__portCalls.length') == 0, 'manual proposal must not call TaskPort before confirm'
             snap(page, '06-zh-partial-no-r14-manual.png', '未连接 R14 时明确显示 PARTIAL_NO_R14 部分完成，手动入口仍可用')
+            page.wait_for_timeout(300)
+
+            page.evaluate(f"window.__mountF01({{useR14: true, now: {DAY0}}})")
+            page.evaluate("window.__portControl.delaysByMatch = {'慢卡任务': 450, '快卡任务': 30}; window.__portControl.delayMs = 30")
+            page.fill('[data-chat-input]', '慢卡任务用中缅训练 8 步，快卡任务导入 MM-Dict 作为 FIT')
+            page.click('[data-action="propose"]')
+            cards = page.locator('article[data-proposal-id]')
+            expect(cards).to_have_count(2, timeout=8000)
+            page.wait_for_timeout(300)
+            page.evaluate("document.querySelectorAll('article[data-proposal-id] [data-action=\"confirm\"]').forEach(b => b.click());")
+            expect(page.locator('article[data-proposal-id][data-status="consumed"]')).to_have_count(2, timeout=8000)
+            page.wait_for_timeout(400)
+            o_order = page.evaluate('window.__portResolveOrder')
+            assert len(o_order) == 2
+            o_counts = page.evaluate("""() => {
+              const m = {};
+              for (const c of window.__portCalls.filter(c=>c.op==='create')) m[c.proposalId] = (m[c.proposalId]||0)+1;
+              return m;
+            }""")
+            assert len(o_counts) == 2 and all(v == 1 for v in o_counts.values())
+            o_last = page.evaluate('window.__lastChatState')
+            assert len(o_last['tasks']) == 2
+            record_step('zh-out-of-order-two-consumed', '双卡并发确认乱序返回（快卡先完成、慢卡后完成）后，两卡均 consumed、两份回执齐全且每 proposal create 恒为 1',
+                        extra={"resolveOrder": o_order, "createCounts": o_counts, "receiptCount": len(o_last['tasks'])})
+            snap(page, '07-zh-out-of-order-two-consumed.png', '双卡乱序 resolve 后局部合并：两卡均 consumed、两份回执齐全、每 proposal 仅创建一次')
 
             video = page.video
             context.close()
@@ -445,7 +540,7 @@ def run_capture(html_path: str, out_dir: str, expect_r14: bool):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--mode', choices=['check', 'test', 'capture'], default='test')
+    ap.add_argument('--mode', choices=['check', 'test', 'p1', 'capture'], default='test')
     ap.add_argument('--html', default=None)
     ap.add_argument('--out', default=None)
     ap.add_argument('--expect-r14', default='0')
@@ -465,6 +560,18 @@ def main():
     try:
         if args.mode == 'test':
             run_tests(args.html, args.expect_r14 == '1')
+        elif args.mode == 'p1':
+            with sync_playwright() as p:
+                browser, browser_label = launch_browser(p)
+                try:
+                    context = browser.new_context(viewport={"width": 1360, "height": 1060}, locale="zh-CN")
+                    page = open_page(context, args.html)
+                    res = []
+                    run_out_of_order_check(page, lambda name, detail="": res.append({"name": name, "detail": detail}))
+                    context.close()
+                finally:
+                    browser.close()
+            print(json.dumps({"status": "PASS", "assertions": res}, ensure_ascii=False))
         else:
             run_capture(args.html, args.out, args.expect_r14 == '1')
         return 0

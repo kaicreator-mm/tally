@@ -16,16 +16,28 @@ declare global {
 
 const w = window as any
 w.__portCalls = []
+w.__portResolveOrder = []
 w.__openTaskCalls = []
 w.__stateUpdates = []
-w.__portControl = {delayMs: 40,failNext: null as null|string}
+w.__lastChatState = null
+w.__portControl = {delayMs: 40,failNext: null as null|string,delaysByMatch: {} as Record<string,number>}
 w.__createdTasks = {}
+
+function delayFor(values: Record<string,unknown>): number {
+  const map = w.__portControl.delaysByMatch || {}
+  const goal = String(values?.goal ?? values?.source ?? '')
+  for (const key of Object.keys(map)) {
+    if (goal.includes(key)) return map[key]
+  }
+  return w.__portControl.delayMs
+}
 
 const taskPort: TaskPort = {
   async createOrGet(req) {
     const entry = {op: 'create', taskId: req.taskId, proposalId: req.proposalId, values: JSON.parse(JSON.stringify(req.values)), at: Date.now(), failed: null as null|string}
     w.__portCalls.push(entry)
-    await new Promise(resolve => setTimeout(resolve, w.__portControl.delayMs))
+    await new Promise(resolve => setTimeout(resolve, delayFor(req.values)))
+    w.__portResolveOrder.push(req.proposalId)
     if (w.__portControl.failNext) {
       entry.failed = w.__portControl.failNext
       const msg = w.__portControl.failNext
@@ -85,7 +97,10 @@ function renderNow() {
     taskPort: current.taskPortProvided ? taskPort : undefined,
     now: current.now,
     lang: 'zh',
-    onStateChange: (s: unknown) => { w.__stateUpdates.push(JSON.parse(JSON.stringify(s))) },
+    onStateChange: (s: any) => {
+      w.__lastChatState = JSON.parse(JSON.stringify(s))
+      w.__stateUpdates.push(JSON.parse(JSON.stringify(s)))
+    },
     onOpenTask: (id: string) => { w.__openTaskCalls.push(id) },
   }
   root.render(React.createElement(TaskChatPanel as any, props))
@@ -93,9 +108,11 @@ function renderNow() {
 
 w.__mountF01 = (opts: Record<string,unknown> = {}) => {
   w.__portCalls = []
+  w.__portResolveOrder = []
   w.__openTaskCalls = []
   w.__stateUpdates = []
-  w.__portControl = {delayMs: 40,failNext: null}
+  w.__lastChatState = null
+  w.__portControl = {delayMs: 40,failNext: null,delaysByMatch: {}}
   w.__createdTasks = {}
   current = {
     ...current,

@@ -5,7 +5,7 @@
 // malformed selections fail closed and NEVER report connected=true or leak unverified candidates.
 import {sha256} from '../../../tally-contracts/src/r11/common.ts'
 import {resolveR14Adapter} from './r14.ts'
-import {isValidNow} from './chat.ts'
+import {checkScopeAuth,isValidNow} from './chat.ts'
 import type {AuthContext,ChatState,DailySummary,R14Bindings,SummaryPartition} from './types.ts'
 
 const DAY_MS = 24*60*60*1000
@@ -82,6 +82,7 @@ function activeSummariesFor(state: ChatState, input: {
     s.grantId === auth.grantId &&
     s.grantEpoch === auth.epoch &&
     s.observedAt <= now &&
+    (s.expiresAt === undefined || (Number.isSafeInteger(s.expiresAt) && now < s.expiresAt)) &&
     (input.date === undefined || s.partition.localDate === input.date) &&
     s.sourceRefs.every(ref => !isSourceRevokedForTriple(state,auth,ref,s.partition.userId,s.grantId,s.grantEpoch)),
   )
@@ -149,7 +150,7 @@ function activeSummariesFor(state: ChatState, input: {
 }
 
 export function archiveDailySummary(state: ChatState, input: {
-  now: number, auth: AuthContext, timeZone?: string, r14?: R14Bindings|null,
+  now: number, auth: AuthContext, timeZone?: string, r14?: R14Bindings|null, ttlMs?: number,
 }) {
   const cap = resolveR14Adapter(input.r14).report
   if (!isValidNow(input.now)) {
@@ -241,6 +242,7 @@ export function archiveDailySummary(state: ChatState, input: {
     grantEpoch: epoch,
     observedAt: input.now,
     createdAt: input.now,
+    ...(Number.isSafeInteger(input.ttlMs) && (input.ttlMs as number) > 0 ? {expiresAt: input.now + (input.ttlMs as number)} : {}),
     status: 'active',
     ...(prevActive ? {supersedes: prevActive.summaryId} : {}),
     clueOnly: true,
@@ -257,9 +259,10 @@ export function withdrawSummary(state: ChatState, input: {summaryId:string,now:n
   if (!isValidNow(input.now)) return {ok:false as const,code:'INVALID_TIME',state,summary:null}
   const summary = state.summaries.find(s => s.summaryId === input.summaryId)
   if (!summary) return {ok:false as const,code:'SUMMARY_NOT_FOUND',state,summary:null}
-  if (input.auth?.revoked || summary.partition.userId !== input.auth?.userId ||
-      summary.grantId !== input.auth?.grantId || summary.grantEpoch !== input.auth?.epoch ||
-      !input.auth?.projectIds?.includes(summary.partition.projectId)) {
+  const authCheck = checkScopeAuth(input.auth,summary.partition.projectId,summary.partition.versionId,input.now)
+  if (!authCheck.ok) return {ok:false as const,code:authCheck.code,state,summary:clone(summary)}
+  if (summary.partition.userId !== input.auth.userId ||
+      summary.grantId !== input.auth.grantId || summary.grantEpoch !== input.auth.epoch) {
     return {ok:false as const,code:'AUTH_DENIED',state,summary:clone(summary)}
   }
   if (summary.status === 'withdrawn') return {ok:true as const,code:'ALREADY_WITHDRAWN',state,summary:clone(summary)}
@@ -278,14 +281,13 @@ export function revokeSourceRef(state: ChatState, input: {messageId:string,now:n
   if (typeof input.messageId !== 'string' || !input.messageId.trim()) {
     return {ok:false as const,code:'INVALID_INPUT',state}
   }
+  // Find by full userId+grantId+epoch triple inside `find`: when multiple users/grants reuse the same
+  // messageId string, each owner's own message record is found (never blocked by an earlier user's entry).
+  // Missing match never creates a tombstone (blocks pre-poisoning) and never reveals cross-grant ownership.
   const msg = state.messages.find(m =>
-    m.messageId === input.messageId && m.projectId === state.projectId && m.versionId === state.versionId)
-  // Never create a revocation tombstone for a nonexistent source (blocks ID pre-poisoning).
+    m.messageId === input.messageId && m.projectId === state.projectId && m.versionId === state.versionId &&
+    m.userId === input.auth.userId && m.grantId === input.auth.grantId && m.grantEpoch === input.auth.epoch)
   if (!msg) return {ok:false as const,code:'SOURCE_NOT_FOUND',state}
-  // Enforce userId + grantId + epoch isolation: cannot revoke another user's or another grant's source.
-  if (msg.userId !== input.auth.userId || msg.grantId !== input.auth.grantId || msg.grantEpoch !== input.auth.epoch) {
-    return {ok:false as const,code:'AUTH_DENIED',state}
-  }
 
   const next = clone(state)
   if (!next.revokedSourceIds.includes(input.messageId)) next.revokedSourceIds.push(input.messageId)

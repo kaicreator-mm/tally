@@ -69,7 +69,28 @@ if (envInfo.ok) {
         assert.equal(r.status,0,`browser mount runner failed (status=${r.status})\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`)
         const parsed = JSON.parse(r.stdout.trim().split(/\r?\n/).pop())
         assert.equal(parsed.status,'PASS')
-        assert.ok(Array.isArray(parsed.assertions) && parsed.assertions.length >= 10)
+        assert.ok(Array.isArray(parsed.assertions) && parsed.assertions.length >= (hasRealR14 ? 14 : 13))
+      } finally {
+        try { rmSync(dir,{recursive:true,force:true}) } catch { /* ignore */ }
+      }
+    })
+}
+
+if (envInfo.ok) {
+  test('P1 regression in real Chromium: two-card out-of-order async resolve keeps both consumed, both receipts and create=1 per proposal',
+    {timeout:60000}, async () => {
+      const dir = mkdtempSync(join(tmpdir(),'f01-p1-'))
+      try {
+        const js = join(dir,'app.js')
+        const htmlPath = join(dir,'index.html')
+        await buildBrowserHarness(js)
+        writeBrowserHtml(js,htmlPath)
+        const r = spawnSync(envInfo.python,[
+          join(here,'browser_runner.py'),'--mode','p1','--html',htmlPath,
+        ],{encoding:'utf8',timeout:45000,windowsHide:true,maxBuffer:16*1024*1024})
+        assert.equal(r.status,0,`P1 out-of-order browser test failed (status=${r.status})\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`)
+        const parsed = JSON.parse(r.stdout.trim().split(/\r?\n/).pop())
+        assert.equal(parsed.status,'PASS')
       } finally {
         try { rmSync(dir,{recursive:true,force:true}) } catch { /* ignore */ }
       }

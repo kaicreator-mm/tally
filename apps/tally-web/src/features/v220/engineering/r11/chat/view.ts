@@ -1,6 +1,8 @@
-// Pure view model for the R11 Task Chat panel. Browser-safe, JSX-free, deterministic and testable in Node.
+// Pure view model and idempotent state-merge helpers for the R11 Task Chat panel.
+// Browser-safe, JSX-free and deterministic. Merge helpers are pure and idempotent so React functional
+// setState updaters never overwrite sibling proposals or drop receipts under out-of-order resolution.
 import {
-  PROPOSAL_TEMPLATES,
+  PROPOSAL_TEMPLATES,checkScopeAuth,
 } from '../../../../../../../../packages/tally-engineering-business/src/r11/index.ts'
 import type {
   AuthContext,ChatState,DailySummary,ProposalTemplate,R14CapabilityReport,TemplateId,
@@ -48,22 +50,19 @@ export function fieldValueText(value: unknown): string {
   return value === undefined || value === null ? '' : String(value)
 }
 
+// Unified with listProjectProposals: shares checkScopeAuth, grant triple filter and expiry rule.
 export function proposalCardViews(state: ChatState, input: {auth:AuthContext,now:number,projectId?:string}, lang: Lang = 'zh') {
-  if (!input.auth || typeof input.auth.userId !== 'string') return []
   const projectId = input.projectId ?? state.projectId
-  // Cross-project / cross-version cards are never projected.
-  if (!Array.isArray(input.auth.projectIds) || !input.auth.projectIds.includes(projectId)) return []
-  const authRevoked = input.auth.revoked === true
+  const authCheck = checkScopeAuth(input.auth,projectId,state.versionId,input.now)
+  if (!authCheck.ok) return []
   return state.proposals
-    .filter(c => c.userId === input.auth.userId && c.projectId === projectId && c.versionId === input.auth.versionId)
+    .filter(c => c.userId === input.auth.userId && c.projectId === projectId && c.versionId === state.versionId &&
+      c.grantId === input.auth.grantId && c.grantEpoch === input.auth.epoch)
     .sort((a,b) => a.partIndex - b.partIndex || a.createdAt - b.createdAt || a.proposalId.localeCompare(b.proposalId))
     .map(c => {
       const tpl = PROPOSAL_TEMPLATES[c.templateId]
-      const expired = c.status === 'pending' && (typeof input.now !== 'number' || !Number.isSafeInteger(input.now) ||
-        !Number.isSafeInteger(c.expiresAt) || input.now >= c.expiresAt)
-      const effectiveStatus = c.status === 'pending'
-        ? (authRevoked ? 'revoked' : (expired ? 'expired' : 'pending'))
-        : c.status
+      const effectiveStatus = c.status === 'pending' && (!Number.isSafeInteger(c.expiresAt) || input.now >= c.expiresAt)
+        ? 'expired' : c.status
       const fields = tpl.fields.map(f => {
         const schema = f.schema
         const options = Array.isArray(schema.enum) ? (schema.enum as string[]) : undefined
@@ -72,14 +71,12 @@ export function proposalCardViews(state: ChatState, input: {auth:AuthContext,now
           label: fieldLabelText(tpl,f.name,lang),
           value: fieldValueText(c.values[f.name]),
           required: schema.required === true,
-          disabled: authRevoked || effectiveStatus !== 'pending',
+          disabled: effectiveStatus !== 'pending',
           ...(options ? {options} : {}),
         }
       })
-      const confirmDisabled = authRevoked || effectiveStatus !== 'pending' || c.missingFields.length > 0 || !!c.dispatchBlock
-      const confirmReason = authRevoked || effectiveStatus === 'revoked'
-        ? (lang==='zh'?'授权已撤销，禁止确认':'Authorization revoked — confirmation disabled')
-        : effectiveStatus === 'expired' ? (lang==='zh'?'提议已过期，不会派发':'Proposal expired; never dispatched')
+      const confirmDisabled = effectiveStatus !== 'pending' || c.missingFields.length > 0 || !!c.dispatchBlock
+      const confirmReason = effectiveStatus === 'expired' ? (lang==='zh'?'提议已过期，不会派发':'Proposal expired; never dispatched')
         : effectiveStatus === 'invalidated' ? (c.invalidReason ? `${lang==='zh'?'已失效':'Invalidated'}: ${c.invalidReason}` : (lang==='zh'?'提议已失效':'Proposal invalidated'))
         : effectiveStatus !== 'pending' ? (lang==='zh'?`状态：${effectiveStatus}`:`Status: ${effectiveStatus}`)
         : c.dispatchBlock ? (lang==='zh'?'目标任务不可见，已阻止':'Target task not visible; blocked')
@@ -98,7 +95,7 @@ export function proposalCardViews(state: ChatState, input: {auth:AuthContext,now
         invalidReason: c.invalidReason ?? null,
         missingFields: [...c.missingFields],
         fields,
-        fieldsEditable: !authRevoked && effectiveStatus === 'pending',
+        fieldsEditable: effectiveStatus === 'pending',
         confirmDisabled,
         ...(confirmReason ? {confirmReason} : {}),
         r14Badge: c.r14Connected ? 'R14_1' : 'MANUAL_FALLBACK · PARTIAL_NO_R14',
@@ -128,7 +125,8 @@ export function manualEntryFields(templateId: TemplateId, valuesOrLang?: Record<
 
 export function dailySummaryViews(input: {summaries:DailySummary[],auth?:AuthContext,now?:number}, lang: Lang = 'zh') {
   return input.summaries.map((s,idx) => {
-    const canWithdraw = s.status === 'active' && (!input.auth || (
+    const notExpired = s.expiresAt === undefined || (Number.isSafeInteger(s.expiresAt) && (input.now === undefined || input.now < s.expiresAt))
+    const canWithdraw = s.status === 'active' && notExpired && (!input.auth || (
       !input.auth.revoked &&
       input.auth.userId === s.partition.userId &&
       input.auth.grantId === s.grantId &&
@@ -152,4 +150,79 @@ export function dailySummaryViews(input: {summaries:DailySummary[],auth?:AuthCon
       rowKey: `${s.summaryId}:${idx}`,
     }
   })
+}
+
+// ---------------------------------------------------------------------------
+// Pure, idempotent state-merge helpers (used with React functional setState and stateRef.current).
+// They never overwrite sibling proposals, never drop task receipts and never duplicate audit entries.
+// ---------------------------------------------------------------------------
+
+function mergeAuditIdempotent(latestAudit: Array<Record<string,unknown>>, extra: Array<Record<string,unknown>>): Array<Record<string,unknown>> {
+  const seen = new Set(latestAudit.map(a => JSON.stringify(a)))
+  const out = [...structuredClone(latestAudit)]
+  for (const entry of extra) {
+    const key = JSON.stringify(entry)
+    if (!seen.has(key)) { seen.add(key); out.push(structuredClone(entry)) }
+  }
+  return out
+}
+
+// Per-proposal rebase merge: applies ONLY the outcome for `proposalId` onto `latest`.
+// Sibling cards' statuses and all previously committed receipts stay untouched.
+export function mergeProposalOutcome(
+  latest: ChatState, outcome: ChatState, proposalId: string, auditFromIndex = 0,
+): ChatState {
+  const next = structuredClone(latest)
+  const outCard = outcome.proposals.find(p => p.proposalId === proposalId)
+  if (outCard) {
+    const idx = next.proposals.findIndex(p => p.proposalId === proposalId)
+    if (idx >= 0) next.proposals[idx] = structuredClone(outCard)
+    else next.proposals.push(structuredClone(outCard))
+  }
+  for (const t of outcome.tasks) {
+    if (t.proposalId === proposalId && !next.tasks.some(x => x.proposalId === t.proposalId)) {
+      next.tasks.push(structuredClone(t))
+    }
+  }
+  next.audit = mergeAuditIdempotent(latest.audit, outcome.audit.slice(auditFromIndex))
+  return next
+}
+
+// Merge for append-only operations (chat propose / manual proposal creation):
+// appends new proposals/messages/tasks that do not yet exist in `latest`, never reverting existing cards.
+export function mergeAppendOutcome(latest: ChatState, outcome: ChatState, auditFromIndex = 0): ChatState {
+  const next = structuredClone(latest)
+  for (const c of outcome.proposals) {
+    if (!next.proposals.some(p => p.proposalId === c.proposalId)) next.proposals.push(structuredClone(c))
+  }
+  for (const m of outcome.messages) {
+    if (!next.messages.some(x => x.messageId === m.messageId && x.userId === m.userId && x.grantId === m.grantId && x.grantEpoch === m.grantEpoch)) {
+      next.messages.push(structuredClone(m))
+    }
+  }
+  for (const t of outcome.tasks) {
+    if (!next.tasks.some(x => x.proposalId === t.proposalId)) next.tasks.push(structuredClone(t))
+  }
+  next.audit = mergeAuditIdempotent(latest.audit, outcome.audit.slice(auditFromIndex))
+  return next
+}
+
+// Merge for summary-oriented operations (archive / withdraw): updates summaries by summaryId and
+// applies proposal invalidations from outcome without reverting consumed cards or dropping receipts.
+export function mergeSummaryOutcome(latest: ChatState, outcome: ChatState, auditFromIndex = 0): ChatState {
+  const next = structuredClone(latest)
+  for (const s of outcome.summaries) {
+    const idx = next.summaries.findIndex(x => x.summaryId === s.summaryId)
+    if (idx >= 0) next.summaries[idx] = structuredClone(s)
+    else next.summaries.push(structuredClone(s))
+  }
+  // Preserve terminal cards (consumed) from latest; apply outcome status only to non-consumed latest cards.
+  for (const c of outcome.proposals) {
+    const cur = next.proposals.find(x => x.proposalId === c.proposalId)
+    if (cur && cur.status !== 'consumed' && (c.status === 'invalidated' || c.status === 'expired')) {
+      next.proposals[next.proposals.indexOf(cur)] = structuredClone(c)
+    }
+  }
+  next.audit = mergeAuditIdempotent(latest.audit, outcome.audit.slice(auditFromIndex))
+  return next
 }

@@ -139,7 +139,7 @@ function classifyFragment(
 // contiguously so R14 planRoutes coverage validation passes.
 function segmentText(text: string, visibleTasks: VisibleTask[]|undefined, currentTaskId: string|undefined): Segment[] {
   const ranges: Array<[number,number]> = []
-  const re = /[;；。\n，]+|\s+and\s+|然后|另外/gi
+  const re = /[;；。\n，,]+|\s+and\s+|然后|另外/gi
   let cursor = 0
   for (const m of text.matchAll(re)) {
     const s = m.index ?? 0
@@ -479,6 +479,21 @@ export function createManualProposal(state: ChatState, input: {
   }
   const proposalId = 'man_' + sha256(hashInput).slice(0,32)
 
+  // Conflict: reusing an existing manual entryId under the same user+grant scope with different values
+  // or template is a conflict (never silently return stale values and never create a second same-entry card).
+  if (input.entryId !== undefined) {
+    const sameEntry = state.proposals.find(c =>
+      c.origin === 'manual' && c.entryId === input.entryId &&
+      c.userId === input.auth.userId && c.projectId === state.projectId && c.versionId === state.versionId &&
+      c.grantId === input.auth.grantId && c.grantEpoch === input.auth.epoch)
+    if (sameEntry && (
+      sameEntry.templateId !== template.templateId ||
+      (sameEntry.targetTaskId ?? '') !== (targetTaskId ?? '') ||
+      sha256(sameEntry.values) !== sha256(values)
+    )) {
+      return {ok:false as const,code:'ENTRY_ID_CONFLICT',card:clone(sameEntry),state,missingFields:[...sameEntry.missingFields],...base}
+    }
+  }
   const existing = state.proposals.find(c => c.proposalId === proposalId)
   if (existing) {
     return {ok:true as const,code:'ALREADY_EXISTS',card:clone(existing),state,missingFields:[...existing.missingFields],
@@ -756,10 +771,10 @@ export async function confirmProposal(state: ChatState, input: {
 
   if (initialCard.action === 'OPEN_EXISTING') {
     const effectiveVisible = Array.isArray(input.visibleTasks) ? normalizeKnownVisible(input.visibleTasks) : state.visibleTasks
-    const hasTrackedVisibility = Array.isArray(input.visibleTasks) || Object.keys(state.visibleTasks).length > 0
     const targetId = initialCard.targetTaskId
     const visibleEntry = targetId ? effectiveVisible[targetId] : undefined
-    if (initialCard.dispatchBlock === 'TARGET_NOT_VISIBLE' || !targetId || (hasTrackedVisibility && !visibleEntry)) {
+    // Default deny unless target is explicitly present in current visibility information and not blocked.
+    if (initialCard.dispatchBlock === 'TARGET_NOT_VISIBLE' || !targetId || !visibleEntry) {
       return fail('TARGET_NOT_VISIBLE',state,initialCard)
     }
     if (visibleEntry) {
@@ -963,10 +978,11 @@ export async function confirmProposal(state: ChatState, input: {
 }
 
 export function listProjectProposals(state: ChatState, input: {auth:AuthContext,now:number,projectId?:string}) {
-  if (!isValidNow(input.now)) return []
   const projectId = input.projectId ?? state.projectId
-  if (!input.auth || !Array.isArray(input.auth.projectIds) || !input.auth.projectIds.includes(projectId)) return []
+  const authCheck = checkScopeAuth(input.auth,projectId,state.versionId,input.now)
+  if (!authCheck.ok) return []
   return clone(state.proposals
-    .filter(c => c.userId === input.auth.userId && c.projectId === projectId && c.versionId === input.auth.versionId)
+    .filter(c => c.userId === input.auth.userId && c.projectId === projectId && c.versionId === state.versionId &&
+      c.grantId === input.auth.grantId && c.grantEpoch === input.auth.epoch)
     .map(c => (c.status === 'pending' && (!Number.isSafeInteger(c.expiresAt) || input.now >= c.expiresAt) ? {...c,status:'expired' as const} : c)))
 }

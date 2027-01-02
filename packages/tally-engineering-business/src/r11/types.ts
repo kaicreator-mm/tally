@@ -197,6 +197,7 @@ export type DailySummary = {
   grantEpoch: number,
   observedAt: number,
   createdAt: number,
+  expiresAt?: number,
   status: 'active'|'withdrawn'|'superseded'|'revoked',
   supersedes?: string,
   withdrawnAt?: number,

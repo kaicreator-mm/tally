@@ -7,7 +7,10 @@ import {
 import type {
   AuthContext,ChatState,DailySummary,R14Bindings,TaskPort,TemplateId,VisibleTask,
 } from '../../../../../../../../packages/tally-engineering-business/src/r11/index.ts'
-import {capabilityBanner,authBanner,proposalCardViews,manualEntryFields,dailySummaryViews} from './view.ts'
+import {
+  capabilityBanner,authBanner,proposalCardViews,manualEntryFields,dailySummaryViews,
+  mergeProposalOutcome,mergeAppendOutcome,mergeSummaryOutcome,
+} from './view.ts'
 import type {Lang} from './view.ts'
 
 export type TaskChatPanelProps = {
@@ -18,7 +21,7 @@ export type TaskChatPanelProps = {
   auth: AuthContext,
   r14?: R14Bindings|null,
   visibleTasks?: VisibleTask[],
-  // Real TaskPort is required. UI never synthesizes TASK_CREATED / opens tasks without calling it.
+  // Real TaskPort interface implementation is required. UI never synthesizes TASK_CREATED / opens tasks without calling it.
   taskPort: TaskPort,
   now?: number,
   lang?: Lang,
@@ -26,11 +29,17 @@ export type TaskChatPanelProps = {
   onOpenTask?: (taskId: string) => void,
 }
 
+function authKeyOf(a: AuthContext): string {
+  return `${a.userId}|${a.grantId}|${a.epoch}|${a.versionId}|${a.revoked ? 'revoked' : 'ok'}`
+}
+
 // R11-F01 Task Chat panel (mounted in project conversation / workspace surfaces).
-// - Intent input -> independent pending confirmation cards; manual entry always visible.
-// - Confirm always passes props.taskPort into async confirmProposal and awaits real port settlement;
-//   async failure never consumes and never fires onOpenTask; duplicate clicks while in-flight are ignored.
-// - Auth revocation immediately disables every write control and clears memory/cross-day projections.
+// Concurrency model:
+// - Every state mutation commits via functional setState(prev => merge(prev)) using pure idempotent merges,
+//   never replacing the whole tree from a pre-await snapshot.
+// - confirmCard rebases each confirm result by proposalId onto latest stateRef.current / latest React state,
+//   so two concurrent confirms resolving out of order BOTH stay consumed with BOTH receipts retained and
+//   per-proposal create called exactly once. Same-proposal in-flight calls share the same in-flight Promise.
 export function TaskChatPanel(props: TaskChatPanelProps) {
   const lang: Lang = props.lang ?? 'zh'
   const en = lang === 'en'
@@ -46,8 +55,8 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
   const authRef = useRef(props.auth)
   authRef.current = props.auth
 
-  const [clock, setClock] = useState<number>(() => props.now ?? Date.now())
-  const now = props.now ?? clock
+  const fallbackNowRef = useRef(Date.now())
+  const now = props.now ?? fallbackNowRef.current
   const nowRef = useRef(now)
   nowRef.current = now
 
@@ -60,12 +69,16 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
   const [failed, setFailed] = useState(false)
   const [busyIds, setBusyIds] = useState<Record<string,boolean>>({})
   const busyRef = useRef<Record<string,boolean>>({})
+  const inflightRef = useRef<Map<string,Promise<void>>>(new Map())
   const [crossDaySummaries, setCrossDaySummaries] = useState<DailySummary[]>([])
   const [crossDayNotice, setCrossDayNotice] = useState('')
 
-  // Re-check authorization context changes: when grant/revocation changes, clear any previously rendered
-  // cross-day clues and field drafts so stale authorization material never remains on screen.
-  const authKey = `${props.auth.userId}|${props.auth.grantId}|${props.auth.epoch}|${props.auth.versionId}|${props.auth.revoked ? 'revoked' : 'ok'}`
+  // Deliver committed React state to observers (never a pre-merge stale outcome object).
+  useEffect(() => {
+    props.onStateChange?.(state)
+  }, [state, props.onStateChange])
+
+  const authKey = authKeyOf(props.auth)
   useEffect(() => {
     setCrossDaySummaries([])
     setCrossDayNotice('')
@@ -77,11 +90,18 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
     }
   }, [authKey, props.auth.revoked])
 
-  const commit = (next: ChatState) => {
-    stateRef.current = next
-    setState(next)
-    setClock(Date.now())
-    props.onStateChange?.(next)
+  const commitMerged = (producer: (latest: ChatState) => ChatState) => {
+    setState(prev => {
+      const next = producer(prev)
+      stateRef.current = next
+      return next
+    })
+  }
+
+  function setBusyFlag(key: string, value: boolean) {
+    if (value) busyRef.current[key] = true
+    else delete busyRef.current[key]
+    setBusyIds({...busyRef.current})
   }
 
   const capability = inspectR14Capability(props.r14)
@@ -93,7 +113,10 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
   const mergedSummaries: DailySummary[] = []
   const seenSum = new Set<string>()
   for (const s of [...(todayList.ok ? todayList.summaries : []),...crossDaySummaries]) {
-    if (!seenSum.has(s.summaryId) && s.status === 'active') { seenSum.add(s.summaryId); mergedSummaries.push(s) }
+    const notExpired = s.expiresAt === undefined || (Number.isSafeInteger(s.expiresAt) && now < s.expiresAt)
+    if (!seenSum.has(s.summaryId) && s.status === 'active' && notExpired) {
+      seenSum.add(s.summaryId); mergedSummaries.push(s)
+    }
   }
   const summaryRows = dailySummaryViews({summaries: mergedSummaries,auth: props.auth,now},lang)
 
@@ -101,7 +124,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
     setFailed(!ok)
     setNoticeCode(code)
     setNotice(customText ?? (ok
-      ? t(`已完成操作（${code}）。确认只通过真实 TaskPort 打开任务，绝不直接发起训练。`,`Action completed (${code}). Confirming only opened a Task through the real TaskPort and never starts training.`)
+      ? t(`已完成操作（${code}）。确认通过配置的 TaskPort 打开任务，绝不直接发起训练。`,`Action completed (${code}). Confirmation opened a Task through the configured TaskPort and never starts training.`)
       : t(`操作未完成（${code}）。提议未被消费，未派发，未启动训练。`,`Action not completed (${code}). Proposal was not consumed; nothing dispatched and no training started.`)))
   }
 
@@ -109,13 +132,15 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
     if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
     if (!draftText.trim()) return
     const ts = nowRef.current
+    const base = stateRef.current
+    const auditFrom = base.audit.length
     const msgId = 'ui-' + ts.toString(36) + '-' + draftText.length.toString(36) + '-' + Math.abs(hashText(draftText)).toString(36)
-    const res = submitChatInput(stateRef.current,{
+    const res = submitChatInput(base,{
       messageId: msgId,
       text: draftText.trim(),now:ts,auth: authRef.current,r14: props.r14,visibleTasks: props.visibleTasks,
     })
     if (res.ok) {
-      commit(res.state)
+      commitMerged(latest => mergeAppendOutcome(latest,res.state,auditFrom))
       setDraftText('')
       report(true,res.r14Connected ? 'CARDS_PROPOSED_R14' : 'CARDS_PROPOSED_PARTIAL_NO_R14',
         res.r14Connected
@@ -127,7 +152,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
   function cardDraft(proposalId: string, templateId: TemplateId): Record<string,string> {
     const saved = fieldDrafts[proposalId]
     const out: Record<string,string> = {}
-    const real = state.proposals.find(p => p.proposalId === proposalId)
+    const real = stateRef.current.proposals.find(p => p.proposalId === proposalId)
     for (const f of PROPOSAL_TEMPLATES[templateId].fields) {
       const fallback = real && real.values[f.name] !== undefined ? String(real.values[f.name]) : ''
       out[f.name] = saved && saved[f.name] !== undefined ? saved[f.name] : fallback
@@ -139,9 +164,10 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
     const bKey = 'fill:'+proposalId
     if (busyRef.current[bKey]) return
     if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
-    busyRef.current[bKey] = true
-    setBusyIds({...busyRef.current})
+    setBusyFlag(bKey,true)
     try {
+      const base = stateRef.current
+      const auditFrom = base.audit.length
       const draft = cardDraft(proposalId,templateId)
       const patch: Record<string,unknown> = {}
       for (const f of PROPOSAL_TEMPLATES[templateId].fields) {
@@ -149,11 +175,11 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
         if (raw === undefined || raw === '') continue
         patch[f.name] = f.schema.type === 'integer' ? Number(raw) : raw
       }
-      const res = fillProposalFields(stateRef.current,{
+      const res = fillProposalFields(base,{
         proposalId,patch,now:nowRef.current,auth: authRef.current,r14: props.r14,
       })
       if (res.ok) {
-        commit(res.state)
+        commitMerged(latest => mergeProposalOutcome(latest,res.state,proposalId,auditFrom))
         setFieldDrafts(prev => {const next = {...prev};delete next[proposalId];return next})
         report(true,res.missingFields.length ? 'FIELDS_MISSING' : 'FIELDS_READY',
           res.missingFields.length
@@ -161,45 +187,66 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
             : t('字段已补全，可以确认。','Fields completed; ready to confirm.'))
       } else report(false,res.code)
     } finally {
-      delete busyRef.current[bKey]
-      setBusyIds({...busyRef.current})
+      setBusyFlag(bKey,false)
     }
   }
 
-  async function confirmCard(proposalId: string) {
-    const bKey = 'confirm:'+proposalId
-    if (busyRef.current[bKey]) return // synchronous re-entrancy guard: duplicate clicks while awaiting port ignored
-    if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
-    if (!props.taskPort) { report(false,'TASK_PORT_REQUIRED'); return }
-    busyRef.current[bKey] = true
-    setBusyIds({...busyRef.current})
-    try {
-      // Re-read latest auth/state right before invoking and pass real taskPort.
-      const res = await confirmProposal(stateRef.current,{
-        proposalId,now:nowRef.current,auth: authRef.current,r14: props.r14,
-        visibleTasks: props.visibleTasks,taskPort: props.taskPort,
-      })
-      commit(res.state)
-      if (res.ok && res.taskId && !authRef.current.revoked) {
-        report(true,res.duplicate ? 'ALREADY_OPENED' : 'TASK_OPENED_OK',
-          res.duplicate
-            ? t('已幂等打开原 Task（未重复创建）。','Idempotently opened original Task (not duplicated).')
-            : t(`已通过 TaskPort 打开 Task：${res.taskId}（未启动训练）`,`Opened Task via TaskPort: ${res.taskId} (training not started)`))
-        props.onOpenTask?.(res.taskId)
-      } else if (!res.ok) {
-        report(false,res.code)
+  function confirmCard(proposalId: string): Promise<void> {
+    const inflight = inflightRef.current.get(proposalId)
+    if (inflight) return inflight // share in-flight Promise for same proposal: port called at most once
+
+    const run = (async () => {
+      const bKey = 'confirm:'+proposalId
+      if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
+      if (!props.taskPort) { report(false,'TASK_PORT_REQUIRED'); return }
+      setBusyFlag(bKey,true)
+      const authKeyAtStart = authKeyOf(authRef.current)
+      try {
+        const base = stateRef.current
+        const auditFrom = base.audit.length
+        const res = await confirmProposal(base,{
+          proposalId,now:nowRef.current,auth: authRef.current,r14: props.r14,
+          visibleTasks: props.visibleTasks,taskPort: props.taskPort,
+        })
+        // Rebase onto latest stateRef.current / functional setState by proposalId.
+        // If auth/grant was revoked or rotated while awaiting, never overwrite newer authorization state.
+        if (authRef.current.revoked || authKeyOf(authRef.current) !== authKeyAtStart) {
+          report(false,'AUTH_GRANT_CHANGED',t('操作完成前授权已变化，已忽略过期结果。','Authorization changed before operation settled; stale result ignored.'))
+          return
+        }
+        commitMerged(latest => mergeProposalOutcome(latest,res.state,proposalId,auditFrom))
+        if (res.ok && res.taskId && !authRef.current.revoked) {
+          report(true,res.duplicate ? 'ALREADY_OPENED' : 'TASK_OPENED_OK',
+            res.duplicate
+              ? t('已幂等打开原 Task（未重复创建）。','Idempotently opened original Task (not duplicated).')
+              : t(`已通过 TaskPort 打开 Task：${res.taskId}（未启动训练）`,`Opened Task via TaskPort: ${res.taskId} (training not started)`))
+          props.onOpenTask?.(res.taskId)
+        } else if (!res.ok) {
+          report(false,res.code)
+        }
+      } catch {
+        report(false,'TASK_PORT_FAILED')
+      } finally {
+        setBusyFlag(bKey,false)
       }
-    } catch {
-      report(false,'TASK_PORT_FAILED')
-    } finally {
-      delete busyRef.current[bKey]
-      setBusyIds({...busyRef.current})
+    })()
+
+    inflightRef.current.set(proposalId,run)
+    try {
+      return run.finally(() => {
+        if (inflightRef.current.get(proposalId) === run) inflightRef.current.delete(proposalId)
+      })
+    } catch (e) {
+      inflightRef.current.delete(proposalId)
+      throw e
     }
   }
 
   function submitManual(e: {preventDefault:()=>void}) {
     e.preventDefault()
     if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
+    const base = stateRef.current
+    const auditFrom = base.audit.length
     const fields: Record<string,unknown> = {}
     for (const f of manualFields) {
       const raw = manualDraft[f.name]
@@ -207,12 +254,12 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
       fields[f.name] = f.type === 'integer' ? Number(raw) : raw
     }
     const ts = nowRef.current
-    const res = createManualProposal(stateRef.current,{
+    const res = createManualProposal(base,{
       entryId: 'manual-form-' + ts.toString(36) + '-' + Math.abs(hashText(JSON.stringify(fields))).toString(36),
       templateId: manualTemplate,fields,now:ts,auth: authRef.current,r14: props.r14,
     })
     if (res.ok) {
-      commit(res.state)
+      commitMerged(latest => mergeAppendOutcome(latest,res.state,auditFrom))
       setManualDraft({})
       report(true,'MANUAL_PROPOSAL_CREATED',t('已创建手动待确认提议，仍需确认才通过 TaskPort 打开 Task','Manual pending proposal created; still requires confirmation through TaskPort'))
     } else report(false,res.code)
@@ -220,8 +267,11 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
 
   function archiveToday() {
     if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
-    const res = archiveDailySummary(stateRef.current,{now:nowRef.current,auth:authRef.current,r14:props.r14})
-    if (res.ok) { commit(res.state); report(true,'SUMMARY_ARCHIVED') } else report(false,res.code)
+    const base = stateRef.current
+    const auditFrom = base.audit.length
+    const res = archiveDailySummary(base,{now:nowRef.current,auth:authRef.current,r14:props.r14})
+    if (res.ok) { commitMerged(latest => mergeSummaryOutcome(latest,res.state,auditFrom)); report(true,'SUMMARY_ARCHIVED') }
+    else report(false,res.code)
   }
 
   function loadCrossDay() {
@@ -238,8 +288,11 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
 
   function withdraw(summaryId: string) {
     if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
-    const res = withdrawSummary(stateRef.current,{summaryId,now:nowRef.current,auth:authRef.current})
-    if (res.ok) { commit(res.state); report(true,'SUMMARY_WITHDRAWN') } else report(false,res.code)
+    const base = stateRef.current
+    const auditFrom = base.audit.length
+    const res = withdrawSummary(base,{summaryId,now:nowRef.current,auth:authRef.current})
+    if (res.ok) { commitMerged(latest => mergeSummaryOutcome(latest,res.state,auditFrom)); report(true,'SUMMARY_WITHDRAWN') }
+    else report(false,res.code)
   }
 
   return (
@@ -281,6 +334,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
           const busy = !!busyIds['confirm:'+c.proposalId] || !!busyIds['fill:'+c.proposalId]
           return (
             <article key={c.proposalId} data-proposal-id={c.proposalId} data-origin={c.origin} data-status={c.effectiveStatus}
+              data-task-id={c.openedTaskId}
               data-busy={busy ? 'true' : 'false'} style={{border:'1px solid #d1d5db',borderRadius:8,padding:12,background:'#fff'}}>
               <header style={{display:'flex',justifyContent:'space-between',gap:8}}>
                 <strong>{c.title}</strong>
@@ -288,7 +342,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
               </header>
               <p style={{margin:'6px 0'}}>{c.fragment}</p>
               {c.openedTaskId && (
-                <p data-opened-task={c.openedTaskId} style={{color:'#166534'}}>
+                <p data-opened-task={c.openedTaskId} data-task-id={c.openedTaskId} style={{color:'#166534'}}>
                   {t('已打开 Task：','Opened Task: ')}
                   <button type="button" data-action="open-task-link" onClick={() => props.onOpenTask?.(c.openedTaskId!)}>{c.openedTaskId}</button>
                 </p>
