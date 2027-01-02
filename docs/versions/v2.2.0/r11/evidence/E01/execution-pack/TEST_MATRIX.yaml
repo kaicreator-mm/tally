@@ -1,0 +1,76 @@
+profile: concern
+runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64
+initial_source_sha: baf8a85ecca453d47266a920c474ae3f73d7982f
+initial_source_tree: 49165b635f1ffa88ba30a520a9e7951e8ac0af37
+source_sha: d7e211ae07dce49dc5802b84f4c141a936b3321b
+source_tree: 7f8ddcca11e5e524cb06d01a5b427f100e444c02
+cases:
+  - id: E01-EVAL
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/eval.test.mjs"
+    expected: 19 discovered / 19 pass / 0 fail / 0 skip
+    result: PASS
+  - id: E01-TRANSLATION
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/translation.test.mjs"
+    expected: 3 discovered / 3 pass / 0 fail / 0 skip
+    result: PASS
+  - id: E01-VAULT
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/vault.test.mjs"
+    expected: 2 discovered / 2 pass / 0 fail / 0 skip
+    result: PASS
+  - id: E01-FOCUSED
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/*.test.mjs"
+    expected: 24 discovered / 24 pass / 0 fail / 0 skip
+    result: PASS
+  - id: A01-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/A01/*.test.mjs"
+    expected: 24 discovered / 24 pass / 0 fail / 0 skip
+    result: PASS
+  - id: A02-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/A02/*.test.mjs"
+    expected: 38 discovered / 38 pass / 0 fail / 0 skip
+    result: PASS
+  - id: R10-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs"
+    expected: 36 discovered / 36 pass / 0 fail / 0 skip
+    result: PASS
+  - id: R10-VERIFY
+    command: node scripts/v220/verify.mjs --task R10
+    expected: 36/36 plus host and contracts typecheck exit 0, reason SOURCE_CHECKS_PASSED
+    result: PASS
+  - id: HOST-TYPECHECK
+    command: node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p apps/tally-host/tsconfig.json
+    expected: exit 0
+    result: PASS
+  - id: CONTRACTS-TYPECHECK
+    command: node packages/tally-contracts/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json
+    expected: exit 0
+    result: PASS
+  - id: E01-BUSINESS-TYPECHECK
+    command: node packages/tally-engineering-business/node_modules/typescript/bin/tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --forceConsistentCasingInFileNames --types node --typeRoots packages/tally-engineering-business/node_modules/@types packages/tally-research-business/src/r11/index.ts packages/tally-research-business/src/r11/quality.ts packages/tally-research-business/src/r11/study-bridge.ts packages/tally-translation-business/src/r11/index.ts
+    expected: exit 0
+    result: PASS
+  - id: TAMPER-AND-DENOMINATOR-EVIDENCE
+    command: node --experimental-strip-types <synthetic evidence generator>
+    expected: paired-table.json / recompute-diff.json produced from source commit fixtures
+    result: PASS
+  - id: SPARSE-E01
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/*.test.mjs" (sparse clone path set)
+    expected: 24 discovered / 24 pass / 0 fail / 0 skip
+    result: PASS
+  - id: SPARSE-R11-VERIFY
+    command: node scripts/v220/verify.mjs --task R11 --source (on simulated sparse checkout)
+    expected: 48 discovered / 48 pass / SOURCE_CHECKS_PASSED
+    result: PASS
+  - id: CI-LOCAL
+    command: node scripts/v220/verify.mjs --ci
+    expected: CI_SOURCE_CHECKS_PASSED; R11 48/48 and all CI-runnable tasks pass
+    result: PASS
+  - id: RUNTIME-GATE
+    command: npm run verify:runtime
+    expected: ok=true, findings=[]
+    result: PASS
+  - id: EXACT-SOURCE-REFS
+    command: git log -1 --format=%B HEAD | grep -qi '^Refs:'
+    expected: exit 0
+    result: PASS
+physical: NOT_RUN — pure CPU business/adapter task on synthetic fixtures; no GPU, real model quality, browser or installation claim

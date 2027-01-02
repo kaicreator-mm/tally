@@ -1,0 +1,235 @@
+{
+  "task": "R11-E01",
+  "issue": 792,
+  "claimComment": 8297581589,
+  "branch": "task/tally-i792-r11-e01-k3",
+  "baseSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
+  "baseTree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
+  "initialSourceSha": "baf8a85ecca453d47266a920c474ae3f73d7982f",
+  "initialSourceTree": "49165b635f1ffa88ba30a520a9e7951e8ac0af37",
+  "sourceSha": "d7e211ae07dce49dc5802b84f4c141a936b3321b",
+  "sourceTree": "7f8ddcca11e5e524cb06d01a5b427f100e444c02",
+  "dependencies": [
+    {
+      "task": "R11-A01",
+      "issue": 788,
+      "sourceSha": "c85825ecb01c5066484db2241b60354534ca3921",
+      "sourceTree": "9ca09aa5bb7bdf46f4d715c9f407ba4820505d37",
+      "mergeSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
+      "pr": 801,
+      "state": "MERGED"
+    }
+  ],
+  "runtime": "Node.js v24.21.0",
+  "platform": "Windows win32 10.0.26300 x64",
+  "tools": {
+    "node": "v24.21.0",
+    "npm": "11.19.0",
+    "python": "3.14.6",
+    "typescript": "5.7.2",
+    "pnpm": "10.34.5",
+    "ads": "2c395c55569fe2edf3f4135f12d3d069e526d0b7"
+  },
+  "results": [
+    {
+      "id": "E01_FOCUSED",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/E01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 24,
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "A01_REGRESSION",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/A01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 24,
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "A02_REGRESSION",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 38,
+      "pass": 38,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_REGRESSION",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS",
+      "repair": "Installed pinned Domain Harness 0.11.11 tarball into Host/Engineering with pnpm after dependency-missing RED"
+    },
+    {
+      "id": "R10_VERIFY",
+      "command": "node scripts/v220/verify.mjs --task R10",
+      "exitCode": 0,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "reason": "SOURCE_CHECKS_PASSED",
+      "status": "PASS",
+      "repair": "Installed existing typescript 5.7.2 in contracts via pnpm after missing tsc RED; no lockfile changes"
+    },
+    {
+      "id": "HOST_TYPECHECK",
+      "command": "node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p apps/tally-host/tsconfig.json",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "CONTRACTS_TYPECHECK",
+      "command": "node packages/tally-contracts/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "E01_BUSINESS_TYPECHECK",
+      "command": "node packages/tally-engineering-business/node_modules/typescript/bin/tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --forceConsistentCasingInFileNames --types node --typeRoots packages/tally-engineering-business/node_modules/@types packages/tally-research-business/src/r11/index.ts packages/tally-research-business/src/r11/quality.ts packages/tally-research-business/src/r11/study-bridge.ts packages/tally-translation-business/src/r11/index.ts",
+      "exitCode": 0,
+      "status": "PASS",
+      "note": "reproducible --types node --typeRoots command (prior shorter invocation exit 2 replaced)"
+    },
+    {
+      "id": "EVIDENCE_GENERATION",
+      "command": "node --experimental-strip-types <synthetic evidence generator>",
+      "exitCode": 0,
+      "status": "PASS",
+      "artifacts": [
+        "paired-table.json",
+        "recompute-diff.json"
+      ]
+    },
+    {
+      "id": "SPARSE_E01",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/E01/*.test.mjs\" (sparse clone path set)",
+      "exitCode": 0,
+      "discovered": 24,
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS",
+      "note": "simulated CI sparse checkout without packages/tally-translation-business"
+    },
+    {
+      "id": "SPARSE_R11_VERIFY",
+      "command": "node scripts/v220/verify.mjs --task R11 --source (on simulated sparse checkout)",
+      "exitCode": 0,
+      "discovered": 48,
+      "pass": 48,
+      "fail": 0,
+      "skip": 0,
+      "reason": "SOURCE_CHECKS_PASSED",
+      "status": "PASS"
+    },
+    {
+      "id": "EXACT_SOURCE_REFS",
+      "command": "git log -1 --format=%B HEAD | grep -qi '^Refs:'",
+      "exitCode": 0,
+      "status": "PASS",
+      "note": "trailer added to remediation source and evidence commits"
+    },
+    {
+      "id": "TRANSLATION_REEXPORT",
+      "command": "node --experimental-strip-types -e <translation subpath re-export check>",
+      "exitCode": 0,
+      "status": "PASS",
+      "note": "evaluateDirections/termGaps identical references; directions=['zh-my','my-zh']"
+    },
+    {
+      "id": "CI_LOCAL",
+      "command": "node scripts/v220/verify.mjs --ci",
+      "exitCode": 0,
+      "reason": "CI_SOURCE_CHECKS_PASSED",
+      "status": "PASS",
+      "note": "R11 48/48; A01 39/39; A02 38/38; A03 23/23; R8 5/5; W01-W10 all pass after pnpm hoisted web dependency install without lockfile change"
+    },
+    {
+      "id": "RUNTIME_GATE",
+      "command": "npm run verify:runtime",
+      "exitCode": 0,
+      "ok": true,
+      "findings": [],
+      "status": "PASS"
+    },
+    {
+      "id": "INCREMENTAL_REVIEW_CHECKS",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/E01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 24,
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS",
+      "note": "adds scored-mean naming (meanScoredDelta/scoredPairs), unknown record rejection in recompute, candidate purpose whitelist, external record/difference pins, vault reference passthrough"
+    }
+  ],
+  "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml; CI_REMEDIATION.md",
+  "physical": {
+    "status": "NOT_RUN",
+    "reason": "pure CPU concern on synthetic fixtures; no GPU, real model quality, browser or installation claim"
+  },
+  "independentReview": {
+    "status": "INCREMENTAL_P0_P1_ZERO_REMAINING_ITEMS_FIXED_PENDING_FINAL_REREVIEW",
+    "firstPass": {
+      "status": "FAIL",
+      "findings": {
+        "P1": 3,
+        "P2": 7
+      }
+    },
+    "incremental": {
+      "status": "P0_P1_ZERO",
+      "remainingItems": 5,
+      "fixedSha": "d7e211ae07dce49dc5802b84f4c141a936b3321b",
+      "items": [
+        "meanDelta renamed meanScoredDelta with scoredPairs and fixed qualityDenominator",
+        "results business typecheck command recorded with --types node --typeRoots",
+        "recompute rejects unknown/missing top-level record fields",
+        "candidate.artifact.purpose legal whitelist TRAIN/DEV/CANDIDATE",
+        "review reference supports external recordDigest/differenceDigest pins and READ_ONLY wording narrowed",
+        "G01 follow-up recorded for sparse hook and reverse layering"
+      ]
+    },
+    "remediation": "INDEPENDENT_REVIEW_REMEDIATION.md",
+    "note": "implementer does not self-sign; final re-review PENDING"
+  },
+  "woodpecker": {
+    "status": "FAILED_PIPELINE_REMEDIATED_PENDING_RERUN",
+    "pipeline": 1172,
+    "failedSha": "51377ed65b25c5827ed029ec12f77df96a972fc7",
+    "remediationSha": "d7e211ae07dce49dc5802b84f4c141a936b3321b",
+    "rootCauses": [
+      "CI_REFS_TRAILER_MISSING_ON_HEAD at exact-source",
+      "sparse checkout omitted packages/tally-translation-business causing ERR_MODULE_NOT_FOUND in R11 E01 tests"
+    ],
+    "note": "local reproduction and sparse verify PASS recorded in CI_REMEDIATION.md; rerun result not inferred"
+  },
+  "p2Limitations": [
+    "Synthetic declared per-sample metrics; chrF++/COMET computation and real model quality remain I01/I02/G01",
+    "FULL_CPU_REPLAY requires authorized raw input; READ_ONLY is narrowed to sealed self-consistency + optional external recordDigest/differenceDigest pins and cannot re-derive outputs or prove coordinated re-sealing without external pins",
+    "Host route/worker/UI wiring excluded from write set and belongs to G01",
+    "Sparse CI relies on study-bridge global resolve hook and reverse translation->research layering; removal recorded as G01 follow-up (ci.yaml is outside E01 write set)",
+    "Final independent re-review and Woodpecker rerun pending after incremental remediation"
+  ],
+  "taskLearning": "Bind both arms, retention, order, protocol, DEV/RETENTION pins, candidate artifact and inputDigest into one difference digest; derive winner from direction verdicts; separate raw-input FULL_CPU_REPLAY from no-input READ_ONLY; retain failed samples in the denominator with empty translation digest and real ms/mib; lock baseline/protocol/order/budget/environment on D2 re-evaluation; deep-copy read-only results.",
+  "followups": [
+    {
+      "consumer": "G01",
+      "item": "remove sparse study-bridge global resolve hook and reverse tally-translation-business/src/r11 re-export layering once .woodpecker/ci.yaml sparse includes packages/tally-translation-business"
+    }
+  ]
+}

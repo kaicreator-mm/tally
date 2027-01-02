@@ -1,0 +1,272 @@
+{
+  "source": "synthetic bilingual fixtures; recompute differences shown as field lists",
+  "read_only_scope": "READ_ONLY verifies sealed self-consistency, pins and optional external recordDigest/differenceDigest pins; it does not re-derive per-arm outputs from raw inputs or prove absence of coordinated re-sealing without external pins",
+  "read_only": {
+    "recompute": "READ_ONLY",
+    "inputDigest": null,
+    "completeRecompute": false
+  },
+  "full_cpu_replay": {
+    "recompute": "FULL_CPU_REPLAY",
+    "inputDigest": "0edcb14ce4f1d8a1bfa350cea8cb818633ef986112bd53c0009071eb40366b67",
+    "completeRecompute": true,
+    "differences": []
+  },
+  "tamper_matrix": {
+    "non_winning_arm_tamper": {
+      "ok": false,
+      "differences": [
+        "arms",
+        "dev",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest"
+      ],
+      "compare": null
+    },
+    "retention_tamper": {
+      "ok": false,
+      "differences": [
+        "dev",
+        "retention",
+        "compare",
+        "winner",
+        "incompleteReason",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest"
+      ],
+      "compare": null
+    },
+    "sample_order_tamper": {
+      "ok": false,
+      "differences": [
+        "design",
+        "designDigest",
+        "protocolDigest",
+        "sampleOrder",
+        "sampleOrderDigest",
+        "arms",
+        "dev",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest"
+      ],
+      "compare": null
+    },
+    "protocol_tamper": {
+      "ok": false,
+      "differences": [
+        "design",
+        "designDigest",
+        "protocolDigest",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest"
+      ],
+      "compare": null
+    },
+    "winner_label_resealed": {
+      "ok": false,
+      "differences": [
+        "winner",
+        "incompleteReason",
+        "differenceDigest",
+        "compare"
+      ],
+      "compare": null
+    },
+    "protocol_resealed": {
+      "ok": false,
+      "differences": [
+        "protocolDigest",
+        "differenceDigest"
+      ],
+      "compare": null
+    },
+    "candidate_artifact_resign": {
+      "ok": false,
+      "differences": [
+        "differenceDigest"
+      ],
+      "compare": null
+    },
+    "input_digest_resign": {
+      "ok": false,
+      "differences": [
+        "differenceDigest",
+        "compare"
+      ],
+      "compare": null
+    },
+    "pins_tamper_recompute": {
+      "ok": false,
+      "differences": [
+        "pins",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest"
+      ],
+      "compare": null
+    },
+    "candidate_purpose_bogus": {
+      "error": "candidate.artifact.purpose"
+    },
+    "sealed_pin_rejection": {
+      "error": "pins.retention"
+    },
+    "fit_pin_rejection": {
+      "error": "pins.dev"
+    },
+    "unknown_top_level_input": {
+      "error": "$"
+    },
+    "unknown_record_field_recompute": {
+      "ok": false,
+      "differences": [
+        "record"
+      ],
+      "compare": null
+    },
+    "reference_pins": {
+      "ok": true,
+      "differences": [
+        "pins-ok=true",
+        "bad-diff=false",
+        "bad-compare=null"
+      ]
+    },
+    "deep_copy_review": {
+      "ok": true,
+      "differences": [
+        "review winner still CANDIDATE"
+      ]
+    },
+    "missing_arm": {
+      "ok": false,
+      "differences": [
+        "winner=INCOMPLETE",
+        "reason=MISSING_ARM",
+        "qualityDenominator=2",
+        "scoredPairs=1",
+        "meanScoredDelta=8"
+      ]
+    },
+    "degradation": {
+      "ok": false,
+      "differences": [
+        "winner=INCOMPLETE",
+        "my-zh=REGRESSION",
+        "zh-my=CANDIDATE"
+      ]
+    },
+    "missing_terms": {
+      "ok": false,
+      "differences": [
+        "zh-my=TERM_MISSING",
+        "winner=INCOMPLETE"
+      ]
+    },
+    "budget_mismatch": {
+      "ok": false,
+      "differences": [
+        "winner=INCOMPLETE",
+        "reason=BUDGET_MISMATCH"
+      ]
+    },
+    "tie": {
+      "ok": true,
+      "differences": [
+        "winner=TIE"
+      ]
+    },
+    "failed_denominator": {
+      "ok": false,
+      "differences": [
+        "denominator=4",
+        "qualityDenominator=2",
+        "scoredPairs=1",
+        "scored={\"baseline\":2,\"candidate\":1}",
+        "meanScoredDelta=8",
+        "candidateFailed=1",
+        "rate=0.25",
+        "ms=15",
+        "mib=22",
+        "zh-my=FAILED_SAMPLE"
+      ]
+    },
+    "stopped_maxFailures": {
+      "ok": false,
+      "differences": [
+        "status=STOPPED",
+        "winner=INCOMPLETE",
+        "reason=STOPPED",
+        "parseCompare=true"
+      ]
+    },
+    "retention_regression": {
+      "ok": false,
+      "differences": [
+        "retention=BASELINE",
+        "winner=INCOMPLETE",
+        "reason=RETENTION_REGRESSION",
+        "parseCompare=true"
+      ]
+    },
+    "d2_score_drift": {
+      "ok": false,
+      "differences": [
+        "arms",
+        "dev",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest",
+        "record=null",
+        "compare=null"
+      ]
+    },
+    "d2_baseline_change": {
+      "ok": false,
+      "differences": [
+        "baseline",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest",
+        "record=null",
+        "compare=null"
+      ]
+    },
+    "d2_protocol_change": {
+      "ok": false,
+      "differences": [
+        "design",
+        "designDigest",
+        "protocolDigest",
+        "compare",
+        "differenceDigest",
+        "inputDigest",
+        "recordDigest",
+        "record=null",
+        "compare=null"
+      ]
+    },
+    "d2_candidate_mismatch": {
+      "ok": false,
+      "differences": [
+        "CANDIDATE_MISMATCH"
+      ]
+    },
+    "no_input_full_recompute": {
+      "ok": false,
+      "differences": [
+        "INPUT_REQUIRED"
+      ]
+    }
+  }
+}
