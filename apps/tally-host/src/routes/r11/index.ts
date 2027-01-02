@@ -2,9 +2,9 @@
 // D01 fixed train/reload, E01 persisted evaluation vault and F01 persisted chat/task receipts.
 // Host derives actor/grant from the session, owns every path and never trusts HTTP auth fields.
 import {createHash} from 'node:crypto'
-import {existsSync,readFileSync} from 'node:fs'
+import {existsSync,lstatSync,readFileSync,realpathSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
-import {dirname,isAbsolute,join,resolve,sep} from 'node:path'
+import {dirname,isAbsolute,join,relative,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import type {SQLiteTransaction} from '@kaicreator/domain-harness'
 import {migration,type Migration} from '../../storage/migrations.ts'
@@ -28,14 +28,38 @@ import {cancelObserved,executeOnce,nextAttempt,checkpointBinding,type WorkerPort
 import {confirmWorkerFailure} from '../../domains/r11/recovery.ts'
 import {leaseOf,workerOf,workerTimeline} from '../../domains/r11/worker.ts'
 import {createPersistentWorkerPort} from '../../specialization/r11/worker/index.ts'
-import {createTrainWorkerPort} from './train-worker.ts'
+import {createTrainWorkerPort,TRAIN_WORKER_ENTRY} from './train-worker.ts'
 
 const defaultWorkerEntry=fileURLToPath(new URL('../../specialization/r11/worker/worker-entry.ts',import.meta.url))
 const defaultTrainEntry=fileURLToPath(new URL('../../specialization/r11/train/entry.py',import.meta.url))
 const defaultReloadEntry=fileURLToPath(new URL('../../specialization/r11/train/reload.py',import.meta.url))
+// Every fixed R11 runtime entry that must exist in the installed package (same set staged by
+// scripts/v220/package/stage.mjs). Missing any of them makes preflight/submit refuse 503 before
+// any ledger row is recorded.
+const FIXED_RUNTIME_ENTRIES:readonly string[]=[
+ defaultWorkerEntry,
+ fileURLToPath(new URL('../../specialization/r11/worker/index.ts',import.meta.url)),
+ fileURLToPath(new URL('../../specialization/r11/worker/process-tree.ts',import.meta.url)),
+ defaultTrainEntry,
+ fileURLToPath(new URL('../../specialization/r11/train/fixed.py',import.meta.url)),
+ defaultReloadEntry,
+ fileURLToPath(new URL('../../specialization/r11/intake/cli.py',import.meta.url)),
+ fileURLToPath(new URL('../../specialization/r11/intake/core.py',import.meta.url)),
+ fileURLToPath(new URL('../../specialization/r11/eval/index.ts',import.meta.url)),
+ fileURLToPath(import.meta.url),
+ fileURLToPath(new URL('./train-worker.ts',import.meta.url)),
+ TRAIN_WORKER_ENTRY,
+ fileURLToPath(new URL('../../domains/r11/worker.ts',import.meta.url)),
+ fileURLToPath(new URL('../../domains/r11/recovery.ts',import.meta.url)),
+ fileURLToPath(new URL('../../../../../packages/tally-model-business/src/r11/index.ts',import.meta.url)),
+ fileURLToPath(new URL('../../../../../packages/tally-data-business/src/r11/intake.ts',import.meta.url)),
+ fileURLToPath(new URL('../../../../../packages/tally-research-business/src/r11/index.ts',import.meta.url)),
+ fileURLToPath(new URL('../../../../../packages/tally-engineering-business/src/r11/index.ts',import.meta.url)),
+]
 const HEX=/^[a-f0-9]{64}$/
 const ID=/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 const SAFE_REL=/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/
+const MANIFEST_PATH_KEYS=new Set(['file','dir','projectDir','reviewFile','admissionFile','fit_file'])
 const forbiddenKeys=new Set(['auth','session','userId','actor','grantId','grantEpoch','workDir','python','workerEntry','entry','root'])
 const READ_ONLY_ACTIONS=new Set(['preflight','evalReview','evalRecompute','evalReevaluate','reload','chatContinue','chatList'])
 const sha=(value:unknown)=>createHash('sha256').update(canonical(value as never)).digest('hex')
@@ -82,7 +106,20 @@ const attemptTableMigration=migration('r11-g01/2',tx=>{
  tx.run('CREATE TABLE r11_attempts(effect TEXT PRIMARY KEY,project TEXT NOT NULL,version TEXT NOT NULL,plan_id TEXT NOT NULL,'
   +'attempt INTEGER NOT NULL,body TEXT NOT NULL,created_at INTEGER NOT NULL)',[])
 })
-export const R11_MIGRATIONS:readonly Migration[]=[migration('r11-g01/1',migrationTables),attemptTableMigration]
+// Additive r11-g01/3: give every grants row a monotonic AUTOINCREMENT incarnation so a silent
+// DELETE + immediate re-INSERT with identical access (no R11 request in between) is observable
+// and refreshes the grant epoch, keeping old chat partitions from resurrecting. The published SDK
+// Store rejects semicolons in prepared statements (single-statement contract), so a trigger-based
+// harness is not usable here; the table rebuild is additive and copies every existing grant.
+const grantLifecycleMigration=migration('r11-g01/3',tx=>{
+ tx.run('ALTER TABLE r11_grant_state ADD COLUMN incarnation INTEGER NOT NULL DEFAULT 0',[])
+ tx.run('ALTER TABLE grants RENAME TO r11_grants_legacy',[])
+ tx.run('CREATE TABLE grants(project_id TEXT NOT NULL,account_id TEXT NOT NULL,access TEXT NOT NULL,'
+  +'incarnation INTEGER PRIMARY KEY AUTOINCREMENT,UNIQUE(project_id,account_id))',[])
+ tx.run('INSERT INTO grants(project_id,account_id,access) SELECT project_id,account_id,access FROM r11_grants_legacy',[])
+ tx.run('DROP TABLE r11_grants_legacy',[])
+})
+export const R11_MIGRATIONS:readonly Migration[]=[migration('r11-g01/1',migrationTables),attemptTableMigration,grantLifecycleMigration]
 
 export type R11HostOptions={
  dataRoot?:string,intakeRoot?:string,devices?:readonly string[],workerEntry?:string,
@@ -115,6 +152,41 @@ function config(store:Store,options:R11HostOptions){
   now:options.now??Date.now,
   inspectExternal:options.inspectExternal,
   r14:options.r14??null,
+ }
+}
+function runtimeEntries(cfg:ReturnType<typeof config>){
+ return [...new Set([cfg.workerEntry,cfg.trainEntry,cfg.reloadEntry,...FIXED_RUNTIME_ENTRIES])]
+}
+function assertRuntimeEntries(cfg:ReturnType<typeof config>){
+ for(const entry of runtimeEntries(cfg))if(!existsSync(entry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+}
+function strictlyInside(root:string,target:string){
+ const rel=relative(resolve(root),resolve(target))
+ return rel!==''&&!rel.startsWith('..')&&!isAbsolute(rel)
+}
+function isSqliteConstraintError(error:unknown){
+ const e=error as {code?:unknown,errcode?:unknown,errstr?:unknown,message?:unknown}|null
+ const code=typeof e?.code==='string'?e.code:''
+ const errcode=typeof e?.errcode==='number'?e.errcode:0
+ const errstr=typeof e?.errstr==='string'?e.errstr:''
+ const message=typeof e?.message==='string'?e.message:''
+ return /SQLITE_CONSTRAINT/i.test(code)||/SQLITE_CONSTRAINT/i.test(errstr)||(errcode&0xff)===19||
+  /UNIQUE constraint failed|PRIMARY KEY must be unique|CHECK constraint failed|FOREIGN KEY constraint failed/i.test(message)
+}
+const scopeLocks=new WeakMap<Store,Map<string,Promise<void>>>()
+async function withScopeLock<T>(store:Store,scope:Scope,work:()=>Promise<T>|T):Promise<T>{
+ let locks=scopeLocks.get(store)
+ if(!locks){locks=new Map();scopeLocks.set(store,locks)}
+ const key=scope.project+'\0'+scope.version
+ const previous=locks.get(key)??Promise.resolve()
+ let release!:()=>void
+ const hold=new Promise<void>(resolveHold=>{release=resolveHold})
+ const tail=previous.then(()=>hold)
+ locks.set(key,tail)
+ await previous
+ try{return await work()}finally{
+  release()
+  if(locks.get(key)===tail)locks.delete(key)
  }
 }
 function writeTx<T>(db:Store,work:(tx:SQLiteTransaction)=>T):T{
@@ -173,8 +245,8 @@ function attemptForKey(_db:Store,plan:{row:Row,body:PlanBody},attemptNo:number,c
   inputs:plan.body.runLock,checkpoint}
 }
 function trainWorkDir(cfg:ReturnType<typeof config>,planId:string,attemptNo:number){
- const dir=join(cfg.dataRoot,'train',planId,'attempt-'+attemptNo)
- if(!dir.startsWith(cfg.dataRoot+sep)||dir.includes('\0'))conflict()
+ const dir=resolve(cfg.dataRoot,'train',planId,'attempt-'+attemptNo)
+ if(!isAbsolute(dir)||dir.includes('\0')||!strictlyInside(cfg.dataRoot,dir))conflict()
  return dir
 }
 function trainRequest(plan:{row:Row,body:PlanBody},workDir:string):FixedTrainingRequest{
@@ -184,6 +256,16 @@ function trainRequest(plan:{row:Row,body:PlanBody},workDir:string):FixedTraining
    plan.body.dev as never,(plan.body.retention??[]) as never,{workDir})
  }catch(error){throw new Refusal(422,'INVALID_INPUT',{path:String(error instanceof Error?error.message:'request')})}
 }
+function withRuntimeGuard(port:WorkerPort,cfg:ReturnType<typeof config>):WorkerPort{
+ const result:Record<string,unknown>={}
+ Object.defineProperty(result,'lease',{get:()=>port.lease,enumerable:true})
+ for(const key of ['submit','run','observe','identity','cancel','checkpoint','confirmExit'] as const){
+  const fn=(port as unknown as Record<string,unknown>)[key]
+  if(typeof fn==='function')result[key]=(...args:unknown[])=>(fn as (...a:unknown[])=>unknown).apply(port,args)
+ }
+ result.preflight=async(effect:string)=>{assertRuntimeEntries(cfg);if(port.preflight)await port.preflight(effect)}
+ return result as unknown as WorkerPort
+}
 function createPortFor(db:Store,plan:{row:Row,body:PlanBody},attempt:Attempt,cfg:ReturnType<typeof config>,
  recheck:()=>Promise<unknown>,resumeFromEffect?:string):WorkerPort{
  if(plan.body.kind==='fixed-train'){
@@ -192,16 +274,18 @@ function createPortFor(db:Store,plan:{row:Row,body:PlanBody},attempt:Attempt,cfg
   return createTrainWorkerPort(db,{
    attempt,runSpec:plan.body.runSpec,planId:plan.row.id,root:cfg.workerRoot,workDir,
    trainEntry:cfg.trainEntry,python:cfg.python,training:trainRequest(plan,workDir),
-   now:cfg.now,authorize:recheck,...(cfg.inspectExternal?{inspectExternal:cfg.inspectExternal}:{}),
+   now:cfg.now,authorize:recheck,checkRuntime:()=>assertRuntimeEntries(cfg),
+   ...(cfg.inspectExternal?{inspectExternal:cfg.inspectExternal}:{}),
   })
  }
- return createPersistentWorkerPort(db,{
+ const port=createPersistentWorkerPort(db,{
   attempt,runLock:plan.body.runLock,root:cfg.workerRoot,
   job:{steps:plan.body.steps??1,...(plan.body.checkpointAt!==undefined?{checkpointAt:plan.body.checkpointAt}:{}),
    ...(plan.body.holdAfterCheckpoint!==undefined?{holdAfterCheckpoint:plan.body.holdAfterCheckpoint}:{})},
   ...(resumeFromEffect?{resumeFromEffect}:{}),now:cfg.now,authorize:recheck,
   ...(cfg.inspectExternal?{inspectExternal:cfg.inspectExternal}:{}),
  })
+ return withRuntimeGuard(port,cfg)
 }
 function checkpointFromDisk(cfg:ReturnType<typeof config>,effect:string,epoch:number){
  try{
@@ -255,26 +339,111 @@ async function requireReadable(db:Store,actor:string,scope:Scope,recheck:()=>Pro
  await recheck()
  if(!readable(db,actor,scope))denied()
 }
+function validateRelativePath(item:string,label:string){
+ if(isAbsolute(item)||/^[A-Za-z]:/.test(item)||item.includes('\\')||item.includes('\0')||
+    !SAFE_REL.test(item)||item.split('/').some(part=>part==='.'||part==='..'))invalid(label)
+}
 function validateManifestPaths(value:unknown,path='manifest'){
- if(typeof value==='string')return
  if(Array.isArray(value)){value.forEach((item,i)=>validateManifestPaths(item,`${path}[${i}]`));return}
  if(!value||typeof value!=='object')return
  for(const [key,item] of Object.entries(value as Record<string,unknown>)){
-  if(['file','dir','projectDir','reviewFile'].includes(key)&&typeof item==='string'){
-   if(isAbsolute(item)||/^[A-Za-z]:/.test(item)||item.includes('\\')||item.includes('\0')||
-      !SAFE_REL.test(item)||item.split('/').some(part=>part==='..'||part==='.'))invalid(`${path}.${key}`)
+  if(MANIFEST_PATH_KEYS.has(key)){
+   if(typeof item==='string')validateRelativePath(item,`${path}.${key}`)
+   else if(item!==undefined&&item!==null)invalid(`${path}.${key}`)
   }else validateManifestPaths(item,`${path}.${key}`)
  }
 }
-function syncGrantAllowed(db:Store,scope:Scope,actor:string,access:string){
- const seen=db.select<{access:string,epoch:number,active:number}>('SELECT access,epoch,active FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor],1)[0]
- if(seen&&seen.access===access&&seen.active===1)return seen.epoch
+function insideDir(root:string,target:string){
+ const rel=relative(resolve(root),resolve(target))
+ return rel===''||(!rel.startsWith('..')&&!isAbsolute(rel))
+}
+function resolveContained(base:string,relPath:string,label:string){
+ validateRelativePath(relPath,label)
+ const target=resolve(base,relPath)
+ if(!insideDir(base,target))invalid(label)
+ return target
+}
+function assertRealInside(root:string,target:string,label:string){
+ let real:string
+ try{real=realpathSync.native(target)}catch(error){
+  if((error as NodeJS.ErrnoException).code==='ENOENT')return
+  invalid(label)
+ }
+ if(!insideDir(root,real))invalid(label)
+}
+function readAdmission(path:string,intakeRoot:string,label:string):Record<string,unknown>|null{
+ assertRealInside(intakeRoot,path,label)
+ let stat
+ try{stat=lstatSync(path)}catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return null;invalid(label)}
+ if(!stat.isFile()&&!stat.isSymbolicLink())return null
+ if(stat.size>4*1024*1024)invalid(label)
+ let raw:string
+ try{raw=readFileSync(path,'utf8')}catch{return null}
+ let value:unknown
+ try{value=JSON.parse(raw)}catch{return null}
+ if(!value||typeof value!=='object'||Array.isArray(value))return null
+ return value as Record<string,unknown>
+}
+function validateIntakeContainment(manifest:ReturnType<typeof parseIntakeManifest>,intakeRoot:string){
+ const root=resolve(intakeRoot)
+ const sources=(manifest as {sources?:unknown}).sources
+ if(!Array.isArray(sources))return
+ sources.forEach((sourceRaw,si)=>{
+  const source=sourceRaw as Record<string,unknown>
+  const projectDir=typeof source.projectDir==='string'?source.projectDir:null
+  const sourceRoot=projectDir?resolveContained(root,projectDir,`manifest.sources[${si}].projectDir`):root
+  if(projectDir)assertRealInside(root,sourceRoot,`manifest.sources[${si}].projectDir`)
+  if(typeof source.reviewFile==='string'){
+   const target=resolveContained(sourceRoot,source.reviewFile,`manifest.sources[${si}].reviewFile`)
+   assertRealInside(root,target,`manifest.sources[${si}].reviewFile`)
+  }
+  const pools=Array.isArray(source.pools)?source.pools as unknown[]:[]
+  pools.forEach((poolRaw,pi)=>{
+   const pool=poolRaw as Record<string,unknown>
+   const label=`manifest.sources[${si}].pools[${pi}]`
+   if(pool.role==='SEALED_TEST')return
+   if(typeof pool.reviewFile==='string'){
+    const target=resolveContained(sourceRoot,pool.reviewFile,`${label}.reviewFile`)
+    assertRealInside(root,target,`${label}.reviewFile`)
+   }
+   if(typeof pool.dir==='string'){
+    const dirPath=resolveContained(sourceRoot,pool.dir,`${label}.dir`)
+    assertRealInside(root,dirPath,`${label}.dir`)
+    const admissionRel=typeof pool.admissionFile==='string'?pool.admissionFile:'admission.json'
+    const admissionPath=resolveContained(dirPath,admissionRel,`${label}.admissionFile`)
+    assertRealInside(root,admissionPath,`${label}.admissionFile`)
+    if(typeof pool.file==='string')assertRealInside(root,resolveContained(dirPath,pool.file,`${label}.file`),`${label}.file`)
+    const admission=readAdmission(admissionPath,root,`${label}.admissionFile`)
+    if(admission){
+     validateManifestPaths(admission,`${label}.admission`)
+     if(typeof admission.fit_file==='string'&&admission.fit_file.length>0){
+      const fitPath=resolveContained(dirPath,admission.fit_file,`${label}.admission.fit_file`)
+      assertRealInside(root,fitPath,`${label}.admission.fit_file`)
+     }
+    }
+   }else if(typeof pool.file==='string'){
+    const target=resolveContained(sourceRoot,pool.file,`${label}.file`)
+    assertRealInside(root,target,`${label}.file`)
+   }
+  })
+ })
+}
+function syncGrantAllowed(db:Store,scope:Scope,actor:string,access:string,incarnation:number){
+ const seen=db.select<{access:string,epoch:number,active:number,incarnation:number}>('SELECT access,epoch,active,incarnation FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor],1)[0]
+ if(seen&&seen.access===access&&seen.active===1&&seen.incarnation===incarnation)return seen.epoch
  return writeTx(db,tx=>{
-  const row=tx.get<{access:string,epoch:number,active:number}>('SELECT access,epoch,active FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor])
-  if(!row){tx.run('INSERT INTO r11_grant_state(project,user_id,access,epoch,active) VALUES(?,?,?,?,?)',[scope.project,actor,access,1,1]);return 1}
-  if(row.access!==access||row.active!==1){
+  const current=tx.get<{access:string,incarnation:number}>('SELECT access,incarnation FROM grants WHERE project_id=? AND account_id=?',[scope.project,actor])
+  if(!current)return revisionTx(tx,scope)
+  const row=tx.get<{access:string,epoch:number,active:number,incarnation:number}>('SELECT access,epoch,active,incarnation FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor])
+  if(!row){
+   tx.run('INSERT INTO r11_grant_state(project,user_id,access,epoch,active,incarnation) VALUES(?,?,?,?,?,?)',
+    [scope.project,actor,current.access,1,1,current.incarnation])
+   return 1
+  }
+  if(row.access!==current.access||row.active!==1||row.incarnation!==current.incarnation){
    const epoch=row.epoch+1
-   tx.run('UPDATE r11_grant_state SET access=?,epoch=?,active=1 WHERE project=? AND user_id=?',[access,epoch,scope.project,actor])
+   tx.run('UPDATE r11_grant_state SET access=?,epoch=?,active=1,incarnation=? WHERE project=? AND user_id=?',
+    [current.access,epoch,current.incarnation,scope.project,actor])
    return epoch
   }
   return row.epoch
@@ -472,18 +641,27 @@ function planAction(db:Store,actor:string,scope:Scope,scopeInput:Record<string,u
   device,state:'planned',task_id:taskId,effect:null,attempt:null,checkpoint:null,body:JSON.stringify(body),created_at:now,created_by:actor},body),
   revision:created.revision,graphRevision}
 }
-function preflightChecks(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,device:string){
+async function preflightChecks(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,device:string){
  if(!readable(db,actor,scope))denied()
  if(!cfg.devices.includes(device))invalid('device')
- if(!existsSync(cfg.workerEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+ if(plan.body.kind==='fixed-train'&&plan.body.runSpec?.codeDigest!==FIXED_CPU_CODE_DIGEST)invalid('runSpec.codeDigest')
+ assertRuntimeEntries(cfg)
+ const checks=['permission','device','runtime-entries','worker-entry','revision']
+ let workDir: string|undefined
  if(plan.body.kind==='fixed-train'){
-  if(plan.body.runSpec?.codeDigest!==FIXED_CPU_CODE_DIGEST)invalid('runSpec.codeDigest')
-  if(!existsSync(cfg.trainEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
-  const workDir=trainWorkDir(cfg,plan.row.id,1)
-  if(!isAbsolute(workDir))invalid('workDir')
+  workDir=trainWorkDir(cfg,plan.row.id,1)
+  if(!isAbsolute(workDir)||!strictlyInside(cfg.dataRoot,workDir))conflict()
+  checks.push('train-entry','work-dir')
+ }
+ if(cfg.inspectExternal){
+  let found:unknown
+  try{found=await cfg.inspectExternal()}catch{conflict()}
+  if(!Array.isArray(found))conflict()
+  if(found.length)conflict()
+  checks.push('external')
  }
  return {ready:true,planId:plan.row.id,device,runLock:plan.body.runLock,worker:{installed:true,entry:'specialization/r11/worker/worker-entry.ts'},
-  checks:['permission','device','worker-entry','revision']}
+  ...(workDir?{workDir}:{}) ,checks}
 }
 async function submitPlan(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,
  recheck:()=>Promise<unknown>,resume:boolean){
@@ -513,7 +691,7 @@ async function submitPlan(db:Store,actor:string,scope:Scope,plan:{row:Row,body:P
  }
  const attempt:Attempt={...base,checkpoint}
  await recheck()
- preflightChecks(db,actor,scope,plan,cfg,device)
+ await preflightChecks(db,actor,scope,plan,cfg,device)
  const port=createPortFor(db,plan,attempt,cfg,recheck,resumeFromEffect)
  return startSubmit(db,actor,scope,plan,attempt,port,cfg,recheck,checkpointId)
 }
@@ -521,9 +699,8 @@ async function startSubmit(db:Store,actor:string,scope:Scope,plan:{row:Row,body:
  port:WorkerPort,cfg:ReturnType<typeof config>,recheck:()=>Promise<unknown>,checkpointId?:string){
  const effect=runEffect(attempt)
  await recheck()
- // Confirm fixed worker entries again immediately before any ledger row is recorded.
- if(!existsSync(cfg.workerEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
- if(plan.body.kind==='fixed-train'&&!existsSync(cfg.trainEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+ // Confirm every R11 runtime entry again immediately before any ledger row is recorded.
+ assertRuntimeEntries(cfg)
  if(cfg.inspectExternal){
   let found:unknown
   try{found=await cfg.inspectExternal()}catch{conflict()}
@@ -539,8 +716,24 @@ async function startSubmit(db:Store,actor:string,scope:Scope,plan:{row:Row,body:
   if(error instanceof Refusal&&error.status===409){
    const row=stateOfAttempt(db,effect)
    if(!row)throw error
-   outcome={state:row.state}
-  }else throw error
+   if(row.request===sha(attempt)){
+    // Another writer recorded this exact attempt; never launch twice or bump the revision.
+    const worker=workerOf(db,effect)
+    return {revision:currentRevision(db,scope),planId:plan.row.id,effect,attempt:attempt.attempt,state:row.state,
+     device:attempt.device,...(worker?{leaseEpoch:worker.epoch}:{})}
+   }
+   throw error
+  }
+  if(isSqliteConstraintError(error)){
+   const row=stateOfAttempt(db,effect)
+   if(row&&row.request===sha(attempt)){
+    const worker=workerOf(db,effect)
+    return {revision:currentRevision(db,scope),planId:plan.row.id,effect,attempt:attempt.attempt,state:row.state,
+     device:attempt.device,...(worker?{leaseEpoch:worker.epoch}:{})}
+   }
+   conflict()
+  }
+  throw error
  }
  if(outcome&&typeof outcome==='object'&&(outcome as {state?:string}).state==='running'&&plan.body.kind==='cpu-fixture'){
   try{await registerCheckpoint(db,cfg,port,effect)}catch{}
@@ -560,9 +753,14 @@ function resolveAttemptFromRequest(db:Store,scope:Scope,effect:string):ResolvedA
  const da=stateOfAttempt(db,effect)
  if(!da||da.project!==scope.project||da.version!==scope.version)return null
  const plans=db.select<Row>('SELECT * FROM r11_plans WHERE project=? AND version=?',[scope.project,scope.version],1000)
+ const recordedCheckpoints=db.select<{id:string}>('SELECT DISTINCT id FROM r11_checkpoints ORDER BY rowid DESC LIMIT 256',[],256)
  for(const row of plans){
   const body=JSON.parse(row.body) as PlanBody
-  const checkpoints=body.kind==='cpu-fixture'?[...new Set([row.checkpoint??null,null])]:[null]
+  // Legacy attempts may have used any checkpoint recorded before r11_attempts existed, not only
+  // the plan's latest row.checkpoint.
+  const checkpoints=body.kind==='cpu-fixture'
+   ?[...new Set([row.checkpoint??null,null,...recordedCheckpoints.map(item=>item.id)])]
+   :[null]
   for(let attemptNo=1;attemptNo<=32;attemptNo++)for(const checkpoint of checkpoints){
    const candidate=attemptForKey(db,{row,body},attemptNo,checkpoint)
    if(runEffect(candidate)===effect&&sha(candidate)===da.request)
@@ -621,10 +819,21 @@ function reloadRun(db:Store,scope:Scope,resolved:ResolvedAttempt,cfg:ReturnType<
  const workDir=trainWorkDir(cfg,resolved.planId,resolved.attemptNo)
  const modelPath=join(workDir,'result.json')
  if(!existsSync(modelPath))conflict()
+ const verifiedResult=()=>{
+  let raw:string
+  try{raw=readFileSync(modelPath,'utf8')}catch{conflict()}
+  let parsed:unknown
+  try{parsed=JSON.parse(raw)}catch{conflict()}
+  if(sha256(parsed)!==held.resultDigest)conflict()
+  return parsed
+ }
+ verifiedResult()
  const dev=resolved.plan.body.dev??[]
  const out=spawnSync(cfg.python,['-I','-B',cfg.reloadEntry],{encoding:'utf8',maxBuffer:64*1024*1024,timeout:120000,
   input:JSON.stringify({modelPath,dev}),env:{...process.env,PYTHONIOENCODING:'utf-8',PYTHONDONTWRITEBYTECODE:'1'}})
  if(out.error||out.status!==0)throw new Refusal(422,'INVALID_INPUT',{path:'reload'})
+ // Re-bind after the independent process read the model file to close the swap window.
+ verifiedResult()
  let result:Record<string,unknown>
  try{result=JSON.parse(out.stdout) as Record<string,unknown>}catch{throw new Refusal(422,'INVALID_INPUT',{path:'reload'})}
  return {scope:result.scope,score:result.score,translations:result.translations,modelDigest:result.modelDigest,
@@ -695,6 +904,7 @@ async function parseIntake(db:Store,actor:string,scope:Scope,input:Record<string
  let manifest:ReturnType<typeof parseIntakeManifest>
  try{manifest=parseIntakeManifest(raw as Record<string,unknown>)}catch{invalid('manifest');throw Error('unreachable')}
  if(manifest.project!==scope.project||manifest.version!==scope.version)invalid('manifest.project')
+ validateIntakeContainment(manifest,cfg.intakeRoot)
  const runId=sha({type:'R11.Intake',project:scope.project,version:scope.version,manifest})
  const existing=db.select<{digest:string,status:string,body:string}>('SELECT digest,status,body FROM r11_intakes WHERE id=? AND project=? AND version=?',
   [runId,scope.project,scope.version],1)[0]
@@ -705,7 +915,7 @@ async function parseIntake(db:Store,actor:string,scope:Scope,input:Record<string
    artifactPins:body.artifactPins??[],denominators:body.denominators??null}
  }
  const outputDir=join(cfg.intakeRoot,'published',runId)
- if(!outputDir.startsWith(cfg.intakeRoot+sep)||outputDir.includes('\0'))invalid('manifest')
+ if(!strictlyInside(cfg.intakeRoot,outputDir)||outputDir.includes('\0'))invalid('manifest')
  return importR11Intake(manifest,{baseDir:cfg.intakeRoot,outputDir,stateFile:false,pythonExecutable:cfg.python}).then(async result=>{
   await recheck()
   const digest=result.sourceLock?sha(result.sourceLock):sha({status:result.status,counts:result.counts})
@@ -729,9 +939,9 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
  recheck:()=>Promise<unknown>,options?:R11HostOptions}){
  const {store,actor,recheck}=args
  const scope=parseScope(args.scope as unknown as Record<string,unknown>),cfg=config(store,args.options??{})
- const grantRow=store.select<{access:string}>('SELECT access FROM grants WHERE project_id=? AND account_id=?',[scope.project,actor],1)[0]
+ const grantRow=store.select<{access:string,incarnation:number}>('SELECT access,incarnation FROM grants WHERE project_id=? AND account_id=?',[scope.project,actor],1)[0]
  if(!grantRow){syncGrantRevoked(store,scope,actor);denied()}
- syncGrantAllowed(store,scope,actor,grantRow.access)
+ syncGrantAllowed(store,scope,actor,grantRow.access,grantRow.incarnation)
  if(!args.write){
   await requireReadable(store,actor,scope,recheck)
   return projection(store,actor,scope,cfg)
@@ -743,6 +953,8 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
  const action=text(args.input.action,'action',64)
  const input=args.input,now=cfg.now()
  if(!READ_ONLY_ACTIONS.has(action)&&grantRow.access!=='write')denied()
+ return withScopeLock(store,scope,async()=>{
+ try{
  if(action==='plan'){
   if(!readable(store,actor,scope))denied()
   return planAction(store,actor,scope,input,cfg)
@@ -752,7 +964,7 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
   const found=planRow(store,scope,planId)
   if(!found)notFound()
   const device=input.device===undefined?found.row.device:text(input.device,'device',64)
-  const result=preflightChecks(store,actor,scope,found,cfg,device)
+  const result=await preflightChecks(store,actor,scope,found,cfg,device)
   await recheck()
   return {revision:rev,...result}
  }
@@ -802,6 +1014,8 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
   const port=createPortFor(store,found.plan,found.attempt,cfg,recheck)
   const existing=stateOfAttempt(store,found.effect)
   if(!existing)return {revision:rev,planId:found.planId,effect:found.effect,attempt:found.attemptNo,state:'none',reconciled:false,nextAttempt:null}
+  const beforeState=existing.state
+  const beforeWorker=workerOf(store,found.effect)
   let watched
   try{watched=await observeAttempt(store,found.plan,found.attempt,cfg,recheck)}
   catch(error){if(error instanceof Refusal&&error.status===409)watched={result:{state:existing.state}};else throw error}
@@ -817,8 +1031,10 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
    const row=stateOfAttempt(store,found.effect)
    if(row)state=row.state
   }
+  const afterWorker=workerOf(store,found.effect)
+  const changed=state!==beforeState||(reconciled&&beforeWorker?.state!=='failed'&&afterWorker?.state==='failed')
   const next=state==='failed'?nextAttempt(store,found.attempt.key,found.attempt.graphRevision):null
-  const revision=writeTx(store,tx=>bumpTx(tx,scope))
+  const revision=changed?writeTx(store,tx=>bumpTx(tx,scope)):currentRevision(store,scope)
   return {revision,planId:found.planId,effect:found.effect,attempt:found.attemptNo,state,reconciled,
    ...(next!==null?{nextAttempt:next}:{}),...(watched.result.leaseEpoch!==undefined?{leaseEpoch:watched.result.leaseEpoch}:{})}
  }
@@ -883,6 +1099,11 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
   return chatAction(store,actor,scope,action,input,cfg,recheck,rev)
  }
  invalid('action')
+ }catch(error){
+  if(isSqliteConstraintError(error))conflict()
+  throw error
+ }
+ })
 }
 async function chatAction(db:Store,actor:string,scope:Scope,action:string,input:Record<string,unknown>,cfg:ReturnType<typeof config>,
  recheck:()=>Promise<unknown>,rev:number){

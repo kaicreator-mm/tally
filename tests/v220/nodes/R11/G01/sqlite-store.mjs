@@ -36,7 +36,10 @@ function openStore(db,path,namespace){
     return {kind:'applied',value,snapshot:snapshot()}
    }catch(error){
     try{db.exec('ROLLBACK')}catch{}
-    if(/^SQLITE_CONSTRAINT/.test(String(error?.code??error?.message??'')))return {kind:'conflict',snapshot:snapshot()}
+    const code=String(error?.code??''),message=String(error?.message??'')
+    if(/^SQLITE_CONSTRAINT/.test(code)||(code==='ERR_SQLITE_ERROR'&&/constraint failed/i.test(message))||
+       /SQLITE_CONSTRAINT|UNIQUE constraint failed|PRIMARY KEY must be unique/i.test(message))
+     return {kind:'conflict',snapshot:snapshot()}
     throw error
    }
   },

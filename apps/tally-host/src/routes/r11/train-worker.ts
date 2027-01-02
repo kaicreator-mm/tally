@@ -1,12 +1,13 @@
 // Durable R11 fixed-train worker port. It shares C01's SQLite ledger helpers/tables
 // (r11_device_epochs/r11_worker_leases/r11_workers/timeline/lease log) and is consumed by the
-// existing executeOnce attempt state machine; the fixed train entry is Host-owned.
-import {createHash} from 'node:crypto'
+// existing executeOnce attempt state machine; the fixed train entry is Host-owned. The request
+// (including training corpus) is written to a private Host-owned file and only its root/effect
+// short reference enters process argv.
+import {createHash,randomUUID} from 'node:crypto'
 import {createRequire} from 'node:module'
-import {mkdirSync,readFileSync} from 'node:fs'
-import {isAbsolute,join} from 'node:path'
+import {lstatSync,mkdirSync,readFileSync,renameSync,unlinkSync,writeFileSync} from 'node:fs'
+import {isAbsolute,join,relative,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import type {SQLiteTransaction} from '@kaicreator/domain-harness'
 import type {Attempt} from '../../../../../packages/tally-contracts/src/extensions.ts'
 import {canonical} from '../../../../../packages/tally-contracts/src/extensions.ts'
 import {parseRunSpec,runEffect,sha256} from '../../../../../packages/tally-contracts/src/r11/index.ts'
@@ -20,7 +21,7 @@ import {
  workerOf,workerTransaction,type WorkerRow,
 } from '../../domains/r11/worker.ts'
 import {
- birthNumber,killControlledTree,matchesBirth,osBirthMs,processAlive,sleep,treeOf,type TreeView,
+ birthNumber,birthToleranceMs,killControlledTree,matchesBirth,osBirthMs,processAlive,sleep,treeOf,type TreeView,
 } from '../../specialization/r11/worker/process-tree.ts'
 
 type ExecutorOutcome={status:string,exitCode:number|null,stdout:string,stderr:string,code?:string}
@@ -34,6 +35,7 @@ const shaCanonical=(x:unknown)=>createHash('sha256').update(canonical(x)).digest
 const digestPattern=/^[a-f0-9]{64}$/
 const identityWaitDefault=5000
 const inFlightLaunches=new Set<string>()
+export const TRAIN_WORKER_ENTRY=fileURLToPath(new URL('./train-worker-entry.ts',import.meta.url))
 
 export type TrainWorkerOptions={
  attempt:Attempt
@@ -47,6 +49,7 @@ export type TrainWorkerOptions={
  leaseMs?:number
  now?:()=>number
  authorize?:()=>Promise<unknown>
+ checkRuntime?:()=>void
  inspectExternal?:()=>Promise<Array<{pid:number,birth:string}>>
  identityWaitMs?:number
 }
@@ -60,54 +63,83 @@ export type TrainWorkerPort=WorkerPort&{
  confirmExit:(effect:string)=>Promise<boolean>
  tree:(effect:string)=>Promise<TreeView>
 }
-type TrainIdentity={schemaVersion:1,effect:string,device:string,leaseEpoch:number,runLock:string,pid:number,birth:string,
- root:{pid:number,birth:string},startedAt:string}
-type LaunchFile={schemaVersion:1,effect:string,leaseEpoch:number,pid:number,at:number}
+type TrainIdentity={schemaVersion:1,effect:string,device:string,leaseEpoch:number,runLock:string,attemptDigest:string,
+ pid:number,birth:string,root:{pid:number,birth:string},startedAt:string}
+type LaunchFile={schemaVersion:1,effect:string,leaseEpoch:number,attemptDigest:string,pid:number,at:number}
 type Receipt={sha256:string,value:unknown}
 type ParsedResult={state:'complete',receipt:Receipt}|{state:'failed'}
 
 function optionsOf(options:TrainWorkerOptions){
  if(!isAbsolute(options.root)||options.root.includes('\0'))conflict()
  if(!isAbsolute(options.workDir)||options.workDir.includes('\0'))conflict()
+ const root=resolve(options.root),workDir=resolve(options.workDir)
+ const workRel=relative(root,workDir)
+ if(workRel===''||(!workRel.startsWith('..')&&!isAbsolute(workRel)))conflict()
  const parsed=parseRunSpec(options.runSpec)
  if(!parsed.ok)conflict()
  const spec=parsed.value
  if(canonical(spec.key)!==canonical(options.attempt.key)||spec.graphRevision!==options.attempt.graphRevision||
     spec.sourceLock!==options.attempt.inputs)conflict()
  if(options.attempt.checkpoint!==null)conflict()
+ if(options.attempt.provider!=='r11-fixed-train'||options.attempt.build!==options.planId)conflict()
  if(typeof options.planId!=='string'||!digestPattern.test(shaCanonical(options.planId)))conflict()
  const leaseMs=options.leaseMs??30000
  if(!Number.isSafeInteger(leaseMs)||leaseMs<1)conflict()
- return {spec,runLock:spec.runLock,root:options.root,leaseMs,now:options.now??Date.now,identityWaitMs:options.identityWaitMs??identityWaitDefault,
-  trainEntry:options.trainEntry,python:options.python,workDir:options.workDir}
+ return {spec,runLock:spec.runLock,root,workDir,leaseMs,now:options.now??Date.now,
+  identityWaitMs:options.identityWaitMs??identityWaitDefault,trainEntry:options.trainEntry,python:options.python}
 }
+// Filesystem reads are Host-owned worker artefacts. A directory/symlink/unreadable file is a
+// controlled absence (null), never an exception that turns reconciliation into a 500.
 function readText(path:string):string|null{
- try{return readFileSync(path,'utf8')}catch(error){
-  if((error as NodeJS.ErrnoException).code==='ENOENT')return null
-  throw error
- }
+ try{
+  const stat=lstatSync(path)
+  if(stat.isSymbolicLink()||!stat.isFile())return null
+  return readFileSync(path,'utf8')
+ }catch{return null}
 }
-function parseIdentity(raw:string,expected:{effect:string,epoch:number,device:string,runLock:string}):TrainIdentity{
+function writeRequestFile(root:string,effect:string,request:unknown){
+ const folder=resolve(root)
+ if(!isAbsolute(folder)||folder.includes('\0'))conflict()
+ try{mkdirSync(folder,{recursive:true,mode:0o700})}catch{conflict()}
+ const path=resolve(folder,`${effect}.request.json`)
+ const rel=relative(folder,path)
+ if(rel!==`${effect}.request.json`||rel.startsWith('..')||isAbsolute(rel))conflict()
+ try{lstatSync(path);conflict()}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')conflict()}
+ const temp=`${path}.${process.pid}.${randomUUID()}.tmp`
+ try{
+  writeFileSync(temp,JSON.stringify(request),{flag:'wx',mode:0o600})
+  renameSync(temp,path)
+ }catch{try{unlinkSync(temp)}catch{};conflict()}
+ return path
+}
+function cleanupRequest(root:string,effect:string){
+ const path=resolve(root,`${effect}.request.json`)
+ try{
+  const stat=lstatSync(path)
+  if(!stat.isSymbolicLink()&&stat.isFile())unlinkSync(path)
+ }catch{}
+}
+function parseIdentity(raw:string,expected:{effect:string,epoch:number,device:string,runLock:string,attemptDigest:string}):TrainIdentity{
  let value:unknown
  try{value=JSON.parse(raw)}catch{conflict()}
  const o=value as Record<string,unknown>|null
  if(!o||typeof o!=='object'||Array.isArray(o))conflict()
  const root=o.root as Record<string,unknown>|undefined
  if(o.schemaVersion!==1||o.effect!==expected.effect||o.leaseEpoch!==expected.epoch||o.device!==expected.device||
-    o.runLock!==expected.runLock)conflict()
+    o.runLock!==expected.runLock||o.attemptDigest!==expected.attemptDigest)conflict()
  if(typeof o.pid!=='number'||!Number.isSafeInteger(o.pid)||o.pid<=0)conflict()
  if(typeof o.birth!=='string'||birthNumber(o.birth)===null)conflict()
  if(!root||root.pid!==o.pid||root.birth!==o.birth)conflict()
  return {schemaVersion:1,effect:expected.effect,device:expected.device,leaseEpoch:expected.epoch,runLock:expected.runLock,
-  pid:o.pid,birth:o.birth,root:{pid:o.pid,birth:o.birth},
+  attemptDigest:expected.attemptDigest,pid:o.pid,birth:o.birth,root:{pid:o.pid,birth:o.birth},
   startedAt:typeof o.startedAt==='string'?o.startedAt:''}
 }
-function parseResult(raw:string,row:WorkerRow):ParsedResult|null{
+function parseResult(raw:string,row:WorkerRow,attemptDigest:string):ParsedResult|null{
  let value:unknown
  try{value=JSON.parse(raw)}catch{return null}
  const o=value as Record<string,unknown>|null
  if(!o||typeof o!=='object'||Array.isArray(o))return null
- if(o.schemaVersion!==1||o.effect!==row.effect||o.leaseEpoch!==row.epoch)return null
+ if(o.schemaVersion!==1||o.effect!==row.effect||o.leaseEpoch!==row.epoch||o.attemptDigest!==attemptDigest)return null
  if(o.state==='failed')return {state:'failed'}
  if(o.state!=='complete')return null
  const receipt=o.receipt as Record<string,unknown>|undefined
@@ -121,11 +153,13 @@ function parseResult(raw:string,row:WorkerRow):ParsedResult|null{
 export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):TrainWorkerPort{
  const attempt=options.attempt
  const resolved=optionsOf(options)
- const {runLock,root,leaseMs,now,identityWaitMs}=resolved
+ const {runLock,root,workDir,leaseMs,now,identityWaitMs}=resolved
  const effect=runEffect(attempt)
+ const attemptDigest=sha256(attempt)
  const executor=createExecutorLocal({maxOutput:65536})
- const entry=fileURLToPath(new URL('./train-worker-entry.ts',import.meta.url))
+ const entry=TRAIN_WORKER_ENTRY
  const authorize=async()=>{if(options.authorize)await options.authorize()}
+ const required=()=>{if(options.checkRuntime)options.checkRuntime()}
  const observedOnce=new Set<string>()
  const leaseValue=()=>{
   const row=workerOf(db,effect)
@@ -138,19 +172,25 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
  }
  const storedIdentity=(row:WorkerRow):TrainIdentity|null=>{
   if(row.identity===null)return null
-  try{return parseIdentity(row.identity,{effect:row.effect,epoch:row.epoch,device:row.device,runLock})}catch{return null}
+  try{return parseIdentity(row.identity,{effect:row.effect,epoch:row.epoch,device:row.device,runLock,attemptDigest})}catch{return null}
  }
  const readIdentityText=(effectValue:string)=>readText(join(root,effectValue,'identity.json'))
+ const diskIdentity=(effectValue:string,row:WorkerRow):TrainIdentity|null=>{
+  const text=readIdentityText(effectValue)
+  if(!text)return null
+  try{return parseIdentity(text,{effect:effectValue,epoch:row.epoch,device:row.device,runLock,attemptDigest})}catch{return null}
+ }
  const launchPath=(effectValue:string)=>join(root,`${effectValue}.launch.json`)
  const readLaunchFile=(effectValue:string):LaunchFile|null=>{
   const text=readText(launchPath(effectValue))
   if(!text)return null
   try{
    const raw=JSON.parse(text) as Partial<LaunchFile>
-   if(raw.schemaVersion!==1||raw.effect!==effectValue||typeof raw.pid!=='number'||!Number.isSafeInteger(raw.pid)||
-      raw.pid<=0||typeof raw.leaseEpoch!=='number'||!Number.isSafeInteger(raw.leaseEpoch)||raw.leaseEpoch<1||
+   if(raw.schemaVersion!==1||raw.effect!==effectValue||raw.attemptDigest!==attemptDigest||
+      typeof raw.pid!=='number'||!Number.isSafeInteger(raw.pid)||raw.pid<=0||
+      typeof raw.leaseEpoch!=='number'||!Number.isSafeInteger(raw.leaseEpoch)||raw.leaseEpoch<1||
       typeof raw.at!=='number'||!Number.isSafeInteger(raw.at))return null
-   return {schemaVersion:1,effect:effectValue,leaseEpoch:raw.leaseEpoch,pid:raw.pid,at:raw.at}
+   return {schemaVersion:1,effect:effectValue,leaseEpoch:raw.leaseEpoch,attemptDigest:raw.attemptDigest,pid:raw.pid,at:raw.at}
   }catch{return null}
  }
  const liveBirth=async(pid:number):Promise<string|null>=>{
@@ -174,8 +214,18 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
   const stored=db.select<{effect:string,pid:number,birth:string|null,at:number}>('SELECT * FROM r11_worker_launches WHERE effect=?',[effectValue],1)[0]
   if(stored)return stored
   const file=readLaunchFile(effectValue)
-  if(!file||file.leaseEpoch!==row.epoch)return null
-  return recordLaunch(db,effectValue,file.pid,await liveBirth(file.pid),file.at)
+  if(file&&file.leaseEpoch===row.epoch)return recordLaunch(db,effectValue,file.pid,await liveBirth(file.pid),file.at)
+  // Launch receipt lost/exit 12: an alive, OS-birth-verified disk identity stays discoverable.
+  const disk=diskIdentity(effectValue,row)
+  if(disk&&processAlive(disk.root.pid)){
+   const actual=await osBirthMs(disk.root.pid)
+   const expected=birthNumber(disk.root.birth)
+   if(actual===null){
+    if(processAlive(disk.root.pid))return null
+   }else if(expected===null||Math.abs(actual-expected)>birthToleranceMs)return null
+   else return recordLaunch(db,effectValue,disk.root.pid,String(actual),now())
+  }
+  return null
  }
  const rowExitState=async(effectValue:string,row:WorkerRow):Promise<'alive'|'exited'|'unknown'>=>{
   try{
@@ -192,11 +242,30 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
     const state=await probe(stored.root.pid,stored.root.birth)
     if(state)return state
    }else if(row.identity!==null)return 'unknown'
-   const launch=await resolveLaunch(effectValue,row)
+   let launch=db.select<{effect:string,pid:number,birth:string|null,at:number}>('SELECT * FROM r11_worker_launches WHERE effect=?',[effectValue],1)[0]??null
+   if(!launch){
+    const file=readLaunchFile(effectValue)
+    if(file&&file.leaseEpoch===row.epoch)launch={effect:effectValue,pid:file.pid,birth:null,at:file.at}
+   }
    if(launch){
     const birth=launch.birth??await liveBirth(launch.pid)
     const state=await probe(launch.pid,birth)
     if(state)return state
+   }
+   if(row.identity===null){
+    const disk=diskIdentity(effectValue,row)
+    if(disk){
+     if(processAlive(disk.root.pid)){
+      const actual=await osBirthMs(disk.root.pid)
+      const expected=birthNumber(disk.root.birth)
+      if(actual===null||expected===null||Math.abs(actual-expected)>birthToleranceMs)return 'unknown'
+      const state=await probe(disk.root.pid,String(actual))
+      if(state)return state
+     }else{
+      const state=await probe(disk.root.pid,disk.root.birth)
+      if(state)return state
+     }
+    }
    }
    if(unknown)return 'unknown'
    if(candidates>0)return 'exited'
@@ -216,20 +285,27 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
   }
   return false
  }
- const captureIdentity=async(row:WorkerRow,text:string):Promise<TrainIdentity|null>=>{
+ const captureIdentity=async(row:WorkerRow,text:string,launch:{pid:number,birth:string|null}|null):Promise<TrainIdentity|null>=>{
   let identity:TrainIdentity
-  try{identity=parseIdentity(text,{effect:row.effect,epoch:row.epoch,device:row.device,runLock})}catch{return null}
-  const launch=await resolveLaunch(row.effect,row)
+  try{identity=parseIdentity(text,{effect:row.effect,epoch:row.epoch,device:row.device,runLock,attemptDigest})}catch{return null}
   if(launch&&launch.pid!==identity.pid)return null
   if(launch?.birth&&!matchesBirth(birthNumber(identity.root.birth)??-1,launch.birth))return null
+  if(!launch&&processAlive(identity.root.pid)){
+   const actual=await osBirthMs(identity.root.pid)
+   const expected=birthNumber(identity.root.birth)
+   if(actual===null){
+    if(processAlive(identity.root.pid))return null
+   }else if(expected===null||Math.abs(actual-expected)>birthToleranceMs)return null
+  }
   const persisted=persistWorkerIdentity(db,row.effect,text,now())
   if(!persisted.unchanged)return null
-  try{return parseIdentity(persisted.identity,{effect:row.effect,epoch:row.epoch,device:row.device,runLock})}catch{return null}
+  try{return parseIdentity(persisted.identity,{effect:row.effect,epoch:row.epoch,device:row.device,runLock,attemptDigest})}catch{return null}
  }
 
  async function preflight(effectValue:string){
   await authorize()
   if(effectValue!==effect)conflict()
+  required()
   if(!options.inspectExternal)return
   let found:unknown
   try{found=await options.inspectExternal()}catch{conflict()}
@@ -245,6 +321,7 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
  async function submit(effectValue:string):Promise<Observation>{
   await authorize()
   if(effectValue!==effect)conflict()
+  required()
   let epoch=0
   inFlightLaunches.add(effectValue)
   try{
@@ -263,20 +340,23 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
     appendTimelineTx(tx,effectValue,now(),'SUBMIT',{device:attempt.device,epoch})
     appendTimelineTx(tx,effectValue,now(),'DISPATCH',{device:attempt.device,epoch})
    })
-   mkdirSync(root,{recursive:true})
-   const body={schemaVersion:1,root:root,effect:effectValue,device:attempt.device,leaseEpoch:epoch,runLock,
-    planId:options.planId,workDir:resolved.workDir,trainEntry:resolved.trainEntry,python:resolved.python,training:options.training}
-   const encoded=Buffer.from(JSON.stringify(body),'utf8').toString('base64url')
-   const launched=await executor.run({program:process.execPath,args:['--experimental-strip-types',entry,'launch',encoded],
+   const body={schemaVersion:2,root,effect:effectValue,device:attempt.device,leaseEpoch:epoch,runLock,
+    planId:options.planId,attempt,attemptDigest,workDir,trainEntry:resolved.trainEntry,python:resolved.python,
+    training:options.training}
+   writeRequestFile(root,effectValue,body)
+   const launched=await executor.run({program:process.execPath,args:['--experimental-strip-types',entry,'launch',root,effectValue],
     cwd:root,stdin:'',timeoutMs:15000})
    const launchFile=readLaunchFile(effectValue)
    const receiptValid=!!launchFile&&launchFile.leaseEpoch===epoch
-   let launch:ReturnType<typeof recordLaunch>|null=null
+   let launch:ReturnType<typeof recordLaunch>|null=db.select<{effect:string,pid:number,birth:string|null,at:number}>('SELECT * FROM r11_worker_launches WHERE effect=?',[effectValue],1)[0]??null
    if(receiptValid&&launchFile)launch=recordLaunch(db,effectValue,launchFile.pid,await liveBirth(launchFile.pid),launchFile.at)
    const launchOk=launched.status==='completed'&&launched.exitCode===0&&receiptValid
    const noSpawnConfirmed=launched.status==='failed'&&launched.exitCode===10
+   const spawnMayExist=(launched.status==='completed'&&launched.exitCode===0)||launched.exitCode===12
+   if(!spawnMayExist)cleanupRequest(root,effectValue)
    const end=Date.now()+identityWaitMs
    let identity:TrainIdentity|null=null
+   let diskDead=false
    while(Date.now()<end){
     const row=workerOf(db,effectValue)
     if(!row)break
@@ -284,8 +364,12 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
     const text=readIdentityText(effectValue)
     if(text){
      if(!launch)launch=await resolveLaunch(effectValue,row)
-     if(launch)identity=await captureIdentity(row,text)
+     if(launch)identity=await captureIdentity(row,text,launch)
      if(identity)break
+     if(!launch){
+      const disk=diskIdentity(effectValue,row)
+      if(disk&&!processAlive(disk.root.pid)){diskDead=true;break}
+     }
     }
     if(launch&&!processAlive(launch.pid))break
     if(noSpawnConfirmed&&!launch)break
@@ -296,6 +380,7 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
     if(row&&row.identity!==null)identity=storedIdentity(row)
    }
    if(identity){
+    cleanupRequest(root,effectValue)
     if(processAlive(identity.root.pid))return launchOk?{state:'running',leaseEpoch:epoch}:{state:'unknown',leaseEpoch:epoch}
     return await observe(effectValue)
    }
@@ -304,14 +389,18 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
     if(state==='alive')return {state:launchOk?'waiting':'unknown',leaseEpoch:epoch}
     if(state==='unknown')return {state:'unknown',leaseEpoch:epoch}
     markWorkerFailed(db,effectValue,now(),{reason:'EXITED_BEFORE_IDENTITY',pid:launch.pid})
+    cleanupRequest(root,effectValue)
     return {state:'failed',leaseEpoch:epoch}
    }
    if(noSpawnConfirmed){
     markWorkerFailed(db,effectValue,now(),{reason:'NOT_STARTED',status:launched.status,exitCode:launched.exitCode})
+    cleanupRequest(root,effectValue)
     return {state:'failed',leaseEpoch:epoch}
    }
+   if(diskDead)return await observe(effectValue)
    if(!hasDispatch(effectValue)){
     markWorkerFailed(db,effectValue,now(),{reason:'NOT_STARTED'})
+    cleanupRequest(root,effectValue)
     return {state:'failed',leaseEpoch:epoch}
    }
    return {state:'unknown',leaseEpoch:epoch}
@@ -326,15 +415,18 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
    if(inFlightLaunches.has(effectValue))return {state:'waiting',leaseEpoch:leaseValue().epoch}
    const attemptRow=db.select<{state:string}>('SELECT state FROM domain_attempts WHERE effect=?',[effectValue],1)[0]
    if(attemptRow&&!['complete','failed'].includes(attemptRow.state)&&markAttemptFailedWithoutWorker(db,effectValue,now(),{reason:'NO_WORKER_ROW'})){
+    cleanupRequest(root,effectValue)
     return {state:'failed',leaseEpoch:leaseValue().epoch}
    }
    return {state:'unknown',leaseEpoch:leaseValue().epoch}
   }
   if(row.state==='complete'&&row.result){
+   cleanupRequest(root,effectValue)
    try{return {state:'complete',leaseEpoch:row.epoch,receipt:JSON.parse(row.result) as Receipt}}catch{return {state:'unknown',leaseEpoch:row.epoch}}
   }
   if(row.state==='failed'){
    const state=await rowExitState(effectValue,row)
+   if(state==='exited')cleanupRequest(root,effectValue)
    return state==='exited'?{state:'failed',leaseEpoch:row.epoch}:{state:'unknown',leaseEpoch:row.epoch}
   }
   const lease=leaseOf(db,row.device)
@@ -347,23 +439,36 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
   if(row.identity!==null){
    if(!identity)return {state:'unknown',leaseEpoch:row.epoch}
   }else{
+   let launch=await resolveLaunch(effectValue,row)
    const diskText=readIdentityText(effectValue)
-   if(diskText){
-    const launch=await resolveLaunch(effectValue,row)
-    if(launch)identity=await captureIdentity(row,diskText)
+   const disk=diskText?diskIdentity(effectValue,row):null
+   if(launch&&diskText&&disk){
+    identity=await captureIdentity(row,diskText,launch)
+   }else if(!launch&&diskText&&disk){
+    // Launch receipt lost/exit 12: adopt a bound disk identity once it is either alive with
+    // OS-verified birth or its real process tree has exited (result still needs binding).
+    let admissible=true
+    if(processAlive(disk.root.pid)){
+     const actual=await osBirthMs(disk.root.pid)
+     const expected=birthNumber(disk.root.birth)
+     if(actual===null){admissible=!processAlive(disk.root.pid)}
+     else if(expected===null||Math.abs(actual-expected)>birthToleranceMs)admissible=false
+    }
+    if(admissible)identity=await captureIdentity(row,diskText,null)
    }
    if(!identity){
     if(inFlightLaunches.has(effectValue))return {state:'waiting',leaseEpoch:row.epoch}
-    const launch=await resolveLaunch(effectValue,row)
     if(!launch){
      if(hasDispatch(effectValue))return {state:'unknown',leaseEpoch:row.epoch}
      markWorkerFailed(db,effectValue,now(),{reason:'NOT_STARTED'})
+     cleanupRequest(root,effectValue)
      return {state:'failed',leaseEpoch:row.epoch}
     }
     const state=await exitStateOf(launch.pid,launch.birth)
     if(state==='alive')return {state:'waiting',leaseEpoch:row.epoch}
     if(state==='unknown')return {state:'unknown',leaseEpoch:row.epoch}
     markWorkerFailed(db,effectValue,now(),{reason:'EXITED_BEFORE_IDENTITY',pid:launch.pid})
+    cleanupRequest(root,effectValue)
     return {state:'failed',leaseEpoch:row.epoch}
    }
   }
@@ -373,16 +478,18 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
   }
   const resultText=readText(join(root,effectValue,'result.json'))
   if(resultText){
-   const parsed=parseResult(resultText,row)
+   const parsed=parseResult(resultText,row,attemptDigest)
    if(parsed){
     await authorize()
     if(!await waitExitConfirmed(identity,5000))return {state:'unknown',leaseEpoch:row.epoch}
     if(parsed.state==='complete'){
      const receipt=JSON.stringify(parsed.receipt)
      if(!markWorkerComplete(db,effectValue,receipt,now()))return {state:'unknown',leaseEpoch:row.epoch}
+     cleanupRequest(root,effectValue)
      return {state:'complete',leaseEpoch:row.epoch,receipt:parsed.receipt}
     }
     markWorkerFailed(db,effectValue,now(),{reason:'RESULT_FAILED'})
+    cleanupRequest(root,effectValue)
     return {state:'failed',leaseEpoch:row.epoch}
    }
   }
@@ -392,6 +499,7 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
   try{view=await treeOf(identity.root.pid,identity.root.birth)}catch{return {state:'unknown',leaseEpoch:row.epoch}}
   if(view.root===null&&view.orphans.length>0)return {state:'unknown',leaseEpoch:row.epoch}
   markWorkerFailed(db,effectValue,now(),{reason:'EXITED_WITHOUT_RESULT'})
+  cleanupRequest(root,effectValue)
   return {state:'failed',leaseEpoch:row.epoch}
  }
 
@@ -427,10 +535,10 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
   if(!stored||typeof token!=='string')conflict()
   let tokenValue:unknown
   try{tokenValue=JSON.parse(token)}catch{conflict()}
-  const o=tokenValue as Record<string,unknown>|null,root=o?.root as Record<string,unknown>|undefined
+  const o=tokenValue as Record<string,unknown>|null,rootRef=o?.root as Record<string,unknown>|undefined
   if(!o||o.schemaVersion!==1||o.effect!==row.effect||o.leaseEpoch!==row.epoch||o.device!==stored.device||
      o.runLock!==stored.runLock||o.pid!==stored.pid||o.birth!==stored.birth||
-     !root||root.pid!==stored.root.pid||root.birth!==stored.root.birth)conflict()
+     !rootRef||rootRef.pid!==stored.root.pid||rootRef.birth!==stored.root.birth)conflict()
   let view:TreeView
   try{view=await treeOf(stored.root.pid,stored.root.birth)}catch{conflict()}
   if(view.root===null&&view.orphans.length===0)conflict()
@@ -451,20 +559,39 @@ export function createTrainWorkerPort(db:Store,options:TrainWorkerOptions):Train
   if(typeof effectValue!=='string'||!digestPattern.test(effectValue))return false
   const row=workerOf(db,effectValue)
   if(!row)return false
-  if(row.state==='failed')return await rowExitState(effectValue,row)==='exited'
+  if(row.state==='failed'){
+   const exited=await rowExitState(effectValue,row)==='exited'
+   if(exited)cleanupRequest(root,effectValue)
+   return exited
+  }
   const stored=storedIdentity(row)
   if(stored){
    try{
     const view=await treeOf(stored.root.pid,stored.root.birth)
-    return view.root===null&&view.orphans.length===0
+    const exited=view.root===null&&view.orphans.length===0
+    if(exited)cleanupRequest(root,effectValue)
+    return exited
    }catch{return false}
   }
   if(row.identity!==null)return false
   if(inFlightLaunches.has(effectValue))return false
   let launch:ReturnType<typeof recordLaunch>|null=null
   try{launch=await resolveLaunch(effectValue,row)}catch{return false}
-  if(!launch)return !hasDispatch(effectValue)
-  return await exitStateOf(launch.pid,launch.birth)==='exited'
+  if(!launch){
+   const disk=diskIdentity(effectValue,row)
+   if(disk){
+    try{
+     const view=await treeOf(disk.root.pid,disk.root.birth)
+     const exited=view.root===null&&view.orphans.length===0
+     if(exited)cleanupRequest(root,effectValue)
+     return exited
+    }catch{return false}
+   }
+   return !hasDispatch(effectValue)
+  }
+  const exited=await exitStateOf(launch.pid,launch.birth)==='exited'
+  if(exited)cleanupRequest(root,effectValue)
+  return exited
  }
 
  async function checkpoint(id:string):Promise<string|null>{

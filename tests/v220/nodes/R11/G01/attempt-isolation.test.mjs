@@ -117,7 +117,10 @@ test('G01-14 true unknown lost observation preserves lease/attempt and never pre
  assert.equal(unrecovered.state,'unknown')
  assert.equal(unrecovered.reconciled,false)
  assert.equal(unrecovered.nextAttempt,undefined)
- assert.equal(unrecovered.revision,revisionBefore+1)
+ assert.equal(unrecovered.revision,revisionBefore,'recover without a state transition must not bump the revision')
+ const unrecoveredAgain=ok(await w.r11.post(w.scope,{action:'recover',revision:unrecovered.revision,effect,attempt:1}))
+ assert.equal(unrecoveredAgain.state,'unknown')
+ assert.equal(unrecoveredAgain.revision,unrecovered.revision,'repeated recover must be idempotent')
  assert.equal(dataRows(w.store,'SELECT effect FROM domain_attempts').length,1)
  // Restore the lease row only to exercise controlled cancel + confirmed recovery.
  w.store.transact(w.store.snapshot().revision,tx=>{
@@ -130,5 +133,9 @@ test('G01-14 true unknown lost observation preserves lease/attempt and never pre
  assert.equal(recovered.state,'failed')
  assert.equal(recovered.reconciled,true)
  assert.equal(recovered.nextAttempt,2)
+ assert.equal(recovered.revision,cancelled.revision+1,'a real running/unknown -> failed transition bumps once')
+ const recoveredAgain=ok(await w.r11.post(w.scope,{action:'recover',revision:recovered.revision,effect,attempt:1}))
+ assert.equal(recoveredAgain.state,'failed')
+ assert.equal(recoveredAgain.revision,recovered.revision,'repeated recover after failure must not bump')
  assert.equal(dataRows(w.store,'SELECT effect FROM domain_attempts').length,1)
 })
