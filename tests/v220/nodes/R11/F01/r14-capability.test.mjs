@@ -4,7 +4,7 @@ import {
   R14_PIN,R14_CAPABILITIES,inspectR14Capability,
   createChatState,submitChatInput,confirmProposal,createManualProposal,
 } from '../../../../../packages/tally-engineering-business/src/r11/index.ts'
-import {makeAuth,T0,realR14,hasRealR14,REQUIRED_CAPABILITY_NAMES} from './helpers.mjs'
+import {makeAuth,makeTaskPort,T0,realR14,hasRealR14,REQUIRED_CAPABILITY_NAMES} from './helpers.mjs'
 
 test('R14.1 pin is the exact Domain Elements implementation commit from L2/README', () => {
   assert.equal(R14_PIN.commit,'56fd42b0203c93d3543e8453c462e7eb2dfd6a79')
@@ -88,7 +88,7 @@ test('manual entry remains available and deterministic while R14 capability is p
 })
 
 if (hasRealR14) {
-  test('real Domain Elements R14.1 @56fd42b0 passes all capability and behavioral probes', () => {
+  test('real Domain Elements R14.1 @56fd42b0 passes all capability and behavioral probes', async () => {
     const cap = inspectR14Capability(realR14)
     assert.deepEqual(cap.missingCapabilities,[])
     assert.equal(cap.connected,true,cap.reasonCodes.join(','))
@@ -106,8 +106,8 @@ if (hasRealR14) {
     })
     assert.equal(ing.ok,true)
     assert.equal(ing.r14Connected,true)
-    const cf = confirmProposal(ing.state,{
-      proposalId:ing.proposalIds[0],now:T0+10,auth:makeAuth(),r14:realR14,
+    const cf = await confirmProposal(ing.state,{
+      proposalId:ing.proposalIds[0],now:T0+10,auth:makeAuth(),r14:realR14,taskPort:makeTaskPort(),
     })
     assert.equal(cf.ok,true,cf.code)
     assert.equal(cf.r14Connected,true)

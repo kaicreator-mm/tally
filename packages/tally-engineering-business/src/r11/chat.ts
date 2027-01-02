@@ -1,14 +1,14 @@
-// R11-F01 Task Chat proposal session state machine.
-// Pure, deterministic, browser-safe and model-free. Proposals are always pending cards until a user
-// explicitly confirms them; confirmation only opens an existing Task identity or idempotently creates
-// a Task in a non-running (waitingUser) state. It NEVER dispatches work and NEVER starts training.
+// R11-F01 Task Chat proposal session state machine (remediated after Round-1 review).
+// Pure deterministic state transitions except explicit awaited TaskPort calls in confirmProposal.
+// Proposals only become Tasks through an explicit caller-supplied TaskPort; no port or a failed/rejected
+// port NEVER consumes a card and NEVER fabricates TASK_CREATED / TASK_OPENED. Never dispatches or trains.
 import {sha256} from '../../../tally-contracts/src/r11/common.ts'
-import {parseTaskKey} from '../../../tally-contracts/src/index.ts'
-import type {TaskKey} from '../../../tally-contracts/src/index.ts'
-import {inspectR14Capability,isForbiddenFieldKey} from './r14.ts'
+import {parseTaskKey,PHASES} from '../../../tally-contracts/src/index.ts'
+import type {Phase,TaskKey} from '../../../tally-contracts/src/index.ts'
+import {resolveR14Adapter,isForbiddenFieldKey} from './r14.ts'
 import {PROPOSAL_TEMPLATES,TEMPLATE_DEFINITION_IDS,getTemplate,matchesFieldSchema,missingAndInvalidFields} from './templates.ts'
 import type {
-  AuthContext,ChatState,ProposalCard,R14Bindings,R14CapabilityReport,
+  AuthContext,ChatState,KnownVisibleTask,ProposalCard,ProposalStatus,R14CapabilityReport,
   TaskPort,TemplateId,VisibleTask,
 } from './types.ts'
 
@@ -16,35 +16,66 @@ export const CHAT_SCHEMA_VERSION = 1 as const
 export const DEFAULT_PROPOSAL_TTL_MS = 30*60*1000
 
 const clone = <T,>(v:T):T => structuredClone(v)
-
 const R14_PHASES = new Set(['active','waitingUser','waitingExternal','waitingPrerequisite','failedRecoverable','completed','cancelled'])
+const TALLY_PHASES = new Set<string>(PHASES)
+
+export function isValidNow(now: unknown): now is number {
+  return typeof now === 'number' && Number.isSafeInteger(now) && now >= 0
+}
+
+export function isValidGrant(auth: AuthContext|undefined|null): boolean {
+  return !!auth && typeof auth.grantId === 'string' && auth.grantId.trim().length > 0 &&
+    Number.isSafeInteger(auth.epoch) && (auth.epoch as number) >= 0
+}
 
 export function createChatState(init: {projectId:string,versionId:string,timeZone?:string,proposalTtlMs?:number}): ChatState {
+  const ttl = Number.isSafeInteger(init.proposalTtlMs) && (init.proposalTtlMs as number) > 0
+    ? init.proposalTtlMs as number : DEFAULT_PROPOSAL_TTL_MS
   return {
     schemaVersion: CHAT_SCHEMA_VERSION,
     projectId: init.projectId,
     versionId: init.versionId,
     timeZone: init.timeZone ?? 'UTC',
-    proposalTtlMs: init.proposalTtlMs ?? DEFAULT_PROPOSAL_TTL_MS,
+    proposalTtlMs: ttl,
     proposals: [],
     messages: [],
     summaries: [],
     tasks: [],
+    visibleTasks: {},
     revokedSourceIds: [],
+    revokedSources: [],
     audit: [],
   }
 }
 
-export function checkScopeAuth(auth: AuthContext|undefined|null, projectId: string, versionId: string, now = 0):
+export function checkScopeAuth(auth: AuthContext|undefined|null, projectId: string, versionId: string, now?: number):
   {ok:true}|{ok:false,code:string} {
+  if (now !== undefined && !isValidNow(now)) return {ok:false,code:'INVALID_TIME'}
   if (!auth || typeof auth.userId !== 'string' || !auth.userId) return {ok:false,code:'AUTH_DENIED'}
   if (auth.revoked === true) return {ok:false,code:'AUTH_REVOKED'}
-  if (typeof auth.expiresAt === 'number' && Number.isFinite(auth.expiresAt) && now >= auth.expiresAt) {
+  if (!isValidGrant(auth)) return {ok:false,code:'AUTH_GRANT_INVALID'}
+  if (auth.expiresAt !== undefined && (!Number.isFinite(auth.expiresAt) || (now !== undefined && now >= auth.expiresAt))) {
     return {ok:false,code:'AUTH_REVOKED'}
   }
   if (!Array.isArray(auth.projectIds) || !auth.projectIds.includes(projectId)) return {ok:false,code:'PROJECT_FORBIDDEN'}
   if (auth.versionId !== versionId) return {ok:false,code:'VERSION_MISMATCH'}
   return {ok:true}
+}
+
+function normalizeKnownVisible(list: VisibleTask[]|undefined): Record<string,KnownVisibleTask> {
+  const out: Record<string,KnownVisibleTask> = {}
+  for (const v of list ?? []) {
+    if (!v || typeof v.id !== 'string' || !v.id || v.id === '__proto__' || v.id === 'constructor') continue
+    out[v.id] = {
+      id: v.id,
+      revision: Number.isSafeInteger(v.revision) && (v.revision as number) >= 0 ? v.revision as number : 0,
+      phase: typeof v.phase === 'string' && v.phase ? v.phase : 'active',
+      ...(typeof v.status === 'string' && v.status ? {status: v.status} : {}),
+      allowedOps: Array.isArray(v.allowedOps) ? v.allowedOps.filter(x => typeof x === 'string') : ['continue','read'],
+      ...(typeof v.projectPhase === 'string' && TALLY_PHASES.has(v.projectPhase) ? {projectPhase: v.projectPhase} : {}),
+    }
+  }
+  return out
 }
 
 function fallbackCapability(cap: R14CapabilityReport, extraCode: string): R14CapabilityReport {
@@ -103,15 +134,18 @@ function classifyFragment(
   }
 }
 
+// Splits on ; ； 。 newline, Chinese comma '，', English conjunction ' and ' (whitespace-delimited so
+// words like 'brand' never split), and Chinese connectors 然后/另外. Spans always tile [0, text.length]
+// contiguously so R14 planRoutes coverage validation passes.
 function segmentText(text: string, visibleTasks: VisibleTask[]|undefined, currentTaskId: string|undefined): Segment[] {
   const ranges: Array<[number,number]> = []
-  const re = /[;；。\n]+|然后|另外/g
+  const re = /[;；。\n，]+|\s+and\s+|然后|另外/gi
   let cursor = 0
   for (const m of text.matchAll(re)) {
     const s = m.index ?? 0
     const e = s + m[0].length
     if (s > cursor && text.slice(cursor,s).trim()) ranges.push([cursor,s])
-    cursor = e
+    cursor = Math.max(cursor,e)
   }
   if (cursor < text.length && text.slice(cursor).trim()) ranges.push([cursor,text.length])
   return ranges.map(([s,e],i) => {
@@ -167,6 +201,20 @@ function normalizeVisibleForR14(visible: VisibleTask[]|undefined) {
   return out
 }
 
+function pickSchemaValues(templateId: TemplateId, values: Record<string,unknown>, fieldSources: Record<string,string>):
+  {values:Record<string,unknown>,fieldSources:Record<string,string>} {
+  const tpl = PROPOSAL_TEMPLATES[templateId]
+  const vOut: Record<string,unknown> = {}
+  const sOut: Record<string,string> = {}
+  for (const k of Object.keys(tpl.schema.properties)) {
+    if (Object.prototype.hasOwnProperty.call(values,k) && values[k] !== undefined) {
+      vOut[k] = clone(values[k])
+      sOut[k] = typeof fieldSources[k] === 'string' && fieldSources[k] ? fieldSources[k] : 'user'
+    }
+  }
+  return {values:vOut,fieldSources:sOut}
+}
+
 function buildR14Doc(cardFields: {
   proposalId:string,definitionId:string,messageId:string,partKey:string,
   values:Record<string,unknown>,fieldSources:Record<string,string>,
@@ -186,30 +234,61 @@ function buildR14Doc(cardFields: {
   }
 }
 
+// Produces a clean draft R14 proposal document whose values/fieldSources mirror the card's values.
+function toDraftR14Doc(card: ProposalCard, baseDoc?: Record<string,any>): Record<string,any> {
+  const template = PROPOSAL_TEMPLATES[card.templateId]
+  const picked = pickSchemaValues(card.templateId,card.values,card.fieldSources)
+  const base: Record<string,any> = baseDoc ? clone(baseDoc) : {}
+  const doc: Record<string,any> = {
+    id: card.proposalId,
+    revision: Number.isSafeInteger(base.revision) && base.revision >= 0 ? base.revision : 0,
+    definitionRef: template.definitionId,
+    schemaVersion: '1',
+    source: {messageId: card.messageId,key: card.partKey},
+    values: picked.values,
+    fieldSources: picked.fieldSources,
+    expiresAt: card.expiresAt,
+    status: 'draft',
+    contextVersion: typeof base.contextVersion === 'string' && base.contextVersion ? base.contextVersion : card.contextVersion,
+  }
+  if (Array.isArray(base.receipts)) doc.receipts = clone(base.receipts).slice(-32)
+  if (base.derivedFrom !== undefined) doc.derivedFrom = clone(base.derivedFrom)
+  return doc
+}
+
 export function submitChatInput(state: ChatState, input: {
-  messageId: string, text: string, now: number, auth: AuthContext, r14?: R14Bindings|null,
+  messageId: string, text: string, now: number, auth: AuthContext, r14?: import('./types.ts').R14Bindings|null,
   visibleTasks?: VisibleTask[], currentTaskId?: string, defaults?: Record<string,unknown>, ttlMs?: number,
 }) {
-  const cap0 = inspectR14Capability(input.r14)
+  const adapter = resolveR14Adapter(input.r14)
+  let cap = adapter.report
   const deny = (code: string) => ({
     ok:false as const,code,state,cards:[] as ProposalCard[],proposalIds:[] as string[],
-    capability: cap0,completion: cap0.completion,r14Connected: cap0.connected,partial: !cap0.connected,
+    capability: cap,completion: cap.completion,r14Connected: cap.connected,partial: !cap.connected,
     dispatched:false as const,trainingTriggered:false as const,
   })
-  if (typeof input.messageId !== 'string' || !input.messageId.trim() ||
-      typeof input.text !== 'string' || !input.text.trim() ||
-      !Number.isSafeInteger(input.now) || input.now < 0) return deny('INVALID_INPUT')
+  if (!isValidNow(input.now)) return deny('INVALID_TIME')
+  if (typeof input.messageId !== 'string' || !input.messageId.trim() || input.messageId.length > 256 ||
+      typeof input.text !== 'string' || !input.text.trim()) return deny('INVALID_INPUT')
   const authCheck = checkScopeAuth(input.auth,state.projectId,state.versionId,input.now)
   if (!authCheck.ok) return deny(authCheck.code)
 
   const digest = sha256({messageId:input.messageId,text:input.text,versionId:state.versionId})
-  const existingMsg = state.messages.find(m => m.messageId === input.messageId)
+  // Message idempotency is scoped to (messageId, userId, projectId, versionId): another user reusing the
+  // same client messageId string never collides with this user's message.
+  const existingMsg = state.messages.find(m =>
+    m.messageId === input.messageId && m.userId === input.auth.userId &&
+    m.projectId === state.projectId && m.versionId === state.versionId)
   if (existingMsg) {
-    if (existingMsg.digest !== digest || existingMsg.userId !== input.auth.userId) return deny('MESSAGE_CONFLICT')
-    const cards = state.proposals.filter(c => c.messageId === input.messageId)
+    if (existingMsg.digest !== digest || existingMsg.grantId !== input.auth.grantId || existingMsg.grantEpoch !== input.auth.epoch) {
+      return deny('MESSAGE_CONFLICT')
+    }
+    const cards = state.proposals.filter(c =>
+      c.messageId === input.messageId && c.userId === input.auth.userId &&
+      c.grantId === input.auth.grantId && c.grantEpoch === input.auth.epoch && c.origin === 'chat')
     return {
       ok:true as const,code:'ALREADY_RECORDED',state,cards: clone(cards),proposalIds: cards.map(c=>c.proposalId),
-      capability: cap0,completion: cap0.completion,r14Connected: cap0.connected,partial: !cap0.connected,
+      capability: cap,completion: cap.completion,r14Connected: cap.connected,partial: !cap.connected,
       dispatched:false as const,trainingTriggered:false as const,
     }
   }
@@ -217,10 +296,8 @@ export function submitChatInput(state: ChatState, input: {
   const segments = segmentText(input.text,input.visibleTasks,input.currentTaskId)
   if (!segments.length) return deny('EMPTY_INTENT')
 
-  // Route all parts through R14 planRoutes together when R14 capability is verified.
   let rowsByKey: Map<string,any>|null = null
-  let cap = cap0
-  if (cap0.connected && input.r14) {
+  if (cap.connected && adapter.fns.planRoutes) {
     try {
       const planInput = {
         v:1,messageId:input.messageId,origin:'tally-r11-chat',text:input.text,
@@ -236,18 +313,19 @@ export function submitChatInput(state: ChatState, input: {
           return {key,op:'new',ids:[],evidenceRefs:[input.messageId],span:seg.span,targetResolution:'NONE',definitionRef:defId}
         }),
       }
-      const plan = input.r14.planRoutes!(planInput)
+      const plan = adapter.fns.planRoutes(planInput)
       if (!plan || plan.v !== 1 || !Array.isArray(plan.rows) || plan.rows.length !== segments.length) {
         throw new Error('R14_PLAN_SHAPE')
       }
       rowsByKey = new Map(plan.rows.map((r:any) => [r.key,r]))
     } catch {
       rowsByKey = null
-      cap = fallbackCapability(cap0,'PLAN_ROUTES_RUNTIME_FAILED')
+      cap = fallbackCapability(cap,'PLAN_ROUTES_RUNTIME_FAILED')
     }
   }
 
   const next = clone(state)
+  if (Array.isArray(input.visibleTasks)) next.visibleTasks = normalizeKnownVisible(input.visibleTasks)
   const created: ProposalCard[] = []
   const ttl = Number.isSafeInteger(input.ttlMs) && (input.ttlMs as number) > 0 ? input.ttlMs as number : state.proposalTtlMs
   const contextVersion = `${state.versionId}@${input.auth.grantId}:${input.auth.epoch}`
@@ -284,19 +362,10 @@ export function submitChatInput(state: ChatState, input: {
 
     const extracted = extractPrefill(seg.templateId,seg.fragment)
     const defs = defaultsForTemplate(input.defaults,seg.templateId)
-    let values: Record<string,unknown>, fieldSources: Record<string,string>
-    if (cap.connected && typeof input.r14?.prefillValues === 'function') {
-      try {
-        const pre = input.r14.prefillValues({schema:template.schema,user:extracted,inherited:{},defaults:defs})
-        values = clone(pre.values)
-        fieldSources = clone(pre.fieldSources)
-      } catch { const local = localPrefill(template.schema,extracted,defs); values = local.values; fieldSources = local.fieldSources }
-    } else {
-      const local = localPrefill(template.schema,extracted,defs)
-      values = local.values; fieldSources = local.fieldSources
-    }
-
+    const local = localPrefill(template.schema,extracted,defs)
+    const values = local.values, fieldSources = local.fieldSources
     const expiresAt = input.now + ttl
+
     const card: ProposalCard = {
       schemaVersion: CHAT_SCHEMA_VERSION,
       proposalId,
@@ -361,16 +430,19 @@ export function submitChatInput(state: ChatState, input: {
 export function createManualProposal(state: ChatState, input: {
   templateId: TemplateId, fields: Record<string,unknown>, now: number, auth: AuthContext,
   entryId?: string, targetTaskId?: string, defaults?: Record<string,unknown>,
-  visibleTasks?: VisibleTask[], ttlMs?: number, r14?: R14Bindings|null,
+  visibleTasks?: VisibleTask[], ttlMs?: number, r14?: import('./types.ts').R14Bindings|null,
 }) {
-  const cap = inspectR14Capability(input.r14)
+  const cap = resolveR14Adapter(input.r14).report
   const base = {manualEntryAvailable:true as const,completion:cap.completion,r14Connected:cap.connected}
+  if (!isValidNow(input.now)) return {ok:false as const,code:'INVALID_TIME',state,missingFields:[] as string[],...base}
   const authCheck = checkScopeAuth(input.auth,state.projectId,state.versionId,input.now)
   if (!authCheck.ok) return {ok:false as const,code:authCheck.code,state,missingFields:[] as string[],...base}
+  if (input.entryId !== undefined && (typeof input.entryId !== 'string' || !input.entryId.trim() || input.entryId.length > 256)) {
+    return {ok:false as const,code:'INVALID_ENTRY_ID',state,missingFields:[] as string[],...base}
+  }
   const template = getTemplate(input.templateId)
   if (!template) return {ok:false as const,code:'UNKNOWN_TEMPLATE',state,missingFields:[] as string[],...base}
-  if (!Number.isSafeInteger(input.now) || input.now < 0) return {ok:false as const,code:'INVALID_INPUT',state,missingFields:[] as string[],...base}
-  const rawFields = input.fields && typeof input.fields === 'object' ? input.fields : {}
+  const rawFields = input.fields && typeof input.fields === 'object' && !Array.isArray(input.fields) ? input.fields : {}
   for (const key of Object.keys(rawFields)) {
     if (key === '__proto__' || key === 'constructor' || key === 'prototype' ||
         isForbiddenFieldKey(key) || !Object.prototype.hasOwnProperty.call(template.schema.properties,key)) {
@@ -394,10 +466,17 @@ export function createManualProposal(state: ChatState, input: {
   const action: 'CREATE'|'OPEN_EXISTING' = targetTaskId ? 'OPEN_EXISTING' : 'CREATE'
   const hashInput: Record<string,unknown> = {
     projectId:state.projectId,versionId:state.versionId,userId:input.auth.userId,
+    grantId:input.auth.grantId,grantEpoch:input.auth.epoch,
     templateId:template.templateId,targetTaskId:targetTaskId ?? '',
   }
-  if (input.entryId !== undefined) hashInput.entry = input.entryId
-  else hashInput.values = values
+  // Disjoint namespaces for entryId mode vs content-addressed mode: cannot collide by JSON shape.
+  if (input.entryId !== undefined) {
+    hashInput.keyKind = 'entry-id'
+    hashInput.entryId = input.entryId
+  } else {
+    hashInput.keyKind = 'content-addressed'
+    hashInput.values = values
+  }
   const proposalId = 'man_' + sha256(hashInput).slice(0,32)
 
   const existing = state.proposals.find(c => c.proposalId === proposalId)
@@ -411,6 +490,7 @@ export function createManualProposal(state: ChatState, input: {
   const contextVersion = `${state.versionId}@${input.auth.grantId}:${input.auth.epoch}`
   const targetVisible = targetTaskId ? (input.visibleTasks ? input.visibleTasks.some(v=>v.id===targetTaskId) : true) : false
   const missingFields = action === 'CREATE' ? missingAndInvalidFields(template,values) : []
+  // Manual cards carry a card-unique synthetic messageId that is never joined to chat messages by prefix.
   const card: ProposalCard = {
     schemaVersion: CHAT_SCHEMA_VERSION,
     proposalId,
@@ -419,11 +499,12 @@ export function createManualProposal(state: ChatState, input: {
     projectId: state.projectId,
     versionId: state.versionId,
     timeZone: state.timeZone,
-    messageId: 'manual:'+(input.entryId ?? sha256(values).slice(0,16)),
+    messageId: 'manual-card:'+proposalId,
+    ...(input.entryId !== undefined ? {entryId: input.entryId} : {}),
     partKey: 'manual',
     partIndex: 0,
     span: [0,1],
-    fragment: String(values.goal ?? values.source ?? template.label.en),
+    fragment: String(values.goal ?? values.source ?? template.label.zh),
     origin: 'manual',
     templateId: template.templateId,
     action,
@@ -442,11 +523,12 @@ export function createManualProposal(state: ChatState, input: {
     mode: cap.mode,
     completion: cap.completion,
     ...(cap.connected ? {r14Doc: buildR14Doc({
-      proposalId,definitionId:template.definitionId,messageId:'manual:'+(input.entryId ?? 'entry'),partKey:'manual',
+      proposalId,definitionId:template.definitionId,messageId:'manual-card:'+proposalId,partKey:'manual',
       values,fieldSources,expiresAt,contextVersion,
     })} : {}),
   }
   const next = clone(state)
+  if (Array.isArray(input.visibleTasks)) next.visibleTasks = normalizeKnownVisible(input.visibleTasks)
   next.proposals.push(card)
   next.audit.push({kind:'manual-proposal',proposalId,now:input.now,r14Connected:cap.connected})
   return {
@@ -460,7 +542,9 @@ function findMutableCard(state: ChatState, proposalId: string, now: number, auth
   const card = state.proposals.find(c => c.proposalId === proposalId)
   if (!card) return {error:'PROPOSAL_NOT_FOUND'}
   if (card.userId !== auth.userId) return {error:'AUTH_DENIED'}
-  if (card.status === 'pending' && now >= card.expiresAt) return {error:'PROPOSAL_EXPIRED',mark:'expired'}
+  if (card.status === 'pending' && (!Number.isSafeInteger(card.expiresAt) || now >= card.expiresAt)) {
+    return {error:'PROPOSAL_EXPIRED',mark:'expired'}
+  }
   if (card.status === 'expired') return {error:'PROPOSAL_EXPIRED'}
   if (card.status === 'cancelled') return {error:'PROPOSAL_CANCELLED'}
   if (card.status === 'invalidated') return {error:'PROPOSAL_INVALIDATED'}
@@ -471,7 +555,7 @@ function findMutableCard(state: ChatState, proposalId: string, now: number, auth
   return {card}
 }
 
-function markCard(state: ChatState, proposalId: string, status: ProposalCard['status'], invalidReason?: string): ChatState {
+function markCard(state: ChatState, proposalId: string, status: ProposalStatus, invalidReason?: string): ChatState {
   const next = clone(state)
   const card = next.proposals.find(c => c.proposalId === proposalId)!
   card.status = status
@@ -482,8 +566,14 @@ function markCard(state: ChatState, proposalId: string, status: ProposalCard['st
 
 export function fillProposalFields(state: ChatState, input: {
   proposalId: string, patch: Record<string,unknown>, now: number, auth: AuthContext,
-  r14?: R14Bindings|null, requestId?: string,
+  r14?: import('./types.ts').R14Bindings|null, requestId?: string,
 }) {
+  const cap = resolveR14Adapter(input.r14).report
+  if (!isValidNow(input.now)) {
+    const c = state.proposals.find(p=>p.proposalId===input.proposalId) ?? null
+    return {ok:false as const,code:'INVALID_TIME',state,card:c,missingFields:c?.missingFields ?? [],issues:[] as any[],
+      r14Connected:c?.r14Connected ?? cap.connected,completion:c?.completion ?? cap.completion}
+  }
   const authCheck = checkScopeAuth(input.auth,state.projectId,state.versionId,input.now)
   if (!authCheck.ok) {
     let nextState = state
@@ -493,7 +583,9 @@ export function fillProposalFields(state: ChatState, input: {
         nextState = markCard(state,input.proposalId,'invalidated','AUTH_REVOKED')
       }
     }
-    return {ok:false as const,code:authCheck.code,state:nextState,card:null,missingFields:[] as string[],issues:[] as any[]}
+    const c = nextState.proposals.find(p=>p.proposalId===input.proposalId) ?? null
+    return {ok:false as const,code:authCheck.code,state:nextState,card:c,missingFields:c?.missingFields ?? [],issues:[] as any[],
+      r14Connected:c?.r14Connected ?? cap.connected,completion:c?.completion ?? cap.completion}
   }
   const found = findMutableCard(state,input.proposalId,input.now,input.auth)
   if ('error' in found) {
@@ -501,76 +593,115 @@ export function fillProposalFields(state: ChatState, input: {
     if (found.mark === 'expired') nextState = markCard(state,input.proposalId,'expired')
     else if (found.mark === 'invalidated') nextState = markCard(state,input.proposalId,'invalidated',found.invalidReason)
     const updated = nextState.proposals.find(c => c.proposalId === input.proposalId) ?? null
-    return {ok:false as const,code:found.error,state:nextState,card:updated,missingFields:updated?.missingFields ?? [],issues:[] as any[]}
+    return {ok:false as const,code:found.error,state:nextState,card:updated,missingFields:updated?.missingFields ?? [],issues:[] as any[],
+      r14Connected:updated?.r14Connected ?? cap.connected,completion:updated?.completion ?? cap.completion}
   }
   const current = found.card
   const template = PROPOSAL_TEMPLATES[current.templateId]
   const patch = input.patch && typeof input.patch === 'object' ? input.patch : {}
   const keys = Object.keys(patch)
   if (!keys.length) {
-    return {ok:true as const,code:current.missingFields.length?'FIELDS_MISSING':'OK',state,card:clone(current),missingFields:[...current.missingFields],issues:[] as any[]}
+    return {ok:true as const,code:current.missingFields.length?'FIELDS_MISSING':'OK',state,card:clone(current),
+      missingFields:[...current.missingFields],issues:[] as any[],r14Connected:current.r14Connected,completion:current.completion}
   }
   for (const k of keys) {
     if (k === '__proto__' || k === 'constructor' || k === 'prototype' ||
         isForbiddenFieldKey(k) || !Object.prototype.hasOwnProperty.call(template.schema.properties,k)) {
-      return {ok:false as const,code:'UNKNOWN_FIELD',state,card:clone(current),missingFields:[...current.missingFields],issues:[{path:k,code:'UNKNOWN_FIELD'}]}
+      return {ok:false as const,code:'UNKNOWN_FIELD',state,card:clone(current),missingFields:[...current.missingFields],
+        issues:[{path:k,code:'UNKNOWN_FIELD'}],r14Connected:current.r14Connected,completion:current.completion}
     }
     if (!matchesFieldSchema(template.schema.properties[k]!,patch[k])) {
-      return {ok:false as const,code:'INVALID_FIELD_VALUE',state,card:clone(current),missingFields:[...current.missingFields],issues:[{path:k,code:'INVALID_VALUE'}]}
+      return {ok:false as const,code:'INVALID_FIELD_VALUE',state,card:clone(current),missingFields:[...current.missingFields],
+        issues:[{path:k,code:'INVALID_VALUE'}],r14Connected:current.r14Connected,completion:current.completion}
     }
   }
 
-  const cap = inspectR14Capability(input.r14)
+  const adapter = resolveR14Adapter(input.r14)
   const next = clone(state)
   const card = next.proposals.find(c => c.proposalId === input.proposalId)!
-  if (cap.connected && card.r14Doc && input.r14) {
+
+  if (adapter.report.connected && adapter.fns.reduceProposal) {
     try {
-      const requestId = input.requestId ?? `edit:${card.proposalId}:${card.r14Doc.revision}:${sha256(patch).slice(0,10)}`
+      const doc = toDraftR14Doc(current,card.r14Doc)
+      const requestId = input.requestId ?? `edit:${card.proposalId}:${doc.revision}:${sha256(patch).slice(0,10)}`
       const fieldSources: Record<string,string> = {}
       for (const k of keys) fieldSources[k] = 'user'
-      const res = input.r14.reduceProposal!({
-        proposal: card.r14Doc,
-        event: {kind:'edit',requestId,expectedRevision:card.r14Doc.revision,patch:clone(patch),fieldSources},
+      const res = adapter.fns.reduceProposal({
+        proposal: doc,
+        event: {kind:'edit',requestId,expectedRevision:doc.revision,patch:clone(patch),fieldSources},
         now: input.now,
         policy: policyFor(card.templateId),
       })
       const blocking = (res.issues ?? []).filter((i:any) => i?.code !== 'REQUIRED')
       if (blocking.length || !res.next) {
-        return {ok:false as const,code:'PROPOSAL_EDIT_REJECTED',state,card:clone(current),missingFields:[...current.missingFields],issues:blocking}
+        return {ok:false as const,code:'PROPOSAL_EDIT_REJECTED',state,card:clone(current),missingFields:[...current.missingFields],
+          issues:blocking,r14Connected:current.r14Connected,completion:current.completion}
       }
-      card.r14Doc = res.next
+      card.r14Doc = clone(res.next)
       card.values = clone(res.next.values)
       card.fieldSources = clone(res.next.fieldSources)
+      card.r14Connected = true
+      card.mode = 'R14_1'
+      card.completion = 'CONNECTED_R14_1'
     } catch {
-      return {ok:false as const,code:'PROPOSAL_EDIT_REJECTED',state,card:clone(current),missingFields:[...current.missingFields],issues:[{code:'R14_EDIT_FAILED'}]}
+      return {ok:false as const,code:'PROPOSAL_EDIT_REJECTED',state,card:clone(current),missingFields:[...current.missingFields],
+        issues:[{code:'R14_EDIT_FAILED'}],r14Connected:current.r14Connected,completion:current.completion}
     }
   } else {
+    // Manual mode: apply locally AND keep any existing r14Doc values/fieldSources synchronized.
     for (const k of keys) {
       card.values[k] = clone(patch[k])
       card.fieldSources[k] = 'user'
     }
+    if (card.r14Doc) {
+      card.r14Doc = toDraftR14Doc(card,card.r14Doc)
+    }
+    card.r14Connected = false
+    card.mode = 'MANUAL_FALLBACK'
+    card.completion = 'PARTIAL_NO_R14'
   }
   card.missingFields = current.action === 'CREATE' ? missingAndInvalidFields(template,card.values) : []
   card.revision += 1
-  next.audit.push({kind:'proposal-edit',proposalId:card.proposalId,now:input.now,fields:keys})
+  next.audit.push({kind:'proposal-edit',proposalId:card.proposalId,now:input.now,fields:keys,mode:card.mode})
   return {
     ok:true as const,code:card.missingFields.length?'FIELDS_MISSING':'OK',state:next,card:clone(card),
     missingFields:[...card.missingFields],issues:[] as any[],
+    r14Connected:card.r14Connected,completion:card.completion,
   }
 }
 
-export function confirmProposal(state: ChatState, input: {
-  proposalId: string, now: number, auth: AuthContext, r14?: R14Bindings|null,
-  confirmationId?: string, visibleTasks?: VisibleTask[], taskPort?: TaskPort,
-}) {
-  const cap = inspectR14Capability(input.r14)
+function extractPortTaskId(ret: unknown): string|undefined {
+  if (typeof ret === 'string') return ret.trim() ? ret : undefined
+  if (ret && typeof ret === 'object') {
+    const r = ret as Record<string,unknown>
+    if (typeof r.taskId === 'string' && r.taskId.trim()) return r.taskId
+    if (typeof r.id === 'string' && r.id.trim()) return r.id
+  }
+  return undefined
+}
+
+export async function confirmProposal(state: ChatState, input: {
+  proposalId: string, now: number, auth: AuthContext, r14?: import('./types.ts').R14Bindings|null,
+  confirmationId?: string, visibleTasks?: VisibleTask[], taskPort?: TaskPort|null,
+}): Promise<{
+  ok: boolean, code: string, state: ChatState, card: ProposalCard|null,
+  taskId?: string, taskKey?: TaskKey, duplicate: boolean, created: boolean, openedExisting: boolean,
+  completion: string, r14Connected: boolean, dispatched: false, trainingTriggered: false, issues?: any[],
+}> {
+  const adapter = resolveR14Adapter(input.r14)
+  const cap = adapter.report
   const base = {dispatched:false as const,trainingTriggered:false as const}
-  const fail = (code: string, st: ChatState = state, card: ProposalCard|null = null, extra: Record<string,unknown> = {}) => ({
+
+  const fail = (code: string, st: ChatState = state, card: ProposalCard|null = null,
+    modeInfo?: {r14Connected:boolean,completion:string}, extra: Record<string,unknown> = {}) => ({
     ok:false as const,code,state:st,card:card ? clone(card) : null,
     duplicate:false as const,created:false as const,openedExisting:false as const,
-    completion:cap.completion,r14Connected:cap.connected,issues:[] as any[],...base,...extra,
+    completion:modeInfo ? modeInfo.completion : (card ? card.completion : cap.completion),
+    r14Connected:modeInfo ? modeInfo.r14Connected : (card ? card.r14Connected : cap.connected),
+    issues:[] as any[],...base,...extra,
   })
 
+  if (!isValidNow(input.now)) return fail('INVALID_TIME')
   const initialCard = state.proposals.find(c => c.proposalId === input.proposalId)
   if (!initialCard) return fail('PROPOSAL_NOT_FOUND')
 
@@ -587,7 +718,6 @@ export function confirmProposal(state: ChatState, input: {
   if (initialCard.userId !== input.auth.userId) return fail('AUTH_DENIED')
   if (initialCard.projectId !== state.projectId || initialCard.versionId !== state.versionId) return fail('PROJECT_FORBIDDEN')
 
-  // Grant identity must still match the authorization that created the proposal.
   if (initialCard.grantId !== input.auth.grantId || initialCard.grantEpoch !== input.auth.epoch) {
     let st = state
     if (initialCard.status === 'pending') {
@@ -598,18 +728,20 @@ export function confirmProposal(state: ChatState, input: {
     return fail('AUTH_GRANT_CHANGED',st,c)
   }
 
-  // Duplicate confirmation is idempotent by proposal identity: returns the SAME Task, never calls port twice.
+  // Replay of an already consumed proposal returns its stored Task receipt without touching the port.
   if (initialCard.status === 'consumed') {
     return {
       ok:true as const,code:'ALREADY_OPENED',state,card:clone(initialCard),
-      taskId:initialCard.openedTaskId,taskKey:initialCard.openedTaskKey ? clone(initialCard.openedTaskKey) : undefined,
+      ...(initialCard.openedTaskId ? {taskId:initialCard.openedTaskId} : {}),
+      ...(initialCard.openedTaskKey ? {taskKey:clone(initialCard.openedTaskKey)} : {}),
       duplicate:true as const,created:false as const,
       openedExisting:initialCard.action === 'OPEN_EXISTING',
       completion:initialCard.completion,r14Connected:initialCard.r14Connected,
       ...base,
     }
   }
-  if (initialCard.status === 'expired' || (initialCard.status === 'pending' && input.now >= initialCard.expiresAt)) {
+  if (initialCard.status === 'expired' ||
+      (initialCard.status === 'pending' && (!Number.isSafeInteger(initialCard.expiresAt) || input.now >= initialCard.expiresAt))) {
     const st = initialCard.status === 'expired' ? state : markCard(state,input.proposalId,'expired')
     return fail('PROPOSAL_EXPIRED',st,st.proposals.find(c=>c.proposalId===input.proposalId) ?? null)
   }
@@ -617,102 +749,164 @@ export function confirmProposal(state: ChatState, input: {
   if (initialCard.status === 'cancelled') return fail('PROPOSAL_CANCELLED',state,initialCard)
 
   const template = PROPOSAL_TEMPLATES[initialCard.templateId]
+  let receiptPhase: string = 'waitingUser'
+  let receiptStatus: string = 'waitingUser'
+  let openExpectedRevision: number|undefined
+  let openProjectPhase: Phase = template.phase
 
   if (initialCard.action === 'OPEN_EXISTING') {
-    const visible = input.visibleTasks
-    if (initialCard.dispatchBlock === 'TARGET_NOT_VISIBLE') return fail('TARGET_NOT_VISIBLE',state,initialCard)
-    if (!initialCard.targetTaskId) return fail('TARGET_NOT_VISIBLE',state,initialCard)
-    if (visible && !visible.some(v => v.id === initialCard.targetTaskId)) {
+    const effectiveVisible = Array.isArray(input.visibleTasks) ? normalizeKnownVisible(input.visibleTasks) : state.visibleTasks
+    const hasTrackedVisibility = Array.isArray(input.visibleTasks) || Object.keys(state.visibleTasks).length > 0
+    const targetId = initialCard.targetTaskId
+    const visibleEntry = targetId ? effectiveVisible[targetId] : undefined
+    if (initialCard.dispatchBlock === 'TARGET_NOT_VISIBLE' || !targetId || (hasTrackedVisibility && !visibleEntry)) {
       return fail('TARGET_NOT_VISIBLE',state,initialCard)
+    }
+    if (visibleEntry) {
+      // Real target lifecycle phase and status (never hardcode waitingUser/template phase on existing task).
+      receiptPhase = visibleEntry.phase
+      receiptStatus = visibleEntry.status ?? visibleEntry.phase
+      openExpectedRevision = visibleEntry.revision
+      if (visibleEntry.projectPhase && TALLY_PHASES.has(visibleEntry.projectPhase)) {
+        openProjectPhase = visibleEntry.projectPhase as Phase
+      }
+    } else {
+      receiptPhase = 'active'
+      receiptStatus = 'active'
+      openExpectedRevision = initialCard.expectedRevision
     }
   } else {
     const missing = missingAndInvalidFields(template,initialCard.values)
-    if (missing.length) return fail('MISSING_FIELDS',state,{...initialCard,missingFields:missing}, {issues:missing.map(m=>({path:m,code:'REQUIRED'}))})
+    if (missing.length) return fail('MISSING_FIELDS',state,{...initialCard,missingFields:missing}, undefined,
+      {issues:missing.map(m=>({path:m,code:'REQUIRED'}))})
   }
 
-  // R14 reduceProposal preview -> confirm path for new task proposals.
+  const useR14 = adapter.report.connected
+  const modeInfo = {r14Connected: useR14,completion: useR14 ? 'CONNECTED_R14_1' as const : 'PARTIAL_NO_R14' as const}
+
+  // Pure pre-port computation (R14 reduceProposal preview->confirm for CREATE). Never mutates state yet.
+  let createValues: Record<string,unknown> = clone(initialCard.values)
   let r14CreateIntent: Record<string,any>|undefined
   let nextR14Doc: Record<string,any>|undefined
-  if (input.r14 && cap.connected && initialCard.action === 'CREATE') {
-    if (!initialCard.r14Doc) return fail('PROPOSAL_REJECTED',state,initialCard)
-    try {
-      const policy = policyFor(initialCard.templateId)
-      let doc = initialCard.r14Doc
-      if (doc.status !== 'previewed') {
-        const pv = input.r14.reduceProposal!({
-          proposal:doc,
-          event:{kind:'preview',requestId:`preview:${initialCard.proposalId}:${doc.revision+1}`,expectedRevision:doc.revision,reviewRef:`review:${initialCard.proposalId}:${doc.revision+1}`},
+
+  if (useR14) {
+    if (initialCard.action === 'CREATE') {
+      try {
+        const policy = policyFor(initialCard.templateId)
+        const draftDoc = toDraftR14Doc(initialCard,initialCard.r14Doc)
+        const pv = adapter.fns.reduceProposal!({
+          proposal:draftDoc,
+          event:{
+            kind:'preview',
+            requestId:`preview:${initialCard.proposalId}:${draftDoc.revision+1}:${state.audit.length}`,
+            expectedRevision:draftDoc.revision,
+            reviewRef:`review:${initialCard.proposalId}:${draftDoc.revision+1}:${state.audit.length}`,
+          },
           now:input.now,policy,
         })
         if (pv?.issues?.length || !pv?.next || pv.next.status !== 'previewed') {
-          return fail('MISSING_FIELDS',state,initialCard,{issues:pv?.issues ?? []})
+          return fail('MISSING_FIELDS',state,initialCard,modeInfo,{issues:pv?.issues ?? []})
         }
-        doc = pv.next
+        const cf = adapter.fns.reduceProposal!({
+          proposal:pv.next,
+          event:{
+            kind:'confirm',
+            requestId:`confirm:${initialCard.proposalId}:${input.confirmationId ?? (state.audit.length+':'+input.now)}`,
+            expectedRevision:pv.next.revision,reviewRef:pv.next.review?.ref,
+          },
+          now:input.now,policy,
+        })
+        if (cf?.issues?.length || !cf?.createIntent || cf.next?.status !== 'consumed') {
+          return fail('PROPOSAL_REJECTED',state,initialCard,modeInfo,{issues:cf?.issues ?? []})
+        }
+        r14CreateIntent = clone(cf.createIntent)
+        nextR14Doc = clone(cf.next)
+        createValues = clone(cf.createIntent.values)
+        const guard = adapter.fns.guardTransition!({
+          instance:{taskId:'pending-open',revision:0,phase:'active'},
+          event:{taskId:'pending-open',kind:'ask',expectedRevision:0},
+          template:{transitions:[{from:'active',kind:'ask',to:'waitingUser'}]},
+          evidence:[],now:input.now,
+        })
+        if (guard?.allowed !== true || guard?.nextPhase !== 'waitingUser') {
+          return fail('GUARD_DENIED',state,initialCard,modeInfo)
+        }
+      } catch {
+        return fail('PROPOSAL_REJECTED',state,initialCard,modeInfo,{issues:[{code:'R14_CONFIRM_FAILED'}]})
       }
-      const cf = input.r14.reduceProposal!({
-        proposal:doc,
-        event:{
-          kind:'confirm',
-          requestId:input.confirmationId ? `confirm:${initialCard.proposalId}:${input.confirmationId}` : `confirm:${initialCard.proposalId}:${doc.revision}`,
-          expectedRevision:doc.revision,reviewRef:doc.review?.ref,
-        },
-        now:input.now,policy,
-      })
-      if (cf?.issues?.length || !cf?.createIntent || cf.next?.status !== 'consumed') {
-        return fail('PROPOSAL_REJECTED',state,initialCard,{issues:cf?.issues ?? []})
-      }
-      r14CreateIntent = clone(cf.createIntent)
-      nextR14Doc = clone(cf.next)
-
-      // R14 task-policy guard: created task lands in waitingUser (never auto-dispatched).
-      const guard = input.r14.guardTransition!({
-        instance:{taskId:'pending-open',revision:0,phase:'active'},
-        event:{taskId:'pending-open',kind:'ask',expectedRevision:0},
-        template:{transitions:[{from:'active',kind:'ask',to:'waitingUser'}]},
-        evidence:[],now:input.now,
-      })
-      if (guard?.allowed !== true || guard?.nextPhase !== 'waitingUser') {
-        return fail('GUARD_DENIED',state,initialCard)
-      }
-    } catch {
-      return fail('PROPOSAL_REJECTED',state,initialCard,{issues:[{code:'R14_CONFIRM_FAILED'}]})
+    } else if (initialCard.r14Doc) {
+      nextR14Doc = toDraftR14Doc(initialCard,initialCard.r14Doc)
     }
+  } else if (initialCard.r14Doc) {
+    // Manual confirmation keeps r14Doc values synchronized with values.
+    nextR14Doc = toDraftR14Doc(initialCard,initialCard.r14Doc)
+    nextR14Doc.values = clone(createValues)
   }
 
-  const next = clone(state)
-  const card = next.proposals.find(c => c.proposalId === input.proposalId)!
+  // A real TaskPort with the required method is mandatory for opening/creating a Task.
+  const port: TaskPort|undefined = input.taskPort ?? undefined
+  if (!port || (initialCard.action === 'CREATE' ? typeof port.createOrGet !== 'function' : typeof port.openExisting !== 'function')) {
+    return fail('TASK_PORT_REQUIRED',state,initialCard,modeInfo)
+  }
+
   const idempotencyKey = r14CreateIntent?.idempotencyKey
     ? String(r14CreateIntent.idempotencyKey)
-    : (initialCard.action === 'OPEN_EXISTING' ? `open-existing:${card.proposalId}` : `create:${card.proposalId}`)
+    : (initialCard.action === 'OPEN_EXISTING' ? `open-existing:${initialCard.proposalId}` : `create:${initialCard.proposalId}`)
+
+  const candidateTaskId = 'task_' + sha256({projectId:state.projectId,proposalId:initialCard.proposalId}).slice(0,24)
+  const rawTaskKeyForReq = initialCard.action === 'OPEN_EXISTING'
+    ? {projectId:state.projectId,versionId:state.versionId,phase:openProjectPhase,taskId:initialCard.targetTaskId!}
+    : {projectId:state.projectId,versionId:state.versionId,phase:template.phase,taskId:candidateTaskId}
+
+  // Await real port (supports sync and async ports). Never consume card until port succeeds.
+  let ret: unknown
+  try {
+    if (initialCard.action === 'OPEN_EXISTING') {
+      ret = await Promise.resolve(port.openExisting!({
+        idempotencyKey,targetTaskId:initialCard.targetTaskId,taskId:initialCard.targetTaskId,
+        proposalId:initialCard.proposalId,expectedRevision:openExpectedRevision,
+        readOnly:true,autoStart:false,trainingRequested:false,
+      }))
+    } else {
+      ret = await Promise.resolve(port.createOrGet!({
+        idempotencyKey,taskId:candidateTaskId,taskKey:clone(rawTaskKeyForReq),proposalId:initialCard.proposalId,
+        values:clone(createValues),initialStatus:'waitingUser',autoStart:false,trainingRequested:false,
+      }))
+    }
+  } catch {
+    // Async/sync failure: card stays pending and un-consumed, r14Doc stays unconsumed, state unchanged.
+    return fail('TASK_PORT_FAILED',state,initialCard,modeInfo)
+  }
 
   let openedTaskId: string
-  let rawTaskKey: {projectId:string,versionId:string,phase:typeof template.phase,taskId:string}
-  let created = false
-
-  if (card.action === 'OPEN_EXISTING') {
-    const targetId = card.targetTaskId!
-    const visibleEntry = input.visibleTasks?.find(v => v.id === targetId)
+  let openedTaskKey: TaskKey
+  if (initialCard.action === 'OPEN_EXISTING') {
+    const targetId = initialCard.targetTaskId!
+    const retId = extractPortTaskId(ret)
+    if (retId !== undefined && retId !== targetId) {
+      return fail('TASK_PORT_FAILED',state,initialCard,modeInfo)
+    }
     openedTaskId = targetId
-    rawTaskKey = {projectId:state.projectId,versionId:state.versionId,phase:template.phase,taskId:targetId}
-    input.taskPort?.openExisting?.({
-      idempotencyKey,targetTaskId:targetId,taskId:targetId,proposalId:card.proposalId,
-      expectedRevision:card.expectedRevision ?? visibleEntry?.revision,
-      readOnly:true,autoStart:false,trainingRequested:false,
-    })
+    const pk = parseTaskKey(rawTaskKeyForReq)
+    if (!pk.ok) return fail('INVALID_TASK_KEY',state,initialCard,modeInfo)
+    openedTaskKey = pk.value
   } else {
-    const candidateTaskId = 'task_' + sha256({projectId:state.projectId,proposalId:card.proposalId}).slice(0,24)
-    rawTaskKey = {projectId:state.projectId,versionId:state.versionId,phase:template.phase,taskId:candidateTaskId}
-    const ret = input.taskPort?.createOrGet?.({
-      idempotencyKey,taskId:candidateTaskId,taskKey:{...rawTaskKey},proposalId:card.proposalId,
-      values:clone(card.values),initialStatus:'waitingUser',autoStart:false,trainingRequested:false,
-    })
-    openedTaskId = ret && typeof ret.taskId === 'string' && ret.taskId ? ret.taskId : candidateTaskId
-    rawTaskKey = {...rawTaskKey,taskId:openedTaskId}
-    created = true
+    const retId = extractPortTaskId(ret)
+    if (!retId) {
+      // Port returned no concrete task identity -> cannot claim TASK_CREATED.
+      return fail('TASK_PORT_FAILED',state,initialCard,modeInfo)
+    }
+    openedTaskId = retId
+    const pk = parseTaskKey({...rawTaskKeyForReq,taskId:openedTaskId})
+    if (!pk.ok) return fail('INVALID_TASK_KEY',state,initialCard,modeInfo)
+    openedTaskKey = pk.value
   }
-  const parsedKey = parseTaskKey(rawTaskKey)
-  if (!parsedKey.ok) return fail('INVALID_TASK_KEY',state,initialCard)
-  const openedTaskKey: TaskKey = parsedKey.value
+
+  // Port succeeded: commit consumption and receipt atomically in next state.
+  const next = clone(state)
+  if (Array.isArray(input.visibleTasks)) next.visibleTasks = normalizeKnownVisible(input.visibleTasks)
+  const card = next.proposals.find(c => c.proposalId === initialCard.proposalId)!
+  const created = card.action === 'CREATE'
 
   const alreadyRecorded = next.tasks.some(t => t.proposalId === card.proposalId)
   if (!alreadyRecorded) {
@@ -723,13 +917,16 @@ export function confirmProposal(state: ChatState, input: {
       userId:card.userId,
       projectId:state.projectId,
       versionId:state.versionId,
-      values:clone(card.values),
-      initialStatus:'waitingUser',
-      status:'waitingUser',
+      values:clone(createValues),
+      phase:card.action === 'OPEN_EXISTING' ? receiptPhase : 'waitingUser',
+      initialStatus:card.action === 'OPEN_EXISTING' ? receiptStatus : 'waitingUser',
+      status:card.action === 'OPEN_EXISTING' ? receiptStatus : 'waitingUser',
       action:card.action,
       openedAt:input.now,
       idempotencyKey,
       autoStart:false,
+      grantId:input.auth.grantId,
+      grantEpoch:input.auth.epoch,
     })
   }
 
@@ -737,9 +934,17 @@ export function confirmProposal(state: ChatState, input: {
   card.consumedAt = input.now
   card.openedTaskId = openedTaskId
   card.openedTaskKey = clone(openedTaskKey)
+  card.values = clone(createValues)
+  card.r14Connected = modeInfo.r14Connected
+  card.mode = modeInfo.r14Connected ? 'R14_1' : 'MANUAL_FALLBACK'
+  card.completion = modeInfo.completion as ProposalCard['completion']
   if (r14CreateIntent) card.r14CreateIntent = r14CreateIntent
-  if (nextR14Doc) card.r14Doc = nextR14Doc
-  next.audit.push({kind:'task-opened',proposalId:card.proposalId,taskId:openedTaskId,now:input.now,created,r14Connected:cap.connected})
+  if (nextR14Doc) {
+    nextR14Doc.values = clone(createValues)
+    nextR14Doc.fieldSources = clone(card.fieldSources)
+    card.r14Doc = nextR14Doc
+  }
+  next.audit.push({kind:'task-opened',proposalId:card.proposalId,taskId:openedTaskId,now:input.now,created,mode:card.mode})
 
   return {
     ok:true as const,
@@ -758,9 +963,10 @@ export function confirmProposal(state: ChatState, input: {
 }
 
 export function listProjectProposals(state: ChatState, input: {auth:AuthContext,now:number,projectId?:string}) {
+  if (!isValidNow(input.now)) return []
   const projectId = input.projectId ?? state.projectId
   if (!input.auth || !Array.isArray(input.auth.projectIds) || !input.auth.projectIds.includes(projectId)) return []
   return clone(state.proposals
     .filter(c => c.userId === input.auth.userId && c.projectId === projectId && c.versionId === input.auth.versionId)
-    .map(c => (c.status === 'pending' && input.now >= c.expiresAt ? {...c,status:'expired' as const} : c)))
+    .map(c => (c.status === 'pending' && (!Number.isSafeInteger(c.expiresAt) || input.now >= c.expiresAt) ? {...c,status:'expired' as const} : c)))
 }

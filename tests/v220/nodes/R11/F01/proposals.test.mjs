@@ -13,7 +13,7 @@ function modes() {
 }
 
 for (const {name,r14} of modes()) {
-  test(`[${name}] two intents in one input produce two independent pending cards`, () => {
+  test(`[${name}] two intents in one input produce two independent pending cards`, async () => {
     const s0 = createChatState({projectId:'p1',versionId:'v1'})
     const res = submitChatInput(s0,{
       messageId:'msg-two-1',
@@ -48,7 +48,7 @@ for (const {name,r14} of modes()) {
     assert.equal(res.trainingTriggered,false)
   })
 
-  test(`[${name}] editing one card never mutates the sibling card; duplicate confirm opens only its own Task once`, () => {
+  test(`[${name}] editing one card never mutates the sibling card; duplicate confirm opens only its own Task once`, async () => {
     const port = makeTaskPort()
     let s = createChatState({projectId:'p1',versionId:'v1'})
     const ing = submitChatInput(s,{
@@ -71,7 +71,7 @@ for (const {name,r14} of modes()) {
     assert.equal(edit.card.values.goal,'只做术语微调，不改默认配方')
 
     // Confirm A three times (including a different confirmationId to simulate client retry/new click).
-    const c1 = confirmProposal(s,{proposalId:idA,now:T0+200,auth:makeAuth(),r14,confirmationId:'cf-1',taskPort:port})
+    const c1 = await confirmProposal(s,{proposalId:idA,now:T0+200,auth:makeAuth(),r14,confirmationId:'cf-1',taskPort:port})
     assert.equal(c1.ok,true,c1.code)
     assert.equal(c1.duplicate,false)
     assert.equal(c1.created,true)
@@ -79,14 +79,14 @@ for (const {name,r14} of modes()) {
     assert.equal(c1.dispatched,false)
     s = c1.state
 
-    const c2 = confirmProposal(s,{proposalId:idA,now:T0+250,auth:makeAuth(),r14,confirmationId:'cf-2',taskPort:port})
+    const c2 = await confirmProposal(s,{proposalId:idA,now:T0+250,auth:makeAuth(),r14,confirmationId:'cf-2',taskPort:port})
     assert.equal(c2.ok,true,c2.code)
     assert.equal(c2.duplicate,true)
     assert.equal(c2.created,false)
     assert.equal(c2.taskId,c1.taskId,'duplicate confirm returns original Task id')
     s = c2.state
 
-    const c3 = confirmProposal(s,{proposalId:idA,now:T0+260,auth:makeAuth(),r14,confirmationId:'cf-3',taskPort:port})
+    const c3 = await confirmProposal(s,{proposalId:idA,now:T0+260,auth:makeAuth(),r14,confirmationId:'cf-3',taskPort:port})
     assert.equal(c3.ok,true)
     assert.equal(c3.taskId,c1.taskId)
     s = c3.state
@@ -95,7 +95,7 @@ for (const {name,r14} of modes()) {
     assert.equal(createsA.length,1,'exactly one physical task creation for card A')
 
     // Now confirm B: must open B's own Task with B's values, never A's Task.
-    const cb = confirmProposal(s,{proposalId:idB,now:T0+300,auth:makeAuth(),r14,confirmationId:'cf-b1',taskPort:port})
+    const cb = await confirmProposal(s,{proposalId:idB,now:T0+300,auth:makeAuth(),r14,confirmationId:'cf-b1',taskPort:port})
     assert.equal(cb.ok,true,cb.code)
     assert.equal(cb.created,true)
     assert.notEqual(cb.taskId,c1.taskId,'two proposals map to two distinct Tasks')
@@ -105,7 +105,7 @@ for (const {name,r14} of modes()) {
     s = cb.state
 
     // Duplicate confirm B also stays idempotent and returns B's Task (not A's).
-    const cb2 = confirmProposal(s,{proposalId:idB,now:T0+350,auth:makeAuth(),r14,confirmationId:'cf-b2',taskPort:port})
+    const cb2 = await confirmProposal(s,{proposalId:idB,now:T0+350,auth:makeAuth(),r14,confirmationId:'cf-b2',taskPort:port})
     assert.equal(cb2.ok,true)
     assert.equal(cb2.duplicate,true)
     assert.equal(cb2.taskId,cb.taskId)
@@ -123,7 +123,7 @@ for (const {name,r14} of modes()) {
     assert.equal(taskB.initialStatus,'waitingUser')
   })
 
-  test(`[${name}] missing key fields block confirm until filled`, () => {
+  test(`[${name}] missing key fields block confirm until filled`, async () => {
     let s = createChatState({projectId:'p1',versionId:'v1'})
     const port = makeTaskPort()
     const ing = submitChatInput(s,{
@@ -137,7 +137,7 @@ for (const {name,r14} of modes()) {
     assert.ok(cardA.missingFields.length>0,'train card has missing fields')
     assert.ok(cardB.missingFields.length>0,'intake card has missing fields')
 
-    const early = confirmProposal(s,{proposalId:idA,now:T0+10,auth:makeAuth(),r14,taskPort:port})
+    const early = await confirmProposal(s,{proposalId:idA,now:T0+10,auth:makeAuth(),r14,taskPort:port})
     assert.equal(early.ok,false)
     assert.equal(early.code,'MISSING_FIELDS')
     assert.equal(port.calls.length,0)
@@ -156,17 +156,17 @@ for (const {name,r14} of modes()) {
     assert.deepEqual(fillB.missingFields,[])
     s = fillB.state
 
-    const okA = confirmProposal(s,{proposalId:idA,now:T0+30,auth:makeAuth(),r14,taskPort:port})
+    const okA = await confirmProposal(s,{proposalId:idA,now:T0+30,auth:makeAuth(),r14,taskPort:port})
     assert.equal(okA.ok,true,okA.code)
     assert.equal(okA.card.values.direction,'my-zh')
     assert.equal(okA.card.values.maxSteps,32)
-    const okB = confirmProposal(okA.state,{proposalId:idB,now:T0+31,auth:makeAuth(),r14,taskPort:port})
+    const okB = await confirmProposal(okA.state,{proposalId:idB,now:T0+31,auth:makeAuth(),r14,taskPort:port})
     assert.equal(okB.ok,true,okB.code)
     assert.equal(okB.card.values.source,'MM-Dict')
     assert.equal(okB.card.values.purpose,'FIT')
   })
 
-  test(`[${name}] forbidden / unknown fields (token, role, approved, execute) are rejected atomically`, () => {
+  test(`[${name}] forbidden / unknown fields (token, role, approved, execute) are rejected atomically`, async () => {
     let s = createChatState({projectId:'p1',versionId:'v1'})
     const ing = submitChatInput(s,{
       messageId:'msg-forbidden',text:'用中缅语料训练 8 步',now:T0,auth:makeAuth(),r14,
@@ -186,12 +186,12 @@ for (const {name,r14} of modes()) {
       assert.ok(!(key in after.values))
     }
     // Confirming never carries forbidden authority fields.
-    const cf = confirmProposal(s,{proposalId:id,now:T0+20,auth:makeAuth(),r14})
+    const cf = await confirmProposal(s,{proposalId:id,now:T0+20,auth:makeAuth(),r14,taskPort:makeTaskPort()})
     assert.equal(cf.ok,true)
     assert.ok(!('token' in cf.card.values) && !('approved' in cf.card.values))
   })
 
-  test(`[${name}] expired proposal is never dispatched, even if clock moves back or fields are filled later`, () => {
+  test(`[${name}] expired proposal is never dispatched, even if clock moves back or fields are filled later`, async () => {
     const port = makeTaskPort()
     let s = createChatState({projectId:'p1',versionId:'v1'})
     const ing = submitChatInput(s,{
@@ -202,7 +202,7 @@ for (const {name,r14} of modes()) {
     assert.equal(s.proposals[0].expiresAt,T0+1000)
 
     // Exact boundary now === expiresAt is expired.
-    const late = confirmProposal(s,{proposalId:id,now:T0+1000,auth:makeAuth(),r14,taskPort:port})
+    const late = await confirmProposal(s,{proposalId:id,now:T0+1000,auth:makeAuth(),r14,taskPort:port})
     assert.equal(late.ok,false)
     assert.equal(late.code,'PROPOSAL_EXPIRED')
     assert.equal(late.state.proposals[0].status,'expired')
@@ -218,14 +218,14 @@ for (const {name,r14} of modes()) {
     s = fill.state
 
     // Clock skew backwards after expiry still cannot dispatch.
-    const skew = confirmProposal(s,{proposalId:id,now:T0+500,auth:makeAuth(),r14,taskPort:port})
+    const skew = await confirmProposal(s,{proposalId:id,now:T0+500,auth:makeAuth(),r14,taskPort:port})
     assert.equal(skew.ok,false)
     assert.equal(skew.code,'PROPOSAL_EXPIRED')
     assert.equal(port.calls.length,0)
     assert.equal(s.tasks.length,0)
   })
 
-  test(`[${name}] continue/open intent opens the original Task identity, never duplicates it`, () => {
+  test(`[${name}] continue/open intent opens the original Task identity, never duplicates it`, async () => {
     const port = makeTaskPort()
     let s = createChatState({projectId:'p1',versionId:'v1'})
     const visible = [{id:'task-exist-1',revision:4,phase:'waitingUser',allowedOps:['continue','read']}]
@@ -240,21 +240,21 @@ for (const {name,r14} of modes()) {
     assert.equal(card.action,'OPEN_EXISTING')
     assert.equal(card.targetTaskId,'task-exist-1')
 
-    const cf1 = confirmProposal(s,{proposalId:card.proposalId,now:T0+10,auth:makeAuth(),r14,visibleTasks:visible,taskPort:port})
+    const cf1 = await confirmProposal(s,{proposalId:card.proposalId,now:T0+10,auth:makeAuth(),r14,visibleTasks:visible,taskPort:port})
     assert.equal(cf1.ok,true,cf1.code)
     assert.equal(cf1.taskId,'task-exist-1')
     assert.equal(cf1.openedExisting,true)
     assert.equal(cf1.created,false)
     s = cf1.state
 
-    const cf2 = confirmProposal(s,{proposalId:card.proposalId,now:T0+20,auth:makeAuth(),r14,visibleTasks:visible,taskPort:port})
+    const cf2 = await confirmProposal(s,{proposalId:card.proposalId,now:T0+20,auth:makeAuth(),r14,visibleTasks:visible,taskPort:port})
     assert.equal(cf2.ok,true)
     assert.equal(cf2.taskId,'task-exist-1')
     assert.equal(s.tasks.length,1)
     assert.ok(port.calls.every(c=>c.op==='open'),'never creates a new Task for an existing-target intent')
   })
 
-  test(`[${name}] invisible (unauthorized) target is never opened or replaced by a new task`, () => {
+  test(`[${name}] invisible (unauthorized) target is never opened or replaced by a new task`, async () => {
     const port = makeTaskPort()
     let s = createChatState({projectId:'p1',versionId:'v1'})
     const ing = submitChatInput(s,{
@@ -263,14 +263,14 @@ for (const {name,r14} of modes()) {
     })
     s = ing.state
     const id = ing.proposalIds[0]
-    const cf = confirmProposal(s,{proposalId:id,now:T0+10,auth:makeAuth(),r14,visibleTasks:[],taskPort:port})
+    const cf = await confirmProposal(s,{proposalId:id,now:T0+10,auth:makeAuth(),r14,visibleTasks:[],taskPort:port})
     assert.equal(cf.ok,false)
     assert.equal(cf.code,'TARGET_NOT_VISIBLE')
     assert.equal(port.calls.length,0)
     assert.equal(cf.state.tasks.length,0)
   })
 
-  test(`[${name}] deterministic manual entry is always available, idempotent and confirmation-gated`, () => {
+  test(`[${name}] deterministic manual entry is always available, idempotent and confirmation-gated`, async () => {
     const port = makeTaskPort()
     let s = createChatState({projectId:'p1',versionId:'v1'})
     const m1 = createManualProposal(s,{
@@ -303,13 +303,13 @@ for (const {name,r14} of modes()) {
 
     // Manual entry only creates a proposal; opening the Task still needs explicit confirmation.
     assert.equal(port.calls.length,0)
-    const cf = confirmProposal(c2.state,{proposalId:m1.card.proposalId,now:T0+80,auth:makeAuth(),r14,taskPort:port})
+    const cf = await confirmProposal(c2.state,{proposalId:m1.card.proposalId,now:T0+80,auth:makeAuth(),r14,taskPort:port})
     assert.equal(cf.ok,true)
     assert.equal(cf.card.values.goal,'整理术语表')
     assert.equal(port.calls.filter(c=>c.op==='create').length,1)
   })
 
-  test(`[${name}] re-submitting identical messageId is idempotent and never duplicates cards`, () => {
+  test(`[${name}] re-submitting identical messageId is idempotent and never duplicates cards`, async () => {
     let s = createChatState({projectId:'p1',versionId:'v1'})
     const first = submitChatInput(s,{messageId:'msg-idem',text:'用中缅语料训练 8 步',now:T0,auth:makeAuth(),r14})
     const second = submitChatInput(first.state,{messageId:'msg-idem',text:'用中缅语料训练 8 步',now:T0+5,auth:makeAuth(),r14})
@@ -322,7 +322,7 @@ for (const {name,r14} of modes()) {
   })
 }
 
-test('manual entry fallback works and reports PARTIAL_NO_R14 without R14 bindings', () => {
+test('manual entry fallback works and reports PARTIAL_NO_R14 without R14 bindings', async () => {
   const s = createChatState({projectId:'p1',versionId:'v1'})
   const m = createManualProposal(s,{templateId:'general',fields:{goal:'手动建任务'},now:T0,auth:makeAuth(),r14:null})
   assert.equal(m.ok,true)

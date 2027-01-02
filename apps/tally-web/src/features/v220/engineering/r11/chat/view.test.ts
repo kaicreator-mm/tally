@@ -71,7 +71,7 @@ test('dailySummaryViews renders source provenance, clue-only notice and withdraw
   const rows = dailySummaryViews({
     summaries:[{
       summaryId:'sum1',version:1,status:'active',clueOnly:true,authoritative:false,kind:'daily-clue',
-      partition:{userId:'u1',projectId:'p1',versionId:'v1',localDate:'2026-02-28',timeZone:'UTC',key:'u1|p1|v1|2026-02-28|UTC'},
+      partition:{userId:'u1',projectId:'p1',versionId:'v1',localDate:'2026-02-28',timeZone:'UTC',key:'u1|p1|v1|2026-02-28|UTC',grantId:'g1',grantEpoch:1},
       localDate:'2026-02-28',timeZone:'UTC',text:'clue',sourceRefs:['m1','m2'],taskRefs:[],proposalIds:[],
       sourceDigests:{},sourceVersions:{},grantId:'g1',grantEpoch:1,observedAt:T0,createdAt:T0,r14Connected:false,
     } as never],
@@ -80,4 +80,24 @@ test('dailySummaryViews renders source provenance, clue-only notice and withdraw
   assert.equal(rows[0].sourceText,'m1, m2')
   assert.ok(rows[0].clueNotice.includes('线索'))
   assert.equal(rows[0].canWithdraw,true)
+})
+
+test('revoked auth UI projection: cards become non-pending disabled and summary withdraw hidden/disabled', () => {
+  let s = createChatState({projectId:'p1',versionId:'v1'})
+  s = submitChatInput(s,{messageId:'m-rev-ui',text:'用中缅语料训练 8 步',now:T0,auth}).state
+  const revokedAuth = {...auth,revoked:true}
+  const views = proposalCardViews(s,{auth:revokedAuth,now:T0+10})
+  assert.equal(views.length,1,'own cards still projected so user sees them blocked, not silently actionable')
+  assert.ok(views.every(v=>v.effectiveStatus !== 'pending' && v.confirmDisabled && !v.fieldsEditable))
+  assert.ok(views.every(v=>v.confirmReason?.includes('授权已撤销')))
+
+  const sum = {
+    summaryId:'sum-r',version:1,status:'active',clueOnly:true,authoritative:false,kind:'daily-clue',
+    partition:{userId:'u1',projectId:'p1',versionId:'v1',localDate:'2026-02-28',timeZone:'UTC',key:'k',grantId:'g1',grantEpoch:1},
+    localDate:'2026-02-28',timeZone:'UTC',text:'clue',sourceRefs:['m1'],taskRefs:[],proposalIds:[],
+    sourceDigests:{},sourceVersions:{},grantId:'g1',grantEpoch:1,observedAt:T0,createdAt:T0,r14Connected:false,
+  } as never
+  assert.equal(dailySummaryViews({summaries:[sum],auth:revokedAuth},'zh')[0].canWithdraw,false)
+  assert.equal(dailySummaryViews({summaries:[sum],auth:{...auth,userId:'u2'}},'zh')[0].canWithdraw,false)
+  assert.equal(dailySummaryViews({summaries:[sum],auth:{...auth,grantId:'other-grant'}},'zh')[0].canWithdraw,false)
 })

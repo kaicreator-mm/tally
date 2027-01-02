@@ -26,6 +26,21 @@ export type R14CapabilityReport = {
   reasonCodes: string[],
 }
 
+export type R14Functions = {
+  planRoutes: ((...args: any[]) => any)|null,
+  reduceProposal: ((...args: any[]) => any)|null,
+  planMemory: ((...args: any[]) => any)|null,
+  guardTransition: ((...args: any[]) => any)|null,
+  validateTemplate: ((...args: any[]) => any)|null,
+  assessData: ((...args: any[]) => any)|null,
+  prefillValues: ((...args: any[]) => any)|null,
+}
+
+export type ResolvedR14Adapter = {
+  report: R14CapabilityReport,
+  fns: R14Functions,
+}
+
 export type AuthContext = {
   userId: string,
   grantId: string,
@@ -41,7 +56,18 @@ export type VisibleTask = {
   id: string,
   revision?: number,
   phase?: string,
+  status?: string,
   allowedOps?: string[],
+  projectPhase?: string,
+}
+
+export type KnownVisibleTask = {
+  id: string,
+  revision: number,
+  phase: string,
+  status?: string,
+  allowedOps: string[],
+  projectPhase?: string,
 }
 
 export type TemplateId = 'train'|'intake'|'general'
@@ -73,6 +99,7 @@ export type ProposalCard = {
   versionId: string,
   timeZone: string,
   messageId: string,
+  entryId?: string,
   partKey: string,
   partIndex: number,
   span: [number,number],
@@ -116,6 +143,14 @@ export type SourceMessage = {
   grantEpoch: number,
 }
 
+export type RevokedSourceRecord = {
+  messageId: string,
+  userId: string,
+  grantId: string,
+  grantEpoch: number,
+  revokedAt: number,
+}
+
 export type TaskReceipt = {
   taskId: string,
   taskKey: TaskKey,
@@ -124,12 +159,15 @@ export type TaskReceipt = {
   projectId: string,
   versionId: string,
   values: Record<string,unknown>,
+  phase: string,
   initialStatus: string,
   status: string,
   action: 'CREATE'|'OPEN_EXISTING',
   openedAt: number,
   idempotencyKey: string,
   autoStart: false,
+  grantId: string,
+  grantEpoch: number,
 }
 
 export type SummaryPartition = {
@@ -138,6 +176,8 @@ export type SummaryPartition = {
   versionId: string,
   localDate: string,
   timeZone: string,
+  grantId: string,
+  grantEpoch: number,
   key: string,
 }
 
@@ -176,11 +216,15 @@ export type ChatState = {
   messages: SourceMessage[],
   summaries: DailySummary[],
   tasks: TaskReceipt[],
+  visibleTasks: Record<string,KnownVisibleTask>,
   revokedSourceIds: string[],
+  revokedSources: RevokedSourceRecord[],
   audit: Array<Record<string,unknown>>,
 }
 
+export type TaskPortResponse = {taskId?:string,id?:string,[key:string]:unknown} | string | void
+
 export type TaskPort = {
-  createOrGet?: (req: Record<string,any>) => {taskId?:string}|void,
-  openExisting?: (req: Record<string,any>) => {taskId?:string}|void,
+  createOrGet?: (req: Record<string,any>) => Promise<TaskPortResponse>|TaskPortResponse,
+  openExisting?: (req: Record<string,any>) => Promise<TaskPortResponse>|TaskPortResponse,
 }

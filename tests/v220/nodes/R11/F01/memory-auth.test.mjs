@@ -15,14 +15,14 @@ function modes() {
   return list
 }
 
-test('localDateOf partitions by explicit IANA timeZone, not server-local clock', () => {
+test('localDateOf partitions by explicit IANA timeZone, not server-local clock', async () => {
   const instant = Date.parse('2026-03-01T16:30:00.000Z')
   assert.equal(localDateOf(instant,'UTC'),'2026-03-01')
   assert.equal(localDateOf(instant,'Asia/Shanghai'),'2026-03-02')
 })
 
 for (const {name,r14} of modes()) {
-  test(`[${name}] cross-day continuation finds yesterday's clues and unfinished pending work with provenance`, () => {
+  test(`[${name}] cross-day continuation finds yesterday's clues and unfinished pending work with provenance`, async () => {
     const port = makeTaskPort()
     let s = createChatState({projectId:'p1',versionId:'v1',timeZone:'UTC'})
     const day1 = T0
@@ -32,7 +32,7 @@ for (const {name,r14} of modes()) {
     })
     s = ing.state
     const [idA,idB] = ing.proposalIds
-    const cf = confirmProposal(s,{proposalId:idA,now:day1+100,auth:makeAuth(),r14,taskPort:port})
+    const cf = await confirmProposal(s,{proposalId:idA,now:day1+100,auth:makeAuth(),r14,taskPort:port})
     assert.equal(cf.ok,true)
     s = cf.state
 
@@ -69,7 +69,7 @@ for (const {name,r14} of modes()) {
     assert.ok(cont.tasks.some(t=>t.taskId===cf.taskId))
 
     // Continued card B can still be confirmed on day 2 with the same valid grant.
-    const cfB = confirmProposal(cont.state ?? s,{proposalId:idB,now:nextDay+50,auth:makeAuth(),r14,taskPort:port})
+    const cfB = await confirmProposal(cont.state ?? s,{proposalId:idB,now:nextDay+50,auth:makeAuth(),r14,taskPort:port})
     assert.equal(cfB.ok,true,cfB.code)
     assert.notEqual(cfB.taskId,cf.taskId)
 
@@ -78,7 +78,7 @@ for (const {name,r14} of modes()) {
     assert.equal(port.calls.filter(c=>c.op==='create').length,2)
   })
 
-  test(`[${name}] revoked authorization immediately invalidates pending cards and blocks memory retrieval`, () => {
+  test(`[${name}] revoked authorization immediately invalidates pending cards and blocks memory retrieval`, async () => {
     const port = makeTaskPort()
     let s = createChatState({projectId:'p1',versionId:'v1',timeZone:'UTC'})
     const ing = submitChatInput(s,{
@@ -90,7 +90,7 @@ for (const {name,r14} of modes()) {
     s = arch.state
 
     const revokedAuth = makeAuth({revoked:true})
-    const cf = confirmProposal(s,{proposalId:id,now:T0+20,auth:revokedAuth,r14,taskPort:port})
+    const cf = await confirmProposal(s,{proposalId:id,now:T0+20,auth:revokedAuth,r14,taskPort:port})
     assert.equal(cf.ok,false)
     assert.equal(cf.code,'AUTH_REVOKED')
     assert.equal(port.calls.length,0)
@@ -111,12 +111,12 @@ for (const {name,r14} of modes()) {
 
     // Even after re-granting a fresh authorization, the invalidated card never dispatches.
     const regranted = makeAuth({grantId:'grant-2',epoch:2})
-    const cfAgain = confirmProposal(s,{proposalId:id,now:T0+DAY+10,auth:regranted,r14,taskPort:port})
+    const cfAgain = await confirmProposal(s,{proposalId:id,now:T0+DAY+10,auth:regranted,r14,taskPort:port})
     assert.equal(cfAgain.ok,false)
     assert.equal(port.calls.length,0)
   })
 
-  test(`[${name}] switching grant epoch (after revoke/re-auth) never reuses old authorization or old-epoch summaries`, () => {
+  test(`[${name}] switching grant epoch (after revoke/re-auth) never reuses old authorization or old-epoch summaries`, async () => {
     let s = createChatState({projectId:'p1',versionId:'v1',timeZone:'UTC'})
     const ing = submitChatInput(s,{
       messageId:'msg-epoch1',text:'用中缅语料训练 8 步',now:T0,auth:makeAuth(),r14,ttlMs:3*DAY,
@@ -130,7 +130,7 @@ for (const {name,r14} of modes()) {
     // User re-authenticates with a new grant epoch (e.g. token rotation / permission reset).
     const auth2 = makeAuth({grantId:'grant-2',epoch:2})
     const port = makeTaskPort()
-    const cfOld = confirmProposal(s,{proposalId:id1,now:T0+DAY,auth:auth2,r14,taskPort:port})
+    const cfOld = await confirmProposal(s,{proposalId:id1,now:T0+DAY,auth:auth2,r14,taskPort:port})
     assert.equal(cfOld.ok,false)
     assert.equal(cfOld.code,'AUTH_GRANT_CHANGED')
     assert.equal(port.calls.length,0)
@@ -152,7 +152,7 @@ for (const {name,r14} of modes()) {
     assert.ok(cont2.summaries.every(sum=>sum.grantEpoch===2))
   })
 
-  test(`[${name}] project isolation and version switch never mix cards or memory`, () => {
+  test(`[${name}] project isolation and version switch never mix cards or memory`, async () => {
     let s1 = createChatState({projectId:'p1',versionId:'v1',timeZone:'UTC'})
     const ing = submitChatInput(s1,{
       messageId:'msg-p1',text:'用中缅语料训练 8 步',now:T0,auth:makeAuth(),r14,ttlMs:3*DAY,
@@ -176,13 +176,13 @@ for (const {name,r14} of modes()) {
     const denyList = listDailySummaries(s1,{now:T0+20,auth:outsider,r14})
     assert.equal(denyList.ok,false)
     assert.equal(denyList.summaries.length,0)
-    const denyCf = confirmProposal(s1,{proposalId:idP1,now:T0+20,auth:outsider,r14})
+    const denyCf = await confirmProposal(s1,{proposalId:idP1,now:T0+20,auth:outsider,r14,taskPort:makeTaskPort()})
     assert.equal(denyCf.ok,false)
     assert.equal(denyCf.code,'PROJECT_FORBIDDEN')
 
     // Version switch: old grant/version v1 cannot confirm cards when current auth is on v2.
     const authV2 = makeAuth({versionId:'v2'})
-    const cfV2 = confirmProposal(s1,{proposalId:idP1,now:T0+30,auth:authV2,r14})
+    const cfV2 = await confirmProposal(s1,{proposalId:idP1,now:T0+30,auth:authV2,r14,taskPort:makeTaskPort()})
     assert.equal(cfV2.ok,false)
     assert.equal(cfV2.code,'VERSION_MISMATCH')
     const contV2 = continueCrossDay(s1,{now:T0+DAY,auth:authV2,r14})
@@ -201,7 +201,7 @@ for (const {name,r14} of modes()) {
     assert.ok(contP2Clean.summaries.every(sum=>sum.partition.projectId==='p2' && !sum.sourceRefs.includes('msg-p1')))
   })
 
-  test(`[${name}] source revocation and summary withdrawal remove clues and block source proposals`, () => {
+  test(`[${name}] source revocation and summary withdrawal remove clues and block source proposals`, async () => {
     const port = makeTaskPort()
     let s = createChatState({projectId:'p1',versionId:'v1',timeZone:'UTC'})
     const ing = submitChatInput(s,{
@@ -223,14 +223,14 @@ for (const {name,r14} of modes()) {
     assert.equal(rev.ok,true)
     s = rev.state
     assert.equal(s.proposals.find(c=>c.proposalId===idA).status,'invalidated')
-    const cfRev = confirmProposal(s,{proposalId:idA,now:T0+21,auth:makeAuth(),r14,taskPort:port})
+    const cfRev = await confirmProposal(s,{proposalId:idA,now:T0+21,auth:makeAuth(),r14,taskPort:port})
     assert.equal(cfRev.ok,false)
     assert.equal(port.calls.length,0)
     const contAfterRev = continueCrossDay(s,{now:T0+DAY,auth:makeAuth(),r14})
     assert.ok(!contAfterRev.summaries.some(sum=>sum.summaryId===sum1),'summary citing revoked source is excluded')
   })
 
-  test(`[${name}] withdrawSummary is idempotent for owner and removes summary from retrieval`, () => {
+  test(`[${name}] withdrawSummary is idempotent for owner and removes summary from retrieval`, async () => {
     let s = createChatState({projectId:'p1',versionId:'v1',timeZone:'UTC'})
     s = submitChatInput(s,{messageId:'msg-w',text:'用中缅语料训练 8 步',now:T0,auth:makeAuth(),r14}).state
     const arch = archiveDailySummary(s,{now:T0+10,auth:makeAuth(),r14})
@@ -248,7 +248,7 @@ for (const {name,r14} of modes()) {
     assert.ok(!cont.summaries.some(sum=>sum.summaryId===sumId))
   })
 
-  test(`[${name}] re-archiving a day supersedes its previous summary version (no duplicate clues)`, () => {
+  test(`[${name}] re-archiving a day supersedes its previous summary version (no duplicate clues)`, async () => {
     let s = createChatState({projectId:'p1',versionId:'v1',timeZone:'UTC'})
     s = submitChatInput(s,{messageId:'msg-d1',text:'用中缅语料训练 8 步',now:T0,auth:makeAuth(),r14}).state
     const a1 = archiveDailySummary(s,{now:T0+10,auth:makeAuth(),r14})
@@ -270,7 +270,7 @@ for (const {name,r14} of modes()) {
   })
 }
 
-test('timeZone partition is part of summary identity (same instant, different timeZone -> distinct partitions)', () => {
+test('timeZone partition is part of summary identity (same instant, different timeZone -> distinct partitions)', async () => {
   const instant = Date.parse('2026-03-01T16:30:00.000Z')
   const sUtc = createChatState({projectId:'p1',versionId:'v1',timeZone:'UTC'})
   const mUtc = submitChatInput(sUtc,{messageId:'m-tz-1',text:'用中缅语料训练 8 步',now:instant,auth:makeAuth()}).state

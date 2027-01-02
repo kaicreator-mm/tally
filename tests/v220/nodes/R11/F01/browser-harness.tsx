@@ -1,0 +1,129 @@
+// Real browser harness for mounting the actual TaskChatPanel component with React 18 createRoot.
+// Bundled by tests/v220/nodes/R11/F01/browser-build.mjs via esbuild into an IIFE for Chromium.
+import React from 'react'
+import {createRoot} from 'react-dom/client'
+import type {Root} from 'react-dom/client'
+import {TaskChatPanel} from '../../../../../apps/tally-web/src/features/v220/engineering/r11/chat/TaskChatPanel.tsx'
+import type {AuthContext,TaskPort} from '../../../../../packages/tally-engineering-business/src/r11/index.ts'
+// Virtual module supplied by browser-build.mjs: real verified Domain Elements R14.1 functions or null.
+import {r14InBrowser} from 'virtual:r14-bindings'
+
+declare global {
+  interface Window {
+    __f01?: Record<string,unknown>
+  }
+}
+
+const w = window as any
+w.__portCalls = []
+w.__openTaskCalls = []
+w.__stateUpdates = []
+w.__portControl = {delayMs: 40,failNext: null as null|string}
+w.__createdTasks = {}
+
+const taskPort: TaskPort = {
+  async createOrGet(req) {
+    const entry = {op: 'create', taskId: req.taskId, proposalId: req.proposalId, values: JSON.parse(JSON.stringify(req.values)), at: Date.now(), failed: null as null|string}
+    w.__portCalls.push(entry)
+    await new Promise(resolve => setTimeout(resolve, w.__portControl.delayMs))
+    if (w.__portControl.failNext) {
+      entry.failed = w.__portControl.failNext
+      const msg = w.__portControl.failNext
+      w.__portControl.failNext = null
+      throw new Error(msg)
+    }
+    w.__createdTasks[req.taskId] = {values: JSON.parse(JSON.stringify(req.values)), status: 'waitingUser'}
+    return {taskId: req.taskId}
+  },
+  async openExisting(req) {
+    const entry = {op: 'open', taskId: req.targetTaskId, proposalId: req.proposalId, at: Date.now(), failed: null as null|string}
+    w.__portCalls.push(entry)
+    await new Promise(resolve => setTimeout(resolve, w.__portControl.delayMs))
+    if (w.__portControl.failNext) {
+      entry.failed = w.__portControl.failNext
+      const msg = w.__portControl.failNext
+      w.__portControl.failNext = null
+      throw new Error(msg)
+    }
+    return {taskId: req.targetTaskId}
+  },
+}
+
+const DAY0 = Date.parse('2026-03-01T02:00:00.000Z')
+
+const defaultAuth: AuthContext = {
+  userId: 'u1',grantId: 'grant-1',epoch: 1,projectIds: ['p1'],versionId: 'v1',revoked: false,revokedRefs: [],
+}
+
+let root: Root|null = null
+let current = {
+  useR14: true,
+  hasR14: r14InBrowser !== null,
+  auth: defaultAuth as AuthContext,
+  now: DAY0 as number,
+  timeZone: 'UTC' as string,
+  projectId: 'p1' as string,
+  versionId: 'v1' as string,
+  taskPortProvided: true,
+  mountKey: 0,
+  visibleTasks: [
+    {id: 'task-real-1',revision: 7,phase: 'active',status: 'running',allowedOps: ['continue','read'],projectPhase: 'testing'},
+  ] as any[],
+}
+
+function renderNow() {
+  if (!root) return
+  const useR = current.useR14 && current.hasR14
+  const props: Record<string,unknown> = {
+    key: current.mountKey + ':' + (current.taskPortProvided ? 'port' : 'noport'),
+    projectId: current.projectId,
+    versionId: current.versionId,
+    timeZone: current.timeZone,
+    auth: current.auth,
+    r14: useR ? r14InBrowser : null,
+    visibleTasks: current.visibleTasks,
+    taskPort: current.taskPortProvided ? taskPort : undefined,
+    now: current.now,
+    lang: 'zh',
+    onStateChange: (s: unknown) => { w.__stateUpdates.push(JSON.parse(JSON.stringify(s))) },
+    onOpenTask: (id: string) => { w.__openTaskCalls.push(id) },
+  }
+  root.render(React.createElement(TaskChatPanel as any, props))
+}
+
+w.__mountF01 = (opts: Record<string,unknown> = {}) => {
+  w.__portCalls = []
+  w.__openTaskCalls = []
+  w.__stateUpdates = []
+  w.__portControl = {delayMs: 40,failNext: null}
+  w.__createdTasks = {}
+  current = {
+    ...current,
+    useR14: opts.useR14 !== undefined ? !!opts.useR14 : true,
+    auth: opts.auth ? {...defaultAuth,...opts.auth} as AuthContext : {...defaultAuth},
+    now: typeof opts.now === 'number' ? opts.now : DAY0,
+    timeZone: typeof opts.timeZone === 'string' ? opts.timeZone : 'UTC',
+    projectId: typeof opts.projectId === 'string' ? opts.projectId : 'p1',
+    versionId: typeof opts.versionId === 'string' ? opts.versionId : 'v1',
+    taskPortProvided: opts.taskPortProvided !== undefined ? !!opts.taskPortProvided : true,
+    mountKey: current.mountKey + 1,
+  }
+  if (!root) root = createRoot(document.getElementById('root')!)
+  renderNow()
+}
+
+// Patch props WITHOUT changing mountKey so React updates the existing mounted tree via re-render.
+w.__patchF01 = (patch: Record<string,unknown> = {}) => {
+  if (patch.auth && typeof patch.auth === 'object') current.auth = {...current.auth,...(patch.auth as object)} as AuthContext
+  if (patch.useR14 !== undefined) current.useR14 = !!patch.useR14
+  if (typeof patch.now === 'number') current.now = patch.now
+  if (patch.visibleTasks) current.visibleTasks = patch.visibleTasks as any[]
+  if (patch.taskPortProvided !== undefined) {
+    current.taskPortProvided = !!patch.taskPortProvided
+    current.mountKey = current.mountKey + 1 // remount for port-presence variant
+  }
+  renderNow()
+}
+
+// Auto-mount a real component on initial page load so selectors exist immediately.
+w.__mountF01({})
