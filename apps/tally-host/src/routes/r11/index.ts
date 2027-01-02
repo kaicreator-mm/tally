@@ -2,7 +2,7 @@
 // D01 fixed train/reload, E01 persisted evaluation vault and F01 persisted chat/task receipts.
 // Host derives actor/grant from the session, owns every path and never trusts HTTP auth fields.
 import {createHash} from 'node:crypto'
-import {existsSync,mkdirSync,readFileSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import {dirname,isAbsolute,join,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -13,23 +13,23 @@ import {Refusal} from '../../ports/index.ts'
 import {canonical} from '../../../../../packages/tally-contracts/src/extensions.ts'
 import type {Attempt} from '../../../../../packages/tally-contracts/src/extensions.ts'
 import type {Step} from '../../entry.ts'
-import {parseRunSpec,runEffect,sha256,sampleArtifact} from '../../../../../packages/tally-contracts/src/r11/index.ts'
+import {parseRunSpec,runEffect,sha256} from '../../../../../packages/tally-contracts/src/r11/index.ts'
 import type {RunSpec} from '../../../../../packages/tally-contracts/src/r11/index.ts'
 import {importR11Intake,parseIntakeManifest} from '../../../../../packages/tally-data-business/src/r11/index.ts'
-import {createFixedTrainingRequest,FIXED_CPU_BACKEND,FIXED_CPU_CODE_DIGEST} from '../../../../../packages/tally-model-business/src/r11/index.ts'
+import {createFixedTrainingRequest,FIXED_CPU_CODE_DIGEST} from '../../../../../packages/tally-model-business/src/r11/index.ts'
+import type {FixedTrainingRequest} from '../../../../../packages/tally-model-business/src/r11/index.ts'
 import {freezeEvaluation,recomputeEvaluation,reevaluateEvaluation,reviewEvaluation} from '../../../../../packages/tally-research-business/src/r11/index.ts'
 import {
  archiveDailySummary,continueCrossDay,createChatState,fillProposalFields,inspectR14Capability,
  listDailySummaries,listProjectProposals,revokeSourceRef,submitChatInput,withdrawSummary,confirmProposal,
 } from '../../../../../packages/tally-engineering-business/src/r11/index.ts'
-import type {AuthContext,ChatState,KnownVisibleTask,R14Bindings,TaskPort,VisibleTask} from '../../../../../packages/tally-engineering-business/src/r11/index.ts'
-import {cancelObserved,executeOnce,nextAttempt,checkpointBinding} from '../../domains/state.ts'
+import type {AuthContext,ChatState,R14Bindings,TaskPort,VisibleTask} from '../../../../../packages/tally-engineering-business/src/r11/index.ts'
+import {cancelObserved,executeOnce,nextAttempt,checkpointBinding,type WorkerPort} from '../../domains/state.ts'
 import {confirmWorkerFailure} from '../../domains/r11/recovery.ts'
-import {leaseOf,workerOf,workerTimeline,r11WorkerMigrations} from '../../domains/r11/worker.ts'
+import {leaseOf,workerOf,workerTimeline} from '../../domains/r11/worker.ts'
 import {createPersistentWorkerPort} from '../../specialization/r11/worker/index.ts'
-import type {PersistentWorkerOptions} from '../../specialization/r11/worker/index.ts'
+import {createTrainWorkerPort} from './train-worker.ts'
 
-const HERE=dirname(fileURLToPath(import.meta.url))
 const defaultWorkerEntry=fileURLToPath(new URL('../../specialization/r11/worker/worker-entry.ts',import.meta.url))
 const defaultTrainEntry=fileURLToPath(new URL('../../specialization/r11/train/entry.py',import.meta.url))
 const defaultReloadEntry=fileURLToPath(new URL('../../specialization/r11/train/reload.py',import.meta.url))
@@ -37,6 +37,7 @@ const HEX=/^[a-f0-9]{64}$/
 const ID=/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 const SAFE_REL=/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/
 const forbiddenKeys=new Set(['auth','session','userId','actor','grantId','grantEpoch','workDir','python','workerEntry','entry','root'])
+const READ_ONLY_ACTIONS=new Set(['preflight','evalReview','evalRecompute','evalReevaluate','reload','chatContinue','chatList'])
 const sha=(value:unknown)=>createHash('sha256').update(canonical(value as never)).digest('hex')
 function invalid(path?:string):never{throw new Refusal(422,'INVALID_INPUT',path?{path}:undefined)}
 function conflict():never{throw new Refusal(409,'CONFLICT')}
@@ -50,6 +51,13 @@ function revisionInput(value:unknown){
  if(typeof value!=='number'||!Number.isSafeInteger(value)||value<0)invalid('revision')
  return value
 }
+function timeZoneOf(value:unknown){
+ if(value===undefined)return undefined
+ const zone=text(value,'timeZone',64)
+ try{new Intl.DateTimeFormat('en-US',{timeZone:zone}).format()}catch{invalid('timeZone')}
+ return zone
+}
+// Published r11-g01/1 stays unchanged for existing databases; new additive schema is r11-g01/2.
 function migrationTables(tx:SQLiteTransaction){
  tx.run('CREATE TABLE r11_state(project TEXT NOT NULL,version TEXT NOT NULL,revision INTEGER NOT NULL,PRIMARY KEY(project,version))',[])
  tx.run('CREATE TABLE r11_grant_state(project TEXT NOT NULL,user_id TEXT NOT NULL,access TEXT NOT NULL,epoch INTEGER NOT NULL,active INTEGER NOT NULL,PRIMARY KEY(project,user_id))',[])
@@ -70,7 +78,11 @@ function migrationTables(tx:SQLiteTransaction){
  tx.run('CREATE TABLE r11_train_runs(plan_id TEXT NOT NULL,run_id TEXT NOT NULL,project TEXT NOT NULL,version TEXT NOT NULL,'
   +'state TEXT NOT NULL,body TEXT NOT NULL,actor TEXT NOT NULL,at INTEGER NOT NULL,PRIMARY KEY(plan_id,run_id))',[])
 }
-export const R11_MIGRATIONS:readonly Migration[]=[migration('r11-g01/1',migrationTables)]
+const attemptTableMigration=migration('r11-g01/2',tx=>{
+ tx.run('CREATE TABLE r11_attempts(effect TEXT PRIMARY KEY,project TEXT NOT NULL,version TEXT NOT NULL,plan_id TEXT NOT NULL,'
+  +'attempt INTEGER NOT NULL,body TEXT NOT NULL,created_at INTEGER NOT NULL)',[])
+})
+export const R11_MIGRATIONS:readonly Migration[]=[migration('r11-g01/1',migrationTables),attemptTableMigration]
 
 export type R11HostOptions={
  dataRoot?:string,intakeRoot?:string,devices?:readonly string[],workerEntry?:string,
@@ -83,9 +95,11 @@ type Row={
  task_id:string,effect:string|null,attempt:number|null,checkpoint:string|null,body:string,created_at:number,created_by:string
 }
 type AttemptRow={effect:string,project:string,version:string,device:string,request:string,state:string,receipt:string|null}
+type StoredAttemptRow={effect:string,project:string,version:string,plan_id:string,attempt:number,body:string,created_at:number}
 type PlanBody={kind:'cpu-fixture'|'fixed-train',runLock:string,taskId:string,steps?:number,checkpointAt?:number,
  holdAfterCheckpoint?:boolean,runSpec?:RunSpec,recipe?:Record<string,unknown>,fit?:Array<Record<string,unknown>>,
  dev?:Array<Record<string,unknown>>,retention?:Array<Record<string,unknown>>}
+type ResolvedAttempt={plan:{row:Row,body:PlanBody},planId:string,attempt:Attempt,effect:string,attemptNo:number}
 
 function config(store:Store,options:R11HostOptions){
  const dataRoot=resolve(options.dataRoot??join(dirname(store.path),'r11'))
@@ -110,6 +124,9 @@ function writeTx<T>(db:Store,work:(tx:SQLiteTransaction)=>T):T{
   if(outcome.kind==='refused')conflict()
  }
  return conflict()
+}
+function revisionTx(tx:SQLiteTransaction,scope:Scope){
+ return tx.get<{revision:number}>('SELECT revision FROM r11_state WHERE project=? AND version=?',[scope.project,scope.version])?.revision??0
 }
 function currentRevision(db:Store,scope:Scope){
  return db.select<{revision:number}>('SELECT revision FROM r11_state WHERE project=? AND version=?',[scope.project,scope.version],1)[0]?.revision??0
@@ -144,21 +161,47 @@ function planRow(db:Store,scope:Scope,planId:string){
  if(!row)return null
  return {row,body:JSON.parse(row.body) as PlanBody}
 }
-function attemptForKey(db:Store,plan:{row:Row,body:PlanBody},attemptNo:number,checkpoint:string|null=plan.row.checkpoint??null):Attempt{
- const latest=plan.row.effect?db.select<AttemptRow>('SELECT * FROM domain_attempts WHERE effect=?',[plan.row.effect],1)[0]:null
- const graphRevision=typeof plan.body.runSpec?.graphRevision==='number'?plan.body.runSpec.graphRevision:
-  (plan.body.kind==='fixed-train'?0:1)
- const device=plan.row.device
+function attemptForKey(_db:Store,plan:{row:Row,body:PlanBody},attemptNo:number,checkpoint:string|null=plan.row.checkpoint??null):Attempt{
+ if(plan.body.kind==='fixed-train'){
+  const spec=plan.body.runSpec
+  if(!spec)conflict()
+  return {key:spec.key,graphRevision:spec.graphRevision,attempt:attemptNo,provider:'r11-fixed-train',
+   build:plan.row.digest,device:plan.row.device,inputs:spec.sourceLock,checkpoint:null}
+ }
  return {key:{projectId:plan.row.project,versionId:plan.row.version,phase:'implementation',taskId:plan.body.taskId} as unknown as Attempt['key'],
-  graphRevision,attempt:attemptNo,provider:plan.body.kind==='fixed-train'?'r11-fixed-train':'r11-cpu-fixture',
-  build:plan.row.digest,device,inputs:plan.body.runLock,checkpoint}
+  graphRevision:1,attempt:attemptNo,provider:'r11-cpu-fixture',build:plan.row.digest,device:plan.row.device,
+  inputs:plan.body.runLock,checkpoint}
 }
-function workerPortInputs(db:Store,plan:{row:Row,body:PlanBody},attempt:Attempt,cfg:ReturnType<typeof config>){
- const options:PersistentWorkerOptions={attempt,runLock:plan.body.runLock,root:cfg.workerRoot,
+function trainWorkDir(cfg:ReturnType<typeof config>,planId:string,attemptNo:number){
+ const dir=join(cfg.dataRoot,'train',planId,'attempt-'+attemptNo)
+ if(!dir.startsWith(cfg.dataRoot+sep)||dir.includes('\0'))conflict()
+ return dir
+}
+function trainRequest(plan:{row:Row,body:PlanBody},workDir:string):FixedTrainingRequest{
+ if(plan.body.kind!=='fixed-train'||!plan.body.runSpec)conflict()
+ try{
+  return createFixedTrainingRequest(plan.body.runSpec,plan.body.recipe as never,plan.body.fit as never,
+   plan.body.dev as never,(plan.body.retention??[]) as never,{workDir})
+ }catch(error){throw new Refusal(422,'INVALID_INPUT',{path:String(error instanceof Error?error.message:'request')})}
+}
+function createPortFor(db:Store,plan:{row:Row,body:PlanBody},attempt:Attempt,cfg:ReturnType<typeof config>,
+ recheck:()=>Promise<unknown>,resumeFromEffect?:string):WorkerPort{
+ if(plan.body.kind==='fixed-train'){
+  if(!plan.body.runSpec)conflict()
+  const workDir=trainWorkDir(cfg,plan.row.id,attempt.attempt)
+  return createTrainWorkerPort(db,{
+   attempt,runSpec:plan.body.runSpec,planId:plan.row.id,root:cfg.workerRoot,workDir,
+   trainEntry:cfg.trainEntry,python:cfg.python,training:trainRequest(plan,workDir),
+   now:cfg.now,authorize:recheck,...(cfg.inspectExternal?{inspectExternal:cfg.inspectExternal}:{}),
+  })
+ }
+ return createPersistentWorkerPort(db,{
+  attempt,runLock:plan.body.runLock,root:cfg.workerRoot,
   job:{steps:plan.body.steps??1,...(plan.body.checkpointAt!==undefined?{checkpointAt:plan.body.checkpointAt}:{}),
    ...(plan.body.holdAfterCheckpoint!==undefined?{holdAfterCheckpoint:plan.body.holdAfterCheckpoint}:{})},
-  now:cfg.now,...(cfg.inspectExternal?{inspectExternal:cfg.inspectExternal}:{})}
- return createPersistentWorkerPort(db,options)
+  ...(resumeFromEffect?{resumeFromEffect}:{}),now:cfg.now,authorize:recheck,
+  ...(cfg.inspectExternal?{inspectExternal:cfg.inspectExternal}:{}),
+ })
 }
 function checkpointFromDisk(cfg:ReturnType<typeof config>,effect:string,epoch:number){
  try{
@@ -170,23 +213,25 @@ function checkpointFromDisk(cfg:ReturnType<typeof config>,effect:string,epoch:nu
   return sha256({type:'R11.CpuFixtureCheckpoint',effect,leaseEpoch:epoch,globalStep:raw.globalStep})
  }catch{return null}
 }
-function registerCheckpoint(db:Store,cfg:ReturnType<typeof config>,port:ReturnType<typeof createPersistentWorkerPort>,effect:string){
+function registerCheckpoint(db:Store,cfg:ReturnType<typeof config>,port:WorkerPort,effect:string){
  const row=workerOf(db,effect)
  if(!row)return null
  const id=checkpointFromDisk(cfg,effect,row.epoch)
  if(!id)return null
+ if(!port.checkpoint)return null
  return port.checkpoint(id)
 }
 function stateOfAttempt(db:Store,effect:string){
  return db.select<AttemptRow>('SELECT * FROM domain_attempts WHERE effect=?',[effect],1)[0]??null
 }
-async function observeAttempt(db:Store,plan:{row:Row,body:PlanBody},attempt:Attempt,cfg:ReturnType<typeof config>,authorize:()=>Promise<unknown>){
- const port=workerPortInputs(db,plan,attempt,cfg)
+async function observeAttempt(db:Store,plan:{row:Row,body:PlanBody},attempt:Attempt,cfg:ReturnType<typeof config>,
+ recheck:()=>Promise<unknown>){
+ const port=createPortFor(db,plan,attempt,cfg,recheck)
  const effect=runEffect(attempt)
  const before=stateOfAttempt(db,effect)
  let result:unknown
  try{
-  const out=await executeOnce(db,attempt,port,authorize)
+  const out=await executeOnce(db,attempt,port,recheck)
   if(out&&typeof out==='object'&&typeof (out as {sha256?:unknown}).sha256==='string'&&'value' in out)
    result={state:'complete',receipt:out}
   else result=out
@@ -200,7 +245,7 @@ async function observeAttempt(db:Store,plan:{row:Row,body:PlanBody},attempt:Atte
    else result={state}
   }else throw error
  }
- if(result&&typeof result==='object'&&(result as {state?:string}).state==='running'){
+ if(result&&typeof result==='object'&&(result as {state?:string}).state==='running'&&plan.body.kind==='cpu-fixture'){
   try{await registerCheckpoint(db,cfg,port,effect)}catch{}
  }
  return {result:result as {state:string,effect?:string,leaseEpoch?:number,receipt?:{sha256:string,value:unknown}},port,effect}
@@ -210,7 +255,6 @@ async function requireReadable(db:Store,actor:string,scope:Scope,recheck:()=>Pro
  await recheck()
  if(!readable(db,actor,scope))denied()
 }
-
 function validateManifestPaths(value:unknown,path='manifest'){
  if(typeof value==='string')return
  if(Array.isArray(value)){value.forEach((item,i)=>validateManifestPaths(item,`${path}[${i}]`));return}
@@ -240,28 +284,31 @@ function syncGrantRevoked(db:Store,scope:Scope,actor:string){
  try{writeTx(db,tx=>{
   const row=tx.get<{active:number}>('SELECT active FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor])
   if(row&&row.active===1)tx.run('UPDATE r11_grant_state SET epoch=epoch+1,active=0 WHERE project=? AND user_id=?',[scope.project,actor])
- }) }catch{}
+ })}catch{}
 }
 function chatAuthOf(db:Store,actor:string,scope:Scope):AuthContext{
  const grant=db.select<{access:string}>('SELECT access FROM grants WHERE project_id=? AND account_id=?',[scope.project,actor],1)[0]
  if(!grant)denied()
  const epoch=db.select<{epoch:number}>('SELECT epoch FROM r11_grant_state WHERE project=? AND user_id=?',[scope.project,actor],1)[0]?.epoch??1
- const grantId=sha({type:'R11.Grant',project:scope.project,user:actor,access:grant!.access,epoch})
+ const grantId=sha({type:'R11.Grant',project:scope.project,user:actor,access:grant.access,epoch})
  return {userId:actor,grantId,epoch,projectIds:[scope.project],versionId:scope.version}
 }
-function loadChat(db:Store,actor:string,scope:Scope,timeZone='UTC'){
+function loadChat(db:Store,actor:string,scope:Scope,timeZone?:string){
  const auth=chatAuthOf(db,actor,scope)
  const row=db.select<{state:string}>('SELECT state FROM r11_chat_states WHERE user_id=? AND project=? AND version=? AND grant_id=? AND grant_epoch=?',
   [actor,scope.project,scope.version,auth.grantId,auth.epoch],1)[0]
- const state:ChatState=row?JSON.parse(row.state) as ChatState:createChatState({projectId:scope.project,versionId:scope.version,timeZone})
+ let state:ChatState=row?JSON.parse(row.state) as ChatState:createChatState({projectId:scope.project,versionId:scope.version,timeZone:timeZone??'UTC'})
+ if(row&&timeZone&&state.timeZone!==timeZone)state={...state,timeZone}
  return {auth,state}
 }
-function chatSave(db:Store,actor:string,scope:Scope,auth:AuthContext,state:ChatState,now:number,bump:boolean){
+function chatSaveTx(db:Store,actor:string,scope:Scope,auth:AuthContext,state:ChatState,now:number,bump:boolean,
+ extra?:(tx:SQLiteTransaction)=>void){
  return writeTx(db,tx=>{
+  extra?.(tx)
   tx.run('INSERT INTO r11_chat_states(user_id,project,version,grant_id,grant_epoch,state,updated_at) VALUES(?,?,?,?,?,?,?) '
    +'ON CONFLICT(user_id,project,version,grant_id,grant_epoch) DO UPDATE SET state=excluded.state,updated_at=excluded.updated_at',
    [actor,scope.project,scope.version,auth.grantId,auth.epoch,JSON.stringify(state),now])
-  return bump?bumpTx(tx,scope):currentRevision(db,scope)
+  return bump?bumpTx(tx,scope):revisionTx(tx,scope)
  })
 }
 function visibleTasksOf(db:Store,actor:string,scope:Scope):VisibleTask[]{
@@ -284,34 +331,76 @@ function chatView(db:Store,actor:string,scope:Scope,cfg:ReturnType<typeof config
  return {completion:capability.completion,r14Connected:capability.connected,capability,proposals,summaries,
   tasks:state.tasks.filter(t=>t.userId===auth.userId&&t.grantId===auth.grantId&&t.grantEpoch===auth.epoch)}
 }
+function evalSideTable(side:Record<string,unknown>|undefined){
+ const directions=Array.isArray(side?.directions)?side.directions as Array<Record<string,unknown>>:[]
+ const pairs=Array.isArray(side?.pairs)?side.pairs as Array<Record<string,unknown>>:[]
+ return directions.map(direction=>{
+  const name=String(direction.direction)
+  const pair=pairs.find(candidate=>candidate.direction===name)
+  const rows=Array.isArray(pair?.rows)?pair.rows as Array<Record<string,unknown>>:[]
+  const arm=(label:'baseline'|'candidate')=>{
+   const qualities=rows.map(row=>{const found=row[label] as Record<string,unknown>|undefined
+    return typeof found?.quality==='number'?found.quality:null}).filter((value):value is number=>value!==null)
+   const cost=rows.reduce<{ms:number,mib:number}>((sum,row)=>{const found=row[label] as Record<string,unknown>|undefined
+    return {ms:sum.ms+(typeof found?.ms==='number'?found.ms:0),mib:sum.mib+(typeof found?.mib==='number'?found.mib:0)}},{ms:0,mib:0})
+   const info=direction[label] as Record<string,unknown>|undefined
+   const failedSamples=Number(info?.failedSamples??0),totalSamples=Number(info?.totalSamples??0)
+   return {meanQuality:qualities.length?qualities.reduce((a,b)=>a+b,0)/qualities.length:null,scoredSamples:qualities.length,
+    failedSamples,totalSamples,failureRate:totalSamples?failedSamples/totalSamples:0,cost,
+    outputDigest:info?.outputDigest??null,metricDigest:info?.metricDigest??null}
+  }
+  return {direction:name,sampleIds:direction.sampleIds,verdict:direction.verdict,baseline:arm('baseline'),candidate:arm('candidate'),
+   budget:direction.budget,qualityDenominator:pair?.qualityDenominator??direction.totalSamples??null,
+   meanScoredDelta:pair?.meanScoredDelta??null,failures:pair?.failures??null,pairFailureRate:pair?.failureRate??null,
+   missing:pair?.missing??[],losses:pair?.losses??[]}
+ })
+}
+function evaluationTableView(record:Record<string,unknown>){
+ return {dev:evalSideTable(record.dev as Record<string,unknown>|undefined),
+  retention:evalSideTable(record.retention as Record<string,unknown>|undefined)}
+}
 function projection(db:Store,actor:string,scope:Scope,cfg:ReturnType<typeof config>){
  const plans=db.select<Row>('SELECT * FROM r11_plans WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],100)
   .map(row=>planView(row,JSON.parse(row.body) as PlanBody))
  const attempts=db.select<AttemptRow>('SELECT * FROM domain_attempts WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],1000)
   .map(row=>{
    const worker=workerOf(db,row.effect),lease=leaseOf(db,row.device)
-   const plan=db.select<{plan_id:string}>('SELECT plan_id FROM r11_attempt_plans WHERE effect=?',[row.effect],1)[0]
+   const plan=db.select<{plan_id:string}>('SELECT plan_id FROM r11_attempts WHERE effect=? UNION SELECT plan_id FROM r11_attempt_plans WHERE effect=? LIMIT 1',[row.effect,row.effect],1)[0]
+   const attemptRow=db.select<{attempt:number}>('SELECT attempt FROM r11_attempts WHERE effect=?',[row.effect],1)[0]
    const events=workerTimeline(db,row.effect)
-   return {effect:row.effect,planId:plan?.plan_id??null,state:row.state,device:row.device,
+   return {effect:row.effect,planId:plan?.plan_id??null,attempt:attemptRow?.attempt??null,state:row.state,device:row.device,
     workerState:worker?.state??null,epoch:worker?.epoch??null,leaseExpires:lease?.effect===row.effect?lease.expires:null,
     checkpoints:db.select<{id:string}>('SELECT id FROM r11_checkpoints WHERE effect=? ORDER BY global_step',[row.effect],100).map(x=>x.id),
     lastEvent:events.at(-1)??null}
   })
- const deliveries=db.select<{id:string,plan_id:string,effect:string,result_digest:string,body:string,actor:string,at:number}>(
+ const deliveryRows=db.select<{id:string,plan_id:string,effect:string,result_digest:string,body:string,actor:string,at:number}>(
   'SELECT id,plan_id,effect,result_digest,body,actor,at FROM r11_deliveries WHERE project=? AND version=? ORDER BY rowid DESC',
-  [scope.project,scope.version],100).map(row=>({deliveryId:row.id,planId:row.plan_id,effect:row.effect,resultDigest:row.result_digest,
-   value:(JSON.parse(row.body) as {value:unknown}).value,deliveredAt:row.at,actor:row.actor}))
- const evaluations=db.select<{record_digest:string,winner:string,at:number}>(
-  'SELECT record_digest,winner,at FROM r11_eval_records WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],100)
-  .map(row=>({recordDigest:row.record_digest,winner:row.winner,createdAt:row.at}))
+  [scope.project,scope.version],100)
+ const deliveries=deliveryRows.map(row=>({deliveryId:row.id,planId:row.plan_id,effect:row.effect,resultDigest:row.result_digest,
+  value:(JSON.parse(row.body) as {value:unknown}).value,deliveredAt:row.at,actor:row.actor}))
+ const trainRows=db.select<{plan_id:string,effect:string,result_digest:string,body:string,at:number}>(
+  "SELECT d.plan_id,d.effect,d.result_digest,d.body,d.at FROM r11_deliveries d JOIN r11_plans p ON p.id=d.plan_id "
+  +"WHERE d.project=? AND d.version=? AND p.kind='fixed-train' ORDER BY d.rowid DESC",[scope.project,scope.version],100)
+ const trains=trainRows.map(row=>{const body=JSON.parse(row.body) as {value?:Record<string,unknown>}
+  return {runId:row.effect,planId:row.plan_id,state:'complete',resultDigest:row.result_digest,
+   actualSteps:body.value?.actualSteps??null,at:row.at}})
+ const evaluations=db.select<{record_digest:string,winner:string,body:string,at:number}>(
+  'SELECT record_digest,winner,body,at FROM r11_eval_records WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],100)
+  .map(row=>{
+   let review:Record<string,unknown>,table:Record<string,unknown>|null=null
+   try{
+    const record=JSON.parse(row.body) as Record<string,unknown>
+    const outcome=reviewEvaluation(record)
+    review={ok:outcome.ok,recompute:outcome.recompute,completeRecompute:outcome.completeRecompute,
+     inputDigest:outcome.inputDigest,compare:outcome.compare,differences:outcome.differences}
+    table=evaluationTableView(record)
+   }catch{review={ok:false,recompute:'READ_ONLY',completeRecompute:false,inputDigest:null,compare:null,differences:['INVALID_RECORD']}}
+   return {recordDigest:row.record_digest,winner:row.winner,createdAt:row.at,review,table}
+  })
  const intakes=db.select<{id:string,digest:string,status:string,body:string,at:number}>(
   'SELECT id,digest,status,body,at FROM r11_intakes WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],100)
   .map(row=>{const body=JSON.parse(row.body) as Record<string,unknown>;return {runId:row.id,digest:row.digest,status:row.status,
    sourceLock:body.sourceLock??null,trainingAuthorized:body.trainingAuthorized===true,counts:body.counts??null,at:row.at}})
- const trains=db.select<{run_id:string,plan_id:string,state:string,body:string,at:number}>(
-  'SELECT run_id,plan_id,state,body,at FROM r11_train_runs WHERE project=? AND version=? ORDER BY rowid DESC',[scope.project,scope.version],100)
-  .map(row=>{const body=JSON.parse(row.body) as Record<string,unknown>;return {runId:row.run_id,planId:row.plan_id,state:row.state,
-   resultDigest:body.resultDigest??null,actualSteps:body.actualSteps??null,at:row.at}})
  return {projectId:scope.project,versionId:scope.version,revision:currentRevision(db,scope),
   plan:plans[0]??null,plans,attempts,deliveries,evaluations,intakes,trains,
   chat:chatView(db,actor,scope,cfg),
@@ -324,17 +413,19 @@ function planAction(db:Store,actor:string,scope:Scope,scopeInput:Record<string,u
  const device=scopeInput.device===undefined?cfg.devices[0]!:text(scopeInput.device,'device',64)
  if(!cfg.devices.includes(device))invalid('device')
  let body:PlanBody
- let taskId:string,runLock:string,steps:number|undefined,checkpointAt:number|undefined,hold:boolean|undefined,graphRevision=1
+ let taskId:string,runLock:string,graphRevision=1
  if(kind==='cpu-fixture'){
   taskId=scopeInput.taskId===undefined?'cpu-fixture':text(scopeInput.taskId,'taskId',64)
   if(!ID.test(taskId))invalid('taskId')
   const rawRunLock=scopeInput.runLock
   if(typeof rawRunLock!=='string'||!HEX.test(rawRunLock))invalid('runLock')
   runLock=rawRunLock
-  steps=scopeInput.steps===undefined?1:Number(scopeInput.steps)
+  const steps=scopeInput.steps===undefined?1:Number(scopeInput.steps)
   if(!Number.isSafeInteger(steps)||steps<1||steps>64)invalid('steps')
+  let checkpointAt:number|undefined
   if(scopeInput.checkpointAt!==undefined){checkpointAt=Number(scopeInput.checkpointAt)
    if(!Number.isSafeInteger(checkpointAt)||checkpointAt<1||checkpointAt>steps)invalid('checkpointAt')}
+  let hold:boolean|undefined
   if(scopeInput.holdAfterCheckpoint!==undefined){const rawHold=scopeInput.holdAfterCheckpoint
    if(typeof rawHold!=='boolean')invalid('holdAfterCheckpoint')
    hold=rawHold}
@@ -356,9 +447,8 @@ function planAction(db:Store,actor:string,scope:Scope,scopeInput:Record<string,u
   if(!Array.isArray(retentionRaw)||!retentionRaw.every(x=>x&&typeof x==='object'&&!Array.isArray(x)))invalid('retention')
   const recipe=scopeInput.recipe as Record<string,unknown>
   const fit=scopeInput.fit as Array<Record<string,unknown>>
-  const dev=(scopeInput.dev??[]) as Array<Record<string,unknown>>
-  const retention=(scopeInput.retention??[]) as Array<Record<string,unknown>>
-  if(!Array.isArray(fit)||!Array.isArray(dev)||!Array.isArray(retention))invalid('rows')
+  const dev=devRaw as Array<Record<string,unknown>>
+  const retention=retentionRaw as Array<Record<string,unknown>>
   try{
    createFixedTrainingRequest(runSpec,recipe as never,fit as never,dev as never,retention as never,
     {workDir:join(cfg.dataRoot,'train','validate')})
@@ -388,56 +478,52 @@ function preflightChecks(db:Store,actor:string,scope:Scope,plan:{row:Row,body:Pl
  if(!existsSync(cfg.workerEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
  if(plan.body.kind==='fixed-train'){
   if(plan.body.runSpec?.codeDigest!==FIXED_CPU_CODE_DIGEST)invalid('runSpec.codeDigest')
-  if(!existsSync(cfg.trainEntry)||!existsSync(cfg.reloadEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
-  if(!isAbsolute(join(cfg.dataRoot,'train',plan.row.id,'run')))invalid('workDir')
+  if(!existsSync(cfg.trainEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+  const workDir=trainWorkDir(cfg,plan.row.id,1)
+  if(!isAbsolute(workDir))invalid('workDir')
  }
  return {ready:true,planId:plan.row.id,device,runLock:plan.body.runLock,worker:{installed:true,entry:'specialization/r11/worker/worker-entry.ts'},
   checks:['permission','device','worker-entry','revision']}
 }
-async function submitFixture(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,
+async function submitPlan(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,
  recheck:()=>Promise<unknown>,resume:boolean){
  const device=plan.row.device
- const previous=plan.row.effect?stateOfAttempt(db,plan.row.effect):null
- if(previous&&!['failed'].includes(previous.state)){
-  const attempt=attemptForKey(db,plan,plan.row.attempt??1)
-  const watched=await observeAttempt(db,plan,attempt,cfg,recheck)
-  const state=watched.result.state
-  const rev=writeTx(db,tx=>{
-   tx.run('UPDATE r11_plans SET state=? WHERE id=?',[state==='complete'?'submitted':'submitted',plan.row.id])
-   return currentRevision(db,scope)
-  })
-  return {revision:rev,planId:plan.row.id,effect:watched.effect,state,attempt:plan.row.attempt??1,
-   ...(watched.result.leaseEpoch!==undefined?{leaseEpoch:watched.result.leaseEpoch}:{})}
+ const previousEffect=plan.row.effect
+ const previous=previousEffect?stateOfAttempt(db,previousEffect):null
+ if(previous&&previous.state!=='failed'){
+  const latest=resolveAttempt(db,scope,{planId:plan.row.id})
+  if(!latest)notFound()
+  await recheck()
+  const watched=await observeAttempt(db,latest.plan,latest.attempt,cfg,recheck)
+  return {revision:currentRevision(db,scope),planId:plan.row.id,effect:latest.effect,attempt:latest.attemptNo,
+   state:watched.result.state,...(watched.result.leaseEpoch!==undefined?{leaseEpoch:watched.result.leaseEpoch}:{})}
  }
  let checkpoint:string|null=null
  let resumeFromEffect:string|undefined
  let checkpointId:string|undefined
- const attemptNo=nextAttempt(db,attemptForKey(db,plan,1,null).key,attemptForKey(db,plan,1,null).graphRevision)
+ const baseKey=attemptForKey(db,plan,1,null)
+ const attemptNo=nextAttempt(db,baseKey.key,baseKey.graphRevision)
  const base=attemptForKey(db,plan,attemptNo,null)
  if(resume&&previous?.state==='failed'){
+  if(plan.body.kind!=='cpu-fixture')invalid('resume')
   const cp=db.select<{id:string,effect:string,epoch:number,global_step:number,binding:string}>(
    'SELECT * FROM r11_checkpoints WHERE effect=? ORDER BY global_step DESC LIMIT 1',[previous.effect],1)[0]
   if(!cp||cp.binding!==checkpointBinding(base))conflict()
   checkpoint=cp.id;resumeFromEffect=previous.effect;checkpointId=cp.id
  }
- let attempt:Attempt={...base,checkpoint}
- const port=workerPortInputs(db,plan,attempt,cfg)
- if(resumeFromEffect){
-  // Rebuild the port with the resumeFromEffect constraint so the worker reads the source checkpoint.
-  const resumed=createPersistentWorkerPort(db,{attempt,runLock:plan.body.runLock,root:cfg.workerRoot,
-   job:{steps:plan.body.steps??1,...(plan.body.checkpointAt!==undefined?{checkpointAt:plan.body.checkpointAt}:{}),
-    ...(plan.body.holdAfterCheckpoint!==undefined?{holdAfterCheckpoint:plan.body.holdAfterCheckpoint}:{})},
-   resumeFromEffect,now:cfg.now,...(cfg.inspectExternal?{inspectExternal:cfg.inspectExternal}:{})})
-  return startSubmit(db,actor,scope,plan,attempt,resumed,cfg,recheck,checkpointId)
- }
+ const attempt:Attempt={...base,checkpoint}
+ await recheck()
+ preflightChecks(db,actor,scope,plan,cfg,device)
+ const port=createPortFor(db,plan,attempt,cfg,recheck,resumeFromEffect)
  return startSubmit(db,actor,scope,plan,attempt,port,cfg,recheck,checkpointId)
 }
 async function startSubmit(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},attempt:Attempt,
- port:ReturnType<typeof createPersistentWorkerPort>,cfg:ReturnType<typeof config>,recheck:()=>Promise<unknown>,checkpointId?:string){
+ port:WorkerPort,cfg:ReturnType<typeof config>,recheck:()=>Promise<unknown>,checkpointId?:string){
  const effect=runEffect(attempt)
  await recheck()
- // Confirm worker entry again immediately before the attempt is recorded.
+ // Confirm fixed worker entries again immediately before any ledger row is recorded.
  if(!existsSync(cfg.workerEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
+ if(plan.body.kind==='fixed-train'&&!existsSync(cfg.trainEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
  if(cfg.inspectExternal){
   let found:unknown
   try{found=await cfg.inspectExternal()}catch{conflict()}
@@ -456,11 +542,13 @@ async function startSubmit(db:Store,actor:string,scope:Scope,plan:{row:Row,body:
    outcome={state:row.state}
   }else throw error
  }
- if(outcome&&typeof outcome==='object'&&(outcome as {state?:string}).state==='running'){
+ if(outcome&&typeof outcome==='object'&&(outcome as {state?:string}).state==='running'&&plan.body.kind==='cpu-fixture'){
   try{await registerCheckpoint(db,cfg,port,effect)}catch{}
  }
  const revision=writeTx(db,tx=>{
-  tx.run('INSERT OR IGNORE INTO r11_attempt_plans(effect,plan_id) VALUES(?,?)',[effect,plan.row.id])
+  tx.run('INSERT OR REPLACE INTO r11_attempts(effect,project,version,plan_id,attempt,body,created_at) VALUES(?,?,?,?,?,?,?)',
+   [effect,scope.project,scope.version,plan.row.id,attempt.attempt,JSON.stringify(attempt),cfg.now()])
+  tx.run('INSERT OR REPLACE INTO r11_attempt_plans(effect,plan_id) VALUES(?,?)',[effect,plan.row.id])
   tx.run('UPDATE r11_plans SET state=?,effect=?,attempt=?,checkpoint=? WHERE id=?',['submitted',effect,attempt.attempt,checkpointId??null,plan.row.id])
   return bumpTx(tx,scope)
  })
@@ -468,65 +556,80 @@ async function startSubmit(db:Store,actor:string,scope:Scope,plan:{row:Row,body:
  return {revision,planId:plan.row.id,effect,attempt:attempt.attempt,state:view.state,device:attempt.device,
   ...(view.leaseEpoch!==undefined?{leaseEpoch:view.leaseEpoch}:{}),...(checkpointId?{checkpointId}:{})}
 }
-async function trainRun(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,
- runId:string,recheck:()=>Promise<unknown>){
- if(plan.body.kind!=='fixed-train'||!plan.body.runSpec)invalid('planId')
- await recheck()
- if(!existsSync(cfg.trainEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
- const existing=db.select<{state:string,body:string}>('SELECT state,body FROM r11_train_runs WHERE run_id=? AND plan_id=?',
-  [runId,plan.row.id],1)[0]
- if(existing){
-  const body=JSON.parse(existing.body) as Record<string,unknown>
-  return {runId,planId:plan.row.id,state:existing.state,actualSteps:body.actualSteps??null,resultDigest:body.resultDigest??null,
-   revision:currentRevision(db,scope),idempotent:true}
+function resolveAttemptFromRequest(db:Store,scope:Scope,effect:string):ResolvedAttempt|null{
+ const da=stateOfAttempt(db,effect)
+ if(!da||da.project!==scope.project||da.version!==scope.version)return null
+ const plans=db.select<Row>('SELECT * FROM r11_plans WHERE project=? AND version=?',[scope.project,scope.version],1000)
+ for(const row of plans){
+  const body=JSON.parse(row.body) as PlanBody
+  const checkpoints=body.kind==='cpu-fixture'?[...new Set([row.checkpoint??null,null])]:[null]
+  for(let attemptNo=1;attemptNo<=32;attemptNo++)for(const checkpoint of checkpoints){
+   const candidate=attemptForKey(db,{row,body},attemptNo,checkpoint)
+   if(runEffect(candidate)===effect&&sha(candidate)===da.request)
+    return {plan:{row,body},planId:row.id,attempt:candidate,effect,attemptNo}
+  }
  }
- const workDir=join(cfg.dataRoot,'train',plan.row.id,'run-'+runId)
- if(!workDir.startsWith(cfg.dataRoot+sep)||workDir.includes('\0'))invalid('runId')
- mkdirSync(workDir,{recursive:true})
- let request
- try{
-  request=createFixedTrainingRequest(plan.body.runSpec,plan.body.recipe as never,plan.body.fit as never,
-   plan.body.dev as never,(plan.body.retention??[]) as never,{workDir})
- }catch(error){throw new Refusal(422,'INVALID_INPUT',{path:String(error instanceof Error?error.message:'request')})}
- const started=cfg.now()
- const run=spawnSync(cfg.python,['-I','-B',cfg.trainEntry],{cwd:workDir,input:JSON.stringify(request),encoding:'utf8',
-  maxBuffer:64*1024*1024,timeout:120000,env:{...process.env,PYTHONIOENCODING:'utf-8',PYTHONDONTWRITEBYTECODE:'1'}})
- if(run.error||run.status!==0)throw new Refusal(422,'INVALID_INPUT',{path:'train'})
- let result
- try{result=JSON.parse(run.stdout) as Record<string,unknown>}catch{throw new Refusal(422,'INVALID_INPUT',{path:'train'})}
- if(result.state!=='complete')throw new Refusal(409,'CONFLICT')
- const resultDigest=sha256(result)
- const body={resultDigest,actualSteps:result.actualSteps,checkpoint:result.checkpoint??null,
-  fixedBackend:result.fixedBackend??null,lock:result.lock??null,finishedAt:cfg.now(),startedAt:started}
- const revision=writeTx(db,tx=>{
-  const prior=tx.get<{run_id:string}>('SELECT run_id FROM r11_train_runs WHERE plan_id=? AND run_id=?',[plan.row.id,runId])
-  if(prior)return currentRevision(db,scope)
-  tx.run('INSERT INTO r11_train_runs(plan_id,run_id,project,version,state,body,actor,at) VALUES(?,?,?,?,?,?,?,?)',
-   [plan.row.id,runId,scope.project,scope.version,'complete',JSON.stringify(body),actor,cfg.now()])
-  tx.run('INSERT INTO r11_deliveries(id,project,version,plan_id,effect,result_digest,body,actor,at) VALUES(?,?,?,?,?,?,?,?,?)',
-   ['train:'+plan.row.id+':'+runId,scope.project,scope.version,plan.row.id,'train:'+plan.row.id+':'+runId,resultDigest,
-    JSON.stringify({value:{runId,state:'complete',actualSteps:result.actualSteps,resultDigest}}),actor,cfg.now()])
-  tx.run('UPDATE r11_plans SET state=? WHERE id=?',['delivered',plan.row.id])
-  return bumpTx(tx,scope)
- })
- return {revision,runId,planId:plan.row.id,state:'complete',actualSteps:result.actualSteps,resultDigest,idempotent:false}
+ return null
 }
-function reloadRun(db:Store,actor:string,scope:Scope,plan:{row:Row,body:PlanBody},cfg:ReturnType<typeof config>,runId:string){
- if(plan.body.kind!=='fixed-train'||!plan.body.runSpec)invalid('planId')
+function resolveAttempt(db:Store,scope:Scope,input:Record<string,unknown>):ResolvedAttempt|null{
+ const effectInput=input.effect===undefined?null:text(input.effect,'effect',64)
+ if(effectInput!==null&&!HEX.test(effectInput))invalid('effect')
+ let attemptInput:number|null=null
+ if(input.attempt!==undefined){
+  attemptInput=Number(input.attempt)
+  if(!Number.isSafeInteger(attemptInput)||attemptInput<1)invalid('attempt')
+ }
+ const planIdInput=input.planId===undefined?null:text(input.planId,'planId',64)
+ if(effectInput){
+  let stored=db.select<StoredAttemptRow>('SELECT * FROM r11_attempts WHERE effect=? AND project=? AND version=?',
+   [effectInput,scope.project,scope.version],1)[0]
+  if(!stored){
+   const rebuilt=resolveAttemptFromRequest(db,scope,effectInput)
+   if(!rebuilt)return null
+   stored={effect:effectInput,project:scope.project,version:scope.version,plan_id:rebuilt.planId,
+    attempt:rebuilt.attemptNo,body:JSON.stringify(rebuilt.attempt),created_at:0}
+  }
+  if(attemptInput!==null&&attemptInput!==stored.attempt)conflict()
+  if(planIdInput!==null&&planIdInput!==stored.plan_id)conflict()
+  const attempt=JSON.parse(stored.body) as Attempt
+  if(runEffect(attempt)!==stored.effect)conflict()
+  const plan=planRow(db,scope,stored.plan_id)
+  if(!plan)notFound()
+  return {plan,planId:stored.plan_id,attempt,effect:stored.effect,attemptNo:stored.attempt}
+ }
+ if(planIdInput!==null){
+  const plan=planRow(db,scope,planIdInput)
+  if(!plan||!plan.row.effect)notFound()
+  const latest=db.select<StoredAttemptRow>('SELECT * FROM r11_attempts WHERE effect=? AND project=? AND version=?',
+   [plan.row.effect,scope.project,scope.version],1)[0]
+  const attemptNo=latest?.attempt??plan.row.attempt??null
+  if(attemptInput!==null&&attemptNo!==attemptInput)conflict()
+  return resolveAttempt(db,scope,{effect:plan.row.effect})
+ }
+ return null
+}
+function reloadRun(db:Store,scope:Scope,resolved:ResolvedAttempt,cfg:ReturnType<typeof config>){
+ if(resolved.plan.body.kind!=='fixed-train'||!resolved.plan.body.runSpec)invalid('planId')
  if(!existsSync(cfg.reloadEntry))throw new Refusal(503,'SOURCE_UNAVAILABLE',{retryable:false})
- const run=db.select<{state:string}>('SELECT state FROM r11_train_runs WHERE run_id=? AND plan_id=? AND project=? AND version=?',
-  [runId,plan.row.id,scope.project,scope.version],1)[0]
- if(!run||run.state!=='complete')conflict()
- const modelPath=join(cfg.dataRoot,'train',plan.row.id,'run-'+runId,'result.json')
+ const attemptRow=stateOfAttempt(db,resolved.effect)
+ if(!attemptRow||attemptRow.state!=='complete'||!attemptRow.receipt)conflict()
+ let receipt:{sha256:string,value:unknown}
+ try{receipt=JSON.parse(attemptRow.receipt) as {sha256:string,value:unknown}}catch{conflict()}
+ if(sha256(receipt.value)!==receipt.sha256)conflict()
+ const held=receipt.value as {state?:string,resultDigest?:string}|null
+ if(!held||held.state!=='complete'||typeof held.resultDigest!=='string')conflict()
+ const workDir=trainWorkDir(cfg,resolved.planId,resolved.attemptNo)
+ const modelPath=join(workDir,'result.json')
  if(!existsSync(modelPath))conflict()
- const dev=plan.body.dev??[]
+ const dev=resolved.plan.body.dev??[]
  const out=spawnSync(cfg.python,['-I','-B',cfg.reloadEntry],{encoding:'utf8',maxBuffer:64*1024*1024,timeout:120000,
   input:JSON.stringify({modelPath,dev}),env:{...process.env,PYTHONIOENCODING:'utf-8',PYTHONDONTWRITEBYTECODE:'1'}})
  if(out.error||out.status!==0)throw new Refusal(422,'INVALID_INPUT',{path:'reload'})
  let result:Record<string,unknown>
  try{result=JSON.parse(out.stdout) as Record<string,unknown>}catch{throw new Refusal(422,'INVALID_INPUT',{path:'reload'})}
  return {scope:result.scope,score:result.score,translations:result.translations,modelDigest:result.modelDigest,
-  base:result.base,tokenizer:result.tokenizer,adapter:result.adapter,revision:currentRevision(db,scope)}
+  base:result.base,tokenizer:result.tokenizer,adapter:result.adapter,planId:resolved.planId,effect:resolved.effect,
+  attempt:resolved.attemptNo,revision:currentRevision(db,scope)}
 }
 function evaluateSeal(db:Store,actor:string,scope:Scope,input:unknown,now:number){
  let record:ReturnType<typeof freezeEvaluation>
@@ -546,16 +649,16 @@ function evaluateSeal(db:Store,actor:string,scope:Scope,input:unknown,now:number
  })
  return {revision,recordDigest:record.recordDigest,winner:record.winner,differenceDigest:record.differenceDigest,idempotent:false}
 }
-function evaluateReview(db:Store,actor:string,scope:Scope,recordDigest:string){
+function evaluateReview(db:Store,scope:Scope,recordDigest:string){
  if(!HEX.test(recordDigest))invalid('recordDigest')
  const row=db.select<{body:string}>('SELECT body FROM r11_eval_records WHERE record_digest=? AND project=? AND version=?',
   [recordDigest,scope.project,scope.version],1)[0]
  if(!row)notFound()
- let outcome
- try{outcome=reviewEvaluation(JSON.parse(row.body))}catch{conflict()}
- return {recordDigest,...outcome}
+ let record:Record<string,unknown>,outcome:ReturnType<typeof reviewEvaluation>
+ try{record=JSON.parse(row.body) as Record<string,unknown>;outcome=reviewEvaluation(record)}catch{conflict()}
+ return {recordDigest,...outcome,table:evaluationTableView(record)}
 }
-function evaluateRecompute(db:Store,actor:string,scope:Scope,recordDigest:string,input:unknown){
+function evaluateRecompute(db:Store,scope:Scope,recordDigest:string,input:unknown){
  if(!HEX.test(recordDigest))invalid('recordDigest')
  const row=db.select<{body:string}>('SELECT body FROM r11_eval_records WHERE record_digest=? AND project=? AND version=?',
   [recordDigest,scope.project,scope.version],1)[0]
@@ -568,7 +671,7 @@ function evaluateRecompute(db:Store,actor:string,scope:Scope,recordDigest:string
  }
  return {recordDigest,...outcome}
 }
-function evaluateReevaluate(db:Store,actor:string,scope:Scope,recordDigest:string,input:unknown){
+function evaluateReevaluate(db:Store,scope:Scope,recordDigest:string,input:unknown){
  if(!HEX.test(recordDigest))invalid('recordDigest')
  const row=db.select<{body:string}>('SELECT body FROM r11_eval_records WHERE record_digest=? AND project=? AND version=?',
   [recordDigest,scope.project,scope.version],1)[0]
@@ -628,7 +731,7 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
  const scope=parseScope(args.scope as unknown as Record<string,unknown>),cfg=config(store,args.options??{})
  const grantRow=store.select<{access:string}>('SELECT access FROM grants WHERE project_id=? AND account_id=?',[scope.project,actor],1)[0]
  if(!grantRow){syncGrantRevoked(store,scope,actor);denied()}
- syncGrantAllowed(store,scope,actor,grantRow!.access)
+ syncGrantAllowed(store,scope,actor,grantRow.access)
  if(!args.write){
   await requireReadable(store,actor,scope,recheck)
   return projection(store,actor,scope,cfg)
@@ -639,6 +742,7 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
  if(rev!==currentRevision(store,scope))conflict()
  const action=text(args.input.action,'action',64)
  const input=args.input,now=cfg.now()
+ if(!READ_ONLY_ACTIONS.has(action)&&grantRow.access!=='write')denied()
  if(action==='plan'){
   if(!readable(store,actor,scope))denied()
   return planAction(store,actor,scope,input,cfg)
@@ -658,113 +762,101 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
   const found=planRow(store,scope,planId)
   if(!found)notFound()
   await recheck()
-  preflightChecks(store,actor,scope,found,cfg,found.row.device)
-  if(found.body.kind==='fixed-train')invalid('kind')
-  const resume=input.resume===true
-  return submitFixture(store,actor,scope,found,cfg,recheck,resume)
+  return submitPlan(store,actor,scope,found,cfg,recheck,input.resume===true)
+ }
+ if(action==='train'){
+  if(input.confirm!==true)invalid('confirm')
+  const planId=text(input.planId,'planId',64)
+  const found=planRow(store,scope,planId)
+  if(!found)notFound()
+  if(found.body.kind!=='fixed-train')invalid('kind')
+  await recheck()
+  return submitPlan(store,actor,scope,found,cfg,recheck,false)
  }
  if(action==='observe'){
-  let planId=input.planId===undefined?null:text(input.planId,'planId',64)
-  let found=planId?planRow(store,scope,planId):null
-  if(!planId&&typeof input.effect==='string'){
-   const mapping=store.select<{plan_id:string}>('SELECT plan_id FROM r11_attempt_plans WHERE effect=?',[input.effect],1)[0]
-   if(mapping)found=planRow(store,scope,mapping.plan_id)
-  }
-  if(!found||!found.row.effect)notFound()
+  const found=resolveAttempt(store,scope,input)
+  if(!found)notFound()
   await recheck()
-  const attempt=attemptForKey(store,found,found.row.attempt??1)
-  const watched=await observeAttempt(store,found,attempt,cfg,recheck)
-  return {revision:rev,planId:found.row.id,effect:watched.effect,attempt:found.row.attempt??1,
+  const watched=await observeAttempt(store,found.plan,found.attempt,cfg,recheck)
+  await recheck()
+  return {revision:currentRevision(store,scope),planId:found.planId,effect:found.effect,attempt:found.attemptNo,
    state:watched.result.state,...(watched.result.leaseEpoch!==undefined?{leaseEpoch:watched.result.leaseEpoch}:{}),
    ...(watched.result.receipt?{receipt:{sha256:watched.result.receipt.sha256,value:watched.result.receipt.value}}:{})}
  }
  if(action==='cancel'){
-  const found=resolvePlanOrEffect(store,scope,input)
-  if(!found||!found.row.effect)notFound()
+  const found=resolveAttempt(store,scope,input)
+  if(!found)notFound()
   await recheck()
-  const attempt=attemptForKey(store,found,found.row.attempt??1)
-  const port=workerPortInputs(store,found,attempt,cfg)
-  try{await cancelObserved(store,attempt,port,recheck)}catch(error){
+  const port=createPortFor(store,found.plan,found.attempt,cfg,recheck)
+  try{await cancelObserved(store,found.attempt,port,recheck)}catch(error){
    if(error instanceof Refusal&&error.status===409)conflict()
    throw error
   }
   const revision=writeTx(store,tx=>bumpTx(tx,scope))
-  return {revision,planId:found.row.id,effect:found.row.effect,cancelled:true}
+  return {revision,planId:found.planId,effect:found.effect,attempt:found.attemptNo,cancelled:true}
  }
  if(action==='recover'){
-  const found=resolvePlanOrEffect(store,scope,input)
-  if(!found||!found.row.effect)notFound()
+  const found=resolveAttempt(store,scope,input)
+  if(!found)notFound()
   await recheck()
-  const attempt=attemptForKey(store,found,found.row.attempt??1)
-  const port=workerPortInputs(store,found,attempt,cfg)
-  const effect=runEffect(attempt)
-  const existing=stateOfAttempt(store,effect)
-  if(!existing)return {revision:rev,planId:found.row.id,effect,state:'none',reconciled:false,nextAttempt:null}
+  const port=createPortFor(store,found.plan,found.attempt,cfg,recheck)
+  const existing=stateOfAttempt(store,found.effect)
+  if(!existing)return {revision:rev,planId:found.planId,effect:found.effect,attempt:found.attemptNo,state:'none',reconciled:false,nextAttempt:null}
   let watched
-  try{watched=await observeAttempt(store,found,attempt,cfg,recheck)}
+  try{watched=await observeAttempt(store,found.plan,found.attempt,cfg,recheck)}
   catch(error){if(error instanceof Refusal&&error.status===409)watched={result:{state:existing.state}};else throw error}
   let state=watched.result.state
   let reconciled=false
   if(state==='failed'||state==='unknown'){
    if(existsSync(cfg.workerEntry)){
     try{
-     const confirmed=await confirmWorkerFailure(store,attempt,port,recheck)
+     const confirmed=await confirmWorkerFailure(store,found.attempt,port,recheck)
      if(confirmed){reconciled=true;state='failed'}
     }catch{}
    }
-   const row=stateOfAttempt(store,effect)
+   const row=stateOfAttempt(store,found.effect)
    if(row)state=row.state
   }
-  const next=state==='failed'?nextAttempt(store,attempt.key,attempt.graphRevision):null
+  const next=state==='failed'?nextAttempt(store,found.attempt.key,found.attempt.graphRevision):null
   const revision=writeTx(store,tx=>bumpTx(tx,scope))
-  return {revision,planId:found.row.id,effect,state,reconciled,
+  return {revision,planId:found.planId,effect:found.effect,attempt:found.attemptNo,state,reconciled,
    ...(next!==null?{nextAttempt:next}:{}),...(watched.result.leaseEpoch!==undefined?{leaseEpoch:watched.result.leaseEpoch}:{})}
  }
  if(action==='deliver'){
   if(input.confirm!==true)invalid('confirm')
-  const found=resolvePlanOrEffect(store,scope,input)
-  if(!found||!found.row.effect)notFound()
+  const found=resolveAttempt(store,scope,input)
+  if(!found)notFound()
   await recheck()
   if(!readable(store,actor,scope))denied()
-  const effect=found.row.effect
+  const effect=found.effect
   const attemptRow=stateOfAttempt(store,effect)
   if(!attemptRow||attemptRow.state!=='complete'||!attemptRow.receipt)conflict()
   let receipt:{sha256:string,value:unknown}
   try{receipt=JSON.parse(attemptRow.receipt) as {sha256:string,value:unknown}}catch{conflict()}
   if(!receipt||typeof receipt.sha256!=='string'||!HEX.test(receipt.sha256)||!('value' in receipt))conflict()
   if(sha256(receipt.value)!==receipt.sha256)conflict()
+  await recheck()
   const existing=store.select<{id:string,result_digest:string}>('SELECT id,result_digest FROM r11_deliveries WHERE effect=? AND project=? AND version=?',
    [effect,scope.project,scope.version],1)[0]
-  if(existing)return {revision:rev,planId:found.row.id,effect,deliveryId:existing.id,resultDigest:existing.result_digest,
-   value:receipt.value,idempotent:true}
+  if(existing)return {revision:currentRevision(store,scope),planId:found.planId,effect,attempt:found.attemptNo,
+   deliveryId:existing.id,resultDigest:existing.result_digest,value:receipt.value,idempotent:true}
   const deliveryId='dlv_'+sha256({effect,project:scope.project,version:scope.version}).slice(0,24)
   const revision=writeTx(store,tx=>{
    const prior=tx.get<{id:string}>('SELECT id FROM r11_deliveries WHERE effect=?',[effect])
-   if(prior)return currentRevision(store,scope)
+   if(prior)return revisionTx(tx,scope)
    tx.run('INSERT INTO r11_deliveries(id,project,version,plan_id,effect,result_digest,body,actor,at) VALUES(?,?,?,?,?,?,?,?,?)',
-    [deliveryId,scope.project,scope.version,found.row.id,effect,receipt.sha256,JSON.stringify({value:receipt.value}),actor,now])
-   tx.run('UPDATE r11_plans SET state=? WHERE id=?',['delivered',found.row.id])
+    [deliveryId,scope.project,scope.version,found.planId,effect,receipt.sha256,JSON.stringify({value:receipt.value}),actor,now])
+   tx.run("UPDATE r11_plans SET state='delivered' WHERE id=? AND effect=? AND state<>'delivered'",[found.planId,effect])
    return bumpTx(tx,scope)
   })
-  return {revision,planId:found.row.id,effect,deliveryId,resultDigest:receipt.sha256,value:receipt.value,idempotent:false}
- }
- if(action==='train'){
-  if(input.confirm!==true)invalid('confirm')
-  const planId=text(input.planId,'planId',64)
-  const runId=text(input.runId??'r1','runId',32)
-  if(!ID.test(runId))invalid('runId')
-  const found=planRow(store,scope,planId)
-  if(!found)notFound()
-  return trainRun(store,actor,scope,found,cfg,runId,recheck)
+  return {revision,planId:found.planId,effect,attempt:found.attemptNo,deliveryId,resultDigest:receipt.sha256,
+   value:receipt.value,idempotent:false}
  }
  if(action==='reload'){
-  const planId=text(input.planId,'planId',64)
-  const runId=text(input.runId??'r1','runId',32)
-  if(!ID.test(runId))invalid('runId')
-  const found=planRow(store,scope,planId)
+  const found=resolveAttempt(store,scope,input)
   if(!found)notFound()
   await recheck()
-  return reloadRun(store,actor,scope,found,cfg,runId)
+  return reloadRun(store,scope,found,cfg)
  }
  if(action==='intake'){
   await recheck()
@@ -776,15 +868,15 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
  }
  if(action==='evalReview'){
   await recheck()
-  return {...evaluateReview(store,actor,scope,text(input.recordDigest,'recordDigest',64)),revision:rev}
+  return {...evaluateReview(store,scope,text(input.recordDigest,'recordDigest',64)),revision:rev}
  }
  if(action==='evalRecompute'){
   await recheck()
-  return {...evaluateRecompute(store,actor,scope,text(input.recordDigest,'recordDigest',64),input.input),revision:rev}
+  return {...evaluateRecompute(store,scope,text(input.recordDigest,'recordDigest',64),input.input),revision:rev}
  }
  if(action==='evalReevaluate'){
   await recheck()
-  return {...evaluateReevaluate(store,actor,scope,text(input.recordDigest,'recordDigest',64),input.input),revision:rev}
+  return {...evaluateReevaluate(store,scope,text(input.recordDigest,'recordDigest',64),input.input),revision:rev}
  }
  if(action.startsWith('chat')){
   await recheck()
@@ -792,28 +884,20 @@ export async function r11Route(args:{store:Store,actor:string,scope:Scope,input:
  }
  invalid('action')
 }
-function resolvePlanOrEffect(db:Store,scope:Scope,input:Record<string,unknown>){
- if(input.planId!==undefined){const planId=text(input.planId,'planId',64);return planRow(db,scope,planId)}
- if(typeof input.effect==='string'&&HEX.test(input.effect)){
-  const mapping=db.select<{plan_id:string}>('SELECT plan_id FROM r11_attempt_plans WHERE effect=?',[input.effect],1)[0]
-  if(mapping)return planRow(db,scope,mapping.plan_id)
-  return null
- }
- return null
-}
 async function chatAction(db:Store,actor:string,scope:Scope,action:string,input:Record<string,unknown>,cfg:ReturnType<typeof config>,
  recheck:()=>Promise<unknown>,rev:number){
- const {auth,state}=loadChat(db,actor,scope)
+ const tz=timeZoneOf(input.timeZone)
+ const {auth,state}=loadChat(db,actor,scope,tz)
  const now=cfg.now()
  const visible=visibleTasksOf(db,actor,scope)
  if(action==='chatSend'){
   const messageId=text(input.messageId,'messageId',256)
   const body=text(input.text,'text',4096)
   const res=submitChatInput(state,{messageId,text:body,now,auth,r14:cfg.r14,visibleTasks:visible,
-   ...(typeof input.timeZone==='string'?{}:{}),...(Number.isSafeInteger(input.ttlMs)?{ttlMs:input.ttlMs as number}:{})})
+   ...(Number.isSafeInteger(input.ttlMs)?{ttlMs:input.ttlMs as number}:{})})
   if(!res.ok)return chatRefusal(res.code)
   if(res.code==='ALREADY_RECORDED')return {revision:rev,...res,state:undefined}
-  const revision=chatSave(db,actor,scope,auth,res.state,now,true)
+  const revision=chatSaveTx(db,actor,scope,auth,res.state,now,true)
   return {revision,...res,state:undefined}
  }
  if(action==='chatFill'){
@@ -821,11 +905,12 @@ async function chatAction(db:Store,actor:string,scope:Scope,action:string,input:
   const patch=(input.patch&&typeof input.patch==='object'&&!Array.isArray(input.patch)?input.patch:{}) as Record<string,unknown>
   const res=fillProposalFields(state,{proposalId,patch,now,auth,r14:cfg.r14,...(typeof input.requestId==='string'?{requestId:input.requestId}:{})})
   if(!res.ok)return chatRefusal(res.code)
-  const revision=chatSave(db,actor,scope,auth,res.state,now,true)
+  const revision=chatSaveTx(db,actor,scope,auth,res.state,now,true)
   return {revision,...res,state:undefined}
  }
  if(action==='chatConfirm'){
   const proposalId=text(input.proposalId,'proposalId',128)
+  const pendingRef:{current:null|{taskId:string,key:string,receipt:Record<string,unknown>}}={current:null}
   const port:TaskPort={
    createOrGet(req){
     if(req.autoStart===true||req.trainingRequested===true)throw Error('AUTO_START_DENIED')
@@ -840,16 +925,11 @@ async function chatAction(db:Store,actor:string,scope:Scope,action:string,input:
     if(!taskId||!ID.test(taskId))throw Error('TASK_ID')
     const taskKey=req.taskKey as {projectId?:string,versionId?:string,phase?:string,taskId?:string}|undefined
     if(!taskKey||taskKey.projectId!==scope.project||taskKey.versionId!==scope.version||typeof taskKey.phase!=='string')throw Error('TASK_KEY')
+    if(pendingRef.current&&pendingRef.current.key!==key)throw Error('TASK_PORT_REUSE')
     const receipt={taskId,taskKey,proposalId:typeof req.proposalId==='string'?req.proposalId:'',userId:actor,
      projectId:scope.project,versionId:scope.version,values:req.values??{},phase:taskKey.phase,initialStatus:'waitingUser',
      status:'waitingUser',action:'CREATE',openedAt:now,idempotencyKey:key,autoStart:false as const,grantId:auth.grantId,grantEpoch:auth.epoch}
-    writeTx(db,tx=>{
-     const prior=tx.get<{task_id:string}>('SELECT task_id FROM r11_task_receipts WHERE idempotency_key=?',[key])
-     if(prior)return prior.task_id
-     tx.run('INSERT INTO r11_task_receipts(task_id,idempotency_key,user_id,project,version,body,created_at) VALUES(?,?,?,?,?,?,?)',
-      [taskId,key,actor,scope.project,scope.version,JSON.stringify(receipt),now])
-     return taskId
-    })
+    pendingRef.current={taskId,key,receipt}
     return {taskId}
    },
    openExisting(req){
@@ -865,28 +945,40 @@ async function chatAction(db:Store,actor:string,scope:Scope,action:string,input:
    ...(typeof input.confirmationId==='string'?{confirmationId:input.confirmationId}:{})})
   if(!res.ok)return chatRefusal(res.code)
   const changed=JSON.stringify(res.state)!==JSON.stringify(state)
-  const revision=chatSave(db,actor,scope,auth,res.state,now,changed)
+  const committedPending=pendingRef.current
+  const revision=chatSaveTx(db,actor,scope,auth,res.state,now,changed,tx=>{
+   if(!committedPending)return
+   const prior=tx.get<{task_id:string,user_id:string,project:string,version:string}>(
+    'SELECT task_id,user_id,project,version FROM r11_task_receipts WHERE idempotency_key=?',[committedPending.key])
+   if(prior){
+    if(prior.user_id!==actor||prior.project!==scope.project||prior.version!==scope.version||prior.task_id!==committedPending.taskId)conflict()
+    return
+   }
+   if(tx.get('SELECT task_id FROM r11_task_receipts WHERE task_id=?',[committedPending.taskId]))conflict()
+   tx.run('INSERT INTO r11_task_receipts(task_id,idempotency_key,user_id,project,version,body,created_at) VALUES(?,?,?,?,?,?,?)',
+    [committedPending.taskId,committedPending.key,actor,scope.project,scope.version,JSON.stringify(committedPending.receipt),now])
+  })
   return {revision,ok:res.ok,code:res.code,taskId:res.taskId??null,taskKey:res.taskKey??null,created:res.created,
    openedExisting:res.openedExisting,duplicate:res.duplicate,completion:res.completion,r14Connected:res.r14Connected,
    dispatched:false,trainingTriggered:false,autoStart:false}
  }
  if(action==='chatArchive'){
-  const res=archiveDailySummary(state,{now,auth,timeZone:typeof input.timeZone==='string'?input.timeZone:state.timeZone,
+  const res=archiveDailySummary(state,{now,auth,timeZone:tz??state.timeZone,
    r14:cfg.r14,...(Number.isSafeInteger(input.ttlMs)?{ttlMs:input.ttlMs as number}:{})})
   if(!res.ok)return chatRefusal(res.code)
-  const revision=chatSave(db,actor,scope,auth,res.state,now,true)
+  const revision=chatSaveTx(db,actor,scope,auth,res.state,now,true)
   return {revision,ok:true,summary:res.summary,completion:res.completion,r14Connected:res.r14Connected}
  }
  if(action==='chatWithdraw'){
   const res=withdrawSummary(state,{summaryId:text(input.summaryId,'summaryId',128),now,auth})
   if(!res.ok)return chatRefusal(res.code)
-  const revision=chatSave(db,actor,scope,auth,res.state,now,res.code!=='ALREADY_WITHDRAWN')
+  const revision=chatSaveTx(db,actor,scope,auth,res.state,now,res.code!=='ALREADY_WITHDRAWN')
   return {revision,...res,state:undefined}
  }
  if(action==='chatRevoke'){
   const res=revokeSourceRef(state,{messageId:text(input.messageId,'messageId',256),now,auth})
   if(!res.ok)return chatRefusal(res.code)
-  const revision=chatSave(db,actor,scope,auth,res.state,now,true)
+  const revision=chatSaveTx(db,actor,scope,auth,res.state,now,true)
   return {revision,...res,state:undefined}
  }
  if(action==='chatContinue'){
@@ -913,7 +1005,7 @@ function chatRefusal(code:string):never{
 
 export function r11Routes(args:{store:Store,options?:R11HostOptions,sessions:any,projects:any}):Step[]{
  const pattern=/^\/api\/v1\/engineering\/r11$/
- const scopeOf=(value:Record<string,unknown>)=>{
+ const scopeOf=(value:Record<string,unknown>):Scope=>{
   const project=value.projectId,version=value.versionId
   if(typeof project!=='string'||!project||typeof version!=='string'||!version)invalid()
   return {project,version}
@@ -936,10 +1028,17 @@ export function r11Routes(args:{store:Store,options?:R11HostOptions,sessions:any
    const scope=scopeOf(input)
    const role=await args.projects.access(scope.project,who)
    if(!role){syncGrantRevoked(args.store,scope,who);denied()}
-   if(role!=='write')denied()
+   const action=typeof input.action==='string'?input.action:''
+   const readOnly=READ_ONLY_ACTIONS.has(action)
+   if(role!=='write'&&!readOnly)denied()
    if(!(await args.projects.versions(scope.project)).some((v:any)=>v.versionId===scope.version))notFound()
-   const recheck=async()=>{const held=await args.sessions.writer(ctx)
-    if(held.account.accountId!==who||await args.projects.access(scope.project,who)!=='write')denied()}
+   const recheck=async()=>{
+    const held=await args.sessions.writer(ctx)
+    if(held.account.accountId!==who)denied()
+    const current=await args.projects.access(scope.project,who)
+    if(!current)denied()
+    if(!readOnly&&current!=='write')denied()
+   }
    const body=await r11Route({store:args.store,actor:who,scope,input,write:true,recheck,...(args.options?{options:args.options}:{})})
    return {status:200,body}
   }},

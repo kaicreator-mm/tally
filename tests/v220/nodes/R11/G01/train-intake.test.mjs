@@ -1,10 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs'
-import {tmpdir} from 'node:os'
+import {existsSync,mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {parseSourceLock,parseRunSpec} from '../../../../../packages/tally-contracts/src/r11/index.ts'
+import {parseSourceLock,parseRunSpec,runEffect} from '../../../../../packages/tally-contracts/src/r11/index.ts'
 import {makeRun,recipe,fit,dev} from '../D01/fixture.mjs'
 import {world,dataRows,tempDir} from './helpers.mjs'
 
@@ -12,50 +11,143 @@ const ok=(reply,status=200)=>{assert.equal(reply.status,status,JSON.stringify(re
 const sha=value=>createHash('sha256').update(value).digest('hex')
 const writeJsonl=(path,rows)=>{const text=rows.map(r=>JSON.stringify(r)).join('\n')+'\n';writeFileSync(path,text,'utf8');return sha(text)}
 const writeText=(path,text)=>{writeFileSync(path,text,'utf8');return sha(text)}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function until(fn,timeout=30000){
+ const end=Date.now()+timeout
+ let last
+ while(Date.now()<end){
+  try{const value=await fn();if(value)return value}catch(error){last=error}
+  await sleep(80)
+ }
+ throw last??Error('TIMEOUT')
+}
+function runFor(w,overrides={}){
+ return makeRun({key:{projectId:w.scope.projectId,versionId:w.scope.versionId,phase:'implementation',taskId:'r11-fixture'},
+  sourceLock:'ef'.repeat(32),planDigest:'aa'.repeat(32),graphRevision:1,...overrides})
+}
+const planBody=run=>({kind:'fixed-train',runSpec:run,recipe,fit,dev,retention:[],device:'cpu-0'})
 
-test('G01-04 fixed train/reload plan validates through D01 mapping and never auto-trains',async t=>{
- const w=await world(t,{r11:{devices:['cpu-0']}})
+test('G01-04 fixed train runs through durable worker executeOnce/lease/domain_attempts/r11_workers, delivers once and reloads',async t=>{
+ const dir=tempDir(),dataRoot=join(dir,'r11')
+ const w=await world(t,{directory:dir,r11:{dataRoot,devices:['cpu-0']}})
  const read=ok(await w.r11.get(w.scope))
- const run=makeRun({key:{projectId:w.scope.projectId,versionId:w.scope.versionId,phase:'implementation',taskId:'r11-fixture'},
-  sourceLock:'ef'.repeat(32),planDigest:'aa'.repeat(32),graphRevision:1})
+ const run=runFor(w)
  assert.equal(parseRunSpec(run).ok,true)
- // A tampered rule (codeDigest mismatch) is a repairable invalid input, not a plan.
- const badRun=makeRun({key:{projectId:w.scope.projectId,versionId:w.scope.versionId,phase:'implementation',taskId:'r11-fixture'},
-  sourceLock:'ef'.repeat(32),planDigest:'aa'.repeat(32),graphRevision:1,codeDigest:'0'.repeat(64)})
- ok(await w.r11.post(w.scope,{action:'plan',revision:read.revision,kind:'fixed-train',runSpec:badRun,recipe,fit,dev,device:'cpu-0'}),422)
- const plan=ok(await w.r11.post(w.scope,{action:'plan',revision:read.revision,kind:'fixed-train',runSpec:run,
-  recipe,fit,dev,retention:[],device:'cpu-0'}))
+ const badRun=runFor(w,{codeDigest:'0'.repeat(64)})
+ ok(await w.r11.post(w.scope,{action:'plan',revision:read.revision,...planBody(badRun)}),422)
+ const plan=ok(await w.r11.post(w.scope,{action:'plan',revision:read.revision,...planBody(run)}))
  assert.equal(plan.kind,'fixed-train')
  assert.equal(plan.state,'planned')
  assert.equal(plan.runLock,run.runLock)
  assert.equal(plan.fit,2)
  const pre=ok(await w.r11.post(w.scope,{action:'preflight',revision:plan.revision,planId:plan.planId}))
  assert.equal(pre.ready,true)
- assert.equal(dataRows(w.store,'SELECT run_id FROM r11_train_runs').length,0,'preflight must not train')
- ok(await w.r11.post(w.scope,{action:'train',revision:plan.revision,planId:plan.planId,runId:'r1'}),422)
- const trained=ok(await w.r11.post(w.scope,{action:'train',revision:plan.revision,planId:plan.planId,runId:'r1',confirm:true}))
- assert.equal(trained.state,'complete')
- assert.equal(trained.actualSteps,6)
- assert.match(trained.resultDigest,/^[a-f0-9]{64}$/)
- const again=ok(await w.r11.post(w.scope,{action:'train',revision:trained.revision,planId:plan.planId,runId:'r1',confirm:true}))
+ assert.equal(dataRows(w.store,'SELECT effect FROM domain_attempts').length,0,'preflight must not train')
+ assert.equal(dataRows(w.store,'SELECT effect FROM r11_workers').length,0)
+ assert.equal(dataRows(w.store,'SELECT run_id FROM r11_train_runs').length,0)
+ ok(await w.r11.post(w.scope,{action:'train',revision:plan.revision,planId:plan.planId}),422)
+ const started=ok(await w.r11.post(w.scope,{action:'train',revision:plan.revision,planId:plan.planId,confirm:true}))
+ assert.ok(['running','waiting'].includes(started.state),JSON.stringify(started))
+ assert.equal(started.attempt,1)
+ const expectedAttempt={key:run.key,graphRevision:run.graphRevision,attempt:1,provider:'r11-fixed-train',
+  build:plan.planId,device:'cpu-0',inputs:run.sourceLock,checkpoint:null}
+ const effect=runEffect(expectedAttempt)
+ assert.equal(started.effect,effect)
+ assert.equal(dataRows(w.store,'SELECT effect FROM domain_attempts').length,1)
+ assert.equal(dataRows(w.store,'SELECT state FROM domain_attempts WHERE effect=?',[effect])[0].state,'running')
+ const workers=dataRows(w.store,'SELECT effect,device,epoch,state FROM r11_workers WHERE effect=?',[effect])
+ assert.equal(workers.length,1)
+ assert.equal(workers[0].device,'cpu-0')
+ const leases=dataRows(w.store,'SELECT device,effect,epoch FROM r11_worker_leases WHERE device=?',['cpu-0'])
+ assert.equal(leases.length,1)
+ assert.equal(leases[0].effect,effect)
+ const timeline=dataRows(w.store,'SELECT type FROM r11_worker_timeline WHERE effect=? ORDER BY seq',[effect]).map(row=>row.type)
+ assert.ok(timeline.includes('SUBMIT')&&timeline.includes('DISPATCH'))
+ assert.equal(dataRows(w.store,'SELECT effect FROM r11_deliveries').length,0)
+ const done=await until(async()=>{
+  const body=ok(await w.r11.post(w.scope,{action:'observe',revision:started.revision,effect,attempt:1}))
+  return body.state==='complete'?body:null
+ })
+ assert.equal(done.attempt,1)
+ assert.equal(done.effect,effect)
+ assert.match(done.receipt.sha256,/^[a-f0-9]{64}$/)
+ assert.equal(done.receipt.value.state,'complete')
+ assert.equal(done.receipt.value.actualSteps,6)
+ assert.match(done.receipt.value.resultDigest,/^[a-f0-9]{64}$/)
+ assert.equal(dataRows(w.store,'SELECT state FROM domain_attempts WHERE effect=?',[effect])[0].state,'complete')
+ const delivered=ok(await w.r11.post(w.scope,{action:'deliver',revision:started.revision,effect,attempt:1,confirm:true}))
+ assert.equal(delivered.resultDigest,done.receipt.sha256)
+ assert.equal(delivered.value.actualSteps,6)
+ assert.equal(dataRows(w.store,'SELECT effect FROM r11_deliveries').length,1)
+ assert.equal(dataRows(w.store,'SELECT id FROM r11_deliveries').length,1)
+ assert.equal(dataRows(w.store,'SELECT state FROM r11_plans WHERE id=?',[plan.planId])[0].state,'delivered')
+ const again=ok(await w.r11.post(w.scope,{action:'deliver',revision:delivered.revision,effect,attempt:1,confirm:true}))
  assert.equal(again.idempotent,true)
- assert.equal(again.resultDigest,trained.resultDigest)
- assert.equal(dataRows(w.store,'SELECT run_id FROM r11_train_runs').length,1)
- const reloaded=ok(await w.r11.post(w.scope,{action:'reload',revision:trained.revision,planId:plan.planId,runId:'r1'}))
+ assert.equal(again.deliveryId,delivered.deliveryId)
+ assert.equal(dataRows(w.store,'SELECT id FROM r11_deliveries').length,1)
+ const resubmit=ok(await w.r11.post(w.scope,{action:'train',revision:delivered.revision,planId:plan.planId,confirm:true}))
+ assert.equal(resubmit.state,'complete')
+ assert.equal(resubmit.attempt,1)
+ assert.equal(resubmit.effect,effect)
+ assert.equal(dataRows(w.store,'SELECT effect FROM domain_attempts').length,1)
+ const reloaded=ok(await w.r11.post(w.scope,{action:'reload',revision:delivered.revision,effect,attempt:1}))
+ assert.equal(reloaded.revision,delivered.revision)
  assert.equal(reloaded.scope,'INDEPENDENT_PROCESS_RELOAD')
  assert.equal(reloaded.base,'copy-prior-v1')
  assert.equal(reloaded.tokenizer,'unicode-char-v1')
  assert.equal(reloaded.adapter,'low-rank-residual')
  assert.equal(reloaded.translations.length,1)
  assert.match(reloaded.modelDigest,/^[a-f0-9]{64}$/)
+ ok(await w.r11.post(w.scope,{action:'reload',revision:delivered.revision,effect,attempt:2}),409)
  await w.restart()
  const view=ok(await w.r11.get(w.scope))
  assert.equal(view.trains.length,1)
- assert.equal(view.trains[0].runId,'r1')
+ assert.equal(view.trains[0].planId,plan.planId)
  assert.equal(view.trains[0].actualSteps,6)
  assert.equal(view.deliveries.length,1)
- const afterRestart=ok(await w.r11.post(w.scope,{action:'reload',revision:view.revision,planId:plan.planId,runId:'r1'}))
+ const afterRestart=ok(await w.r11.post(w.scope,{action:'reload',revision:view.revision,effect}))
+ assert.equal(afterRestart.revision,view.revision)
  assert.deepEqual(afterRestart.translations,reloaded.translations)
+})
+
+test('G01-11 missing worker-entry rejects fixed train before any ledger row',async t=>{
+ const dir=tempDir(),missing=join(dir,'missing-worker-entry.ts')
+ const w=await world(t,{directory:dir,r11:{dataRoot:join(dir,'r11'),workerEntry:missing,devices:['cpu-0']}})
+ const read=ok(await w.r11.get(w.scope))
+ const plan=ok(await w.r11.post(w.scope,{action:'plan',revision:read.revision,...planBody(runFor(w))}))
+ ok(await w.r11.post(w.scope,{action:'preflight',revision:plan.revision,planId:plan.planId}),503)
+ ok(await w.r11.post(w.scope,{action:'train',revision:plan.revision,planId:plan.planId,confirm:true}),503)
+ ok(await w.r11.post(w.scope,{action:'submit',revision:plan.revision,planId:plan.planId,confirm:true}),503)
+ assert.equal(dataRows(w.store,'SELECT effect FROM domain_attempts').length,0)
+ assert.equal(dataRows(w.store,'SELECT effect FROM r11_workers').length,0)
+ assert.equal(dataRows(w.store,'SELECT effect FROM r11_worker_leases').length,0)
+ assert.equal(existsSync(join(dir,'r11','workers')),false)
+})
+
+test('G01-12 train completion and delivery recheck permission after training',async t=>{
+ const dir=tempDir(),dataRoot=join(dir,'r11')
+ const w=await world(t,{directory:dir,r11:{dataRoot,devices:['cpu-0']}})
+ const read=ok(await w.r11.get(w.scope))
+ const run=runFor(w)
+ const plan=ok(await w.r11.post(w.scope,{action:'plan',revision:read.revision,...planBody(run)}))
+ const started=ok(await w.r11.post(w.scope,{action:'train',revision:plan.revision,planId:plan.planId,confirm:true}))
+ const resultFile=join(dataRoot,'workers',started.effect,'result.json')
+ await until(()=>existsSync(resultFile),30000)
+ // Revoke before observing completion: Host must refuse and must not mark the attempt complete.
+ w.store.transact(w.store.snapshot().revision,tx=>{tx.run('DELETE FROM grants WHERE project_id=? AND account_id=?',[w.scope.projectId,w.client.accountId])})
+ ok(await w.r11.post(w.scope,{action:'observe',revision:started.revision,effect:started.effect,attempt:1}),403)
+ assert.equal(dataRows(w.store,'SELECT state FROM domain_attempts WHERE effect=?',[started.effect])[0].state,'running')
+ // Restore the grant and finish observation.
+ w.store.transact(w.store.snapshot().revision,tx=>{tx.run('INSERT INTO grants(project_id,account_id,access) VALUES(?,?,?)',[w.scope.projectId,w.client.accountId,'write'])})
+ const done=ok(await w.r11.post(w.scope,{action:'observe',revision:started.revision,effect:started.effect,attempt:1}))
+ assert.equal(done.state,'complete')
+ // Revoke before delivery: no delivery row may be written.
+ w.store.transact(w.store.snapshot().revision,tx=>{tx.run('DELETE FROM grants WHERE project_id=? AND account_id=?',[w.scope.projectId,w.client.accountId])})
+ ok(await w.r11.post(w.scope,{action:'deliver',revision:started.revision,effect:started.effect,attempt:1,confirm:true}),403)
+ assert.equal(dataRows(w.store,'SELECT effect FROM r11_deliveries').length,0)
+ w.store.transact(w.store.snapshot().revision,tx=>{tx.run('INSERT INTO grants(project_id,account_id,access) VALUES(?,?,?)',[w.scope.projectId,w.client.accountId,'write'])})
+ const delivered=ok(await w.r11.post(w.scope,{action:'deliver',revision:started.revision,effect:started.effect,attempt:1,confirm:true}))
+ assert.equal(delivered.value.actualSteps,6)
 })
 
 test('G01-05 B01 intake runs under the Host root, rejects path escape and never returns corpus text',async t=>{

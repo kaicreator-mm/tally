@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {make} from '../E01/fixtures.mjs'
-import {world,dataRows,createProject,login,browser} from './helpers.mjs'
+import {world,dataRows,createProject,browser} from './helpers.mjs'
 
 const ok=(reply,status=200)=>{assert.equal(reply.status,status,JSON.stringify(reply.body));return reply.body}
 const DAY=24*60*60*1000
@@ -21,6 +21,22 @@ test('G01-06 E01 evaluation vault persists across restart and stays scoped per p
  assert.equal(view.evaluations.length,1)
  assert.equal(view.evaluations[0].recordDigest,sealed.recordDigest)
  assert.equal(view.evaluations[0].winner,'CANDIDATE')
+ assert.equal(view.evaluations[0].review.ok,true)
+ assert.equal(view.evaluations[0].review.recompute,'READ_ONLY')
+ assert.equal(view.evaluations[0].review.compare.winner,'CANDIDATE')
+ assert.equal(view.evaluations[0].table.dev.length,2)
+ for(const direction of view.evaluations[0].table.dev){
+  assert.equal(typeof direction.baseline.meanQuality,'number')
+  assert.equal(typeof direction.candidate.meanQuality,'number')
+  assert.equal(typeof direction.baseline.failureRate,'number')
+  assert.equal(typeof direction.candidate.failureRate,'number')
+  assert.equal(typeof direction.baseline.cost.ms,'number')
+  assert.equal(typeof direction.baseline.cost.mib,'number')
+  assert.equal(typeof direction.candidate.cost.ms,'number')
+  assert.equal(typeof direction.candidate.cost.mib,'number')
+  assert.equal(direction.budget.baselineTokens,32768)
+ }
+ assert.equal(view.evaluations[0].table.retention.length,2)
  const reviewed=ok(await w.r11.post(w.scope,{action:'evalReview',revision:view.revision,recordDigest:sealed.recordDigest}))
  assert.equal(reviewed.ok,true)
  assert.equal(reviewed.recompute,'READ_ONLY')
@@ -43,6 +59,41 @@ test('G01-06 E01 evaluation vault persists across restart and stays scoped per p
  ok(await w.r11.post(w.scope,{action:'evalReevaluate',revision:view.revision,recordDigest:sealed.recordDigest,input:wrongCandidate}),409)
  const other=await createProject(w.client,'Other')
  ok(await w.r11.post(other,{action:'evalReview',revision:0,recordDigest:sealed.recordDigest}),404)
+ // A read-only grant can view per-direction quality/failure-rate/cost compare via GET and read-only POST actions.
+ w.store.transact(w.store.snapshot().revision,tx=>{
+  tx.run('INSERT INTO accounts(account_id,name,password_hash,roles,session_epoch,created_at) VALUES(?,?,?,?,?,?)',
+   ['acc_reader','reader','h:reader-pass-12345','["member"]',0,new Date().toISOString()])
+  tx.run('INSERT INTO grants(project_id,account_id,access) VALUES(?,?,?)',[w.scope.projectId,'acc_reader','read'])
+ })
+ const reader=browser(w.host)
+ assert.equal((await reader.send('POST','/api/v1/session',{name:'reader',password:'reader-pass-12345'})).status,200)
+ const readerView=ok(await reader.send('GET','/api/v1/engineering/r11',undefined,
+  {query:{projectId:w.scope.projectId,versionId:w.scope.versionId}}))
+ assert.equal(readerView.evaluations.length,1)
+ assert.equal(readerView.evaluations[0].review.compare.winner,'CANDIDATE')
+ assert.equal(readerView.evaluations[0].table.dev.length,2)
+ for(const direction of readerView.evaluations[0].table.dev){
+  assert.equal(typeof direction.baseline.meanQuality,'number')
+  assert.equal(typeof direction.candidate.meanQuality,'number')
+  assert.equal(typeof direction.baseline.failureRate,'number')
+  assert.equal(typeof direction.baseline.cost.ms,'number')
+  assert.equal(typeof direction.candidate.cost.mib,'number')
+ }
+ const readerReview=ok(await reader.send('POST','/api/v1/engineering/r11',{
+  projectId:w.scope.projectId,versionId:w.scope.versionId,action:'evalReview',revision:readerView.revision,
+  recordDigest:sealed.recordDigest}))
+ assert.equal(readerReview.ok,true)
+ assert.equal(readerReview.compare.winner,'CANDIDATE')
+ assert.equal(readerReview.table.dev.length,2)
+ const readerRecompute=ok(await reader.send('POST','/api/v1/engineering/r11',{
+  projectId:w.scope.projectId,versionId:w.scope.versionId,action:'evalRecompute',revision:readerView.revision,
+  recordDigest:sealed.recordDigest,input:make()}))
+ assert.equal(readerRecompute.ok,true)
+ ok(await reader.send('POST','/api/v1/engineering/r11',{
+  projectId:w.scope.projectId,versionId:w.scope.versionId,action:'evalSeal',revision:readerView.revision,input:make()}),403)
+ ok(await reader.send('POST','/api/v1/engineering/r11',{
+  projectId:w.scope.projectId,versionId:w.scope.versionId,action:'chatSend',revision:readerView.revision,
+  messageId:'r1',text:'训练 8 步'}),403)
  w.store.transact(w.store.snapshot().revision,tx=>{tx.run('DELETE FROM grants WHERE project_id=? AND account_id=?',[w.scope.projectId,w.client.accountId])})
  ok(await w.r11.post(w.scope,{action:'evalReview',revision:view.revision,recordDigest:sealed.recordDigest}),403)
  ok(await w.r11.get(w.scope),403)
@@ -60,6 +111,7 @@ test('G01-07 F01 chat and TaskPort persist in Host SQLite: two cards, idempotent
  assert.equal(sent.dispatched,false)
  assert.equal(sent.trainingTriggered,false)
  assert.equal(sent.cards.every(c=>c.status==='pending'),true)
+ assert.equal(sent.cards.every(c=>c.timeZone==='Asia/Shanghai'),true)
  const trainCard=sent.cards.find(c=>c.templateId==='train')
  const intakeCard=sent.cards.find(c=>c.templateId==='intake')
  assert.ok(trainCard&&intakeCard)
@@ -172,7 +224,9 @@ test('G01-07 F01 chat and TaskPort persist in Host SQLite: two cards, idempotent
  assert.equal(readOnlyView.chat.proposals.length,0)
  assert.equal(readOnlyView.chat.summaries.length,0)
  assert.equal(readOnlyView.chat.tasks.length,0)
- ok(await w.r11.post(w.scope,{action:'chatContinue',revision:readOnlyView.revision}),403)
+ const readContinue=ok(await w.r11.post(w.scope,{action:'chatContinue',revision:readOnlyView.revision}))
+ assert.equal(readContinue.summaries.length,0)
+ ok(await w.r11.post(w.scope,{action:'chatSend',revision:readOnlyView.revision,messageId:'read-write-denied',text:'训练 8 步'}),403)
  // Revocation/access change bumps the Host grant epoch: re-granting does not resurrect old chat state.
  w.store.transact(w.store.snapshot().revision,tx=>{tx.run('UPDATE grants SET access=? WHERE project_id=? AND account_id=?',
   ['write',w.scope.projectId,w.client.accountId])})

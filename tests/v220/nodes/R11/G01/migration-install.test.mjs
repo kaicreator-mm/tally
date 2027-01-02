@@ -73,7 +73,7 @@ test('G01-08 legacy SQLite schema/lock migrates additively and a paired pre-migr
  }
  const tables=up.select("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name",[],100).map(r=>r.name)
  for(const name of ['r11_worker_launches','r11_plans','r11_deliveries','r11_eval_records','r11_intakes',
-  'r11_chat_states','r11_task_receipts','r11_train_runs','r11_state','r11_grant_state','r11_attempt_plans'])assert.ok(tables.includes(name),name)
+  'r11_chat_states','r11_task_receipts','r11_train_runs','r11_state','r11_grant_state','r11_attempt_plans','r11_attempts'])assert.ok(tables.includes(name),name)
  const plans=up.select('SELECT * FROM domain_plans WHERE project=? AND version=?',['p-old','v1'],10)
  assert.equal(plans.length,1)
  assert.equal(plans[0].plan,oldPlan,'old lock row must be byte-identical after additive migration')
@@ -108,7 +108,7 @@ test('G01-09 public migration registration and install manifest include every R1
  assert.match(indexSource,/import \{r11WorkerMigrations\} from '\.\.\/domains\/r11\/worker\.ts'/)
  assert.match(indexSource,/\.\.\.r11WorkerMigrations,\.\.\.R11_MIGRATIONS/)
  assert.match(indexSource,/routes\.push\(\.\.\.r11Routes\(/)
- assert.ok(R11_MIGRATIONS.some(m=>m.id==='r11-g01/1'))
+ assert.deepEqual(R11_MIGRATIONS.map(m=>m.id),['r11-g01/1','r11-g01/2'])
  assert.deepEqual(r11WorkerMigrations.map(m=>m.id),['r11-worker/1','r11-worker/2'])
  assert.equal(r11WorkerLaunchMigration.id,'r11-worker/2')
  const stageSource=readFileSync(join(repoRoot,'scripts/v220/package/stage.mjs'),'utf8')
@@ -123,6 +123,8 @@ test('G01-09 public migration registration and install manifest include every R1
   'apps/tally-host/src/specialization/r11/intake/core.py',
   'apps/tally-host/src/specialization/r11/eval/index.ts',
   'apps/tally-host/src/routes/r11/index.ts',
+  'apps/tally-host/src/routes/r11/train-worker.ts',
+  'apps/tally-host/src/routes/r11/train-worker-entry.ts',
   'apps/tally-host/src/domains/r11/worker.ts',
   'apps/tally-host/src/domains/r11/recovery.ts',
   'packages/tally-model-business/src/r11/index.ts',

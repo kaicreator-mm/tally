@@ -20,6 +20,8 @@ const r11Required=[
  'apps/tally-host/src/specialization/r11/intake/core.py',
  'apps/tally-host/src/specialization/r11/eval/index.ts',
  'apps/tally-host/src/routes/r11/index.ts',
+ 'apps/tally-host/src/routes/r11/train-worker.ts',
+ 'apps/tally-host/src/routes/r11/train-worker-entry.ts',
  'apps/tally-host/src/domains/r11/worker.ts',
  'apps/tally-host/src/domains/r11/recovery.ts',
  'packages/tally-model-business/src/r11/index.ts',
