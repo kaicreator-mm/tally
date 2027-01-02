@@ -1,0 +1,14 @@
+# R11-G01 JIT Execution Contract
+
+- Task: #794 R11-G01 Host 接线及权限复核 (AC1, AC2, AC3, AC4; integration; CPU).
+- Claim: #794 comment `8301236153` (`dispatch_id: tally-v220-r11-g01-builder-20270102-k3`).
+- Integration base: `aa7f520c732c053df4729938b01bc323e0d81b29`, tree `7b28773c523bdb5fbe8444f7f40d6319a5e3129e`; base already contains merged R11-A01 and R11-B01–F01 (Issue comment records predecessors satisfied).
+- Source/test commit: `01278f6811b0ab8f9f0408861f787666121e2045`, tree `fb185af2a58059fa382a368bb491c59f781e03c4`.
+- Evidence is a separate commit under `docs/versions/v2.2.0/r11/evidence/G01/` only.
+- Write set: `apps/tally-host/src/routes/engineering.ts`, `apps/tally-host/src/routes/index.ts`, `apps/tally-host/src/routes/r11/`, `apps/tally-host/src/domains/catalog.ts`, `apps/tally-host/src/domains/official.ts`, `scripts/v220/package/stage.mjs`, `tests/v220/nodes/R11/G01/`, `docs/versions/v2.2.0/r11/evidence/G01/`.
+- Actual changed source paths: `routes/index.ts` (register r11-worker/1,2 + r11-g01/1 publicly and mount r11Routes; expose trusted `r11` options), `routes/r11/index.ts` (new single route surface/migrations/G01 tables), `stage.mjs` (R11 runtime manifest completeness + worker-entry precheck), tests. `engineering.ts`, `catalog.ts`, `official.ts` were deliberately left unchanged so old `cpu-fit`/`score-dev` semantics are untouched.
+- Minimal production wiring only: no new Kernel, service, worker implementation or lock change. Reuses A01 contracts, B01 `importR11Intake`, C01 `createPersistentWorkerPort`/`executeOnce`/recovery/migrations, D01 `createFixedTrainingRequest`/train/reload entries, E01 `freezeEvaluation`/`reviewEvaluation`/`recomputeEvaluation`/`reevaluateEvaluation`, F01 chat/memory/TaskPort.
+- Host owns actor/session/grant, all paths (`dataRoot`, `intakeRoot`, worker/train dirs), device allowlist, idempotency and revision. HTTP auth fields are rejected; no auto training (plan/preflight side-effect free; submit/train require explicit `confirm:true`). F01 TaskPort only writes `r11_task_receipts` with `autoStart:false`; never writes `dispatch_requests`/`domain_attempts`.
+- E01 sparse `study-bridge.ts` global hook and `.woodpecker/ci.yaml` sparse paths are outside the G01 write set and were not modified; recorded as cleanup gap in `REPORT.md`/`results.json`.
+- Scope limits: temporary Host/SQLite and CPU fixtures only; no GPU, private corpus/weights/secrets, sealed Test, production project/deployment, merge or release. Independent validation and Woodpecker are NOT_RUN and not self-signed.
+- Completion evidence: G01 focused 11/11 and source-only 11/11; E01 24/24; R10 node 36/36; A02 38/38 + contracts typecheck; Web 192/192 + build; runtime gate source/web; install stage/smoke 989 files; production registerRoutes e2e. Known blocker: baseline `apps/tally-host` tsc fails only on 3 pre-existing errors in unmodified `packages/tally-data-business/src/r11/intake.ts`.

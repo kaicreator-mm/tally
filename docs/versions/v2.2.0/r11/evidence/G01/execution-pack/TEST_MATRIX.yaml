@@ -1,0 +1,62 @@
+profile: integration
+runtime: Node.js v24.21.0 / pnpm 10.34.5 / Python 3.14.6 / Windows win32 10.0.26300 x64; source-only rerun without Host SDK node_modules
+source_sha: 01278f6811b0ab8f9f0408861f787666121e2045
+source_tree: fb185af2a58059fa382a368bb491c59f781e03c4
+cases:
+  - id: G01-FOCUSED
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/G01/*.test.mjs"
+    expected: 11 discovered / 11 pass / 0 fail / 0 skip
+    result: PASS
+    assertions:
+      - G01-01 temp Host preflight zero external effect; explicit submit; observe checkpoint; restart reconnect single attempt/SUBMIT; cancel; recover confirmed exit and nextAttempt=2 without auto start; checkpoint resume startStep 1 steps 2 consumed once; deliver verifies receipt, idempotent, persists after restart; stale revision 409
+      - G01-02 expired lease observed without preemption; busy device second project submit 409; recovery leaves one attempt
+      - G01-03 revoke grant hides GET/POST projections 403; cross-project projection empty; forged actor/auth body rejected 422
+      - G01-04 fixed-train plan validated by D01 mapping; tampered codeDigest 422; preflight/train explicit confirm and idempotent; actualSteps 6; independent-process reload; restart trains/deliveries/reload stable
+      - G01-05 B01 intake real Python run under Host root; path escape/absolute rejected 422 before rows; trainingAuthorized/sourceLock/pins; no raw corpus in response; idempotent repeat
+      - G01-06 E01 vault seal persisted; restart review/recompute/reevaluate; tamper false; candidate mismatch 409; cross-project 404; revoke 403
+      - G01-07 F01 two-intent input two pending cards; confirm creates Task receipt autoStart=false no dispatch/attempt; repeat ALREADY_OPENED; OPEN_EXISTING same receipt; restart persistence; cross-day archive/continue; project/version/user/grant/epoch isolation; source revoke invalidates card+clue; re-grant epoch does not resurrect old chat
+      - G01-08 legacy schema/lock additive migration preserves old domain_plans/engineering_outputs/r11_workers; r11-worker/2 and r11-g01/1 tables; R10 previousRegistry lock valid; paired rollback opens old layout
+      - G01-09 public registerMigrations/withCutover wiring and stage.mjs required R11 manifest/worker-entry precheck
+      - G01-10 stale revision 409 across plan/preflight/submit/cancel/recover/deliver/intake/evalSeal/chatSend/chatConfirm with no side effects
+      - G01-RED missing worker-entry preflight/submit 503 with zero domain_attempts/r11_workers
+  - id: G01-SOURCE-ONLY
+    command: same suite with apps/tally-host/node_modules and packages/tally-engineering-business/node_modules absent
+    expected: 11/11 PASS via node:sqlite fallback + type-only imports
+    result: PASS
+  - id: E01-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/*.test.mjs"
+    expected: 24/24 PASS
+    result: PASS
+  - id: R10-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/R10/*.test.mjs"
+    expected: 36/36 PASS
+    result: PASS
+  - id: R10-VERIFY
+    command: node scripts/v220/verify.mjs --task R10
+    expected: 36 node pass + host/contracts typecheck
+    result: FAIL_BASELINE_TYPECHECK — node 36/36; host tsc exit 2 only 3 pre-existing errors in unmodified packages/tally-data-business/src/r11/intake.ts
+  - id: A02-VERIFY
+    command: node scripts/v220/verify.mjs --task A02
+    expected: 38/38 PASS + contracts typecheck
+    result: PASS
+  - id: WEB
+    command: pnpm --dir apps/tally-web test && pnpm --dir apps/tally-web run build
+    expected: 192/192 + build 0
+    result: PASS
+  - id: RUNTIME-GATE
+    command: node scripts/v220/runtime-gate.mjs; node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist
+    expected: ok=true findings=[]
+    result: PASS
+  - id: INSTALL
+    command: node scripts/v220/package/stage.mjs OUT; node tests/v220/cutover/smoke.mjs
+    expected: 989 files, required R11 runtime present, restored/driftRefused true
+    result: PASS
+  - id: PROD-E2E
+    command: real createNew + registerRoutes: login/plan/preflight/submit/observe/deliver
+    expected: revision 3 deliveries 1 attempts 1
+    result: PASS
+  - id: R11-VERIFY-SOURCE
+    command: node scripts/v220/verify.mjs --task R11 --source
+    expected: full R11 suite within child timeout
+    result: TIMEOUT — verify.mjs 180s child timeout; not a G01 assertion failure
+physical: NOT_RUN — temporary Host/SQLite and CPU fixtures only; no GPU/model-quality/physical/browser claim

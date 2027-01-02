@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "platform": "win32",
+  "arch": "x64",
+  "abi": "137",
+  "stagedFileCount": 989,
+  "stagePin": "74d6baeb6e506da86be7fe69abc812c441afdee7e4eaf02c61bc8c10ce7186f8",
+  "stageCommand": "node scripts/v220/package/stage.mjs OUT",
+  "requiredR11Runtime": [
+    {
+      "path": "apps/tally-host/src/specialization/r11/worker/worker-entry.ts",
+      "present": true,
+      "sha256": "55d1e8195f21857e236a3f37ec6c5d1f65ae74b68fdbca63ec71a366a10d06a7"
+    },
+    {
+      "path": "apps/tally-host/src/specialization/r11/worker/index.ts",
+      "present": true,
+      "sha256": "2c0da037fb7119bd0cd571e7f42cb5e37e9ba482fdbf29b6e7b83c21bd3d63c9"
+    },
+    {
+      "path": "apps/tally-host/src/specialization/r11/worker/process-tree.ts",
+      "present": true,
+      "sha256": "5f3f29f86f42269daa692a014437f32025ca62b6fdd538a723b735f16c5daf08"
+    },
+    {
+      "path": "apps/tally-host/src/specialization/r11/train/entry.py",
+      "present": true,
+      "sha256": "7f298f91de7ce040150ce22efee0806aa4939a31c6c4c834df002c365f043ef1"
+    },
+    {
+      "path": "apps/tally-host/src/specialization/r11/train/fixed.py",
+      "present": true,
+      "sha256": "998cf867f3d01f3a05186f7d43b8f2a1834bc7cee8a54d8fc7320d25d5ddf8cd"
+    },
+    {
+      "path": "apps/tally-host/src/specialization/r11/train/reload.py",
+      "present": true,
+      "sha256": "30caf11629b1a94a96b7dd22bb6cd60033fa153f7e8caadf75d4c717ce7656c1"
+    },
+    {
+      "path": "apps/tally-host/src/specialization/r11/intake/cli.py",
+      "present": true,
+      "sha256": "3b2fa6b5d0063ec3031f1311efb3778ddfde673f3acc16ec304797978cd042b9"
+    },
+    {
+      "path": "apps/tally-host/src/specialization/r11/intake/core.py",
+      "present": true,
+      "sha256": "8d3cdb365639d84a32a146ba3fca7fb657bae18856fe655b1ac26620b2e8721c"
+    },
+    {
+      "path": "apps/tally-host/src/specialization/r11/eval/index.ts",
+      "present": true,
+      "sha256": "f3329039143395d3007ea21450f30bf4f272deac79c1e45988262f0f0b2b40bb"
+    },
+    {
+      "path": "apps/tally-host/src/routes/r11/index.ts",
+      "present": true,
+      "sha256": "50353f4195d5a51905bb5fbd012a3c85b7a1c112977b1cb6fa05486ca8e7b6e2"
+    },
+    {
+      "path": "apps/tally-host/src/domains/r11/worker.ts",
+      "present": true,
+      "sha256": "34816ccb2bf2247e207480676c9f94f179eb6fe0cc099c3bde161cc0b7aa4aa8"
+    },
+    {
+      "path": "apps/tally-host/src/domains/r11/recovery.ts",
+      "present": true,
+      "sha256": "cc4302961de7ffce12a5582cdc21eddfb548448cb1fd02f700fb67b3ecf3cee7"
+    },
+    {
+      "path": "packages/tally-model-business/src/r11/index.ts",
+      "present": true,
+      "sha256": "1393e00b313315725c1c7dc4546269052519552eb875244ba1fe6107673da30c"
+    },
+    {
+      "path": "packages/tally-data-business/src/r11/intake.ts",
+      "present": true,
+      "sha256": "2f21c87b6705260e68b70f849192125b8dc81da88a6d5dd56cb2f9ff71c4bf59"
+    },
+    {
+      "path": "packages/tally-research-business/src/r11/index.ts",
+      "present": true,
+      "sha256": "c533e129e64ed22600f6c4847c38a1d8e26513b01cfbf881664b19b9c75b2338"
+    },
+    {
+      "path": "packages/tally-engineering-business/src/r11/index.ts",
+      "present": true,
+      "sha256": "7f6396f4db31194b8f4ec310ab562837a20542e270b8a151b2aa1dbc646c199d"
+    }
+  ],
+  "workerEntries": [
+    "apps/tally-host/src/specialization/r11/worker/index.ts",
+    "apps/tally-host/src/specialization/r11/worker/process-tree.ts",
+    "apps/tally-host/src/specialization/r11/worker/worker-entry.ts"
+  ],
+  "stageGuard": "R11_RUNTIME_MISSING / R11_INSTALL_MISSING preflight and post-copy check in scripts/v220/package/stage.mjs",
+  "installSmoke": {
+    "command": "node tests/v220/cutover/smoke.mjs",
+    "exitCode": 0,
+    "files": 989,
+    "pin": "578dfd2f9e58a27e45083355b3e6d3ce2a6e719a8cb1d637bcb6f4587857aa15",
+    "restored": true,
+    "driftRefused": true
+  },
+  "missingWorkerPreflight": {
+    "test": "G01 install-manifest + G01-01",
+    "behavior": "preflight and submit refuse with 503 before any domain_attempts/r11_workers row and without creating worker files"
+  }
+}

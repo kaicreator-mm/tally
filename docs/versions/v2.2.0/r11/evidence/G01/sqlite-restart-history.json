@@ -1,0 +1,51 @@
+{
+  "sourceSha": "01278f6811b0ab8f9f0408861f787666121e2045",
+  "sourceTree": "fb185af2a58059fa382a368bb491c59f781e03c4",
+  "runtime": "Node.js v24.21.0, Windows win32 10.0.26300 x64, temporary SQLite Host test store and real createNew/registerRoutes smoke",
+  "cases": [
+    {
+      "case": "G01-01 Host restart reconnect and checkpoint recovery",
+      "observed": {
+        "afterRestart": "attempts=1, state=running, single SUBMIT timeline entry, same worker epoch/identity; no new attempt",
+        "recovery": "cancel -> recover confirmed failed, nextAttempt=2, domain_attempts still 1; explicit resume attempt 2 startStep=1 steps=2 actualSteps=2; checkpoint_consumption=1",
+        "delivery": "deliver persists resultDigest sha256(value) verified; repeated deliver idempotent same deliveryId; after second restart GET shows 1 delivery and attempt complete"
+      }
+    },
+    {
+      "case": "G01-04 fixed train/reload restart",
+      "observed": {
+        "r11_train_runs": "1 row after idempotent repeat; actualSteps=6; resultDigest stable",
+        "afterRestart": "trains=1, deliveries=1; reload after restart returns identical translations/modelDigest"
+      }
+    },
+    {
+      "case": "G01-06 E01 vault restart",
+      "observed": {
+        "afterRestart": "evaluations=1 with same recordDigest/winner; READ_ONLY review ok; FULL_CPU_REPLAY ok; tampered recompute ok=false; evalReevaluate ok; candidate mismatch 409"
+      }
+    },
+    {
+      "case": "G01-07 F01 chat restart",
+      "observed": {
+        "afterRestart": "2 proposals (1 consumed, 1 pending), 1 task receipt autoStart=false, summary text source-attributed",
+        "isolation": "other project/version/user empty; grant write->read denies POST and empties projection; re-grant after revocation epoch bump shows empty chat (no old summaries)"
+      }
+    },
+    {
+      "case": "G01-08 legacy SQLite migration and rollback",
+      "observed": {
+        "legacy": "host-core/1+2, engineering/1, extensions/1, r11-worker/1 rows retained; old domain_plans lock, engineering_outputs body/sha, r11_workers complete row byte-identical",
+        "upgrade": "applied r11-worker/2 (r11_worker_launches) and r11-g01/1 (r11_state, r11_grant_state, r11_plans, r11_attempt_plans, r11_deliveries, r11_eval_records, r11_intakes, r11_chat_states, r11_task_receipts, r11_train_runs)",
+        "lock": "with SDK present R10 previousRegistry lock validates true after migration; rollback copy opens under legacy migration set without r11 tables",
+        "publicRegistration": "registerMigrations() and withCutover([]) both include r11-worker/1, r11-worker/2, r11-g01/1 (31 migrations total)"
+      }
+    },
+    {
+      "case": "Production registerRoutes e2e",
+      "observed": {
+        "createNew": "registerMigrations() with real SDK store; login 200; plan/preflight/submit/observe complete/deliver accepted",
+        "projection": "revision=3, deliveries=1, attempts=1"
+      }
+    }
+  ]
+}

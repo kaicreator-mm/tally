@@ -1,0 +1,6 @@
+[RED-1] minimal missing-worker preflight test before implementation
+command: node --experimental-strip-types --test "tests/v220/nodes/R11/G01/install-manifest.test.mjs"
+exit_code: 1
+tests: 1 discovered / 0 pass / 1 fail / 0 skip
+observed: ERR_MODULE_NOT_FOUND apps/tally-host/src/routes/r11/index.ts
+meaning: the required pre-domain_attempts worker-entry refusal and route contract did not exist yet

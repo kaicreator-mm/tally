@@ -1,0 +1,25 @@
+failures:
+  - id: G01-RED-1
+    phase: minimal RED before any implementation
+    exit_code: 1
+    observed: 1 file / 0 pass / 1 fail; ERR_MODULE_NOT_FOUND apps/tally-host/src/routes/r11/index.ts
+    disposition: expected RED; evidence RED_MINIMAL.txt retained
+  - id: G01-RED-2
+    phase: first full G01 run after initial route wiring
+    exit_code: 1
+    observed: 10 discovered / 5 pass / 5 fail; observe resume 409 (checkpoint not persisted on plan), busy-device submit returned 200 unknown (over-broad 409 catch), test Host ID reset across restart (UNIQUE project_id), legacy fixture missing tables, intake fixture cross-pool duplicates
+    disposition: persisted r11_plans.checkpoint; narrowed 409 conversion to existing attempt rows; persistent test ID counter; explicit legacy DDL; distinct intake fixture rows; all five green with no weakened assertions; RED_LOG.txt retained
+  - id: HOST-TSC-BASELINE
+    phase: apps/tally-host typecheck after pnpm dependency install
+    exit_code: 2
+    observed: 3 errors only in unmodified packages/tally-data-business/src/r11/intake.ts lines 385,656 (noUncheckedIndexedAccess/exactOptionalPropertyTypes); G01 files 0 errors
+    disposition: baseline outside G01 write set; not modified; recorded as blocker in REPORT.md/results.json
+  - id: R11-SOURCE-VERIFY-TIMEOUT
+    phase: full R11 --source verification wrapper
+    exit_code: 2
+    observed: verify.mjs child timeout 180s on combined R11 suite; no G01 assertion failure
+    disposition: G01 focused 11/11 and source-only 11/11 executed directly; recorded TIMEOUT not PASS
+  - id: G01-GREEN
+    phase: final source SHA rerun
+    exit_code: 0
+    observed: G01 11/11; source-only 11/11; E01 24/24; R10 node 36/36; A02 38/38; Web 192/192 + build; runtime gate ok; stage/smoke 989 files; prod e2e PASS

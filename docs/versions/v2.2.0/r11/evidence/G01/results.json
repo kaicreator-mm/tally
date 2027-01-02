@@ -1,0 +1,212 @@
+{
+  "task": "R11-G01",
+  "issue": 794,
+  "claimComment": 8301236153,
+  "baseSha": "aa7f520c732c053df4729938b01bc323e0d81b29",
+  "baseTree": "7b28773c523bdb5fbe8444f7f40d6319a5e3129e",
+  "sourceSha": "01278f6811b0ab8f9f0408861f787666121e2045",
+  "sourceTree": "fb185af2a58059fa382a368bb491c59f781e03c4",
+  "branch": "task/tally-i794-r11-g01-k3",
+  "ads": "4.18.0 2c395c55569fe2edf3f4135f12d3d069e526d0b7",
+  "agentFreedom": "F1_BOUNDED_IMPLEMENTATION",
+  "runtime": "Node.js v24.21.0, npm 11.19.0, pnpm 10.34.5, Python 3.14.6, TypeScript 5.7.2; Windows win32 10.0.26300 x64",
+  "writeSet": [
+    "apps/tally-host/src/routes/engineering.ts",
+    "apps/tally-host/src/routes/index.ts",
+    "apps/tally-host/src/routes/r11/",
+    "apps/tally-host/src/domains/catalog.ts",
+    "apps/tally-host/src/domains/official.ts",
+    "scripts/v220/package/stage.mjs",
+    "tests/v220/nodes/R11/G01/",
+    "docs/versions/v2.2.0/r11/evidence/G01/"
+  ],
+  "changedPaths": [
+    "apps/tally-host/src/routes/index.ts",
+    "apps/tally-host/src/routes/r11/index.ts",
+    "scripts/v220/package/stage.mjs",
+    "tests/v220/nodes/R11/G01/",
+    "docs/versions/v2.2.0/r11/evidence/G01/"
+  ],
+  "results": [
+    {
+      "id": "G01_FOCUSED",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/G01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 11,
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "G01_SOURCE_ONLY",
+      "command": "same suite with apps/tally-host/node_modules and packages/tally-engineering-business/node_modules removed",
+      "exitCode": 0,
+      "discovered": 11,
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "E01_REGRESSION",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/E01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 24,
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_NODE",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_VERIFY",
+      "command": "node scripts/v220/verify.mjs --task R10",
+      "exitCode": 2,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "status": "FAIL_BASELINE_TYPECHECK",
+      "note": "node:test 36/36 pass; apps/tally-host typecheck exit 2 with 3 pre-existing errors in unmodified packages/tally-data-business/src/r11/intake.ts (lines 385,656); 0 errors in G01 files"
+    },
+    {
+      "id": "A02_VERIFY",
+      "command": "node scripts/v220/verify.mjs --task A02",
+      "exitCode": 0,
+      "discovered": 38,
+      "pass": 38,
+      "fail": 0,
+      "skip": 0,
+      "checks": [
+        "node:test 38/38",
+        "packages/tally-contracts test 38/38"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "CONTRACTS_TSC",
+      "command": "tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "HOST_TSC",
+      "command": "tsc --noEmit -p apps/tally-host/tsconfig.json",
+      "exitCode": 2,
+      "status": "FAIL_BASELINE",
+      "note": "only 3 errors in unmodified packages/tally-data-business/src/r11/intake.ts; G01 files 0 errors"
+    },
+    {
+      "id": "WEB_TEST",
+      "command": "pnpm --dir apps/tally-web test",
+      "exitCode": 0,
+      "discovered": 192,
+      "pass": 192,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "WEB_BUILD",
+      "command": "pnpm --dir apps/tally-web run build",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "RUNTIME_GATE",
+      "command": "node scripts/v220/runtime-gate.mjs [--web-dist apps/tally-web/dist]",
+      "exitCode": 0,
+      "ok": true,
+      "findings": [],
+      "status": "PASS"
+    },
+    {
+      "id": "INSTALL_SMOKE",
+      "command": "node tests/v220/cutover/smoke.mjs",
+      "exitCode": 0,
+      "files": 989,
+      "restored": true,
+      "driftRefused": true,
+      "status": "PASS"
+    },
+    {
+      "id": "STAGE_MANIFEST",
+      "command": "node scripts/v220/package/stage.mjs OUT",
+      "exitCode": 0,
+      "files": 989,
+      "requiredR11Present": true,
+      "status": "PASS",
+      "evidence": "install-manifest.json"
+    },
+    {
+      "id": "PROD_E2E",
+      "command": "registerRoutes + real createNew store: login/plan/preflight/submit/observe/deliver",
+      "exitCode": 0,
+      "revision": 3,
+      "deliveries": 1,
+      "attempts": 1,
+      "status": "PASS"
+    },
+    {
+      "id": "R11_VERIFY_SOURCE",
+      "command": "node scripts/v220/verify.mjs --task R11 --source",
+      "exitCode": 2,
+      "status": "TIMEOUT",
+      "note": "full R11 suite exceeded verify.mjs 180s child timeout; not a G01 assertion failure"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "BASELINE_DATA_BUSINESS_TYPECHECK",
+      "severity": "P1_BASELINE_OUTSIDE_WRITE_SET",
+      "detail": "packages/tally-data-business/src/r11/intake.ts(385,42),(385,66),(656,11) fail apps/tally-host strict tsc; file unchanged from base aa7f520; cannot edit outside G01 write set"
+    },
+    {
+      "id": "R11_FULL_SOURCE_TIMEOUT",
+      "severity": "P2",
+      "detail": "verify.mjs --task R11 --source times out at 180s when running the entire R11 suite; G01 focused and E01/R10/A02 counts were executed separately"
+    },
+    {
+      "id": "E01_SPARSE_BRIDGE_CLEANUP",
+      "severity": "P2_FOLLOWUP",
+      "detail": "packages/tally-research-business/src/r11/study-bridge.ts global resolve hook and tally-translation-business reverse re-export remain; .woodpecker/ci.yaml sparse paths not modified (out of G01 write set)"
+    },
+    {
+      "id": "INDEPENDENT_GATES",
+      "severity": "NOT_RUN",
+      "detail": "independent-validator concern review, Woodpecker exact-SHA pipeline, merge and release are NOT_RUN; builder does not self-sign"
+    }
+  ],
+  "independentReview": {
+    "status": "NOT_RUN",
+    "owner": "independent-validator"
+  },
+  "woodpecker": {
+    "status": "NOT_RUN",
+    "note": "pending push/pipeline readback"
+  },
+  "taskLearning": "Wire R11 only through a session-derived single Host route surface; keep the R11 revision per project/version and bump it on every explicit command; check worker-entry existence before recording domain_attempts; persist checkpoint id with the plan attempt so observation reconstructs the exact Attempt request hash; bump grant epoch on revocation/access change so re-grant cannot resurrect old chat/memory; TaskPort creates only task receipts with autoStart=false and never dispatch/attempt rows; keep additive migration IDs public in registerMigrations and stage prechecks.",
+  "sourceFilesGitBlobSha256": {
+    "apps/tally-host/src/routes/index.ts": "a8cff78d531a0467d4c2ca9063ec181f3e6bfb003f8e561723e310b85d74dcf6",
+    "apps/tally-host/src/routes/r11/index.ts": "85e907591fd72c97b05ac2b480aee7ae3e79e63055d99161f4fd753c14553c6e",
+    "scripts/v220/package/stage.mjs": "b2443a392d6f852bc6c04a023aefc94fff7ca3181caca74b4b2d676eb7e99fd0",
+    "tests/v220/nodes/R11/G01/eval-chat.test.mjs": "e51ec35f6a304f0bd254cd94d41bb088a91c8ec6d5f570d83ebe673a307bda06",
+    "tests/v220/nodes/R11/G01/helpers.mjs": "52344b9e36b8b12317a6e84f338ce29021c5676bc14a10bcbf9bb886c42dcc43",
+    "tests/v220/nodes/R11/G01/host-worker.test.mjs": "50a5d71d98ba74015db05120adedd56085a30ed80d34a59494af940e708b548a",
+    "tests/v220/nodes/R11/G01/install-manifest.test.mjs": "51191318a9a8e474b887247fabe63540f1bf841cfe883a7319e6f7fe3ba24821",
+    "tests/v220/nodes/R11/G01/migration-install.test.mjs": "9fa0a865849909b5b03e36ef7ca8e8488d771d231001d968ee75c3cdf1c8294e",
+    "tests/v220/nodes/R11/G01/sqlite-store.mjs": "1bae8fbf3c98da5f470378969a4104610e961c3d9c1577bbe237ce4034783f95",
+    "tests/v220/nodes/R11/G01/stale-revision.test.mjs": "729ad4446ab507d0e5bf446050bb95ff15a59cc1759c2455f507e5caca6e0e43",
+    "tests/v220/nodes/R11/G01/train-intake.test.mjs": "1da98c86dd68b24d1c6d9a193ce5bfff77a164d5c917741e34853a63c980e50d"
+  }
+}
