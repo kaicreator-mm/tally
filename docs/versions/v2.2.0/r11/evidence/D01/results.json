@@ -14,12 +14,16 @@
   "platform": "Windows win32 10.0.26300 x64",
   "results": [
     {"id":"D01_FOCUSED","command":"node --experimental-strip-types --test \"tests/v220/nodes/R11/D01/*.test.mjs\"","exitCode":0,"discovered":9,"pass":9,"fail":0,"skip":0,"status":"PASS"},
+    {"id":"R11_A01_REGRESSION","command":"node --experimental-strip-types --test \"tests/v220/nodes/R11/A01/*.test.mjs\"","exitCode":0,"discovered":24,"pass":24,"fail":0,"skip":0,"status":"PASS"},
+    {"id":"R10_MODEL_REGRESSION","command":"node --experimental-strip-types --test tests/v220/nodes/R10/model.test.mjs","exitCode":0,"discovered":7,"pass":7,"fail":0,"skip":0,"status":"PASS"},
     {"id":"R11_FULL","command":"node scripts/v220/verify.mjs --task R11","exitCode":0,"discovered":33,"pass":33,"fail":0,"skip":0,"a01Tests":24,"d01Tests":9,"contractsTypecheck":"PASS","webDiscovered":184,"webPass":184,"webBuild":"PASS","status":"PASS"},
     {"id":"R10_REGRESSION","command":"node scripts/v220/verify.mjs --task R10","exitCode":0,"discovered":36,"pass":36,"fail":0,"skip":0,"hostTypecheck":"PASS","contractsTypecheck":"PASS","status":"PASS"},
-    {"id":"A02_REGRESSION","command":"node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"","exitCode":0,"discovered":38,"pass":38,"fail":0,"skip":0,"status":"PASS"},
-    {"id":"D01_TYPECHECK","command":"node <existing-typescript>/bin/tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --target ES2022 --module NodeNext --moduleResolution NodeNext packages/tally-model-business/src/r11/index.ts","exitCode":0,"status":"PASS","tool":"TypeScript 5.7.2 reused from shared worktree; no dependency or lockfile change"},
+    {"id":"GENERIC_CI","command":"node scripts/v220/verify.mjs --ci","exitCode":0,"publicGroups":15,"r11Discovered":33,"r11Pass":33,"a02Discovered":38,"a02Pass":38,"reason":"CI_SOURCE_CHECKS_PASSED","status":"PASS"},
+    {"id":"D01_TYPECHECK","command":"node apps/tally-host/node_modules/typescript/bin/tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --target ES2022 --module NodeNext --moduleResolution NodeNext --forceConsistentCasingInFileNames packages/tally-model-business/src/r11/index.ts","exitCode":0,"status":"PASS","tool":"TypeScript 5.7.2; no dependency or lockfile change"},
+    {"id":"PYTHON_SYNTAX","command":"python -I -B -c \"<ast.parse for each of the four D01 Python files>\"","exitCode":0,"discovered":4,"pass":4,"status":"PASS"},
     {"id":"RUNTIME_GATE","command":"npm run verify:runtime","exitCode":0,"ok":true,"findings":[],"status":"PASS"},
-    {"id":"WEB_TEST","command":"npm --prefix apps/tally-web test","exitCode":0,"discovered":184,"pass":184,"fail":0,"skip":0,"status":"PASS"}
+    {"id":"R11_PLAN","command":"node docs/versions/v2.2.0/r11/verify.mjs && node docs/versions/v2.2.0/r11/verify-native.mjs","exitCode":0,"tasks":13,"edges":17,"requirements":6,"paths":57,"status":"PASS"},
+    {"id":"TASK_CHECK","command":"<workspace-tools>/task-check.sh <worktree>","exitCode":0,"status":"PASS_WITH_UNDEFINED_ROOT_SCRIPTS_SKIPPED","reason":"root package declares no lint/typecheck/test scripts; each skip was printed"}
   ],
   "backendReceipt": {
     "model": "model_cpu.py",
@@ -36,7 +40,11 @@
   },
   "receipts": ["mapping-receipt.json","resume-reload-receipt.json"],
   "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml",
-  "physical": {"status":"NOT_RUN","reason":"micro CPU synthetic fixture only; no GPU, real Hy-MT3 1.8B weights, real translation quality or V100 recovery"},
+  "physical": {
+    "cpuFixture": {"status":"PASS","reason":"synthetic two-row FIT / one-row DEV; six steps, step-3 checkpoint, exact continuous/resumed and independent reload comparison"},
+    "gpu": {"status":"NOT_RUN","reason":"no GPU/CUDA invocation, real Hy-MT3 1.8B weights, real translation quality, device queue or V100 recovery"}
+  },
+  "woodpecker": {"sourcePipeline":1169,"sourceSha":"3df15295352e1a46ee041246480b99c572472932","status":"PASS","observedAt":"2027-01-02T03:46:20Z","url":"https://ci.kaicreator.com/repos/12/pipeline/1169/1","evidencePipeline":"NOT_RUN at pack generation"},
   "independentReview": {"status":"PENDING","reason":"Draft PR #802 requires independent exact-SHA review; builder does not self-sign"},
-  "taskLearning": "Keep a strict RunSpec/checkpoint adapter layer over the fixed worker; bind ordered sampling in recipe digest and checkpoint cursor; verify ordered shard digests/sizes and the fixed worker pin before resume; reload in an independent process with explicit DEV provenance."
+  "taskLearning": "Keep a strict RunSpec/checkpoint adapter layer over the fixed worker; bind ordered sampling in recipe digest and checkpoint cursor; verify ordered shard digests/sizes and the fixed worker pin before resume; reload in an independent process with explicit DEV provenance. Record stateless optimizer/RNG semantics honestly and keep wrong-directory zero discovery separate from product results."
 }

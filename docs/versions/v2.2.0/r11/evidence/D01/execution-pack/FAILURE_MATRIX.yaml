@@ -1,38 +1,54 @@
 failures:
+  - id: D01-HARNESS-CWD
+    phase: initial test discovery
+    exit_code: 0
+    observed: invoked from the session directory rather than the assigned worktree; 0 discovered / 0 pass; explicitly not counted as PASS
+    disposition: reran the identical glob from the assigned worktree
   - id: D01-RED-0
-    phase: initial tests before implementation
+    phase: before implementation
+    exit_code: 1
+    observed: 0 pass / 5 fail plus the mapping file failure; r11/index.ts and train/entry.py did not exist
+    disposition: expected RED; implemented only the bounded mapper and fixed-worker adapter
+  - id: D01-RED-1
+    phase: first implementation
+    exit_code: 1
+    observed: 2 pass / 4 fail; resume compared a full 64-character sampling digest with its 16-character cursor prefix
+    disposition: compared the exact step plus the committed 16-character prefix; focused recovery 4/4 then passed
+  - id: D01-TSC-RED
+    phase: first TypeScript check
     exit_code: 2
-    observed: >-
-      entry.py absent (python could not open the file), r11/index.ts absent (mapping import failed);
-      the four training behavior tests failed with the absent entry and mapping tests failed at import.
-      No test was counted as passed at this stage.
-    disposition: expected RED; implemented the RunSpec mapper and fixed-worker adapter inside the granted write set
+    observed: TS2775 at assertion call sites because the assertion helper lacked an explicit callable type annotation
+    disposition: annotated the helper signature without changing runtime behavior; typecheck exit 0
+  - id: D01-R10-DEPENDENCY-RED
+    phase: R10 model regression
+    exit_code: 1
+    observed: test file failed before discovery because @kaicreator/domain-harness was absent
+    disposition: used pnpm with the existing package locks; no dependency declaration or lockfile change
+  - id: D01-PNPM-VENDOR-RED
+    phase: dependency preparation
+    exit_code: 127
+    observed: ignored dist/vendor DomainHarness tarball was absent in this fresh worktree
+    disposition: reused the existing exact 0.11.11 core tarball, SHA-256 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3, and verified its lock SHA-512 before installation
+  - id: D01-R10-TYPECHECK-RED
+    phase: first full R10 verification
+    exit_code: 2
+    observed: R10 36/36 and Host typecheck passed, but contracts tsc was not installed; aggregate was not called green
+    disposition: installed contracts TypeScript 5.7.2 with pnpm --no-lockfile and reran the full command to exit 0
   - id: D01-PARTIAL-GREEN
-    phase: archived session partial implementation
+    phase: intermediate adapter audit
     exit_code: 0
-    observed: >-
-      6 tests discovered / 6 passed after the first adapter implementation; audit then found the backend
-      receipt did not bind the worker file digest, environment digest or Python version, and reload receipt
-      lacked base/tokenizer fields, and negative coverage lacked fit/DEV/scheduler/RNG content and reload tamper.
-    disposition: added workerDigest/environmentDigest/recovery to the backend receipt, base/tokenizer/adapter
-      to reload output, and three further tests; no existing assertion was weakened
+    observed: 6 tests passed, but the backend/reload receipts and fit/DEV/scheduler/RNG/reuse/tamper negatives were incomplete
+    disposition: bound worker/environment/Python identity, added reload base/tokenizer/adapter and expanded to nine tests without weakening assertions
+  - id: D01-SHA256-CWD
+    phase: first evidence digest verification
+    exit_code: 1
+    observed: sha256sum -c was invoked inside evidence/D01 although entries are repository-root-relative; 10 files could not be read
+    disposition: reran from the repository root after regenerating SHA256SUMS
   - id: D01-GREEN
-    phase: final local rerun
+    phase: final local rerun at source SHA 3df15295352e1a46ee041246480b99c572472932
     exit_code: 0
-    observed: >-
-      D01 9/9, R11 full 33/33 plus contracts typecheck and Web 184/184 plus production build,
-      R10 36/36 plus Host/Contracts typecheck, A02 38/38, runtime gate ok=true with no findings.
-    disposition: PASS for the stated local Windows Node 24 / Python 3.14.6 fixture tuples only
-  - id: D01-DEPENDENCY-SETUP
-    phase: local regression dependency setup
-    exit_code: 0
-    observed: >-
-      Fresh worktree had no node_modules and no vendor tarball; pinned Domain Harness core
-      0.11.11 tarball SHA-256 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3 was
-      reused from the existing sibling worktree into ignored dist/vendor paths, then installed with pnpm
-      offline from the local store. pnpm created pnpm-lock.yaml files despite --lockfile=false; they were
-      removed and no package-lock.json was changed.
-    disposition: runtime dependencies available for regression; lockfiles unchanged; no dependency committed
+    observed: D01 9/9, R11 33/33, R10 36/36, Web 184/184, generic CI and runtime gate passed
+    disposition: PASS only for the recorded local tuples; source Woodpecker #1169 was independently read back as success at 2027-01-02T03:46:20Z
 notes:
   - No test was skipped or deleted to reach green.
   - Physical GPU/1.8B, installed Host/browser and independent review are NOT_RUN by this builder.

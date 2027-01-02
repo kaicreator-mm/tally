@@ -2,7 +2,7 @@
 
 | Path | Responsibility |
 |---|---|
-| `packages/tally-model-business/src/r11/index.ts` | `FIXED_CPU_BACKEND` identity and `createFixedTrainingRequest`: maps RunSpec/recipe/FIT-batch to the fixed worker request, checks RunSpec runLock digest and recipe digest, pins base/tokenizer/adapter/precision, freezes sampling order by ordered FIT IDs, validates FIT/DEV/RETENTION direction consistency and supervised token bounds |
+| `packages/tally-model-business/src/r11/index.ts` | `FIXED_CPU_BACKEND` identity and `createFixedTrainingRequest`: maps the locked RunSpec/recipe/FIT-batch to the fixed worker request, checks recipe digest, pins base/tokenizer/adapter/precision, freezes sampling order by ordered FIT IDs, validates FIT/DEV/RETENTION direction consistency and supervised token bounds; Python recomputes runLock before dispatch |
 | `apps/tally-host/src/specialization/r11/train/fixed.py` | RunSpec runLock validation, fixed worker request dispatch through `worker.process("cpu-fit", ...)`, atomic checkpoint directory (`weights-0.json`, `weights-1.json`, `state.json`, `optimizer.json`, `scheduler.json`, `rng.json`, `checkpoint.json`), A01 Checkpoint manifest/pins, resume validation and rejection, backend receipt |
 | `apps/tally-host/src/specialization/r11/train/entry.py` | JSON stdin/stdout isolated Python entry (`python -I -B`) for `train` |
 | `apps/tally-host/src/specialization/r11/train/reload.py` | Separate-process `score-dev` reload via `worker.process`, deterministic fixture decoding from the saved adapter alphabet/weights, returns comparable translations, score, model digest, base/tokenizer receipt |
