@@ -1,5 +1,6 @@
 {
   "source": "synthetic bilingual fixtures; recompute differences shown as field lists",
+  "read_only_scope": "READ_ONLY verifies sealed self-consistency, pins and optional external recordDigest/differenceDigest pins; it does not re-derive per-arm outputs from raw inputs or prove absence of coordinated re-sealing without external pins",
   "read_only": {
     "recompute": "READ_ONLY",
     "inputDigest": null,
@@ -112,6 +113,9 @@
       ],
       "compare": null
     },
+    "candidate_purpose_bogus": {
+      "error": "candidate.artifact.purpose"
+    },
     "sealed_pin_rejection": {
       "error": "pins.retention"
     },
@@ -120,6 +124,21 @@
     },
     "unknown_top_level_input": {
       "error": "$"
+    },
+    "unknown_record_field_recompute": {
+      "ok": false,
+      "differences": [
+        "record"
+      ],
+      "compare": null
+    },
+    "reference_pins": {
+      "ok": true,
+      "differences": [
+        "pins-ok=true",
+        "bad-diff=false",
+        "bad-compare=null"
+      ]
     },
     "deep_copy_review": {
       "ok": true,
@@ -131,7 +150,10 @@
       "ok": false,
       "differences": [
         "winner=INCOMPLETE",
-        "reason=MISSING_ARM"
+        "reason=MISSING_ARM",
+        "qualityDenominator=2",
+        "scoredPairs=1",
+        "meanScoredDelta=8"
       ]
     },
     "degradation": {
@@ -167,7 +189,9 @@
       "differences": [
         "denominator=4",
         "qualityDenominator=2",
+        "scoredPairs=1",
         "scored={\"baseline\":2,\"candidate\":1}",
+        "meanScoredDelta=8",
         "candidateFailed=1",
         "rate=0.25",
         "ms=15",

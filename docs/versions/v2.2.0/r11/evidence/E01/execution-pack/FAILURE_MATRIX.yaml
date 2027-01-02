@@ -38,9 +38,14 @@ failures:
     phase: independent review FAIL
     exit_code: 0
     observed: reviewer reported P1-1 shallow copy mutation of sealed review, P1-2 reevaluate only locked candidate, P1-3 differenceDigest omitted candidate artifact and inputDigest, plus P2 maxFailures STOPPED, failed denominator/ms-mib, retention regression promotion block, SEALED_TEST/FIT rejection and DEV/RETENTION pin binding, failed outcome compare null, unknown top-level rejection, metricDigest missingTerms
-    disposition: all findings fixed within write set with new counterexamples; E01 23/23, A01 24/24, A02 38/38, R10 36/36, sparse R11 47/47; see INDEPENDENT_REVIEW_REMEDIATION.md; re-review pending
+    disposition: all findings fixed within write set with new counterexamples; at that stage E01 23/23 and sparse R11 47/47, then incremental items raised E01 to 24/24 and sparse R11 to 48/48; see INDEPENDENT_REVIEW_REMEDIATION.md; final re-review pending
+  - id: REVIEW-INCREMENTAL-ITEMS
+    phase: incremental re-review (P0/P1=0, remaining items)
+    exit_code: 0
+    observed: scored mean vs fixed denominator naming, results business typecheck command exit 2, recompute unknown top-level record fields, candidate purpose whitelist, external digest pins / narrow READ_ONLY wording, G01 hook layering follow-up
+    disposition: renamed meanScoredDelta with scoredPairs, recorded reproducible --types node --typeRoots command, added recompute shape rejection, candidate purpose whitelist, reference recordDigest/differenceDigest pins and G01 follow-up record; E01 24/24, sparse R11 48/48, verify --ci CI_SOURCE_CHECKS_PASSED; final re-review pending
   - id: E01-CI-GREEN
     phase: post-1172 remediation
     exit_code: 0
-    observed: sparse-checkout E01 23/23 and sparse R11 source verify 47/47 SOURCE_CHECKS_PASSED; full-checkout E01 23/23, A01 24/24, A02 38/38, R10 36/36; typechecks exit 0; Refs #792 trailer present on HEAD
+    observed: sparse-checkout E01 24/24 and sparse R11 source verify 48/48 SOURCE_CHECKS_PASSED; full-checkout E01 24/24, A01 24/24, A02 38/38, R10 36/36, verify --ci CI_SOURCE_CHECKS_PASSED; typechecks exit 0; Refs #792 trailer present on HEAD
     disposition: PASS locally for the stated tuples; Woodpecker rerun pending, not inferred

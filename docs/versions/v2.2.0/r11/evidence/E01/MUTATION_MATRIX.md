@@ -27,3 +27,7 @@ Synthetic bilingual zh-my / my-zh fixtures; source commit `baf8a85e`. All rows a
 | D2 full locks | Score drift, baseline, protocol, order, budget, environment, pin changes | `ok:false`, `record:null`, `compare:null`; candidate artifact/runLock swap throws `CANDIDATE_MISMATCH` | `eval.test.mjs`, `vault.test.mjs`, `recompute-diff.json` |
 | Unknown fields | Extra input/record/pin/failure-run keys | Freeze throws; review returns `ok:false`/compare null | `eval.test.mjs`, `recompute-diff.json` |
 | metricDigest missingTerms | Change output term or reseal row missingTerms | Missing-term freeze changes metricDigest; resealed term tamper fails review | `eval.test.mjs` |
+| Scored mean denominator | Failed/missing rows vs scored pairs | `meanScoredDelta` covers `scoredPairs` only; `qualityDenominator` stays fixed total; scored mean null when no scored pairs | `eval.test.mjs`, `translation.test.mjs`, `paired-table.json` |
+| Candidate purpose whitelist | Purpose BOGUS/SEALED_TEST/FIT | Freeze rejects; TRAIN/DEV/CANDIDATE accepted | `eval.test.mjs`, `recompute-diff.json` |
+| Unknown record fields in recompute | Extra or missing top-level record key | Recompute returns `ok:false`, `compare:null`, differences `record` | `eval.test.mjs`, `recompute-diff.json` |
+| External digest pins | Mismatched `recordDigest` or `differenceDigest` reference | Review returns `ok:false`, `compare:null`; matching pins succeed | `eval.test.mjs`, `vault.test.mjs`, `recompute-diff.json` |

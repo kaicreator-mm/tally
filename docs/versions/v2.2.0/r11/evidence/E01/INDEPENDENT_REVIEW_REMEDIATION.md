@@ -1,7 +1,8 @@
 # R11-E01 Independent Review FAIL Remediation
 
 - Independent review verdict: FAIL on PR #803 (source `baf8a85e` / CI fix `e327b7c2` state).
-- Remediation source commit: `e1e0f789531022944558a5f2b07be8aef2adb396` / tree `914c801d5718b76d66d4011ab1e94df97bde11c1`.
+- First remediation source commit: `e1e0f789531022944558a5f2b07be8aef2adb396` / tree `914c801d5718b76d66d4011ab1e94df97bde11c1`.
+- Incremental re-review remediation source commit: `d7e211ae07dce49dc5802b84f4c141a936b3321b` / tree `7f8ddcca11e5e524cb06d01a5b427f100e444c02`.
 - All changes remain inside the E01 write set; no merge or self-signed acceptance.
 
 ## P1 findings resolved
@@ -24,16 +25,29 @@
 | Unknown top-level fields rejected | Input, record, pins, retention, environment, budget, reference and failure-run key sets are exact; unknown fields fail closed | unknown-field assertions in `eval.test.mjs`, `recompute-diff.json` |
 | metricDigest misses missingTerms | Both per-direction arm metric digests and top-level arm metric digests include ordered `missingTerms`; resealed term tampering fails review | metricDigest test in `eval.test.mjs` |
 
+## Incremental re-review items (P0/P1=0)
+
+| Item | Remediation | Counterexample |
+|---|---|---|
+| 1 meanDelta vs qualityDenominator mismatch | Renamed to `meanScoredDelta` with explicit `scoredPairs`; `qualityDenominator` remains the fixed total sample denominator; documented in paired table and evidence | scored/denominator assertions in `eval.test.mjs`/`translation.test.mjs`; `paired-table.json` and `recompute-diff.json` |
+| 2 results E01_BUSINESS_TYPECHECK command exit 2 | Recorded the actual reproducible command with `--types node --typeRoots packages/tally-engineering-business/node_modules/@types` and all four R11 business source files; rerun exit 0 | `results.json`, `TEST_MATRIX.yaml`, `REPORT.md` |
+| 3 recomputeEvaluation unknown top-level fields | `recordShapeProblems` rejects missing/extra top-level record keys before diffing; `ok:false`, `compare:null`, difference `record` | unknown/missing record field test in `eval.test.mjs`; `recompute-diff.json` |
+| 4 candidate.artifact.purpose whitelist | Candidate artifact purpose must be in `TRAIN`/`DEV`/`CANDIDATE`; SEALED_TEST/FIT/BOGUS rejected | purpose whitelist test in `eval.test.mjs`; `recompute-diff.json` |
+| 5 external digest pins and narrowed READ_ONLY | `EvaluationReference` accepts `recordDigest`/`differenceDigest` pins in addition to protocol/candidate; vault.review passes reference through; READ_ONLY wording narrowed in evidence to sealed self-consistency + optional external pins | reference pin tests in `eval.test.mjs`/`vault.test.mjs`; `recompute-diff.json` |
+| G01 follow-up | Recorded: remove sparse `study-bridge.ts` global resolve hook and reverse `tally-translation-business/src/r11` re-export layering once `.woodpecker/ci.yaml` sparse includes `packages/tally-translation-business` | `REPORT.md`, `results.json` followups, `IMPLEMENTATION_MAP.md` |
+
 ## Verification after review remediation
 
 | Check | Result |
 |---|---|
-| E01 focused (full checkout) | 23/23 pass, exit 0 |
+| E01 focused (full checkout) | 24/24 pass, exit 0 |
 | A01 regression | 24/24 pass, exit 0 |
 | A02 contracts | 38/38 pass, exit 0 |
 | R10 regression | 36/36 pass, exit 0 |
-| `node scripts/v220/verify.mjs --task R10` | `SOURCE_CHECKS_PASSED` |
-| Sparse-checkout `verify('R11', sparseDir, node, {source:true})` | 47/47 pass, `SOURCE_CHECKS_PASSED` |
+| `node scripts/v220/verify.mjs --task R10` | `SOURCE_CHECKS_PASSED`, 36/36 |
+| `node scripts/v220/verify.mjs --ci` | `CI_SOURCE_CHECKS_PASSED`, exit 0, R11 48/48 |
+| `npm run verify:runtime` | `ok=true, findings=[]` |
+| Sparse-checkout `verify('R11', sparseDir, node, {source:true})` | 48/48 pass, `SOURCE_CHECKS_PASSED` |
 | Host / Contracts / R11 business strict TypeScript | exit 0 |
 | `Refs: #792` trailer on HEAD | present |
 

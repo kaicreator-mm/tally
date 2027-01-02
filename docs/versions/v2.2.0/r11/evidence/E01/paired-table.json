@@ -30,6 +30,7 @@
     "dev": "COMPLETE",
     "retention": "COMPLETE"
   },
+  "meanNote": "meanScoredDelta is the mean over scoredPairs only; qualityDenominator is the fixed total sample denominator",
   "failureDenominator": 4,
   "failures": {
     "baseline": 0,
@@ -65,7 +66,8 @@
       "verdict": "CANDIDATE",
       "reason": null,
       "eligible": true,
-      "meanDelta": 7.5,
+      "scoredPairs": 2,
+      "meanScoredDelta": 7.5,
       "qualityDenominator": 2,
       "scoredSamples": {
         "baseline": 2,
@@ -131,7 +133,8 @@
       "verdict": "CANDIDATE",
       "reason": null,
       "eligible": true,
-      "meanDelta": 7.5,
+      "scoredPairs": 2,
+      "meanScoredDelta": 7.5,
       "qualityDenominator": 2,
       "scoredSamples": {
         "baseline": 2,
@@ -199,7 +202,8 @@
       "verdict": "CANDIDATE",
       "reason": null,
       "eligible": true,
-      "meanDelta": 8,
+      "scoredPairs": 1,
+      "meanScoredDelta": 8,
       "qualityDenominator": 1,
       "scoredSamples": {
         "baseline": 1,
@@ -244,7 +248,8 @@
       "verdict": "CANDIDATE",
       "reason": null,
       "eligible": true,
-      "meanDelta": 8,
+      "scoredPairs": 1,
+      "meanScoredDelta": 8,
       "qualityDenominator": 1,
       "scoredSamples": {
         "baseline": 1,
@@ -347,7 +352,7 @@
     ],
     "winner": "CANDIDATE",
     "recompute": "FULL_CPU_REPLAY",
-    "differenceDigest": "23d76b23d401a09ef0c0d3bdc4b56ab80137bd3c89157fc566a92d0fd65dca88",
+    "differenceDigest": "d1220215ba460abb6af3c3f83ab578894ca94cd2800ada76bd54167fee281df1",
     "incompleteReason": null
   },
   "review": {

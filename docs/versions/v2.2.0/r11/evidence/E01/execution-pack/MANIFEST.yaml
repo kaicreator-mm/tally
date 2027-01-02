@@ -12,10 +12,10 @@ generated_by: zcode:tally-r11-e01-builder-k3
 generated_at: 2027-01-02T03:43:58Z
 remediated_at: 2027-01-02T03:57:28Z
 ci_failure_retained: woodpecker-1172
-remediation_source_sha: e1e0f789531022944558a5f2b07be8aef2adb396
+remediation_source_sha: d7e211ae07dce49dc5802b84f4c141a936b3321b
 independent_review_remediation: INDEPENDENT_REVIEW_REMEDIATION.md
 ci_remediation: CI_REMEDIATION.md
-remediation_source_tree: 914c801d5718b76d66d4011ab1e94df97bde11c1
+remediation_source_tree: 7f8ddcca11e5e524cb06d01a5b427f100e444c02
 dependency_completion:
   - task: R11-A01
     issue: 788
