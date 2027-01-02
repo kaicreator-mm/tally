@@ -38,8 +38,20 @@ Runtime: Node 24.21.0, npm 11.19.0, pnpm 10.34.5, Windows 10.0.26300 x64; Linux 
 - `execution-pack/`: JIT six-file pack.
 - `results.json`; `SHA256SUMS`.
 
+## Independent review and CI status
+
+- Third-round independent review of source `cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885` / tree `dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d`: **PASS**, P0/P1/P2 = 0, P3 = 4 non-blocking (independent reviewer verdict; not self-signed by the builder).
+- Woodpecker #1188 on head `6105e0eb38b8d1fa5c82eb2ae7a7dc0fce011d00`: **CANCELED** — recorded as non-PASS (https://ci.kaicreator.com/repos/12/pipeline/1188/1). Historical #1174 FAIL remains retained in `FAILURE_MATRIX.yaml`/`ci-1174-failure.txt`.
+- This final evidence-only commit is pushed to trigger a fresh exact-SHA pipeline; pipeline cancellation is never reported as PASS.
+
+| Review / CI item | Result | Notes |
+|---|---|---|
+| Independent review round 3 (`cec5fa0c`) | PASS | P0/P1/P2=0, P3=4 non-blocking; independent verdict, not self-signed |
+| Woodpecker #1188 (`6105e0eb`) | CANCELED_NOT_PASS | canceled is not PASS; fresh pipeline triggered by this evidence commit |
+| Woodpecker #1174 (`727682c3`) | FAIL_RETAINED | source-only CI missing Host SDK; fixed and retained in history |
+
 ## Scope and limitations
 
-CPU fixture and temporary SQLite only; real OS process tree for Linux /proc and Windows CIM. Cross-host arbitration and GPU/training remain outside this task. Independent review and exact-SHA Woodpecker remain pending; this report does not self-sign independent acceptance or Release PASS.
+CPU fixture and temporary SQLite only; real OS process tree for Linux /proc and Windows CIM. Cross-host arbitration and GPU/training remain outside this task. This report does not self-sign the independent verdict or Release PASS; exact-SHA Woodpecker remains to be re-read on the fresh pipeline.
 
 TASK_LEARNING: A launch receipt failure is not proof of process death—discover live OS-birth-verified identity and verify the real tree before releasing a device. Never short-circuit terminal rows without checking OS evidence; keep schema additive with new migration IDs; authorization must precede any in-flight observation window.
