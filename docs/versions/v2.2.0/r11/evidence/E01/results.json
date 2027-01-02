@@ -5,8 +5,10 @@
   "branch": "task/tally-i792-r11-e01-k3",
   "baseSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
   "baseTree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
-  "sourceSha": "baf8a85ecca453d47266a920c474ae3f73d7982f",
-  "sourceTree": "49165b635f1ffa88ba30a520a9e7951e8ac0af37",
+  "initialSourceSha": "baf8a85ecca453d47266a920c474ae3f73d7982f",
+  "initialSourceTree": "49165b635f1ffa88ba30a520a9e7951e8ac0af37",
+  "sourceSha": "e1e0f789531022944558a5f2b07be8aef2adb396",
+  "sourceTree": "914c801d5718b76d66d4011ab1e94df97bde11c1",
   "dependencies": [
     {
       "task": "R11-A01",
@@ -29,25 +31,172 @@
     "ads": "2c395c55569fe2edf3f4135f12d3d069e526d0b7"
   },
   "results": [
-    {"id": "E01_FOCUSED", "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/E01/*.test.mjs\"", "exitCode": 0, "discovered": 19, "pass": 19, "fail": 0, "skip": 0, "status": "PASS"},
-    {"id": "A01_REGRESSION", "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/A01/*.test.mjs\"", "exitCode": 0, "discovered": 24, "pass": 24, "fail": 0, "skip": 0, "status": "PASS"},
-    {"id": "A02_REGRESSION", "command": "node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"", "exitCode": 0, "discovered": 38, "pass": 38, "fail": 0, "skip": 0, "status": "PASS"},
-    {"id": "R10_REGRESSION", "command": "node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"", "exitCode": 0, "discovered": 36, "pass": 36, "fail": 0, "skip": 0, "status": "PASS", "repair": "Installed pinned Domain Harness 0.11.11 tarball into Host/Engineering with pnpm after dependency-missing RED"},
-    {"id": "R10_VERIFY", "command": "node scripts/v220/verify.mjs --task R10", "exitCode": 0, "discovered": 36, "pass": 36, "fail": 0, "skip": 0, "reason": "SOURCE_CHECKS_PASSED", "status": "PASS", "repair": "Installed existing typescript 5.7.2 in contracts via pnpm after missing tsc RED; no lockfile changes"},
-    {"id": "HOST_TYPECHECK", "command": "node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p apps/tally-host/tsconfig.json", "exitCode": 0, "status": "PASS"},
-    {"id": "CONTRACTS_TYPECHECK", "command": "node packages/tally-contracts/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json", "exitCode": 0, "status": "PASS"},
-    {"id": "E01_BUSINESS_TYPECHECK", "command": "node packages/tally-engineering-business/node_modules/typescript/bin/tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --forceConsistentCasingInFileNames packages/tally-research-business/src/r11/index.ts packages/tally-translation-business/src/r11/index.ts", "exitCode": 0, "status": "PASS"},
-    {"id": "EVIDENCE_GENERATION", "command": "node --experimental-strip-types <synthetic evidence generator>", "exitCode": 0, "status": "PASS", "artifacts": ["paired-table.json", "recompute-diff.json"]}
+    {
+      "id": "E01_FOCUSED",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/E01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 23,
+      "pass": 23,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "A01_REGRESSION",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/A01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 24,
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "A02_REGRESSION",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 38,
+      "pass": 38,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_REGRESSION",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS",
+      "repair": "Installed pinned Domain Harness 0.11.11 tarball into Host/Engineering with pnpm after dependency-missing RED"
+    },
+    {
+      "id": "R10_VERIFY",
+      "command": "node scripts/v220/verify.mjs --task R10",
+      "exitCode": 0,
+      "discovered": 36,
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "reason": "SOURCE_CHECKS_PASSED",
+      "status": "PASS",
+      "repair": "Installed existing typescript 5.7.2 in contracts via pnpm after missing tsc RED; no lockfile changes"
+    },
+    {
+      "id": "HOST_TYPECHECK",
+      "command": "node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p apps/tally-host/tsconfig.json",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "CONTRACTS_TYPECHECK",
+      "command": "node packages/tally-contracts/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "E01_BUSINESS_TYPECHECK",
+      "command": "node packages/tally-engineering-business/node_modules/typescript/bin/tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --forceConsistentCasingInFileNames packages/tally-research-business/src/r11/index.ts packages/tally-translation-business/src/r11/index.ts",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "EVIDENCE_GENERATION",
+      "command": "node --experimental-strip-types <synthetic evidence generator>",
+      "exitCode": 0,
+      "status": "PASS",
+      "artifacts": [
+        "paired-table.json",
+        "recompute-diff.json"
+      ]
+    },
+    {
+      "id": "SPARSE_E01",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/E01/*.test.mjs\" (sparse clone path set)",
+      "exitCode": 0,
+      "discovered": 23,
+      "pass": 23,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS",
+      "note": "simulated CI sparse checkout without packages/tally-translation-business"
+    },
+    {
+      "id": "SPARSE_R11_VERIFY",
+      "command": "node scripts/v220/verify.mjs --task R11 --source (on simulated sparse checkout)",
+      "exitCode": 0,
+      "discovered": 47,
+      "pass": 47,
+      "fail": 0,
+      "skip": 0,
+      "reason": "SOURCE_CHECKS_PASSED",
+      "status": "PASS"
+    },
+    {
+      "id": "EXACT_SOURCE_REFS",
+      "command": "git log -1 --format=%B HEAD | grep -qi '^Refs:'",
+      "exitCode": 0,
+      "status": "PASS",
+      "note": "trailer added to remediation source and evidence commits"
+    },
+    {
+      "id": "TRANSLATION_REEXPORT",
+      "command": "node --experimental-strip-types -e <translation subpath re-export check>",
+      "exitCode": 0,
+      "status": "PASS",
+      "note": "evaluateDirections/termGaps identical references; directions=['zh-my','my-zh']"
+    },
+    {
+      "id": "CI_LOCAL",
+      "command": "node scripts/v220/verify.mjs --ci",
+      "exitCode": 0,
+      "reason": "CI_SOURCE_CHECKS_PASSED",
+      "status": "PASS",
+      "note": "R11 47/47; A01 39/39; A02 38/38; A03 23/23; R8 5/5; W01-W10 all pass after pnpm hoisted web dependency install without lockfile change"
+    },
+    {
+      "id": "RUNTIME_GATE",
+      "command": "npm run verify:runtime",
+      "exitCode": 0,
+      "ok": true,
+      "findings": [],
+      "status": "PASS"
+    }
   ],
-  "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml",
-  "physical": {"status": "NOT_RUN", "reason": "pure CPU concern on synthetic fixtures; no GPU, real model quality, browser or installation claim"},
-  "independentReview": {"status": "NOT_RUN", "pending": true, "note": "implementer does not self-sign; independent reviewer must record exact-SHA findings separately"},
-  "woodpecker": {"status": "NOT_RUN", "note": "no exact-SHA pipeline result recorded at source commit time"},
+  "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml; CI_REMEDIATION.md",
+  "physical": {
+    "status": "NOT_RUN",
+    "reason": "pure CPU concern on synthetic fixtures; no GPU, real model quality, browser or installation claim"
+  },
+  "independentReview": {
+    "status": "FAILED_REMEDIATED_PENDING_REREVIEW",
+    "findings": {
+      "P1": 3,
+      "P2": 7
+    },
+    "remediation": "INDEPENDENT_REVIEW_REMEDIATION.md",
+    "remediationSha": "e1e0f789531022944558a5f2b07be8aef2adb396",
+    "note": "P1-1 deep copy, P1-2 full reevaluate locks, P1-3 differenceDigest candidate artifact/inputDigest, P2 maxFailures STOPPED/failure denominator+ms mib/retention regression/pins/compare null/unknown fields/metricDigest missingTerms addressed; re-review PENDING; implementer does not self-sign"
+  },
+  "woodpecker": {
+    "status": "FAILED_PIPELINE_REMEDIATED_PENDING_RERUN",
+    "pipeline": 1172,
+    "failedSha": "51377ed65b25c5827ed029ec12f77df96a972fc7",
+    "remediationSha": "e1e0f789531022944558a5f2b07be8aef2adb396",
+    "rootCauses": [
+      "CI_REFS_TRAILER_MISSING_ON_HEAD at exact-source",
+      "sparse checkout omitted packages/tally-translation-business causing ERR_MODULE_NOT_FOUND in R11 E01 tests"
+    ],
+    "note": "local reproduction and sparse verify PASS recorded in CI_REMEDIATION.md; rerun result not inferred"
+  },
   "p2Limitations": [
     "Synthetic declared per-sample metrics; chrF++/COMET computation and real model quality remain I01/I02/G01",
     "FULL_CPU_REPLAY requires authorized raw input; READ_ONLY review verifies seals/consistency without re-deriving outputs",
     "Host route/worker/UI wiring excluded from write set and belongs to G01",
-    "Independent review and Woodpecker pending"
+    "Sparse CI relies on study-bridge leaf fallback; durable ci.yaml sparse addition is outside E01 write set",
+    "Independent re-review and Woodpecker rerun pending after remediation"
   ],
-  "taskLearning": "Bind both arms, retention, order and protocol into one difference digest; derive winner from direction verdicts; separate raw-input FULL_CPU_REPLAY from no-input READ_ONLY; retain failed samples in the denominator with separate failure rate; pin D2 re-evaluation to the same actual candidate artifact and runLock."
+  "taskLearning": "Bind both arms, retention, order, protocol, DEV/RETENTION pins, candidate artifact and inputDigest into one difference digest; derive winner from direction verdicts; separate raw-input FULL_CPU_REPLAY from no-input READ_ONLY; retain failed samples in the denominator with empty translation digest and real ms/mib; lock baseline/protocol/order/budget/environment on D2 re-evaluation; deep-copy read-only results."
 }

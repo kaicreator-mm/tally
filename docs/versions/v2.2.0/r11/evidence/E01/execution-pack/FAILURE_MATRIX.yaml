@@ -1,4 +1,14 @@
 failures:
+  - id: CI-1172-REFS
+    phase: Woodpecker #1172 exact-source
+    exit_code: 1
+    observed: evidence commit 51377ed6 had a single parent and no Refs trailer; git log -1 --format=%B HEAD | grep -qi '^Refs:' failed, which triggers CI_REFS_TRAILER_MISSING_ON_HEAD before tests
+    disposition: added Refs #792 trailer to remediation source and evidence commits; exact-source check reproduced and passes on new HEAD
+  - id: CI-1172-SPARSE
+    phase: Woodpecker #1172 v220-task-source-verify
+    exit_code: 1
+    observed: sparse checkout paths omit packages/tally-translation-business; R11 E01 tests failed 0 pass / 3 files with ERR_MODULE_NOT_FOUND for translation-business/src/index.ts (from study.ts) and translation-business/src/r11/index.ts
+    disposition: moved canonical quality logic to sparse-included packages/tally-research-business/src/r11/quality.ts, made translation r11 a re-export and added study-bridge.ts to resolve the single missing R10 leaf only when absent; sparse R11 verify 43/43 PASS; no ci.yaml or out-of-grant change
   - id: E01-RED-0
     phase: before implementation
     exit_code: 1
@@ -24,3 +34,13 @@ failures:
     exit_code: 0
     observed: E01 19/19, A01 24/24, A02 38/38, R10 36/36, R10 verify SOURCE_CHECKS_PASSED, Host/Contracts/Business typecheck exit 0
     disposition: PASS for the stated local tuples only; independent review and Woodpecker remain separate
+  - id: REVIEW-P1-P2-REMEDIATION
+    phase: independent review FAIL
+    exit_code: 0
+    observed: reviewer reported P1-1 shallow copy mutation of sealed review, P1-2 reevaluate only locked candidate, P1-3 differenceDigest omitted candidate artifact and inputDigest, plus P2 maxFailures STOPPED, failed denominator/ms-mib, retention regression promotion block, SEALED_TEST/FIT rejection and DEV/RETENTION pin binding, failed outcome compare null, unknown top-level rejection, metricDigest missingTerms
+    disposition: all findings fixed within write set with new counterexamples; E01 23/23, A01 24/24, A02 38/38, R10 36/36, sparse R11 47/47; see INDEPENDENT_REVIEW_REMEDIATION.md; re-review pending
+  - id: E01-CI-GREEN
+    phase: post-1172 remediation
+    exit_code: 0
+    observed: sparse-checkout E01 23/23 and sparse R11 source verify 47/47 SOURCE_CHECKS_PASSED; full-checkout E01 23/23, A01 24/24, A02 38/38, R10 36/36; typechecks exit 0; Refs #792 trailer present on HEAD
+    disposition: PASS locally for the stated tuples; Woodpecker rerun pending, not inferred

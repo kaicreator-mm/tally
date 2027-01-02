@@ -1,11 +1,13 @@
 profile: concern
 runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64
-source_sha: baf8a85ecca453d47266a920c474ae3f73d7982f
-source_tree: 49165b635f1ffa88ba30a520a9e7951e8ac0af37
+initial_source_sha: baf8a85ecca453d47266a920c474ae3f73d7982f
+initial_source_tree: 49165b635f1ffa88ba30a520a9e7951e8ac0af37
+source_sha: e1e0f789531022944558a5f2b07be8aef2adb396
+source_tree: 914c801d5718b76d66d4011ab1e94df97bde11c1
 cases:
   - id: E01-EVAL
     command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/eval.test.mjs"
-    expected: 14 discovered / 14 pass / 0 fail / 0 skip
+    expected: 18 discovered / 18 pass / 0 fail / 0 skip
     result: PASS
   - id: E01-TRANSLATION
     command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/translation.test.mjs"
@@ -17,7 +19,7 @@ cases:
     result: PASS
   - id: E01-FOCUSED
     command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/*.test.mjs"
-    expected: 19 discovered / 19 pass / 0 fail / 0 skip
+    expected: 23 discovered / 23 pass / 0 fail / 0 skip
     result: PASS
   - id: A01-REGRESSION
     command: node --experimental-strip-types --test "tests/v220/nodes/R11/A01/*.test.mjs"
@@ -50,5 +52,25 @@ cases:
   - id: TAMPER-AND-DENOMINATOR-EVIDENCE
     command: node --experimental-strip-types <synthetic evidence generator>
     expected: paired-table.json / recompute-diff.json produced from source commit fixtures
+    result: PASS
+  - id: SPARSE-E01
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/*.test.mjs" (sparse clone path set)
+    expected: 23 discovered / 23 pass / 0 fail / 0 skip
+    result: PASS
+  - id: SPARSE-R11-VERIFY
+    command: node scripts/v220/verify.mjs --task R11 --source (on simulated sparse checkout)
+    expected: 47 discovered / 47 pass / SOURCE_CHECKS_PASSED
+    result: PASS
+  - id: CI-LOCAL
+    command: node scripts/v220/verify.mjs --ci
+    expected: CI_SOURCE_CHECKS_PASSED; R11 47/47 and all CI-runnable tasks pass
+    result: PASS
+  - id: RUNTIME-GATE
+    command: npm run verify:runtime
+    expected: ok=true, findings=[]
+    result: PASS
+  - id: EXACT-SOURCE-REFS
+    command: git log -1 --format=%B HEAD | grep -qi '^Refs:'
+    expected: exit 0
     result: PASS
 physical: NOT_RUN — pure CPU business/adapter task on synthetic fixtures; no GPU, real model quality, browser or installation claim

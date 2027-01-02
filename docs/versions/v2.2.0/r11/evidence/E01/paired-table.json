@@ -2,6 +2,34 @@
   "source": "synthetic bilingual fixtures (tests/v220/nodes/R11/E01/fixtures.mjs); no private corpus",
   "winner": "CANDIDATE",
   "incompleteReason": null,
+  "pins": {
+    "dev": {
+      "project": "P",
+      "version": "v1",
+      "id": "dev-view",
+      "kind": "dataset",
+      "sha": "2222222222222222222222222222222222222222222222222222222222222222",
+      "schema": "artifact/v1",
+      "role": "DEV",
+      "purpose": "DEV",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "retention": {
+      "project": "P",
+      "version": "v1",
+      "id": "retention-view",
+      "kind": "dataset",
+      "sha": "3333333333333333333333333333333333333333333333333333333333333333",
+      "schema": "artifact/v1",
+      "role": "RETENTION",
+      "purpose": "RETENTION",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    }
+  },
+  "status": {
+    "dev": "COMPLETE",
+    "retention": "COMPLETE"
+  },
   "failureDenominator": 4,
   "failures": {
     "baseline": 0,
@@ -14,7 +42,7 @@
   "arms": {
     "baseline": {
       "outputDigest": "d447759280ceebb278db400eb25145fc5565e2f1a7368c4db04e724957224b4f",
-      "metricDigest": "2274e134929d23acee3989c83ae6117cbc7784f6fa5efa9888cfffa56d9f4479",
+      "metricDigest": "e99c90b1fb4f7c9d50ee324d04f1e582bb3642d68d97633e763ebcc1e46c0722",
       "environment": {
         "id": "cpu-eval",
         "version": "1.0.0",
@@ -23,7 +51,7 @@
     },
     "candidate": {
       "outputDigest": "6e3045b74019af32a68c7e618c266f16eff89b55be8a2f61af6de59e6b9d2828",
-      "metricDigest": "f396bcacbd9d6693f073d06ede68e0e2c68a57514a9d790b19a9d245dc410cba",
+      "metricDigest": "a15c3485667d800f0f1d999af68fe1ea229122f0a243f018d7966ba01b6f1638",
       "environment": {
         "id": "cpu-eval",
         "version": "1.0.0",
@@ -38,6 +66,11 @@
       "reason": null,
       "eligible": true,
       "meanDelta": 7.5,
+      "qualityDenominator": 2,
+      "scoredSamples": {
+        "baseline": 2,
+        "candidate": 2
+      },
       "failures": {
         "baseline": 0,
         "candidate": 0
@@ -99,6 +132,11 @@
       "reason": null,
       "eligible": true,
       "meanDelta": 7.5,
+      "qualityDenominator": 2,
+      "scoredSamples": {
+        "baseline": 2,
+        "candidate": 2
+      },
       "failures": {
         "baseline": 0,
         "candidate": 0
@@ -162,6 +200,11 @@
       "reason": null,
       "eligible": true,
       "meanDelta": 8,
+      "qualityDenominator": 1,
+      "scoredSamples": {
+        "baseline": 1,
+        "candidate": 1
+      },
       "failures": {
         "baseline": 0,
         "candidate": 0
@@ -202,6 +245,11 @@
       "reason": null,
       "eligible": true,
       "meanDelta": 8,
+      "qualityDenominator": 1,
+      "scoredSamples": {
+        "baseline": 1,
+        "candidate": 1
+      },
       "failures": {
         "baseline": 0,
         "candidate": 0
@@ -242,7 +290,7 @@
     "baselineRunLock": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
     "candidateRunLock": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
     "protocolDigest": "b2db54fef3d5fd3fb9bd3bcb3aff3e7dbe3df0a3fb6bd34e1bd58b2c99c88d02",
-    "inputDigest": "530468627f8a0c9ccdd571350a9c13b5fc91e45a77671d021a78cee3f1b5a180",
+    "inputDigest": "0edcb14ce4f1d8a1bfa350cea8cb818633ef986112bd53c0009071eb40366b67",
     "directions": [
       {
         "direction": "zh-my",
@@ -252,13 +300,13 @@
         ],
         "baseline": {
           "outputDigest": "47b95fb5a2a5ac441d5b207fb336910e83d0c96e526e59c26941d32735229ff3",
-          "metricDigest": "5dd5fc2c6ca315968de24346116b3f98959e01fb32a305bd4dba2fd5bee8e00d",
+          "metricDigest": "e5b03bf0ef3cac37a7cd3ef072d6a92399da304a5f1adc3c9f609a053cce4948",
           "failedSamples": 0,
           "totalSamples": 2
         },
         "candidate": {
           "outputDigest": "91584f5ced8c5e2183a37b95857426b39d051233bad7dc9f4649e33cea66d657",
-          "metricDigest": "e5ab6676136a2534d85e5c60294b3213f2632ae79d437adf8b2ed0e6dc2cdc8f",
+          "metricDigest": "9e5aa9a9995e294cda7a7477554df25c29af26afb09a382b1c3ef7dadbfde50a",
           "failedSamples": 0,
           "totalSamples": 2
         },
@@ -278,13 +326,13 @@
         ],
         "baseline": {
           "outputDigest": "7200f219ccb1eb4c4dcc5aff8120701ff2ac36a10540e9986c7cbe744949eff8",
-          "metricDigest": "2183a9d0fc5cdbd7ad64dcd95dd560d2dfa9a6719083f8f6c863b822c85b0057",
+          "metricDigest": "4c91b886de6e960116f80504aed0ce867d91ca712f943ff2a74bedbf14bc99f4",
           "failedSamples": 0,
           "totalSamples": 2
         },
         "candidate": {
           "outputDigest": "b05e824b35eb5ff10b7880df48f034a8fb690bbba41279ac646f777e7b788631",
-          "metricDigest": "6cd462230c4bf5c7a6a1fb758d891fde8e90d9b7ebdd73f48c7e0d4d15a95353",
+          "metricDigest": "0d81276cd5dccb2a3aaee20fe7c5f7bb8735f72349032df3bdd175341eb047cf",
           "failedSamples": 0,
           "totalSamples": 2
         },
@@ -299,7 +347,7 @@
     ],
     "winner": "CANDIDATE",
     "recompute": "FULL_CPU_REPLAY",
-    "differenceDigest": "9950dff8ed2c866ea273201d6938f299befb40c04454745c3200e514d0b38f5f",
+    "differenceDigest": "23d76b23d401a09ef0c0d3bdc4b56ab80137bd3c89157fc566a92d0fd65dca88",
     "incompleteReason": null
   },
   "review": {
@@ -312,7 +360,7 @@
   "recompute": {
     "ok": true,
     "recompute": "FULL_CPU_REPLAY",
-    "inputDigest": "530468627f8a0c9ccdd571350a9c13b5fc91e45a77671d021a78cee3f1b5a180",
+    "inputDigest": "0edcb14ce4f1d8a1bfa350cea8cb818633ef986112bd53c0009071eb40366b67",
     "completeRecompute": true,
     "differences": []
   }
