@@ -380,9 +380,10 @@ function verifyBundleAt(dir: string, spec: VerifySpec) {
       const expectedPoolFiles = spec.files.filter(f => f.pool === v.pool)
       const sameOrder = shards.length === expectedPoolFiles.length && shards.every((s, i) => {
         const pf = expectedPoolFiles[i]
+        if (!pf) return false
         const idsDigest = s.idsDigest
-        if (pf) vmShardByKey.set(`${v.pool}:${String(s.file)}`, {idsDigest: String(idsDigest)})
-        return Boolean(pf) && s.file === pf.file && s.sha256 === pf.sha256 && Number(s.shardIndex) === i && typeof idsDigest === 'string'
+        vmShardByKey.set(`${v.pool}:${String(s.file)}`, {idsDigest: String(idsDigest)})
+        return s.file === pf.file && s.sha256 === pf.sha256 && Number(s.shardIndex) === i && typeof idsDigest === 'string'
       })
       if (!sameOrder || vm.id !== v.pinId) {
         pinManifestsOk = false
@@ -653,7 +654,7 @@ export async function importR11Intake(manifestInput: string | IntakeManifest | R
           trainingRows = core.trainingRows
           artifactPins = candidatePins
           sourceLock = candidateLock
-          publishedFiles = core.publishedFiles.map(pf => ({pool: pf.pool, role: pf.role, purpose: pf.purpose, shardIndex: pf.shardIndex, shardCount: pf.shardCount, file: pf.file, path: join(outputDir, pf.file), sha256: pf.sha256, rows: pf.rows, expectedRows: pf.expectedRows, idsDigest: pf.idsDigest, shaVerified: pf.shaVerified}))
+          publishedFiles = core.publishedFiles.map(pf => ({pool: pf.pool, role: pf.role, purpose: pf.purpose, shardIndex: pf.shardIndex, shardCount: pf.shardCount, file: pf.file, path: join(outputDir, pf.file), sha256: pf.sha256, rows: pf.rows, expectedRows: pf.expectedRows, idsDigest: pf.idsDigest, shaVerified: pf.shaVerified ?? false}))
           publishedViews = core.publishedViews.map(v => ({...v, path: join(outputDir, v.file)}))
           publishedIndex = {...core.publishedIndex!, path: join(outputDir, core.publishedIndex!.file)}
           publicationDir = outputDir

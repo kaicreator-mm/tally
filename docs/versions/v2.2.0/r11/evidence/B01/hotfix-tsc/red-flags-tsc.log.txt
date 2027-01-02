@@ -1,0 +1,7 @@
+packages/tally-data-business/src/r11/intake.ts(385,42): error TS18048: 'pf' is possibly 'undefined'.
+packages/tally-data-business/src/r11/intake.ts(385,66): error TS18048: 'pf' is possibly 'undefined'.
+packages/tally-data-business/src/r11/intake.ts(656,11): error TS2322: Type '{ pool: string; role: string; purpose: string; shardIndex: number; shardCount: number; file: string; path: string; sha256: string; rows: number; expectedRows: number; idsDigest: string; shaVerified: boolean | undefined; }[]' is not assignable to type 'PublishedFileEntry[]'.
+  Type '{ pool: string; role: string; purpose: string; shardIndex: number; shardCount: number; file: string; path: string; sha256: string; rows: number; expectedRows: number; idsDigest: string; shaVerified: boolean | undefined; }' is not assignable to type 'PublishedFileEntry' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'shaVerified' are incompatible.
+      Type 'boolean | undefined' is not assignable to type 'boolean'.
+        Type 'undefined' is not assignable to type 'boolean'.
