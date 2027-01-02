@@ -1,31 +1,45 @@
 profile: concern
-runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64
-source_sha: f934cf59b46602a96b743f012feb32a508dbda01
-source_tree: 5f0c1f92200d2ea593307fd79a4425923ebe1911
+runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64; Linux container validation without Host SDK
+source_sha: 832bfa7b93ed022c0dc13c439a229708fa082cd9
+source_tree: 4cba02cdd5ed1a167196338a231388c321d21e1f
 cases:
   - id: C01-FOCUSED
     command: node --experimental-strip-types --test "tests/v220/nodes/R11/C01/*.test.mjs"
-    expected: 7 discovered / 7 pass / 0 fail / 0 skip
+    expected: 13 discovered / 13 pass / 0 fail / 0 skip
     result: PASS
     assertions:
       - C01-01 killed Host reconnects to one durable Worker; one SUBMIT; same PID/birth; timeline OBSERVE; empty tree
-      - C01-02 two projects contend for one physical device; one worker row; one identity file
-      - C01-03 expired lease and external occupancy never preempt; LEASE_EXPIRED and EXTERNAL_OCCUPIED timelines; no external identity
-      - C01-04 wrong PID, birth and fencing epoch reject cancel; exact identity cancels; repeated stale cancel rejected
-      - C01-05 old fencing token cannot write a complete receipt; current epoch writes once
-      - C01-06 resume starts at committed globalStep after confirmed exit; checkpoint consumed once; third attempt has no identity
+      - C01-02 two projects contend for one physical device; one running accepted result, one conflict; one worker row
+      - C01-03 accepted running stays domain running; expired lease and external occupancy never preempt; LEASE_EXPIRED/EXTERNAL_OCCUPIED
+      - C01-04 wrong PID, birth and fencing epoch reject cancel; exact DB identity cancels; repeated stale cancel rejected
+      - C01-05 old fencing token and missing leaseEpoch cannot write a terminal receipt; current epoch writes once
+      - C01-06 checkpoint resumes at committed globalStep after confirmed exit; consumed once; third attempt no identity
       - C01-07 independent CPU devices complete in parallel with distinct PIDs
+      - C01-08 tampered disk identity cannot overwrite DB or redirect cancel; victim PID survives; IDENTITY_DRIFT logged
+      - C01-09 domain/worker crash windows and exit-before-identity reconcile to failed, clear lease, nextAttempt advances
+      - C01-10 authorize hook deny blocks identity/tree/cancel/confirm; missing lease records LEASE_MISSING and fails closed
+      - C01-11 File NOT_DIRECTORY is 409; missing outcome epoch and missing lease port fail closed
+      - C01-12 real RunSpec binds runLock, inputs, key and step budget; over-budget/mismatch rejected
+      - C01-13 real OS tree members, kill tree, orphan detection, confirmExit false until orphan removed
   - id: R11-FULL
     command: node scripts/v220/verify.mjs --task R11
-    expected: 31 discovered / 31 pass / 0 fail / 0 skip; contracts typecheck; Web 184/184; production build exit 0
+    expected: 37 discovered / 37 pass / 0 fail / 0 skip; contracts typecheck; Web 184/184; production build exit 0
+    result: PASS
+  - id: CI-SOURCE
+    command: node scripts/v220/verify.mjs --ci
+    expected: R11 37/37; all runnable groups pass; failed=[]
+    result: PASS
+  - id: LINUX-NO-SDK
+    command: Linux container clean copy without host node_modules; node scripts/v220/verify.mjs --task R11 --source
+    expected: 37/37 PASS using test-store node:sqlite fallback (reproduces Woodpecker #1174 environment)
     result: PASS
   - id: R10-REGRESSION
     command: node scripts/v220/verify.mjs --task R10
-    expected: 36 discovered / 36 pass / 0 fail / 0 skip; apps/tally-host typecheck; packages/tally-contracts typecheck
+    expected: 36 discovered / 36 pass / 0 fail / 0 skip; host and contracts typecheck
     result: PASS
   - id: A02-REGRESSION
     command: node scripts/v220/verify.mjs --task A02
-    expected: 38 discovered / 38 pass / 0 fail / 0 skip; contracts test script exit 0
+    expected: 38 discovered / 38 pass / 0 fail / 0 skip
     result: PASS
   - id: TYPECHECK
     command: node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p apps/tally-host/tsconfig.json && node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json

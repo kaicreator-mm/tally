@@ -1,15 +1,15 @@
 {
   "task": "R11-C01",
   "issue": 790,
-  "sourceSha": "f934cf59b46602a96b743f012feb32a508dbda01",
-  "sourceTree": "5f0c1f92200d2ea593307fd79a4425923ebe1911",
+  "sourceSha": "832bfa7b93ed022c0dc13c439a229708fa082cd9",
+  "sourceTree": "4cba02cdd5ed1a167196338a231388c321d21e1f",
   "scenarios": {
     "c01-01-reconnect": {
       "timelines": {
         "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c": [
           {
             "seq": 1,
-            "at": 1798861710235,
+            "at": 1798864514646,
             "type": "SUBMIT",
             "detail": {
               "device": "cpu-one",
@@ -18,26 +18,36 @@
           },
           {
             "seq": 2,
-            "at": 1798861710790,
-            "type": "STARTED",
+            "at": 1798864514961,
+            "type": "LAUNCHED",
             "detail": {
               "epoch": 1,
-              "pid": 41336
+              "pid": 10632,
+              "birth": null
             }
           },
           {
             "seq": 3,
-            "at": 1798861710870,
-            "type": "OBSERVE",
+            "at": 1798864515766,
+            "type": "STARTED",
             "detail": {
               "epoch": 1,
-              "pid": 41336,
-              "state": "running"
+              "pid": 10632
             }
           },
           {
             "seq": 4,
-            "at": 1798861710888,
+            "at": 1798864515785,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 10632,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798864516915,
             "type": "COMPLETED",
             "detail": {
               "epoch": 1,
@@ -45,8 +55,8 @@
             }
           },
           {
-            "seq": 5,
-            "at": 1798861710888,
+            "seq": 6,
+            "at": 1798864516915,
             "type": "EXIT_CONFIRMED",
             "detail": {
               "epoch": 1,
@@ -63,12 +73,12 @@
         "hostKilled": true,
         "submitCount": 1,
         "before": {
-          "pid": 41336,
-          "birth": "1798861710612"
+          "pid": 10632,
+          "birth": "1798864514965"
         },
         "after": {
-          "pid": 41336,
-          "birth": "1798861710612"
+          "pid": 10632,
+          "birth": "1798864514965"
         },
         "tree": {
           "root": null,
@@ -82,7 +92,7 @@
         "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
           {
             "seq": 1,
-            "at": 1798861711028,
+            "at": 1798864518223,
             "type": "SUBMIT",
             "detail": {
               "device": "gpu-shared",
@@ -91,37 +101,51 @@
           },
           {
             "seq": 2,
-            "at": 1798861711583,
-            "type": "STARTED",
+            "at": 1798864518511,
+            "type": "LAUNCHED",
             "detail": {
               "epoch": 1,
-              "pid": 28632
+              "pid": 6092,
+              "birth": null
             }
           },
           {
             "seq": 3,
-            "at": 1798861712252,
-            "type": "CANCEL_REQUESTED",
+            "at": 1798864519184,
+            "type": "STARTED",
             "detail": {
               "epoch": 1,
-              "pid": 28632
+              "pid": 6092
             }
           },
           {
             "seq": 4,
-            "at": 1798861712265,
-            "type": "CANCEL_SIGNALED",
+            "at": 1798864520325,
+            "type": "CANCEL_REQUESTED",
             "detail": {
               "epoch": 1,
-              "pid": 28632
+              "pid": 6092
             }
           },
           {
             "seq": 5,
-            "at": 1798861712294,
+            "at": 1798864524710,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 6092,
+              "killed": [
+                6092
+              ]
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798864525773,
             "type": "EXIT_CONFIRMED",
             "detail": {
-              "epoch": 1
+              "epoch": 1,
+              "reconciled": true
             }
           }
         ],
@@ -142,7 +166,7 @@
         "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
           {
             "seq": 1,
-            "at": 1798861712344,
+            "at": 1798864525818,
             "type": "SUBMIT",
             "detail": {
               "device": "gpu-expiry",
@@ -151,56 +175,70 @@
           },
           {
             "seq": 2,
-            "at": 1798861712344,
-            "type": "STARTED",
+            "at": 1798864525818,
+            "type": "LAUNCHED",
             "detail": {
               "epoch": 1,
-              "pid": 41372
+              "pid": 37652,
+              "birth": null
             }
           },
           {
             "seq": 3,
-            "at": 1798861712844,
-            "type": "LEASE_EXPIRED",
+            "at": 1798864525818,
+            "type": "STARTED",
             "detail": {
               "epoch": 1,
-              "expires": 1798861712394
+              "pid": 37652
             }
           },
           {
             "seq": 4,
-            "at": 1798861712844,
-            "type": "OBSERVE",
+            "at": 1798864526318,
+            "type": "LEASE_EXPIRED",
             "detail": {
               "epoch": 1,
-              "pid": 41372,
-              "state": "running"
+              "expires": 1798864525868
             }
           },
           {
             "seq": 5,
-            "at": 1798861712844,
-            "type": "CANCEL_REQUESTED",
+            "at": 1798864526318,
+            "type": "OBSERVE",
             "detail": {
               "epoch": 1,
-              "pid": 41372
+              "pid": 37652,
+              "state": "running"
             }
           },
           {
             "seq": 6,
-            "at": 1798861712844,
-            "type": "CANCEL_SIGNALED",
+            "at": 1798864526318,
+            "type": "CANCEL_REQUESTED",
             "detail": {
               "epoch": 1,
-              "pid": 41372
+              "pid": 37652
             }
           },
           {
             "seq": 7,
-            "at": 1798861714246,
+            "at": 1798864526318,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 37652,
+              "killed": [
+                37652
+              ]
+            }
+          },
+          {
+            "seq": 8,
+            "at": 1798864534500,
             "type": "EXIT_CONFIRMED",
             "detail": {
-              "epoch": 1
+              "epoch": 1,
+              "reconciled": true
             }
           }
         ],
@@ -208,7 +246,7 @@
         "3e428d64c8db2f14b8470b4582d8bf66a80b649f9218dbf2c01e0d469bfd0653": [
           {
             "seq": 1,
-            "at": 1798861713615,
+            "at": 1798864528011,
             "type": "EXTERNAL_OCCUPIED",
             "detail": {
               "count": 1,
@@ -229,13 +267,13 @@
         "externalIdentityExists": false,
         "liveTree": {
           "root": {
-            "pid": 41372,
-            "birth": "1798861712723"
+            "pid": 37652,
+            "birth": "1798864526151"
           },
           "members": [
             {
-              "pid": 41372,
-              "birth": "1798861712723"
+              "pid": 37652,
+              "birth": "1798864526151"
             }
           ],
           "orphans": []
@@ -247,7 +285,7 @@
         "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c": [
           {
             "seq": 1,
-            "at": 1798861714350,
+            "at": 1798864534581,
             "type": "SUBMIT",
             "detail": {
               "device": "cpu-one",
@@ -256,37 +294,51 @@
           },
           {
             "seq": 2,
-            "at": 1798861714894,
-            "type": "STARTED",
+            "at": 1798864534903,
+            "type": "LAUNCHED",
             "detail": {
               "epoch": 1,
-              "pid": 38108
+              "pid": 24304,
+              "birth": null
             }
           },
           {
             "seq": 3,
-            "at": 1798861715608,
-            "type": "CANCEL_REQUESTED",
+            "at": 1798864535697,
+            "type": "STARTED",
             "detail": {
               "epoch": 1,
-              "pid": 38108
+              "pid": 24304
             }
           },
           {
             "seq": 4,
-            "at": 1798861715628,
-            "type": "CANCEL_SIGNALED",
+            "at": 1798864536912,
+            "type": "CANCEL_REQUESTED",
             "detail": {
               "epoch": 1,
-              "pid": 38108
+              "pid": 24304
             }
           },
           {
             "seq": 5,
-            "at": 1798861715658,
+            "at": 1798864541471,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 24304,
+              "killed": [
+                24304
+              ]
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798864542576,
             "type": "EXIT_CONFIRMED",
             "detail": {
-              "epoch": 1
+              "epoch": 1,
+              "reconciled": true
             }
           }
         ]
@@ -311,11 +363,13 @@
     },
     "c01-05-fencing-writeback": {
       "timelines": {
-        "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c": []
+        "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c": [],
+        "908458d2135ddf4c0b60717a68f1d86ba7e37d313bb1ceedb0f3ea9aa22e49fa": []
       },
       "leaseEvents": [],
       "extra": {
         "staleEpochRejected": true,
+        "missingEpochRejected": true,
         "currentEpochAccepted": true,
         "state": "complete"
       }
@@ -325,7 +379,7 @@
         "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
           {
             "seq": 1,
-            "at": 1798861715871,
+            "at": 1798864544049,
             "type": "SUBMIT",
             "detail": {
               "device": "cpu-resume",
@@ -334,16 +388,26 @@
           },
           {
             "seq": 2,
-            "at": 1798861716346,
-            "type": "STARTED",
+            "at": 1798864544363,
+            "type": "LAUNCHED",
             "detail": {
               "epoch": 1,
-              "pid": 36096
+              "pid": 13436,
+              "birth": null
             }
           },
           {
             "seq": 3,
-            "at": 1798861716401,
+            "at": 1798864545093,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 13436
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798864545147,
             "type": "CHECKPOINT",
             "detail": {
               "id": "e41570e800c65ad6419ea1c8ca6918a4dabec1924ef0d2b753faaea5761973f2",
@@ -352,34 +416,38 @@
             }
           },
           {
-            "seq": 4,
-            "at": 1798861716950,
+            "seq": 5,
+            "at": 1798864546238,
             "type": "CANCEL_REQUESTED",
             "detail": {
               "epoch": 1,
-              "pid": 36096
-            }
-          },
-          {
-            "seq": 5,
-            "at": 1798861716963,
-            "type": "CANCEL_SIGNALED",
-            "detail": {
-              "epoch": 1,
-              "pid": 36096
+              "pid": 13436
             }
           },
           {
             "seq": 6,
-            "at": 1798861716991,
-            "type": "EXIT_CONFIRMED",
+            "at": 1798864551216,
+            "type": "CANCEL_SIGNALED",
             "detail": {
-              "epoch": 1
+              "epoch": 1,
+              "pid": 13436,
+              "killed": [
+                13436
+              ]
             }
           },
           {
             "seq": 7,
-            "at": 1798861717054,
+            "at": 1798864552283,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          },
+          {
+            "seq": 8,
+            "at": 1798864552336,
             "type": "CHECKPOINT_CONSUMED",
             "detail": {
               "id": "e41570e800c65ad6419ea1c8ca6918a4dabec1924ef0d2b753faaea5761973f2",
@@ -391,7 +459,7 @@
         "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87": [
           {
             "seq": 1,
-            "at": 1798861717053,
+            "at": 1798864552336,
             "type": "SUBMIT",
             "detail": {
               "device": "cpu-resume",
@@ -400,26 +468,36 @@
           },
           {
             "seq": 2,
-            "at": 1798861717559,
-            "type": "STARTED",
+            "at": 1798864552617,
+            "type": "LAUNCHED",
             "detail": {
               "epoch": 2,
-              "pid": 28164
+              "pid": 37328,
+              "birth": null
             }
           },
           {
             "seq": 3,
-            "at": 1798861717680,
-            "type": "OBSERVE",
+            "at": 1798864553383,
+            "type": "STARTED",
             "detail": {
               "epoch": 2,
-              "pid": 28164,
-              "state": "running"
+              "pid": 37328
             }
           },
           {
             "seq": 4,
-            "at": 1798861717698,
+            "at": 1798864553401,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 2,
+              "pid": 37328,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798864554498,
             "type": "COMPLETED",
             "detail": {
               "epoch": 2,
@@ -427,8 +505,8 @@
             }
           },
           {
-            "seq": 5,
-            "at": 1798861717698,
+            "seq": 6,
+            "at": 1798864554498,
             "type": "EXIT_CONFIRMED",
             "detail": {
               "epoch": 2,
@@ -460,7 +538,7 @@
         "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
           {
             "seq": 1,
-            "at": 1798861717870,
+            "at": 1798864554645,
             "type": "SUBMIT",
             "detail": {
               "device": "cpu-a",
@@ -469,26 +547,36 @@
           },
           {
             "seq": 2,
-            "at": 1798861718493,
-            "type": "STARTED",
+            "at": 1798864554983,
+            "type": "LAUNCHED",
             "detail": {
               "epoch": 1,
-              "pid": 38476
+              "pid": 39692,
+              "birth": null
             }
           },
           {
             "seq": 3,
-            "at": 1798861718558,
-            "type": "OBSERVE",
+            "at": 1798864555830,
+            "type": "STARTED",
             "detail": {
               "epoch": 1,
-              "pid": 38476,
-              "state": "running"
+              "pid": 39692
             }
           },
           {
             "seq": 4,
-            "at": 1798861718608,
+            "at": 1798864555864,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 39692,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798864556970,
             "type": "COMPLETED",
             "detail": {
               "epoch": 1,
@@ -496,8 +584,8 @@
             }
           },
           {
-            "seq": 5,
-            "at": 1798861718608,
+            "seq": 6,
+            "at": 1798864556970,
             "type": "EXIT_CONFIRMED",
             "detail": {
               "epoch": 1,
@@ -508,7 +596,7 @@
         "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0": [
           {
             "seq": 1,
-            "at": 1798861717897,
+            "at": 1798864554678,
             "type": "SUBMIT",
             "detail": {
               "device": "cpu-b",
@@ -517,26 +605,36 @@
           },
           {
             "seq": 2,
-            "at": 1798861718439,
-            "type": "STARTED",
+            "at": 1798864555006,
+            "type": "LAUNCHED",
             "detail": {
               "epoch": 1,
-              "pid": 40348
+              "pid": 35892,
+              "birth": null
             }
           },
           {
             "seq": 3,
-            "at": 1798861718578,
-            "type": "OBSERVE",
+            "at": 1798864555790,
+            "type": "STARTED",
             "detail": {
               "epoch": 1,
-              "pid": 40348,
-              "state": "running"
+              "pid": 35892
             }
           },
           {
             "seq": 4,
-            "at": 1798861718674,
+            "at": 1798864555810,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 35892,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798864556924,
             "type": "COMPLETED",
             "detail": {
               "epoch": 1,
@@ -544,8 +642,8 @@
             }
           },
           {
-            "seq": 5,
-            "at": 1798861718674,
+            "seq": 6,
+            "at": 1798864556924,
             "type": "EXIT_CONFIRMED",
             "detail": {
               "epoch": 1,
@@ -562,8 +660,8 @@
       ],
       "extra": {
         "pids": [
-          38476,
-          40348
+          39692,
+          35892
         ],
         "distinctPids": true,
         "steps": [
@@ -582,6 +680,460 @@
             "orphans": []
           }
         ]
+      }
+    },
+    "c01-08-identity-authority": {
+      "timelines": {
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
+          {
+            "seq": 1,
+            "at": 1798864558200,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-tamper",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798864558492,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 23712,
+              "birth": null
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798864559177,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 23712
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798864559291,
+            "type": "IDENTITY_DRIFT",
+            "detail": {
+              "epoch": 1,
+              "disk": true
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798864559307,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 23712,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798864561432,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 23712
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798864565678,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 23712,
+              "killed": [
+                23712
+              ]
+            }
+          },
+          {
+            "seq": 8,
+            "at": 1798864566916,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "tamperedPid": 41764,
+        "dbPid": 23712,
+        "victimAlive": true
+      }
+    },
+    "c01-09-reconcile": {
+      "timelines": {
+        "ef46e7f3eead4b2dbaec0577ed2de89f843987c82754b5ee995d349225f67a07": [
+          {
+            "seq": 1,
+            "at": 1798864566988,
+            "type": "RECONCILE_NOT_STARTED",
+            "detail": {
+              "reason": "NO_WORKER_ROW"
+            }
+          }
+        ],
+        "e0e5476dc096e09af21704d0fae51bc445ef406b973c160b6a25071dc5f7a0cc": [
+          {
+            "seq": 1,
+            "at": 1798864567073,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reason": "NOT_STARTED"
+            }
+          }
+        ],
+        "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc": [
+          {
+            "seq": 1,
+            "at": 1798864567224,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-crash-c",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798864567545,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 38700,
+              "birth": null
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798864567715,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reason": "EXITED_BEFORE_IDENTITY",
+              "pid": 38700
+            }
+          }
+        ],
+        "2b95f763c73af0fe7b27f2ef7c7ebe6984aa19799a9455516ad57c0be70e9133": [
+          {
+            "seq": 1,
+            "at": 1798864567153,
+            "type": "RECONCILE_NOT_STARTED",
+            "detail": {
+              "reason": "NO_WORKER_ROW"
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "RELEASE",
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "nextAttempts": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "exitBeforeIdentity": true
+      }
+    },
+    "c01-10-authorize-lease": {
+      "timelines": {
+        "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50": [
+          {
+            "seq": 1,
+            "at": 1798864567826,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-auth",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798864568118,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 39980,
+              "birth": null
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798864568822,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 39980
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798864568885,
+            "type": "LEASE_MISSING",
+            "detail": {
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798864570048,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "MISSING",
+        "RELEASE"
+      ],
+      "extra": {
+        "authorizeDenied": true,
+        "leaseMissing": true,
+        "nextAttempt": 2
+      }
+    },
+    "c01-11-file-epoch": {
+      "timelines": {
+        "f8d7ebc1ff4ad8ea988eb2bc572b5022bf4144d07bba2201dda6af27b59f9d54": [],
+        "afc9acea7a8e28cd1b79da0dc5f309d6c5e91b1bd0398bc0f33668f4ef742ec2": [],
+        "1430747d1277f7265b7ec4f1be836f4263ddb35a8c07cd7630b9bcbcdbe5e884": []
+      },
+      "leaseEvents": [],
+      "extra": {
+        "fileNotDirectoryStatus": 409,
+        "missingEpochRejected": true,
+        "missingLeaseRejected": true
+      }
+    },
+    "c01-12-runspec-budget": {
+      "timelines": {
+        "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2": [
+          {
+            "seq": 1,
+            "at": 1798864570207,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-budget",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798864570500,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 17572,
+              "birth": null
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798864571336,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 17572
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798864571356,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 17572,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798864572529,
+            "type": "COMPLETED",
+            "detail": {
+              "epoch": 1,
+              "receipt": "c96b99c72498d66514522edde3b3b5653d3896fb4b28a791193fbbe3fd105b91"
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798864572529,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "terminal": "complete"
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "runLock": "d12031609f9e7e1cd770c97a93cfae5ffa405d0cecfe3be7c38cc90d609942c9",
+        "stepBudget": 3,
+        "overBudgetRejected": true
+      }
+    },
+    "c01-13-tree-orphans": {
+      "timelines": {
+        "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b": [
+          {
+            "seq": 1,
+            "at": 1798864572641,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-tree-a",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798864572951,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 36024,
+              "birth": null
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798864573682,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 36024
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798864576940,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 36024
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798864581651,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 36024,
+              "killed": [
+                5180,
+                36024
+              ]
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798864582769,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ],
+        "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e": [
+          {
+            "seq": 1,
+            "at": 1798864583988,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-tree-b",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798864584294,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 29880,
+              "birth": null
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798864585029,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 29880
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798864589831,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 29880
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798864594404,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 29880,
+              "killed": [
+                28876
+              ]
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798864595550,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE",
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "treeMembers": 2,
+        "orphanChild": 28876,
+        "orphanConfirmExit": false,
+        "tokenLength": 329
       }
     }
   }

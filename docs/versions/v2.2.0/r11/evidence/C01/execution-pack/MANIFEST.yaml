@@ -1,4 +1,4 @@
-pack_id: tally-v220-r11-c01-796109fb
+pack_id: tally-v220-r11-c01-796109fb-r2
 task_id: R11-C01
 issue: 790
 claim_comment: 8297580167
@@ -6,14 +6,16 @@ repository: kaicreator-mm/tally
 version: v2.2.0
 base_sha: 796109fbe8d65eca8878c380c81cccf7c06eba9b
 base_tree: fa06378dcac8e41396494f5b4140bbe2fc0ef622
-source_sha: f934cf59b46602a96b743f012feb32a508dbda01
-source_tree: 5f0c1f92200d2ea593307fd79a4425923ebe1911
+previous_source_sha: f934cf59b46602a96b743f012feb32a508dbda01
+previous_evidence_sha: 727682c31e98e512a4cbb2d276d800a1b2af1ac6
+source_sha: 832bfa7b93ed022c0dc13c439a229708fa082cd9
+source_tree: 4cba02cdd5ed1a167196338a231388c321d21e1f
 task_pack_ref: https://github.com/kaicreator-mm/tally/blob/4c8ea5232470689b2f9a63b90498ebef2bba843b/docs/versions/v2.2.0/r11/L3.md#r11-c01
 branch: task/tally-i790-r11-c01-k3
 agent_freedom: F1_BOUNDED_IMPLEMENTATION
 pinned_standard_revision: 2c395c55569fe2edf3f4135f12d3d069e526d0b7
 generated_by: zcode:tally-r11-c01-builder-k3
-generated_at: 2027-01-02T03:52:16Z
+generated_at: 2027-01-02T04:36:54Z
 dependency_completion:
   - task: R11-A01
     source_sha: c85825ecb01c5066484db2241b60354534ca3921
@@ -35,3 +37,6 @@ retention: durable
 package_excluded: true
 pack_state_at_generation: PACK_CURRENT
 evidence_is_separate_commit: true
+remediation_of:
+  independent_review: FAIL P1-1, P1-2, P2 items
+  woodpecker_pipeline: 1174 FAIL (source-only CI missing host SDK dependency)

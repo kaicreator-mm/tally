@@ -12,19 +12,35 @@ failures:
   - id: C01-RED-2
     phase: full R11 combined run
     exit_code: 1
-    observed: R11 30 pass / 1 fail; C01-01 stderr contained Node 'unsettled top-level await' because the host-child fixture could exit when the event loop drained before the parent kill
-    disposition: host-child keeps an interval handle alive after durable launch and emits SUBMIT_DURABLE only after base submit committed identity to the Host ledger; parent kills after that marker. Three consecutive C01 runs 7/7 PASS
+    observed: R11 30 pass / 1 fail; C01-01 stderr contained Node 'unsettled top-level await' because host-child could exit before kill
+    disposition: host-child keeps interval alive and emits SUBMIT_DURABLE only after durable ledger write; parent kills after marker
   - id: R10-DEPS-RED
     phase: public regression before module install
     exit_code: 1
-    observed: R10 28 pass / 4 file fail; missing @kaicreator/domain-harness from engineering business; host typecheck failed on same package
-    disposition: copied exact pinned 0.11.11 vendor tarball into ignored dist/vendor and installed with pnpm offline; no manifest or lock change; R10 36/36 and both typechecks exit 0
+    observed: R10 28 pass / 4 file fail missing @kaicreator/domain-harness from engineering business; host typecheck same
+    disposition: pnpm offline install from pinned 0.11.11 vendor tarball; no manifest or lockfile change; R10 36/36
   - id: WEB-LAYOUT-RED
     phase: full R11 web suite
     exit_code: 0
-    observed: Web 140 pass / 44 skipped with pnpm isolated layout because esbuild was not resolvable from the test directory
-    disposition: reinstalled web dependencies with pnpm hoisted layout offline; generated pnpm lockfile removed; Web 184/184 pass / 0 skip and production build exit 0
+    observed: Web 140 pass / 44 skipped with pnpm isolated layout
+    disposition: pnpm hoisted layout offline; generated pnpm lockfile removed; Web 184/184
+  - id: WOODPECKER-1174-FAIL
+    phase: exact-SHA Woodpecker source-only CI
+    exit_code: 1
+    observed: pipeline #1174 at 727682c31e98e512a4cbb2d276d800a1b2af1ac6 failed v220-task-source-verify; tests/v220/nodes/R11/C01/worker.test.mjs test failed at module load; R11 discovered 24 passed 24 failed 0 reason TEST_FAILED
+    root_cause: CI sparse checkout installs root (zero-dependency) and web deps but not apps/tally-host deps; C01 top-level import chain needs @kaicreator/domain-harness; reproduced locally by hiding host node_modules
+    disposition: state.ts loads catalog lazily; worker modules use type-only storage imports; C01 helpers prefer real storage but fall back to node:sqlite test-store; clean Linux no-SDK R11 source 37/37 PASS; exact CI --ci failed=[] exit 0
+  - id: INDEPENDENT-REVIEW-FAIL
+    phase: independent review of f934cf59
+    exit_code: 1
+    observed: P1-1 disk identity could redirect cancel/overwrite DB; P1-2 exit-before-identity and two-commit crash windows could stick 409; P2 epoch match, OS tree/orphans/kill tree, running status, File NOT_DIRECTORY, authorize, missing lease, real RunSpec budget
+    disposition: remediated in 832bfa7b with C01-08..C01-13 fault counterexamples; see REVIEW_REMEDIATION.md
+  - id: LINUX-RED-1
+    phase: remediation Linux container without Host SDK
+    exit_code: 1
+    observed: 9/13 pass; cancel left zombie PIDs counted as remaining; test alive helper treated zombies as alive; clean copy lacked contracts package.json causing module-type warning in child stderr
+    disposition: Linux processAlive/list skip Z/X zombies; test helper zombie-aware; copy includes contracts package.json as CI sparse checkout does; 13/13 Linux PASS
   - id: C01-GREEN
     phase: final source-SHA rerun
     exit_code: 0
-    observed: C01 7/7; R11 full 31/31 + Web 184/184 + build; R10 36/36 + typechecks; A02 38/38; runtime gate ok
+    observed: C01 13/13; R11 full 37/37 + Web 184/184 + build; CI --ci pass; Linux no-SDK R11 source 37/37; R10 36/36 + typechecks; A02 38/38; runtime gate ok

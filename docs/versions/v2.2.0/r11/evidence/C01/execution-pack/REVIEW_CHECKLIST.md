@@ -1,15 +1,11 @@
-# R11-C01 Review Checklist
+# R11-C01 Review Checklist (remediation r2)
 
-- [ ] Review exact source `f934cf59b46602a96b743f012feb32a508dbda01`, tree `5f0c1f92200d2ea593307fd79a4425923ebe1911`, not this evidence commit.
-- [ ] Confirm all product writes stay inside the C01 write set and evidence is a separate commit.
-- [ ] Confirm `executeOnce`, `nextAttempt`, `checkpointBinding`, `cancelObserved` semantics are reused; preflight only runs before a new attempt row is inserted.
-- [ ] Confirm physical-device exclusivity is not derived from project scope; active worker row/lease and unique device constraint block two projects on one device.
-- [ ] Confirm Host restart observes the durable effect before submit and never allocates a new attempt; only one SUBMIT appears.
-- [ ] Confirm expired lease logs reconciliation only, does not delete the lease/worker or permit preemption; external occupancy creates no identity and records EXTERNAL_OCCUPIED.
-- [ ] Confirm identity checks reject wrong PID, birth, stale epoch and spoofed port identity; live OS birth is checked for cancel/tree; cancel waits for exit; stale token stop works.
-- [ ] Confirm outcome leaseEpoch mismatch in `executeOnce` cannot write a terminal receipt; current epoch completes once.
-- [ ] Confirm checkpoint resume requires confirmed exit, matching binding/runLock, validates committed file, starts at committed globalStep and consumes once; third attempt creates no identity.
-- [ ] Confirm independent CPU devices use distinct processes and both complete.
-- [ ] Re-run C01 7/7, R11 full 31/31 + Web 184/184 + build, R10 36/36 + typechecks, A02 38/38, runtime gate on Node 24.
-- [ ] Confirm no lockfile or manifest change, no GPU/private corpus/sealed Test/production access, and no V01/Z01/Release claim.
+- [ ] Review exact source `832bfa7b93ed022c0dc13c439a229708fa082cd9`, tree `4cba02cdd5ed1a167196338a231388c321d21e1f`, not this evidence commit.
+- [ ] Confirm all product writes stay inside the C01 write set and evidence is a separate commit; prior failures remain retained.
+- [ ] P1-1: verify identity/cancel/tree/confirmExit use Host SQLite persisted identity only; disk tamper logs IDENTITY_DRIFT but never overwrites DB or redirects cancel; cancel kills only DB-bound OS-birth-verified controlled tree; victim in C01-08 survives.
+- [ ] P1-2: verify domain-attempt/no-worker-row, worker-row/no-launch and exit-before-identity windows reconcile to failed, clear lease and advance nextAttempt; direct confirmWorkerFailure no-worker path works.
+- [ ] P2: verify missing/mismatched outcome leaseEpoch rejected; real OS tree members/orphans/kill tree and confirmExit orphan block (C01-13); accepted running/waiting returned without unknown/409; File NOT_DIRECTORY 409; authorize hook; missing lease fail-closed; real RunSpec key/inputs/runLock/stepBudget binding.
+- [ ] CI: confirm source-only `verify.mjs --ci` and clean Linux no-Host-SDK R11 source 37/37 pass; no CI workflow, script, manifest or lockfile change.
+- [ ] Re-run C01 13/13, R11 full 37/37 + Web 184/184 + build, R10 36/36 + typechecks, A02 38/38, runtime gate on Node 24.
+- [ ] Confirm no GPU/private corpus/sealed Test/production access and no V01/Z01/Release claim.
 - [ ] Record independent review findings and exact-SHA Woodpecker result separately.

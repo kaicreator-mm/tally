@@ -1,8 +1,8 @@
 {
   "task": "R11-C01",
   "issue": 790,
-  "sourceSha": "f934cf59b46602a96b743f012feb32a508dbda01",
-  "sourceTree": "5f0c1f92200d2ea593307fd79a4425923ebe1911",
+  "sourceSha": "832bfa7b93ed022c0dc13c439a229708fa082cd9",
+  "sourceTree": "4cba02cdd5ed1a167196338a231388c321d21e1f",
   "scenarios": {
     "c01-01-reconnect": {
       "workers": [
@@ -26,16 +26,24 @@
           "state": "complete"
         }
       ],
+      "launches": [
+        {
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "pid": 10632,
+          "birth": null,
+          "at": 1798864514961
+        }
+      ],
       "extra": {
         "hostKilled": true,
         "submitCount": 1,
         "before": {
-          "pid": 41336,
-          "birth": "1798861710612"
+          "pid": 10632,
+          "birth": "1798864514965"
         },
         "after": {
-          "pid": 41336,
-          "birth": "1798861710612"
+          "pid": 10632,
+          "birth": "1798864514965"
         },
         "tree": {
           "root": null,
@@ -66,6 +74,14 @@
           "state": "failed"
         }
       ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 6092,
+          "birth": null,
+          "at": 1798864518511
+        }
+      ],
       "extra": {
         "winnerProject": "project-a",
         "rows": 1,
@@ -94,18 +110,26 @@
           "state": "failed"
         }
       ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 37652,
+          "birth": null,
+          "at": 1798864525818
+        }
+      ],
       "extra": {
         "leaseExpired": true,
         "externalIdentityExists": false,
         "liveTree": {
           "root": {
-            "pid": 41372,
-            "birth": "1798861712723"
+            "pid": 37652,
+            "birth": "1798864526151"
           },
           "members": [
             {
-              "pid": 41372,
-              "birth": "1798861712723"
+              "pid": 37652,
+              "birth": "1798864526151"
             }
           ],
           "orphans": []
@@ -134,6 +158,14 @@
           "state": "failed"
         }
       ],
+      "launches": [
+        {
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "pid": 24304,
+          "birth": null,
+          "at": 1798864534903
+        }
+      ],
       "extra": {
         "rejectedTokens": [
           "wrong-pid",
@@ -153,13 +185,20 @@
       "identityFiles": [],
       "attempts": [
         {
+          "effect": "908458d2135ddf4c0b60717a68f1d86ba7e37d313bb1ceedb0f3ea9aa22e49fa",
+          "device": "cpu-epoch",
+          "state": "running"
+        },
+        {
           "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
           "device": "cpu-one",
           "state": "complete"
         }
       ],
+      "launches": [],
       "extra": {
         "staleEpochRejected": true,
+        "missingEpochRejected": true,
         "currentEpochAccepted": true,
         "state": "complete"
       }
@@ -199,6 +238,20 @@
           "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
           "device": "cpu-resume",
           "state": "complete"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 13436,
+          "birth": null,
+          "at": 1798864544363
+        },
+        {
+          "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
+          "pid": 37328,
+          "birth": null,
+          "at": 1798864552617
         }
       ],
       "extra": {
@@ -249,10 +302,24 @@
           "state": "complete"
         }
       ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 39692,
+          "birth": null,
+          "at": 1798864554983
+        },
+        {
+          "effect": "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0",
+          "pid": 35892,
+          "birth": null,
+          "at": 1798864555006
+        }
+      ],
       "extra": {
         "pids": [
-          38476,
-          40348
+          39692,
+          35892
         ],
         "distinctPids": true,
         "steps": [
@@ -271,6 +338,266 @@
             "orphans": []
           }
         ]
+      }
+    },
+    "c01-08-identity-authority": {
+      "workers": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "cpu-tamper",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64"
+      ],
+      "attempts": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "cpu-tamper",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 23712,
+          "birth": null,
+          "at": 1798864558492
+        }
+      ],
+      "extra": {
+        "tamperedPid": 41764,
+        "dbPid": 23712,
+        "victimAlive": true
+      }
+    },
+    "c01-09-reconcile": {
+      "workers": [
+        {
+          "effect": "e0e5476dc096e09af21704d0fae51bc445ef406b973c160b6a25071dc5f7a0cc",
+          "device": "cpu-crash-b",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 0,
+          "has_identity": 0,
+          "has_result": 0
+        },
+        {
+          "effect": "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc",
+          "device": "cpu-crash-c",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 0,
+          "has_identity": 0,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [],
+      "attempts": [
+        {
+          "effect": "2b95f763c73af0fe7b27f2ef7c7ebe6984aa19799a9455516ad57c0be70e9133",
+          "device": "cpu-crash-d",
+          "state": "failed"
+        },
+        {
+          "effect": "e0e5476dc096e09af21704d0fae51bc445ef406b973c160b6a25071dc5f7a0cc",
+          "device": "cpu-crash-b",
+          "state": "failed"
+        },
+        {
+          "effect": "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc",
+          "device": "cpu-crash-c",
+          "state": "failed"
+        },
+        {
+          "effect": "ef46e7f3eead4b2dbaec0577ed2de89f843987c82754b5ee995d349225f67a07",
+          "device": "cpu-crash-a",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc",
+          "pid": 38700,
+          "birth": null,
+          "at": 1798864567545
+        }
+      ],
+      "extra": {
+        "nextAttempts": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "exitBeforeIdentity": true
+      }
+    },
+    "c01-10-authorize-lease": {
+      "workers": [
+        {
+          "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
+          "device": "cpu-auth",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50"
+      ],
+      "attempts": [
+        {
+          "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
+          "device": "cpu-auth",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
+          "pid": 39980,
+          "birth": null,
+          "at": 1798864568118
+        }
+      ],
+      "extra": {
+        "authorizeDenied": true,
+        "leaseMissing": true,
+        "nextAttempt": 2
+      }
+    },
+    "c01-11-file-epoch": {
+      "workers": [
+        {
+          "effect": "f8d7ebc1ff4ad8ea988eb2bc572b5022bf4144d07bba2201dda6af27b59f9d54",
+          "device": "cpu-file",
+          "epoch": 1,
+          "state": "submitted",
+          "cancel_requested": 0,
+          "has_identity": 0,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [],
+      "attempts": [
+        {
+          "effect": "afc9acea7a8e28cd1b79da0dc5f309d6c5e91b1bd0398bc0f33668f4ef742ec2",
+          "device": "cpu-epoch-missing",
+          "state": "running"
+        },
+        {
+          "effect": "f8d7ebc1ff4ad8ea988eb2bc572b5022bf4144d07bba2201dda6af27b59f9d54",
+          "device": "cpu-file",
+          "state": "running"
+        }
+      ],
+      "launches": [],
+      "extra": {
+        "fileNotDirectoryStatus": 409,
+        "missingEpochRejected": true,
+        "missingLeaseRejected": true
+      }
+    },
+    "c01-12-runspec-budget": {
+      "workers": [
+        {
+          "effect": "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2",
+          "device": "cpu-budget",
+          "epoch": 1,
+          "state": "complete",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 1
+        }
+      ],
+      "identityFiles": [
+        "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2"
+      ],
+      "attempts": [
+        {
+          "effect": "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2",
+          "device": "cpu-budget",
+          "state": "complete"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2",
+          "pid": 17572,
+          "birth": null,
+          "at": 1798864570500
+        }
+      ],
+      "extra": {
+        "runLock": "d12031609f9e7e1cd770c97a93cfae5ffa405d0cecfe3be7c38cc90d609942c9",
+        "stepBudget": 3,
+        "overBudgetRejected": true
+      }
+    },
+    "c01-13-tree-orphans": {
+      "workers": [
+        {
+          "effect": "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e",
+          "device": "cpu-tree-b",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        },
+        {
+          "effect": "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
+          "device": "cpu-tree-a",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
+        "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e"
+      ],
+      "attempts": [
+        {
+          "effect": "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e",
+          "device": "cpu-tree-b",
+          "state": "failed"
+        },
+        {
+          "effect": "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
+          "device": "cpu-tree-a",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e",
+          "pid": 29880,
+          "birth": null,
+          "at": 1798864584294
+        },
+        {
+          "effect": "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
+          "pid": 36024,
+          "birth": null,
+          "at": 1798864572951
+        }
+      ],
+      "extra": {
+        "treeMembers": 2,
+        "orphanChild": 28876,
+        "orphanConfirmExit": false,
+        "tokenLength": 329
       }
     }
   }
