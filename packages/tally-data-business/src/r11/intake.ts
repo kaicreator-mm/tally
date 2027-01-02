@@ -15,7 +15,10 @@ import type {SourceLock} from '../../../tally-contracts/src/r11/index.ts'
 export const INTAKE_MANIFEST_SCHEMA = 'tally-r11-intake-v1' as const
 export const INTAKE_RESULT_SCHEMA = 'tally-r11-intake-result-v1' as const
 
-const POOL_ROLES = new Set(['FIT', 'DEV', 'DEV_SELECTION', 'RETENTION', 'SEALED_TEST', 'INDEPENDENT_EVAL'])
+const POOL_ROLE_MAP: Record<string, string> = {
+  FIT: 'FIT', DEV: 'DEV', DEV_SELECTION: 'DEV', RETENTION: 'RETENTION',
+  SEALED_TEST: 'SEALED_TEST', INDEPENDENT_EVAL: 'SEALED_TEST',
+}
 const SOURCE_KINDS = new Set(['mm-dict', 'trilingual-view', 'finetune-project'])
 const CLI_PATH = fileURLToPath(new URL('../../../../apps/tally-host/src/specialization/r11/intake/cli.py', import.meta.url))
 const HEX64 = /^[a-f0-9]{64}$/
@@ -65,7 +68,7 @@ export type IntakeManifest = {
   licenseScope?: string
   trainerDirections?: string[]
   shardRows?: number
-  isolationBudget?: {maxComparisons?: number, maxPostingsPerTerm?: number}
+  isolationBudget?: {maxComparisons?: number}
   sources: IntakeSourceSpec[]
 }
 
@@ -145,8 +148,8 @@ export function parseIntakeManifest(input: string | Record<string, unknown>): In
   positiveIntIfPresent(root.shardRows, 'shardRows')
   if (root.isolationBudget !== undefined) {
     const b = assertRecord(root.isolationBudget, 'isolationBudget')
+    if ('maxPostingsPerTerm' in b) throw new Error('isolationBudget.maxPostingsPerTerm was removed (fanout is not a budget); use isolationBudget.maxComparisons')
     positiveIntIfPresent(b.maxComparisons, 'isolationBudget.maxComparisons')
-    positiveIntIfPresent(b.maxPostingsPerTerm, 'isolationBudget.maxPostingsPerTerm')
   }
   if (!Array.isArray(root.sources) || root.sources.length === 0) throw new Error('sources: nonempty array required')
   const poolNames = new Set<string>()
@@ -162,10 +165,16 @@ export function parseIntakeManifest(input: string | Record<string, unknown>): In
       if (!nonEmptyString(pool.name)) throw new Error(`sources[${si}].pools[${pi}].name required`)
       if (poolNames.has(pool.name)) throw new Error('duplicate pool name: ' + pool.name)
       poolNames.add(pool.name)
-      if (typeof pool.role !== 'string' || !POOL_ROLES.has(pool.role.toUpperCase())) throw new Error('invalid pool role: ' + String(pool.role))
-      const sealed = pool.role.toUpperCase() === 'SEALED_TEST'
+      if (typeof pool.role !== 'string' || !pool.role.trim()) throw new Error('pool.role must be a non-empty string')
+      const roleKey = pool.role.trim().toUpperCase()
+      if (!Object.hasOwn(POOL_ROLE_MAP, roleKey)) throw new Error('pool.role invalid: ' + roleKey.slice(0, 32))
+      pool.role = POOL_ROLE_MAP[roleKey]
+      const sealed = pool.role === 'SEALED_TEST'
       if (!sealed && typeof pool.file !== 'string' && typeof pool.dir !== 'string') {
         throw new Error(`pool ${pool.name} requires file or dir`)
+      }
+      if (pool.declaredRows !== undefined && (typeof pool.declaredRows !== 'number' || !Number.isSafeInteger(pool.declaredRows) || pool.declaredRows < 0)) {
+        throw new Error(`pool ${pool.name} declaredRows must be a non-negative integer`)
       }
       if (pool.sha256 !== undefined && (typeof pool.sha256 !== 'string' || !HEX64.test(pool.sha256))) {
         throw new Error(`pool ${pool.name} sha256 must be 64 lowercase hex`)
@@ -189,6 +198,7 @@ type PublishedFileEntry = {
   expectedRows: number
   idsDigest: string
   shaVerified?: boolean
+  expectedIds?: string[]
 }
 
 type PublishedViewEntry = {pool: string, pinId: string, file: string, path?: string, sha256: string, rows?: number, shardCount?: number}
@@ -208,8 +218,9 @@ type CoreResult = {
   counts: {
     raw: number, families: number, directed: number, loaded: number, filtered: number, training: number, conflicted: number,
     reasons: Record<string, number>,
-    byPool: Record<string, {raw: number, families: number, loaded: number, filtered: number, admitted: boolean, reviewOk: boolean, admission_problems: string[]}>,
-    byDirection: Record<string, {raw: number, loaded: number, filtered: number}>,
+    loadedFit: number, loadedIsolation: number, loadedTerminology: number,
+    byPool: Record<string, {raw: number, families: number, loaded: number, filtered: number, loadedFit: number, loadedIsolation: number, loadedTerminology: number, admitted: boolean, reviewOk: boolean, admission_problems: string[]}>,
+    byDirection: Record<string, {raw: number, loaded: number, loadedFit: number, loadedIsolation: number, filtered: number}>,
   }
   admission_problems: Array<{pool: string, code: string}>
   fit_rows: Record<string, unknown>
@@ -304,6 +315,7 @@ type VerifySpec = {
   index: {file: string, sha256: string} | null
   expectedIdsDigest: string
   pythonIdsDigest: string
+  expectedIdsByFile: Record<string, string[]> | null
 }
 
 function verifyBundleAt(dir: string, spec: VerifySpec) {
@@ -315,6 +327,7 @@ function verifyBundleAt(dir: string, spec: VerifySpec) {
   let rows = 0
   let fitRows = 0
   const allIds: string[] = []
+  const vmShardByKey = new Map<string, {idsDigest: string}>()
 
   if (!spec.index) {
     return {verified: false, sha256Verified: false, idsVerified: false, pinManifestsVerified: false, publishedIndexVerified: false, rows: 0, fitRows: 0, globalIdsDigest: '', mismatches: ['NO_PUBLISHED_INDEX']}
@@ -342,35 +355,7 @@ function verifyBundleAt(dir: string, spec: VerifySpec) {
     mismatches.push('index-parse:' + (error instanceof Error ? error.message.slice(0, 60) : 'err'))
   }
 
-  for (const pf of spec.files) {
-    const p = join(dir, pf.file)
-    if (!insideDir(p, dir) || !existsSync(p)) {
-      shaOk = false
-      mismatches.push('shard-missing:' + pf.file)
-      continue
-    }
-    const bytes = readFileSync(p)
-    if (nodeSha(bytes) !== pf.sha256) {
-      shaOk = false
-      mismatches.push('shard-sha:' + pf.file)
-    }
-    try {
-      const lines = bytes.toString('utf8').split('\n').filter(l => l.trim().length > 0)
-      const parsedRows = lines.map(l => assertRecord(parseManifestJSON(l), 'row'))
-      rows += parsedRows.length
-      if (pf.role === 'FIT') fitRows += parsedRows.length
-      const ids = parsedRows.map(r => String(r.id))
-      allIds.push(...ids)
-      if (parsedRows.length !== pf.expectedRows || !idsMatchByDigest(ids, ids) || computeIdsDigest(ids) !== pf.idsDigest) {
-        idsPerFileOk = false
-        mismatches.push('shard-ids-or-count:' + pf.file)
-      }
-    } catch (error) {
-      idsPerFileOk = false
-      mismatches.push('shard-parse:' + pf.file)
-    }
-  }
-
+  // Verify on-disk view manifests first and index their per-shard idsDigest for cross-checking shard rows.
   for (const v of spec.views) {
     const vp = join(dir, v.file)
     if (!insideDir(vp, dir) || !existsSync(vp)) {
@@ -388,10 +373,14 @@ function verifyBundleAt(dir: string, spec: VerifySpec) {
     }
     try {
       const vm = assertRecord(parseManifestJSON(bytes.toString('utf8')), 'view manifest')
-      const shards = Array.isArray(vm.shards) ? vm.shards.map(s => assertRecord(s, 'vm shard')) : []
+      const shards = Array.isArray(vm.shards) ? vm.shards.map(x => assertRecord(x, 'vm shard')) : []
       const expectedPoolFiles = spec.files.filter(f => f.pool === v.pool)
-      const sameOrder = shards.length === expectedPoolFiles.length && shards.every((s, i) =>
-        s.file === expectedPoolFiles[i]?.file && s.sha256 === expectedPoolFiles[i]?.sha256 && Number(s.shardIndex) === i)
+      const sameOrder = shards.length === expectedPoolFiles.length && shards.every((s, i) => {
+        const pf = expectedPoolFiles[i]
+        const idsDigest = s.idsDigest
+        if (pf) vmShardByKey.set(`${v.pool}:${String(s.file)}`, {idsDigest: String(idsDigest)})
+        return Boolean(pf) && s.file === pf.file && s.sha256 === pf.sha256 && Number(s.shardIndex) === i && typeof idsDigest === 'string'
+      })
       if (!sameOrder || vm.id !== v.pinId) {
         pinManifestsOk = false
         mismatches.push('view-manifest-shards-mismatch:' + v.file)
@@ -402,10 +391,47 @@ function verifyBundleAt(dir: string, spec: VerifySpec) {
     }
   }
 
+  for (const pf of spec.files) {
+    const p = join(dir, pf.file)
+    if (!insideDir(p, dir) || !existsSync(p)) {
+      shaOk = false
+      idsPerFileOk = false
+      mismatches.push('shard-missing:' + pf.file)
+      continue
+    }
+    const bytes = readFileSync(p)
+    if (nodeSha(bytes) !== pf.sha256) {
+      shaOk = false
+      mismatches.push('shard-sha:' + pf.file)
+    }
+    try {
+      const lines = bytes.toString('utf8').split('\n').filter(l => l.trim().length > 0)
+      const parsedRows = lines.map(l => assertRecord(parseManifestJSON(l), 'row'))
+      rows += parsedRows.length
+      if (pf.role === 'FIT') fitRows += parsedRows.length
+      const ids = parsedRows.map(r => String(r.id))
+      allIds.push(...ids)
+      const actualIdsDigest = computeIdsDigest(ids)
+      const vmShard = vmShardByKey.get(`${pf.pool}:${pf.file}`)
+      const digestMatchesAnchors = Boolean(vmShard) && actualIdsDigest === pf.idsDigest && actualIdsDigest === vmShard!.idsDigest
+      const expectedIdsForShard = spec.expectedIdsByFile ? spec.expectedIdsByFile[pf.file] : null
+      const idsArrayMatch = spec.expectedIdsByFile
+        ? (Array.isArray(expectedIdsForShard) && idsMatchByDigest(ids, expectedIdsForShard))
+        : true
+      if (parsedRows.length !== pf.expectedRows || !digestMatchesAnchors || !idsArrayMatch) {
+        idsPerFileOk = false
+        mismatches.push('shard-ids-or-count:' + pf.file)
+      }
+    } catch {
+      idsPerFileOk = false
+      mismatches.push('shard-parse:' + pf.file)
+    }
+  }
+
   const globalIdsDigest = computeIdsDigest(allIds)
-  const idsOk = idsPerFileOk && HEX64.test(spec.expectedIdsDigest) && globalIdsDigest === spec.expectedIdsDigest
-    && globalIdsDigest === spec.pythonIdsDigest
-  if (idsPerFileOk && !idsOk) mismatches.push('ts-global-ids-digest-mismatch')
+  const idsOk = idsPerFileOk && HEX64.test(spec.expectedIdsDigest) && HEX64.test(spec.pythonIdsDigest)
+    && globalIdsDigest === spec.expectedIdsDigest && globalIdsDigest === spec.pythonIdsDigest
+  if (!idsOk && idsPerFileOk) mismatches.push('ts-global-ids-digest-mismatch')
 
   return {
     verified: Boolean(shaOk && idsOk && pinManifestsOk && indexOk),
@@ -430,6 +456,7 @@ export async function verifyPublishedIntake(result: R11IntakeResult): Promise<Ve
     index: {file: result.publishedIndex.file, sha256: result.publishedIndex.sha256},
     expectedIdsDigest: result.readback.expectedIdsDigest,
     pythonIdsDigest: result.readback.pythonIdsDigest,
+    expectedIdsByFile: null,
   })
   const pinIdsMatch = result.artifactPins.every(pin => result.publishedViews.some(pv => pv.pinId === pin.id && pv.sha256 === pin.sha))
   const lockOk = Boolean(result.sourceLock && parseSourceLock(result.sourceLock).ok)
@@ -449,6 +476,17 @@ export async function verifyPublishedIntake(result: R11IntakeResult): Promise<Ve
   }
 }
 
+function sanitizePythonErrorText(text: string, baseDir: string): string {
+  let s = String(text).replace(/File\s+"[^"]*"/g, 'File "<redacted>"')
+  const normBase = baseDir.replace(/\\/g, '/').replace(/\/+$/, '')
+  if (normBase) {
+    s = s.split(baseDir).join('<baseDir>').split(normBase).join('<baseDir>')
+  }
+  s = s.replace(/[A-Za-z]:[\\/][^\s"')]+/g, '<redacted-path>')
+  s = s.replace(/(?:\/home|\/Users|\/tmp)\/[^\s"')]+/g, '<redacted-path>')
+  return s.replace(/\s+/g, ' ').trim().slice(-800) || 'python intake error (details redacted)'
+}
+
 function runPythonCore(manifest: IntakeManifest, baseDir: string, stageDir: string | undefined, allowPublish: boolean, pythonExecutable?: string): CoreResult {
   const py = pythonExecutable ?? process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3')
   const env: Record<string, string> = {PYTHONIOENCODING: 'utf-8', PYTHONDONTWRITEBYTECODE: '1', HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1'}
@@ -462,7 +500,8 @@ function runPythonCore(manifest: IntakeManifest, baseDir: string, stageDir: stri
     input: payload, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 300000, env,
   })
   if (run.error || run.status !== 0) {
-    throw new Error(`R11 intake loader failed (exit=${run.status}): ${(run.stderr || run.error?.message || 'unknown').slice(0, 1500)}`)
+    const clean = sanitizePythonErrorText(run.stderr || run.error?.message || 'unknown', baseDir)
+    throw new Error(`R11 intake loader failed (exit=${run.status}): ${clean}`)
   }
   return parseManifestJSON(run.stdout) as CoreResult
 }
@@ -503,6 +542,13 @@ export async function importR11Intake(manifestInput: string | IntakeManifest | R
   if (options.ledger) {
     for (const e of options.ledger.list()) mergedEntries.set(e.key, e)
   }
+  // Union-sync caller in-memory ledger so options.ledger.size and mergedEntries.size never diverge.
+  if (options.ledger) {
+    const ml = options.ledger as MutableLedger
+    for (const [k, e] of mergedEntries) {
+      if (!ml._entries.has(k)) ml._entries.set(k, e)
+    }
+  }
 
   const stageDir = outputDir ? mkdtempSync(join(tmpdir(), 'r11-b01-stage-')) : undefined
   const createdPaths: string[] = []
@@ -516,6 +562,7 @@ export async function importR11Intake(manifestInput: string | IntakeManifest | R
           index: {file: core.publishedIndex.file, sha256: core.publishedIndex.sha256},
           expectedIdsDigest: core.readback.expectedIdsDigest,
           pythonIdsDigest: core.readback.pythonIdsDigest,
+          expectedIdsByFile: Object.fromEntries(core.publishedFiles.map(pf => [pf.file, pf.expectedIds ?? []])),
         })
       : null
 
@@ -572,6 +619,7 @@ export async function importR11Intake(manifestInput: string | IntakeManifest | R
           index: {file: core.publishedIndex!.file, sha256: core.publishedIndex!.sha256},
           expectedIdsDigest: core.readback.expectedIdsDigest,
           pythonIdsDigest: core.readback.pythonIdsDigest,
+          expectedIdsByFile: Object.fromEntries(core.publishedFiles.map(pf => [pf.file, pf.expectedIds ?? []])),
         })
         const candidatePins: ArtifactPin[] = core.viewPinCandidates.map(c => ({
           project: manifest.project, version: manifest.version, id: c.id, kind: 'dataset-view',
@@ -599,7 +647,7 @@ export async function importR11Intake(manifestInput: string | IntakeManifest | R
           trainingRows = core.trainingRows
           artifactPins = candidatePins
           sourceLock = candidateLock
-          publishedFiles = core.publishedFiles.map(pf => ({...pf, path: join(outputDir, pf.file)}))
+          publishedFiles = core.publishedFiles.map(pf => ({pool: pf.pool, role: pf.role, purpose: pf.purpose, shardIndex: pf.shardIndex, shardCount: pf.shardCount, file: pf.file, path: join(outputDir, pf.file), sha256: pf.sha256, rows: pf.rows, expectedRows: pf.expectedRows, idsDigest: pf.idsDigest, shaVerified: pf.shaVerified}))
           publishedViews = core.publishedViews.map(v => ({...v, path: join(outputDir, v.file)}))
           publishedIndex = {...core.publishedIndex!, path: join(outputDir, core.publishedIndex!.file)}
           publicationDir = outputDir
@@ -633,6 +681,7 @@ export async function importR11Intake(manifestInput: string | IntakeManifest | R
     }
 
     if (!trainingAuthorized) {
+      addedRows = 0
       // Roll back every file this call created in outputDir -> nothing published on failure.
       for (const p of [...createdPaths].reverse()) {
         try { unlinkSync(p) } catch { /* already absent */ }
@@ -666,7 +715,7 @@ export async function importR11Intake(manifestInput: string | IntakeManifest | R
         ]
 
     const terminologyPins = core.terminologyPins.map(p => ({...p}))
-    const ledgerSize = options.ledger ? options.ledger.size : mergedEntries.size
+    const ledgerSize = mergedEntries.size
 
     return {
       schema: INTAKE_RESULT_SCHEMA,

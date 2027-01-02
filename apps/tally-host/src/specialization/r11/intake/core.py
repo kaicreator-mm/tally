@@ -53,7 +53,6 @@ HEX64 = re.compile(r"^[0-9a-f]{64}$")
 DIR_RE = re.compile(r"^[a-z]{2,3}-[a-z]{2,3}$")
 QUALITY_CHUNK = 96
 DEFAULT_MAX_COMPARISONS = 5_000_000
-DEFAULT_MAX_POSTINGS = 512
 
 
 def sha_bytes(data):
@@ -99,6 +98,24 @@ def is_sealed_label(role_val, split_val):
         or sl.startswith("independent_test")
         or sl.startswith("independent-test")
     )
+
+
+EVAL_LABEL_UP = {"EVAL", "EVALUATION", "VALIDATION"}
+
+
+def is_eval_label(role_val, split_val=None):
+    ru = role_val.strip().upper() if isinstance(role_val, str) else ""
+    sl = split_val.strip().upper() if isinstance(split_val, str) else ""
+    return ru in EVAL_LABEL_UP or sl in EVAL_LABEL_UP
+
+
+def guard_reasons(role_val, split_val):
+    codes = set()
+    if is_sealed_label(role_val, split_val):
+        codes.add("SEALED_ROLE_IN_SOURCE")
+    if is_eval_label(role_val, split_val):
+        codes.add("EVAL_ROLE_IN_SOURCE")
+    return sorted(codes)
 
 
 def read_limited_bytes(path):
@@ -229,20 +246,33 @@ def resolve_under(root, rel):
     return p.resolve() if p.is_absolute() else (root / p).resolve()
 
 
-def rel_locator(pool):
-    f = pool.get("file")
-    if isinstance(f, str) and f:
-        return f
+def logical_file_label(pool, fit_name=None):
+    """Logical non-absolute file locator (never leaks host directory paths)."""
+    raw_f = pool.get("file")
+    if isinstance(raw_f, str) and raw_f:
+        p = Path(raw_f)
+        if p.is_absolute() or re.match(r"^[A-Za-z]:", raw_f):
+            return p.name
+        segs = [seg for seg in raw_f.replace("\\", "/").split("/") if seg and seg not in (".", "..")]
+        return "/".join(segs[-3:]) if segs else p.name
     d = pool.get("dir")
-    if isinstance(d, str):
-        return d.rstrip("/") + "/fit.jsonl"
+    if isinstance(d, str) and d:
+        pd = Path(d)
+        dname = (pd.name or "pool") if pd.is_absolute() else ([seg for seg in d.replace("\\", "/").split("/") if seg and seg not in (".", "..")] or ["pool"])[-1]
+        return f"{dname}/{fit_name or 'fit.jsonl'}"
     return pool["name"] + "/manifest-only"
+
+
+def rel_locator(pool):
+    return logical_file_label(pool)
 
 
 def expand_row(raw, line, index, pool, source, mapping, kind, pkey):
     # Case-insensitive seal/test/split guard BEFORE any source/target text is touched.
-    if is_sealed_label(raw.get("role"), raw.get("split")):
+    gcodes = guard_reasons(raw.get("role"), raw.get("split"))
+    if gcodes:
         return [], {
+            "guardReasons": gcodes,
             "line": line, "index": index,
             "id": raw.get("id") if isinstance(raw.get("id"), str) else None,
             "group": raw.get("group") if isinstance(raw.get("group"), str) else None,
@@ -325,7 +355,7 @@ def roundtrip_value(raw, map_field):
     return raw.get(map_field)
 
 
-def _run_hash_index_isolation(rows, max_comp, max_post):
+def _run_hash_index_isolation(rows, max_comp):
     """Exact side hash buckets + dual trigram inverted indexes with lossless rarest-prefix probes.
 
     Comparison semantics match batch.py compare_pools: X.source vs (Y.source if same direction else Y.target).
@@ -496,8 +526,8 @@ def run_request(request):
     max_resp_tokens = int(manifest.get("maxResponseTokens") or 512)
     iso_budget = manifest.get("isolationBudget") if isinstance(manifest.get("isolationBudget"), dict) else {}
     max_comp = int(iso_budget.get("maxComparisons") or DEFAULT_MAX_COMPARISONS)
-    max_post = int(iso_budget.get("maxPostingsPerTerm") or DEFAULT_MAX_POSTINGS)
-    require(max_comp > 0 and max_post > 0, "isolationBudget limits must be positive integers")
+    require("maxPostingsPerTerm" not in iso_budget, "maxPostingsPerTerm was removed; use maxComparisons")
+    require(max_comp > 0, "isolationBudget.maxComparisons must be a positive integer")
 
     by_pool = {}
     findings = []
@@ -520,13 +550,19 @@ def run_request(request):
 
         for pool in pools:
             pkey = pool["name"]
-            role = ROLES_MAP[pool["role"]]
+            role_in = pool.get("role")
+            require(isinstance(role_in, str) and bool(role_in.strip()), "pool.role must be a non-empty string")
+            role_key = role_in.strip().upper()
+            require(role_key in ROLES_MAP, "unsupported pool.role: " + role_key[:40])
+            role = ROLES_MAP[role_key]
+            pool_norm = {**pool, "role": role}
             pool_kind = pool.get("kind") or kind
             is_dict = pool_kind == "mm-dict" or pool.get("terminologyOnly") is True
 
             # ---------------- SEALED: zero filesystem operations ----------------
             if role == "SEALED_TEST":
-                declared_rows = int(pool.get("declaredRows") or 0)
+                declared_rows = pool.get("declaredRows", 0)
+                require(isinstance(declared_rows, int) and not isinstance(declared_rows, bool) and declared_rows >= 0, "declaredRows must be a non-negative integer")
                 fams = [str(x) for x in (pool.get("families") or []) if isinstance(x, str) and x.strip()]
                 fam_norms = sorted({norm_group(f) for f in fams} | {fd for fd in (pool.get("familyDigests") or []) if isinstance(fd, str)})
                 sealed["declaredPools"] += 1
@@ -578,7 +614,7 @@ def run_request(request):
                         directions_declared = adm.get("directions")
                 fit_name = (adm or {}).get("fit_file") or pool.get("file") or "fit.jsonl"
                 file_path = dir_path / fit_name
-                file_rel = (pool["dir"].rstrip("/\\") + "/" + str(fit_name)).replace("\\", "/")
+                file_rel = logical_file_label(pool, str(fit_name))
                 try:
                     fit_raw = read_limited_bytes(file_path)
                     file_sha = sha_bytes(fit_raw)
@@ -606,7 +642,7 @@ def run_request(request):
                 flags_ok = True
                 require(isinstance(pool.get("file"), str) and pool.get("file"), "pool.file required: " + pkey)
                 file_path = resolve_under(source_root, pool["file"])
-                file_rel = rel_locator(pool)
+                file_rel = logical_file_label(pool)
                 try:
                     fit_raw = read_limited_bytes(file_path)
                     file_sha = sha_bytes(fit_raw)
@@ -700,6 +736,7 @@ def run_request(request):
                 "admitted": bool(pool_admitted), "reviewOk": bool(review_ok),
                 "admission_problems": admission_problems,
                 "_role": role,
+                "_is_dict": is_dict,
                 "_fit_rows": {
                     "declared": declared_fit_rows, "raw": raw_count, "actual": raw_count,
                     "matchesDeclared": matches_declared,
@@ -788,11 +825,13 @@ def run_request(request):
                     by_pool[pkey]["filtered"] += 1
                     continue
 
-                candidates, guard_meta = expand_row(raw, line, index, pool, source, mapping, pool_kind, pkey)
+                candidates, guard_meta = expand_row(raw, line, index, pool_norm, source, mapping, pool_kind, pkey)
                 if guard_meta is not None:
+                    g_reasons = list(guard_meta.get("guardReasons") or ["SEALED_ROLE_IN_SOURCE"])
+                    g_loc = {k: v for k, v in guard_meta.items() if k != "guardReasons"}
                     findings.append({
                         "kind": "FILTER", "pool": pkey, "sourceId": sid, "sourceSha256": file_sha,
-                        **guard_meta, "reasons": ["SEALED_ROLE_IN_SOURCE"], "loaderReasons": [], "related": [],
+                        **g_loc, "reasons": g_reasons, "loaderReasons": [], "related": [],
                     })
                     by_pool[pkey]["filtered"] += 1
                     continue
@@ -807,12 +846,22 @@ def run_request(request):
                 if row_status in BAD_ADMISSION_STATUS:
                     row_admitted_flag = False
 
-                raw_role_up = raw["role"].strip().upper() if isinstance(raw.get("role"), str) else ""
+                # Pool-role whitelist: if "role" key exists, value must be a non-blank string and
+                # strip().upper() must EXACTLY equal canonical pool role (FIT pool allows only FIT).
+                role_label_reasons = []
+                if "role" in raw:
+                    rv = raw["role"]
+                    if not isinstance(rv, str) or not rv.strip():
+                        role_label_reasons.append("INVALID_ROLE_LABEL")
+                    elif rv.strip().upper() != role:
+                        role_label_reasons.append("ROLE_MISMATCH")
                 raw_split_lo = raw["split"].strip().lower() if isinstance(raw.get("split"), str) else None
-                role_mismatch = (
-                    (raw_role_up in ROLES_MAP and ROLES_MAP[raw_role_up] != role)
-                    or (raw_split_lo is not None and role == "FIT" and raw_split_lo not in ("fit", "train"))
-                )
+                if isinstance(raw.get("split"), str):
+                    if role == "FIT" and raw_split_lo not in ("fit", "train"):
+                        role_label_reasons.append("ROLE_MISMATCH")
+                elif "split" in raw and raw.get("split") is not None:
+                    role_label_reasons.append("ROLE_MISMATCH")
+                role_label_reasons = sorted(set(role_label_reasons))
 
                 for c in candidates:
                     reasons = []
@@ -826,8 +875,9 @@ def run_request(request):
                             reasons.append("ROW_NOT_ADMITTED" if row_reject else "MISSING_REVIEW")
                         elif not review_ok:
                             reasons.append("MISSING_REVIEW")
-                    if role_mismatch:
-                        reasons.append("ROLE_MISMATCH")
+                    for rr_code in role_label_reasons:
+                        if rr_code not in reasons:
+                            reasons.append(rr_code)
 
                     src, tgt, direction = c["src"], c["tgt"], c["direction"]
                     text_shape_ok = (
@@ -922,7 +972,7 @@ def run_request(request):
                 fam_roles[gk].add("SEALED_TEST")
 
     # 2) Hash + inverted-index exact/near/reverse isolation by language (on row-valid rows).
-    raw_rc, raw_rel, raw_ci, iso_stats = _run_hash_index_isolation(valid_rows, max_comp, max_post)
+    raw_rc, raw_rel, raw_ci, iso_stats = _run_hash_index_isolation(valid_rows, max_comp)
     row_codes = defaultdict(set)
     row_related = defaultdict(set)
     code_indices = defaultdict(set)
@@ -1127,10 +1177,6 @@ def run_request(request):
     by_direction = {}
 
     for d in all_directional:
-        bd = by_direction.setdefault(d["direction"], {"raw": 0, "loaded": 0, "filtered": 0})
-        bd["raw"] += 1
-
-    for d in all_directional:
         source_mapping.append({
             "id": d["pub_id"], "pool": d["pool"], "role": d["role"], "purpose": d["purpose"],
             "direction": d["direction"], "line": d["line"], "index": d["index"],
@@ -1148,16 +1194,20 @@ def run_request(request):
             round_matched += 1
             rbd["matched"] += 1
 
-    dir_filtered_count = Counter(f["direction"] for f in findings if f["kind"] == "FILTER" and f.get("direction"))
-    for direction in list(by_direction.keys()) + list(dir_filtered_count.keys()):
-        by_direction.setdefault(direction, {"raw": 0, "loaded": 0, "filtered": 0})
     for d in all_directional:
-        if d.get("_eligible") and d["role"] == "FIT":
-            by_direction[d["direction"]]["loaded"] += 1
-    for direction, cnt in dir_filtered_count.items():
-        by_direction[direction]["filtered"] = int(cnt)
+        bd = by_direction.setdefault(d["direction"], {"raw": 0, "loaded": 0, "loadedFit": 0, "loadedIsolation": 0})
+        bd["raw"] += 1
+        if d.get("_eligible"):
+            bd["loaded"] += 1
+            if d["role"] == "FIT":
+                bd["loadedFit"] += 1
+            else:
+                bd["loadedIsolation"] += 1
     by_direction_clean = {
-        k: {"raw": v["raw"], "loaded": v["loaded"], "filtered": v["filtered"]}
+        k: {
+            "raw": v["raw"], "loaded": v["loaded"], "loadedFit": v["loadedFit"],
+            "loadedIsolation": v["loadedIsolation"], "filtered": v["raw"] - v["loaded"],
+        }
         for k, v in sorted(by_direction.items())
     }
 
@@ -1260,6 +1310,7 @@ def run_request(request):
                     "file": Path(dest).name, "path": str(dest),
                     "sha256": written_sha, "rows": len(chunk_rows), "expectedRows": len(chunk_rows),
                     "idsDigest": id_hash([r["id"] for r in chunk_rows]),
+                    "expectedIds": [r["id"] for r in chunk_rows],
                 }
                 pool_pub_entries.append(pf)
                 shard_entries_for_vm.append({
@@ -1378,8 +1429,15 @@ def run_request(request):
     for pkey, info in sorted(by_pool.items()):
         if info.get("_sealed_pool"):
             continue
+        if info.get("_is_dict"):
+            lf, li, lt = 0, 0, info["loaded"]
+        elif info.get("_role") == "FIT":
+            lf, li, lt = info["loaded"], 0, 0
+        else:
+            lf, li, lt = 0, info["loaded"], 0
         counts_by_pool[pkey] = {
             "raw": info["raw"], "families": info["families"], "loaded": info["loaded"], "filtered": info["filtered"],
+            "loadedFit": lf, "loadedIsolation": li, "loadedTerminology": lt,
             "admitted": info["admitted"], "reviewOk": info["reviewOk"],
             "admission_problems": list(info["admission_problems"]),
         }
@@ -1401,6 +1459,9 @@ def run_request(request):
     families_count = len(all_raw_families)
     directed_count = len(source_mapping)
     loaded_total = sum(v["loaded"] for v in counts_by_pool.values())
+    loaded_fit_total = sum(v["loadedFit"] for v in counts_by_pool.values())
+    loaded_isolation_total = sum(v["loadedIsolation"] for v in counts_by_pool.values())
+    loaded_term_total = sum(v["loadedTerminology"] for v in counts_by_pool.values())
     filtered_total = sum(v["filtered"] for v in counts_by_pool.values())
 
     terminology_summary = {
@@ -1439,6 +1500,7 @@ def run_request(request):
         "counts": {
             "raw": raw_count_total, "families": families_count, "directed": directed_count,
             "loaded": loaded_total, "filtered": filtered_total, "training": len(training_rows_out),
+            "loadedFit": loaded_fit_total, "loadedIsolation": loaded_isolation_total, "loadedTerminology": loaded_term_total,
             "conflicted": sum(1 for f in findings if f["kind"] == "CONFLICT"),
             "reasons": dict(sorted(filter_reason_counter.items())),
             "byPool": counts_by_pool, "byDirection": by_direction_clean,

@@ -104,7 +104,7 @@ export function cleanBundle(dir, overrides = {}) {
     fitRow(3, {direction: 'my-zh', source: MY[3], target: ZH[3]}),
   ]
   const devRows = [
-    {id: 'dev-1', group: 'fam-dev-1', role: 'DEV_SELECTION', direction: 'zh-my', source: ZH[4], target: MY[4], origin: 'local-fixture'},
+    {id: 'dev-1', group: 'fam-dev-1', role: 'DEV', direction: 'zh-my', source: ZH[4], target: MY[4], origin: 'local-fixture'},
   ]
   const retRows = [
     {id: 'ret-1', group: 'fam-ret-1', role: 'RETENTION', direction: 'my-zh', source: MY[5], target: ZH[5], origin: 'local-fixture'},

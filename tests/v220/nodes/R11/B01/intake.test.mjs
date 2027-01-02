@@ -125,7 +125,7 @@ test('re-importing the same manifest adds zero ledger rows and writes zero new p
 test('family overlap between FIT and DEV blocks all training with locatable conflict rows', async t => {
   const dir = tempDir(t)
   const b = cleanBundle(dir)
-  const leaked = {id: 'dev-leak-family', group: 'fam-fit-0', role: 'DEV_SELECTION', direction: 'zh-my', source: ZH[4], target: MY[5], origin: 'local-fixture'}
+  const leaked = {id: 'dev-leak-family', group: 'fam-fit-0', role: 'DEV', direction: 'zh-my', source: ZH[4], target: MY[5], origin: 'local-fixture'}
   // fam-fit-0 is row index 0 of fit.jsonl -> physical line 1.
   const devRows = [...b.devRows, leaked]
   writeJsonl(join(dir, 'dev.jsonl'), devRows)
@@ -174,7 +174,7 @@ test('near-duplicate source across FIT and DEV blocks training (Jaccard >= 0.75,
   const b = cleanBundle(dir)
   // Near copy of ZH[0] (changes only two characters, trigram Jaccard well above 0.75).
   const nearSource = '今天我们在菜市场买新鲜的蔬菜和水果。'
-  const devRows = [{id: 'dev-near', group: 'fam-dev-near', role: 'DEV_SELECTION', direction: 'zh-my', source: nearSource, target: MY[4], origin: 'local-fixture'}]
+  const devRows = [{id: 'dev-near', group: 'fam-dev-near', role: 'DEV', direction: 'zh-my', source: nearSource, target: MY[4], origin: 'local-fixture'}]
   writeJsonl(join(dir, 'dev.jsonl'), devRows)
   b.manifest.sources[0].pools[1].sha256 = sha256(readFileSync(join(dir, 'dev.jsonl')))
   const r = await importR11Intake(b.manifest, {baseDir: dir, outputDir: join(dir, 'out')})
