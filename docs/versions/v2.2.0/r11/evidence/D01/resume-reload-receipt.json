@@ -1,0 +1,189 @@
+{
+  "task": "R11-D01",
+  "unit": "synthetic-micro-cpu-fixture",
+  "contract": "fixture requests are built with createFixedTrainingRequest and fed directly to entry.py",
+  "backend": {
+    "adapter": "low-rank-residual",
+    "base": "copy-prior-v1",
+    "codeDigest": "354bab8e79e8018ff1373584f52bc662e71e700e7877c4dcba73c87b4d860ade",
+    "device": "cpu",
+    "effect": "e99a2cc38a7230a83094a59c847267f8a35a6a5b2cdd1331222e5505ed2fc197",
+    "environmentDigest": "92eda2fda3eca429248715bc83331d26695d084d56f3436dd66d9f145068f38a",
+    "model": "model_cpu.py",
+    "precision": "FP32",
+    "python": "3.14.6",
+    "rank": 2,
+    "recovery": false,
+    "reloadAction": "score-dev",
+    "runLock": "745b3a6bb2fd80c46a36375ba8c915c4054b47af1082e90e534fde769746cab1",
+    "samplingOrder": "064d7376751b3d75071644875b822808598bc4bf378f4d13a195a0ffc9083c6e",
+    "seed": 42,
+    "steps": 6,
+    "tokenizer": "unicode-char-v1",
+    "trainAction": "cpu-fit",
+    "worker": "apps/tally-host/src/specialization/worker.py",
+    "workerDigest": "a1732a1d89abe56002c7cd428f6c397938ff4eb98797179d7a3c5182ba434d63"
+  },
+  "pause": {
+    "state": "paused",
+    "actualSteps": 3,
+    "nextStep": 4,
+    "checkpoint": {
+      "manifest": "2d2ffe5df503d0d55bbf8ff6e0fe9a9bc064ed44ce5d71fb2f33898449239f23",
+      "globalStep": 3,
+      "runLock": "745b3a6bb2fd80c46a36375ba8c915c4054b47af1082e90e534fde769746cab1",
+      "effect": "e99a2cc38a7230a83094a59c847267f8a35a6a5b2cdd1331222e5505ed2fc197",
+      "samplingCursor": "3:064d7376751b3d75",
+      "shardIds": [
+        "weights-0",
+        "weights-1",
+        "state"
+      ],
+      "shardBytes": [
+        215,
+        226,
+        759
+      ],
+      "optimizerSha": "b932aeb6223ee83bfbd7c172bdcf4367dd5b9ce0214b2c63a7a67a221608e88d",
+      "schedulerSha": "278ab344e57e83f011950c22f79b055f5525720e8592d478056d3e7abddb3afe",
+      "rngSha": "5db453c65dcac1b982a51c2c04d1e4e7474e38125c528bea9cc4a59c8e8970c7"
+    }
+  },
+  "continuous": {
+    "state": "complete",
+    "resumedAt": 0,
+    "actualSteps": 6,
+    "nextStep": 7,
+    "workerReportedSteps": 6,
+    "completedSteps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "pin": "2759e864d5726b930a6af6fffa47f42952975fa26046aabbdeee3c72009faf72",
+    "adapterDigest": "8a40b317b5f178437751dcb5fc2542224e9adbd9ba3ded5223ed892eddc54241",
+    "losses": [
+      1.6488004037677058
+    ]
+  },
+  "resume": {
+    "state": "complete",
+    "resumedAt": 3,
+    "actualSteps": 6,
+    "nextStep": 7,
+    "workerReportedSteps": 6,
+    "completedSteps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "pin": "2759e864d5726b930a6af6fffa47f42952975fa26046aabbdeee3c72009faf72",
+    "adapterDigest": "8a40b317b5f178437751dcb5fc2542224e9adbd9ba3ded5223ed892eddc54241",
+    "losses": [
+      1.6488004037677058
+    ],
+    "matchesContinuous": {
+      "adapter": true,
+      "E1": true,
+      "E2": true,
+      "lock": true,
+      "pin": true
+    }
+  },
+  "reload": {
+    "left": {
+      "scope": "INDEPENDENT_PROCESS_RELOAD",
+      "base": "copy-prior-v1",
+      "tokenizer": "unicode-char-v1",
+      "adapter": "low-rank-residual",
+      "modelDigest": "8a40b317b5f178437751dcb5fc2542224e9adbd9ba3ded5223ed892eddc54241",
+      "loss": 1.6488004037677058,
+      "tokens": 1,
+      "selectionLabel": "SFT",
+      "translations": [
+        {
+          "id": "dev-1",
+          "text": "甲"
+        }
+      ]
+    },
+    "right": {
+      "scope": "INDEPENDENT_PROCESS_RELOAD",
+      "base": "copy-prior-v1",
+      "tokenizer": "unicode-char-v1",
+      "adapter": "low-rank-residual",
+      "modelDigest": "8a40b317b5f178437751dcb5fc2542224e9adbd9ba3ded5223ed892eddc54241",
+      "loss": 1.6488004037677058,
+      "tokens": 1,
+      "selectionLabel": "SFT",
+      "translations": [
+        {
+          "id": "dev-1",
+          "text": "甲"
+        }
+      ]
+    },
+    "comparable": {
+      "translations": true,
+      "loss": true,
+      "modelDigest": true
+    }
+  },
+  "negative": {
+    "seed": {
+      "exit": 1,
+      "resultWritten": false
+    },
+    "recipeId": {
+      "exit": 1,
+      "resultWritten": false
+    },
+    "recipeRank": {
+      "exit": 1,
+      "resultWritten": false
+    },
+    "base": {
+      "exit": 1,
+      "resultWritten": false
+    },
+    "tokenizer": {
+      "exit": 1,
+      "resultWritten": false
+    },
+    "runLock": {
+      "exit": 1,
+      "resultWritten": false
+    },
+    "codeDigest": {
+      "exit": 1,
+      "resultWritten": false
+    },
+    "corrupt-optimizer": {
+      "exit": 1,
+      "resultWritten": false,
+      "diagnosticMatched": true
+    },
+    "corrupt-manifest": {
+      "exit": 1,
+      "resultWritten": false,
+      "diagnosticMatched": true
+    },
+    "corrupt-shard": {
+      "exit": 1,
+      "resultWritten": false,
+      "diagnosticMatched": true
+    },
+    "tamperedReload": {
+      "exit": 1
+    },
+    "wrongDevReload": {
+      "exit": 1
+    }
+  }
+}

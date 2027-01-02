@@ -1,0 +1,99 @@
+{
+  "task": "R11-D01",
+  "issue": 791,
+  "claimComment": 8297580842,
+  "claimOperator": "zcode:tally-r11-d01-builder-k3",
+  "baseSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
+  "baseTree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
+  "versionBaselineSha": "a35bea05900323371b9c349a074d36c48d712046",
+  "reviewedSourceSha": "3df15295352e1a46ee041246480b99c572472932",
+  "reviewedSourceTree": "8098686a90e0058ad5a09f8d11a2c95dbd99b578",
+  "priorEvidenceShas": ["63b26fab8e24ab42bc444ec3b16f6e5dd5b01ff6", "8d38e1b5eb8decba68d35ffedec5dcee8e4dc028"],
+  "sourceSha": "1f11227e3a0b15a3334d08321bee2a3343f85279",
+  "sourceTree": "5cc2f195e910d97f3e363d72c199535320858b03",
+  "remediationOf": ["P2", "P3"],
+  "pullRequest": 802,
+  "pullRequestState": "DRAFT",
+  "runtime": "Node.js v24.21.0 / npm 11.19.0 / Python 3.14.6",
+  "platform": "Windows win32 10.0.26300 x64",
+  "results": [
+    {"id":"D01_FOCUSED","command":"node --experimental-strip-types --test \"tests/v220/nodes/R11/D01/*.test.mjs\"","exitCode":0,"discovered":11,"pass":11,"fail":0,"skip":0,"status":"PASS"},
+    {"id":"R11_FULL","command":"node scripts/v220/verify.mjs --task R11","exitCode":0,"discovered":35,"pass":35,"fail":0,"skip":0,"a01Tests":24,"d01Tests":11,"contractsTypecheck":"PASS","webDiscovered":184,"webPass":184,"webBuild":"PASS","status":"PASS"},
+    {"id":"R10_REGRESSION","command":"node scripts/v220/verify.mjs --task R10","exitCode":0,"discovered":36,"pass":36,"fail":0,"skip":0,"hostTypecheck":"PASS","contractsTypecheck":"PASS","status":"PASS"},
+    {"id":"A02_REGRESSION","command":"node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"","exitCode":0,"discovered":38,"pass":38,"fail":0,"skip":0,"status":"PASS"},
+    {"id":"GENERIC_CI","command":"node scripts/v220/verify.mjs --ci","exitCode":0,"publicGroups":15,"r11Discovered":35,"r11Pass":35,"a01Discovered":39,"a01Pass":39,"a02Discovered":38,"a02Pass":38,"reason":"CI_SOURCE_CHECKS_PASSED","status":"PASS"},
+    {"id":"D01_TYPECHECK","command":"node apps/tally-host/node_modules/typescript/bin/tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --target ES2022 --module NodeNext --moduleResolution NodeNext --forceConsistentCasingInFileNames --typeRoots apps/tally-host/node_modules/@types --types node packages/tally-model-business/src/r11/index.ts","exitCode":0,"status":"PASS","tool":"TypeScript 5.7.2; no dependency or lockfile change"},
+    {"id":"PYTHON_SYNTAX","command":"python -I -B -c \"<ast.parse for each of the four D01 Python files>\"","exitCode":0,"discovered":4,"pass":4,"status":"PASS"},
+    {"id":"RUNTIME_GATE","command":"npm run verify:runtime","exitCode":0,"ok":true,"findings":[],"status":"PASS"},
+    {"id":"R11_PLAN","command":"node docs/versions/v2.2.0/r11/verify.mjs && node docs/versions/v2.2.0/r11/verify-native.mjs","exitCode":0,"tasks":13,"edges":17,"requirements":6,"paths":57,"status":"PASS"},
+    {"id":"TASK_CHECK","command":"<workspace-tools>/task-check.sh <worktree>","exitCode":0,"status":"PASS_WITH_UNDEFINED_ROOT_SCRIPTS_SKIPPED","reason":"root package declares no lint/typecheck/test scripts; each skip was printed"}
+  ],
+  "backendReceipt": {
+    "model": "model_cpu.py",
+    "codeDigest": "354bab8e79e8018ff1373584f52bc662e71e700e7877c4dcba73c87b4d860ade",
+    "worker": "apps/tally-host/src/specialization/worker.py",
+    "workerDigest": "a1732a1d89abe56002c7cd428f6c397938ff4eb98797179d7a3c5182ba434d63",
+    "trainAction": "cpu-fit",
+    "reloadAction": "score-dev",
+    "precision": "FP32",
+    "adapter": "low-rank-residual",
+    "base": "copy-prior-v1",
+    "tokenizer": "unicode-char-v1",
+    "python": "3.14.6"
+  },
+  "contractReceipt": {
+    "singleContract": "createFixedTrainingRequest output is the entry.py stdin request",
+    "contractKeys": ["action","adapter","fit","inputs","precision","recipe","run","samplingOrder","spec","workDir"],
+    "completedNextStep": 7,
+    "pausedNextStep": 4,
+    "actualStepsSource": "worker lock.recipe.steps (complete) / step (paused)"
+  },
+  "receipts": ["mapping-receipt.json","resume-reload-receipt.json"],
+  "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml",
+  "reviewHistory": "REVIEW_HISTORY.md",
+  "physical": {
+    "cpuFixture": {"status":"PASS","reason":"synthetic two-row FIT / one-row DEV; six steps, step-3 checkpoint, exact continuous/resumed and independent reload comparison"},
+    "gpu": {"status":"NOT_RUN","reason":"no GPU/CUDA invocation, real Hy-MT3 1.8B weights, real translation quality, device queue or V100 recovery"}
+  },
+  "woodpecker": {
+    "prior": [
+      {"pipeline":1169,"sha":"3df15295352e1a46ee041246480b99c572472932","status":"PASS"},
+      {"pipeline":1171,"sha":"63b26fab8e24ab42bc444ec3b16f6e5dd5b01ff6","status":"PASS"},
+      {"pipeline":1173,"sha":"8d38e1b5eb8decba68d35ffedec5dcee8e4dc028","status":"PASS"}
+    ],
+    "pipeline1176": {
+      "pipeline": 1176,
+      "sha": "c48f284c5f7933fd6d75fba380da89925d916c18",
+      "status": "CANCELED",
+      "state": "error",
+      "description": "Pipeline was canceled",
+      "runningAt": "2027-01-02T04:07:27Z",
+      "canceledAt": "2027-01-02T04:13:03Z",
+      "failureLogStatus": "killed",
+      "step": {"name":"v220-task-source-verify","id":38770,"state":"killed","exit":0},
+      "diagnostic": "killed while running scripts/v220/ci-sdk-core.sh before test output; agent logs show server connection loss (grpc EOF at 04:13:31Z) and earlier agent restarts; no failing product test recorded; CANCELED is not PASS",
+      "url": "https://ci.kaicreator.com/repos/12/pipeline/1176/1"
+    },
+    "remediation": "fresh pipeline triggered by the evidence commit recording re-review and #1176 cancellation; read back separately from exact new HEAD; builder does not infer CI PASS from local results"
+  },
+  "independentReview": {
+    "initialVerdict": "PASS",
+    "requiredRemediation": "P2",
+    "p2": ["TS output was not directly consumable by entry.py and Python had a separate mapping", "tampered runLock was accepted and parseRunSpec/runLock/codeDigest were not converged"],
+    "p3": ["completed nextStep wrong; actualSteps not taken from worker report", "missing direct TS-to-entry integration and tampered runLock/receipt test coverage"],
+    "remediationSourceSha": "1f11227e3a0b15a3334d08321bee2a3343f85279",
+    "reReview": {
+      "status": "PASS",
+      "reviewedSourceSha": "1f11227e3a0b15a3334d08321bee2a3343f85279",
+      "reviewedEvidenceSha": "c48f284c5f7933fd6d75fba380da89925d916c18",
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "remaining": "non-blocking P3 boundary (micro CPU fixture only; no GPU/real 1.8B quality)",
+      "selfSigned": false
+    },
+    "history": "REVIEW_HISTORY.md",
+    "selfSigned": false
+  },
+  "taskLearning": "Use one TS-to-entry.py request contract; validate parseRunSpec/runLock/fixed codeDigest at TS and re-verify RunSpec/mapped-spec consistency in Python; report completed nextStep = actual worker steps + 1 and derive actualSteps/completedSteps from the worker report; bind sampling order in recipe digest and checkpoint cursor; reload in an independent process with explicit DEV provenance."
+}

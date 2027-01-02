@@ -1,0 +1,63 @@
+profile: concern
+runtime: Node.js v24.21.0 / npm 11.19.0 / Python 3.14.6 / Windows win32 10.0.26300 x64
+source_sha: 1f11227e3a0b15a3334d08321bee2a3343f85279
+source_tree: 5cc2f195e910d97f3e363d72c199535320858b03
+reviewed_source_sha: 3df15295352e1a46ee041246480b99c572472932
+cases:
+  - id: D01-FOCUSED
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/D01/*.test.mjs"
+    expected: 11 discovered / 11 pass / 0 fail / 0 skip
+    result: PASS (mapping 3 + training 8)
+  - id: TS-TO-ENTRY-INTEGRATION
+    command: included in D01-FOCUSED
+    expected: TS-mapped request feeds entry.py directly; tampered runLock/codeDigest/base/tokenizer/adapter/precision/spec steps/sampling order/inputs/workDir refused with no result.json
+    result: PASS
+  - id: R11-FULL
+    command: node scripts/v220/verify.mjs --task R11
+    expected: 35 discovered (A01 24 + D01 11) / 35 pass; contracts typecheck PASS; Web 184/184 PASS; Web build PASS
+    result: PASS (exit 0, discovered 35, passed 35, failed 0, skipped 0)
+  - id: R10-REGRESSION
+    command: node scripts/v220/verify.mjs --task R10
+    expected: 36 discovered / 36 pass; Host and Contracts typecheck PASS
+    result: PASS (exit 0, discovered 36, passed 36, failed 0, skipped 0)
+  - id: A02-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/A02/*.test.mjs"
+    expected: 38 discovered / 38 pass / 0 fail / 0 skip
+    result: PASS
+  - id: GENERIC-CI
+    command: node scripts/v220/verify.mjs --ci
+    expected: CI_SOURCE_CHECKS_PASSED; 15 public groups including R11 35/35, A01 39/39 and A02 38/38
+    result: PASS
+  - id: D01-TYPECHECK
+    command: node apps/tally-host/node_modules/typescript/bin/tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --target ES2022 --module NodeNext --moduleResolution NodeNext --forceConsistentCasingInFileNames --typeRoots apps/tally-host/node_modules/@types --types node packages/tally-model-business/src/r11/index.ts
+    expected: exit 0 (TypeScript 5.7.2; Node builtin types from existing Host install; no dependency or lockfile change)
+    result: PASS
+  - id: PYTHON-SYNTAX
+    command: python -I -B -c "<ast.parse for each of the four D01 Python files>"
+    expected: PYTHON_AST_PASS 4
+    result: PASS
+  - id: RUNTIME-GATE
+    command: npm run verify:runtime
+    expected: ok=true, findings=[]
+    result: PASS
+  - id: R11-PLAN
+    command: node docs/versions/v2.2.0/r11/verify.mjs && node docs/versions/v2.2.0/r11/verify-native.mjs
+    expected: 13 tasks / 17 edges / 6 requirements / 57 paths; native 13 tasks and 17 bidirectional edges
+    result: PASS
+  - id: DEPENDENCY-INSTALL
+    command: pnpm install (existing package locks and ignored pinned Domain Harness core 0.11.11 tarball; no committed pnpm lockfile)
+    expected: existing package locks; no package.json/package-lock change and no committed pnpm lockfile
+    result: PASS
+  - id: TASK-CHECK
+    command: <workspace-tools>/task-check.sh <worktree>
+    expected: root package has no lint/typecheck/test scripts; those skips are printed explicitly before exit 0
+    result: PASS_WITH_UNDEFINED_ROOT_SCRIPTS_SKIPPED
+physical:
+  cpu_fixture: PASS — synthetic two-row FIT / one-row DEV, six total steps, checkpoint at step 3, independent-process reload, completed nextStep=7 from worker-reported steps
+  gpu: NOT_RUN — no CUDA/GPU invocation, real weights, device queue or V100 access
+  real_hy_mt3_1_8b: NOT_RUN — fixed character-model fixture is not a real 1.8B quality or recovery claim
+independent_review: initial PASS with retained P2/P3; remediation re-review PENDING — builder does not self-sign
+woodpecker:
+  prior_pipelines: [1169, 1171, 1173]
+  prior_status: PASS on prior exact commits
+  remediation_pipeline: read back separately from exact remediation source/evidence commits

@@ -1,0 +1,82 @@
+{
+  "task": "R11-D01",
+  "unit": "synthetic-micro-cpu-fixture",
+  "contract": "TS createFixedTrainingRequest output is the JSON stdin request consumed directly by entry.py",
+  "backend": {
+    "worker": "apps/tally-host/src/specialization/worker.py",
+    "trainAction": "cpu-fit",
+    "reloadAction": "score-dev",
+    "codeDigest": "354bab8e79e8018ff1373584f52bc662e71e700e7877c4dcba73c87b4d860ade"
+  },
+  "sourceLock": "4444444444444444444444444444444444444444444444444444444444444444",
+  "runLock": "745b3a6bb2fd80c46a36375ba8c915c4054b47af1082e90e534fde769746cab1",
+  "recipe": {
+    "id": "cpu-char-sft",
+    "version": "1",
+    "digest": "15db75fa50147b3cac14abc188ab4c72bc0fa4d7f917637baf0a611fcdfd409a",
+    "body": {
+      "rank": 2,
+      "recovery": false,
+      "samplingOrder": [
+        "fit-1",
+        "fit-2"
+      ]
+    }
+  },
+  "request": {
+    "contractKeys": [
+      "action",
+      "adapter",
+      "fit",
+      "inputs",
+      "precision",
+      "recipe",
+      "run",
+      "samplingOrder",
+      "spec",
+      "workDir"
+    ],
+    "action": "train",
+    "workDir": "/tmp/r11-d01-work",
+    "runLock": "745b3a6bb2fd80c46a36375ba8c915c4054b47af1082e90e534fde769746cab1",
+    "recipeDigest": "15db75fa50147b3cac14abc188ab4c72bc0fa4d7f917637baf0a611fcdfd409a",
+    "spec": {
+      "base": "copy-prior-v1",
+      "tokenizer": "unicode-char-v1",
+      "device": "cpu",
+      "steps": 6,
+      "rank": 2,
+      "seed": 42,
+      "recovery": false,
+      "devCount": 1,
+      "retentionCount": 0
+    },
+    "fitIds": [
+      "fit-1",
+      "fit-2"
+    ],
+    "samplingOrder": [
+      "fit-1",
+      "fit-2"
+    ],
+    "samplingOrderDigest": "064d7376751b3d75071644875b822808598bc4bf378f4d13a195a0ffc9083c6e",
+    "inputs": "4444444444444444444444444444444444444444444444444444444444444444",
+    "precision": "FP32",
+    "adapter": "low-rank-residual"
+  },
+  "rejected": {
+    "precisionBF16": "REJECTED: precision must be FP32",
+    "baseDrift": "REJECTED: base id must be copy-prior-v1",
+    "tokenizerDrift": "REJECTED: tokenizer id must be unicode-char-v1",
+    "adapterDrift": "REJECTED: adapter id must be low-rank-residual",
+    "batchSamples": "REJECTED: effectiveBatch.samples must be 1",
+    "recipeRankDrift": "REJECTED: recipe digest mismatch with run.recipe.digest",
+    "fitOrderDrift": "REJECTED: sampling order differs from the recipe-locked FIT order",
+    "recipeSamplingDrift": "REJECTED: sampling order differs from the recipe-locked FIT order",
+    "tamperedRunLock": "REJECTED: run must be a valid RunSpec: runLock",
+    "tamperedCodeDigest": "REJECTED: codeDigest must match the fixed model_cpu.py",
+    "extraRunSpecField": "REJECTED: run must be a valid RunSpec: $",
+    "missingWorkDir": "REJECTED: options must provide workDir",
+    "pauseAndResume": "REJECTED: cannot pause a resume"
+  }
+}

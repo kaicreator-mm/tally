@@ -1,0 +1,85 @@
+failures:
+  - id: D01-HARNESS-CWD
+    phase: initial test discovery
+    exit_code: 0
+    observed: invoked from the session directory rather than the assigned worktree; 0 discovered / 0 pass; explicitly not counted as PASS
+    disposition: reran the identical glob from the assigned worktree
+  - id: D01-RED-0
+    phase: before implementation
+    exit_code: 1
+    observed: 0 pass / 5 fail plus the mapping file failure; r11/index.ts and train/entry.py did not exist
+    disposition: expected RED; implemented only the bounded mapper and fixed-worker adapter
+  - id: D01-RED-1
+    phase: first implementation
+    exit_code: 1
+    observed: 2 pass / 4 fail; resume compared a full 64-character sampling digest with its 16-character cursor prefix
+    disposition: compared the exact step plus the committed 16-character prefix; focused recovery 4/4 then passed
+  - id: D01-TSC-RED
+    phase: first TypeScript check
+    exit_code: 2
+    observed: TS2775 at assertion call sites because the assertion helper lacked an explicit callable type annotation
+    disposition: annotated the helper signature without changing runtime behavior; typecheck exit 0
+  - id: D01-R10-DEPENDENCY-RED
+    phase: R10 model regression
+    exit_code: 1
+    observed: test file failed before discovery because @kaicreator/domain-harness was absent
+    disposition: used pnpm with the existing package locks; no dependency declaration or lockfile change
+  - id: D01-PNPM-VENDOR-RED
+    phase: dependency preparation
+    exit_code: 127
+    observed: ignored dist/vendor DomainHarness tarball was absent in this fresh worktree
+    disposition: reused the existing exact 0.11.11 core tarball, SHA-256 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3, and verified its lock SHA-512 before installation
+  - id: D01-R10-TYPECHECK-RED
+    phase: first full R10 verification
+    exit_code: 2
+    observed: R10 36/36 and Host typecheck passed, but contracts tsc was not installed; aggregate was not called green
+    disposition: installed contracts TypeScript 5.7.2 with pnpm --no-lockfile and reran the full command to exit 0
+  - id: D01-PARTIAL-GREEN
+    phase: intermediate adapter audit
+    exit_code: 0
+    observed: 6 tests passed, but the backend/reload receipts and fit/DEV/scheduler/RNG/reuse/tamper negatives were incomplete
+    disposition: bound worker/environment/Python identity, added reload base/tokenizer/adapter and expanded to nine tests without weakening assertions
+  - id: D01-SHA256-CWD
+    phase: first evidence digest verification
+    exit_code: 1
+    observed: sha256sum -c was invoked inside evidence/D01 although entries are repository-root-relative; 10 files could not be read
+    disposition: reran from the repository root after regenerating SHA256SUMS
+  - id: D01-GREEN-1
+    phase: first local final rerun at source SHA 3df15295352e1a46ee041246480b99c572472932
+    exit_code: 0
+    observed: D01 9/9, R11 33/33, R10 36/36, Web 184/184, generic CI and runtime gate passed
+    disposition: PASS only for the recorded local tuples; source Woodpecker #1169 was independently read back as success at 2027-01-02T03:46:20Z
+  - id: D01-REVIEW-P2
+    phase: first independent review (PASS with mandatory P2)
+    exit_code: null
+    observed: >-
+      createFixedTrainingRequest output could not be fed directly to entry.py (unsupported action) while
+      Python fixed.py kept a separate RunSpec-to-worker mapping; a tampered runLock was still accepted by
+      the TS mapper and parseRunSpec/runLock/codeDigest validation was not converged.
+    disposition: >-
+      remediation 1f11227e emits the single entry.py request contract from TS, validates parseRunSpec/runLock
+      and fixed codeDigest, and consumes the mapped spec in Python (mapped_request) with consistency checks.
+      Retained in REVIEW_HISTORY.md; no finding deleted.
+  - id: D01-REVIEW-P3
+    phase: first independent review (P3)
+    exit_code: null
+    observed: >-
+      completed-state nextStep was not budget+1/null; actualSteps was copied from the request budget rather
+      than the actual worker report; tests lacked direct TS-output-to-entry.py integration and tampered
+      runLock/receipt coverage.
+    disposition: >-
+      remediation 1f11227e reports completed nextStep=actual+1 (7) and takes actualSteps from worker
+      lock.recipe.steps (validated), paused from result["step"]; added mapping/runLock/codeDigest tests and
+      direct integration positive/negatives, expanding D01 from 9 to 11 tests. Retained in REVIEW_HISTORY.md.
+  - id: D01-REVIEW-GREEN
+    phase: remediation rerun at source SHA 1f11227e3a0b15a3334d08321bee2a3343f85279
+    exit_code: 0
+    observed: >-
+      D01 11/11, R11 full 35/35 plus contracts typecheck, Web 184/184 and production build,
+      R10 36/36 plus Host/Contracts typecheck, A02 38/38, generic CI 15 public groups,
+      TypeScript/Python syntax/runtime gate/R11 plan/task-check passed.
+    disposition: PASS only for these local Windows Node 24 / Python 3.14.6 fixture tuples; re-review pending
+notes:
+  - No test was skipped or deleted to reach green; the old completed nextStep assertion encoded the P3 defect and was corrected to 7 per review.
+  - Original review P2/P3 remain in REVIEW_HISTORY.md and are not moved to the remediation commit.
+  - Physical GPU/1.8B, installed Host/browser and independent re-review are NOT_RUN/PENDING by this builder.
