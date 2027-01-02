@@ -1,0 +1,24 @@
+{
+  "task": "R11-A01",
+  "issue": 788,
+  "claimComment": 8289449559,
+  "baseSha": "c591a1fe3bdcee3c2493f3523a782440389bec06",
+  "sourceSha": "c85825ecb01c5066484db2241b60354534ca3921",
+  "sourceTree": "9ca09aa5bb7bdf46f4d715c9f407ba4820505d37",
+  "runtime": "Node.js v24.21.0",
+  "platform": "Windows win32 10.0.26300 x64",
+  "results": [
+    {"id":"A01","command":"node --experimental-strip-types --test \"tests/v220/nodes/R11/A01/*.test.mjs\"","exitCode":0,"discovered":24,"pass":24,"fail":0,"skip":0,"status":"PASS"},
+    {"id":"A02_REGRESSION","command":"node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"","exitCode":0,"discovered":38,"pass":38,"fail":0,"skip":0,"status":"PASS"},
+    {"id":"R10_REGRESSION","command":"node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"","exitCode":0,"discovered":36,"pass":36,"fail":0,"skip":0,"status":"PASS","repair":"Installed the pinned Domain Harness 0.11.11 artifact in Host and Engineering with pnpm after two dependency-missing RED runs"},
+    {"id":"TYPECHECK","command":"node \"$EXISTING_TYPESCRIPT/bin/tsc\" --noEmit -p packages/tally-contracts/tsconfig.json","exitCode":0,"status":"PASS","tool":"TypeScript 5.7.2 from existing shared worktree; no dependency declaration or lockfile change"},
+    {"id":"R11_FULL","command":"node scripts/v220/verify.mjs --task R11","exitCode":0,"discovered":24,"pass":24,"fail":0,"skip":0,"webDiscovered":184,"webPass":184,"contractsTypecheck":"PASS","webBuild":"PASS","status":"PASS"},
+    {"id":"GENERIC_CI","command":"node scripts/v220/verify.mjs --ci","exitCode":0,"reason":"CI_SOURCE_CHECKS_PASSED","status":"PASS"},
+    {"id":"RUNTIME_GATE","command":"npm run verify:runtime","exitCode":0,"ok":true,"findings":[],"status":"PASS"},
+    {"id":"WOODPECKER","status":"PASS","pipeline":1166,"previousFailedPipelines":[1160,1162,1163,1164,1165],"url":"https://ci.kaicreator.com/repos/12/pipeline/1166/1","observedSha":"c85825ecb01c5066484db2241b60354534ca3921","reason":"Owner-approved R11 target registration resolved UNKNOWN_TASK"}
+  ],
+  "failuresRetained": "execution-pack/FAILURE_MATRIX.yaml",
+  "physical": {"status":"NOT_RUN","reason":"pure DTO concern; no device, training, browser or installation claim"},
+  "independentReview": {"status":"PASS","reviewedSha":"c85825ecb01c5066484db2241b60354534ca3921","comment":8297482831,"dtoReviewedSha":"cbb99b95399ccc9200f04cdeeccd703f4b4cdc87","p0":0,"p1":0,"p2":0,"p3":2,"scope":"DTO and owner-approved target registration; two DTO P3 limitations retained"},
+  "taskLearning": "Reuse the existing strict DTO/canonical boundary and keep lock fields outside the hashed body at both parse and verification stages. A valid hex string is not evidence of an unchanged artifact; bind the complete checkpoint manifest."
+}

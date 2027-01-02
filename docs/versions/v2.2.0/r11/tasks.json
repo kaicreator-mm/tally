@@ -33,6 +33,7 @@
       "allowed_changes": [
         "packages/tally-contracts/src/r11/",
         "tests/v220/nodes/R11/A01/",
+        "scripts/v220/targets.json",
         "docs/versions/v2.2.0/r11/evidence/A01/"
       ],
       "requirements": [

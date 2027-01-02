@@ -1,0 +1,325 @@
+{
+  "sourceLock": {
+    "schemaVersion": 1,
+    "project": "P",
+    "version": "v1",
+    "artifacts": [
+      {
+        "project": "P",
+        "version": "v1",
+        "id": "dev-zh-mm",
+        "kind": "dataset",
+        "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "schema": "artifact/v1",
+        "role": "DEV",
+        "purpose": "DEV",
+        "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      {
+        "project": "P",
+        "version": "v1",
+        "id": "fit-zh-mm",
+        "kind": "dataset",
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema": "artifact/v1",
+        "role": "FIT",
+        "purpose": "FIT",
+        "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      {
+        "project": "P",
+        "version": "v1",
+        "id": "retention-zh-mm",
+        "kind": "dataset",
+        "sha": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "schema": "artifact/v1",
+        "role": "RETENTION",
+        "purpose": "RETENTION",
+        "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    ],
+    "licenseScope": "authorized-project-snapshot",
+    "reviewDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "purposes": [
+      "DEV",
+      "FIT",
+      "RETENTION"
+    ],
+    "roles": [
+      "DEV",
+      "FIT",
+      "RETENTION"
+    ],
+    "directions": [
+      "mm-zh",
+      "zh-mm"
+    ],
+    "familyDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "orderingVersion": "order-v1",
+    "filteringVersion": "filter-v1",
+    "loaderVersion": "loader-v1",
+    "denominators": {
+      "raw": 12,
+      "families": 4,
+      "directed": 8
+    },
+    "lock": "22d0d242ff045efd81b651822042757e5f0e81a878769b4fcfeadde10ae377e1"
+  },
+  "runSpec": {
+    "schemaVersion": 1,
+    "key": {
+      "projectId": "P",
+      "versionId": "v1",
+      "phase": "implementation",
+      "taskId": "R11-I01"
+    },
+    "graphRevision": 1,
+    "planDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "sourceLock": "22d0d242ff045efd81b651822042757e5f0e81a878769b4fcfeadde10ae377e1",
+    "base": {
+      "project": "P",
+      "version": "v1",
+      "id": "hy-mt3-1.8b",
+      "kind": "model",
+      "sha": "5555555555555555555555555555555555555555555555555555555555555555",
+      "schema": "artifact/v1",
+      "role": "BASE",
+      "purpose": "TRAIN",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "tokenizer": {
+      "project": "P",
+      "version": "v1",
+      "id": "hy-mt3-tokenizer",
+      "kind": "model",
+      "sha": "6666666666666666666666666666666666666666666666666666666666666666",
+      "schema": "artifact/v1",
+      "role": "BASE",
+      "purpose": "TRAIN",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "adapter": {
+      "project": "P",
+      "version": "v1",
+      "id": "lora-r11",
+      "kind": "model",
+      "sha": "7777777777777777777777777777777777777777777777777777777777777777",
+      "schema": "artifact/v1",
+      "role": "BASE",
+      "purpose": "TRAIN",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "recipe": {
+      "id": "D00",
+      "version": "1",
+      "digest": "8888888888888888888888888888888888888888888888888888888888888888"
+    },
+    "seed": 42,
+    "precision": "BF16",
+    "effectiveBatch": {
+      "samples": 2,
+      "tokens": 4096
+    },
+    "stepBudget": 8,
+    "codeDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "runLock": "157c8441d41d7227d43333d3d4dafcbebd63c4034e1a3aa4598de7ecee936d02"
+  },
+  "runEvent": {
+    "schemaVersion": 1,
+    "effect": "e99a2cc38a7230a83094a59c847267f8a35a6a5b2cdd1331222e5505ed2fc197",
+    "attempt": {
+      "key": {
+        "projectId": "P",
+        "versionId": "v1",
+        "phase": "implementation",
+        "taskId": "R11-I01"
+      },
+      "graphRevision": 1,
+      "attempt": 1,
+      "provider": "local",
+      "build": "build-v1",
+      "device": "v100-0",
+      "inputs": "4444444444444444444444444444444444444444444444444444444444444444",
+      "checkpoint": null
+    },
+    "deviceUuid": "GPU-00000000-0000-0000-0000-000000000000",
+    "leaseEpoch": 1,
+    "seq": 1,
+    "type": "STARTED",
+    "actualSteps": 0,
+    "at": "2027-01-02T00:00:00Z",
+    "refs": []
+  },
+  "checkpoint": {
+    "schemaVersion": 1,
+    "owner": "worker-1",
+    "effect": "e99a2cc38a7230a83094a59c847267f8a35a6a5b2cdd1331222e5505ed2fc197",
+    "runLock": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "globalStep": 4,
+    "optimizer": {
+      "project": "P",
+      "version": "v1",
+      "id": "optimizer",
+      "kind": "model",
+      "sha": "1111111111111111111111111111111111111111111111111111111111111111",
+      "schema": "artifact/v1",
+      "role": "BASE",
+      "purpose": "TRAIN",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "scheduler": {
+      "project": "P",
+      "version": "v1",
+      "id": "scheduler",
+      "kind": "model",
+      "sha": "2222222222222222222222222222222222222222222222222222222222222222",
+      "schema": "artifact/v1",
+      "role": "BASE",
+      "purpose": "TRAIN",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "scaler": null,
+    "samplingCursor": "4:0",
+    "rng": {
+      "project": "P",
+      "version": "v1",
+      "id": "rng",
+      "kind": "model",
+      "sha": "3333333333333333333333333333333333333333333333333333333333333333",
+      "schema": "artifact/v1",
+      "role": "BASE",
+      "purpose": "TRAIN",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "shards": [
+      {
+        "project": "P",
+        "version": "v1",
+        "id": "adapter-shard-0",
+        "kind": "model",
+        "sha": "4444444444444444444444444444444444444444444444444444444444444444",
+        "schema": "artifact/v1",
+        "role": "BASE",
+        "purpose": "TRAIN",
+        "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    ],
+    "shardBytes": [
+      1024
+    ],
+    "manifest": "de2424cfdd93952a55dfe24d8a24eefdfc784cf34569852f1995bdeec6695fa5"
+  },
+  "result": {
+    "schemaVersion": 1,
+    "runLock": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "model": {
+      "project": "P",
+      "version": "v1",
+      "id": "hy-mt3-1.8b",
+      "kind": "model",
+      "sha": "5555555555555555555555555555555555555555555555555555555555555555",
+      "schema": "artifact/v1",
+      "role": "BASE",
+      "purpose": "TRAIN",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "adapter": {
+      "project": "P",
+      "version": "v1",
+      "id": "lora-r11",
+      "kind": "model",
+      "sha": "7777777777777777777777777777777777777777777777777777777777777777",
+      "schema": "artifact/v1",
+      "role": "BASE",
+      "purpose": "TRAIN",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "trainingReceipt": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "arms": {
+      "baseline": {
+        "project": "P",
+        "version": "v1",
+        "id": "baseline-output",
+        "kind": "model",
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "schema": "artifact/v1",
+        "role": "BASE",
+        "purpose": "TRAIN",
+        "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "candidate": {
+        "project": "P",
+        "version": "v1",
+        "id": "candidate-output",
+        "kind": "model",
+        "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "schema": "artifact/v1",
+        "role": "BASE",
+        "purpose": "TRAIN",
+        "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    },
+    "dev": {
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "samples": 4,
+      "failures": 1
+    },
+    "retention": {
+      "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "samples": 4,
+      "failures": 0
+    },
+    "failureDenominator": 4,
+    "reloadEvidence": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "resources": {
+      "wallTimeMs": 1000,
+      "peakMemoryBytes": 2048,
+      "actualSteps": 8
+    },
+    "approval": {
+      "state": "PENDING",
+      "reviewDigest": "9999999999999999999999999999999999999999999999999999999999999999"
+    },
+    "replay": "FULL_CPU_REPLAY"
+  },
+  "compare": {
+    "schemaVersion": 1,
+    "baselineRunLock": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "candidateRunLock": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "protocolDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "inputDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "directions": [
+      {
+        "direction": "zh-mm",
+        "sampleIds": [
+          "sample-1",
+          "sample-2"
+        ],
+        "baseline": {
+          "outputDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "metricDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+          "failedSamples": 0,
+          "totalSamples": 2
+        },
+        "candidate": {
+          "outputDigest": "5555555555555555555555555555555555555555555555555555555555555555",
+          "metricDigest": "6666666666666666666666666666666666666666666666666666666666666666",
+          "failedSamples": 0,
+          "totalSamples": 2
+        },
+        "budget": {
+          "baselineSteps": 8,
+          "candidateSteps": 8,
+          "baselineTokens": 32768,
+          "candidateTokens": 32768
+        },
+        "verdict": "TIE"
+      }
+    ],
+    "winner": "TIE",
+    "recompute": "READ_ONLY",
+    "differenceDigest": "7777777777777777777777777777777777777777777777777777777777777777",
+    "incompleteReason": null
+  }
+}
