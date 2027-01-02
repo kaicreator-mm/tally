@@ -1,0 +1,51 @@
+profile: concern
+runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64; Linux container validation without Host SDK
+source_sha: cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885
+source_tree: dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d
+cases:
+  - id: C01-FOCUSED
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/C01/*.test.mjs"
+    expected: 16 discovered / 16 pass / 0 fail / 0 skip
+    result: PASS
+    assertions:
+      - C01-01 killed Host reconnects to one durable Worker; one SUBMIT; same PID/birth; timeline OBSERVE; empty tree
+      - C01-02 two projects contend for one physical device; one running accepted, one conflict; one worker row
+      - C01-03 running attempt stays domain running; expired lease/external occupancy never preempt
+      - C01-04 wrong PID, birth and fencing epoch reject cancel; exact DB identity cancels; repeated stale cancel rejected
+      - C01-05 old fencing token and missing leaseEpoch cannot write terminal receipt; current epoch writes once
+      - C01-06 checkpoint resumes at committed globalStep after confirmed exit; consumed once; third attempt no identity
+      - C01-07 independent CPU devices complete in parallel with distinct PIDs
+      - C01-08 tampered disk identity cannot overwrite DB or redirect cancel; victim survives; IDENTITY_DRIFT logged
+      - C01-09 domain/worker crash windows and exit-before-identity reconcile to failed, clear lease, nextAttempt advances
+      - C01-10 authorize hook deny blocks operations; denied submit leaks no inFlight; missing lease fail-closed
+      - C01-11 File NOT_DIRECTORY is 409; missing outcome epoch and missing lease port fail closed
+      - C01-12 real RunSpec binds runLock, inputs, key and step budget; over-budget/mismatch rejected
+      - C01-13 real OS tree members, kill tree, orphan detection, confirmExit false until orphan removed
+      - C01-14 launch receipt write failure after spawn keeps lease, records real osBirthMs, preserves discoverable identity, blocks second project on same device, confirmExit false
+      - C01-15 failed row with live tree: confirmExit false and observe unknown; only after real exit confirmExit true/observe failed
+      - C01-16 launch table only in additive r11-worker/2; r11-worker/1 unchanged
+  - id: R11-FULL
+    command: node scripts/v220/verify.mjs --task R11
+    expected: 40 discovered / 40 pass / 0 fail / 0 skip; contracts typecheck; Web 184/184; production build exit 0
+    result: PASS
+  - id: LINUX-NO-SDK
+    command: Linux container clean copy without host node_modules; node scripts/v220/verify.mjs --task R11 --source
+    expected: 40/40 PASS using test-store node:sqlite fallback
+    result: PASS
+  - id: R10-REGRESSION
+    command: node scripts/v220/verify.mjs --task R10
+    expected: 36 discovered / 36 pass / 0 fail / 0 skip; host and contracts typecheck
+    result: PASS
+  - id: A02-REGRESSION
+    command: node scripts/v220/verify.mjs --task A02
+    expected: 38 discovered / 38 pass / 0 fail / 0 skip
+    result: PASS
+  - id: TYPECHECK
+    command: node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p apps/tally-host/tsconfig.json && node apps/tally-host/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json
+    expected: both exit 0
+    result: PASS
+  - id: RUNTIME-GATE
+    command: node scripts/v220/runtime-gate.mjs
+    expected: ok=true, findings=[]
+    result: PASS
+physical: NOT_RUN — CPU fixture and temporary SQLite only; no GPU, model quality, install, browser journey or production claim

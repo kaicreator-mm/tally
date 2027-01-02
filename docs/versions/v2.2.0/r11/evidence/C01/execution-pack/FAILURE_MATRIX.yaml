@@ -1,0 +1,51 @@
+failures:
+  - id: C01-RED-0
+    phase: initial test wiring before implementation
+    exit_code: 1
+    observed: 0 pass / 1 file fail; ERR_MODULE_NOT_FOUND specialization/r11/worker/index.ts
+    disposition: expected RED; implemented persistent WorkerPort, fixed entry, ledger and recovery
+  - id: C01-RED-1
+    phase: first implementation
+    exit_code: 1
+    observed: C01 6/7; C01-06 resume TIMEOUT from parsing scalar resume fields off the object
+    disposition: corrected worker-entry resume field parsing
+  - id: C01-RED-2
+    phase: full R11 combined run
+    exit_code: 1
+    observed: R11 30/31; C01-01 stderr unsettled top-level await race
+    disposition: host-child keepalive + SUBMIT_DURABLE marker after durable ledger write
+  - id: R10-DEPS-RED
+    phase: public regression before module install
+    exit_code: 1
+    observed: R10 28 pass / 4 file fail missing @kaicreator/domain-harness
+    disposition: pnpm offline install from pinned vendor; no lock change; R10 36/36
+  - id: WEB-LAYOUT-RED
+    phase: full R11 web suite
+    exit_code: 0
+    observed: Web 140 pass / 44 skipped with isolated pnpm layout
+    disposition: pnpm hoisted layout; Web 184/184
+  - id: WOODPECKER-1174-FAIL
+    phase: exact-SHA Woodpecker source-only CI
+    exit_code: 1
+    observed: pipeline #1174 at 727682c3 failed v220-task-source-verify; C01 worker.test.mjs test failed at module load; R11 24/24 failed=0 TEST_FAILED
+    root_cause: source-only CI lacks apps/tally-host dependencies required by C01 top-level import
+    disposition: lazy catalog, type-only storage imports, node:sqlite test-store fallback; Linux no-SDK R11 40/40 PASS
+  - id: INDEPENDENT-REVIEW-1-FAIL
+    phase: first independent review of f934cf59
+    exit_code: 1
+    observed: P1-1 disk identity redirect; P1-2 crash windows stuck; P2 epoch/tree/running/File/authorize/lease/RunSpec
+    disposition: remediated in 832bfa7b with C01-08..C01-13
+  - id: LINUX-RED-1
+    phase: remediation Linux container without Host SDK
+    exit_code: 1
+    observed: 9/13 pass; Linux zombies counted as remaining/alive; clean copy warning
+    disposition: zombie-aware processAlive/listLinux and test helper; 13/13 Linux PASS
+  - id: INDEPENDENT-REVIEW-2-FAIL
+    phase: incremental review of 832bfa7b
+    exit_code: 1
+    observed: launcher spawn then launch.json missing/failed caused submit markWorkerFailed and lease release while worker alive; same device allowed two live Workers; observe/confirmExit short-circuited failed rows; recordLaunch stored null instead of real osBirthMs; launch receipt failure could lose discoverable identity; launch table had been added to published r11-worker/1; inFlight authorization window and dead assertion
+    disposition: remediated in cec5fa0c: launch failure resolves identity/launch and verifies real OS tree exit; unconfirmed keeps unknown/lease; failed rows verify tree for observe/confirmExit; recordLaunch queries real osBirthMs; launch receipt failure keeps discoverable live identity; r11_worker_launches moved to additive r11-worker/2; inFlight leak test + authorize-before-window; dead branch/assertion removed; counterexamples C01-14/15/16
+  - id: C01-GREEN
+    phase: final source-SHA rerun
+    exit_code: 0
+    observed: C01 16/16; R11 full 40/40 + Web 184/184 + build; Linux no-SDK R11 source 40/40; R10 36/36 + typechecks; A02 38/38; runtime gate ok

@@ -1,0 +1,18 @@
+Woodpecker pipeline #1174 (retained failure record; source-of-truth log on gdrive:Logs/woodpecker/tally/1174/failure.log)
+
+repo: kaicreator-mm/tally   pipeline: #1174   status: failure
+branch: version/v2.2.0   event: pull_request
+message: feat(v2.2.0): R11-C01 persistent worker and device mutual exclusion
+evaluated sha: 727682c31e98e512a4cbb2d276d800a1b2af1ac6 (tree 7a2d1c74ca3f85cc987701003d096788dbac6fec)
+step: workflow ci | v220-task-source-verify (id=38762) | state=failure | exit=1
+command: node scripts/v220/verify.mjs --ci
+
+failing output:
+$CI_WORKSPACE/tests/v220/nodes/R11/C01/worker.test.mjs test failed
+{"mode":"ci",...,"failed":[{"id":"R11","discovered":24,"passed":24,"failed":0,"skipped":0,"reason":"TEST_FAILED"}],"reason":"CI_FAILED","exitCode":1}
+
+root cause:
+The source-only CI step runs root npm ci (root package has no dependencies) and web npm ci, but never installs apps/tally-host dependencies. C01's top-level import chain reaches apps/tally-host/src/storage/index.ts -> @kaicreator/domain-harness, which is absent, so Node fails the test file at module load before any test is discovered (R11 counted only A01's 24 tests). Reproduced locally by hiding apps/tally-host/node_modules: identical ERR_MODULE_NOT_FOUND / file-level "test failed" result.
+
+repair:
+C01 helpers prefer the real Host store when the SDK is installed and otherwise use tests/v220/nodes/R11/C01/test-store.mjs over Node 24 built-in node:sqlite implementing the same synchronous SQLite Store contract; state.ts keeps the catalog lazy and worker modules use type-only storage imports. No CI workflow, scripts, manifest or lockfile change. Verified in a clean Linux copy with no host node_modules: node scripts/v220/verify.mjs --task R11 --source => 37/37 PASS.

@@ -1,0 +1,47 @@
+pack_id: tally-v220-r11-c01-796109fb-r3
+task_id: R11-C01
+issue: 790
+claim_comment: 8297580167
+repository: kaicreator-mm/tally
+version: v2.2.0
+base_sha: 796109fbe8d65eca8878c380c81cccf7c06eba9b
+base_tree: fa06378dcac8e41396494f5b4140bbe2fc0ef622
+previous_source_shas:
+  - f934cf59b46602a96b743f012feb32a508dbda01
+  - 832bfa7b93ed022c0dc13c439a229708fa082cd9
+previous_evidence_shas:
+  - 727682c31e98e512a4cbb2d276d800a1b2af1ac6
+  - 32de72ed6c1bfb6d7dc72eea713351cdcc283429
+source_sha: cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885
+source_tree: dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d
+task_pack_ref: https://github.com/kaicreator-mm/tally/blob/4c8ea5232470689b2f9a63b90498ebef2bba843b/docs/versions/v2.2.0/r11/L3.md#r11-c01
+branch: task/tally-i790-r11-c01-k3
+agent_freedom: F1_BOUNDED_IMPLEMENTATION
+pinned_standard_revision: 2c395c55569fe2edf3f4135f12d3d069e526d0b7
+generated_by: zcode:tally-r11-c01-builder-k3
+generated_at: 2027-01-02T05:05:00Z
+dependency_completion:
+  - task: R11-A01
+    source_sha: c85825ecb01c5066484db2241b60354534ca3921
+    integrated_by: 796109fbe8d65eca8878c380c81cccf7c06eba9b
+material_paths:
+  - apps/tally-host/src/domains/state.ts
+  - apps/tally-host/src/domains/r11/
+  - apps/tally-host/src/specialization/r11/worker/
+  - tests/v220/nodes/R11/C01/
+  - docs/versions/v2.2.0/r11/evidence/C01/
+core_artifacts:
+  - MANIFEST.yaml
+  - EXECUTION_CONTRACT.md
+  - TEST_MATRIX.yaml
+  - FAILURE_MATRIX.yaml
+  - IMPLEMENTATION_MAP.md
+  - REVIEW_CHECKLIST.md
+retention: durable
+package_excluded: true
+pack_state_at_generation: PACK_CURRENT
+evidence_is_separate_commit: true
+remediation_of:
+  independent_review_1: FAIL P1-1, P1-2, P2 items
+  woodpecker_pipeline: 1174 FAIL (source-only CI missing host SDK dependency)
+  incremental_review_2: FAIL launch receipt failure released live worker; failed-row short-circuit; launch table migration; inFlight authorization/dead assertion

@@ -1,0 +1,1403 @@
+{
+  "task": "R11-C01",
+  "issue": 790,
+  "sourceSha": "cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885",
+  "sourceTree": "dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d",
+  "scenarios": {
+    "c01-01-reconnect": {
+      "timelines": {
+        "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c": [
+          {
+            "seq": 1,
+            "at": 1798866334351,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-one",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866334351,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-one",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866334650,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 27772,
+              "birth": null
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866335418,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 27772
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866335446,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 27772,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866336683,
+            "type": "COMPLETED",
+            "detail": {
+              "epoch": 1,
+              "receipt": "e5094c6e79253ef34be7a7b62184337f2c2e8b9fa05d62c8a1f93482acea2c9a"
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866336683,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "terminal": "complete"
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "hostKilled": true,
+        "submitCount": 1,
+        "before": {
+          "pid": 27772,
+          "birth": "1798866334678"
+        },
+        "after": {
+          "pid": 27772,
+          "birth": "1798866334678"
+        },
+        "tree": {
+          "root": null,
+          "members": [],
+          "orphans": []
+        }
+      }
+    },
+    "c01-02-contention": {
+      "timelines": {
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
+          {
+            "seq": 1,
+            "at": 1798866338094,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "gpu-shared",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866338095,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "gpu-shared",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866338371,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 8036,
+              "birth": "1798866338352"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866338968,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 8036
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866340226,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 8036
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866342758,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 8036,
+              "killed": [
+                8036
+              ]
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866343953,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ],
+        "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0": []
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "winnerProject": "project-a",
+        "rows": 1,
+        "identityFiles": 1
+      }
+    },
+    "c01-03-expiry-external": {
+      "timelines": {
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
+          {
+            "seq": 1,
+            "at": 1798866343995,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "gpu-expiry",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866343995,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "gpu-expiry",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866344290,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 28528,
+              "birth": "1798866344273"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866343995,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 28528
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866344495,
+            "type": "LEASE_EXPIRED",
+            "detail": {
+              "epoch": 1,
+              "expires": 1798866344045
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866344495,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 28528,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866344495,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 28528
+            }
+          },
+          {
+            "seq": 8,
+            "at": 1798866344495,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 28528,
+              "killed": [
+                28528
+              ]
+            }
+          },
+          {
+            "seq": 9,
+            "at": 1798866351292,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ],
+        "8fc676be6063766be4a33d925ef3592ceba4a6b06a34a3ab8585d804a2a043d8": [],
+        "3e428d64c8db2f14b8470b4582d8bf66a80b649f9218dbf2c01e0d469bfd0653": [
+          {
+            "seq": 1,
+            "at": 1798866346696,
+            "type": "EXTERNAL_OCCUPIED",
+            "detail": {
+              "count": 1,
+              "pids": [
+                424242
+              ]
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "EXPIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "leaseExpired": true,
+        "externalIdentityExists": false,
+        "liveTree": {
+          "root": {
+            "pid": 28528,
+            "birth": "1798866344315"
+          },
+          "members": [
+            {
+              "pid": 28528,
+              "birth": "1798866344315"
+            }
+          ],
+          "orphans": []
+        }
+      }
+    },
+    "c01-04-identity-fencing": {
+      "timelines": {
+        "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c": [
+          {
+            "seq": 1,
+            "at": 1798866351390,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-one",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866351390,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-one",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866351709,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 35836,
+              "birth": "1798866351692"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866352301,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 35836
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866354066,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 35836
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866356485,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 35836,
+              "killed": [
+                35836
+              ]
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866357726,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "rejectedTokens": [
+          "wrong-pid",
+          "wrong-birth",
+          "stale-epoch"
+        ],
+        "stalePortIdentityRejected": true,
+        "treeAfter": {
+          "root": null,
+          "members": [],
+          "orphans": []
+        }
+      }
+    },
+    "c01-05-fencing-writeback": {
+      "timelines": {
+        "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c": [],
+        "908458d2135ddf4c0b60717a68f1d86ba7e37d313bb1ceedb0f3ea9aa22e49fa": []
+      },
+      "leaseEvents": [],
+      "extra": {
+        "staleEpochRejected": true,
+        "missingEpochRejected": true,
+        "currentEpochAccepted": true,
+        "state": "complete"
+      }
+    },
+    "c01-06-checkpoint-resume": {
+      "timelines": {
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
+          {
+            "seq": 1,
+            "at": 1798866359146,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-resume",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866359146,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-resume",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866359411,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 26116,
+              "birth": "1798866359392"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866360003,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 26116
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866360076,
+            "type": "CHECKPOINT",
+            "detail": {
+              "id": "e41570e800c65ad6419ea1c8ca6918a4dabec1924ef0d2b753faaea5761973f2",
+              "globalStep": 2,
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866361342,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 26116
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866364162,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 26116,
+              "killed": [
+                26116
+              ]
+            }
+          },
+          {
+            "seq": 8,
+            "at": 1798866365222,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          },
+          {
+            "seq": 9,
+            "at": 1798866365275,
+            "type": "CHECKPOINT_CONSUMED",
+            "detail": {
+              "id": "e41570e800c65ad6419ea1c8ca6918a4dabec1924ef0d2b753faaea5761973f2",
+              "by": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
+              "epoch": 1
+            }
+          }
+        ],
+        "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87": [
+          {
+            "seq": 1,
+            "at": 1798866365275,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-resume",
+              "epoch": 2
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866365275,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-resume",
+              "epoch": 2
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866365527,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 2,
+              "pid": 15624,
+              "birth": null
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866366177,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 2,
+              "pid": 15624
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866366202,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 2,
+              "pid": 15624,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866367339,
+            "type": "COMPLETED",
+            "detail": {
+              "epoch": 2,
+              "receipt": "57e6f977278e3b02c6b7ca483e274af7d05a9e8f414f5b6c97adb8014642ead9"
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866367339,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 2,
+              "terminal": "complete"
+            }
+          }
+        ],
+        "14e8e61a2d0d9cb256d03396e2882bfc00885b546a3905fa03032aa484ce4080": []
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE",
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "checkpointId": "e41570e800c65ad6419ea1c8ca6918a4dabec1924ef0d2b753faaea5761973f2",
+        "firstSubmitCount": 1,
+        "secondSubmitCount": 1,
+        "thirdIdentityExists": false,
+        "result": {
+          "startStep": 2,
+          "steps": 3
+        }
+      }
+    },
+    "c01-07-cpu-parallel": {
+      "timelines": {
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
+          {
+            "seq": 1,
+            "at": 1798866367472,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-a",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866367472,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-a",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866367789,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 33348,
+              "birth": null
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866368516,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 33348
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866368570,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 33348,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866369900,
+            "type": "COMPLETED",
+            "detail": {
+              "epoch": 1,
+              "receipt": "f58d5ae53d7057e803248f37c7c2648156462c1c7735d58447aab95fcd9e01a2"
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866369900,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "terminal": "complete"
+            }
+          }
+        ],
+        "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0": [
+          {
+            "seq": 1,
+            "at": 1798866367491,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-b",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866367492,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-b",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866367790,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 26832,
+              "birth": null
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866368543,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 26832
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866368594,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 26832,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866369859,
+            "type": "COMPLETED",
+            "detail": {
+              "epoch": 1,
+              "receipt": "f58d5ae53d7057e803248f37c7c2648156462c1c7735d58447aab95fcd9e01a2"
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866369859,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "terminal": "complete"
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE",
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "pids": [
+          33348,
+          26832
+        ],
+        "distinctPids": true,
+        "steps": [
+          3,
+          3
+        ],
+        "trees": [
+          {
+            "root": null,
+            "members": [],
+            "orphans": []
+          },
+          {
+            "root": null,
+            "members": [],
+            "orphans": []
+          }
+        ]
+      }
+    },
+    "c01-08-identity-authority": {
+      "timelines": {
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64": [
+          {
+            "seq": 1,
+            "at": 1798866371153,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-tamper",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866371154,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-tamper",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866371412,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 39480,
+              "birth": "1798866371396"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866372035,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 39480
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866372164,
+            "type": "IDENTITY_DRIFT",
+            "detail": {
+              "epoch": 1,
+              "disk": true
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866372182,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 39480,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866374439,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 39480
+            }
+          },
+          {
+            "seq": 8,
+            "at": 1798866376698,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 39480,
+              "killed": [
+                39480
+              ]
+            }
+          },
+          {
+            "seq": 9,
+            "at": 1798866377818,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "tamperedPid": 34108,
+        "dbPid": 39480,
+        "victimAlive": true
+      }
+    },
+    "c01-09-reconcile": {
+      "timelines": {
+        "ef46e7f3eead4b2dbaec0577ed2de89f843987c82754b5ee995d349225f67a07": [
+          {
+            "seq": 1,
+            "at": 1798866377885,
+            "type": "RECONCILE_NOT_STARTED",
+            "detail": {
+              "reason": "NO_WORKER_ROW"
+            }
+          }
+        ],
+        "e0e5476dc096e09af21704d0fae51bc445ef406b973c160b6a25071dc5f7a0cc": [
+          {
+            "seq": 1,
+            "at": 1798866377960,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reason": "NOT_STARTED"
+            }
+          }
+        ],
+        "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc": [
+          {
+            "seq": 1,
+            "at": 1798866378089,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-crash-c",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866378090,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-crash-c",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866378336,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 9640,
+              "birth": null
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866380370,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reason": "EXITED_BEFORE_IDENTITY",
+              "pid": 9640
+            }
+          }
+        ],
+        "2b95f763c73af0fe7b27f2ef7c7ebe6984aa19799a9455516ad57c0be70e9133": [
+          {
+            "seq": 1,
+            "at": 1798866378028,
+            "type": "RECONCILE_NOT_STARTED",
+            "detail": {
+              "reason": "NO_WORKER_ROW"
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "RELEASE",
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "nextAttempts": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "exitBeforeIdentity": true
+      }
+    },
+    "c01-10-authorize-lease": {
+      "timelines": {
+        "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50": [
+          {
+            "seq": 1,
+            "at": 1798866380500,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-auth",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866380501,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-auth",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866380778,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 31720,
+              "birth": "1798866380761"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866381362,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 31720
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866381432,
+            "type": "LEASE_MISSING",
+            "detail": {
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866382605,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ],
+        "0d77f145540801f418b08ea4a8900d10374d8bf5a46e7992c9f76816bdba8a5f": []
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "MISSING",
+        "RELEASE"
+      ],
+      "extra": {
+        "authorizeDenied": true,
+        "leaseMissing": true,
+        "nextAttempt": 2,
+        "inFlightLeak": false
+      }
+    },
+    "c01-11-file-epoch": {
+      "timelines": {
+        "f8d7ebc1ff4ad8ea988eb2bc572b5022bf4144d07bba2201dda6af27b59f9d54": [],
+        "afc9acea7a8e28cd1b79da0dc5f309d6c5e91b1bd0398bc0f33668f4ef742ec2": [],
+        "1430747d1277f7265b7ec4f1be836f4263ddb35a8c07cd7630b9bcbcdbe5e884": []
+      },
+      "leaseEvents": [],
+      "extra": {
+        "fileNotDirectoryStatus": 409,
+        "missingEpochRejected": true,
+        "missingLeaseRejected": true
+      }
+    },
+    "c01-12-runspec-budget": {
+      "timelines": {
+        "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2": [
+          {
+            "seq": 1,
+            "at": 1798866382766,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-budget",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866382766,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-budget",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866383041,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 39300,
+              "birth": null
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866383679,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 39300
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866383714,
+            "type": "OBSERVE",
+            "detail": {
+              "epoch": 1,
+              "pid": 39300,
+              "state": "running"
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866384845,
+            "type": "COMPLETED",
+            "detail": {
+              "epoch": 1,
+              "receipt": "c96b99c72498d66514522edde3b3b5653d3896fb4b28a791193fbbe3fd105b91"
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866384845,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "terminal": "complete"
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "runLock": "d12031609f9e7e1cd770c97a93cfae5ffa405d0cecfe3be7c38cc90d609942c9",
+        "stepBudget": 3,
+        "overBudgetRejected": true
+      }
+    },
+    "c01-13-tree-orphans": {
+      "timelines": {
+        "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b": [
+          {
+            "seq": 1,
+            "at": 1798866384951,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-tree-a",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866384952,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-tree-a",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866385210,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 19600,
+              "birth": "1798866385192"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866385997,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 19600
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866388792,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 19600
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866391029,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 19600,
+              "killed": [
+                27764,
+                19600
+              ]
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866392123,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ],
+        "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e": [
+          {
+            "seq": 1,
+            "at": 1798866393192,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-tree-b",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866393192,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-tree-b",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866393431,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 19168,
+              "birth": "1798866393415"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866394427,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 19168
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866398739,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 19168
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866400956,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 19168,
+              "killed": [
+                28904
+              ]
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866402006,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE",
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "treeMembers": 2,
+        "orphanChild": 28904,
+        "orphanConfirmExit": false,
+        "tokenLength": 329
+      }
+    },
+    "c01-14-launch-receipt-failure": {
+      "timelines": {
+        "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a": [
+          {
+            "seq": 1,
+            "at": 1798866403753,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "gpu-launch-fault",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866403753,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "gpu-launch-fault",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866404775,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 17452,
+              "birth": "1798866404064"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866404793,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 17452
+            }
+          },
+          {
+            "seq": 5,
+            "at": 1798866409214,
+            "type": "CANCEL_REQUESTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 17452
+            }
+          },
+          {
+            "seq": 6,
+            "at": 1798866411585,
+            "type": "CANCEL_SIGNALED",
+            "detail": {
+              "epoch": 1,
+              "pid": 17452,
+              "killed": [
+                17452
+              ]
+            }
+          },
+          {
+            "seq": 7,
+            "at": 1798866412740,
+            "type": "EXIT_CONFIRMED",
+            "detail": {
+              "epoch": 1,
+              "reconciled": true
+            }
+          }
+        ],
+        "e83535f66183cd37c76b3c06cd7dc2d3a26851532026f29fefc4bbaaa922e57f": []
+      },
+      "leaseEvents": [
+        "ACQUIRE",
+        "RELEASE"
+      ],
+      "extra": {
+        "launchPid": 17452,
+        "launchBirth": "1798866404064",
+        "osBirth": 1798866404064,
+        "sameDeviceSecondBlocked": true,
+        "leaseHeld": true
+      }
+    },
+    "c01-15-failed-row": {
+      "timelines": {
+        "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456": [
+          {
+            "seq": 1,
+            "at": 1798866412826,
+            "type": "SUBMIT",
+            "detail": {
+              "device": "cpu-failed-short",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 2,
+            "at": 1798866412826,
+            "type": "DISPATCH",
+            "detail": {
+              "device": "cpu-failed-short",
+              "epoch": 1
+            }
+          },
+          {
+            "seq": 3,
+            "at": 1798866413097,
+            "type": "LAUNCHED",
+            "detail": {
+              "epoch": 1,
+              "pid": 31692,
+              "birth": "1798866413079"
+            }
+          },
+          {
+            "seq": 4,
+            "at": 1798866413662,
+            "type": "STARTED",
+            "detail": {
+              "epoch": 1,
+              "pid": 31692
+            }
+          }
+        ]
+      },
+      "leaseEvents": [
+        "ACQUIRE"
+      ],
+      "extra": {
+        "liveFailedConfirmExit": false,
+        "exitedFailedConfirmExit": true
+      }
+    }
+  }
+}

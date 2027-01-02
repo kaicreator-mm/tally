@@ -1,0 +1,678 @@
+{
+  "task": "R11-C01",
+  "issue": 790,
+  "sourceSha": "cec5fa0c8fb65ecd7d41e90ee779b220ecb8a885",
+  "sourceTree": "dcf881c5bcc7e7a7c836e9347cf5bbc845278d4d",
+  "scenarios": {
+    "c01-01-reconnect": {
+      "workers": [
+        {
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "device": "cpu-one",
+          "epoch": 1,
+          "state": "complete",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 1
+        }
+      ],
+      "identityFiles": [
+        "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c"
+      ],
+      "attempts": [
+        {
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "device": "cpu-one",
+          "state": "complete"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "pid": 27772,
+          "birth": null,
+          "at": 1798866334650
+        }
+      ],
+      "extra": {
+        "hostKilled": true,
+        "submitCount": 1,
+        "before": {
+          "pid": 27772,
+          "birth": "1798866334678"
+        },
+        "after": {
+          "pid": 27772,
+          "birth": "1798866334678"
+        },
+        "tree": {
+          "root": null,
+          "members": [],
+          "orphans": []
+        }
+      }
+    },
+    "c01-02-contention": {
+      "workers": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "gpu-shared",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64"
+      ],
+      "attempts": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "gpu-shared",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 8036,
+          "birth": "1798866338352",
+          "at": 1798866338371
+        }
+      ],
+      "extra": {
+        "winnerProject": "project-a",
+        "rows": 1,
+        "identityFiles": 1
+      }
+    },
+    "c01-03-expiry-external": {
+      "workers": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "gpu-expiry",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64"
+      ],
+      "attempts": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "gpu-expiry",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 28528,
+          "birth": "1798866344273",
+          "at": 1798866344290
+        }
+      ],
+      "extra": {
+        "leaseExpired": true,
+        "externalIdentityExists": false,
+        "liveTree": {
+          "root": {
+            "pid": 28528,
+            "birth": "1798866344315"
+          },
+          "members": [
+            {
+              "pid": 28528,
+              "birth": "1798866344315"
+            }
+          ],
+          "orphans": []
+        }
+      }
+    },
+    "c01-04-identity-fencing": {
+      "workers": [
+        {
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "device": "cpu-one",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c"
+      ],
+      "attempts": [
+        {
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "device": "cpu-one",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "pid": 35836,
+          "birth": "1798866351692",
+          "at": 1798866351709
+        }
+      ],
+      "extra": {
+        "rejectedTokens": [
+          "wrong-pid",
+          "wrong-birth",
+          "stale-epoch"
+        ],
+        "stalePortIdentityRejected": true,
+        "treeAfter": {
+          "root": null,
+          "members": [],
+          "orphans": []
+        }
+      }
+    },
+    "c01-05-fencing-writeback": {
+      "workers": [],
+      "identityFiles": [],
+      "attempts": [
+        {
+          "effect": "908458d2135ddf4c0b60717a68f1d86ba7e37d313bb1ceedb0f3ea9aa22e49fa",
+          "device": "cpu-epoch",
+          "state": "running"
+        },
+        {
+          "effect": "9f8b2ec1b5e8ce5922b27848bdad82989a05aa083c2c82dd6efb6e275de74f1c",
+          "device": "cpu-one",
+          "state": "complete"
+        }
+      ],
+      "launches": [],
+      "extra": {
+        "staleEpochRejected": true,
+        "missingEpochRejected": true,
+        "currentEpochAccepted": true,
+        "state": "complete"
+      }
+    },
+    "c01-06-checkpoint-resume": {
+      "workers": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "cpu-resume",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        },
+        {
+          "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
+          "device": "cpu-resume",
+          "epoch": 2,
+          "state": "complete",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 1
+        }
+      ],
+      "identityFiles": [
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+        "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87"
+      ],
+      "attempts": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "cpu-resume",
+          "state": "failed"
+        },
+        {
+          "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
+          "device": "cpu-resume",
+          "state": "complete"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 26116,
+          "birth": "1798866359392",
+          "at": 1798866359411
+        },
+        {
+          "effect": "db09d2c701ffba29abdd25cd7ba94d26e2186fc3d031be72327e776685fdba87",
+          "pid": 15624,
+          "birth": null,
+          "at": 1798866365527
+        }
+      ],
+      "extra": {
+        "checkpointId": "e41570e800c65ad6419ea1c8ca6918a4dabec1924ef0d2b753faaea5761973f2",
+        "firstSubmitCount": 1,
+        "secondSubmitCount": 1,
+        "thirdIdentityExists": false,
+        "result": {
+          "startStep": 2,
+          "steps": 3
+        }
+      }
+    },
+    "c01-07-cpu-parallel": {
+      "workers": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "cpu-a",
+          "epoch": 1,
+          "state": "complete",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 1
+        },
+        {
+          "effect": "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0",
+          "device": "cpu-b",
+          "epoch": 1,
+          "state": "complete",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 1
+        }
+      ],
+      "identityFiles": [
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+        "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0"
+      ],
+      "attempts": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "cpu-a",
+          "state": "complete"
+        },
+        {
+          "effect": "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0",
+          "device": "cpu-b",
+          "state": "complete"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 33348,
+          "birth": null,
+          "at": 1798866367789
+        },
+        {
+          "effect": "3cf7331e647d7f8dd127ed397a209ba88b4b47c6c87c7402eca2b41423ae43c0",
+          "pid": 26832,
+          "birth": null,
+          "at": 1798866367790
+        }
+      ],
+      "extra": {
+        "pids": [
+          33348,
+          26832
+        ],
+        "distinctPids": true,
+        "steps": [
+          3,
+          3
+        ],
+        "trees": [
+          {
+            "root": null,
+            "members": [],
+            "orphans": []
+          },
+          {
+            "root": null,
+            "members": [],
+            "orphans": []
+          }
+        ]
+      }
+    },
+    "c01-08-identity-authority": {
+      "workers": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "cpu-tamper",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64"
+      ],
+      "attempts": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "device": "cpu-tamper",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "2c9bf72d976b71204a1e22f3e52da876d701934628478e6e7de0152fe7f18b64",
+          "pid": 39480,
+          "birth": "1798866371396",
+          "at": 1798866371412
+        }
+      ],
+      "extra": {
+        "tamperedPid": 34108,
+        "dbPid": 39480,
+        "victimAlive": true
+      }
+    },
+    "c01-09-reconcile": {
+      "workers": [
+        {
+          "effect": "e0e5476dc096e09af21704d0fae51bc445ef406b973c160b6a25071dc5f7a0cc",
+          "device": "cpu-crash-b",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 0,
+          "has_identity": 0,
+          "has_result": 0
+        },
+        {
+          "effect": "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc",
+          "device": "cpu-crash-c",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 0,
+          "has_identity": 0,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [],
+      "attempts": [
+        {
+          "effect": "2b95f763c73af0fe7b27f2ef7c7ebe6984aa19799a9455516ad57c0be70e9133",
+          "device": "cpu-crash-d",
+          "state": "failed"
+        },
+        {
+          "effect": "e0e5476dc096e09af21704d0fae51bc445ef406b973c160b6a25071dc5f7a0cc",
+          "device": "cpu-crash-b",
+          "state": "failed"
+        },
+        {
+          "effect": "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc",
+          "device": "cpu-crash-c",
+          "state": "failed"
+        },
+        {
+          "effect": "ef46e7f3eead4b2dbaec0577ed2de89f843987c82754b5ee995d349225f67a07",
+          "device": "cpu-crash-a",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "ec4eacae4feda413889e11f51648568c09ed21f976c92fb2344d3471492926dc",
+          "pid": 9640,
+          "birth": null,
+          "at": 1798866378336
+        }
+      ],
+      "extra": {
+        "nextAttempts": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "exitBeforeIdentity": true
+      }
+    },
+    "c01-10-authorize-lease": {
+      "workers": [
+        {
+          "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
+          "device": "cpu-auth",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50"
+      ],
+      "attempts": [
+        {
+          "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
+          "device": "cpu-auth",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "418174fe050e21109026e7545d95fd613544f8e7faaf17bf49cfe22a363ede50",
+          "pid": 31720,
+          "birth": "1798866380761",
+          "at": 1798866380778
+        }
+      ],
+      "extra": {
+        "authorizeDenied": true,
+        "leaseMissing": true,
+        "nextAttempt": 2,
+        "inFlightLeak": false
+      }
+    },
+    "c01-11-file-epoch": {
+      "workers": [
+        {
+          "effect": "f8d7ebc1ff4ad8ea988eb2bc572b5022bf4144d07bba2201dda6af27b59f9d54",
+          "device": "cpu-file",
+          "epoch": 1,
+          "state": "submitted",
+          "cancel_requested": 0,
+          "has_identity": 0,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [],
+      "attempts": [
+        {
+          "effect": "afc9acea7a8e28cd1b79da0dc5f309d6c5e91b1bd0398bc0f33668f4ef742ec2",
+          "device": "cpu-epoch-missing",
+          "state": "running"
+        },
+        {
+          "effect": "f8d7ebc1ff4ad8ea988eb2bc572b5022bf4144d07bba2201dda6af27b59f9d54",
+          "device": "cpu-file",
+          "state": "running"
+        }
+      ],
+      "launches": [],
+      "extra": {
+        "fileNotDirectoryStatus": 409,
+        "missingEpochRejected": true,
+        "missingLeaseRejected": true
+      }
+    },
+    "c01-12-runspec-budget": {
+      "workers": [
+        {
+          "effect": "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2",
+          "device": "cpu-budget",
+          "epoch": 1,
+          "state": "complete",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 1
+        }
+      ],
+      "identityFiles": [
+        "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2"
+      ],
+      "attempts": [
+        {
+          "effect": "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2",
+          "device": "cpu-budget",
+          "state": "complete"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "3b66522d8fe74cc2e9a7378eef353123d8decbbf3f4eda3e99384e479cc30da2",
+          "pid": 39300,
+          "birth": null,
+          "at": 1798866383041
+        }
+      ],
+      "extra": {
+        "runLock": "d12031609f9e7e1cd770c97a93cfae5ffa405d0cecfe3be7c38cc90d609942c9",
+        "stepBudget": 3,
+        "overBudgetRejected": true
+      }
+    },
+    "c01-13-tree-orphans": {
+      "workers": [
+        {
+          "effect": "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e",
+          "device": "cpu-tree-b",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        },
+        {
+          "effect": "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
+          "device": "cpu-tree-a",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
+        "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e"
+      ],
+      "attempts": [
+        {
+          "effect": "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e",
+          "device": "cpu-tree-b",
+          "state": "failed"
+        },
+        {
+          "effect": "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
+          "device": "cpu-tree-a",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "0f1ad7be5b46f5cf871c9d8f10f78e2dcaa7afced94bddc70f06534216eaca6e",
+          "pid": 19168,
+          "birth": "1798866393415",
+          "at": 1798866393431
+        },
+        {
+          "effect": "ddae9fea6a43dbb9f068c23b5f524b607e9d50a9d23df192b064bbf46108d62b",
+          "pid": 19600,
+          "birth": "1798866385192",
+          "at": 1798866385210
+        }
+      ],
+      "extra": {
+        "treeMembers": 2,
+        "orphanChild": 28904,
+        "orphanConfirmExit": false,
+        "tokenLength": 329
+      }
+    },
+    "c01-14-launch-receipt-failure": {
+      "workers": [
+        {
+          "effect": "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a",
+          "device": "gpu-launch-fault",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 1,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a"
+      ],
+      "attempts": [
+        {
+          "effect": "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a",
+          "device": "gpu-launch-fault",
+          "state": "failed"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "ce42862c80f5e096cffa4651bc563407cb2a673e24935b9e9aa941312297ac4a",
+          "pid": 17452,
+          "birth": "1798866404064",
+          "at": 1798866404775
+        }
+      ],
+      "extra": {
+        "launchPid": 17452,
+        "launchBirth": "1798866404064",
+        "osBirth": 1798866404064,
+        "sameDeviceSecondBlocked": true,
+        "leaseHeld": true
+      }
+    },
+    "c01-15-failed-row": {
+      "workers": [
+        {
+          "effect": "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456",
+          "device": "cpu-failed-short",
+          "epoch": 1,
+          "state": "failed",
+          "cancel_requested": 0,
+          "has_identity": 1,
+          "has_result": 0
+        }
+      ],
+      "identityFiles": [
+        "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456"
+      ],
+      "attempts": [
+        {
+          "effect": "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456",
+          "device": "cpu-failed-short",
+          "state": "running"
+        }
+      ],
+      "launches": [
+        {
+          "effect": "886701f30ce06f7f4767ac770e260db1e89cc250d890f68d60a4e6a3ba49e456",
+          "pid": 31692,
+          "birth": "1798866413079",
+          "at": 1798866413097
+        }
+      ],
+      "extra": {
+        "liveFailedConfirmExit": false,
+        "exitedFailedConfirmExit": true
+      }
+    }
+  }
+}
