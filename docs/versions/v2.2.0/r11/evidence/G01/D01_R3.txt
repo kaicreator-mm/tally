@@ -1,0 +1,19 @@
+✔ R11 RunSpec maps tokenizer, low-rank residual, FP32 and ordered sampling into the entry.py request (10.1477ms)
+✔ fixed CPU mapper rejects unsupported precision, base, tokenizer and recipe drift (12.9281ms)
+✔ fixed CPU mapper validates parseRunSpec, runLock, codeDigest and request options (4.9936ms)
+✔ pause commits a complete step and resume starts at the next step with the exact total (1336.3053ms)
+✔ seed, recipe, base and tokenizer changes cannot consume a paused checkpoint (3108.2775ms)
+✔ TS-mapped request feeds entry.py directly and tampered TS output refuses without result (3924.6848ms)
+✔ incomplete optimizer, missing manifest and corrupted weight shards refuse recovery (2152.2286ms)
+✔ independent process reload produces comparable translations for continuous and resumed models (2017.9207ms)
+✔ checkpoint manifest and backend receipt bind the fixed worker, RunSpec and ordered sampling (461.3654ms)
+✔ resume rejects changed fit or DEV, incomplete state files and checkpoint reuse (3276.5313ms)
+✔ independent reload refuses tampered adapter and mismatched DEV provenance (1515.3435ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18118.9142

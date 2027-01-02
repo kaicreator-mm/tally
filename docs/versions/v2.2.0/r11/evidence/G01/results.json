@@ -2,19 +2,27 @@
   "task": "R11-G01",
   "issue": 794,
   "claimComment": 8301236153,
-  "baseSha": "6537c1b7",
-  "baseTree": "21756bbb0a527bfe1937cd85d8b5036ac5a593d4",
-  "sourceSha": "8eeb49f545e3d5333583dd9995cd0e01ea4d610d",
-  "sourceTree": "2efeee54c84655a463fdc9d95f006ff52fbb1920",
+  "baseSha": "70c18c7b71421886c8682282ff0f027d9bfdb390",
+  "baseTree": "83067b0b8c40703a774103db6df27db250fccff9",
+  "sourceSha": "71562c3b7e33a4ffa9e2be37df9cb0dfe241fc42",
+  "sourceTree": "ef30efe8b965c29012884b7329fce526c03ad974",
   "previousSourceShas": [
     "01278f6811b0ab8f9f0408861f787666121e2045",
-    "c01faaf4"
+    "c01faaf4",
+    "8eeb49f545e3d5333583dd9995cd0e01ea4d610d",
+    "e0048840",
+    "71562c3b"
   ],
   "previousEvidenceShas": [
     "171d051313ed0aef6f197186d8c6659239d82ab6",
-    "3a1dae39"
+    "3a1dae39",
+    "db5dd94f81795d12e0d750687cf7510a97f55c15",
+    "68d50c2e"
   ],
-  "round1Review": "FAIL retained in REVIEW_HISTORY.md (reviewed source 01278f6811b0ab8f9f0408861f787666121e2045 / tree fb185af2a58059fa382a368bb491c59f781e03c4)",
+  "retainedReviewFailures": [
+    "Round 1 FAIL retained in REVIEW_HISTORY.md",
+    "Round 2 independent FAIL retained in REVIEW_HISTORY.md (source 8eeb49f5/tree 2efeee54, evidence db5dd94f/tree 0e8dad44)"
+  ],
   "branch": "task/tally-i794-r11-g01-k3",
   "ads": "4.18.0 2c395c55569fe2edf3f4135f12d3d069e526d0b7",
   "agentFreedom": "F1_BOUNDED_IMPLEMENTATION",
@@ -30,11 +38,32 @@
     "docs/versions/v2.2.0/r11/evidence/G01/"
   ],
   "changedPaths": [
+    "apps/tally-host/src/routes/index.ts",
     "apps/tally-host/src/routes/r11/index.ts",
-    "apps/tally-host/src/routes/r11/train-worker.ts",
     "apps/tally-host/src/routes/r11/train-worker-entry.ts",
+    "apps/tally-host/src/routes/r11/train-worker.ts",
     "scripts/v220/package/stage.mjs",
-    "tests/v220/nodes/R11/G01/",
+    "tests/v220/nodes/R11/G01/attempt-isolation.test.mjs",
+    "tests/v220/nodes/R11/G01/chat-atomicity.test.mjs",
+    "tests/v220/nodes/R11/G01/concurrency.test.mjs",
+    "tests/v220/nodes/R11/G01/eval-chat.test.mjs",
+    "tests/v220/nodes/R11/G01/grant-epoch.test.mjs",
+    "tests/v220/nodes/R11/G01/helpers.mjs",
+    "tests/v220/nodes/R11/G01/host-worker.test.mjs",
+    "tests/v220/nodes/R11/G01/install-manifest.test.mjs",
+    "tests/v220/nodes/R11/G01/intake-containment.test.mjs",
+    "tests/v220/nodes/R11/G01/legacy-attempt.test.mjs",
+    "tests/v220/nodes/R11/G01/migration-install.test.mjs",
+    "tests/v220/nodes/R11/G01/preflight-external.test.mjs",
+    "tests/v220/nodes/R11/G01/production.test.mjs",
+    "tests/v220/nodes/R11/G01/reload-binding.test.mjs",
+    "tests/v220/nodes/R11/G01/revision-rules.test.mjs",
+    "tests/v220/nodes/R11/G01/sqlite-store.mjs",
+    "tests/v220/nodes/R11/G01/stale-revision.test.mjs",
+    "tests/v220/nodes/R11/G01/train-intake.test.mjs",
+    "tests/v220/nodes/R11/G01/train-recovery.test.mjs",
+    "tests/v220/nodes/R11/G01/train-transport.test.mjs",
+    "tests/v220/nodes/R11/G01/transport-helpers.mjs",
     "docs/versions/v2.2.0/r11/evidence/G01/"
   ],
   "results": [
@@ -42,23 +71,12 @@
       "id": "G01_FOCUSED",
       "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/G01/*.test.mjs\"",
       "exitCode": 0,
-      "discovered": 19,
-      "pass": 19,
+      "discovered": 38,
+      "pass": 38,
       "fail": 0,
       "skip": 0,
       "status": "PASS",
-      "log": "TEST_LOG_R2.txt"
-    },
-    {
-      "id": "G01_SOURCE_ONLY",
-      "command": "same suite with apps/tally-host/node_modules and packages/tally-engineering-business/node_modules removed",
-      "exitCode": 0,
-      "discovered": 19,
-      "pass": 19,
-      "fail": 0,
-      "skip": 0,
-      "status": "PASS",
-      "log": "TEST_LOG_SOURCE_ONLY_R2.txt"
+      "log": "TEST_LOG_R3.txt"
     },
     {
       "id": "E01_REGRESSION",
@@ -68,72 +86,42 @@
       "pass": 24,
       "fail": 0,
       "skip": 0,
-      "status": "PASS"
-    },
-    {
-      "id": "R10_VERIFY",
-      "command": "node scripts/v220/verify.mjs --task R10",
-      "exitCode": 0,
-      "discovered": 36,
-      "pass": 36,
-      "fail": 0,
-      "skip": 0,
-      "checks": [
-        "node:test 36/36",
-        "apps/tally-host typecheck exit 0",
-        "packages/tally-contracts typecheck exit 0"
-      ],
       "status": "PASS",
-      "log": "R10_VERIFY_R2.txt"
+      "log": "E01_R3.txt"
     },
     {
-      "id": "A02_VERIFY",
-      "command": "node scripts/v220/verify.mjs --task A02",
+      "id": "C01_REGRESSION",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/C01/*.test.mjs\"",
       "exitCode": 0,
-      "discovered": 38,
-      "pass": 38,
+      "discovered": 22,
+      "pass": 22,
       "fail": 0,
       "skip": 0,
-      "checks": [
-        "node:test 38/38",
-        "packages/tally-contracts test 38/38"
-      ],
-      "status": "PASS"
+      "status": "PASS",
+      "log": "C01_R3.txt",
+      "note": "C01 performance remediation merged into baseline 70c18c7b; C01 source not modified by G01"
+    },
+    {
+      "id": "D01_REGRESSION",
+      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/D01/*.test.mjs\"",
+      "exitCode": 0,
+      "discovered": 11,
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS",
+      "log": "D01_R3.txt"
     },
     {
       "id": "HOST_TSC",
-      "command": "tsc --noEmit -p apps/tally-host/tsconfig.json",
+      "command": "apps/tally-host/node_modules/.bin/tsc --noEmit -p apps/tally-host/tsconfig.json",
       "exitCode": 0,
       "status": "PASS"
     },
     {
       "id": "CONTRACTS_TSC",
-      "command": "tsc --noEmit -p packages/tally-contracts/tsconfig.json",
+      "command": "apps/tally-host/node_modules/.bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json",
       "exitCode": 0,
-      "status": "PASS"
-    },
-    {
-      "id": "WEB_TEST",
-      "command": "pnpm --dir apps/tally-web test",
-      "exitCode": 0,
-      "discovered": 192,
-      "pass": 192,
-      "fail": 0,
-      "skip": 0,
-      "status": "PASS"
-    },
-    {
-      "id": "WEB_BUILD",
-      "command": "pnpm --dir apps/tally-web run build",
-      "exitCode": 0,
-      "status": "PASS"
-    },
-    {
-      "id": "RUNTIME_GATE",
-      "command": "node scripts/v220/runtime-gate.mjs [--web-dist apps/tally-web/dist]",
-      "exitCode": 0,
-      "ok": true,
-      "findings": [],
       "status": "PASS"
     },
     {
@@ -141,56 +129,346 @@
       "command": "node tests/v220/cutover/smoke.mjs",
       "exitCode": 0,
       "files": 991,
-      "pin": "1f6af44b26c3309bccce7838fedaae1b58f50d250b2dccfe1d0bd4ec72d9c2a3",
+      "pin": "412be18ae2ebe05a6f06daf0ba4ca3f4faee8f93bc08bda4c4bef61daf5c28fe",
       "restored": true,
       "driftRefused": true,
-      "status": "PASS"
+      "status": "PASS",
+      "log": "SMOKE_R3.txt"
     },
     {
       "id": "STAGE_MANIFEST",
       "command": "node scripts/v220/package/stage.mjs OUT",
       "exitCode": 0,
       "files": 991,
+      "pin": "412be18ae2ebe05a6f06daf0ba4ca3f4faee8f93bc08bda4c4bef61daf5c28fe",
       "requiredR11Present": true,
       "status": "PASS",
       "evidence": "install-manifest.json"
     },
     {
-      "id": "PROD_E2E",
-      "command": "registerRoutes + real createNew store: login/plan/preflight/submit/observe/deliver",
+      "id": "TASK_CHECK",
+      "command": "tools/task-check.sh <worktree>",
       "exitCode": 0,
-      "revision": 3,
-      "deliveries": 1,
-      "attempts": 1,
-      "status": "PASS"
+      "status": "PASS",
+      "note": "root package.json has no lint/typecheck/test scripts; Host tsc run directly"
     },
     {
-      "id": "PROD_MIGRATION_ROLLBACK",
+      "id": "G01_PROD_E2E",
+      "command": "G01-35 checked-in production SDK Store registerRoutes/createNew e2e + chat atomicity",
+      "exitCode": 0,
+      "status": "PASS",
+      "note": "submit/observe/deliver/restart/idempotent deliver + TaskPort collision rollback/commit"
+    },
+    {
+      "id": "G01_PROD_CONCURRENCY",
+      "command": "G01-36/37 production SDK Store concurrent submit same/different plan",
+      "exitCode": 0,
+      "status": "PASS",
+      "note": "same-plan 200/200 idempotent one attempt/bump; different-plan 200/409 busy; no 500"
+    },
+    {
+      "id": "G01_PROD_MIGRATION",
       "command": "G01-16 production createNew/openKnown/withCutover/registerRoutes",
       "exitCode": 0,
       "status": "PASS",
-      "notes": "old program UNREGISTERED_MIGRATION; paired rollback opens old layout; r11-g01/1->/2 additive"
+      "note": "old program UNREGISTERED_MIGRATION; rollback copy old layout; r11-g01/3 grants incarnation rebuild; /1->/2 additive"
     },
     {
-      "id": "PROD_INSTALLED_MISSING_WORKER",
-      "command": "G01-17 real stage.mjs + delete worker-entry + real start.mjs",
+      "id": "G01_INSTALLED",
+      "command": "G01-17 real stage.mjs + real start.mjs missing train-worker-entry and worker-entry",
       "exitCode": 0,
       "status": "PASS",
-      "notes": "original pin UNVERIFIED_PACKAGE; consistent manifest start preflight/submit 503 with 0 ledger rows"
+      "note": "original pin UNVERIFIED_PACKAGE; consistent manifest start preflight/train/submit 503 with 0 attempts/workers/leases"
     },
     {
       "id": "R11_VERIFY_SOURCE",
       "command": "node scripts/v220/verify.mjs --task R11 --source",
       "exitCode": 2,
       "status": "TIMEOUT",
-      "note": "verify.mjs 180s child timeout on combined R11 suite; assigned to mainline C01 performance fix; not a G01 assertion failure"
+      "log": "R11_SOURCE_R3.txt",
+      "note": "verify.mjs fixed 180s child timeout; C01-merged non-G01 baseline 234 tests ~139s mainline/~125s local per-dir + G01 sequential probe ~100s; D01 transient Windows PermissionError also observed; script outside G01 write set"
+    },
+    {
+      "id": "CI",
+      "command": "node scripts/v220/verify.mjs --ci",
+      "exitCode": 1,
+      "reason": "CI_FAILED",
+      "ran": [
+        {
+          "id": "A01",
+          "discovered": 39,
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "A02",
+          "discovered": 38,
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "A03",
+          "discovered": 23,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "R8",
+          "discovered": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W01",
+          "discovered": 97,
+          "passed": 97,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W02",
+          "discovered": 15,
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W03",
+          "discovered": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W04",
+          "discovered": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W05",
+          "discovered": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W06",
+          "discovered": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W07",
+          "discovered": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W08",
+          "discovered": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W09",
+          "discovered": 6,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        },
+        {
+          "id": "W10",
+          "discovered": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "SOURCE_CHECKS_PASSED"
+        }
+      ],
+      "failed": [
+        {
+          "id": "R11",
+          "discovered": 0,
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0,
+          "reason": "TIMEOUT"
+        }
+      ],
+      "notRunCount": 40,
+      "status": "FAIL"
     }
   ],
+  "ci": {
+    "id": "CI",
+    "command": "node scripts/v220/verify.mjs --ci",
+    "exitCode": 1,
+    "reason": "CI_FAILED",
+    "ran": [
+      {
+        "id": "A01",
+        "discovered": 39,
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "A02",
+        "discovered": 38,
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "A03",
+        "discovered": 23,
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "R8",
+        "discovered": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W01",
+        "discovered": 97,
+        "passed": 97,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W02",
+        "discovered": 15,
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W03",
+        "discovered": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W04",
+        "discovered": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W05",
+        "discovered": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W06",
+        "discovered": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W07",
+        "discovered": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W08",
+        "discovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W09",
+        "discovered": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      },
+      {
+        "id": "W10",
+        "discovered": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "SOURCE_CHECKS_PASSED"
+      }
+    ],
+    "failed": [
+      {
+        "id": "R11",
+        "discovered": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "reason": "TIMEOUT"
+      }
+    ],
+    "notRunCount": 40,
+    "status": "FAIL"
+  },
+  "ciExit": 1,
   "blockers": [
     {
       "id": "R11_FULL_SOURCE_TIMEOUT",
-      "severity": "P2_MAINLINE_C01_PERF",
-      "detail": "verify.mjs --task R11 --source times out at its 180s child timeout when running the entire R11 suite; C01 performance fix assigned to mainline, not modified from G01; G01 focused/source-only, E01, R10, A02, Web run separately"
+      "severity": "INTEGRATION_WRAPPER_LIMIT",
+      "detail": "verify.mjs --task R11 --source and --ci hit the fixed 180s child timeout: C01-merged non-G01 R11 baseline 234 tests ~139s mainline/~125s local per-dir + G01 sequential probe ~100s; verify.mjs outside G01 write set; G01 focused/C01/D01/E01 pass separately"
+    },
+    {
+      "id": "D01_TRANSIENT_WIN_RENAME",
+      "severity": "ENVIRONMENT_TRANSIENT",
+      "detail": "D01 checkpoint dir rename PermissionError [WinError 5] observed on some combined Windows runs; D01 standalone 11/11 pass; same transient documented in C01 baseline failure receipt; out of G01 write set"
+    },
+    {
+      "id": "P3_04_INPLACE_ACCESS_AB_A",
+      "severity": "P3_RETAINED_LIMITATION",
+      "detail": "In-place UPDATE grants access A->B->A with no intervening R11 request is post-commit observationally identical; SDK Store single-statement contract rejects semicolons so trigger DDL cannot be registered via public migrations; silent DELETE+INSERT revoke/regrant and single access changes fixed via r11-g01/3 grants incarnation"
     },
     {
       "id": "E01_SPARSE_BRIDGE_CLEANUP",
@@ -203,55 +481,68 @@
       "detail": "independent-validator re-review, exact-SHA Woodpecker pipeline, merge and release are NOT_RUN; builder does not self-sign"
     }
   ],
-  "round2Remediation": {
-    "reviewFindings": [
-      "durable train worker instead of spawnSync",
-      "exact effect+attempt resolution",
-      "production Store/registerRoutes/openKnown/withCutover migration/rollback and installed stage/start missing worker",
-      "true unknown observation and revision bump rules",
-      "E01 read-only per-direction compare",
-      "P3 cleanup: complete branch, timeZone, atomic receipt, unused imports"
+  "round3Remediation": {
+    "reviewRound": 2,
+    "reviewVerdict": "FAIL",
+    "findings": [
+      "P1-01 missing train-worker-entry/runtime preflight",
+      "P1-02 fixed-train corpus argv/32767",
+      "P2-01 launch lost/exit12/readText",
+      "P2-02 intake admissionFile/fit_file containment",
+      "P2-03 concurrent submit 500",
+      "P3-01..07"
     ],
-    "trainWorker": "routes/r11/train-worker.ts + train-worker-entry.ts reuse C01 ledger tables/helpers with executeOnce and runEffect; C01 files untouched",
-    "readOnlyActions": [
-      "preflight",
-      "evalReview",
-      "evalRecompute",
-      "evalReevaluate",
-      "reload",
-      "chatContinue",
-      "chatList"
+    "newTests": [
+      "train-transport.test.mjs G01-19..23",
+      "train-recovery.test.mjs G01-24..27",
+      "intake-containment.test.mjs G01-28",
+      "concurrency.test.mjs G01-29/30",
+      "grant-epoch.test.mjs G01-31",
+      "reload-binding.test.mjs G01-32",
+      "legacy-attempt.test.mjs G01-33",
+      "preflight-external.test.mjs G01-34",
+      "production.test.mjs G01-35..37 + staged G01-17 both entries"
     ],
-    "newMigration": "r11-g01/2 adds r11_attempts; r11-g01/1 unchanged"
+    "migrations": "r11-g01/1 unchanged; /2 r11_attempts; /3 grants AUTOINCREMENT incarnation + r11_grant_state.incarnation",
+    "privateRequestFile": "<workerRoot>/<effect>.request.json 0700/0600 atomic/exclusive, argv root+effect only, attemptDigest binding, cleanup"
   },
   "independentReview": {
     "status": "NOT_RUN",
     "owner": "independent-validator",
     "round1": "FAIL",
-    "round2": "PENDING_RE_REVIEW"
+    "round2": "FAIL",
+    "round3": "PENDING_RE_REVIEW"
   },
   "woodpecker": {
-    "status": "NOT_RUN",
-    "note": "pending push/pipeline readback"
+    "status": "PENDING_POST_PUSH_READBACK"
   },
-  "taskLearning": "Run D01 training through the durable worker ledger/executeOnce with a Host fixed entry rather than Host spawnSync; persist every attempt in an additive attempt table so effect+attempt resolution is exact; test production store/registerRoutes/openKnown/withCutover with real old-program refusal and real installed-package worker deletion; bump grant epoch/revision by rule and test read-only non-bump; commit F01 TaskPort receipts atomically with consumed chat state; read grants need a read-only compare table and a POST read-only allowlist.",
+  "taskLearning": "Runtime entry completeness must cover train-worker-entry and all Python/service entries and be checked inside executeOnce preflight; fixed-train corpus must move to a Host-owned private request file bound to attempt/effect/runEffect/attemptDigest with argv carrying only root+effect; launch-lost/exit12 recovery must adopt alive OS-verified disk identity and converge bound result only after real tree exit with controlled readText; intake admission-referenced paths need lexical+realpath containment; concurrency needs scope lock + SQLite constraint mapping and both Store tests; SDK single-statement contract forbids triggers so grant incarnation must be additive; reload must bind stored resultDigest; legacy attempts enumerate recorded checkpoints.",
   "sourceFilesGitBlobSha256": {
     "apps/tally-host/src/routes/index.ts": "a8cff78d531a0467d4c2ca9063ec181f3e6bfb003f8e561723e310b85d74dcf6",
-    "apps/tally-host/src/routes/r11/index.ts": "a0809175fab4519c4cc1988288fc0b705bfbeae77570ddb705c3ec21da42f3c5",
-    "apps/tally-host/src/routes/r11/train-worker-entry.ts": "e1d949801d46d03d81641e25b4eee715f50706e0a16c6582d1566c83cfc04e41",
-    "apps/tally-host/src/routes/r11/train-worker.ts": "6ec75a024bd70469d6d0aa5ee07f67e03806c9e0986f161e6ca27c346ff62936",
+    "apps/tally-host/src/routes/r11/index.ts": "074773012d7ea7bdc12c6a13dc051de20479f4b47f03add13d01556bf81a850f",
+    "apps/tally-host/src/routes/r11/train-worker-entry.ts": "930e46d49bcb3556fd25b9a33c915d37cf9b2d3ff02bf761c92a23ee14df4e14",
+    "apps/tally-host/src/routes/r11/train-worker.ts": "7c71f3f25aadc9001045171ef3757669a907d043c273aaf7d27c42ea26691c08",
     "scripts/v220/package/stage.mjs": "f5493a6f266715f59e542a70b1abfcd59c3b19d8239da95f15dd0b68c69c863c",
-    "tests/v220/nodes/R11/G01/attempt-isolation.test.mjs": "dbff35d3a9eef6fdad968ab704dc03569e29d30627e634070b700f60889f85f0",
+    "tests/v220/nodes/R11/G01/attempt-isolation.test.mjs": "ef75049a81a7296103d984df9ff645668917f0a5cb1bb064a87fb5eae38c27d5",
     "tests/v220/nodes/R11/G01/chat-atomicity.test.mjs": "b10bb84f53ac45b70cb6f15d88fee6f11de4c2cb3bb4b4e905b4f04f7dda620c",
+    "tests/v220/nodes/R11/G01/concurrency.test.mjs": "fc11cd129a5d666c3b28b4069e537eefecff822e67a23924254bcab5d13ded22",
     "tests/v220/nodes/R11/G01/eval-chat.test.mjs": "7561c135a73ab0c29fac081e8afdd4e5d8e673938921546bb0eb01af714ad878",
+    "tests/v220/nodes/R11/G01/grant-epoch.test.mjs": "08886b4a853d3b4edc38b451a47b9f5f17bd1c83b82fe06d5e131544636d7ed7",
     "tests/v220/nodes/R11/G01/helpers.mjs": "52344b9e36b8b12317a6e84f338ce29021c5676bc14a10bcbf9bb886c42dcc43",
     "tests/v220/nodes/R11/G01/host-worker.test.mjs": "50a5d71d98ba74015db05120adedd56085a30ed80d34a59494af940e708b548a",
-    "tests/v220/nodes/R11/G01/install-manifest.test.mjs": "51191318a9a8e474b887247fabe63540f1bf841cfe883a7319e6f7fe3ba24821",
-    "tests/v220/nodes/R11/G01/migration-install.test.mjs": "062f7bafed044d3c22424c2783e77b8015ba773a55a0fb7051f04e00e30bf8f9",
-    "tests/v220/nodes/R11/G01/production.test.mjs": "641b7841ebf3e0321000cb47a00fc61fd59b5b5526812eb583ccb56b1d3e578e",
+    "tests/v220/nodes/R11/G01/install-manifest.test.mjs": "c532e023f69f84405aa1db9ebed20aac8f4fa0401a19cd6a9bda545b0c89461b",
+    "tests/v220/nodes/R11/G01/intake-containment.test.mjs": "5a2a59aa347f8294127274904cf9af0dde0e63c7083a932c6c8cf8e9a22d6a7f",
+    "tests/v220/nodes/R11/G01/legacy-attempt.test.mjs": "55648dce5ee2ec3c2d731659e737f4a687efc0a7922631a54f1e491d7312114b",
+    "tests/v220/nodes/R11/G01/migration-install.test.mjs": "6772d39091a2eba10591d6a22bf21bab8e74c09ae15522e9da296dcefef67a78",
+    "tests/v220/nodes/R11/G01/preflight-external.test.mjs": "7bdb92cfe5b048dd47540d3a15649bd3e8b9b13c5769c55691c2b18101427980",
+    "tests/v220/nodes/R11/G01/production.test.mjs": "2a0bfc87081d53daf65b4c0e823a97a1d4e1492b1343ca45b84fe9fb733cf1d7",
+    "tests/v220/nodes/R11/G01/reload-binding.test.mjs": "e820577ab3a9e877b092b60d9941acb8ac0011d467b4098af2f8f6af14c14f8e",
     "tests/v220/nodes/R11/G01/revision-rules.test.mjs": "be97517eab4dbb5c65d6de3c2f2b8b09f827ee8c1f2fbe63c73abbe43cdf387f",
-    "tests/v220/nodes/R11/G01/sqlite-store.mjs": "1bae8fbf3c98da5f470378969a4104610e961c3d9c1577bbe237ce4034783f95",
+    "tests/v220/nodes/R11/G01/sqlite-store.mjs": "a97343936e41af8d20ca1fb8a253eb5c24abcc720f489e3b595dd2c7110f19ac",
     "tests/v220/nodes/R11/G01/stale-revision.test.mjs": "729ad4446ab507d0e5bf446050bb95ff15a59cc1759c2455f507e5caca6e0e43",
-    "tests/v220/nodes/R11/G01/train-intake.test.mjs": "f1c5f132853a14fa06a7e2c66a0626862addcc4c71982bc93ba4b5e643ba999b"
+    "tests/v220/nodes/R11/G01/train-intake.test.mjs": "f1c5f132853a14fa06a7e2c66a0626862addcc4c71982bc93ba4b5e643ba999b",
+    "tests/v220/nodes/R11/G01/train-recovery.test.mjs": "20c4f1feea849cff9c0f3e4adcd6a8ac802f54ec9735bb6090be27b8b0c1328f",
+    "tests/v220/nodes/R11/G01/train-transport.test.mjs": "ff5c2d9483eb7014dc32131888d4ec36a61efc73d43d2ea511deec4e07741483",
+    "tests/v220/nodes/R11/G01/transport-helpers.mjs": "d466fff9fe2e296a16defc71574bd3485d8a53b143e68cc2c7390ffdb06f119f"
   }
 }

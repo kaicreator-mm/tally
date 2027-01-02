@@ -1,66 +1,52 @@
 profile: integration
-runtime: Node.js v24.21.0 / pnpm 10.34.5 / Python 3.14.6 / Windows win32 10.0.26300 x64; source-only rerun without Host SDK node_modules
-source_sha: 8eeb49f545e3d5333583dd9995cd0e01ea4d610d
-source_tree: 2efeee54c84655a463fdc9d95f006ff52fbb1920
+runtime: Node.js v24.21.0 / npm 11.19.0 / pnpm 10.34.5 / Python 3.14.6 / Windows win32 10.0.26300 x64
+source_sha: 71562c3b7e33a4ffa9e2be37df9cb0dfe241fc42
+source_tree: ef30efe8b965c29012884b7329fce526c03ad974
+base_sha: 70c18c7b71421886c8682282ff0f027d9bfdb390
 cases:
   - id: G01-FOCUSED
     command: node --experimental-strip-types --test "tests/v220/nodes/R11/G01/*.test.mjs"
-    expected: 19 discovered / 19 pass / 0 fail / 0 skip
+    expected: 38 discovered / 38 pass / 0 fail / 0 skip
     result: PASS
-    assertions:
-      - G01-01 temp Host preflight zero external effect; explicit submit; observe checkpoint; restart reconnect single attempt/SUBMIT; cancel; recover confirmed exit and nextAttempt=2 without auto start; checkpoint resume startStep 1 steps 2 consumed once; deliver verifies receipt/idempotent/persists after restart; stale revision 409
-      - G01-02 expired lease observed without preemption; busy device second project submit 409
-      - G01-03 revoke grant hides GET/POST projections 403; cross-project projection empty; forged actor/auth rejected 422
-      - G01-04 fixed train runs through durable worker executeOnce/lease/domain_attempts/r11_workers with effect=runEffect; no auto train; observe complete; unified deliver once/idempotent/no repeat delivered; resubmit observes only; exact-effect reload; restart stable
-      - G01-05 B01 intake real Python under Host root; path escape/absolute rejected; no corpus; idempotent
-      - G01-06 E01 vault persisted; read grant sees compare + DEV/RETENTION per-direction quality/failure-rate/cost table and can POST evalReview/evalRecompute; mutations 403; cross-project 404; revoke 403
-      - G01-07 F01 two-intent cards, TaskPort receipt-only autoStart=false/no dispatch; idempotent create/open; restart; timeZone Asia/Shanghai; cross-day isolation project/version/user/grant epoch; source revoke; re-grant does not resurrect old chat
-      - G01-08 legacy SQLite additive migration and paired rollback; old lock/rows preserved; /2 tables
-      - G01-09 public migration registration + stage required R11 manifest incl worker-entry/train-worker-entry
-      - G01-10 stale revision 409 matrix with no side effects
-      - G01-11 missing worker-entry rejects fixed train preflight/train/submit 503 before ledger
-      - G01-12 revoke before observe 403 keeps attempt running; revoke before deliver 403 writes no delivery; restore completes/delivers
-      - G01-13 old effect/attempt cannot observe/cancel/recover/deliver newer attempt; mismatch 409; new attempt unaffected
-      - G01-14 true unknown lost lease: observe unknown no bump, GET unknown/running/null lease, no preemption, recover unknown unreconciled no nextAttempt, restored lease cancel+confirm failed
-      - G01-15 read-only actions keep revision; mutations bump once and return stored revision; idempotent repeats keep revision
-      - G01-16 production createNew/openKnown/withCutover/registerRoutes migration, old lock valid, old program UNREGISTERED_MIGRATION, rollback copy old layout, additive /1->/2
-      - G01-17 real stage.mjs 991 files; delete worker-entry; original pin start UNVERIFIED_PACKAGE; consistent manifest start preflight/submit 503 with 0 ledger
-      - G01-18 task receipt + consumed chat state + revision atomic rollback/commit
-      - G01-RED minimal missing worker-entry preflight refusal before domain_attempts
-  - id: G01-SOURCE-ONLY
-    command: same suite with apps/tally-host/node_modules and packages/tally-engineering-business/node_modules absent
-    expected: 19/19 PASS via node:sqlite fallback + type-only imports + production fallback assertions
-    result: PASS
+    log: TEST_LOG_R3.txt
   - id: E01-REGRESSION
     command: node --experimental-strip-types --test "tests/v220/nodes/R11/E01/*.test.mjs"
     expected: 24/24 PASS
     result: PASS
-  - id: R10-VERIFY
-    command: node scripts/v220/verify.mjs --task R10
-    expected: 36/36 + host tsc + contracts tsc
-    result: PASS (36/36, both typechecks exit 0)
-  - id: A02-VERIFY
-    command: node scripts/v220/verify.mjs --task A02
-    expected: 38/38 + contracts typecheck
+  - id: C01-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/C01/*.test.mjs"
+    expected: 22/22 PASS (C01-merged baseline)
     result: PASS
-  - id: WEB
-    command: pnpm --dir apps/tally-web test && pnpm --dir apps/tally-web run build
-    expected: 192/192 + build 0
+  - id: D01-REGRESSION
+    command: node --experimental-strip-types --test "tests/v220/nodes/R11/D01/*.test.mjs"
+    expected: 11/11 PASS
     result: PASS
-  - id: RUNTIME-GATE
-    command: node scripts/v220/runtime-gate.mjs; --web-dist
-    expected: ok=true findings=[]
+  - id: HOST-TSC
+    command: tsc --noEmit -p apps/tally-host/tsconfig.json
     result: PASS
-  - id: INSTALL
-    command: node scripts/v220/package/stage.mjs OUT; node tests/v220/cutover/smoke.mjs
-    expected: 991 files, required R11 runtime present, restored/driftRefused true
+  - id: CONTRACTS-TSC
+    command: tsc --noEmit -p packages/tally-contracts/tsconfig.json
     result: PASS
-  - id: PROD-E2E
-    command: real createNew + registerRoutes: login/plan/preflight/submit/observe/deliver
-    expected: revision 3 deliveries 1 attempts 1
+  - id: INSTALL-SMOKE
+    command: node tests/v220/cutover/smoke.mjs
+    expected: 991 files restored/driftRefused pin 412be18ae2ebe05a6f06daf0ba4ca3f4faee8f93bc08bda4c4bef61daf5c28fe
     result: PASS
-  - id: R11-VERIFY-SOURCE
+  - id: TASK-CHECK
+    command: tools/task-check.sh WORKTREE
+    result: PASS (root package has no lint/typecheck/test scripts; Host tsc run directly)
+  - id: R11-SOURCE
     command: node scripts/v220/verify.mjs --task R11 --source
-    expected: full R11 suite within child timeout
-    result: TIMEOUT — verify.mjs 180s child timeout; assigned to mainline C01 performance fix; not a G01 assertion failure
-physical: NOT_RUN — temporary Host/SQLite and CPU fixtures only; no GPU/model-quality/physical/browser claim
+    result: TIMEOUT (180s fixed child timeout in verify.mjs; C01-merged non-G01 R11 baseline ~139s mainline/125s local + G01 sequential probe ~100s; script outside G01 write set; also observed D01 transient Windows PermissionError unrelated to G01)
+  - id: CI
+    command: node scripts/v220/verify.mjs --ci
+    result: FAIL (exit 1; R11 TIMEOUT at fixed 180s; A01/A02/A03/R8/W01..W10 all passed, see CI_R3.txt)
+assertions:
+  - G01-01..03 Host preflight/submit/lost observe/restart/recover/checkpoint/deliver; lease expiry/busy; revoke/cross-project
+  - G01-04 fixed train durable worker/executeOnce/lease/deliver/reload; G01-05 intake; G01-06 E01 read table; G01-07 chat/TaskPort
+  - G01-08/09 migration/stage manifest; G01-10 stale revision; G01-11/12 fixed train missing entry/rechecks
+  - G01-13 exact effect+attempt isolation; G01-14 unknown no-preempt + recover no-op; G01-15 revision rules; G01-18 chat atomicity
+  - G01-16 production migration/rollback/grants rebuild; G01-17 real staged missing train-worker-entry and worker-entry zero ledger
+  - G01-19 large private-file transport/restart/deliver/reload; G01-20 argv sentinel; G01-21 missing reload/train entries; G01-22 25k plan-valid no ENAMETOOLONG/lease release; G01-23 direct entry binding/security
+  - G01-24 exit12 convergence; G01-25 lost launch result/tamper; G01-26 live cancel/recover; G01-27 non-file controlled failure
+  - G01-28 intake admission/fit containment; G01-29/30 test Store concurrency; G01-31 grant epoch; G01-32 reload binding; G01-33 legacy multi-checkpoint; G01-34 preflight external/work-dir
+  - G01-35 production e2e/chat atomicity; G01-36/37 production Store concurrency; G01-RED

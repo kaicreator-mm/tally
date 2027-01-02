@@ -1,27 +1,29 @@
-pack_id: tally-v220-r11-g01-6537c1b7-r2
+pack_id: tally-v220-r11-g01-70c18c7b-r3
 task_id: R11-G01
 issue: 794
 claim_comment: 8301236153
 repository: kaicreator-mm/tally
 version: v2.2.0
-base_sha: 6537c1b7
-base_tree: 21756bbb0a527bfe1937cd85d8b5036ac5a593d4
+base_sha: 70c18c7b71421886c8682282ff0f027d9bfdb390
+base_tree: 83067b0b8c40703a774103db6df27db250fccff9
 previous_source_shas:
   - 01278f6811b0ab8f9f0408861f787666121e2045
-  - c01faaf4
+  - 8eeb49f545e3d5333583dd9995cd0e01ea4d610d
+  - 71562c3b
 previous_evidence_shas:
   - 171d051313ed0aef6f197186d8c6659239d82ab6
-  - 3a1dae39
-source_sha: 8eeb49f545e3d5333583dd9995cd0e01ea4d610d
-source_tree: 2efeee54c84655a463fdc9d95f006ff52fbb1920
+  - db5dd94f81795d12e0d750687cf7510a97f55c15
+source_sha: 71562c3b7e33a4ffa9e2be37df9cb0dfe241fc42
+source_tree: ef30efe8b965c29012884b7329fce526c03ad974
 task_pack_ref: https://github.com/kaicreator-mm/tally/blob/4c8ea5232470689b2f9a63b90498ebef2bba843b/docs/versions/v2.2.0/r11/L3.md#r11-g01
 branch: task/tally-i794-r11-g01-k3
 agent_freedom: F1_BOUNDED_IMPLEMENTATION
 pinned_standard_revision: 2c395c55569fe2edf3f4135f12d3d069e526d0b7
 generated_by: zcode:tally-r11-g01-builder-k3
-round: 2
+round: 3
 remediation_of:
   independent_review_1: FAIL (retained in REVIEW_HISTORY.md)
+  independent_review_2: FAIL (retained in REVIEW_HISTORY.md)
 dependency_completion:
   - task: R11-A01
     source_sha: c85825ecb01c5066484db2241b60354534ca3921
@@ -30,27 +32,11 @@ dependency_completion:
     source_sha: PR #806
     integrated_by: aa7f520c732c053df4729938b01bc323e0d81b29
   - task: R11-C01
-    source_sha: merged before base
+    source_sha: fa7cb0a4 (C01 performance remediation)
+    integrated_by: 70c18c7b71421886c8682282ff0f027d9bfdb390
   - task: R11-D01
     source_sha: merged before base
   - task: R11-E01
     source_sha: merged before base
   - task: R11-F01
     source_sha: merged before base (PR #805)
-material_paths:
-  - apps/tally-host/src/routes/index.ts
-  - apps/tally-host/src/routes/r11/
-  - scripts/v220/package/stage.mjs
-  - tests/v220/nodes/R11/G01/
-  - docs/versions/v2.2.0/r11/evidence/G01/
-core_artifacts:
-  - MANIFEST.yaml
-  - EXECUTION_CONTRACT.md
-  - TEST_MATRIX.yaml
-  - FAILURE_MATRIX.yaml
-  - IMPLEMENTATION_MAP.md
-  - REVIEW_CHECKLIST.md
-retention: durable
-package_excluded: true
-pack_state_at_generation: PACK_CURRENT
-evidence_is_separate_commit: true

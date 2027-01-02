@@ -1,0 +1,32 @@
+✔ freezes per-arm outputs, metrics, environment and pins with FULL_CPU_REPLAY compare (24.1797ms)
+✔ recompute requires input, read-only review never claims full recompute and returns deep copies (49.6642ms)
+✔ tampering the non-winning arm fails and failed outcomes carry no usable compare (56.8971ms)
+✔ tampering the retention set fails both recompute and sealed review (33.5157ms)
+✔ tampering sample order fails recompute and sealed review (23.1904ms)
+✔ tampering the winner label fails even after the record is resealed (27.4443ms)
+✔ tampering protocol, candidate artifact or inputDigest fails; differenceDigest binds them (44.6763ms)
+✔ a missing arm yields INCOMPLETE without dropping the sample from the denominator (4.4323ms)
+✔ directional regression cannot be hidden by the other direction or a positive average (11.1349ms)
+✔ missing required terminology fails the candidate independently (7.5224ms)
+✔ unequal budgets produce INCOMPLETE instead of a ranking (14.2625ms)
+✔ a tie is an explicit result and never a promotion (17.7473ms)
+✔ failed samples stay in the denominator with empty translation, real ms/mib and failure rate (13.0127ms)
+✔ maxFailures STOPPED halts the evaluation instead of ranking (10.8737ms)
+✔ retention regression blocks candidate promotion without altering DEV pair facts (15.4931ms)
+✔ D2 re-evaluation locks candidate, baseline, protocol, order, budget and environment (134.6823ms)
+✔ SEALED_TEST and FIT pins are rejected and DEV/RETENTION pins are bound into the record (31.0207ms)
+✔ unknown record fields fail recompute and external record/difference pins narrow READ_ONLY review (29.9777ms)
+✔ metricDigest covers missingTerms and rejects resealed term tampering (17.1035ms)
+✔ per-direction paired tables preserve frozen sample order and direction separation (7.1145ms)
+✔ NFC terminology, empty failed output, real ms/mib and missing terms remain independent checks (1.1622ms)
+✔ missing rows and unequal budgets are incomplete rather than silently ranked (1.546ms)
+✔ vault seals private records and serves recompute or read-only results (83.6292ms)
+✔ vault recompute detects tamper and D2 re-evaluation keeps the actual candidate and all locks (82.2883ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 879.5615

@@ -4,7 +4,7 @@
   "arch": "x64",
   "abi": "137",
   "stagedFileCount": 991,
-  "stagePin": "1f6af44b26c3309bccce7838fedaae1b58f50d250b2dccfe1d0bd4ec72d9c2a3",
+  "stagePin": "412be18ae2ebe05a6f06daf0ba4ca3f4faee8f93bc08bda4c4bef61daf5c28fe",
   "stageCommand": "node scripts/v220/package/stage.mjs OUT",
   "requiredR11Runtime": [
     {
@@ -15,12 +15,12 @@
     {
       "path": "apps/tally-host/src/specialization/r11/worker/index.ts",
       "present": true,
-      "sha256": "2c0da037fb7119bd0cd571e7f42cb5e37e9ba482fdbf29b6e7b83c21bd3d63c9"
+      "sha256": "e799524d16672dce2f0be9af025b3b9e7e1e35d0d1ce70ef4ce727e90f4d2f0d"
     },
     {
       "path": "apps/tally-host/src/specialization/r11/worker/process-tree.ts",
       "present": true,
-      "sha256": "5f3f29f86f42269daa692a014437f32025ca62b6fdd538a723b735f16c5daf08"
+      "sha256": "cb2c22e25be2224d8e76d2109094dcb24f46c19f70c0d77ab7cb13df6e31cc1b"
     },
     {
       "path": "apps/tally-host/src/specialization/r11/train/entry.py",
@@ -55,17 +55,17 @@
     {
       "path": "apps/tally-host/src/routes/r11/index.ts",
       "present": true,
-      "sha256": "f5253f5f07f5c6f04418a2261de2ffad660a223daf44afef17744359fea49eb2"
+      "sha256": "074773012d7ea7bdc12c6a13dc051de20479f4b47f03add13d01556bf81a850f"
     },
     {
       "path": "apps/tally-host/src/routes/r11/train-worker.ts",
       "present": true,
-      "sha256": "8e3d12e2c282913f36c7d61c0611c21cf39c2847ac1004693aa90c5726647f7d"
+      "sha256": "7c71f3f25aadc9001045171ef3757669a907d043c273aaf7d27c42ea26691c08"
     },
     {
       "path": "apps/tally-host/src/routes/r11/train-worker-entry.ts",
       "present": true,
-      "sha256": "2fc7592e3c845ad97b3eaa94c6708f31d930e7752eef379af3df556884dcb127"
+      "sha256": "930e46d49bcb3556fd25b9a33c915d37cf9b2d3ff02bf761c92a23ee14df4e14"
     },
     {
       "path": "apps/tally-host/src/domains/r11/worker.ts",
@@ -119,22 +119,25 @@
     "command": "node tests/v220/cutover/smoke.mjs",
     "exitCode": 0,
     "files": 991,
-    "pin": "1f6af44b26c3309bccce7838fedaae1b58f50d250b2dccfe1d0bd4ec72d9c2a3",
+    "pin": "412be18ae2ebe05a6f06daf0ba4ca3f4faee8f93bc08bda4c4bef61daf5c28fe",
     "restored": true,
     "driftRefused": true
   },
   "installedMissingWorkerTest": {
     "test": "G01-17",
     "stageDeletedWorker": "apps/tally-host/src/specialization/r11/worker/worker-entry.ts",
+    "stageDeletedTrainWorker": "apps/tally-host/src/routes/r11/train-worker-entry.ts",
     "originalPinStart": "exit non-zero UNVERIFIED_PACKAGE",
-    "consistentManifestStart": "started; preflight/submit 503; domain_attempts=0 r11_workers=0 r11_worker_leases=0"
+    "consistentManifestStart": "starts; preflight/train/submit 503; domain_attempts=0 r11_workers=0 r11_worker_leases=0",
+    "missingReloadTrainEntry": "G01-21 missing reloadEntry/trainEntry override -> preflight/train/submit 503 zero ledger"
   },
   "missingWorkerPreflight": {
     "tests": [
       "G01-RED",
-      "G01-01",
-      "G01-11"
+      "G01-11",
+      "G01-17",
+      "G01-21"
     ],
-    "behavior": "preflight and submit refuse with 503 before any domain_attempts/r11_workers/r11_worker_leases row and without creating worker files"
+    "behavior": "preflight and start refuse 503 before any domain_attempts/r11_workers/r11_worker_leases row, without creating worker directories; runtime entry set matches stage.mjs 18-path closure"
   }
 }

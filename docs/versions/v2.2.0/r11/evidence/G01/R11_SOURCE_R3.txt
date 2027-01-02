@@ -1,0 +1,16 @@
+incomplete optimizer, missing manifest and corrupted weight shards refuse recovery train exited 1: Traceback (most recent call last):
+  File "D:\xDev\tally\tally-i794-r11-g01-k3\apps\tally-host\src\specialization\r11\train\entry.py", line 12, in <module>
+    sys.stdout.buffer.write(canonical(train(request)) + b"\n")
+                                      ~~~~~^^^^^^^^^
+  File "D:\xDev\tally\tally-i794-r11-g01-k3\apps\tally-host\src\specialization\r11\train\fixed.py", line 273, in train
+    contract = save_checkpoint(result, run, fit, work_dir)
+  File "D:\xDev\tally\tally-i794-r11-g01-k3\apps\tally-host\src\specialization\r11\train\fixed.py", line 177, in save_checkpoint
+    stage.rename(final)
+    ~~~~~~~~~~~~^^^^^^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 1076, in rename
+    os.rename(self, target)
+    ~~~~~~~~~^^^^^^^^^^^^^^
+PermissionError: [WinError 5] 拒绝访问。: 'C:\\Users\\cc\\AppData\\Local\\Temp\\tally-r11-d01-U9rm7W\\original\\.checkpoint-oq7n8cdf' -> 'C:\\Users\\cc\\AppData\\Local\\Temp\\tally-r11-d01-U9rm7W\\original\\checkpoint'
+
+{"task":"R11","mode":"source","discovered":0,"passed":0,"failed":0,"skipped":0,"checks":[{"name":"node:test","exit":null}],"exitCode":2,"reason":"TIMEOUT"}
+EXIT:2
