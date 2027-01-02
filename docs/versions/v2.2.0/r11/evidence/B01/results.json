@@ -288,8 +288,19 @@
     },
     {
       "id": "WOODPECKER_R2_HEAD",
-      "status": "NOT_RUN_AT_EVIDENCE_FREEZE",
-      "reason": "New pipeline runs after push on PR #806 new HEAD; old #1181 belongs to R1 and is not reused"
+      "status": "PENDING_ON_NEW_PUSH_AFTER_1193_CANCELED",
+      "reason": "Pipeline #1193 was canceled externally after 2m13s; this evidence-only commit triggers attempt 2 on new exact HEAD. Result will be posted on PR #806 and Issue #789.",
+      "attempt1": {
+        "pipeline": 1193,
+        "url": "https://ci.kaicreator.com/repos/12/pipeline/1193/1",
+        "observedSha": "b3db035d5ee060816ab8e43c2dcd084ce182b299",
+        "state": "error",
+        "description": "Pipeline was canceled",
+        "combinedStatus": "failure",
+        "createdAt": "2027-01-02T05:40:06Z",
+        "canceledAt": "2027-01-02T05:42:19Z",
+        "logsApiStatus": "401 Unauthorized (no local Woodpecker token); cancel cause not guessed"
+      }
     }
   ],
   "pendingIndependentGates": [

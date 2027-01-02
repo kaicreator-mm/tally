@@ -187,3 +187,14 @@ failures:
     3/3; tsc contracts/host/r11 exit 0; verify --task R11 PASS (74/74 node, Web 184/184); verify --task R10 PASS; verify --ci CI_SOURCE_CHECKS_PASSED
     (320/320); runtime-gate ok=true. Source committed as b414b050cd80c976a4e642b660dc947e784868ca (tree eef8c07252bf852b7a43656d4fe1cea45010e09d).
   disposition: Evidence committed separately; re-review requested on pushed new HEAD with independent reviewer (no self-sign, no merge).
+- id: B01-R2-WOODPECKER-1193-CANCELED-EXTERNALLY
+  phase: first push of R2 evidence HEAD 0de75f79 successor b3db035d5ee060816ab8e43c2dcd084ce182b299
+  command: git push -> Woodpecker pull_request pipeline https://ci.kaicreator.com/repos/12/pipeline/1193/1
+  exit_code: GitHub commit status state=error (combined status=failure), description 'Pipeline was canceled'
+  observed: 'Pipeline #1193 started at 2027-01-02T05:40:06Z and was canceled at 2027-01-02T05:42:19Z after ~2m13s. Only one pipeline existed on
+    commit b3db035d; no successor pipeline appeared on that commit (neither on version/v2.2.0 nor on same branch). Neighboring pipeline #1192
+    succeeded at 05:31:45Z. Woodpecker REST API returned 401 Unauthorized and no local token file exists, so cancel actor and step logs are not
+    readable from this environment (NOT inspected by guessing). Local tests and verify.mjs --ci on the same code were all green.'
+  disposition: 'Recorded verbatim in committed evidence without calling it PASS or code FAIL. Added this evidence-only addendum commit (source/test
+    SHA b414b050 unchanged, Refs: #789) to trigger a fresh Woodpecker pull_request pipeline on a new pushed HEAD and observe its exact-SHA terminal
+    status.'
