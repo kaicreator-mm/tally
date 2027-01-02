@@ -20,7 +20,7 @@ import {
  type CheckpointRow,type ConsumptionRow,type LaunchRow,type LeaseRow,type WorkerRow,
 } from '../../../domains/r11/worker.ts'
 import {
- birthNumber,birthToleranceMs,killControlledTree,listProcesses,matchesBirth,osBirthMs,processAlive,sleep,
+ birthNumber,birthToleranceMs,killControlledTree,matchesBirth,osBirthMs,processAlive,sleep,
  treeOf,type TreeView,
 } from './process-tree.ts'
 
@@ -45,10 +45,11 @@ const sha=(x:unknown)=>createHash('sha256').update(canonical(x)).digest('hex')
 const digestPattern=/^[a-f0-9]{64}$/
 const identityWaitDefault=5000
 // Host process-local guard: a concurrent observer must not reconcile an in-flight submit before
-// its launch receipt is durable. A restarted Host starts with an empty set and reconciles.
+// its launch receipt is durable. Authorization runs before adding/observing this set and a
+// restarted Host starts empty and reconciles.
 const inFlightLaunches=new Set<string>()
 
-export type WorkerJob={steps?:number,checkpointAt?:number,holdAfterCheckpoint?:boolean,spawnChild?:boolean,exitBeforeIdentity?:boolean}
+export type WorkerJob={steps?:number,checkpointAt?:number,holdAfterCheckpoint?:boolean,spawnChild?:boolean,exitBeforeIdentity?:boolean,failLaunchReceipt?:boolean}
 export type ExternalProcess={pid:number,birth:string}
 export type PersistentWorkerOptions={
  attempt:Attempt
@@ -80,7 +81,7 @@ type WorkerIdentity={schemaVersion:1,effect:string,device:string,leaseEpoch:numb
 type CheckpointFile={schemaVersion:1,type:'R11.CpuFixtureCheckpoint',id:string,effect:string,leaseEpoch:number,globalStep:number,runLock:string}
 type ResumeFrom={effect:string,checkpointId:string,sourceEpoch:number,globalStep:number}
 type LaunchFile={schemaVersion:1,effect:string,leaseEpoch:number,pid:number,at:number}
-type ResolvedJob={steps:number,checkpointAt?:number,holdAfterCheckpoint?:boolean,spawnChild?:boolean,exitBeforeIdentity?:boolean}
+type ResolvedJob={steps:number,checkpointAt?:number,holdAfterCheckpoint?:boolean,spawnChild?:boolean,exitBeforeIdentity?:boolean,failLaunchReceipt?:boolean}
 const emptyTree=():TreeView=>({root:null,members:[],orphans:[]})
 
 function resolveOptions(options:PersistentWorkerOptions){
@@ -108,11 +109,13 @@ function resolveOptions(options:PersistentWorkerOptions){
  if(raw.holdAfterCheckpoint!==undefined&&typeof raw.holdAfterCheckpoint!=='boolean')conflict()
  if(raw.spawnChild!==undefined&&typeof raw.spawnChild!=='boolean')conflict()
  if(raw.exitBeforeIdentity!==undefined&&typeof raw.exitBeforeIdentity!=='boolean')conflict()
+ if(raw.failLaunchReceipt!==undefined&&typeof raw.failLaunchReceipt!=='boolean')conflict()
  resolved={steps}
  if(raw.checkpointAt!==undefined)resolved.checkpointAt=raw.checkpointAt
  if(raw.holdAfterCheckpoint!==undefined)resolved.holdAfterCheckpoint=raw.holdAfterCheckpoint
  if(raw.spawnChild!==undefined)resolved.spawnChild=raw.spawnChild
  if(raw.exitBeforeIdentity!==undefined)resolved.exitBeforeIdentity=raw.exitBeforeIdentity
+ if(raw.failLaunchReceipt!==undefined)resolved.failLaunchReceipt=raw.failLaunchReceipt
  return {runLock,stepBudget,job:resolved}
 }
 async function readText(file:FileEndpoint,path:string):Promise<string|null>{
@@ -217,18 +220,93 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   }
   return true
  }
+ const liveBirth=async(pid:number):Promise<string|null>=>{
+  if(!processAlive(pid))return null
+  for(let attempt=0;attempt<2;attempt++){
+   const value=await osBirthMs(pid)
+   if(value!==null)return String(value)
+   if(!processAlive(pid))return null
+  }
+  return null
+ }
+ const exitStateOf=async(pid:number,birth:string|null|undefined):Promise<'alive'|'exited'|'unknown'>=>{
+  try{
+   const view=await treeOf(pid,birth)
+   return view.root!==null||view.orphans.length>0?'alive':'exited'
+  }catch{return 'unknown'}
+ }
+ const hasDispatch=(effectValue:string)=>
+  db.select<{type:string}>("SELECT type FROM r11_worker_timeline WHERE effect=? AND type='DISPATCH' LIMIT 1",[effectValue],1).length>0
  const resolveLaunch=async(effectValue:string,row:WorkerRow):Promise<LaunchRow|null>=>{
   const stored=launchOf(db,effectValue)
   if(stored)return stored
   const fromFile=await readLaunchFile(effectValue)
-  if(!fromFile||fromFile.leaseEpoch!==row.epoch)return null
-  let birth:string|null=null
-  if(processAlive(fromFile.pid)){
-   const value=await osBirthMs(fromFile.pid)
-   if(value!==null)birth=String(value)
+  if(fromFile){
+   if(fromFile.leaseEpoch!==row.epoch)return null
+   const birth=await liveBirth(fromFile.pid)
+   return recordLaunch(db,effectValue,fromFile.pid,birth,fromFile.at)
   }
-  const recorded=recordLaunch(db,effectValue,fromFile.pid,birth,fromFile.at)
-  return recorded
+  // Launch receipt missing or failed: an alive, OS-birth-verified worker identity remains
+  // discoverable; a dead/unverifiable file cannot unblock reconciliation by itself.
+  const diskText=await readDiskIdentityText(effectValue)
+  if(!diskText)return null
+  let identity:WorkerIdentity
+  try{identity=parseIdentity(diskText,{effect:effectValue,epoch:row.epoch})}catch{return null}
+  if(!processAlive(identity.root.pid))return null
+  const actual=await osBirthMs(identity.root.pid)
+  const expected=birthNumber(identity.root.birth)
+  if(actual===null||expected===null||Math.abs(actual-expected)>birthToleranceMs)return null
+  return recordLaunch(db,effectValue,identity.root.pid,String(actual),now())
+ }
+ const rowExitState=async(effectValue:string,row:WorkerRow):Promise<'alive'|'exited'|'unknown'>=>{
+  try{
+   let candidates=0,unknown=false
+   const probe=async(pid:number,birth:string|null|undefined)=>{
+    candidates+=1
+    const state=await exitStateOf(pid,birth)
+    if(state==='alive')return 'alive'
+    if(state==='unknown')unknown=true
+    return null
+   }
+   const stored=storedIdentity(row)
+   if(stored){
+    const state=await probe(stored.root.pid,stored.root.birth)
+    if(state)return state
+   }else if(row.identity!==null)return 'unknown'
+   let launch=launchOf(db,effectValue)
+   if(!launch){
+    let fileLaunch:LaunchFile|null=null
+    try{fileLaunch=await readLaunchFile(effectValue)}catch{return 'unknown'}
+    if(fileLaunch)launch={effect:effectValue,pid:fileLaunch.pid,birth:null,at:fileLaunch.at}
+   }
+   if(launch){
+    const birth=launch.birth??await liveBirth(launch.pid)
+    const state=await probe(launch.pid,birth)
+    if(state)return state
+   }
+   if(row.identity===null){
+    // Even when a launch receipt exists, a still-live discoverable identity must block "exited".
+    let text:string|null=null
+    try{text=await readDiskIdentityText(effectValue)}catch{return 'unknown'}
+    if(text){
+     let identity:WorkerIdentity
+     try{identity=parseIdentity(text,{effect:effectValue,epoch:row.epoch})}catch{return 'unknown'}
+     if(processAlive(identity.root.pid)){
+      const actual=await osBirthMs(identity.root.pid)
+      const expected=birthNumber(identity.root.birth)
+      if(actual===null||expected===null||Math.abs(actual-expected)>birthToleranceMs)return 'unknown'
+      const state=await probe(identity.root.pid,String(actual))
+      if(state)return state
+     }else{
+      const state=await probe(identity.root.pid,identity.root.birth)
+      if(state)return state
+     }
+    }
+   }
+   if(unknown)return 'unknown'
+   if(candidates>0)return 'exited'
+   return hasDispatch(effectValue)?'unknown':'exited'
+  }catch{return 'unknown'}
  }
  const leaseValue=()=>{
   const row=workerOf(db,effect)
@@ -243,8 +321,10 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   let identity:WorkerIdentity
   try{identity=parseIdentity(text,{effect:row.effect,epoch:row.epoch})}catch{return null}
   if(launch&&launch.pid!==identity.pid)return null
-  if(launch&&launch.birth&&!matchesBirth(birthNumber(identity.root.birth)??-1,launch.birth))return null
-  if(processAlive(identity.root.pid)){
+  if(launch?.birth){
+   // Launch birth was recorded from real osBirthMs; the worker-reported birth must match it.
+   if(!matchesBirth(birthNumber(identity.root.birth)??-1,launch.birth))return null
+  }else if(processAlive(identity.root.pid)){
    const expected=birthNumber(identity.root.birth)
    const actual=await osBirthMs(identity.root.pid)
    if(actual===null){
@@ -294,6 +374,7 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   if(job.holdAfterCheckpoint!==undefined)bodyJob.holdAfterCheckpoint=job.holdAfterCheckpoint
   if(job.spawnChild!==undefined)bodyJob.spawnChild=job.spawnChild
   if(job.exitBeforeIdentity!==undefined)bodyJob.exitBeforeIdentity=job.exitBeforeIdentity
+  if(job.failLaunchReceipt!==undefined)bodyJob.failLaunchReceipt=job.failLaunchReceipt
   let epoch=0
   let resume:ResumeFrom|undefined
   inFlightLaunches.add(effectValue)
@@ -310,6 +391,7 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
     tx.run('INSERT INTO r11_workers(effect,device,epoch,request,identity,result,state,cancel_requested) VALUES(?,?,?,?,NULL,NULL,?,0)',[effectValue,attempt.device,epoch,sha(attempt),'submitted'])
     recordLeaseEventTx(tx,attempt.device,epoch,effectValue,'ACQUIRE',now(),expires,{projectId:attempt.key.projectId})
     appendTimelineTx(tx,effectValue,now(),'SUBMIT',{device:attempt.device,epoch})
+    appendTimelineTx(tx,effectValue,now(),'DISPATCH',{device:attempt.device,epoch})
     if(attempt.checkpoint!==null){
      const cp=tx.get<CheckpointRow>('SELECT * FROM r11_checkpoints WHERE id=?',[attempt.checkpoint])
      if(!cp||cp.binding!==checkpointBinding(attempt))conflict()
@@ -332,43 +414,62 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
    const encoded=Buffer.from(JSON.stringify(body),'utf8').toString('base64url')
    const launched=await executor.run({program:process.execPath,args:['--experimental-strip-types',entry,'launch',encoded],
     cwd:options.root,stdin:'',timeoutMs:15000})
-   if(launched.status!=='completed'||launched.exitCode!==0){
-    markWorkerFailed(db,effectValue,now(),{reason:'LAUNCH_FAILED',status:launched.status})
-    return {state:'failed',leaseEpoch:epoch}
-   }
    const launchFile=await readLaunchFile(effectValue)
-   if(!launchFile||launchFile.leaseEpoch!==epoch){
-    markWorkerFailed(db,effectValue,now(),{reason:'LAUNCH_RECEIPT_MISSING'})
-    return {state:'failed',leaseEpoch:epoch}
+   const receiptValid=!!launchFile&&launchFile.leaseEpoch===epoch
+   let launch:LaunchRow|null=launchOf(db,effectValue)
+   if(receiptValid&&launchFile){
+    const birth=await liveBirth(launchFile.pid)
+    launch=recordLaunch(db,effectValue,launchFile.pid,birth,launchFile.at)
    }
-   // Birth is verified from the live process if identity appears; the launch receipt is the
-   // durable "spawn was attempted" marker for the exit-before-identity reconciliation path.
-   const launch=recordLaunch(db,effectValue,launchFile.pid,null,now())
+   const launchOk=launched.status==='completed'&&launched.exitCode===0&&receiptValid
+   const noSpawnConfirmed=launched.status==='failed'&&launched.exitCode===10
    const end=Date.now()+identityWaitMs
    let identity:WorkerIdentity|null=null
-   let identityText:string|null=null
    while(Date.now()<end){
     const row=workerOf(db,effectValue)
     if(!row)break
     if(row.identity!==null){
-     identity=storedIdentity(row);identityText=row.identity;break
+     identity=storedIdentity(row);break
     }
     const text=await readDiskIdentityText(effectValue)
     if(text){
-     const captured=await captureIdentity(row,text,launch)
-     if(captured){identity=captured;identityText=text;break}
+     if(!launch)launch=await resolveLaunch(effectValue,row)
+     if(launch)identity=await captureIdentity(row,text,launch)
+     if(identity)break
     }
-    if(!processAlive(launch.pid))break
+    if(launch&&!processAlive(launch.pid))break
+    if(noSpawnConfirmed&&!launch)break
     await sleep(20)
    }
-   if(!identity||identityText===null){
-    const alive=await launchAlive(launch)
-    if(alive)return {state:'waiting',leaseEpoch:epoch}
+   if(!identity){
+    const row=workerOf(db,effectValue)
+    if(row&&row.identity!==null)identity=storedIdentity(row)
+   }
+   if(identity){
+    if(processAlive(identity.root.pid)){
+     // Accepted running needs both a completed launch receipt and a live verified identity.
+     return launchOk?{state:'running',leaseEpoch:epoch}:{state:'unknown',leaseEpoch:epoch}
+    }
+    // Exited processes are reconciled only through observe, which checks the real tree and result.
+    return await observe(effectValue)
+   }
+   if(launch){
+    const state=await exitStateOf(launch.pid,launch.birth)
+    if(state==='alive')return {state:launchOk?'waiting':'unknown',leaseEpoch:epoch}
+    if(state==='unknown')return {state:'unknown',leaseEpoch:epoch}
     markWorkerFailed(db,effectValue,now(),{reason:'EXITED_BEFORE_IDENTITY',pid:launch.pid})
     return {state:'failed',leaseEpoch:epoch}
    }
-   if(!processAlive(identity.root.pid))return observe(effectValue)
-   return {state:'running',leaseEpoch:epoch}
+   if(noSpawnConfirmed){
+    markWorkerFailed(db,effectValue,now(),{reason:'NOT_STARTED',status:launched.status,exitCode:launched.exitCode})
+    return {state:'failed',leaseEpoch:epoch}
+   }
+   if(!hasDispatch(effectValue)){
+    markWorkerFailed(db,effectValue,now(),{reason:'NOT_STARTED'})
+    return {state:'failed',leaseEpoch:epoch}
+   }
+   // Launch receipt/identity/process tree cannot be confirmed: keep the lease and report unknown.
+   return {state:'unknown',leaseEpoch:epoch}
   }finally{inFlightLaunches.delete(effectValue)}
  }
 
@@ -438,7 +539,11 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   if(row.state==='complete'&&row.result){
    try{return {state:'complete',leaseEpoch:row.epoch,receipt:JSON.parse(row.result) as {sha256:string,value:unknown}}}catch{return {state:'unknown',leaseEpoch:row.epoch}}
   }
-  if(row.state==='failed')return {state:'failed',leaseEpoch:row.epoch}
+  if(row.state==='failed'){
+   // A failed row is not a shortcut: it is terminal only when the real process tree is gone.
+   const state=await rowExitState(effectValue,row)
+   return state==='exited'?{state:'failed',leaseEpoch:row.epoch}:{state:'unknown',leaseEpoch:row.epoch}
+  }
   const lease=leaseOf(db,row.device)
   if(!lease||lease.effect!==effectValue||lease.epoch!==row.epoch){
    recordLeaseMissing(db,row,now())
@@ -458,7 +563,7 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
     if(!same)await logDrift(effectValue,{epoch:row.epoch,disk:!same})
    }
   }else{
-   const launch=await resolveLaunch(effectValue,row)
+   let launch=await resolveLaunch(effectValue,row)
    const diskText=await readDiskIdentityText(effectValue)
    if(launch&&diskText){
     identity=await captureIdentity(row,diskText,launch)
@@ -467,10 +572,14 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
    if(!identity){
     if(inFlightLaunches.has(effectValue))return {state:'waiting',leaseEpoch:row.epoch}
     if(!launch){
+     // No launch receipt/identity yet. Only an absent DISPATCH proves Host never attempted spawn.
+     if(hasDispatch(effectValue))return {state:'unknown',leaseEpoch:row.epoch}
      markWorkerFailed(db,effectValue,now(),{reason:'NOT_STARTED'})
      return {state:'failed',leaseEpoch:row.epoch}
     }
-    if(await launchAlive(launch))return {state:'waiting',leaseEpoch:row.epoch}
+    const state=await exitStateOf(launch.pid,launch.birth)
+    if(state==='alive')return {state:'waiting',leaseEpoch:row.epoch}
+    if(state==='unknown')return {state:'unknown',leaseEpoch:row.epoch}
     markWorkerFailed(db,effectValue,now(),{reason:'EXITED_BEFORE_IDENTITY',pid:launch.pid})
     return {state:'failed',leaseEpoch:row.epoch}
    }
@@ -537,10 +646,9 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   parseToken(token,stored,row)
   let view:TreeView
   try{view=await treeOf(stored.root.pid,stored.root.birth)}catch{conflict()}
+  // The DB-bound root may already be gone while controlled descendants remain; both are part of
+  // the verified tree rooted at the stored PID/process group.
   if(view.root===null&&view.orphans.length===0)conflict()
-  if(view.root===null&&view.orphans.length>0){
-   // The DB-bound root already exited; only verified controlled descendants of that root may be killed.
-  }
   workerTransaction(db,tx=>{
    const current=tx.get<WorkerRow>('SELECT * FROM r11_workers WHERE effect=?',[effectValue])
    if(!current||current.epoch!==row.epoch||!['submitted','running','unknown','cancelling'].includes(current.state))conflict()
@@ -549,10 +657,8 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   })
   let killed:{killed:number[],remaining:number[]}
   try{killed=await killControlledTree(stored.root.pid,stored.root.birth,5000)}catch{conflict()}
+  // killControlledTree's final rescan is the post-kill tree verification.
   if(killed.remaining.length>0)conflict()
-  let after:TreeView
-  try{after=await treeOf(stored.root.pid,stored.root.birth)}catch{conflict()}
-  if(after.root!==null||after.orphans.length>0)conflict()
   appendTimeline(db,effectValue,now(),'CANCEL_SIGNALED',{epoch:row.epoch,pid:stored.root.pid,killed:killed.killed})
  }
 
@@ -561,7 +667,10 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   if(typeof effectValue!=='string'||!digestPattern.test(effectValue))return false
   const row=workerOf(db,effectValue)
   if(!row)return false
-  if(row.state==='failed')return true
+  if(row.state==='failed'){
+   // Never trust state alone: a failed row with a still-live controlled tree is not an exit.
+   return await rowExitState(effectValue,row)==='exited'
+  }
   const stored=storedIdentity(row)
   if(stored){
    try{
@@ -571,12 +680,13 @@ export function createPersistentWorkerPort(db:Store,options:PersistentWorkerOpti
   }
   if(row.identity!==null)return false
   if(inFlightLaunches.has(effectValue))return false
-  const launch=await resolveLaunch(effectValue,row)
-  if(!launch)return true
-  try{
-   const view=await treeOf(launch.pid,launch.birth)
-   return view.root===null&&view.orphans.length===0
-  }catch{return false}
+  let launch:LaunchRow|null=null
+  try{launch=await resolveLaunch(effectValue,row)}catch{return false}
+  if(!launch){
+   // Only an absent DISPATCH confirms nothing was launched; dispatched-but-unresolved stays held.
+   return !hasDispatch(effectValue)
+  }
+  return await exitStateOf(launch.pid,launch.birth)==='exited'
  }
 
  return {

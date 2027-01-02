@@ -13,8 +13,12 @@ export const r11WorkerMigration=migration('r11-worker/1',tx=>{
  tx.run('CREATE TABLE r11_worker_timeline(effect TEXT NOT NULL,seq INTEGER NOT NULL,at INTEGER NOT NULL,type TEXT NOT NULL,detail TEXT NOT NULL,PRIMARY KEY(effect,seq))',[])
  tx.run('CREATE TABLE r11_checkpoint_consumption(id TEXT PRIMARY KEY,effect TEXT NOT NULL,source_effect TEXT NOT NULL,epoch INTEGER NOT NULL)',[])
  tx.run('CREATE TABLE r11_lease_log(device TEXT NOT NULL,epoch INTEGER NOT NULL,effect TEXT NOT NULL,event TEXT NOT NULL,at INTEGER NOT NULL,expires INTEGER,detail TEXT NOT NULL,PRIMARY KEY(device,epoch,event))',[])
- tx.run('CREATE TABLE r11_worker_launches(effect TEXT PRIMARY KEY,pid INTEGER NOT NULL,birth TEXT,at INTEGER NOT NULL)',[])
 })
+// Additive migration after published r11-worker/1: launch receipts live in their own version.
+export const r11WorkerLaunchMigration=migration('r11-worker/2',tx=>{
+ tx.run('CREATE TABLE IF NOT EXISTS r11_worker_launches(effect TEXT PRIMARY KEY,pid INTEGER NOT NULL,birth TEXT,at INTEGER NOT NULL)',[])
+})
+export const r11WorkerMigrations=[r11WorkerMigration,r11WorkerLaunchMigration]
 
 export type WorkerRow={effect:string,device:string,epoch:number,request:string,identity:string|null,result:string|null,state:string,cancel_requested:number}
 export type LeaseRow={device:string,effect:string,epoch:number,expires:number,owner:string}
@@ -96,7 +100,13 @@ export function recordLaunch(db:Store,effect:string,pid:number,birth:string|null
  if(!Number.isSafeInteger(pid)||pid<=0)conflict()
  return workerTransaction(db,tx=>{
   const existing=tx.get<LaunchRow>('SELECT * FROM r11_worker_launches WHERE effect=?',[effect])
-  if(existing)return existing
+  if(existing){
+   if(existing.birth===null&&birth!==null){
+    tx.run('UPDATE r11_worker_launches SET birth=? WHERE effect=?',[birth,effect])
+    return {...existing,birth}
+   }
+   return existing
+  }
   const worker=tx.get<WorkerRow>('SELECT * FROM r11_workers WHERE effect=?',[effect])
   if(!worker)conflict()
   tx.run('INSERT INTO r11_worker_launches(effect,pid,birth,at) VALUES(?,?,?,?)',[effect,pid,birth,at])

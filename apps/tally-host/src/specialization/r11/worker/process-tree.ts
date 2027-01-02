@@ -159,28 +159,22 @@ export async function treeOf(rootPid:number,expectedBirth?:string|null,list?:Pro
 export async function killControlledTree(rootPid:number,expectedBirth:string|null|undefined,timeoutMs=5000):Promise<{killed:number[],remaining:number[]}>{
  const killed=new Set<number>()
  const end=Date.now()+timeoutMs
+ let remaining:number[]=[]
  for(let round=0;round<40&&Date.now()<end;round++){
   const entries=await listProcesses()
   const {root,controlled,rootReused}=controlledEntries(entries,rootPid,expectedBirth)
-  if(rootReused||controlled.length===0)break
+  if(rootReused||controlled.length===0){remaining=[];break}
   const targets=controlled.filter(entry=>entry.pid!==rootPid).sort((a,b)=>b.pid-a.pid)
   if(root)targets.push(root)
-  if(!targets.length)break
+  if(!targets.length){remaining=[];break}
   for(const entry of targets){
    if(entry.pid<=1||entry.pid===process.pid)continue
    try{process.kill(entry.pid,'SIGKILL');killed.add(entry.pid)}catch(error){
     if((error as NodeJS.ErrnoException).code==='ESRCH')killed.add(entry.pid)
    }
   }
+  remaining=controlled.filter(entry=>entry.pid!==process.pid).map(entry=>entry.pid)
   await sleep(40)
  }
- const remaining=await (async()=>{
-  const entries=await listProcesses()
-  const {controlled}=controlledEntries(entries,rootPid,expectedBirth)
-  return controlled.filter(entry=>entry.pid!==process.pid).map(entry=>entry.pid)
- })()
  return {killed:[...killed],remaining}
-}
-export function birthMatchesEntry(entry:ProcessEntry|null,birth:string|null|undefined):boolean{
- return !!entry&&(birth===null||birth===undefined?true:matchesBirth(entry.birth,birth))
 }

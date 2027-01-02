@@ -2,7 +2,7 @@ import {existsSync,mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {extensionMigration} from '../../../../../apps/tally-host/src/domains/state.ts'
-import {r11WorkerMigration,workerTimeline} from '../../../../../apps/tally-host/src/domains/r11/worker.ts'
+import {r11WorkerMigrations,workerTimeline} from '../../../../../apps/tally-host/src/domains/r11/worker.ts'
 import {createTestStore,openTestStore} from './test-store.mjs'
 import {executeOnce} from '../../../../../apps/tally-host/src/domains/state.ts'
 
@@ -16,7 +16,7 @@ try{
  if(!missingSdk)throw error
 }
 export const storageBackend=storage?'domain-harness-sqlite':'node-sqlite-fallback'
-const migrations=[extensionMigration,r11WorkerMigration]
+const migrations=[extensionMigration,...r11WorkerMigrations]
 
 export const runLock='ab'.repeat(32)
 export const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))

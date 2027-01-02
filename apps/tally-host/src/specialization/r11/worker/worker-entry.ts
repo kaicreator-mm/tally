@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {randomUUID} from 'node:crypto'
 import {sha256} from '../../../../../../packages/tally-contracts/src/r11/common.ts'
 
-type Job={steps:number,checkpointAt?:number,holdAfterCheckpoint?:boolean,spawnChild?:boolean,exitBeforeIdentity?:boolean}
+type Job={steps:number,checkpointAt?:number,holdAfterCheckpoint?:boolean,spawnChild?:boolean,exitBeforeIdentity?:boolean,failLaunchReceipt?:boolean}
 type ResumeFrom={effect:string,checkpointId:string,sourceEpoch:number,globalStep:number}
 type Request={schemaVersion:1,root:string,effect:string,device:string,leaseEpoch:number,runLock:string,job:Job,resumeFrom?:ResumeFrom,stepBudget?:number}
 type Identity={schemaVersion:1,effect:string,device:string,leaseEpoch:number,runLock:string,pid:number,birth:string,
@@ -52,6 +52,10 @@ function parseRequest(value:unknown):Request{
   if(typeof jobRaw.exitBeforeIdentity!=='boolean')throw Error('INVALID_EXIT_BEFORE_IDENTITY')
   job.exitBeforeIdentity=jobRaw.exitBeforeIdentity
  }
+ if(jobRaw.failLaunchReceipt!==undefined){
+  if(typeof jobRaw.failLaunchReceipt!=='boolean')throw Error('INVALID_FAIL_LAUNCH_RECEIPT')
+  job.failLaunchReceipt=jobRaw.failLaunchReceipt
+ }
  const request:Request={schemaVersion:1,root:raw.root,effect,device:raw.device,leaseEpoch,runLock,job}
  if(stepBudget!==undefined)request.stepBudget=stepBudget
  if(raw.resumeFrom!==undefined){
@@ -77,16 +81,23 @@ function atomicWrite(path:string,value:string){
  renameSync(temp,path)
 }
 async function launch(request:Request){
- mkdirSync(request.root,{recursive:true})
+ try{mkdirSync(request.root,{recursive:true})}catch{process.exitCode=10;return}
  const entry=fileURLToPath(import.meta.url)
  const encoded=Buffer.from(JSON.stringify(request),'utf8').toString('base64url')
- const child=spawn(process.execPath,['--experimental-strip-types',entry,'run',encoded],{
-  detached:true,stdio:'ignore',windowsHide:true,cwd:request.root,env:process.env,
- })
- if(!child.pid)throw Error('SPAWN_FAILED')
- atomicWrite(join(request.root,`${request.effect}.launch.json`),JSON.stringify({schemaVersion:1,effect:request.effect,
-  leaseEpoch:request.leaseEpoch,pid:child.pid,at:Date.now()}))
+ let child:ReturnType<typeof spawn>
+ try{
+  child=spawn(process.execPath,['--experimental-strip-types',entry,'run',encoded],{
+   detached:true,stdio:'ignore',windowsHide:true,cwd:request.root,env:process.env,
+  })
+  if(!child.pid){process.exitCode=10;return}
+ }catch{process.exitCode=10;return}
  child.unref()
+ // Exit code 12 means the worker process was spawned but its Host receipt could not be published.
+ if(request.job.failLaunchReceipt){process.exitCode=12;return}
+ try{
+  atomicWrite(join(request.root,`${request.effect}.launch.json`),JSON.stringify({schemaVersion:1,effect:request.effect,
+   leaseEpoch:request.leaseEpoch,pid:child.pid,at:Date.now()}))
+ }catch{process.exitCode=12}
 }
 async function run(request:Request){
  if(request.job.exitBeforeIdentity)return
