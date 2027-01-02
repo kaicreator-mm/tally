@@ -1,74 +1,65 @@
 schema: tally-r11-jit-test-matrix-v1
 task_id: R11-F01
-source_sha: f2a76b5089b3250601feb682b8536e6013605331
-source_tree: 7f40d750de5919e75245076b2df194559e8a1835
-round: 3
-prior_review_fail_ref: ../REVIEW_HISTORY.md (Round-1 and Round-2 FAILs preserved verbatim)
-red_records:
-  round0_red_node: ../RED_NODE.txt (exit 1, original RED)
-  round0_red_web: ../RED_WEB.txt (exit 1, original RED)
-  round2_counterexample_red_node: '../RED_REVIEW_R1_NODE.txt (exit 1, 70 tests: 43 pass / 27 fail / 0 skip)'
-  round3_review_p1p2p3_red_node: '../RED_REVIEW_R2_NODE.txt (exit 1, 81 tests: 71 pass / 10 fail / 0 skip — includes dedicated real Chromium P1 out-of-order test failing because only 1 card stayed consumed)'
-  round3_review_red_web: '../RED_REVIEW_R2_WEB.txt (exit 1, view.test.ts 6 tests: 5 pass / 1 fail on unified checkScopeAuth projection)'
-round3_review_items:
-- item: P1 TaskChatPanel stale whole-state overwrite after await / out-of-order resolve
-  fix_summary: Functional setState(prev=>merge(prev)) with idempotent mergeProposalOutcome / mergeAppendOutcome / mergeSummaryOutcome in view.ts; confirmCard rebases by proposalId, shares in-flight Promise per proposal, ignores stale result if authKey changed during flight, notifies onStateChange via useEffect on committed state.
-  tests:
-  - 'component-mount.test.mjs dedicated P1 test (browser_runner.py --mode p1): slow 350ms vs fast 20ms async test port -> resolveOrder [fast, slow], both cards consumed in DOM and __lastChatState, 2 receipts, data-task-id == port taskIds, re-click double-click create per proposal == 1'
-  - component-mount.test.mjs full --mode test includes Scenario 1b out-of-order check
-  - view.test.ts mergeProposalOutcome rebases out-of-order sibling confirmations idempotently (runs in Web suite and CI without browser)
-  status: PASS (P1 RED failed on Round-2 code with consumed count timeout)
-- item: P2-1 OPEN_EXISTING 无可见性信息默认拒绝
-  tests:
-  - 'review-round2-p2p3.test.mjs [r3-openvis] manual and real R14: no visibility anywhere -> ok:false TARGET_NOT_VISIBLE, card pending, 0 openExisting calls; with visibleTasks -> opens'
-  status: PASS (RED failed before fix)
-- item: P2-2 listProjectProposals/UI expiresAt/grant 投影统一 checkScopeAuth
-  tests:
-  - 'review-round2-p2p3.test.mjs [r3-scope]: revoked, version mismatch, auth.expiresAt expired, invalid grant all return [] in BOTH listProjectProposals and proposalCardViews; cross-grant cards excluded; same-grant IDs identical; expiry status consistent at now === expiresAt'
-  - view.test.ts unified checkScopeAuth revoked/expired projection
-  - 'browser Scenario 4: revoked -> 0 proposal articles, 0 summary rows, all write buttons disabled, revoked banner visible'
-  status: PASS (RED failed before fix)
-- item: P2-3 revokeSourceRef find 加 userId/grantId/epoch
-  tests:
-  - 'review-round2-p2p3.test.mjs [r3-revfind]: u1 and u2 share messageId dup-msg-id -> u2 self-revoke succeeds and only invalidates u2 card (u1 stays pending); u1 self-revoke then succeeds too'
-  status: PASS (RED failed before fix)
-- item: P3-1 同 entryId 不同 values 冲突
-  tests:
-  - 'review-round2-p2p3.test.mjs [r3-entry]: same entryId different values or template -> ok:false ENTRY_ID_CONFLICT, original card unchanged and no extra card; same values idempotent'
-  status: PASS (RED failed before fix)
-- item: P3-2 ASCII 逗号拆分
-  tests:
-  - 'review-round2-p2p3.test.mjs [r3-ascii-comma] manual & real R14: Chinese and English inputs separated by ASCII comma , yield 2 cards (train + intake)'
-  status: PASS (RED failed before fix)
-- item: P3-3 withdrawSummary expiresAt
-  tests:
-  - 'review-round2-p2p3.test.mjs [r3-withdraw-exp]: withdrawSummary with expired auth.expiresAt <= now returns ok:false and keeps summary active; summary ttlMs sets summary.expiresAt excluded at now >= expiresAt in listDailySummaries/continueCrossDay; dailySummaryViews canWithdraw false for expired summary'
-  status: PASS (RED failed before fix)
-- item: P3-4 浏览器 taskId 属性断言与“浏览器内异步测试 TaskPort”措辞
-  tests:
-  - DOM <p data-opened-task data-task-id> and <article data-task-id>; browser_runner.py asserts data-task-id is non-empty task_* string equal to port-returned taskId and data-opened-task in Scenario 1, P1 scenario and capture step 3 (capture log stores taskIdAttribute and taskIdFromPort, never null on article)
-  - browser_runner.py capture log and captions + REPORT/EXECUTION_CONTRACT use exact wording “浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）”; TaskChatPanel UI strings use neutral “配置的 TaskPort”
-  status: PASS (RED failed before fix)
-preserved_prior_round_items_status: Round-1 six items and Round-2 additional six items remain PASS (all their tests re-run green in 81 F01 tests and 191 Web tests).
-aggregate_verified_counts:
+source_sha: 1d83adccba078eb73dc164f37d2b2b9df2fc0036
+source_tree: c1c0bcadb6950ec74f1e21c22469d5df5ae49e55
+round: 4
+prior_review_fail_ref: ../REVIEW_HISTORY.md (Round 1, Round 2, Round 3 FAILs preserved verbatim)
+red_logs:
+  round0:
+  - ../RED_NODE.txt
+  - ../RED_WEB.txt
+  round2_pre_fix:
+  - ../RED_REVIEW_R1_NODE.txt
+  round3_pre_fix:
+  - ../RED_REVIEW_R2_NODE.txt
+  - ../RED_REVIEW_R2_WEB.txt
+  round4_pre_fix:
+  - '../RED_REVIEW_R3_NODE.txt (82 tests: 80 pass / 2 fail / 0 skip — Clock P1 browser test failed waiting for PROPOSAL_EXPIRED with frozen mount clock)'
+  - ../RED_REVIEW_R3_WEB.txt (view.test.ts authBanner expiresAt test failed)
+round4_cases:
+- item: P1 handler clock at execution instant without props.now (short TTL expiry, port=0)
+  test: browser_runner.py run_clock_check Case 1 (--mode clock and in --mode test; dedicated test in component-mount.test.mjs)
+  assertions: jump Date.now to T+250 and click in same JS turn before tick -> p[data-code=PROPOSAL_EXPIRED] visible, __lastChatState card status expired, taskPort create calls == 0
+  status: PASS
+- item: P1 view expiry via current time/tick without props.now
+  test: run_clock_check Case 2
+  assertions: advance Date.now to T+400 with no click and no props.now -> 50ms interval tick updates view to data-status=expired and disabled confirm with port calls == 0
+  status: PASS
+- item: P1 next-day cross-day without props.now
+  test: run_clock_check Case 3
+  assertions: 'archive at DAY0 then advance clock by 24h+1h without props.now -> loadCrossDay shows 跨日线索 1 条 and source refs [src:'
+  status: PASS
+- item: P1 same-text idempotent notice not fake new cards
+  test: run_clock_check Case 4 & Case 5
+  assertions: frozen Date.now identical second send -> p[data-code=ALREADY_RECORDED] containing 幂等 and not 已生成, 1 card; advancing Date.now +150ms different same-length texts -> 2 cards and no MESSAGE_CONFLICT
+  status: PASS
+- item: P3 expiresAt-only authBanner and buttons unified checkScopeAuth
+  test: view.test.ts authBanner test + run_clock_check Case 6
+  assertions: authBanner revoked=true and text includes 过期 with explicit now or live Date.now; Chromium with auth.revoked=false and past expiresAt shows banner with 过期/AUTH_REVOKED, data-auth-blocked=true, data-auth-revoked=false, all write buttons disabled, 0 cards
+  status: PASS
+- item: P3 REPORT first line, browser paths, SHA256SUMS cwd convention
+  test: evidence self-check script (this generator)
+  assertions: 'REPORT first line starts with # R11-F01 and no quotes; zero 双重 browser/ 前缀 in evidence; every media path exists on disk; sha256sum -c SHA256SUMS inside evidence/F01 exits 0 in worktree and git archive'
+  status: PASS
+verifiedAggregateCounts:
   f01_with_real_r14:
-    discovered: 81
-    passed: 81
+    discovered: 82
+    passed: 82
     failed: 0
     skipped: 0
   f01_without_r14:
-    discovered: 48
-    passed: 48
+    discovered: 49
+    passed: 49
     failed: 0
     skipped: 0
   verify_r11_node:
-    discovered: 105
-    passed: 105
+    discovered: 106
+    passed: 106
     failed: 0
     skipped: 0
   web_test:
-    discovered: 191
-    passed: 191
+    discovered: 192
+    passed: 192
     failed: 0
     skipped: 0
   business:

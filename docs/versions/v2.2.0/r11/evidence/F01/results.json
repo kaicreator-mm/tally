@@ -1,7 +1,7 @@
 {
-  "schema": "tally-r11-f01-evidence-v3",
+  "schema": "tally-r11-f01-evidence-v4",
   "task_id": "R11-F01",
-  "round": 3,
+  "round": 4,
   "issue": 793,
   "priorReviews": [
     {
@@ -11,8 +11,7 @@
       "headSha": "cd6733f5804a72a059e12a2da8717576b92f709f",
       "historicalWoodpecker": {
         "pipeline": 1175,
-        "state": "SUCCESS",
-        "note": "Historical on Round-1 head; never overrides review FAIL"
+        "state": "SUCCESS"
       }
     },
     {
@@ -22,13 +21,23 @@
       "headSha": "fe80711bf3b11002b615e9363ab185cdc031cb35",
       "historicalWoodpecker": {
         "pipeline": 1187,
-        "url": "https://ci.kaicreator.com/repos/12/pipeline/1187/1",
-        "state": "SUCCESS",
-        "note": "Read back from GitHub ci/woodpecker/pr/ci as SUCCESS on fe80711b; never overrides Round-2 review FAIL"
+        "state": "SUCCESS"
+      }
+    },
+    {
+      "round": 3,
+      "verdict": "FAIL",
+      "sourceSha": "f2a76b5089b3250601feb682b8536e6013605331",
+      "headSha": "320b5e84cd7c176248aca5ba3e57e656c96c1c39",
+      "historicalWoodpecker": {
+        "pipeline": 1190,
+        "url": "https://ci.kaicreator.com/repos/12/pipeline/1190/1",
+        "state": "SUCCESS"
       }
     }
   ],
-  "preservedIn": "REVIEW_HISTORY.md",
+  "priorReviewsPreservedIn": "REVIEW_HISTORY.md",
+  "historicalCiRule": "Prior Woodpecker SUCCESS results belong to old heads only, never override independent review FAIL and never transfer to Round-4 HEAD.",
   "claim": {
     "issue": 793,
     "comment_id": 8297583055,
@@ -50,16 +59,14 @@
     "tree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622"
   },
   "source": {
-    "sha": "f2a76b5089b3250601feb682b8536e6013605331",
-    "tree": "7f40d750de5919e75245076b2df194559e8a1835"
+    "sha": "1d83adccba078eb73dc164f37d2b2b9df2fc0036",
+    "tree": "c1c0bcadb6950ec74f1e21c22469d5df5ae49e55"
   },
   "toolchain": {
     "node": "24.21.0",
     "npm": "11.19.0",
     "pnpm": "10.34.5",
     "typescript": "5.7.2",
-    "pythonPlaywright": "local",
-    "ffmpeg": "system ffmpeg on PATH",
     "platform": "win32 10.0.26300 x64"
   },
   "lockfilesChanged": false,
@@ -70,31 +77,33 @@
     "closureModules": 9,
     "capabilitiesProbed": 6,
     "crossCallCache": "none",
-    "note": "r14.ts unchanged in Round 3; all R14 probes/re-checks re-run green."
+    "note": "r14.ts unchanged in Round 4; all R14 tests re-run green."
   },
   "checks": [
     {
       "id": "f01_node_all",
-      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/F01/*.test.mjs\"",
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R11/F01/*.test.mjs",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:11:04Z",
+      "startedAt": "2027-01-02T05:35:31Z",
+      "endedAt": "2027-01-02T05:35:51Z",
       "result": {
-        "discovered": 81,
-        "passed": 81,
+        "discovered": 82,
+        "passed": 82,
         "failed": 0,
         "skipped": 0
       }
     },
     {
       "id": "f01_node_no_r14",
-      "command": "TALLY_F01_DISABLE_REAL_R14=1 node --experimental-strip-types --test \"tests/v220/nodes/R11/F01/*.test.mjs\"",
+      "command": "TALLY_F01_DISABLE_REAL_R14=1 node --experimental-strip-types --test tests/v220/nodes/R11/F01/*.test.mjs",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:11:17Z",
+      "startedAt": "2027-01-02T05:35:51Z",
+      "endedAt": "2027-01-02T05:36:09Z",
       "result": {
-        "discovered": 48,
-        "passed": 48,
+        "discovered": 49,
+        "passed": 49,
         "failed": 0,
         "skipped": 0
       }
@@ -104,10 +113,11 @@
       "command": "npm --prefix apps/tally-web test",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:05:22Z",
+      "startedAt": "2027-01-02T05:36:09Z",
+      "endedAt": "2027-01-02T05:36:16Z",
       "result": {
-        "discovered": 191,
-        "passed": 191,
+        "discovered": 192,
+        "passed": 192,
         "failed": 0,
         "skipped": 0
       }
@@ -117,9 +127,10 @@
       "command": "npm --prefix apps/tally-web run build",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:05:35Z",
+      "startedAt": "2027-01-02T05:36:16Z",
+      "endedAt": "2027-01-02T05:36:22Z",
       "result": {
-        "build": "vite production build completed"
+        "build": "PASS"
       }
     },
     {
@@ -127,10 +138,10 @@
       "command": "npm run verify:runtime",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:05:37Z",
+      "startedAt": "2027-01-02T05:36:22Z",
+      "endedAt": "2027-01-02T05:36:23Z",
       "result": {
-        "ok": true,
-        "findings": []
+        "ok": true
       }
     },
     {
@@ -138,10 +149,10 @@
       "command": "node scripts/v220/runtime-gate.mjs --web-dist apps/tally-web/dist",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:05:38Z",
+      "startedAt": "2027-01-02T05:36:23Z",
+      "endedAt": "2027-01-02T05:36:24Z",
       "result": {
-        "ok": true,
-        "findings": []
+        "ok": true
       }
     },
     {
@@ -149,11 +160,12 @@
       "command": "node scripts/v220/verify.mjs --task R11",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:11:44Z",
+      "startedAt": "2027-01-02T05:36:24Z",
+      "endedAt": "2027-01-02T05:36:57Z",
       "result": {
         "node": {
-          "discovered": 105,
-          "passed": 105,
+          "discovered": 106,
+          "passed": 106,
           "failed": 0,
           "skipped": 0
         },
@@ -174,8 +186,7 @@
             "name": "apps/tally-web build",
             "exit": 0
           }
-        ],
-        "reason": "SOURCE_CHECKS_PASSED"
+        ]
       }
     },
     {
@@ -183,11 +194,12 @@
       "command": "TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --task R11 --source",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:12:00Z",
+      "startedAt": "2027-01-02T05:36:57Z",
+      "endedAt": "2027-01-02T05:37:16Z",
       "result": {
         "node": {
-          "discovered": 72,
-          "passed": 72,
+          "discovered": 73,
+          "passed": 73,
           "failed": 0,
           "skipped": 0
         },
@@ -208,8 +220,7 @@
             "name": "apps/tally-web build",
             "status": "NOT_RUN"
           }
-        ],
-        "reason": "SOURCE_CHECKS_PASSED"
+        ]
       }
     },
     {
@@ -217,18 +228,18 @@
       "command": "TALLY_F01_DISABLE_REAL_R14=1 node scripts/v220/verify.mjs --ci",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:12:42Z",
+      "startedAt": "2027-01-02T05:37:16Z",
+      "endedAt": "2027-01-02T05:37:59Z",
       "result": {
         "reason": "CI_SOURCE_CHECKS_PASSED",
         "r11Group": {
           "id": "R11",
-          "discovered": 72,
-          "passed": 72,
+          "discovered": 73,
+          "passed": 73,
           "failed": 0,
           "skipped": 0,
           "reason": "SOURCE_CHECKS_PASSED"
-        },
-        "ranGroups": 15
+        }
       }
     },
     {
@@ -236,18 +247,18 @@
       "command": "node scripts/v220/verify.mjs --ci",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:13:23Z",
+      "startedAt": "2027-01-02T05:37:59Z",
+      "endedAt": "2027-01-02T05:38:44Z",
       "result": {
         "reason": "CI_SOURCE_CHECKS_PASSED",
         "r11Group": {
           "id": "R11",
-          "discovered": 105,
-          "passed": 105,
+          "discovered": 106,
+          "passed": 106,
           "failed": 0,
           "skipped": 0,
           "reason": "SOURCE_CHECKS_PASSED"
-        },
-        "ranGroups": 15
+        }
       }
     },
     {
@@ -255,9 +266,10 @@
       "command": "node packages/tally-contracts/node_modules/typescript/bin/tsc --noEmit -p packages/tally-contracts/tsconfig.json",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:07:50Z",
+      "startedAt": "2027-01-02T05:38:44Z",
+      "endedAt": "2027-01-02T05:38:46Z",
       "result": {
-        "tsc": "exit 0, zero diagnostics"
+        "tsc": "exit 0"
       }
     },
     {
@@ -265,9 +277,10 @@
       "command": "node apps/tally-web/node_modules/typescript/bin/tsc --noEmit -p apps/tally-web/tsconfig.json",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:07:53Z",
+      "startedAt": "2027-01-02T05:38:46Z",
+      "endedAt": "2027-01-02T05:39:00Z",
       "result": {
-        "tsc": "exit 0, zero diagnostics"
+        "tsc": "exit 0"
       }
     },
     {
@@ -275,27 +288,30 @@
       "command": "node packages/tally-engineering-business/node_modules/typescript/bin/tsc --noEmit -p packages/tally-engineering-business/tsconfig.json",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:08:07Z",
+      "startedAt": "2027-01-02T05:39:00Z",
+      "endedAt": "2027-01-02T05:39:07Z",
       "result": {
-        "tsc": "exit 0, zero diagnostics"
+        "tsc": "exit 0"
       }
     },
     {
       "id": "strict_r11_tsc",
-      "command": "tsc --noEmit (strict exactOptionalPropertyTypes flags) packages/tally-engineering-business/src/r11/index.ts",
+      "command": "node packages/tally-contracts/node_modules/typescript/bin/tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --verbatimModuleSyntax --allowImportingTsExtensions --skipLibCheck packages/tally-engineering-business/src/r11/index.ts",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:08:16Z",
+      "startedAt": "2027-01-02T05:39:07Z",
+      "endedAt": "2027-01-02T05:39:09Z",
       "result": {
-        "tsc": "exit 0, zero diagnostics"
+        "tsc": "exit 0"
       }
     },
     {
       "id": "business_test",
-      "command": "node --test \"packages/tally-engineering-business/test/*.test.mjs\"",
+      "command": "node --test packages/tally-engineering-business/test/*.test.mjs",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:08:19Z",
+      "startedAt": "2027-01-02T05:39:09Z",
+      "endedAt": "2027-01-02T05:39:10Z",
       "result": {
         "discovered": 196,
         "passed": 196,
@@ -305,10 +321,11 @@
     },
     {
       "id": "a02_test",
-      "command": "node --experimental-strip-types --test \"tests/v220/nodes/A02/*.test.mjs\"",
+      "command": "node --experimental-strip-types --test tests/v220/nodes/A02/*.test.mjs",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:08:20Z",
+      "startedAt": "2027-01-02T05:39:10Z",
+      "endedAt": "2027-01-02T05:39:10Z",
       "result": {
         "discovered": 38,
         "passed": 38,
@@ -318,10 +335,11 @@
     },
     {
       "id": "r10_test",
-      "command": "node --experimental-strip-types --test \"tests/v220/nodes/R10/*.test.mjs\"",
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R10/*.test.mjs",
       "exitCode": 0,
       "status": "PASS",
-      "logCompletedAt": "2027-01-02T05:08:58Z",
+      "startedAt": "2027-01-02T05:39:10Z",
+      "endedAt": "2027-01-02T05:39:39Z",
       "result": {
         "discovered": 36,
         "passed": 36,
@@ -332,14 +350,14 @@
   ],
   "browserComponentEvidence": {
     "taskPortLabel": "浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）",
-    "evidenceBoundary": "Browser runs prove component/React wiring and TaskPort protocol handling in a real Chromium browser; the port itself is an in-page async test double recording calls and returning taskIds, NOT a real Host persistent task backend (Host wiring belongs to G01).",
-    "screenshotsCount": 7,
+    "evidenceBoundary": "Real Chromium mount of real TaskChatPanel with page-local async test-double TaskPort; proves UI/component and port protocol handling, not Host DB persistence (G01).",
+    "pathsBase": "relative to docs/versions/v2.2.0/r11/evidence/F01/",
     "screenshots": [
       {
         "file": "browser/screenshots/01-zh-two-intent-comma-cards.png",
         "captionZh": "中文逗号双意图拆成两张独立待确认卡（真实组件挂载）",
-        "sha256": "e3f49c987f9a859072a96e42c110dfe2d173d76395fbd220a17bcd3b863bd453",
-        "bytes": 66099
+        "sha256": "9d815b0e97c64caea994fd37f6d537390d73352d95c2d19ee75942a97bb268d2",
+        "bytes": 66098
       },
       {
         "file": "browser/screenshots/02-zh-missing-fields.png",
@@ -362,8 +380,8 @@
       {
         "file": "browser/screenshots/05-zh-revoked-ui-projection.png",
         "captionZh": "撤权后的界面投影：红色撤权警示、全部写操作禁用、摘要不可见",
-        "sha256": "76172092f58c315443bc3d86134f6a844aebeabeeaa129307708e14dfd070303",
-        "bytes": 46457
+        "sha256": "866589e150385d82540e2d674639d370f7eb92222fe359b5022e6520f283a04c",
+        "bytes": 48166
       },
       {
         "file": "browser/screenshots/06-zh-partial-no-r14-manual.png",
@@ -374,39 +392,66 @@
       {
         "file": "browser/screenshots/07-zh-out-of-order-two-consumed.png",
         "captionZh": "双卡乱序 resolve 后局部合并：两卡均 consumed、两份回执齐全、每 proposal 仅创建一次",
-        "sha256": "a39fe33509b615b7260c92e9977fd637577e705c143002ad81cde428a75d9f75",
-        "bytes": 65368
+        "sha256": "16d1093ab43ffc05cfcd523afe4b2e67e8ea9fd66d7ad26b7d45622cbc770b74",
+        "bytes": 65364
       }
     ],
     "video": {
-      "file": "task-chat-interaction-zh.mp4",
+      "file": "browser/task-chat-interaction-zh.mp4",
+      "sha256": "2a7f414ef913cffea08e0e554fd86280b5058e78b075e4146b37810e34d7b295",
+      "bytes": 891406,
       "codec": "h264",
       "pixFmt": "yuv420p",
       "width": 1360,
       "height": 1060,
-      "durationSeconds": "12.560000",
-      "bytes": 817949,
-      "sha256": "ceb0a0c7affd4e83077158ec021edf259415ece7aadf94eca0f37907b24bfa47"
+      "durationSeconds": "12.400000"
     },
     "interactionLog": {
       "file": "browser/BROWSER_INTERACTION_LOG.json",
-      "sha256": "fe7c4d04fd9fc119c86136a91cc7ee7fbc39efe22160531db9c41196d0927f17"
+      "sha256": "a49484010990ad6c09c0a72e9d1641df5b7f31620cd90a0f7952a1f87b8eb1b9"
     },
-    "visuallyInspected": "Builder viewed screenshots 03, 05, 07 (and prior rounds 01-06) via image viewer and extracted MP4 frame; Chinese fonts legible, no tofu, both cards consumed in screenshot 07.",
-    "reproduceCaptureCommand": "node --experimental-strip-types tests/v220/nodes/R11/F01/capture-browser-evidence.mjs"
+    "clockScenariosWithoutPropsNow": 6,
+    "visuallyInspected": "Screenshots 05 and 07 and extracted video frame at 11s read sequentially after capture and verified visually."
   },
   "redLogs": [
     "RED_NODE.txt",
     "RED_WEB.txt",
     "RED_REVIEW_R1_NODE.txt",
     "RED_REVIEW_R2_NODE.txt",
-    "RED_REVIEW_R2_WEB.txt"
+    "RED_REVIEW_R2_WEB.txt",
+    "RED_REVIEW_R3_NODE.txt",
+    "RED_REVIEW_R3_WEB.txt"
   ],
+  "sourceFilesGitBlobSha256": {
+    "apps/tally-web/src/features/v220/engineering/r11/chat/TaskChatPanel.tsx": "dcfbacab6b563df86db8becef861ad4e71c1fa844cd30896f790a4082a57f12e",
+    "apps/tally-web/src/features/v220/engineering/r11/chat/index.ts": "1f0711979439e05c015bb6a1c51de799031624800beeb643dc4267190b8d03b8",
+    "apps/tally-web/src/features/v220/engineering/r11/chat/view.test.ts": "c5445d608fd73de087a0b6657579d30a8f9a125a42547c6c4d8332542ebd4332",
+    "apps/tally-web/src/features/v220/engineering/r11/chat/view.ts": "5272292294d6d291b52201a2c1887cf3ec1a97d9e15e8da800a61494f14eae64",
+    "packages/tally-engineering-business/src/r11/chat.ts": "10f15d3201f8a67dc842287dfe6bdcc865a9c5808bc37b1ec8cbe75fb22f2c48",
+    "packages/tally-engineering-business/src/r11/index.ts": "7f6396f4db31194b8f4ec310ab562837a20542e270b8a151b2aa1dbc646c199d",
+    "packages/tally-engineering-business/src/r11/memory.ts": "1648ceb608d8a3015625210599cd21ba911d2939989af63c0ba9a3a76e536410",
+    "packages/tally-engineering-business/src/r11/r14.ts": "ac86aef03bcb3b3230e954dff1d8bc59731bee6406e7e39736bcd6db738c3188",
+    "packages/tally-engineering-business/src/r11/templates.ts": "3aa4742637cf45c348fdafc87566632d22b9d48f1bb759a8e01dd35515a72a5b",
+    "packages/tally-engineering-business/src/r11/types.ts": "59cebb72221d3f6cb2c399563411ce30c02501f6805e2f8ad19d773f8d283ce4",
+    "tests/v220/nodes/R11/F01/browser-build.mjs": "50811ce43eafdb4d82c6e16a942acd2c1be7dde9c68446237d4985d07e60342d",
+    "tests/v220/nodes/R11/F01/browser-harness.tsx": "0f2aadee349390b5ab2f9024d72a443e7ad1b7cded471d8a4d2fb95c65069163",
+    "tests/v220/nodes/R11/F01/browser_runner.py": "791cc3234fb5290a5ae362d7f2b28970d9573afffccd0939a9d2530c72c6dfce",
+    "tests/v220/nodes/R11/F01/capture-browser-evidence.mjs": "fe11cc3b15d6e3720cb3bb6db352868cd84fb479fa127ef988245032800d2023",
+    "tests/v220/nodes/R11/F01/component-mount.test.mjs": "e98f49d2145e74f291a88106f067e81c4addfaa6a2fdb8cfedcc6f2d4be6c1d5",
+    "tests/v220/nodes/R11/F01/helpers.mjs": "cef36cb9a2b2c45744793072966644a1dff2074113a04a4aed97780e66fa6b5b",
+    "tests/v220/nodes/R11/F01/memory-auth.test.mjs": "1eb0ff8bb4bde7fa776f71afc43d3dca2b9b44c56069695b704a1b3ec41e50d3",
+    "tests/v220/nodes/R11/F01/proposals.test.mjs": "c44bb782335bce6621df550bf0da6ab1be8aca4d8259d8d7131d5096972c2284",
+    "tests/v220/nodes/R11/F01/r14-adversarial.test.mjs": "902ffcb6155d482c2cdbb887863dc57d2abd2192a8192525ae0689f7afb0a50b",
+    "tests/v220/nodes/R11/F01/r14-capability.test.mjs": "7b2eb9d24f795457b0fc41519c8824557478e76bd958e33c75f29fb8d2ffa4ee",
+    "tests/v220/nodes/R11/F01/review-regressions.test.mjs": "9b8dbfa2f6bb8c37c135e923c08c169e94b78c99e500a1537a5c70cb44b88cb4",
+    "tests/v220/nodes/R11/F01/review-round2-p2p3.test.mjs": "c7e79b63446bb6bc5b26e99e3fe3a73aaa3211c20229369ec3a4314e1c064454"
+  },
+  "sha256sumsConvention": "SHA256SUMS covers all evidence files in its own directory (excluding itself) with paths relative to that directory so `sha256sum -c SHA256SUMS` works inside docs/versions/v2.2.0/r11/evidence/F01/.",
   "notRun": [
     {
-      "item": "independent_re_review_round3",
+      "item": "independent_re_review_round4",
       "status": "NOT_RUN",
-      "reason": "Must be performed and signed by non-builder independent reviewer; explicitly requested on PR #805 and #793."
+      "reason": "Must be performed and signed by non-builder independent reviewer; explicitly requested."
     },
     {
       "item": "independent_validation_concern",
@@ -416,17 +461,17 @@
     {
       "item": "hidden_validation",
       "status": "NOT_RUN",
-      "reason": "Held-out gate owned by independent release validation."
+      "reason": "Held-out release gate."
     },
     {
-      "item": "round3_woodpecker_remote",
+      "item": "round4_woodpecker_remote",
       "status": "PENDING_UNTIL_PUSHED_READBACK",
-      "reason": "Read back from GitHub ci/woodpecker/pr/ci on Round-3 pushed HEAD; prior pipelines #1175/#1187 never transfer."
+      "reason": "Read back from GitHub ci/woodpecker/pr/ci after pushing Round-4 HEAD; prior #1175/#1187/#1190 do not transfer."
     },
     {
       "item": "merge_to_version_v220",
       "status": "NOT_RUN / NOT_AUTHORIZED",
-      "reason": "PR remains Draft and unmerged; Owner approval and independent gates required."
+      "reason": "PR remains Draft and unmerged."
     }
   ]
 }

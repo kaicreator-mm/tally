@@ -1,7 +1,7 @@
 schema: tally-r11-jit-failure-matrix-v1
 task_id: R11-F01
-source_sha: f2a76b5089b3250601feb682b8536e6013605331
-round: 3
+source_sha: 1d83adccba078eb73dc164f37d2b2b9df2fc0036
+round: 4
 policy: All prior review FAILs and RED logs are preserved verbatim and never overwritten by later PASS.
 failures:
 - id: REVIEW-R1-FAIL
@@ -244,3 +244,24 @@ failures:
   cause: First no-R14 verification run failed a test-script assertion count check (assertions.length >= 14) because the optional 14th check runs only when expect_r14 is true; all browser functional assertions themselves passed (runner exit 0). Also an early summary bookkeeping command hit a MSYS path conversion typo outside the repo (no source impact).
   repair: Made component-mount.test.mjs count threshold depend on hasRealR14 (14 with R14, 13 without), then re-ran all checks cleanly; evidence results.json is built directly from verified passing .out logs (verified_summary_r3.json).
   rerun_result: PASS (f01 without R14 48/48 0 skip, verify --ci without R14 R11 72/72 0 skip).
+- id: REVIEW-R3-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: f2a76b5089b3250601feb682b8536e6013605331
+  reviewed_head_sha: 320b5e84cd7c176248aca5ba3e57e656c96c1c39
+  summary: Round-3 review failed with new P1 (fallbackNowRef froze default clock at mount time when props.now omitted -> expired cards consumed, cross-day and message dedupe broken; handlers must use propsNowRef.current ?? Date.now() at execution instant, view expiry needs tick, ALREADY_RECORDED reported truthfully not fake new cards; add no-props.now short-TTL port=0, next-day cross-day and same-text tests) and P3 (expiresAt-only authBanner/buttons via checkScopeAuth; REPORT first line triple quotes; 双重 browser/ 前缀 paths; SHA256SUMS convention).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1190 SUCCESS on head 320b5e84 does NOT override Round-3 review FAIL.'
+- id: RED-R4-CLOCK-AND-AUTHBANNER
+  stage: round4-red-before-fix
+  exit_code: 1
+  counts: 'node: tests 82, pass 80, fail 2, skipped 0; web view.test.ts: 1 failed (authBanner expiresAt)'
+  detail: Dedicated Clock P1 browser test on Round-3 code timed out waiting for p[data-code=PROPOSAL_EXPIRED] (mount-frozen clock let expired card execute instead of rejecting with port=0); authBanner on expiresAt-only expired auth returned revoked=false.
+  evidence:
+  - ../RED_REVIEW_R3_NODE.txt
+  - ../RED_REVIEW_R3_WEB.txt
+  rerun_result: PASS (Clock P1 all 6 browser groups pass without props.now; view.test.ts 8/8 pass; F01 82/82 and no-R14 49/49).
+- id: R4-BROWSER-CLOCK-TEST-JITTER
+  stage: round4-test-development
+  cause: Initial Case 4 test attempted to force identical timestamps via __setClockTo offset computed against live realDateNow(), which drifted by a few ms between two clicks and produced distinct messageIds (new message instead of ALREADY_RECORDED).
+  repair: Added exact __freezeClockAt/__unfreezeClock deterministic clock freeze in test harness for the replay branch (production handler still uses real Date.now() per click), then passed.

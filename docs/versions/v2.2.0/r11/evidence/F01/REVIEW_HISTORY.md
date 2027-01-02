@@ -59,6 +59,24 @@ Additional confirmed defects from review tail:
   3. `withdrawSummary` checked `auth.revoked` manually instead of `checkScopeAuth` — so `auth.expiresAt <= now` (expired authorization) could still withdraw summaries; summaries also had no optional `expiresAt` filter.
   4. Browser assertions read `data-opened-task` off `<article>` in one place (fixed in R2) and lacked a strict assertion comparing DOM `data-task-id` attribute directly to the port-returned `taskId` on both cards; browser capture/report copy called the page-local mock port `真实异步 TaskPort` / `真实 TaskPort` instead of explicitly naming it “浏览器内异步测试 TaskPort（页面内 test double，非真实 Host 持久化后端）”.
 
+## Round 3 — Independent Review FAIL on source `f2a76b50` / head `320b5e84`
+
+- Reviewed Round-3 source commit: `f2a76b5089b3250601feb682b8536e6013605331` (tree `7f40d750de5919e75245076b2df194559e8a1835`).
+- Reviewed Round-3 evidence / branch head: `320b5e84cd7c176248aca5ba3e57e656c96c1c39` (tree `ee8ee7c8b4262515214e5c40f73ff22025062dc8`), Draft PR #805.
+- Historical CI note (never overrides review FAIL, never transfers to new HEAD): Round-3 Woodpecker pipeline #1190 (`https://ci.kaicreator.com/repos/12/pipeline/1190/1`) reported GitHub status `SUCCESS` on head `320b5e84` (status context startedAt `2027-01-02T05:22:38Z`). CI green never overrides independent review FAIL and never transfers to Round-4 HEAD.
+- **Independent review verdict: FAIL** (1 new P1 + P3 items). Original FAIL wording preserved verbatim below:
+
+> F01 Round-3 复审仍有新 P1：fallbackNowRef 把默认时钟冻结在挂载时刻，不传 props.now 时过期卡仍 consumed，跨日和消息去重失效。请改所有事件 handler 在执行瞬间取 propsNowRef.current ?? Date.now()，视图过期状态需当前时间/tick；同文本两次发送按真实幂等提示，不再虚报新卡。补不传 props.now 的短 TTL 过期拒绝（port=0）与隔日跨日/同文本测试。修 P3：expiresAt-only 的 authBanner/按钮也统一 checkScopeAuth；REPORT 首行 ''' 和 双重 browser/ 前缀 路径及 SHA256SUMS。保留 FAIL，重跑 F01/Web/R11/typecheck/build，提交推送新 HEAD，不合并，并请求复审。
+
+### Builder root-cause confirmation for Round-3 FAIL (verified in repo before editing)
+
+- **P1 confirmed**: `TaskChatPanel.tsx` had `const fallbackNowRef = useRef(Date.now()); const now = props.now ?? fallbackNowRef.current; const nowRef = useRef(now); nowRef.current = now`. When `props.now` is omitted (`undefined`), `now` and `nowRef.current` stay equal to mount time forever. Handlers (`sendChat`, `applyFields`, `confirmCard`, `submitManual`, `archiveToday`, `loadCrossDay`, `withdraw`) all read `nowRef.current`, and views (`proposalCardViews`, `listDailySummaries`) read frozen `now` — so expired cards never expire in view or confirm (expired confirm consumes and calls port instead of rejecting with port=0), cross-day `today` never advances, and `sendChat` derives identical `messageId` from frozen `ts` so sending different text of the same length hits `MESSAGE_CONFLICT` while sending the same text returns `ALREADY_RECORDED` — which `sendChat` misreported as `已生成 N 张独立待确认卡` (false new-card claim instead of truthful idempotent `ALREADY_RECORDED` notice).
+- **P3-1 confirmed**: `authBanner` in `view.ts` computed `revoked = !auth || auth.revoked === true`, ignoring `auth.expiresAt`, and `TaskChatPanel` disabled buttons via `props.auth.revoked` only. Thus `auth` with `expiresAt` in the past (`revoked` false/undefined) had an enabled UI banner and enabled write buttons even though `checkScopeAuth` rejects it.
+- **P3-2/3/4 confirmed**:
+  - `REPORT.md` line 1 literally started with `'''# R11-F01 ...` (leftover triple single quotes from a Python slice offset).
+  - `REPORT.md` screenshot table rows were prefixed `browser/` onto `trace.browserEvidence.screenshots[].file` which already started with `browser/`, producing `双重 browser/ 前缀/screenshots/...` nonexistent paths.
+  - `SHA256SUMS` used paths relative to repository root (`docs/versions/...`) rather than relative to the directory containing `SHA256SUMS`, so running standard `cd docs/versions/v2.2.0/r11/evidence/F01 && sha256sum -c SHA256SUMS` failed with `No such file or directory` on all lines.
+
 ## Remediation rounds (appended below — builder evidence only, not independent verdicts)
 
 Round 3 (post Round-2 review FAIL) and Round 2 builder evidence are recorded in `REPORT.md`, `execution-pack/FAILURE_MATRIX.yaml`, `execution-pack/TEST_MATRIX.yaml`, `results.json` and the browser artifacts under `browser/` after implementation and local verification complete. Status remains subject to independent re-review (`独立复审`).

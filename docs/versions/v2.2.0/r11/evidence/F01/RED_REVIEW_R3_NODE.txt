@@ -1,0 +1,327 @@
+context=Round-4 remediation RED after Round-3 independent review FAIL (source f2a76b50 / head 320b5e84; all FAILs preserved in REVIEW_HISTORY.md)
+exit_code=1
+command=node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+node=v24.21.0
+note=Round-4 RED (before code fix): 82 tests, 80 pass, 2 fail, 0 skip. Dedicated Clock P1 real-Chromium test failed waiting for PROPOSAL_EXPIRED (frozen fallbackNowRef allowed expired card to confirm instead of rejecting with port=0); full browser suite also failed on run_clock_check.
+
+✔ TaskChatPanel browser harness bundles real component with esbuild (or pure harness check when esbuild absent) (404.9967ms)
+✖ TaskChatPanel mounts in real Chromium: two-intent cards, rapid double-click, async port failure, no-port guard, revoke UI and R14/manual toggle (9899.1362ms)
+✔ P1 regression in real Chromium: two-card out-of-order async resolve keeps both consumed, both receipts and create=1 per proposal (4356.8826ms)
+✖ Clock P1 regression in real Chromium without props.now: short TTL expiry port=0, view tick expiry, next-day cross-day and idempotent notice (7621.075ms)
+✔ localDateOf partitions by explicit IANA timeZone, not server-local clock (38.3233ms)
+✔ [manual-fallback] cross-day continuation finds yesterday's clues and unfinished pending work with provenance (15.2716ms)
+✔ [manual-fallback] revoked authorization immediately invalidates pending cards and blocks memory retrieval (6.107ms)
+✔ [manual-fallback] switching grant epoch (after revoke/re-auth) never reuses old authorization or old-epoch summaries (8.6286ms)
+✔ [manual-fallback] project isolation and version switch never mix cards or memory (4.9902ms)
+✔ [manual-fallback] source revocation and summary withdrawal remove clues and block source proposals (4.5471ms)
+✔ [manual-fallback] withdrawSummary is idempotent for owner and removes summary from retrieval (3.0276ms)
+✔ [manual-fallback] re-archiving a day supersedes its previous summary version (no duplicate clues) (3.9925ms)
+✔ [real R14.1] cross-day continuation finds yesterday's clues and unfinished pending work with provenance (37.8534ms)
+✔ [real R14.1] revoked authorization immediately invalidates pending cards and blocks memory retrieval (13.2536ms)
+✔ [real R14.1] switching grant epoch (after revoke/re-auth) never reuses old authorization or old-epoch summaries (17.8011ms)
+✔ [real R14.1] project isolation and version switch never mix cards or memory (22.3942ms)
+✔ [real R14.1] source revocation and summary withdrawal remove clues and block source proposals (7.0039ms)
+✔ [real R14.1] withdrawSummary is idempotent for owner and removes summary from retrieval (5.7213ms)
+✔ [real R14.1] re-archiving a day supersedes its previous summary version (no duplicate clues) (9.2556ms)
+✔ timeZone partition is part of summary identity (same instant, different timeZone -> distinct partitions) (2.0566ms)
+✔ [manual-fallback (no R14)] two intents in one input produce two independent pending cards (9.8715ms)
+✔ [manual-fallback (no R14)] editing one card never mutates the sibling card; duplicate confirm opens only its own Task once (7.8326ms)
+✔ [manual-fallback (no R14)] missing key fields block confirm until filled (3.0865ms)
+✔ [manual-fallback (no R14)] forbidden / unknown fields (token, role, approved, execute) are rejected atomically (3.4586ms)
+✔ [manual-fallback (no R14)] expired proposal is never dispatched, even if clock moves back or fields are filled later (1.5306ms)
+✔ [manual-fallback (no R14)] continue/open intent opens the original Task identity, never duplicates it (2.0245ms)
+✔ [manual-fallback (no R14)] invisible (unauthorized) target is never opened or replaced by a new task (0.8725ms)
+✔ [manual-fallback (no R14)] deterministic manual entry is always available, idempotent and confirmation-gated (2.4356ms)
+✔ [manual-fallback (no R14)] re-submitting identical messageId is idempotent and never duplicates cards (1.3541ms)
+✔ [real R14.1 @56fd42b0] two intents in one input produce two independent pending cards (40.711ms)
+✔ [real R14.1 @56fd42b0] editing one card never mutates the sibling card; duplicate confirm opens only its own Task once (23.3433ms)
+✔ [real R14.1 @56fd42b0] missing key fields block confirm until filled (14.9263ms)
+✔ [real R14.1 @56fd42b0] forbidden / unknown fields (token, role, approved, execute) are rejected atomically (11.5811ms)
+✔ [real R14.1 @56fd42b0] expired proposal is never dispatched, even if clock moves back or fields are filled later (6.3991ms)
+✔ [real R14.1 @56fd42b0] continue/open intent opens the original Task identity, never duplicates it (4.4187ms)
+✔ [real R14.1 @56fd42b0] invisible (unauthorized) target is never opened or replaced by a new task (2.194ms)
+✔ [real R14.1 @56fd42b0] deterministic manual entry is always available, idempotent and confirmation-gated (6.9096ms)
+✔ [real R14.1 @56fd42b0] re-submitting identical messageId is idempotent and never duplicates cards (4.2064ms)
+✔ manual entry fallback works and reports PARTIAL_NO_R14 without R14 bindings (0.678ms)
+✔ R14 9-module transitive closure is declared and all 9 digests are pinned (1.8703ms)
+✔ all nine closure digests are mandatory: missing map, missing single dep or tampered dep all reject connection (1.0396ms)
+✔ each of the six capabilities individually failing behavior rejects connected=true (50.4977ms)
+✔ cache non-penetration: mutating returned report or mutating bindings after first success cannot poison later calls (3.223ms)
+✔ planMemory runtime throw or malformed result fails closed and NEVER reports connected=true (43.1569ms)
+✔ R14.1 pin is the exact Domain Elements implementation commit from L2/README (3.2655ms)
+✔ no R14 bindings -> explicit PARTIAL_NO_R14 (never silently reported as full) (6.6333ms)
+✔ missing one required R14 export -> PARTIAL_NO_R14 with named missing capability (0.4079ms)
+✔ wrong R14 commit pin is rejected even if all function names exist (0.3618ms)
+✔ mismatched module digest is rejected (tampered or unverified R14 source) (0.433ms)
+✔ lookalike stub functions that fail behavioral probes are not treated as R14 (0.3464ms)
+✔ manual entry remains available and deterministic while R14 capability is partial (1.9527ms)
+✔ real Domain Elements R14.1 @56fd42b0 passes all capability and behavioral probes (50.8472ms)
+✔ [review1][manual] Chinese comma separates two intents into two independent cards (9.2735ms)
+✔ [review1][manual] English 'and' separates two intents into two independent cards (2.2575ms)
+✔ [review1][real R14.1] Chinese comma separates two intents into two independent cards (38.5816ms)
+✔ [review1][real R14.1] English 'and' separates two intents into two independent cards (6.811ms)
+✔ [review2][manual] revokeSourceRef rejects cross-user, cross-grant and nonexistent source revocation (22.5869ms)
+✔ [review2][manual] archiveDailySummary never mixes or supersedes across grants; cross-grant re-archive forbidden (5.6513ms)
+✔ [review2][manual] continueCrossDay returns empty/partial-safe data only for exact caller user+grant triple (2.9104ms)
+✔ [review2][real R14.1] revokeSourceRef rejects cross-user, cross-grant and nonexistent source revocation (15.4466ms)
+✔ [review2][real R14.1] archiveDailySummary never mixes or supersedes across grants; cross-grant re-archive forbidden (17.9558ms)
+✔ [review2][real R14.1] continueCrossDay returns empty/partial-safe data only for exact caller user+grant triple (10.1115ms)
+✔ [review4] switching R14 -> manual -> R14 keeps values/r14Doc deep-equal and connection flags truthful (8.4739ms)
+✔ [review4] card created manually then confirmed under R14 opens with values sync; confirm in manual reports manual (6.447ms)
+✔ [review5][manual] confirmProposal returns a Promise and without real taskPort never fabricates TASK_CREATED or consumes (0.9063ms)
+✔ [review5][manual] async port resolution is awaited before consuming; async rejection never consumes and retry works (58.7294ms)
+✔ [review5][manual] sync TaskPort functions still work via await and OPEN_EXISTING requires openExisting port (2.5508ms)
+✔ [review5][real R14.1] confirmProposal returns a Promise and without real taskPort never fabricates TASK_CREATED or consumes (4.3778ms)
+✔ [review5][real R14.1] async port resolution is awaited before consuming; async rejection never consumes and retry works (88.2042ms)
+✔ [review5][real R14.1] sync TaskPort functions still work via await and OPEN_EXISTING requires openExisting port (10.6004ms)
+✔ [open-existing][manual] visibility re-checked at confirm and receipt carries real target phase/status (2.288ms)
+✔ [open-existing][real R14.1] visibility re-checked at confirm and receipt carries real target phase/status (8.9375ms)
+✔ [NaN-time] NaN, Infinity and non-integer now rejected everywhere with state unchanged (5.6044ms)
+✔ [collision] messageId scoped by user/project/version; manual entryIds cannot collide with chat revocation or types (11.2933ms)
+✔ [r3-openvis][manual] OPEN_EXISTING with no visibility info anywhere defaults to deny (8.5684ms)
+✔ [r3-openvis][real R14.1] OPEN_EXISTING with no visibility info anywhere defaults to deny (41.7037ms)
+✔ [r3-scope] listProjectProposals and proposalCardViews use unified checkScopeAuth + grant/expiry projection (6.0927ms)
+✔ [r3-revfind] revokeSourceRef finds by exact triple when multiple users share the same messageId string (2.524ms)
+✔ [r3-entry] same entryId with different values or templateId returns conflict and never mutates original (2.1276ms)
+✔ [r3-ascii-comma][manual] ASCII comma separates two intents into two cards (2.4327ms)
+✔ [r3-ascii-comma][real R14.1] ASCII comma separates two intents into two cards (6.5121ms)
+✔ [r3-withdraw-exp] withdrawSummary rejects expired auth (auth.expiresAt <= now) and summary expiresAt filters reads (20.6572ms)
+ℹ tests 82
+ℹ suites 0
+ℹ pass 80
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24408.18
+
+✖ failing tests:
+
+test at tests\v220\nodes\R11\F01\component-mount.test.mjs:57:3
+✖ TaskChatPanel mounts in real Chromium: two-intent cards, rapid double-click, async port failure, no-port guard, revoke UI and R14/manual toggle (9899.1362ms)
+  AssertionError [ERR_ASSERTION]: browser mount runner failed (status=1)
+  stdout:
+
+  stderr:
+  [browser-ok] mounted real TaskChatPanel with capability banner
+  [browser-ok] Chinese comma input produced 2 independent pending cards in mounted DOM
+  [browser-ok] rapid double-click confirmed once via real async port; sibling untouched
+  [browser-ok] second card opened its own distinct Task (data-task-id attribute verified)
+  [browser-ok] English "and" input produced 2 independent cards in mounted DOM
+  [browser-ok] out-of-order resolve [fast then slow] kept both cards consumed, both receipts and create=1 per proposal
+  ASSERTION FAILED:
+  Traceback (most recent call last):
+    File "<WORKTREE>\tests\v220\nodes\R11\F01\browser_runner.py", line 653, in main
+      run_tests(args.html, args.expect_r14 == '1')
+      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WORKTREE>\tests\v220\nodes\R11\F01\browser_runner.py", line 401, in run_tests
+      results = run_component_assertions(page, expect_r14)
+    File "<WORKTREE>\tests\v220\nodes\R11\F01\browser_runner.py", line 291, in run_component_assertions
+      run_clock_check(page, ok)
+      ~~~~~~~~~~~~~~~^^^^^^^^^^
+    File "<WORKTREE>\tests\v220\nodes\R11\F01\browser_runner.py", line 165, in run_clock_check
+      expect(page.locator('p[data-code="PROPOSAL_EXPIRED"]')).to_be_visible(timeout=5000)
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\sync_api\_generated.py", line 23332, in to_be_visible
+      self._sync(
+      ~~~~~~~~~~^
+          self._impl_obj.to_be_visible(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              visible=visible, timeout=to_milliseconds(timeout)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          )
+          ^
+      )
+      ^
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+      return task.result()
+             ~~~~~~~~~~~^^
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 852, in to_be_visible
+      await self._expect_impl(
+      ...<5 lines>...
+      )
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 128, in _expect_impl
+      _record_soft_or_raise(
+      ~~~~~~~~~~~~~~~~~~~~~^
+          AssertionError(
+          ^^^^^^^^^^^^^^^
+      ...<2 lines>...
+          self._is_soft,
+          ^^^^^^^^^^^^^^
+      )
+      ^
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 60, in _record_soft_or_raise
+      raise error
+  AssertionError: Locator expected to be visible
+  Actual value: None
+  Error: element(s) not found
+  Call log:
+    - Expect "to_be_visible" with timeout 5000ms
+    - waiting for locator("p[data-code=\"PROPOSAL_EXPIRED\"]")
+
+  Aria snapshot:
+  - main:
+    - status:
+      - strong: CONNECTED_R14_1
+      - text: 已核验并接入 Domain Elements R14.1（de-core@0.1.0-alpha.12+56fd42b0203c）；提议仍须逐张确认，绝不直接训练。 组件版本：de-core@0.1.0-alpha.12+56fd42b0203c · pin 56fd42b0203c
+    - textbox "项目对话输入":
+      - /placeholder: 例如：用中缅语料训练 8 步，导入 MM-Dict 作为 FIT
+    - button "生成待确认提议" [disabled]
+    - article:
+      - strong: "训练任务提议 · #1"
+      - text: consumed · R14_1
+      - paragraph: 用中缅语料训练 8 步
+      - paragraph:
+        - text: 已打开 Task：
+        - button "task_81e9b1f014687d315a7501bb"
+      - button "确认并打开 Task" [disabled]
+      - text: 状态：consumed
+    - region "手动入口（始终可用）":
+      - heading "确定性手动入口（始终可用，仍需确认）" [level=4]
+      - text: 模板
+      - combobox "模板":
+        - option "训练任务提议" [selected]
+        - option "数据导入提议"
+        - option "通用任务提议"
+      - text: 目标 *
+      - textbox "目标 *"
+      - text: 语言方向 *
+      - combobox "语言方向 *":
+        - option "请选择" [selected]
+        - option "zh-my"
+        - option "my-zh"
+      - text: 优化步预算 *
+      - textbox "优化步预算 *"
+      - text: 备注
+      - textbox "备注"
+      - button "创建手动待确认卡"
+    - heading "按日来源摘要与跨日线索" [level=4]
+    - button "归档今日摘要"
+    - button "读取跨日线索"
+    - list
+    - status: 已通过 TaskPort 打开 Task：task_81e9b1f014687d315a7501bb（未启动训练）
+
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/component-mount.test.mjs:69:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\component-mount.test.mjs:101:3
+✖ Clock P1 regression in real Chromium without props.now: short TTL expiry port=0, view tick expiry, next-day cross-day and idempotent notice (7621.075ms)
+  AssertionError [ERR_ASSERTION]: Clock P1 browser test failed (status=1)
+  stdout:
+
+  stderr:
+  ASSERTION FAILED:
+  Traceback (most recent call last):
+    File "<WORKTREE>\tests\v220\nodes\R11\F01\browser_runner.py", line 661, in main
+      run_clock_check(page, lambda name, detail="": res.append({"name": name, "detail": detail}))
+      ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "<WORKTREE>\tests\v220\nodes\R11\F01\browser_runner.py", line 165, in run_clock_check
+      expect(page.locator('p[data-code="PROPOSAL_EXPIRED"]')).to_be_visible(timeout=5000)
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\sync_api\_generated.py", line 23332, in to_be_visible
+      self._sync(
+      ~~~~~~~~~~^
+          self._impl_obj.to_be_visible(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              visible=visible, timeout=to_milliseconds(timeout)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          )
+          ^
+      )
+      ^
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_sync_base.py", line 115, in _sync
+      return task.result()
+             ~~~~~~~~~~~^^
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 852, in to_be_visible
+      await self._expect_impl(
+      ...<5 lines>...
+      )
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 128, in _expect_impl
+      _record_soft_or_raise(
+      ~~~~~~~~~~~~~~~~~~~~~^
+          AssertionError(
+          ^^^^^^^^^^^^^^^
+      ...<2 lines>...
+          self._is_soft,
+          ^^^^^^^^^^^^^^
+      )
+      ^
+    File "<USER_HOME>\AppData\Roaming\Python\Python314\site-packages\playwright\_impl\_assertions.py", line 60, in _record_soft_or_raise
+      raise error
+  AssertionError: Locator expected to be visible
+  Actual value: None
+  Error: element(s) not found
+  Call log:
+    - Expect "to_be_visible" with timeout 5000ms
+    - waiting for locator("p[data-code=\"PROPOSAL_EXPIRED\"]")
+
+  Aria snapshot:
+  - main:
+    - status:
+      - strong: CONNECTED_R14_1
+      - text: 已核验并接入 Domain Elements R14.1（de-core@0.1.0-alpha.12+56fd42b0203c）；提议仍须逐张确认，绝不直接训练。 组件版本：de-core@0.1.0-alpha.12+56fd42b0203c · pin 56fd42b0203c
+    - textbox "项目对话输入":
+      - /placeholder: 例如：用中缅语料训练 8 步，导入 MM-Dict 作为 FIT
+    - button "生成待确认提议" [disabled]
+    - article:
+      - strong: "训练任务提议 · #1"
+      - text: consumed · R14_1
+      - paragraph: 用中缅语料训练 8 步
+      - paragraph:
+        - text: 已打开 Task：
+        - button "task_146e2f5336ae3d9c736dc879"
+      - button "确认并打开 Task" [disabled]
+      - text: 状态：consumed
+    - region "手动入口（始终可用）":
+      - heading "确定性手动入口（始终可用，仍需确认）" [level=4]
+      - text: 模板
+      - combobox "模板":
+        - option "训练任务提议" [selected]
+        - option "数据导入提议"
+        - option "通用任务提议"
+      - text: 目标 *
+      - textbox "目标 *"
+      - text: 语言方向 *
+      - combobox "语言方向 *":
+        - option "请选择" [selected]
+        - option "zh-my"
+        - option "my-zh"
+      - text: 优化步预算 *
+      - textbox "优化步预算 *"
+      - text: 备注
+      - textbox "备注"
+      - button "创建手动待确认卡"
+    - heading "按日来源摘要与跨日线索" [level=4]
+    - button "归档今日摘要"
+    - button "读取跨日线索"
+    - list
+    - status: 已通过 TaskPort 打开 Task：task_146e2f5336ae3d9c736dc879（未启动训练）
+
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/component-mount.test.mjs:112:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

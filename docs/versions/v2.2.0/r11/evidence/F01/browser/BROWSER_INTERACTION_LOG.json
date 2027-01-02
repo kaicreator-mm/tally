@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "artifact": "BROWSER_INTERACTION_LOG",
-  "startedAt": "2027-01-02T05:14:31.857226+00:00",
+  "startedAt": "2027-01-02T05:40:26.480642+00:00",
   "browserChannel": "chrome.exe",
   "headless": true,
   "lang": "zh-CN",
@@ -12,7 +12,7 @@
   "steps": [
     {
       "step": 1,
-      "at": "2027-01-02T05:14:34.526586+00:00",
+      "at": "2027-01-02T05:40:29.023590+00:00",
       "stepName": "zh-two-intent-comma-cards",
       "action": "输入中文逗号双意图“用中缅语料训练 8 步，导入 MM-Dict 作为 FIT”并点击“生成待确认提议”",
       "bannerBadge": "CONNECTED_R14_1",
@@ -25,14 +25,14 @@
     },
     {
       "step": 2,
-      "at": "2027-01-02T05:14:35.635143+00:00",
+      "at": "2027-01-02T05:40:30.135750+00:00",
       "stepName": "zh-missing-fields-gate",
       "action": "输入缺少关键字段的两个意图，确认按钮因必填字段缺失而禁用",
       "screenshot": "screenshots/02-zh-missing-fields.png"
     },
     {
       "step": 3,
-      "at": "2027-01-02T05:14:38.079618+00:00",
+      "at": "2027-01-02T05:40:32.544525+00:00",
       "stepName": "zh-filled-confirmed-async-test-port",
       "action": "补全中缅方向与 32 步预算后确认，经浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）返回 taskId 并更新卡片；重复点击未重复调用",
       "physicalCreateCalls": 1,
@@ -43,7 +43,7 @@
     },
     {
       "step": 4,
-      "at": "2027-01-02T05:14:39.643127+00:00",
+      "at": "2027-01-02T05:40:34.019296+00:00",
       "stepName": "zh-cross-day-source-clues",
       "action": "切换到次日并点击“读取跨日线索”，显示带来源引用与线索提示的按日摘要",
       "summaryCount": 1,
@@ -51,14 +51,14 @@
     },
     {
       "step": 5,
-      "at": "2027-01-02T05:14:40.792725+00:00",
+      "at": "2027-01-02T05:40:35.172873+00:00",
       "stepName": "zh-revoked-ui-projection",
       "action": "撤销当前授权后界面立即显示撤权警示、禁用全部写按钮并隐藏摘要列表",
       "screenshot": "screenshots/05-zh-revoked-ui-projection.png"
     },
     {
       "step": 6,
-      "at": "2027-01-02T05:14:42.681770+00:00",
+      "at": "2027-01-02T05:40:37.065443+00:00",
       "stepName": "zh-partial-no-r14-manual",
       "action": "无 R14 时显示 PARTIAL_NO_R14 部分完成横幅，手动入口仍可用并创建待确认卡（未自动打开）",
       "bannerBadge": "PARTIAL_NO_R14",
@@ -67,7 +67,7 @@
     },
     {
       "step": 7,
-      "at": "2027-01-02T05:14:44.727486+00:00",
+      "at": "2027-01-02T05:40:39.158092+00:00",
       "stepName": "zh-out-of-order-two-consumed",
       "action": "双卡并发确认乱序返回（快卡先完成、慢卡后完成）后，两卡均 consumed、两份回执齐全且每 proposal create 恒为 1",
       "resolveOrder": [
@@ -86,8 +86,8 @@
     {
       "file": "screenshots/01-zh-two-intent-comma-cards.png",
       "captionZh": "中文逗号双意图拆成两张独立待确认卡（真实组件挂载）",
-      "sha256": "e3f49c987f9a859072a96e42c110dfe2d173d76395fbd220a17bcd3b863bd453",
-      "bytes": 66099
+      "sha256": "9d815b0e97c64caea994fd37f6d537390d73352d95c2d19ee75942a97bb268d2",
+      "bytes": 66098
     },
     {
       "file": "screenshots/02-zh-missing-fields.png",
@@ -110,8 +110,8 @@
     {
       "file": "screenshots/05-zh-revoked-ui-projection.png",
       "captionZh": "撤权后的界面投影：红色撤权警示、全部写操作禁用、摘要不可见",
-      "sha256": "76172092f58c315443bc3d86134f6a844aebeabeeaa129307708e14dfd070303",
-      "bytes": 46457
+      "sha256": "866589e150385d82540e2d674639d370f7eb92222fe359b5022e6520f283a04c",
+      "bytes": 48166
     },
     {
       "file": "screenshots/06-zh-partial-no-r14-manual.png",
@@ -122,15 +122,15 @@
     {
       "file": "screenshots/07-zh-out-of-order-two-consumed.png",
       "captionZh": "双卡乱序 resolve 后局部合并：两卡均 consumed、两份回执齐全、每 proposal 仅创建一次",
-      "sha256": "a39fe33509b615b7260c92e9977fd637577e705c143002ad81cde428a75d9f75",
-      "bytes": 65368
+      "sha256": "16d1093ab43ffc05cfcd523afe4b2e67e8ea9fd66d7ad26b7d45622cbc770b74",
+      "bytes": 65364
     }
   ],
-  "endedAt": "2027-01-02T05:14:47.730930+00:00",
+  "endedAt": "2027-01-02T05:40:42.068077+00:00",
   "video": {
     "file": "task-chat-interaction-zh.mp4",
-    "bytes": 817949,
-    "sha256": "ceb0a0c7affd4e83077158ec021edf259415ece7aadf94eca0f37907b24bfa47",
+    "bytes": 891406,
+    "sha256": "2a7f414ef913cffea08e0e554fd86280b5058e78b075e4146b37810e34d7b295",
     "encodingNote": "system ffmpeg (from PATH) libx264 yuv420p mp4"
   },
   "allStepsPassed": true

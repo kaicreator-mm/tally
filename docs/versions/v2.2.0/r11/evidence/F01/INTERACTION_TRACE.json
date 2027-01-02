@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "kind": "VERIFIED_INTERACTION_TRACE",
-  "generatedAt": "2027-01-02T05:14:30.863Z",
+  "generatedAt": "2027-01-02T05:40:25.583Z",
   "description": "Assertion-verified consumer state-machine trace plus references to real Chromium component mount screenshots and MP4 video (browser/BROWSER_INTERACTION_LOG.json).",
   "r14ConnectedInLogicTrace": true,
   "steps": [
@@ -134,17 +134,17 @@
     "artifactDir": "browser/",
     "interactionLog": "browser/BROWSER_INTERACTION_LOG.json",
     "video": {
-      "file": "task-chat-interaction-zh.mp4",
-      "bytes": 817949,
-      "sha256": "ceb0a0c7affd4e83077158ec021edf259415ece7aadf94eca0f37907b24bfa47",
+      "file": "browser/task-chat-interaction-zh.mp4",
+      "bytes": 891406,
+      "sha256": "2a7f414ef913cffea08e0e554fd86280b5058e78b075e4146b37810e34d7b295",
       "encodingNote": "system ffmpeg (from PATH) libx264 yuv420p mp4"
     },
     "screenshots": [
       {
         "file": "browser/screenshots/01-zh-two-intent-comma-cards.png",
         "captionZh": "中文逗号双意图拆成两张独立待确认卡（真实组件挂载）",
-        "sha256": "e3f49c987f9a859072a96e42c110dfe2d173d76395fbd220a17bcd3b863bd453",
-        "bytes": 66099
+        "sha256": "9d815b0e97c64caea994fd37f6d537390d73352d95c2d19ee75942a97bb268d2",
+        "bytes": 66098
       },
       {
         "file": "browser/screenshots/02-zh-missing-fields.png",
@@ -167,8 +167,8 @@
       {
         "file": "browser/screenshots/05-zh-revoked-ui-projection.png",
         "captionZh": "撤权后的界面投影：红色撤权警示、全部写操作禁用、摘要不可见",
-        "sha256": "76172092f58c315443bc3d86134f6a844aebeabeeaa129307708e14dfd070303",
-        "bytes": 46457
+        "sha256": "866589e150385d82540e2d674639d370f7eb92222fe359b5022e6520f283a04c",
+        "bytes": 48166
       },
       {
         "file": "browser/screenshots/06-zh-partial-no-r14-manual.png",
@@ -179,18 +179,16 @@
       {
         "file": "browser/screenshots/07-zh-out-of-order-two-consumed.png",
         "captionZh": "双卡乱序 resolve 后局部合并：两卡均 consumed、两份回执齐全、每 proposal 仅创建一次",
-        "sha256": "a39fe33509b615b7260c92e9977fd637577e705c143002ad81cde428a75d9f75",
-        "bytes": 65368
+        "sha256": "16d1093ab43ffc05cfcd523afe4b2e67e8ea9fd66d7ad26b7d45622cbc770b74",
+        "bytes": 65364
       }
     ],
     "browserChannel": "chrome.exe",
     "realBrowserAssertionsPassed": 7,
-    "sourceCommit": "f2a76b5089b3250601feb682b8536e6013605331",
     "taskPortLabel": "浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）",
-    "outOfOrderScreenshot": "browser/screenshots/07-zh-out-of-order-two-consumed.png"
+    "pathsBase": "relative to docs/versions/v2.2.0/r11/evidence/F01/"
   },
-  "round": 3,
-  "sourceSha": "f2a76b5089b3250601feb682b8536e6013605331",
-  "sourceTree": "7f40d750de5919e75245076b2df194559e8a1835",
-  "reviewHistoryRef": "REVIEW_HISTORY.md (Round-1 and Round-2 FAILs preserved verbatim)"
+  "sourceSha": "1d83adccba078eb73dc164f37d2b2b9df2fc0036",
+  "sourceTree": "c1c0bcadb6950ec74f1e21c22469d5df5ae49e55",
+  "round": 4
 }

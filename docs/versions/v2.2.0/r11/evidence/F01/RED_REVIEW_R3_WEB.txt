@@ -1,0 +1,45 @@
+context=Round-4 remediation RED after Round-3 independent review FAIL (source f2a76b50 / head 320b5e84; all FAILs preserved in REVIEW_HISTORY.md)
+exit_code=1
+command=node --experimental-strip-types --test apps/tally-web/src/features/v220/engineering/r11/chat/view.test.ts
+node=v24.21.0
+note=Round-4 Web view RED: authBanner with expiresAt-only expired auth returned revoked=false instead of unified checkScopeAuth block.
+
+✔ capabilityBanner explicitly labels PARTIAL_NO_R14 in zh and en (2.5523ms)
+✔ proposalCardViews shows two independent cards, missing fields and disables confirm until ready/expired (8.627ms)
+✔ proposalCardViews never leaks another user or project cards (1.1027ms)
+✔ manualEntryFields exposes deterministic schema fields with enum options and labels (0.5531ms)
+✔ dailySummaryViews renders source provenance, clue-only notice and withdraw affordance (0.6042ms)
+✔ revoked auth UI projection: unified checkScopeAuth yields empty card projection and withdraw disabled (1.1096ms)
+✔ mergeProposalOutcome rebases out-of-order sibling confirmations idempotently (never reverts sibling or drops receipts) (23.8347ms)
+✖ authBanner with expiresAt-only expired auth (revoked false/undefined) goes through checkScopeAuth and reports blocked (1.54ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 318.6926
+
+✖ failing tests:
+
+test at apps\tally-web\src\features\v220\engineering\r11\chat\view.test.ts:132:1
+✖ authBanner with expiresAt-only expired auth (revoked false/undefined) goes through checkScopeAuth and reports blocked (1.54ms)
+  AssertionError [ERR_ASSERTION]: authBanner with expiresAt <= now must report revoked/blocked true via checkScopeAuth
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/apps/tally-web/src/features/v220/engineering/r11/chat/view.test.ts:136:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
