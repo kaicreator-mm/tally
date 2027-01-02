@@ -149,6 +149,112 @@ def run_out_of_order_check(page, ok):
     assert all(c['status'] == 'consumed' for c in last_state_after['proposals'] if c['proposalId'] in (pid_slow, pid_fast))
     ok('out-of-order resolve [fast then slow] kept both cards consumed, both receipts and create=1 per proposal', json.dumps({'resolveOrder': order, 'createCounts': create_counts}))
 
+
+def run_clock_check(page, ok):
+    # --- Clock P1 case 1: props.now OMITTED -> handler uses Date.now() at execution instant (expiry rejects, port=0) ---
+    page.evaluate(f"window.__setClockTo({DAY0})")
+    page.evaluate(f"window.__mountF01({{useR14: true, omitNow: true, seedText: '用中缅语料训练 8 步', seedTtlMs: 120}})")
+    page.wait_for_selector('article[data-proposal-id]', timeout=8000)
+    # In the exact same JS turn as expiry jump (before any interval tick can run), click confirm.
+    # Handler must read Date.now() at execution moment and reject PROPOSAL_EXPIRED with ZERO port calls.
+    page.evaluate("""() => {
+      window.__setClockTo(""" + str(DAY0 + 250) + """);
+      const btn = document.querySelector('article[data-proposal-id] [data-action="confirm"]');
+      btn.click();
+    }""")
+    expect(page.locator('p[data-code="PROPOSAL_EXPIRED"]')).to_be_visible(timeout=5000)
+    port_calls_after = page.evaluate('window.__portCalls.filter(c=>c.op==="create").length')
+    assert port_calls_after == 0, f"expired card without props.now called port {port_calls_after} times (expected 0)"
+    st_status = page.evaluate('window.__lastChatState.proposals[0].status')
+    assert st_status == 'expired', f"expired card state status expected expired, got {st_status}"
+    # View tick must also project expired without props.now.
+    expect(page.locator('article[data-proposal-id]')).to_have_attribute('data-status', 'expired', timeout=5000)
+    ok('no props.now: handler uses Date.now() at execution instant -> PROPOSAL_EXPIRED with port=0 and view expired')
+
+    # --- Clock P1 case 2: props.now OMITTED -> view expiry status updates on current time/tick without click ---
+    page.evaluate(f"window.__setClockTo({DAY0})")
+    page.evaluate(f"window.__mountF01({{useR14: true, omitNow: true, seedText: '导入 MM-Dict 作为 FIT', seedTtlMs: 120}})")
+    page.wait_for_selector('article[data-proposal-id]', timeout=8000)
+    # Allow one initial tick at real time (DAY0), then advance clock offset to +400ms via __setClockTo in page;
+    # setInterval fires on real timer (~50-100ms) and calls Date.now() (offset-adjusted) -> view flips to expired by itself.
+    page.evaluate(f"window.__setClockTo({DAY0 + 400})")
+    expect(page.locator('article[data-proposal-id]')).to_have_attribute('data-status', 'expired', timeout=4000)
+    assert page.locator('[data-action="confirm"]').is_disabled(), 'expired view card confirm button must be disabled'
+    assert page.evaluate('window.__portCalls.filter(c=>c.op==="create").length') == 0, 'view expiry alone never called port'
+    ok('no props.now: view expiry updates from current time/tick to expired and disabled with port=0')
+
+    # --- Clock P1 case 3: props.now OMITTED -> cross-day retrieval across day boundary uses real current time ---
+    page.evaluate(f"window.__setClockTo({DAY0})")
+    page.evaluate(f"window.__mountF01({{useR14: true, omitNow: true}})")
+    page.wait_for_selector('[data-chat-input]', timeout=8000)
+    page.fill('[data-chat-input]', '用中缅语料训练 8 步，导入 MM-Dict 作为 FIT')
+    page.click('[data-action="propose"]')
+    expect(page.locator('article[data-proposal-id]')).to_have_count(2, timeout=8000)
+    page.click('[data-action="archive-summary"]')
+    expect(page.locator('ul[data-summary-list] li')).to_have_count(1, timeout=8000)
+    # Advance clock to next day WITHOUT changing props.now (it is omitted the whole time).
+    page.evaluate(f"window.__setClockTo({DAY0 + DAY_MS + 3600*1000})")
+    page.click('[data-action="load-cross-day"]')
+    page.wait_for_timeout(300)
+    notice_txt = page.inner_text('[data-cross-day-notice]')
+    assert '跨日线索 0 条' not in notice_txt and '跨日线索 1 条' in notice_txt, f"cross-day next day without props.now failed: {notice_txt}"
+    body_txt = page.inner_text('ul[data-summary-list]')
+    assert '[src:' in body_txt and '线索' in body_txt
+    ok('no props.now: cross-day next-day retrieval finds yesterday source summary after clock advance')
+
+    # --- Clock P1 case 4: same text twice with identical timestamp -> ALREADY_RECORDED idempotent notice (no fake new-card claim) ---
+    page.evaluate(f"window.__freezeClockAt({DAY0 + 100000})")
+    page.evaluate(f"window.__mountF01({{useR14: true, omitNow: true}})")
+    page.wait_for_selector('[data-chat-input]', timeout=8000)
+    page.fill('[data-chat-input]', '用中缅语料训练 8 步')
+    page.click('[data-action="propose"]')
+    expect(page.locator('article[data-proposal-id]')).to_have_count(1, timeout=8000)
+    page.fill('[data-chat-input]', '用中缅语料训练 8 步')
+    page.click('[data-action="propose"]')
+    expect(page.locator('p[data-code="ALREADY_RECORDED"]')).to_be_visible(timeout=5000)
+    assert page.locator('article[data-proposal-id]').count() == 1, 'idempotent repeat added extra cards'
+    notice2 = page.locator('p[data-code="ALREADY_RECORDED"]').inner_text()
+    assert '已生成' not in notice2 and '幂等' in notice2, f"idempotent notice wording wrong (must say 幂等 and not claim 已生成): {notice2}"
+    ok('same text + identical clock: UI reports truthful ALREADY_RECORDED idempotent notice instead of fake new cards')
+
+    # --- Clock P1 case 5: two different same-length texts at different real instants do NOT collide on frozen messageId ---
+    page.evaluate(f"window.__setClockTo({DAY0 + 200000})")
+    page.evaluate(f"window.__mountF01({{useR14: true, omitNow: true}})")
+    page.wait_for_selector('[data-chat-input]', timeout=8000)
+    t1 = '用中缅语料训练 8 步'
+    t2 = '用中缅语料导入 8 步'
+    assert len(t1) == len(t2), f"test precondition equal length strings failed: {len(t1)} vs {len(t2)}"
+    page.evaluate(f"window.__setClockTo({DAY0 + 200000})")
+    page.fill('[data-chat-input]', t1)
+    page.click('[data-action="propose"]')
+    expect(page.locator('article[data-proposal-id]')).to_have_count(1, timeout=8000)
+    page.evaluate(f"window.__setClockTo({DAY0 + 200150})")  # 150ms later, advancing real handler time
+    page.fill('[data-chat-input]', t2)
+    page.click('[data-action="propose"]')
+    expect(page.locator('article[data-proposal-id]')).to_have_count(2, timeout=8000)
+    assert page.locator('p[data-code="MESSAGE_CONFLICT"]').count() == 0, 'different instants collided on MESSAGE_CONFLICT'
+    ok('no props.now: two different same-length texts at different instants create distinct cards without MESSAGE_CONFLICT')
+    page.evaluate('window.__unfreezeClock(); window.__resetClock()')
+
+    # --- Clock/Auth P3 case 6: expiresAt-only auth (revoked=false) disables authBanner AND all write buttons via checkScopeAuth ---
+    now_ms = page.evaluate('Date.now()')
+    page.evaluate(f"window.__mountF01({{useR14: true, omitNow: true, seedText: '用中缅语料训练 8 步', seedTtlMs: 60000}})")
+    page.evaluate(f"window.__patchF01({{auth: {{revoked: false, expiresAt: {now_ms - 5000}}}}})")
+    page.wait_for_timeout(150)
+    expect(page.locator('[data-revoked-banner]')).to_be_visible(timeout=5000)
+    expect(page.locator('[data-r11-chat]')).to_have_attribute('data-auth-blocked', 'true')
+    expect(page.locator('[data-r11-chat]')).to_have_attribute('data-auth-revoked', 'false')  # revoked flag false, blocked via expiresAt
+    banner_txt = page.inner_text('[data-revoked-banner]')
+    assert '过期' in banner_txt and 'AUTH_REVOKED' in banner_txt, f"expiresAt banner text missing expiry/code: {banner_txt}"
+    for sel in ['[data-action="propose"]', '[data-action="manual-submit"]', '[data-action="archive-summary"]', '[data-action="load-cross-day"]', '[data-action="confirm"]']:
+        loc = page.locator(sel)
+        if loc.count() > 0:
+            assert loc.first.is_disabled(), f"{sel} not disabled under expiresAt-only expired auth"
+    assert page.locator('article[data-proposal-id]').count() == 0, 'proposalCardViews must be empty for expired auth'
+    ok('expiresAt-only auth (revoked=false) unifies checkScopeAuth on authBanner and disables all write buttons')
+    page.evaluate(f"window.__mountF01({{useR14: true}})")
+    page.evaluate('window.__resetClock()')
+
 def run_component_assertions(page, expect_r14: bool):
     results = []
 
@@ -198,6 +304,7 @@ def run_component_assertions(page, expect_r14: bool):
     ok('English "and" input produced 2 independent cards in mounted DOM')
 
     run_out_of_order_check(page, ok)
+    run_clock_check(page, ok)
 
     # --- Scenario 2: missing fields, async port rejection never consumes, retry works ---
     page.evaluate(f"window.__mountF01({{useR14: true, now: {DAY0}}})")
@@ -540,7 +647,7 @@ def run_capture(html_path: str, out_dir: str, expect_r14: bool):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--mode', choices=['check', 'test', 'p1', 'capture'], default='test')
+    ap.add_argument('--mode', choices=['check', 'test', 'p1', 'clock', 'capture'], default='test')
     ap.add_argument('--html', default=None)
     ap.add_argument('--out', default=None)
     ap.add_argument('--expect-r14', default='0')
@@ -560,6 +667,18 @@ def main():
     try:
         if args.mode == 'test':
             run_tests(args.html, args.expect_r14 == '1')
+        elif args.mode == 'clock':
+            with sync_playwright() as p:
+                browser, browser_label = launch_browser(p)
+                try:
+                    context = browser.new_context(viewport={"width": 1360, "height": 1060}, locale="zh-CN")
+                    page = open_page(context, args.html)
+                    res = []
+                    run_clock_check(page, lambda name, detail="": res.append({"name": name, "detail": detail}))
+                    context.close()
+                finally:
+                    browser.close()
+            print(json.dumps({"status": "PASS", "assertions": res}, ensure_ascii=False))
         elif args.mode == 'p1':
             with sync_playwright() as p:
                 browser, browser_label = launch_browser(p)

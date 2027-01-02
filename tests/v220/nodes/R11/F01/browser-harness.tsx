@@ -4,6 +4,7 @@ import React from 'react'
 import {createRoot} from 'react-dom/client'
 import type {Root} from 'react-dom/client'
 import {TaskChatPanel} from '../../../../../apps/tally-web/src/features/v220/engineering/r11/chat/TaskChatPanel.tsx'
+import {createChatState,submitChatInput} from '../../../../../packages/tally-engineering-business/src/r11/index.ts'
 import type {AuthContext,TaskPort} from '../../../../../packages/tally-engineering-business/src/r11/index.ts'
 // Virtual module supplied by browser-build.mjs: real verified Domain Elements R14.1 functions or null.
 import {r14InBrowser} from 'virtual:r14-bindings'
@@ -15,6 +16,14 @@ declare global {
 }
 
 const w = window as any
+const realDateNow = Date.now.bind(Date)
+w.__clockOffsetMs = 0
+w.__clockFrozenAt = undefined as number|undefined
+Date.now = () => w.__clockFrozenAt !== undefined ? w.__clockFrozenAt : realDateNow() + (w.__clockOffsetMs || 0)
+w.__freezeClockAt = (ms: number) => { w.__clockFrozenAt = ms }
+w.__unfreezeClock = () => { w.__clockFrozenAt = undefined }
+w.__setClockTo = (targetMs: number) => { w.__clockOffsetMs = targetMs - realDateNow() }
+w.__resetClock = () => { w.__clockOffsetMs = 0 }
 w.__portCalls = []
 w.__portResolveOrder = []
 w.__openTaskCalls = []
@@ -68,7 +77,9 @@ const defaultAuth: AuthContext = {
 }
 
 let root: Root|null = null
-let current = {
+let current: Record<string,any> = {
+  initialState: undefined as any,
+  omitNow: false,
   useR14: true,
   hasR14: r14InBrowser !== null,
   auth: defaultAuth as AuthContext,
@@ -95,7 +106,6 @@ function renderNow() {
     r14: useR ? r14InBrowser : null,
     visibleTasks: current.visibleTasks,
     taskPort: current.taskPortProvided ? taskPort : undefined,
-    now: current.now,
     lang: 'zh',
     onStateChange: (s: any) => {
       w.__lastChatState = JSON.parse(JSON.stringify(s))
@@ -103,6 +113,8 @@ function renderNow() {
     },
     onOpenTask: (id: string) => { w.__openTaskCalls.push(id) },
   }
+  if (!current.omitNow) props.now = current.now
+  if (current.initialState) props.initialState = current.initialState
   root.render(React.createElement(TaskChatPanel as any, props))
 }
 
@@ -114,8 +126,20 @@ w.__mountF01 = (opts: Record<string,unknown> = {}) => {
   w.__lastChatState = null
   w.__portControl = {delayMs: 40,failNext: null,delaysByMatch: {}}
   w.__createdTasks = {}
+  let seeded: any = undefined
+  if (typeof opts.seedTtlMs === 'number') {
+    const baseState = createChatState({projectId: 'p1', versionId: 'v1', timeZone: 'UTC'})
+    seeded = submitChatInput(baseState, {
+      messageId: 'seed-' + Math.floor(realDateNow()).toString(36),
+      text: typeof opts.seedText === 'string' ? opts.seedText : '用中缅语料训练 8 步',
+      now: Date.now(), auth: defaultAuth, r14: opts.useR14 === false ? null : r14InBrowser,
+      ttlMs: opts.seedTtlMs,
+    }).state
+  }
   current = {
     ...current,
+    initialState: seeded ?? (opts.initialState ? opts.initialState : undefined),
+    omitNow: !!opts.omitNow,
     useR14: opts.useR14 !== undefined ? !!opts.useR14 : true,
     auth: opts.auth ? {...defaultAuth,...opts.auth} as AuthContext : {...defaultAuth},
     now: typeof opts.now === 'number' ? opts.now : DAY0,
@@ -131,6 +155,7 @@ w.__mountF01 = (opts: Record<string,unknown> = {}) => {
 
 // Patch props WITHOUT changing mountKey so React updates the existing mounted tree via re-render.
 w.__patchF01 = (patch: Record<string,unknown> = {}) => {
+  if (patch.omitNow !== undefined) current.omitNow = !!patch.omitNow
   if (patch.auth && typeof patch.auth === 'object') current.auth = {...current.auth,...(patch.auth as object)} as AuthContext
   if (patch.useR14 !== undefined) current.useR14 = !!patch.useR14
   if (typeof patch.now === 'number') current.now = patch.now

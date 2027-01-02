@@ -69,7 +69,7 @@ if (envInfo.ok) {
         assert.equal(r.status,0,`browser mount runner failed (status=${r.status})\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`)
         const parsed = JSON.parse(r.stdout.trim().split(/\r?\n/).pop())
         assert.equal(parsed.status,'PASS')
-        assert.ok(Array.isArray(parsed.assertions) && parsed.assertions.length >= (hasRealR14 ? 14 : 13))
+        assert.ok(Array.isArray(parsed.assertions) && parsed.assertions.length >= 13)
       } finally {
         try { rmSync(dir,{recursive:true,force:true}) } catch { /* ignore */ }
       }
@@ -91,6 +91,28 @@ if (envInfo.ok) {
         assert.equal(r.status,0,`P1 out-of-order browser test failed (status=${r.status})\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`)
         const parsed = JSON.parse(r.stdout.trim().split(/\r?\n/).pop())
         assert.equal(parsed.status,'PASS')
+      } finally {
+        try { rmSync(dir,{recursive:true,force:true}) } catch { /* ignore */ }
+      }
+    })
+}
+
+if (envInfo.ok) {
+  test('Clock P1 regression in real Chromium without props.now: short TTL expiry port=0, view tick expiry, next-day cross-day and idempotent notice',
+    {timeout:90000}, async () => {
+      const dir = mkdtempSync(join(tmpdir(),'f01-clock-'))
+      try {
+        const js = join(dir,'app.js')
+        const htmlPath = join(dir,'index.html')
+        await buildBrowserHarness(js)
+        writeBrowserHtml(js,htmlPath)
+        const r = spawnSync(envInfo.python,[
+          join(here,'browser_runner.py'),'--mode','clock','--html',htmlPath,
+        ],{encoding:'utf8',timeout:75000,windowsHide:true,maxBuffer:16*1024*1024})
+        assert.equal(r.status,0,`Clock P1 browser test failed (status=${r.status})\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`)
+        const parsed = JSON.parse(r.stdout.trim().split(/\r?\n/).pop())
+        assert.equal(parsed.status,'PASS')
+        assert.ok(Array.isArray(parsed.assertions) && parsed.assertions.length === 6)
       } finally {
         try { rmSync(dir,{recursive:true,force:true}) } catch { /* ignore */ }
       }

@@ -29,14 +29,22 @@ export function capabilityBanner(cap: R14CapabilityReport, lang: Lang = 'zh'): {
   }
 }
 
-export function authBanner(auth: AuthContext|undefined, lang: Lang = 'zh'): {revoked:boolean,text:string} {
-  const revoked = !auth || auth.revoked === true
+export function authBanner(
+  auth: AuthContext|undefined, langOrNow: Lang|number = 'zh', nowArg?: number,
+): {revoked:boolean,code:string,text:string} {
+  const lang: Lang = typeof langOrNow === 'number' ? 'zh' : langOrNow
+  const now = typeof langOrNow === 'number' ? langOrNow : (nowArg ?? Date.now())
+  const projectId = Array.isArray(auth?.projectIds) && auth.projectIds.length > 0 ? auth.projectIds[0]! : ''
+  // Unified via checkScopeAuth: covers auth.revoked, auth.expiresAt <= now, invalid grant triple and scope.
+  const check = checkScopeAuth(auth, projectId, auth?.versionId ?? '', now)
+  const revoked = !check.ok
   return {
     revoked,
+    code: check.ok ? 'OK' : check.code,
     text: revoked
       ? (lang === 'zh'
-          ? '授权已撤销或缺失：所有提议确认、字段修改、手动创建、摘要归档、撤回与记忆检索均已停用。'
-          : 'Authorization revoked or missing: proposal confirmation, field edits, manual creation, summary archive/withdraw and memory retrieval are all disabled.')
+          ? `授权已撤销、已过期或已失效（${check.code}）：所有提议确认、字段修改、手动创建、摘要归档、撤回与记忆检索均已停用。`
+          : `Authorization revoked, expired or invalid (${check.code}): proposal confirmation, field edits, manual creation, summary archive/withdraw and memory retrieval are all disabled.`)
       : (lang === 'zh' ? '授权有效' : 'Authorization valid'),
   }
 }

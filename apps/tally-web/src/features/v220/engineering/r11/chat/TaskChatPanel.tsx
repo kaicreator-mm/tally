@@ -2,7 +2,7 @@ import {useRef,useState,useEffect} from 'react'
 import {
   PROPOSAL_TEMPLATES,inspectR14Capability,createChatState,
   submitChatInput,fillProposalFields,confirmProposal,createManualProposal,
-  archiveDailySummary,withdrawSummary,continueCrossDay,listDailySummaries,
+  archiveDailySummary,withdrawSummary,continueCrossDay,listDailySummaries,checkScopeAuth,
 } from '../../../../../../../../packages/tally-engineering-business/src/r11/index.ts'
 import type {
   AuthContext,ChatState,DailySummary,R14Bindings,TaskPort,TemplateId,VisibleTask,
@@ -55,10 +55,12 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
   const authRef = useRef(props.auth)
   authRef.current = props.auth
 
-  const fallbackNowRef = useRef(Date.now())
-  const now = props.now ?? fallbackNowRef.current
-  const nowRef = useRef(now)
-  nowRef.current = now
+  // Never freeze the clock at mount: handlers read propsNowRef.current ?? Date.now() at execution instant,
+  // and the view uses a ticking clock when props.now is omitted so expiry status refreshes over time.
+  const propsNowRef = useRef(props.now)
+  propsNowRef.current = props.now
+  const [tickNow, setTickNow] = useState<number>(() => Date.now())
+  const now = props.now ?? tickNow
 
   const [draftText, setDraftText] = useState('')
   const [fieldDrafts, setFieldDrafts] = useState<Record<string,Record<string,string>>>({})
@@ -78,6 +80,14 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
     props.onStateChange?.(state)
   }, [state, props.onStateChange])
 
+  useEffect(() => {
+    if (props.now !== undefined) return
+    const update = () => setTickNow(Date.now())
+    update()
+    const id = setInterval(update, 50)
+    return () => clearInterval(id)
+  }, [props.now])
+
   const authKey = authKeyOf(props.auth)
   useEffect(() => {
     setCrossDaySummaries([])
@@ -96,6 +106,12 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
       stateRef.current = next
       return next
     })
+    if (propsNowRef.current === undefined) setTickNow(Date.now())
+  }
+
+  function checkHandlerAuth(ts: number): {ok:boolean,code?:string} {
+    const c = checkScopeAuth(authRef.current,stateRef.current.projectId,stateRef.current.versionId,ts)
+    return c.ok ? {ok:true} : {ok:false,code:c.code}
   }
 
   function setBusyFlag(key: string, value: boolean) {
@@ -106,7 +122,12 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
 
   const capability = inspectR14Capability(props.r14)
   const banner = capabilityBanner(capability,lang)
-  const aBanner = authBanner(props.auth,lang)
+  const scopeAuthView = checkScopeAuth(props.auth,state.projectId,state.versionId,now)
+  const authBlocked = !scopeAuthView.ok
+  const aBanner = authBanner(props.auth,lang,now)
+  const authBlockedText = aBanner.revoked
+    ? aBanner.text
+    : `授权已撤销、已过期或已失效（${!scopeAuthView.ok ? scopeAuthView.code : 'AUTH_DENIED'}）：所有写操作与记忆检索均已停用。`
   const cards = proposalCardViews(state,{auth: props.auth,now},lang)
   const manualFields = manualEntryFields(manualTemplate,manualDraft,lang)
   const todayList = listDailySummaries(state,{now,auth: props.auth,r14: props.r14})
@@ -129,9 +150,10 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
   }
 
   function sendChat() {
-    if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
+    const ts = propsNowRef.current ?? Date.now()
+    const authChk = checkHandlerAuth(ts)
+    if (!authChk.ok) { report(false,authChk.code ?? 'AUTH_REVOKED'); return }
     if (!draftText.trim()) return
-    const ts = nowRef.current
     const base = stateRef.current
     const auditFrom = base.audit.length
     const msgId = 'ui-' + ts.toString(36) + '-' + draftText.length.toString(36) + '-' + Math.abs(hashText(draftText)).toString(36)
@@ -140,6 +162,11 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
       text: draftText.trim(),now:ts,auth: authRef.current,r14: props.r14,visibleTasks: props.visibleTasks,
     })
     if (res.ok) {
+      if (res.code === 'ALREADY_RECORDED') {
+        // Idempotent replay: never claim new cards were generated.
+        report(true,'ALREADY_RECORDED',t('相同消息已提交，幂等去重（未新增待确认卡，也不重复执行）。','Same message already submitted (idempotent dedupe: no new cards added).'))
+        return
+      }
       commitMerged(latest => mergeAppendOutcome(latest,res.state,auditFrom))
       setDraftText('')
       report(true,res.r14Connected ? 'CARDS_PROPOSED_R14' : 'CARDS_PROPOSED_PARTIAL_NO_R14',
@@ -163,7 +190,9 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
   function applyFields(proposalId: string, templateId: TemplateId) {
     const bKey = 'fill:'+proposalId
     if (busyRef.current[bKey]) return
-    if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
+    const ts = propsNowRef.current ?? Date.now()
+    const authChk = checkHandlerAuth(ts)
+    if (!authChk.ok) { report(false,authChk.code ?? 'AUTH_REVOKED'); return }
     setBusyFlag(bKey,true)
     try {
       const base = stateRef.current
@@ -176,7 +205,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
         patch[f.name] = f.schema.type === 'integer' ? Number(raw) : raw
       }
       const res = fillProposalFields(base,{
-        proposalId,patch,now:nowRef.current,auth: authRef.current,r14: props.r14,
+        proposalId,patch,now:ts,auth: authRef.current,r14: props.r14,
       })
       if (res.ok) {
         commitMerged(latest => mergeProposalOutcome(latest,res.state,proposalId,auditFrom))
@@ -197,7 +226,9 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
 
     const run = (async () => {
       const bKey = 'confirm:'+proposalId
-      if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
+      const ts = propsNowRef.current ?? Date.now()
+      const authChk = checkHandlerAuth(ts)
+      if (!authChk.ok) { report(false,authChk.code ?? 'AUTH_REVOKED'); return }
       if (!props.taskPort) { report(false,'TASK_PORT_REQUIRED'); return }
       setBusyFlag(bKey,true)
       const authKeyAtStart = authKeyOf(authRef.current)
@@ -205,7 +236,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
         const base = stateRef.current
         const auditFrom = base.audit.length
         const res = await confirmProposal(base,{
-          proposalId,now:nowRef.current,auth: authRef.current,r14: props.r14,
+          proposalId,now:ts,auth: authRef.current,r14: props.r14,
           visibleTasks: props.visibleTasks,taskPort: props.taskPort,
         })
         // Rebase onto latest stateRef.current / functional setState by proposalId.
@@ -244,7 +275,9 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
 
   function submitManual(e: {preventDefault:()=>void}) {
     e.preventDefault()
-    if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
+    const ts = propsNowRef.current ?? Date.now()
+    const authChk = checkHandlerAuth(ts)
+    if (!authChk.ok) { report(false,authChk.code ?? 'AUTH_REVOKED'); return }
     const base = stateRef.current
     const auditFrom = base.audit.length
     const fields: Record<string,unknown> = {}
@@ -253,7 +286,6 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
       if (raw === undefined || raw === '') continue
       fields[f.name] = f.type === 'integer' ? Number(raw) : raw
     }
-    const ts = nowRef.current
     const res = createManualProposal(base,{
       entryId: 'manual-form-' + ts.toString(36) + '-' + Math.abs(hashText(JSON.stringify(fields))).toString(36),
       templateId: manualTemplate,fields,now:ts,auth: authRef.current,r14: props.r14,
@@ -266,16 +298,21 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
   }
 
   function archiveToday() {
-    if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
+    const ts = propsNowRef.current ?? Date.now()
+    const authChk = checkHandlerAuth(ts)
+    if (!authChk.ok) { report(false,authChk.code ?? 'AUTH_REVOKED'); return }
     const base = stateRef.current
     const auditFrom = base.audit.length
-    const res = archiveDailySummary(base,{now:nowRef.current,auth:authRef.current,r14:props.r14})
+    const res = archiveDailySummary(base,{now:ts,auth:authRef.current,r14:props.r14})
     if (res.ok) { commitMerged(latest => mergeSummaryOutcome(latest,res.state,auditFrom)); report(true,'SUMMARY_ARCHIVED') }
     else report(false,res.code)
   }
 
   function loadCrossDay() {
-    const res = continueCrossDay(stateRef.current,{now:nowRef.current,auth:authRef.current,r14:props.r14})
+    const ts = propsNowRef.current ?? Date.now()
+    const authChk = checkHandlerAuth(ts)
+    if (!authChk.ok) { report(false,authChk.code ?? 'AUTH_REVOKED'); return }
+    const res = continueCrossDay(stateRef.current,{now:ts,auth:authRef.current,r14:props.r14})
     if (res.ok) {
       setCrossDaySummaries(res.summaries)
       setCrossDayNotice(t(`跨日线索 ${res.summaries.length} 条（已重新核对授权）`,`Cross-day clues: ${res.summaries.length} (authorization re-checked)`))
@@ -287,17 +324,19 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
   }
 
   function withdraw(summaryId: string) {
-    if (authRef.current.revoked) { report(false,'AUTH_REVOKED'); return }
+    const ts = propsNowRef.current ?? Date.now()
+    const authChk = checkHandlerAuth(ts)
+    if (!authChk.ok) { report(false,authChk.code ?? 'AUTH_REVOKED'); return }
     const base = stateRef.current
     const auditFrom = base.audit.length
-    const res = withdrawSummary(base,{summaryId,now:nowRef.current,auth:authRef.current})
+    const res = withdrawSummary(base,{summaryId,now:ts,auth:authRef.current})
     if (res.ok) { commitMerged(latest => mergeSummaryOutcome(latest,res.state,auditFrom)); report(true,'SUMMARY_WITHDRAWN') }
     else report(false,res.code)
   }
 
   return (
     <section data-r11-chat="true" data-r14-completion={capability.completion}
-      data-auth-revoked={props.auth.revoked ? 'true' : 'false'} style={{display:'grid',gap:14,padding:12,fontFamily:'sans-serif'}}>
+      data-auth-revoked={props.auth.revoked ? 'true' : 'false'} data-auth-blocked={authBlocked ? 'true' : 'false'} style={{display:'grid',gap:14,padding:12,fontFamily:'sans-serif'}}>
       <div role="status" data-tone={banner.tone} data-badge={banner.badge} data-capability-banner="true"
         style={{padding:'8px 12px',borderRadius:6,background:banner.tone==='ok'?'#ecfdf3':'#fff8e6',border:'1px solid '+(banner.tone==='ok'?'#86efac':'#facc15')}}>
         <strong>{banner.badge}</strong>
@@ -305,10 +344,10 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
         <small>{t('组件版本：','Component version: ')}{capability.componentVersion} · pin {capability.pin.commit.slice(0,12)}</small>
       </div>
 
-      {aBanner.revoked && (
+      {authBlocked && (
         <div role="alert" data-revoked-banner="true"
           style={{padding:'8px 12px',borderRadius:6,background:'#fef2f2',border:'1px solid #f87171',color:'#991b1b'}}>
-          {aBanner.text}
+          {authBlockedText}
         </div>
       )}
 
@@ -320,10 +359,10 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
           value={draftText}
           placeholder={t('例如：用中缅语料训练 8 步，导入 MM-Dict 作为 FIT','e.g. Train 8 steps on zh-my data and import MM-Dict as FIT')}
           onChange={e => setDraftText(e.target.value)}
-          disabled={props.auth.revoked}
+          disabled={authBlocked}
           style={{flex:1}}
         />
-        <button type="button" data-action="propose" onClick={sendChat} disabled={props.auth.revoked || !draftText.trim()}>
+        <button type="button" data-action="propose" onClick={sendChat} disabled={authBlocked || !draftText.trim()}>
           {t('生成待确认提议','Propose tasks')}
         </button>
       </div>
@@ -357,7 +396,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
                           name={c.proposalId+':'+f.name}
                           data-field={f.name}
                           value={draft[f.name] ?? ''}
-                          disabled={!c.fieldsEditable || busy || props.auth.revoked}
+                          disabled={!c.fieldsEditable || busy || authBlocked}
                           onChange={e => setFieldDrafts(prev => ({...prev,[c.proposalId]:{...(prev[c.proposalId]??{}),[f.name]:e.target.value}}))}
                         >
                           <option value="">{t('请选择','Select')}</option>
@@ -369,7 +408,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
                           data-field={f.name}
                           type={PROPOSAL_TEMPLATES[c.templateId].fields.find(x=>x.name===f.name)?.schema.type === 'integer' ? 'number' : 'text'}
                           value={draft[f.name] ?? ''}
-                          disabled={!c.fieldsEditable || busy || props.auth.revoked}
+                          disabled={!c.fieldsEditable || busy || authBlocked}
                           onChange={e => setFieldDrafts(prev => ({...prev,[c.proposalId]:{...(prev[c.proposalId]??{}),[f.name]:e.target.value}}))}
                         />
                       )}
@@ -379,14 +418,14 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
               )}
               <div style={{display:'flex',gap:8,marginTop:8,alignItems:'center',flexWrap:'wrap'}}>
                 {c.effectiveStatus === 'pending' && c.action === 'CREATE' && (
-                  <button type="button" data-action="fill" disabled={busy || props.auth.revoked} onClick={() => applyFields(c.proposalId,c.templateId)}>
+                  <button type="button" data-action="fill" disabled={busy || authBlocked} onClick={() => applyFields(c.proposalId,c.templateId)}>
                     {t('补全字段','Save fields')}
                   </button>
                 )}
                 <button
                   type="button"
                   data-action="confirm"
-                  disabled={c.confirmDisabled || busy || props.auth.revoked}
+                  disabled={c.confirmDisabled || busy || authBlocked}
                   onClick={() => { void confirmCard(c.proposalId) }}
                 >{busy ? t('处理中…','Working…') : t('确认并打开 Task','Confirm & open Task')}</button>
                 {c.confirmReason && <small data-confirm-reason>{c.confirmReason}</small>}
@@ -401,7 +440,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
         <form onSubmit={submitManual} style={{display:'grid',gap:8}}>
           <label>
             {t('模板','Template')}
-            <select data-manual-template="true" value={manualTemplate} disabled={props.auth.revoked}
+            <select data-manual-template="true" value={manualTemplate} disabled={authBlocked}
               onChange={e => {setManualTemplate(e.target.value as TemplateId);setManualDraft({})}}>
               <option value="train">{PROPOSAL_TEMPLATES.train.label[lang]}</option>
               <option value="intake">{PROPOSAL_TEMPLATES.intake.label[lang]}</option>
@@ -412,28 +451,28 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
             <label key={f.name}>
               {f.label}{f.required ? ' *' : ''}
               {f.options ? (
-                <select data-manual-field={f.name} name={'manual-'+f.name} value={manualDraft[f.name] ?? ''} disabled={props.auth.revoked}
+                <select data-manual-field={f.name} name={'manual-'+f.name} value={manualDraft[f.name] ?? ''} disabled={authBlocked}
                   onChange={e => setManualDraft(prev => ({...prev,[f.name]:e.target.value}))}>
                   <option value="">{t('请选择','Select')}</option>
                   {f.options.map(o => <option key={o} value={o}>{o}</option>)}
                 </select>
               ) : (
-                <input data-manual-field={f.name} name={'manual-'+f.name} value={manualDraft[f.name] ?? ''} disabled={props.auth.revoked}
+                <input data-manual-field={f.name} name={'manual-'+f.name} value={manualDraft[f.name] ?? ''} disabled={authBlocked}
                   onChange={e => setManualDraft(prev => ({...prev,[f.name]:e.target.value}))} />
               )}
             </label>
           ))}
-          <button type="submit" data-action="manual-submit" disabled={props.auth.revoked}>{t('创建手动待确认卡','Create manual pending card')}</button>
+          <button type="submit" data-action="manual-submit" disabled={authBlocked}>{t('创建手动待确认卡','Create manual pending card')}</button>
         </form>
       </section>
 
       <section data-daily-memory="true">
         <h4>{t('按日来源摘要与跨日线索','Daily source-attributed summaries & cross-day clues')}</h4>
         <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-          <button type="button" data-action="archive-summary" disabled={props.auth.revoked} onClick={archiveToday}>
+          <button type="button" data-action="archive-summary" disabled={authBlocked} onClick={archiveToday}>
             {t('归档今日摘要','Archive today summary')}
           </button>
-          <button type="button" data-action="load-cross-day" disabled={props.auth.revoked} onClick={loadCrossDay}>
+          <button type="button" data-action="load-cross-day" disabled={authBlocked} onClick={loadCrossDay}>
             {t('读取跨日线索','Load cross-day clues')}
           </button>
           {crossDayNotice && <small data-cross-day-notice="true">{crossDayNotice}</small>}
@@ -446,7 +485,7 @@ export function TaskChatPanel(props: TaskChatPanelProps) {
               <small>{s.clueNotice}</small>
               <pre style={{whiteSpace:'pre-wrap',fontSize:12}}>{s.text}</pre>
               {s.canWithdraw && (
-                <button type="button" data-action="withdraw-summary" disabled={props.auth.revoked} onClick={() => withdraw(s.summaryId)}>
+                <button type="button" data-action="withdraw-summary" disabled={authBlocked} onClick={() => withdraw(s.summaryId)}>
                   {t('撤回摘要','Withdraw summary')}
                 </button>
               )}

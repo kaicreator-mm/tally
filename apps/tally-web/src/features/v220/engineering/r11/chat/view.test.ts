@@ -4,7 +4,7 @@ import {
   createChatState,submitChatInput,fillProposalFields,inspectR14Capability,confirmProposal,listProjectProposals,
 } from '../../../../../../../../packages/tally-engineering-business/src/r11/index.ts'
 import {
-  capabilityBanner,proposalCardViews,manualEntryFields,dailySummaryViews,mergeProposalOutcome,
+  capabilityBanner,authBanner,proposalCardViews,manualEntryFields,dailySummaryViews,mergeProposalOutcome,
 } from './view.ts'
 
 const T0 = Date.parse('2026-03-01T02:00:00.000Z')
@@ -127,4 +127,17 @@ test('mergeProposalOutcome rebases out-of-order sibling confirmations idempotent
   assert.equal(again.audit.length,afterAB.audit.length,'audit merge idempotent')
   assert.equal(portA.calls.length,1)
   assert.equal(portB.calls.length,1)
+})
+
+test('authBanner with expiresAt-only expired auth (revoked false/undefined) goes through checkScopeAuth and reports blocked', () => {
+  // Explicit now provided as 3rd arg or object/number forms must be supported or standard (lang, now).
+  const expiredAuth = {...auth,revoked:false,expiresAt:T0+5}
+  const b1 = authBanner(expiredAuth,'zh',T0+10)
+  assert.equal(b1.revoked,true,'authBanner with expiresAt <= now must report revoked/blocked true via checkScopeAuth')
+  assert.ok(b1.text.includes('过期'),'banner text mentions expiry for expiresAt-only')
+  // Two-arg call uses current wall time when expiresAt is compared to Date.now().
+  const b2 = authBanner({...auth,revoked:undefined,expiresAt:Date.now()-1000},'zh')
+  assert.equal(b2.revoked,true,'2-arg authBanner also checks expiresAt against current time')
+  const okB = authBanner(auth,'zh',T0+10)
+  assert.equal(okB.revoked,false,'valid auth within expiresAt is not blocked')
 })
