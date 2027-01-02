@@ -1,0 +1,50 @@
+pack_id: tally-v220-r11-f01-1d83adcc
+task_id: R11-F01
+issue: 793
+repository: kaicreator-mm/tally
+version: v2.2.0
+base_sha: 796109fbe8d65eca8878c380c81cccf7c06eba9b
+base_tree: fa06378dcac8e41396494f5b4140bbe2fc0ef622
+source_sha: 1d83adccba078eb73dc164f37d2b2b9df2fc0036
+source_tree: c1c0bcadb6950ec74f1e21c22469d5df5ae49e55
+prior_review_fails:
+- round: 1
+  source_sha: 4791d937dfec3cfe2f9965ade6209c39f9fe4ea3
+  head_sha: cd6733f5804a72a059e12a2da8717576b92f709f
+- round: 2
+  source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+  head_sha: fe80711bf3b11002b615e9363ab185cdc031cb35
+- round: 3
+  source_sha: f2a76b5089b3250601feb682b8536e6013605331
+  head_sha: 320b5e84cd7c176248aca5ba3e57e656c96c1c39
+prior_review_fail_preservation: ../REVIEW_HISTORY.md
+task_pack_ref: https://github.com/kaicreator-mm/tally/blob/4c8ea5232470689b2f9a63b90498ebef2bba843b/docs/versions/v2.2.0/r11/L3.md#r11-f01
+branch: task/tally-i793-r11-f01-k3
+pr: 805
+integration_target: version/v2.2.0
+agent_freedom: F1_BOUNDED_IMPLEMENTATION
+pinned_standard_revision: 2c395c55569fe2edf3f4135f12d3d069e526d0b7
+ads_version: 4.18.0
+r14_1_commit: 56fd42b0203c93d3543e8453c462e7eb2dfd6a79
+r14_1_package_version: 0.1.0-alpha.12
+r14_1_closure_module_count: 9
+dispatch_id: tally-v220-r11-f01-builder-20270102-k3
+claim_ref: https://github.com/kaicreator-mm/tally/issues/793#issuecomment-8297583055
+generated_by: zcode:tally-r11-f01-builder-k3
+generated_at: '2027-01-02T05:47:55Z'
+round: 4
+material_paths:
+- apps/tally-web/src/features/v220/engineering/r11/chat/
+- packages/tally-engineering-business/src/r11/
+- tests/v220/nodes/R11/F01/
+- docs/versions/v2.2.0/r11/evidence/F01/
+core_artifacts:
+- MANIFEST.yaml
+- EXECUTION_CONTRACT.md
+- TEST_MATRIX.yaml
+- FAILURE_MATRIX.yaml
+- IMPLEMENTATION_MAP.md
+- REVIEW_CHECKLIST.md
+retention: durable
+package_excluded: true
+pack_state_at_generation: PACK_CURRENT

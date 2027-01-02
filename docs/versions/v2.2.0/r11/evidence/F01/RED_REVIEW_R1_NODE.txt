@@ -1,0 +1,606 @@
+context=Round-2 remediation RED after Round-1 independent review FAIL (before business/web code remediation)
+exit_code=1
+command=node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+node=v24.21.0
+note=27 new review counterexample tests failed on assertions against Round-1 code (43 passed, 27 failed, 0 skipped). Original Round-1 review FAIL text is preserved in REVIEW_HISTORY.md.
+
+✔ localDateOf partitions by explicit IANA timeZone, not server-local clock (42.757ms)
+✔ [manual-fallback] cross-day continuation finds yesterday's clues and unfinished pending work with provenance (17.9302ms)
+✔ [manual-fallback] revoked authorization immediately invalidates pending cards and blocks memory retrieval (4.2813ms)
+✔ [manual-fallback] switching grant epoch (after revoke/re-auth) never reuses old authorization or old-epoch summaries (8.6315ms)
+✔ [manual-fallback] project isolation and version switch never mix cards or memory (7.6614ms)
+✔ [manual-fallback] source revocation and summary withdrawal remove clues and block source proposals (5.2256ms)
+✔ [manual-fallback] withdrawSummary is idempotent for owner and removes summary from retrieval (2.7931ms)
+✔ [manual-fallback] re-archiving a day supersedes its previous summary version (no duplicate clues) (4.2292ms)
+✔ [real R14.1] cross-day continuation finds yesterday's clues and unfinished pending work with provenance (21.6984ms)
+✔ [real R14.1] revoked authorization immediately invalidates pending cards and blocks memory retrieval (2.7307ms)
+✔ [real R14.1] switching grant epoch (after revoke/re-auth) never reuses old authorization or old-epoch summaries (7.8817ms)
+✔ [real R14.1] project isolation and version switch never mix cards or memory (10.7586ms)
+✔ [real R14.1] source revocation and summary withdrawal remove clues and block source proposals (2.8881ms)
+✔ [real R14.1] withdrawSummary is idempotent for owner and removes summary from retrieval (3.4832ms)
+✔ [real R14.1] re-archiving a day supersedes its previous summary version (no duplicate clues) (4.7906ms)
+✔ timeZone partition is part of summary identity (same instant, different timeZone -> distinct partitions) (2.5255ms)
+✔ [manual-fallback (no R14)] two intents in one input produce two independent pending cards (9.6622ms)
+✔ [manual-fallback (no R14)] editing one card never mutates the sibling card; duplicate confirm opens only its own Task once (6.1157ms)
+✔ [manual-fallback (no R14)] missing key fields block confirm until filled (2.7592ms)
+✔ [manual-fallback (no R14)] forbidden / unknown fields (token, role, approved, execute) are rejected atomically (2.3224ms)
+✔ [manual-fallback (no R14)] expired proposal is never dispatched, even if clock moves back or fields are filled later (1.7427ms)
+✔ [manual-fallback (no R14)] continue/open intent opens the original Task identity, never duplicates it (2.7429ms)
+✔ [manual-fallback (no R14)] invisible (unauthorized) target is never opened or replaced by a new task (0.9864ms)
+✔ [manual-fallback (no R14)] deterministic manual entry is always available, idempotent and confirmation-gated (2.2501ms)
+✔ [manual-fallback (no R14)] re-submitting identical messageId is idempotent and never duplicates cards (1.2505ms)
+✔ [real R14.1 @56fd42b0] two intents in one input produce two independent pending cards (11.0376ms)
+✔ [real R14.1 @56fd42b0] editing one card never mutates the sibling card; duplicate confirm opens only its own Task once (15.5703ms)
+✔ [real R14.1 @56fd42b0] missing key fields block confirm until filled (11.0894ms)
+✔ [real R14.1 @56fd42b0] forbidden / unknown fields (token, role, approved, execute) are rejected atomically (8.506ms)
+✔ [real R14.1 @56fd42b0] expired proposal is never dispatched, even if clock moves back or fields are filled later (1.0483ms)
+✔ [real R14.1 @56fd42b0] continue/open intent opens the original Task identity, never duplicates it (2.3003ms)
+✔ [real R14.1 @56fd42b0] invisible (unauthorized) target is never opened or replaced by a new task (1.0073ms)
+✔ [real R14.1 @56fd42b0] deterministic manual entry is always available, idempotent and confirmation-gated (4.283ms)
+✔ [real R14.1 @56fd42b0] re-submitting identical messageId is idempotent and never duplicates cards (0.9427ms)
+✔ manual entry fallback works and reports PARTIAL_NO_R14 without R14 bindings (0.9465ms)
+✖ R14 9-module transitive closure is declared and all 9 digests are pinned (2.5555ms)
+✖ all nine closure digests are mandatory: missing map, missing single dep or tampered dep all reject connection (10.5688ms)
+✖ each of the six capabilities individually failing behavior rejects connected=true (11.2222ms)
+✖ cache non-penetration: mutating returned report or mutating bindings after first success cannot poison later calls (9.026ms)
+✖ planMemory runtime throw or malformed result fails closed and NEVER reports connected=true (57.822ms)
+✔ R14.1 pin is the exact Domain Elements implementation commit from L2/README (3.2126ms)
+✔ no R14 bindings -> explicit PARTIAL_NO_R14 (never silently reported as full) (5.3712ms)
+✔ missing one required R14 export -> PARTIAL_NO_R14 with named missing capability (1.2334ms)
+✔ wrong R14 commit pin is rejected even if all function names exist (0.514ms)
+✔ mismatched module digest is rejected (tampered or unverified R14 source) (0.4097ms)
+✔ lookalike stub functions that fail behavioral probes are not treated as R14 (0.8761ms)
+✔ manual entry remains available and deterministic while R14 capability is partial (2.3357ms)
+✔ real Domain Elements R14.1 @56fd42b0 passes all capability and behavioral probes (38.8724ms)
+✖ [review1][manual] Chinese comma separates two intents into two independent cards (9.0616ms)
+✖ [review1][manual] English 'and' separates two intents into two independent cards (1.7203ms)
+✖ [review1][real R14.1] Chinese comma separates two intents into two independent cards (9.8843ms)
+✖ [review1][real R14.1] English 'and' separates two intents into two independent cards (1.2573ms)
+✖ [review2][manual] revokeSourceRef rejects cross-user, cross-grant and nonexistent source revocation (33.7417ms)
+✖ [review2][manual] archiveDailySummary never mixes or supersedes across grants; cross-grant re-archive forbidden (5.663ms)
+✖ [review2][manual] continueCrossDay returns empty/partial-safe data only for exact caller user+grant triple (5.1921ms)
+✖ [review2][real R14.1] revokeSourceRef rejects cross-user, cross-grant and nonexistent source revocation (1.6078ms)
+✖ [review2][real R14.1] archiveDailySummary never mixes or supersedes across grants; cross-grant re-archive forbidden (4.5629ms)
+✖ [review2][real R14.1] continueCrossDay returns empty/partial-safe data only for exact caller user+grant triple (5.1547ms)
+✖ [review4] switching R14 -> manual -> R14 keeps values/r14Doc deep-equal and connection flags truthful (2.2203ms)
+✖ [review4] card created manually then confirmed under R14 opens with values sync; confirm in manual reports manual (1.4349ms)
+✖ [review5][manual] confirmProposal returns a Promise and without real taskPort never fabricates TASK_CREATED or consumes (1.0988ms)
+✖ [review5][manual] async port resolution is awaited before consuming; async rejection never consumes and retry works (1.1122ms)
+✖ [review5][manual] sync TaskPort functions still work via await and OPEN_EXISTING requires openExisting port (2.3007ms)
+✖ [review5][real R14.1] confirmProposal returns a Promise and without real taskPort never fabricates TASK_CREATED or consumes (3.4541ms)
+✖ [review5][real R14.1] async port resolution is awaited before consuming; async rejection never consumes and retry works (2.1136ms)
+✖ [review5][real R14.1] sync TaskPort functions still work via await and OPEN_EXISTING requires openExisting port (3.8297ms)
+✖ [open-existing][manual] visibility re-checked at confirm and receipt carries real target phase/status (1.2466ms)
+✖ [open-existing][real R14.1] visibility re-checked at confirm and receipt carries real target phase/status (0.9828ms)
+✖ [NaN-time] NaN, Infinity and non-integer now rejected everywhere with state unchanged (1.2053ms)
+✖ [collision] messageId scoped by user/project/version; manual entryIds cannot collide with chat revocation or types (1.2388ms)
+ℹ Error: Test "[review5][manual] async port resolution is awaited before consuming; async rejection never consumes and retry works" at tests\v220\nodes\R11\F01\review-regressions.test.mjs:270:3 generated asynchronous activity after the test ended. This activity created the error "Error: BACKEND_TIMEOUT" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ Error: Test "[review5][real R14.1] async port resolution is awaited before consuming; async rejection never consumes and retry works" at tests\v220\nodes\R11\F01\review-regressions.test.mjs:270:3 generated asynchronous activity after the test ended. This activity created the error "Error: BACKEND_TIMEOUT" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+ℹ tests 70
+ℹ suites 0
+ℹ pass 43
+ℹ fail 27
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 671.2745
+
+✖ failing tests:
+
+test at tests\v220\nodes\R11\F01\r14-adversarial.test.mjs:23:1
+✖ R14 9-module transitive closure is declared and all 9 digests are pinned (2.5555ms)
+  AssertionError [ERR_ASSERTION]: R14_CLOSURE_FILES must be exported
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/r14-adversarial.test.mjs:24:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\r14-adversarial.test.mjs:35:1
+✖ all nine closure digests are mandatory: missing map, missing single dep or tampered dep all reject connection (10.5688ms)
+  AssertionError [ERR_ASSERTION]: missing digests must fail closed
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/r14-adversarial.test.mjs:41:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\r14-adversarial.test.mjs:62:3
+✖ each of the six capabilities individually failing behavior rejects connected=true (11.2222ms)
+  AssertionError [ERR_ASSERTION]: mutant planMemory must not be reported connected
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/r14-adversarial.test.mjs:76:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\r14-adversarial.test.mjs:92:3
+✖ cache non-penetration: mutating returned report or mutating bindings after first success cannot poison later calls (9.026ms)
+  AssertionError [ERR_ASSERTION]: mutating cached bindings object must invalidate cached verdict
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/r14-adversarial.test.mjs:105:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\r14-adversarial.test.mjs:125:3
+✖ planMemory runtime throw or malformed result fails closed and NEVER reports connected=true (57.822ms)
+  AssertionError [ERR_ASSERTION]: listDailySummaries must NOT report r14Connected=true when planMemory failed
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/r14-adversarial.test.mjs:149:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:23:3
+✖ [review1][manual] Chinese comma separates two intents into two independent cards (9.0616ms)
+  AssertionError [ERR_ASSERTION]: expected 2 cards from Chinese comma input, got 1
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:29:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:36:3
+✖ [review1][manual] English 'and' separates two intents into two independent cards (1.7203ms)
+  AssertionError [ERR_ASSERTION]: expected 2 cards from English 'and' input, got 1
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:23:3
+✖ [review1][real R14.1] Chinese comma separates two intents into two independent cards (9.8843ms)
+  AssertionError [ERR_ASSERTION]: expected 2 cards from Chinese comma input, got 1
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:29:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:36:3
+✖ [review1][real R14.1] English 'and' separates two intents into two independent cards (1.2573ms)
+  AssertionError [ERR_ASSERTION]: expected 2 cards from English 'and' input, got 1
+
+  1 !== 2
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:60:3
+✖ [review2][manual] revokeSourceRef rejects cross-user, cross-grant and nonexistent source revocation (33.7417ms)
+  AssertionError [ERR_ASSERTION]: cross-user revocation must be denied
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:74:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:105:3
+✖ [review2][manual] archiveDailySummary never mixes or supersedes across grants; cross-grant re-archive forbidden (5.663ms)
+  AssertionError [ERR_ASSERTION]: cross-grant re-archival of an already archived day must be forbidden
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:119:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:150:3
+✖ [review2][manual] continueCrossDay returns empty/partial-safe data only for exact caller user+grant triple (5.1921ms)
+  AssertionError [ERR_ASSERTION]: other user must not receive u1 tasks in cross-day continuation
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:166:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:60:3
+✖ [review2][real R14.1] revokeSourceRef rejects cross-user, cross-grant and nonexistent source revocation (1.6078ms)
+  AssertionError [ERR_ASSERTION]: cross-user revocation must be denied
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:74:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:105:3
+✖ [review2][real R14.1] archiveDailySummary never mixes or supersedes across grants; cross-grant re-archive forbidden (4.5629ms)
+  AssertionError [ERR_ASSERTION]: cross-grant re-archival of an already archived day must be forbidden
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:119:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:150:3
+✖ [review2][real R14.1] continueCrossDay returns empty/partial-safe data only for exact caller user+grant triple (5.1547ms)
+  AssertionError [ERR_ASSERTION]: other user must not receive u1 tasks in cross-day continuation
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:166:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:175:3
+✖ [review4] switching R14 -> manual -> R14 keeps values/r14Doc deep-equal and connection flags truthful (2.2203ms)
+  AssertionError [ERR_ASSERTION]: manual fill must report r14Connected=false
+  + actual - expected
+
+  + undefined
+  - false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:190:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:227:3
+✖ [review4] card created manually then confirmed under R14 opens with values sync; confirm in manual reports manual (1.4349ms)
+  TypeError: Cannot read properties of undefined (reading 'values')
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:238:50)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:255:3
+✖ [review5][manual] confirmProposal returns a Promise and without real taskPort never fabricates TASK_CREATED or consumes (1.0988ms)
+  AssertionError [ERR_ASSERTION]: confirmProposal must return a Promise
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:260:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:270:3
+✖ [review5][manual] async port resolution is awaited before consuming; async rejection never consumes and retry works (1.1122ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:279:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:301:3
+✖ [review5][manual] sync TaskPort functions still work via await and OPEN_EXISTING requires openExisting port (2.3007ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:315:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:255:3
+✖ [review5][real R14.1] confirmProposal returns a Promise and without real taskPort never fabricates TASK_CREATED or consumes (3.4541ms)
+  AssertionError [ERR_ASSERTION]: confirmProposal must return a Promise
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:260:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:270:3
+✖ [review5][real R14.1] async port resolution is awaited before consuming; async rejection never consumes and retry works (2.1136ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:279:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:301:3
+✖ [review5][real R14.1] sync TaskPort functions still work via await and OPEN_EXISTING requires openExisting port (3.8297ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:315:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:331:3
+✖ [open-existing][manual] visibility re-checked at confirm and receipt carries real target phase/status (1.2466ms)
+  AssertionError [ERR_ASSERTION]: receipt phase must be target real lifecycle phase, not hardcoded waitingUser/template phase
+  + actual - expected
+
+  + undefined
+  - 'active'
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:345:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'active',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:331:3
+✖ [open-existing][real R14.1] visibility re-checked at confirm and receipt carries real target phase/status (0.9828ms)
+  AssertionError [ERR_ASSERTION]: receipt phase must be target real lifecycle phase, not hardcoded waitingUser/template phase
+  + actual - expected
+
+  + undefined
+  - 'active'
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:345:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'active',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:375:1
+✖ [NaN-time] NaN, Infinity and non-integer now rejected everywhere with state unchanged (1.2053ms)
+  AssertionError [ERR_ASSERTION]: fill must reject bad now
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:386:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\F01\review-regressions.test.mjs:419:1
+✖ [collision] messageId scoped by user/project/version; manual entryIds cannot collide with chat revocation or types (1.2388ms)
+  AssertionError [ERR_ASSERTION]: different user reusing messageId string must not hit cross-user MESSAGE_CONFLICT
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///<WORKTREE>/tests/v220/nodes/R11/F01/review-regressions.test.mjs:425:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

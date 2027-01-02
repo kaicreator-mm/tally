@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 2,
+  "kind": "VERIFIED_INTERACTION_TRACE",
+  "generatedAt": "2027-01-02T05:40:25.583Z",
+  "description": "Assertion-verified consumer state-machine trace plus references to real Chromium component mount screenshots and MP4 video (browser/BROWSER_INTERACTION_LOG.json).",
+  "r14ConnectedInLogicTrace": true,
+  "steps": [
+    {
+      "step": 1,
+      "action": "createChatState",
+      "projectId": "p1",
+      "versionId": "v1",
+      "userId": "u1",
+      "grantId": "grant-1",
+      "epoch": 1,
+      "proposalCount": 0
+    },
+    {
+      "step": 2,
+      "action": "submitChatInput:zh-comma-two-intents",
+      "text": "帮我微调模型，导入 MM-Dict 作为 FIT",
+      "cards": [
+        {
+          "proposalId": "prop_9f790d32f1b5ef52855b1862aa6f4d29",
+          "templateId": "train",
+          "status": "pending",
+          "missingFields": [
+            "direction",
+            "maxSteps"
+          ]
+        },
+        {
+          "proposalId": "prop_2e81522ad56859f9dd822fa88cba8110",
+          "templateId": "intake",
+          "status": "pending",
+          "missingFields": []
+        }
+      ],
+      "tasksCreated": 0,
+      "trainingTriggered": false
+    },
+    {
+      "step": 3,
+      "action": "fillProposalFields:cardA",
+      "proposalId": "prop_9f790d32f1b5ef52855b1862aa6f4d29",
+      "values": {
+        "goal": "帮我微调模型",
+        "direction": "zh-my",
+        "maxSteps": 16
+      },
+      "missingFields": [],
+      "r14Connected": true
+    },
+    {
+      "step": 4,
+      "action": "duplicateConfirm:cardA",
+      "proposalId": "prop_9f790d32f1b5ef52855b1862aa6f4d29",
+      "firstTaskId": "task_c01628d9803018f99d8f1333",
+      "duplicateTaskId": "task_c01628d9803018f99d8f1333",
+      "physicalCreatesForA": 1,
+      "cardStatus": "consumed"
+    },
+    {
+      "step": 5,
+      "action": "confirm:cardB",
+      "proposalId": "prop_2e81522ad56859f9dd822fa88cba8110",
+      "taskId": "task_efb76c517442a84398e29350",
+      "distinctFromCardA": true,
+      "values": {
+        "source": "MM-Dict",
+        "purpose": "FIT"
+      }
+    },
+    {
+      "step": 6,
+      "action": "archiveDailySummary:day1",
+      "summaryId": "sum_269621c3efeb84a60dc9e1cb21858d59",
+      "partition": {
+        "userId": "u1",
+        "projectId": "p1",
+        "versionId": "v1",
+        "localDate": "2026-03-01",
+        "timeZone": "UTC",
+        "grantId": "grant-1",
+        "grantEpoch": 1,
+        "key": "u1|p1|v1|2026-03-01|UTC|grant-1|1"
+      },
+      "sourceRefs": [
+        "trace-msg-1"
+      ],
+      "clueOnly": true,
+      "authoritative": false,
+      "status": "active"
+    },
+    {
+      "step": 7,
+      "action": "continueCrossDay:day2",
+      "today": "2026-03-02",
+      "summaryIds": [
+        "sum_269621c3efeb84a60dc9e1cb21858d59"
+      ],
+      "summarySourceRefs": [
+        "trace-msg-1"
+      ],
+      "cluesOnly": true
+    },
+    {
+      "step": 8,
+      "action": "confirmWithRevokedAuth:realPendingCard",
+      "proposalId": "man_db68ca0a18420ca2230234df3de00cd2",
+      "proposalExistedBeforeConfirm": true,
+      "ok": false,
+      "code": "AUTH_REVOKED",
+      "cardStatus": "invalidated",
+      "physicalCreateCallsUnchanged": true
+    },
+    {
+      "step": 9,
+      "action": "confirmExpiredProposal:realExpiredCard",
+      "proposalId": "prop_9e88a81f87a1731fa2940d9c0f0ca3fb",
+      "code": "PROPOSAL_EXPIRED",
+      "status": "expired"
+    },
+    {
+      "step": 10,
+      "action": "manualFallback:createManualProposal",
+      "proposalId": "man_a7c81883ef0f1da86032202a2c4fee2d",
+      "completion": "PARTIAL_NO_R14",
+      "r14Connected": false,
+      "manualEntryAvailable": true
+    }
+  ],
+  "browserEvidence": {
+    "artifactDir": "browser/",
+    "interactionLog": "browser/BROWSER_INTERACTION_LOG.json",
+    "video": {
+      "file": "browser/task-chat-interaction-zh.mp4",
+      "bytes": 891406,
+      "sha256": "2a7f414ef913cffea08e0e554fd86280b5058e78b075e4146b37810e34d7b295",
+      "encodingNote": "system ffmpeg (from PATH) libx264 yuv420p mp4"
+    },
+    "screenshots": [
+      {
+        "file": "browser/screenshots/01-zh-two-intent-comma-cards.png",
+        "captionZh": "中文逗号双意图拆成两张独立待确认卡（真实组件挂载）",
+        "sha256": "9d815b0e97c64caea994fd37f6d537390d73352d95c2d19ee75942a97bb268d2",
+        "bytes": 66098
+      },
+      {
+        "file": "browser/screenshots/02-zh-missing-fields.png",
+        "captionZh": "缺少关键字段时禁用确认，提示先补全必填字段",
+        "sha256": "a601d0e0475586a30fc698ed8dad5542ac67844978d3778592daa6582cc3f78d",
+        "bytes": 68918
+      },
+      {
+        "file": "browser/screenshots/03-zh-confirmed-real-port.png",
+        "captionZh": "补全字段后经浏览器内异步测试 TaskPort（test double）确认卡片并核验 taskId 属性",
+        "sha256": "bb75dc7ecfc059f843f5d0b659430235544d39084d7ad9fda0c29f9fe8f98c8c",
+        "bytes": 66193
+      },
+      {
+        "file": "browser/screenshots/04-zh-cross-day-summaries.png",
+        "captionZh": "跨日续接：按日有来源的线索摘要（非任务状态/审批/训练指令）",
+        "sha256": "b2a24b1b91f82d0f4f28a16d656504a258692a006703ea6ba67814ff4952065e",
+        "bytes": 79474
+      },
+      {
+        "file": "browser/screenshots/05-zh-revoked-ui-projection.png",
+        "captionZh": "撤权后的界面投影：红色撤权警示、全部写操作禁用、摘要不可见",
+        "sha256": "866589e150385d82540e2d674639d370f7eb92222fe359b5022e6520f283a04c",
+        "bytes": 48166
+      },
+      {
+        "file": "browser/screenshots/06-zh-partial-no-r14-manual.png",
+        "captionZh": "未连接 R14 时明确显示 PARTIAL_NO_R14 部分完成，手动入口仍可用",
+        "sha256": "feaab4e0ece14c6e5544520ab038680118c1f4d03a34ef5d389d1c4c647f27b5",
+        "bytes": 56717
+      },
+      {
+        "file": "browser/screenshots/07-zh-out-of-order-two-consumed.png",
+        "captionZh": "双卡乱序 resolve 后局部合并：两卡均 consumed、两份回执齐全、每 proposal 仅创建一次",
+        "sha256": "16d1093ab43ffc05cfcd523afe4b2e67e8ea9fd66d7ad26b7d45622cbc770b74",
+        "bytes": 65364
+      }
+    ],
+    "browserChannel": "chrome.exe",
+    "realBrowserAssertionsPassed": 7,
+    "taskPortLabel": "浏览器内异步测试 TaskPort（页面内 async test double，非真实 Host 持久化后端）",
+    "pathsBase": "relative to docs/versions/v2.2.0/r11/evidence/F01/"
+  },
+  "sourceSha": "1d83adccba078eb73dc164f37d2b2b9df2fc0036",
+  "sourceTree": "c1c0bcadb6950ec74f1e21c22469d5df5ae49e55",
+  "round": 4
+}

@@ -1,0 +1,267 @@
+schema: tally-r11-jit-failure-matrix-v1
+task_id: R11-F01
+source_sha: 1d83adccba078eb73dc164f37d2b2b9df2fc0036
+round: 4
+policy: All prior review FAILs and RED logs are preserved verbatim and never overwritten by later PASS.
+failures:
+- id: REVIEW-R1-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: 4791d937dfec3cfe2f9965ade6209c39f9fe4ea3
+  reviewed_head_sha: cd6733f5804a72a059e12a2da8717576b92f709f
+  summary: Independent review failed Round 1 with 6 numbered findings and 6 additional tail findings (segmentation Chinese comma/and, triple isolation on revoke/archive/continue, six probes + 9 closure digests + cache penetration + planMemory connected lie, values/r14Doc mode switch sync, async TaskPort + UI real port + no fabricated create + failure non-consumption, real component mount + Chinese screenshots/video; plus OPEN_EXISTING visibility/phase/status, NaN time, revoked UI projection, message/entryId collision, wrong INTERACTION_TRACE).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1175 SUCCESS on cd6733f5 never overrides this independent review FAIL.'
+- id: RED-01-NODE-R0
+  stage: round0-red
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  counts: file-level tests 3, pass 0, fail 3 (ERR_MODULE_NOT_FOUND)
+  evidence: ../RED_NODE.txt
+  rerun_result: PASS (superseded by later Round-1 review FAIL; kept as historical RED)
+- id: RED-02-WEB-R0
+  stage: round0-red
+  command: node --experimental-strip-types --test apps/tally-web/src/features/v220/engineering/r11/chat/view.test.ts
+  exit_code: 1
+  evidence: ../RED_WEB.txt
+  rerun_result: PASS
+- id: R1-SEGMENT-COMMA
+  stage: review-discovery
+  root_cause: segmentText delimiter regex omitted Chinese comma and English and
+  fix: Added ， and \s+and\s+ to delimiters keeping contiguous spans
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: R1-CROSS-GRANT-REVOKE-ARCHIVE
+  stage: review-discovery
+  root_cause: revokeSourceRef lacked owner/grant checks and accepted nonexistent IDs; archiveDailySummary aggregated across grants and superseded by non-grant partition key; continueCrossDay tasks unscoped by user/grant
+  fix: Triple-isolated revocation/aggregation/supersede, existing-source requirement, CROSS_GRANT_REARCHIVE guard and triple-scoped source revocation
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: R1-R14-PROBE-DIGEST-CACHE-MEM
+  stage: review-discovery
+  root_cause: Only 3 of 6 capabilities probed; 6 digests optional; WeakMap cached mutable reports by object identity only; planMemory catch returned candidates while reporting connected=true
+  fix: 6 two-sided probes, mandatory 9 closure digests, stateless verification with snapshotted fns + frozen reports, fail-closed R14_PLAN_MEMORY_FAILED
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: R1-MODE-SYNC-DESYNC
+  stage: review-discovery
+  root_cause: Manual fill did not update r14Doc.values; fill/confirm reported creation-time connection status
+  fix: Bidirectional values/r14Doc synchronization and per-operation truthful mode/completion flags
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: R1-SYNC-PORT-FABRICATION
+  stage: review-discovery
+  root_cause: confirmProposal sync, TaskPort sync-typed, missing taskPort fabricated TASK_CREATED, async rejection consumed card, UI omitted taskPort
+  fix: async confirmProposal awaiting real required taskPort, TASK_PORT_REQUIRED/TASK_PORT_FAILED without consumption, UI taskPort required + busyRef re-entrancy guard
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS
+- id: RED-R2-27-COUNTEREXAMPLES
+  stage: round2-red-before-code-fix
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  counts: tests 70, pass 43, fail 27, skipped 0
+  note: All 27 failures are the newly added review counterexample tests failing on Round-1 code (initial run crashed at import on missing new export R14_CLOSURE_FILES; test loader was decoupled so each counterexample fails at assertion level for precise RED evidence).
+  evidence: ../RED_REVIEW_R1_NODE.txt
+  rerun_result: PASS (72/72 after remediation including browser mount tests)
+- id: HARNESS-01-ESBUILD-SYNC-PLUGIN
+  stage: browser-harness-bringup
+  cause: esbuild buildSync rejects plugins option (Cannot use plugins in synchronous API calls)
+  repair: Switched builder to async esbuild build() and awaited it at all call sites (fixed an initial string-replace mishap where await was applied to only one call site).
+- id: HARNESS-02-NODE-PATHS-AND-MOUNT
+  stage: browser-harness-bringup
+  cause: react resolution from tests dir needed nodePaths pointing to apps/tally-web/node_modules; initial page waited for [data-r11-chat] before harness mounted a component
+  repair: Added nodePaths and auto-mount on initial harness load plus pageerror capture in open_page.
+- id: HARNESS-03-TEST-SELECTORS
+  stage: browser-harness-bringup
+  cause: Test script queried data-opened-task on article instead of inner p, and manual card lookup used fixed nth(2) instead of semantic data-origin selector
+  repair: Fixed selectors and added data-origin attribute on cards; browser assertions then all 13 groups passed in Chromium.
+- id: EVIDENCE-04-PATH-SCRUB
+  stage: evidence-hygiene
+  cause: Initial capture log embedded full ffmpeg path in encodingNote and Chrome exe path in browserChannel
+  repair: Replaced with non-path labels and re-ran capture so committed JSONs have zero machine paths and trace hashes match final media.
+- id: TS-EOF-WHITESPACE
+  stage: git-diff-check
+  cause: Trailing blank line at EOF in TaskChatPanel.tsx flagged by git diff --cached --check
+  repair: Normalized file ending to single newline before source commit.
+- id: REVIEW-R2-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+  reviewed_head_sha: fe80711bf3b11002b615e9363ab185cdc031cb35
+  summary: Round-2 independent review failed with P1 (TaskChatPanel commit(res.state) whole-tree stale snapshot overwrite under out-of-order async resolve reverting sibling consumed->pending and losing receipt, causing repeat create), P2 (OPEN_EXISTING no-visibility default; listProjectProposals/UI expiresAt/grant unified checkScopeAuth; revokeSourceRef find triple), P3 (same entryId different values conflict; ASCII comma split; withdrawSummary expiresAt; browser taskId attribute assertion and browser async test TaskPort wording).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1187 SUCCESS on Round-2 head fe80711b does NOT override this review FAIL.'
+- id: RED-R3-P1-OUT-OF-ORDER
+  stage: round3-red-before-fix
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  counts: tests 81, pass 71, fail 10, skipped 0
+  detail: 'Dedicated P1 real Chromium test (browser_runner.py --mode p1, slow card 350ms vs fast card 20ms, clicked back-to-back in one tick) failed at expect 2 consumed cards (got 1): fast card resolved first (consumed + receipt B), slow card resolved later with stale S0 snapshot (B pending, only receipt A) and TaskChatPanel commit(res.state) reverted B to pending. Alongside 8 P2/P3 business counterexamples and 1 view.test.ts checkScopeAuth projection failure.'
+  evidence:
+  - ../RED_REVIEW_R2_NODE.txt
+  - ../RED_REVIEW_R2_WEB.txt
+  rerun_result: PASS (P1 verified resolveOrder [fast, slow], both consumed, 2 receipts, create=1 per proposal; F01 81/81 and no-R14 48/48).
+- id: R3-HARNESS-THRESHOLD-NO-R14
+  stage: round3-verification-intermediate
+  cause: First no-R14 verification run failed a test-script assertion count check (assertions.length >= 14) because the optional 14th check runs only when expect_r14 is true; all browser functional assertions themselves passed (runner exit 0). Also an early summary bookkeeping command hit a MSYS path conversion typo outside the repo (no source impact).
+  repair: Made component-mount.test.mjs count threshold depend on hasRealR14 (14 with R14, 13 without), then re-ran all checks cleanly; evidence results.json is built directly from verified passing .out logs (verified_summary_r3.json).
+  rerun_result: PASS (f01 without R14 48/48 0 skip, verify --ci without R14 R11 72/72 0 skip).
+- id: REVIEW-R2-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+  reviewed_head_sha: fe80711bf3b11002b615e9363ab185cdc031cb35
+  summary: Round-2 independent review failed with P1 (TaskChatPanel commit(res.state) whole-tree stale snapshot overwrite under out-of-order async resolve reverting sibling consumed->pending and losing receipt, causing repeat create), P2 (OPEN_EXISTING no-visibility default; listProjectProposals/UI expiresAt/grant unified checkScopeAuth; revokeSourceRef find triple), P3 (same entryId different values conflict; ASCII comma split; withdrawSummary expiresAt; browser taskId attribute assertion and browser async test TaskPort wording).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1187 SUCCESS on Round-2 head fe80711b does NOT override this review FAIL.'
+- id: RED-R3-P1-OUT-OF-ORDER
+  stage: round3-red-before-fix
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  counts: tests 81, pass 71, fail 10, skipped 0
+  detail: 'Dedicated P1 real Chromium test (browser_runner.py --mode p1, slow card 350ms vs fast card 20ms, clicked back-to-back in one tick) failed at expect 2 consumed cards (got 1): fast card resolved first (consumed + receipt B), slow card resolved later with stale S0 snapshot (B pending, only receipt A) and TaskChatPanel commit(res.state) reverted B to pending. Alongside 8 P2/P3 business counterexamples and 1 view.test.ts checkScopeAuth projection failure.'
+  evidence:
+  - ../RED_REVIEW_R2_NODE.txt
+  - ../RED_REVIEW_R2_WEB.txt
+  rerun_result: PASS (P1 verified resolveOrder [fast, slow], both consumed, 2 receipts, create=1 per proposal; F01 81/81 and no-R14 48/48).
+- id: R3-HARNESS-THRESHOLD-NO-R14
+  stage: round3-verification-intermediate
+  cause: First no-R14 verification run failed a test-script assertion count check (assertions.length >= 14) because the optional 14th check runs only when expect_r14 is true; all browser functional assertions themselves passed (runner exit 0). Also an early summary bookkeeping command hit a MSYS path conversion typo outside the repo (no source impact).
+  repair: Made component-mount.test.mjs count threshold depend on hasRealR14 (14 with R14, 13 without), then re-ran all checks cleanly; evidence results.json is built directly from verified passing .out logs (verified_summary_r3.json).
+  rerun_result: PASS (f01 without R14 48/48 0 skip, verify --ci without R14 R11 72/72 0 skip).
+- id: REVIEW-R2-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+  reviewed_head_sha: fe80711bf3b11002b615e9363ab185cdc031cb35
+  summary: Round-2 independent review failed with P1 (TaskChatPanel commit(res.state) whole-tree stale snapshot overwrite under out-of-order async resolve reverting sibling consumed->pending and losing receipt, causing repeat create), P2 (OPEN_EXISTING no-visibility default; listProjectProposals/UI expiresAt/grant unified checkScopeAuth; revokeSourceRef find triple), P3 (same entryId different values conflict; ASCII comma split; withdrawSummary expiresAt; browser taskId attribute assertion and browser async test TaskPort wording).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1187 SUCCESS on Round-2 head fe80711b does NOT override this review FAIL.'
+- id: RED-R3-P1-OUT-OF-ORDER
+  stage: round3-red-before-fix
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  counts: tests 81, pass 71, fail 10, skipped 0
+  detail: 'Dedicated P1 real Chromium test (browser_runner.py --mode p1, slow card 350ms vs fast card 20ms, clicked back-to-back in one tick) failed at expect 2 consumed cards (got 1): fast card resolved first (consumed + receipt B), slow card resolved later with stale S0 snapshot (B pending, only receipt A) and TaskChatPanel commit(res.state) reverted B to pending. Alongside 8 P2/P3 business counterexamples and 1 view.test.ts checkScopeAuth projection failure.'
+  evidence:
+  - ../RED_REVIEW_R2_NODE.txt
+  - ../RED_REVIEW_R2_WEB.txt
+  rerun_result: PASS (P1 verified resolveOrder [fast, slow], both consumed, 2 receipts, create=1 per proposal; F01 81/81 and no-R14 48/48).
+- id: R3-HARNESS-THRESHOLD-NO-R14
+  stage: round3-verification-intermediate
+  cause: First no-R14 verification run failed a test-script assertion count check (assertions.length >= 14) because the optional 14th check runs only when expect_r14 is true; all browser functional assertions themselves passed (runner exit 0). Also an early summary bookkeeping command hit a MSYS path conversion typo outside the repo (no source impact).
+  repair: Made component-mount.test.mjs count threshold depend on hasRealR14 (14 with R14, 13 without), then re-ran all checks cleanly; evidence results.json is built directly from verified passing .out logs (verified_summary_r3.json).
+  rerun_result: PASS (f01 without R14 48/48 0 skip, verify --ci without R14 R11 72/72 0 skip).
+- id: REVIEW-R2-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+  reviewed_head_sha: fe80711bf3b11002b615e9363ab185cdc031cb35
+  summary: Round-2 independent review failed with P1 (TaskChatPanel commit(res.state) whole-tree stale snapshot overwrite under out-of-order async resolve reverting sibling consumed->pending and losing receipt, causing repeat create), P2 (OPEN_EXISTING no-visibility default; listProjectProposals/UI expiresAt/grant unified checkScopeAuth; revokeSourceRef find triple), P3 (same entryId different values conflict; ASCII comma split; withdrawSummary expiresAt; browser taskId attribute assertion and browser async test TaskPort wording).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1187 SUCCESS on Round-2 head fe80711b does NOT override this review FAIL.'
+- id: RED-R3-P1-OUT-OF-ORDER
+  stage: round3-red-before-fix
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  counts: tests 81, pass 71, fail 10, skipped 0
+  detail: 'Dedicated P1 real Chromium test (browser_runner.py --mode p1, slow card 350ms vs fast card 20ms, clicked back-to-back in one tick) failed at expect 2 consumed cards (got 1): fast card resolved first (consumed + receipt B), slow card resolved later with stale S0 snapshot (B pending, only receipt A) and TaskChatPanel commit(res.state) reverted B to pending. Alongside 8 P2/P3 business counterexamples and 1 view.test.ts checkScopeAuth projection failure.'
+  evidence:
+  - ../RED_REVIEW_R2_NODE.txt
+  - ../RED_REVIEW_R2_WEB.txt
+  rerun_result: PASS (P1 verified resolveOrder [fast, slow], both consumed, 2 receipts, create=1 per proposal; F01 81/81 and no-R14 48/48).
+- id: R3-HARNESS-THRESHOLD-NO-R14
+  stage: round3-verification-intermediate
+  cause: First no-R14 verification run failed a test-script assertion count check (assertions.length >= 14) because the optional 14th check runs only when expect_r14 is true; all browser functional assertions themselves passed (runner exit 0). Also an early summary bookkeeping command hit a MSYS path conversion typo outside the repo (no source impact).
+  repair: Made component-mount.test.mjs count threshold depend on hasRealR14 (14 with R14, 13 without), then re-ran all checks cleanly; evidence results.json is built directly from verified passing .out logs (verified_summary_r3.json).
+  rerun_result: PASS (f01 without R14 48/48 0 skip, verify --ci without R14 R11 72/72 0 skip).
+- id: REVIEW-R2-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+  reviewed_head_sha: fe80711bf3b11002b615e9363ab185cdc031cb35
+  summary: Round-2 independent review failed with P1 (TaskChatPanel commit(res.state) whole-tree stale snapshot overwrite under out-of-order async resolve reverting sibling consumed->pending and losing receipt, causing repeat create), P2 (OPEN_EXISTING no-visibility default; listProjectProposals/UI expiresAt/grant unified checkScopeAuth; revokeSourceRef find triple), P3 (same entryId different values conflict; ASCII comma split; withdrawSummary expiresAt; browser taskId attribute assertion and browser async test TaskPort wording).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1187 SUCCESS on Round-2 head fe80711b does NOT override this review FAIL.'
+- id: RED-R3-P1-OUT-OF-ORDER
+  stage: round3-red-before-fix
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  counts: tests 81, pass 71, fail 10, skipped 0
+  detail: 'Dedicated P1 real Chromium test (browser_runner.py --mode p1, slow card 350ms vs fast card 20ms, clicked back-to-back in one tick) failed at expect 2 consumed cards (got 1): fast card resolved first (consumed + receipt B), slow card resolved later with stale S0 snapshot (B pending, only receipt A) and TaskChatPanel commit(res.state) reverted B to pending. Alongside 8 P2/P3 business counterexamples and 1 view.test.ts checkScopeAuth projection failure.'
+  evidence:
+  - ../RED_REVIEW_R2_NODE.txt
+  - ../RED_REVIEW_R2_WEB.txt
+  rerun_result: PASS (P1 verified resolveOrder [fast, slow], both consumed, 2 receipts, create=1 per proposal; F01 81/81 and no-R14 48/48).
+- id: R3-HARNESS-THRESHOLD-NO-R14
+  stage: round3-verification-intermediate
+  cause: First no-R14 verification run failed a test-script assertion count check (assertions.length >= 14) because the optional 14th check runs only when expect_r14 is true; all browser functional assertions themselves passed (runner exit 0). Also an early summary bookkeeping command hit a MSYS path conversion typo outside the repo (no source impact).
+  repair: Made component-mount.test.mjs count threshold depend on hasRealR14 (14 with R14, 13 without), then re-ran all checks cleanly; evidence results.json is built directly from verified passing .out logs (verified_summary_r3.json).
+  rerun_result: PASS (f01 without R14 48/48 0 skip, verify --ci without R14 R11 72/72 0 skip).
+- id: REVIEW-R2-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+  reviewed_head_sha: fe80711bf3b11002b615e9363ab185cdc031cb35
+  summary: Round-2 independent review failed with P1 (TaskChatPanel commit(res.state) whole-tree stale snapshot overwrite under out-of-order async resolve reverting sibling consumed->pending and losing receipt, causing repeat create), P2 (OPEN_EXISTING no-visibility default; listProjectProposals/UI expiresAt/grant unified checkScopeAuth; revokeSourceRef find triple), P3 (same entryId different values conflict; ASCII comma split; withdrawSummary expiresAt; browser taskId attribute assertion and browser async test TaskPort wording).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1187 SUCCESS on Round-2 head fe80711b does NOT override this review FAIL.'
+- id: RED-R3-P1-OUT-OF-ORDER
+  stage: round3-red-before-fix
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  counts: tests 81, pass 71, fail 10, skipped 0
+  detail: 'Dedicated P1 real Chromium test (browser_runner.py --mode p1, slow card 350ms vs fast card 20ms, clicked back-to-back in one tick) failed at expect 2 consumed cards (got 1): fast card resolved first (consumed + receipt B), slow card resolved later with stale S0 snapshot (B pending, only receipt A) and TaskChatPanel commit(res.state) reverted B to pending. Alongside 8 P2/P3 business counterexamples and 1 view.test.ts checkScopeAuth projection failure.'
+  evidence:
+  - ../RED_REVIEW_R2_NODE.txt
+  - ../RED_REVIEW_R2_WEB.txt
+  rerun_result: PASS (P1 verified resolveOrder [fast, slow], both consumed, 2 receipts, create=1 per proposal; F01 81/81 and no-R14 48/48).
+- id: R3-HARNESS-THRESHOLD-NO-R14
+  stage: round3-verification-intermediate
+  cause: First no-R14 verification run failed a test-script assertion count check (assertions.length >= 14) because the optional 14th check runs only when expect_r14 is true; all browser functional assertions themselves passed (runner exit 0). Also an early summary bookkeeping command hit a MSYS path conversion typo outside the repo (no source impact).
+  repair: Made component-mount.test.mjs count threshold depend on hasRealR14 (14 with R14, 13 without), then re-ran all checks cleanly; evidence results.json is built directly from verified passing .out logs (verified_summary_r3.json).
+  rerun_result: PASS (f01 without R14 48/48 0 skip, verify --ci without R14 R11 72/72 0 skip).
+- id: REVIEW-R2-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: 15b4e4af7a693266f8a5504a8cf3653a688fe534
+  reviewed_head_sha: fe80711bf3b11002b615e9363ab185cdc031cb35
+  summary: Round-2 independent review failed with P1 (TaskChatPanel commit(res.state) whole-tree stale snapshot overwrite under out-of-order async resolve reverting sibling consumed->pending and losing receipt, causing repeat create), P2 (OPEN_EXISTING no-visibility default; listProjectProposals/UI expiresAt/grant unified checkScopeAuth; revokeSourceRef find triple), P3 (same entryId different values conflict; ASCII comma split; withdrawSummary expiresAt; browser taskId attribute assertion and browser async test TaskPort wording).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1187 SUCCESS on Round-2 head fe80711b does NOT override this review FAIL.'
+- id: RED-R3-P1-OUT-OF-ORDER
+  stage: round3-red-before-fix
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/F01/*.test.mjs"
+  exit_code: 1
+  counts: tests 81, pass 71, fail 10, skipped 0
+  detail: 'Dedicated P1 real Chromium test (browser_runner.py --mode p1, slow card 350ms vs fast card 20ms, clicked back-to-back in one tick) failed at expect 2 consumed cards (got 1): fast card resolved first (consumed + receipt B), slow card resolved later with stale S0 snapshot (B pending, only receipt A) and TaskChatPanel commit(res.state) reverted B to pending. Alongside 8 P2/P3 business counterexamples and 1 view.test.ts checkScopeAuth projection failure.'
+  evidence:
+  - ../RED_REVIEW_R2_NODE.txt
+  - ../RED_REVIEW_R2_WEB.txt
+  rerun_result: PASS (P1 verified resolveOrder [fast, slow], both consumed, 2 receipts, create=1 per proposal; F01 81/81 and no-R14 48/48).
+- id: R3-HARNESS-THRESHOLD-NO-R14
+  stage: round3-verification-intermediate
+  cause: First no-R14 verification run failed a test-script assertion count check (assertions.length >= 14) because the optional 14th check runs only when expect_r14 is true; all browser functional assertions themselves passed (runner exit 0). Also an early summary bookkeeping command hit a MSYS path conversion typo outside the repo (no source impact).
+  repair: Made component-mount.test.mjs count threshold depend on hasRealR14 (14 with R14, 13 without), then re-ran all checks cleanly; evidence results.json is built directly from verified passing .out logs (verified_summary_r3.json).
+  rerun_result: PASS (f01 without R14 48/48 0 skip, verify --ci without R14 R11 72/72 0 skip).
+- id: REVIEW-R3-FAIL
+  stage: independent-review
+  verdict: FAIL
+  reviewed_source_sha: f2a76b5089b3250601feb682b8536e6013605331
+  reviewed_head_sha: 320b5e84cd7c176248aca5ba3e57e656c96c1c39
+  summary: Round-3 review failed with new P1 (fallbackNowRef froze default clock at mount time when props.now omitted -> expired cards consumed, cross-day and message dedupe broken; handlers must use propsNowRef.current ?? Date.now() at execution instant, view expiry needs tick, ALREADY_RECORDED reported truthfully not fake new cards; add no-props.now short-TTL port=0, next-day cross-day and same-text tests) and P3 (expiresAt-only authBanner/buttons via checkScopeAuth; REPORT first line triple quotes; 双重 browser/ 前缀 paths; SHA256SUMS convention).
+  preserved_in: ../REVIEW_HISTORY.md
+  note: 'Historical Woodpecker #1190 SUCCESS on head 320b5e84 does NOT override Round-3 review FAIL.'
+- id: RED-R4-CLOCK-AND-AUTHBANNER
+  stage: round4-red-before-fix
+  exit_code: 1
+  counts: 'node: tests 82, pass 80, fail 2, skipped 0; web view.test.ts: 1 failed (authBanner expiresAt)'
+  detail: Dedicated Clock P1 browser test on Round-3 code timed out waiting for p[data-code=PROPOSAL_EXPIRED] (mount-frozen clock let expired card execute instead of rejecting with port=0); authBanner on expiresAt-only expired auth returned revoked=false.
+  evidence:
+  - ../RED_REVIEW_R3_NODE.txt
+  - ../RED_REVIEW_R3_WEB.txt
+  rerun_result: PASS (Clock P1 all 6 browser groups pass without props.now; view.test.ts 8/8 pass; F01 82/82 and no-R14 49/49).
+- id: R4-BROWSER-CLOCK-TEST-JITTER
+  stage: round4-test-development
+  cause: Initial Case 4 test attempted to force identical timestamps via __setClockTo offset computed against live realDateNow(), which drifted by a few ms between two clicks and produced distinct messageIds (new message instead of ALREADY_RECORDED).
+  repair: Added exact __freezeClockAt/__unfreezeClock deterministic clock freeze in test harness for the replay branch (production handler still uses real Date.now() per click), then passed.

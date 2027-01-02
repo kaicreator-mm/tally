@@ -1,0 +1,79 @@
+schema: tally-r11-jit-test-matrix-v1
+task_id: R11-F01
+source_sha: 1d83adccba078eb73dc164f37d2b2b9df2fc0036
+source_tree: c1c0bcadb6950ec74f1e21c22469d5df5ae49e55
+round: 4
+prior_review_fail_ref: ../REVIEW_HISTORY.md (Round 1, Round 2, Round 3 FAILs preserved verbatim)
+red_logs:
+  round0:
+  - ../RED_NODE.txt
+  - ../RED_WEB.txt
+  round2_pre_fix:
+  - ../RED_REVIEW_R1_NODE.txt
+  round3_pre_fix:
+  - ../RED_REVIEW_R2_NODE.txt
+  - ../RED_REVIEW_R2_WEB.txt
+  round4_pre_fix:
+  - '../RED_REVIEW_R3_NODE.txt (82 tests: 80 pass / 2 fail / 0 skip — Clock P1 browser test failed waiting for PROPOSAL_EXPIRED with frozen mount clock)'
+  - ../RED_REVIEW_R3_WEB.txt (view.test.ts authBanner expiresAt test failed)
+round4_cases:
+- item: P1 handler clock at execution instant without props.now (short TTL expiry, port=0)
+  test: browser_runner.py run_clock_check Case 1 (--mode clock and in --mode test; dedicated test in component-mount.test.mjs)
+  assertions: jump Date.now to T+250 and click in same JS turn before tick -> p[data-code=PROPOSAL_EXPIRED] visible, __lastChatState card status expired, taskPort create calls == 0
+  status: PASS
+- item: P1 view expiry via current time/tick without props.now
+  test: run_clock_check Case 2
+  assertions: advance Date.now to T+400 with no click and no props.now -> 50ms interval tick updates view to data-status=expired and disabled confirm with port calls == 0
+  status: PASS
+- item: P1 next-day cross-day without props.now
+  test: run_clock_check Case 3
+  assertions: 'archive at DAY0 then advance clock by 24h+1h without props.now -> loadCrossDay shows 跨日线索 1 条 and source refs [src:'
+  status: PASS
+- item: P1 same-text idempotent notice not fake new cards
+  test: run_clock_check Case 4 & Case 5
+  assertions: frozen Date.now identical second send -> p[data-code=ALREADY_RECORDED] containing 幂等 and not 已生成, 1 card; advancing Date.now +150ms different same-length texts -> 2 cards and no MESSAGE_CONFLICT
+  status: PASS
+- item: P3 expiresAt-only authBanner and buttons unified checkScopeAuth
+  test: view.test.ts authBanner test + run_clock_check Case 6
+  assertions: authBanner revoked=true and text includes 过期 with explicit now or live Date.now; Chromium with auth.revoked=false and past expiresAt shows banner with 过期/AUTH_REVOKED, data-auth-blocked=true, data-auth-revoked=false, all write buttons disabled, 0 cards
+  status: PASS
+- item: P3 REPORT first line, browser paths, SHA256SUMS cwd convention
+  test: evidence self-check script (this generator)
+  assertions: 'REPORT first line starts with # R11-F01 and no quotes; zero 双重 browser/ 前缀 in evidence; every media path exists on disk; sha256sum -c SHA256SUMS inside evidence/F01 exits 0 in worktree and git archive'
+  status: PASS
+verifiedAggregateCounts:
+  f01_with_real_r14:
+    discovered: 82
+    passed: 82
+    failed: 0
+    skipped: 0
+  f01_without_r14:
+    discovered: 49
+    passed: 49
+    failed: 0
+    skipped: 0
+  verify_r11_node:
+    discovered: 106
+    passed: 106
+    failed: 0
+    skipped: 0
+  web_test:
+    discovered: 192
+    passed: 192
+    failed: 0
+    skipped: 0
+  business:
+    discovered: 196
+    passed: 196
+    failed: 0
+    skipped: 0
+  a02:
+    discovered: 38
+    passed: 38
+    failed: 0
+    skipped: 0
+  r10:
+    discovered: 36
+    passed: 36
+    failed: 0
+    skipped: 0
