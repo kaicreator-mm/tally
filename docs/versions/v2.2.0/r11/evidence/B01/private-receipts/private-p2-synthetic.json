@@ -1,6 +1,6 @@
 {
   "schema": "tally-r11-private-measurement/v1",
-  "measuredAt": "2027-01-02T05:30:38.899Z",
+  "measuredAt": "2027-01-02T06:02:06.824Z",
   "hostKind": "windows-local-node24",
   "nodeVersion": "v24.21.0",
   "scenario": "P2-synthetic-authorization-over-real-nonsealed-data",
@@ -23,6 +23,27 @@
       "families": 58,
       "raw": 10587
     },
+    "fitRowsReconciliation": {
+      "matchesAllDeclared": true,
+      "byPool": {
+        "mm-dict-terms": {
+          "declared": null,
+          "raw": 10505,
+          "loaded": 10505,
+          "filtered": 0,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "tri-derived-fit": {
+          "declared": null,
+          "raw": 82,
+          "loaded": 82,
+          "filtered": 0,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        }
+      }
+    },
     "counts": {
       "raw": 10587,
       "families": 58,
@@ -38,6 +59,9 @@
           "families": 0,
           "filtered": 0,
           "loaded": 10505,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 10505,
           "raw": 10505,
           "reviewOk": true
         },
@@ -47,6 +71,9 @@
           "families": 58,
           "filtered": 0,
           "loaded": 82,
+          "loadedFit": 82,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 82,
           "reviewOk": true
         }
@@ -55,11 +82,15 @@
         "my-zh": {
           "filtered": 0,
           "loaded": 68,
+          "loadedFit": 68,
+          "loadedIsolation": 0,
           "raw": 68
         },
         "zh-my": {
           "filtered": 0,
           "loaded": 14,
+          "loadedFit": 14,
+          "loadedIsolation": 0,
           "raw": 14
         }
       }
@@ -308,7 +339,7 @@
   },
   "reimport": {
     "addedRows": 0,
-    "ledgerSize": 0,
+    "ledgerSize": 82,
     "trainingRows": 82,
     "status": "READY",
     "sourceLockSame": true,
@@ -319,6 +350,6 @@
     "derivedFileSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
     "derivedSourceRows": 82,
     "mmDictShaUnchanged": true,
-    "durationMs": 3040
+    "durationMs": 7014
   }
 }

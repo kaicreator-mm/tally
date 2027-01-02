@@ -1,60 +1,93 @@
 {
   "task": "R11-B01",
-  "round": "R2 independent-review FAIL remediation",
+  "round": "R3 remediation after R2 re-review FAIL",
   "issue": 789,
   "pullRequest": 806,
   "claimComment": 8297579748,
   "baseSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
   "baseTree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
-  "sourceSha": "b414b050cd80c976a4e642b660dc947e784868ca",
-  "sourceTree": "eef8c07252bf852b7a43656d4fe1cea45010e09d",
+  "sourceSha": "2f04fb3c9ad936794d71d7be443bb5efb871e735",
+  "sourceTree": "f6d98cdb660ba51edd556ee6a9d739c6fe5f7f97",
   "branch": "task/tally-i789-r11-b01-k3",
-  "reviewHistory": {
-    "r1SourceSha": "b20f493f41035a0b9e823bcb561dbf2841a75715",
-    "r1HeadSha": "0de75f7939f0b16496d8ae5de66bebc069cfc37d",
-    "r1HeadTree": "28cdce858c56e22f6ea75dac1b3028cc76e7474e",
-    "r1Woodpecker": {
-      "pipeline": 1181,
-      "status": "PASS (CI only, review was FAIL)",
-      "url": "https://ci.kaicreator.com/repos/12/pipeline/1181/1"
+  "reviewAndCiHistory": {
+    "rounds": [
+      {
+        "round": "R1",
+        "sourceSha": "b20f493f41035a0b9e823bcb561dbf2841a75715",
+        "headSha": "0de75f7939f0b16496d8ae5de66bebc069cfc37d",
+        "reviewVerdict": "FAIL",
+        "woodpecker": {
+          "pipeline": 1181,
+          "status": "PASS (CI only, not review PASS)"
+        },
+        "snapshot": "review-history/r1/ (19 SHA256SUMS entries verified)"
+      },
+      {
+        "round": "R2",
+        "sourceSha": "b414b050cd80c976a4e642b660dc947e784868ca",
+        "intermediateEvidenceSha": "b3db035d5ee060816ab8e43c2dcd084ce182b299",
+        "headSha": "e9d26febdc1bb6d250b6c9861b2f21f015e8b2cf",
+        "reviewVerdict": "FAIL",
+        "verbatimReviewIn": "REVIEW_HISTORY.md R3 section",
+        "woodpecker": [
+          {
+            "pipeline": 1193,
+            "sha": "b3db035d5ee060816ab8e43c2dcd084ce182b299",
+            "state": "error",
+            "description": "Pipeline was canceled",
+            "statusNote": "CANCELED / NOT_PASS (preserved, not marked as pass or guessed code failure)",
+            "createdAt": "2027-01-02T05:40:06Z",
+            "canceledAt": "2027-01-02T05:42:19Z"
+          },
+          {
+            "pipeline": 1194,
+            "sha": "e9d26febdc1bb6d250b6c9861b2f21f015e8b2cf",
+            "state": "success",
+            "description": "Pipeline was successful",
+            "updatedAt": "2027-01-02T05:47:27Z",
+            "url": "https://ci.kaicreator.com/repos/12/pipeline/1194/1",
+            "note": "Pre-R3 CI PASS on R2 code; R2 review still FAIL afterwards"
+          }
+        ],
+        "snapshot": "review-history/r2/ (24 R2-authored SHA256SUMS entries verified)"
+      }
+    ],
+    "r3RemediationRed": {
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R11/B01/review-round3.test.mjs on unmodified R2 code",
+      "exitCode": 1,
+      "discovered": 8,
+      "pass": 0,
+      "fail": 8,
+      "skip": 0
     },
-    "r1IndependentReviewVerdict": "FAIL",
-    "verdictTransport": "coordinator message; GitHub PR #806 had no review/review-comments at fetch time (verified issues/806/comments, pulls/806/reviews, pulls/806/comments)",
-    "verbatimReviewTextIn": "REVIEW_HISTORY.md",
-    "r1SnapshotDir": "review-history/r1/",
-    "r1ArchivedSha256SumVerifiedCount": 19
-  },
-  "remediationRed": {
-    "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/B01/review-remediation.test.mjs\" (on unmodified R1 code)",
-    "exitCode": 1,
-    "discovered": 28,
-    "pass": 0,
-    "fail": 28,
-    "skip": 0
+    "evidenceTypoFixes": {
+      "ratioCorrected": "58,050,000 / 4,096 = 14,172.36 (R2 text had 14,162)",
+      "mr1BrutePairsCorrected": 5132000,
+      "wordingFixed": "non-deduplicated -> deduplicated in IMPLEMENTATION_MAP.md; TAP test composition verified by node --test runs",
+      "fitRowsTableFixed": "P1 fit_rows table columns populated directly from receipt fitRowsReconciliation fields"
+    }
   },
   "fixtures": {
     "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/B01/*.test.mjs\"",
     "exitCode": 0,
-    "discovered": 50,
-    "pass": 50,
+    "discovered": 58,
+    "pass": 58,
     "fail": 0,
     "skip": 0,
     "status": "PASS"
   },
   "privateMeasured": {
     "p1NodeTest": {
-      "exitCode": 0,
-      "discovered": 1,
       "pass": 1,
       "fail": 0,
-      "skip": 0
+      "skip": 0,
+      "exitCode": 0
     },
     "mr1NodeTest": {
-      "exitCode": 0,
-      "discovered": 1,
       "pass": 1,
       "fail": 0,
-      "skip": 0
+      "skip": 0,
+      "exitCode": 0
     },
     "noEnvNegative": {
       "exitCode": 1,
@@ -64,7 +97,6 @@
       "countedAsPass": false
     },
     "p1Windows": {
-      "trainingAuthorized": true,
       "trainingRows": 4378,
       "trainingByDirection": {
         "my-zh": 2189,
@@ -79,80 +111,26 @@
         "ROW_NOT_ADMITTED": 10587
       },
       "reimportAddedRows": 0,
-      "lockedDenominators": {
-        "raw": 4378,
-        "families": 590,
-        "directed": 4378
-      },
-      "sealedFilesOpened": 0
+      "fitRowsMatchesAllDeclared": true
     },
-    "mr1WindowsRealMultiRole": {
+    "mr1WindowsMultiRole": {
       "trainingAuthorized": true,
-      "freezeBlocked": false,
       "trainingRows": 4378,
-      "trainingByDirection": {
-        "my-zh": 2189,
-        "zh-my": 2189
-      },
-      "devRowsInTraining": 0,
-      "isolation": {
-        "candidateComparisons": 130351,
-        "exactBucketsEvaluated": 4378,
-        "maxComparisons": 5000000,
-        "maxPostingBucketSizeObserved": 1658,
-        "mode": "HASH_AND_TRIGRAM_INVERTED_INDEX_PREFIX_PROBE",
-        "multiRole": true,
-        "recallGuarantee": "lossless rarest-first prefix probe (size ratio >= 0.75, J >= 0.75)",
-        "truncated": false,
-        "truncationReason": null,
-        "usesGlobalPairSet": false
-      },
-      "reimportAddedRows": 0,
-      "receipt": "private-receipts/private-mr1-windows-multirole.json"
+      "exactBruteForceCrossRolePairs": 5132000,
+      "candidateComparisons": 130351,
+      "reimportAddedRows": 0
     },
-    "lan200SingleFitInPlace": {
+    "lan200L1SingleFit": {
       "trainingAuthorized": true,
       "trainingRows": 58036,
-      "trainingByDirection": {
-        "my-zh": 30166,
-        "zh-my": 27870
-      },
-      "publishedShardCount": 15,
-      "fitRowsReconciliation": {
-        "byPool": {
-          "train_zhmy_1p8b": {
-            "declared": 58050,
-            "directionsMatch": true,
-            "filtered": 14,
-            "loaded": 58036,
-            "matchesDeclared": true,
-            "raw": 58050
-          }
-        },
-        "matchesAllDeclared": true
-      },
-      "timingMs": {
-        "first": 25139,
-        "second": 25075
-      }
+      "shards": 15,
+      "fitRowsMatchesAllDeclared": true
     },
-    "lan200MultiRoleFitDevInPlace": {
+    "lan200MultiRole": {
       "trainingAuthorized": false,
-      "freezeBlocked": true,
-      "trainingRows": 0,
       "isolationScanTruncatedPresent": false,
-      "isolation": {
-        "candidateComparisons": 933426,
-        "exactBucketsEvaluated": 55744,
-        "maxComparisons": 5000000,
-        "maxPostingBucketSizeObserved": 22400,
-        "mode": "HASH_AND_TRIGRAM_INVERTED_INDEX_PREFIX_PROBE",
-        "multiRole": true,
-        "recallGuarantee": "lossless rarest-first prefix probe (size ratio >= 0.75, J >= 0.75)",
-        "truncated": false,
-        "truncationReason": null,
-        "usesGlobalPairSet": false
-      },
+      "candidateComparisons": 933426,
+      "maxPostingBucketSizeObserved": 22400,
       "blockers": [
         {
           "code": "CROSS_ROLE_NEAR_DUPLICATE",
@@ -176,19 +154,12 @@
           ]
         }
       ],
-      "publishedShardCount": 0,
-      "timingMs": {
-        "first": 92966,
-        "second": 93694
-      },
-      "sourceIntegrityUnchanged": true,
-      "note": "No scan truncation across 58,050,000 brute pairs (933,426 candidate Jaccards); found and blocked 3 REAL cross-pool near-duplicate leak rows at FIT lines 35961/35962 vs DEV line 300; zero files published on block."
+      "publishedShardCount": 0
     }
   },
   "regressionsAndGates": [
     {
       "id": "A01",
-      "exitCode": 0,
       "pass": 24,
       "fail": 0,
       "skip": 0,
@@ -196,7 +167,6 @@
     },
     {
       "id": "A02",
-      "exitCode": 0,
       "pass": 38,
       "fail": 0,
       "skip": 0,
@@ -204,7 +174,6 @@
     },
     {
       "id": "R10_DIRECT",
-      "exitCode": 0,
       "pass": 36,
       "fail": 0,
       "skip": 0,
@@ -212,14 +181,11 @@
     },
     {
       "id": "R10_TARGET",
-      "command": "node scripts/v220/verify.mjs --task R10",
       "exitCode": 0,
-      "pass": 36,
       "status": "PASS"
     },
     {
       "id": "R91_DOMAINS",
-      "exitCode": 0,
       "pass": 3,
       "fail": 0,
       "skip": 0,
@@ -227,42 +193,31 @@
     },
     {
       "id": "R11_FULL_TARGET",
-      "command": "node scripts/v220/verify.mjs --task R11",
       "exitCode": 0,
-      "nodeDiscovered": 74,
-      "nodePass": 74,
-      "nodeFail": 0,
+      "nodePass": 82,
+      "nodeTotal": 82,
       "nodeSkip": 0,
       "webPass": 184,
       "webTotal": 184,
-      "webSkip": 0,
-      "contractsTypecheck": "PASS",
-      "webBuild": "PASS",
       "status": "PASS"
     },
     {
       "id": "GENERIC_CI",
-      "command": "node scripts/v220/verify.mjs --ci",
       "exitCode": 0,
       "reason": "CI_SOURCE_CHECKS_PASSED",
-      "groupsRanPass": 15,
-      "discovered": 320,
-      "pass": 320,
+      "groups": 15,
+      "discovered": 328,
+      "pass": 328,
       "fail": 0,
       "skip": 0,
       "notRunGroups": 40,
-      "notRunReason": "NEEDS_PRIVATE_SDK",
       "status": "PASS"
     },
     {
-      "id": "TYPECHECK",
+      "id": "TSC",
       "status": "PASS",
-      "exitCode": 0,
-      "checks": [
-        "contracts",
-        "host",
-        "r11-data-business strict"
-      ]
+      "scopes": 3,
+      "exitCode": 0
     },
     {
       "id": "RUNTIME_GATE",
@@ -276,39 +231,17 @@
       "digest": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3"
     },
     {
-      "id": "R11_PLAN_VERIFY",
-      "status": "PASS",
-      "tasks": 13,
-      "edges": 17
-    },
-    {
-      "id": "WORKSPACE_TASK_CHECK",
-      "exitCode": 0,
-      "status": "PASS_WITH_EXPLICIT_SKIP_NOTE"
-    },
-    {
-      "id": "WOODPECKER_R2_HEAD",
-      "status": "PENDING_ON_NEW_PUSH_AFTER_1193_CANCELED",
-      "reason": "Pipeline #1193 was canceled externally after 2m13s; this evidence-only commit triggers attempt 2 on new exact HEAD. Result will be posted on PR #806 and Issue #789.",
-      "attempt1": {
-        "pipeline": 1193,
-        "url": "https://ci.kaicreator.com/repos/12/pipeline/1193/1",
-        "observedSha": "b3db035d5ee060816ab8e43c2dcd084ce182b299",
-        "state": "error",
-        "description": "Pipeline was canceled",
-        "combinedStatus": "failure",
-        "createdAt": "2027-01-02T05:40:06Z",
-        "canceledAt": "2027-01-02T05:42:19Z",
-        "logsApiStatus": "401 Unauthorized (no local Woodpecker token); cancel cause not guessed"
-      }
+      "id": "WOODPECKER_R3_HEAD",
+      "status": "NOT_RUN_AT_EVIDENCE_FREEZE",
+      "reason": "New pipeline triggered by pushing this post-review evidence commit on PR #806; results posted on PR #806 and Issue #789"
     }
   ],
-  "pendingIndependentGates": [
-    "independent review (review gate)",
-    "concern validator (independent-validator)",
+  "pendingExternalGates": [
+    "independent review (review)",
+    "concern independent-validator",
     "V01/Z01",
     "Release"
   ],
-  "independentReviewSignoffByBuilder": false,
-  "mergePerformed": false
+  "mergePerformed": false,
+  "selfReviewSignoff": false
 }

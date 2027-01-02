@@ -1,0 +1,66 @@
+pack_id: tally-v220-r11-b01-b414b050
+task_id: R11-B01
+issue: 789
+claim_comment: 8297579748
+dispatch_id: tally-v220-r11-b01-builder-20270102-k3
+repository: kaicreator-mm/tally
+version: v2.2.0
+integration_target: version/v2.2.0
+base_sha: 796109fbe8d65eca8878c380c81cccf7c06eba9b
+base_tree: fa06378dcac8e41396494f5b4140bbe2fc0ef622
+source_sha: b414b050cd80c976a4e642b660dc947e784868ca
+source_tree: eef8c07252bf852b7a43656d4fe1cea45010e09d
+task_pack_ref: https://github.com/kaicreator-mm/tally/blob/4c8ea5232470689b2f9a63b90498ebef2bba843b/docs/versions/v2.2.0/r11/L3.md#r11-b01
+branch: task/tally-i789-r11-b01-k3
+agent_freedom: F1_BOUNDED_IMPLEMENTATION
+validation_scope: concern
+validation_owner: independent-validator
+required_gates:
+- concern
+- review
+- woodpecker
+pinned_standard_revision: 2c395c55569fe2edf3f4135f12d3d069e526d0b7
+sdk_core_version: 0.11.11
+sdk_core_tarball_sha256: 5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3
+generated_by: zcode:tally-r11-b01-builder-k3
+generated_at: '2027-01-02T05:39:35Z'
+generation_note: Pack content was planned in-session before test RED; persisted in the separate evidence commit after the source/test commit so
+  exact source SHAs are bound without circular self-reference.
+predecessors:
+- task: R11-A01
+  issue: 788
+  merge_sha: 796109fbe8d65eca8878c380c81cccf7c06eba9b
+  merged_into: version/v2.2.0
+  native_issue_state_at_check: open
+allowed_changes:
+- packages/tally-data-business/src/r11/
+- apps/tally-host/src/specialization/r11/intake/
+- tests/v220/nodes/R11/B01/
+- docs/versions/v2.2.0/r11/evidence/B01/
+material_paths:
+- packages/tally-contracts/src/r11/index.ts
+- packages/tally-contracts/src/r11/source.ts
+- packages/tally-contracts/src/r11/common.ts
+- packages/tally-contracts/src/extensions.ts
+- apps/tally-host/src/specialization/batch.py
+- apps/tally-host/src/specialization/xmodel_ext/data/quality.py
+- apps/tally-host/src/specialization/xmodel_ext/data/intake.py
+- apps/tally-host/src/specialization/xmodel_ext/data/_legacy_jsonl.py
+- apps/tally-host/src/specialization/xmodel_ext/contracts/legacy.py
+- scripts/v220/data/core/dataset.mjs
+- docs/versions/v2.2.0/r10/DATA.md
+core_artifacts:
+- MANIFEST.yaml
+- EXECUTION_CONTRACT.md
+- TEST_MATRIX.yaml
+- FAILURE_MATRIX.yaml
+- IMPLEMENTATION_MAP.md
+- REVIEW_CHECKLIST.md
+retention: durable
+package_excluded: true
+pack_state_at_generation: PACK_CURRENT
+prior_round:
+  source_sha: b20f493f41035a0b9e823bcb561dbf2841a75715
+  evidence_sha: 0de75f7939f0b16496d8ae5de66bebc069cfc37d
+  reviewVerdict: FAIL
+  preservedIn: REVIEW_HISTORY.md and review-history/r1/

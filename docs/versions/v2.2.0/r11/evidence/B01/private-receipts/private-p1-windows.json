@@ -1,6 +1,6 @@
 {
   "schema": "tally-r11-private-measurement/v1",
-  "measuredAt": "2027-01-02T05:30:35.841Z",
+  "measuredAt": "2027-01-02T06:01:59.789Z",
   "hostKind": "windows-local-node24",
   "nodeVersion": "v24.21.0",
   "scenario": "P1-real-manifests-as-is",
@@ -167,6 +167,99 @@
       "families": 648,
       "raw": 15719
     },
+    "fitRowsReconciliation": {
+      "matchesAllDeclared": true,
+      "byPool": {
+        "mm-dict-raw": {
+          "declared": null,
+          "raw": 10505,
+          "loaded": 0,
+          "filtered": 10505,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "train_retention": {
+          "declared": 12,
+          "raw": 12,
+          "loaded": 6,
+          "filtered": 6,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "train_targeted_repair": {
+          "declared": 5120,
+          "raw": 5120,
+          "loaded": 4372,
+          "filtered": 748,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "tri-shard-1": {
+          "declared": null,
+          "raw": 4,
+          "loaded": 0,
+          "filtered": 4,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "tri-shard-2": {
+          "declared": null,
+          "raw": 37,
+          "loaded": 0,
+          "filtered": 37,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "tri-shard-3": {
+          "declared": null,
+          "raw": 6,
+          "loaded": 0,
+          "filtered": 6,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "tri-shard-4": {
+          "declared": null,
+          "raw": 4,
+          "loaded": 0,
+          "filtered": 4,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "tri-shard-5": {
+          "declared": null,
+          "raw": 3,
+          "loaded": 0,
+          "filtered": 3,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "tri-shard-6": {
+          "declared": null,
+          "raw": 5,
+          "loaded": 0,
+          "filtered": 5,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "tri-shard-7": {
+          "declared": null,
+          "raw": 10,
+          "loaded": 0,
+          "filtered": 10,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        },
+        "tri-shard-8": {
+          "declared": null,
+          "raw": 13,
+          "loaded": 0,
+          "filtered": 13,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        }
+      }
+    },
     "counts": {
       "raw": 15719,
       "families": 648,
@@ -185,6 +278,9 @@
           "families": 0,
           "filtered": 10505,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 10505,
           "reviewOk": false
         },
@@ -194,6 +290,9 @@
           "families": 4,
           "filtered": 6,
           "loaded": 6,
+          "loadedFit": 6,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 12,
           "reviewOk": true
         },
@@ -203,6 +302,9 @@
           "families": 587,
           "filtered": 748,
           "loaded": 4372,
+          "loadedFit": 4372,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 5120,
           "reviewOk": true
         },
@@ -216,6 +318,9 @@
           "families": 4,
           "filtered": 4,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 4,
           "reviewOk": false
         },
@@ -229,6 +334,9 @@
           "families": 17,
           "filtered": 37,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 37,
           "reviewOk": false
         },
@@ -242,6 +350,9 @@
           "families": 6,
           "filtered": 6,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 6,
           "reviewOk": false
         },
@@ -255,6 +366,9 @@
           "families": 3,
           "filtered": 4,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 4,
           "reviewOk": false
         },
@@ -268,6 +382,9 @@
           "families": 3,
           "filtered": 3,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 3,
           "reviewOk": false
         },
@@ -281,6 +398,9 @@
           "families": 5,
           "filtered": 5,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 5,
           "reviewOk": false
         },
@@ -294,6 +414,9 @@
           "families": 10,
           "filtered": 10,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 10,
           "reviewOk": false
         },
@@ -307,6 +430,9 @@
           "families": 10,
           "filtered": 13,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 13,
           "reviewOk": false
         }
@@ -315,31 +441,43 @@
         "en-my": {
           "filtered": 188,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
           "raw": 188
         },
         "en-zh": {
           "filtered": 188,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
           "raw": 188
         },
         "my-en": {
           "filtered": 188,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
           "raw": 188
         },
         "my-zh": {
           "filtered": 69,
           "loaded": 2189,
+          "loadedFit": 2189,
+          "loadedIsolation": 0,
           "raw": 2258
         },
         "zh-en": {
           "filtered": 188,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
           "raw": 188
         },
         "zh-my": {
           "filtered": 15,
           "loaded": 2189,
+          "loadedFit": 2189,
+          "loadedIsolation": 0,
           "raw": 2204
         }
       }
@@ -1560,7 +1698,7 @@
   },
   "reimport": {
     "addedRows": 0,
-    "ledgerSize": 0,
+    "ledgerSize": 4378,
     "trainingRows": 4378,
     "status": "FILTERED",
     "sourceLockSame": true,
@@ -1573,6 +1711,6 @@
     "perPoolRawReconciles": true,
     "trilingualUnadmittedRowsLocatable": true,
     "mmDictUnadmittedLocatable": true,
-    "durationMsFirstAndReimport": 11143
+    "durationMsFirstAndReimport": 9874
   }
 }

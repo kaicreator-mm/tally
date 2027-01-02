@@ -1,7 +1,7 @@
 {
   "schema": "tally-r11-private-measurement/v1",
   "scenario": "MR1-real-multi-role-FIT-DEV-plus-SEALED-meta",
-  "measuredAt": "2027-01-02T05:30:51.512Z",
+  "measuredAt": "2027-01-02T06:02:21.144Z",
   "nodeVersion": "v24.21.0",
   "logicalLocators": {
     "fitPools": "gdrive:MT-Corpus/admission/MT_CORPUS_LOCAL_ADMISSION_V1_1_FOCUSED_DELTA/pools/{train_targeted_repair,train_retention}",
@@ -21,7 +21,8 @@
     "truncationReason": null,
     "usesGlobalPairSet": false
   },
-  "bruteForcePairsThatOldMaxPairsWouldMiscompare": 5120000,
+  "bruteForcePairsThatOldMaxPairsWouldMiscompare": 5132000,
+  "exactBruteForceCrossRolePairs": 5132000,
   "first": {
     "status": "FILTERED",
     "trainingAuthorized": true,
@@ -45,6 +46,9 @@
         "families": 1000,
         "filtered": 0,
         "loaded": 1000,
+        "loadedFit": 0,
+        "loadedIsolation": 1000,
+        "loadedTerminology": 0,
         "raw": 1000,
         "reviewOk": false
       },
@@ -54,6 +58,9 @@
         "families": 4,
         "filtered": 6,
         "loaded": 6,
+        "loadedFit": 6,
+        "loadedIsolation": 0,
+        "loadedTerminology": 0,
         "raw": 12,
         "reviewOk": true
       },
@@ -63,6 +70,9 @@
         "families": 587,
         "filtered": 748,
         "loaded": 4372,
+        "loadedFit": 4372,
+        "loadedIsolation": 0,
+        "loadedTerminology": 0,
         "raw": 5120,
         "reviewOk": true
       }

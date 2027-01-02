@@ -1,6 +1,6 @@
 {
-  "schema": "tally-r11-canonical-intake-example/v2",
-  "note": "Deterministic synthetic fixture example under remediated B01 v2 contracts (no private corpus). Identical locks across different temp roots.",
+  "schema": "tally-r11-canonical-intake-example/v3",
+  "note": "Deterministic synthetic fixture example under remediated B01 R3 contracts (role whitelist, canonical pool.role, split loaded lanes). No private corpus. Identical locks across different temp roots.",
   "sourceLock": {
     "schemaVersion": 1,
     "project": "r11-b01-fixture-project",
@@ -79,17 +79,62 @@
     "families": 6,
     "directed": 6,
     "loaded": 6,
+    "loadedFit": 4,
+    "loadedIsolation": 2,
+    "loadedTerminology": 0,
     "filtered": 0,
     "training": 4,
+    "byPool": {
+      "dev": {
+        "admission_problems": [],
+        "admitted": true,
+        "families": 1,
+        "filtered": 0,
+        "loaded": 1,
+        "loadedFit": 0,
+        "loadedIsolation": 1,
+        "loadedTerminology": 0,
+        "raw": 1,
+        "reviewOk": true
+      },
+      "fit": {
+        "admission_problems": [],
+        "admitted": true,
+        "families": 4,
+        "filtered": 0,
+        "loaded": 4,
+        "loadedFit": 4,
+        "loadedIsolation": 0,
+        "loadedTerminology": 0,
+        "raw": 4,
+        "reviewOk": true
+      },
+      "retention": {
+        "admission_problems": [],
+        "admitted": true,
+        "families": 1,
+        "filtered": 0,
+        "loaded": 1,
+        "loadedFit": 0,
+        "loadedIsolation": 1,
+        "loadedTerminology": 0,
+        "raw": 1,
+        "reviewOk": true
+      }
+    },
     "byDirection": {
       "my-zh": {
         "filtered": 0,
-        "loaded": 2,
+        "loaded": 3,
+        "loadedFit": 2,
+        "loadedIsolation": 1,
         "raw": 3
       },
       "zh-my": {
         "filtered": 0,
-        "loaded": 2,
+        "loaded": 3,
+        "loadedFit": 2,
+        "loadedIsolation": 1,
         "raw": 3
       }
     }

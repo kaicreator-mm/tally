@@ -125,3 +125,55 @@
 2. `intake.test.mjs` 已准入 MM-Dict 纯词典导入（`trainingAuthorized=false`）：
    - 旧：要求 `readback.verified === true` → 新：按审查“`trainingAuthorized=false` 时 readback 不得发布”，断言 `trainingAuthorized === false` 且 `readback.verified === false`；术语完整内容绑定改由 P2 专项测试直接核验。
 3. `review-remediation.test.mjs` 自身在写测试阶段修正过 4 次测试代码笔误（缺 `t` 回调参数、`randText` 传字符串给 `fromCodePoint`、`maxComparisons` 测试构造了精确重复源句导致先触发精确冲突、`SourceLock` 测试把文件级 `source_sha256` 血缘与分母混淆、多片测试源句长前缀触发 `assess` 自身近重），均已在证据中如实说明并只修正测试夹具，不删除产品断言。
+
+
+---
+
+## R3 历史：R2 复审 FAIL 原样保留与 R3 整改对照
+
+### R2 被审基线、CI 事实与快照核验
+
+- R2 source/test：`b414b050cd80c976a4e642b660dc947e784868ca`（tree `eef8c07252bf852b7a43656d4fe1cea45010e09d`）。
+- R2 第一次证据 HEAD：`b3db035d5ee060816ab8e43c2dcd084ce182b299`（其上 Woodpecker **#1193** 于 05:40:06Z 启动、05:42:19Z 被取消 `Pipeline was canceled`；按要求保留 **`CANCELED / NOT_PASS`**，未写成 PASS，原因未在无 token 情况下猜断）。
+- R2 第二次证据 HEAD（被 R2 复审 FAIL 的 HEAD）：`e9d26febdc1bb6d250b6c9861b2f21f015e8b2cf`（tree `f5c9c226cf5cad8b697ccf8ef9c4302c271bf349`；其上 Woodpecker **#1194** 于 **2027-01-02T05:47:27Z PASS / success**，URL `https://ci.kaicreator.com/repos/12/pipeline/1194/1`）。**尽管 #1194 CI PASS，R2 复审仍判 FAIL**，再次证明 CI PASS 不能替代独立 review。
+- 审查传输：同 R1 一样经协调通道消息下达（非 GitHub PR review 事件）；收到 R2 FAIL 时已立即基于该文本设计反例并执行。
+- R2 证据快照：R2 自产文件原样归档在 `review-history/r2/`（不重复嵌套 R1 快照子目录），按 `0de75f79` 后继 R2 提交 `e9d26feb` 中的原 `SHA256SUMS` 过滤非 `review-history/` 条目核验：**24/24 R2 自产条目 SHA-256 全部一致**（另 1 个 R2 根 `SHA256SUMS` 文件本身也已归档）。R1 快照仍在顶层 `review-history/r1/`（19/19 验证通过）。
+
+### 原始 R2 复审 FAIL（逐字引用，未改写）
+
+> B01 R2 复审仍有 P1：FIT 文件 role:'eval'/'EVAL'/'validation'/数字/foo_bar 均可无 finding 入训并获 SourceLock。请按池角色白名单：存在 role 键必须 string 且 strip().upper() 精确匹配当前池角色（FIT 池只能 FIT），EVAL/VALIDATION 也纳入封存/评估守卫，补反例。P2：byDirection loaded 口径与 byPool/counts/sourceMapping 一致或拆 loadedFit/loadedIsolation，保证 raw=loaded+filtered 与总计一致；parseIntakeManifest 与 core.py 统一 pool.role 归一，INDEPENDENT_EVAL 无 file 的封存元数据允许且零读取，消除小写 KeyError/绝对路径泄露。顺带修 ledgerSize 混用、死参数 maxPostingsPerTerm、idsMatchByDigest 自比较和证据笔误。保留原 FAIL，重跑 B01/私有多角色/R11/R10/typecheck，提交推送新 HEAD，不合并，并请求复审。
+
+### R3 整改前 RED（未改动 R2 代码）
+
+- 新反例文件：`tests/v220/nodes/R11/B01/review-round3.test.mjs`（8 个顶层 `test()`，TAP 8 个测试点；文件内路径均用 `import.meta.url` 相对推导，无硬编码盘符路径）。
+- 在未改动的 R2 实现（`e9d26feb` 的代码，等价于源码 `b414b050`）上运行：
+  - 命令：`node --experimental-strip-types --test "tests/v220/nodes/R11/B01/review-round3.test.mjs"`
+  - 干净 RED 结果（日志 `r3-red-clean.log`）：**8 discovered / 0 pass / 8 fail / 0 skip，exit 1**。
+  - 8 条 RED 各自对应的真实产品失败：
+    1. 白名单测试：`trainingRows` 包含大量坏 `role` 行（`deepEqual` 失败），坏行无 `INVALID_ROLE_LABEL`/`EVAL_ROLE_IN_SOURCE` finding；
+    2. 全坏标签 FIT 池：`trainingAuthorized` 返回 `true`（`true !== false`，确实产生了训练和锁）；
+    3. `INDEPENDENT_EVAL` 无 `file`：`parseIntakeManifest` 抛 `Error: pool sealed-no-file requires file or dir`（误拒合法封存元数据池）；
+    4. 直接调 Python `pool.role: 'fit'`：非零退出且 stderr 为 `Traceback`（小写 KeyError，且含盘符绝对路径）；
+    5. `byDirection` 一致性：`trainingAuthorized` 测试受口径/夹具影响提前失败且 `loadedFit` 等分项字段在旧实现缺失；
+    6. `ledgerSize`：预置 2 条磁盘 `stateFile` 项时返回 `ledgerSize=4` 而期望合并值 `6`（`4 !== 6`，`options.ledger` 与 `mergedEntries` 混用）；
+    7. `maxPostingsPerTerm`：`Missing expected exception`（死参数仍被接受）；同测试内源码正则检出 `idsMatchByDigest(ids, ids)`；
+    8. 绝对路径测试：坏 `role:'foo_bar'` 行仍入训且 `sourceMapping` 携带来源绝对 `pool.file`。
+
+### R3 逐项整改映射（R2 复审 FAIL 项 → 实现 → 测试/实测）
+
+| 项 | 修复实现位置 | 新反例与验证结果 |
+|---|---|---|
+| P1 `role` 白名单（存在键必须 string 且 `strip().upper()` 精确匹配池规范角色） | `core.py` 非词典行循环：先 seal/eval 守卫，再处理 `"role" in raw`（含 `null`）：非 string 或空串记 `INVALID_ROLE_LABEL`，`rv.strip().upper() != role`（规范池角色）记 `ROLE_MISMATCH`；所有标签违规均进入 FILTER findings 并令 `_eligible=False`，绝不进 `trainingRows`/`SourceLock` | `R3-P1 FIT pool role whitelist...`：12 种坏标签（`'eval'`/`'EVAL'`/`'validation'`/`'VALIDATION'`/`123`/`0`/`'foo_bar'`/`''`/`'   '`/`null`/`'dev'`/`'RETENTION'`）全部精确到第 5–16 行 finding，仅 4 个干净行入训，`SourceLock.denominators` 仅 4 且 `parseSourceLock` 通过；`FIT containing ONLY invalid role rows` 返回 `trainingAuthorized=false`、`sourceLock=null` |
+| P1 EVAL/VALIDATION 纳入封存/评估守卫 | 新增 `EVAL_LABEL_UP = {EVAL, EVALUATION, VALIDATION}`、`is_eval_label`（同时检查 `role` 和 `split` 的 `.strip().upper()`）与 `guard_reasons`，在 `expand_row` 最前端（读 `source`/`target` 前）拦截并发出 `EVAL_ROLE_IN_SOURCE`（seal 标签仍为 `SEALED_ROLE_IN_SOURCE`） | 上述前 4 个 eval/validation 标签断言精确 `EVAL_ROLE_IN_SOURCE`、精确 `line`，且这些行故意复制了合法中文/缅文文本也无法绕过守卫入训 |
+| P2 `byDirection`/`byPool`/`counts`/`sourceMapping` 一致 + 分项 | 见 `IMPLEMENTATION_MAP.md` 的 lane 恒等式定义：`loadedFit`/`loadedIsolation`/`loadedTerminology` 三车道在 `byPool` 与顶层 `counts` 同口径，`byDirection` 单循环基于最终 `all_directional` 且 `filtered=raw-loaded`，`sourceMapping.loaded` 取同一 `_eligible` 标志 | `R3-P2 byDirection / byPool / counts / sourceMapping...` 逐项断言全部恒等式（`counts.filtered == FILTER finding 数`、授权时 `loadedFit == trainingRows.length`、`inTraining` 数 == 训练行数）；Windows 真实多角色 MR1 驱动额外在真实数据上断言同一组恒等式并通过 |
+| P2 统一 `pool.role` 归一、`INDEPENDENT_EVAL` 无 file、`小写 KeyError`/绝对路径泄露 | TS `POOL_ROLE_MAP` 与 Python `ROLES_MAP` 同一别名映射 + `.strip().upper()`，TS 写回 `pool.role = canonical`（在 `parseManifestJSON` 克隆上操作不改调用方原对象），Python 本地也规范化并构造 `pool_norm`；TS `sealed` 判断基于规范 `'SEALED_TEST'` 允许无 `file`/`dir`；Python `require(role_key in ROLES_MAP, ...)` 抛 `ValueError` 而非 `KeyError`，`declaredRows` 非负整数校验；`logical_file_label` 只输出相对逻辑段或 basename，`sanitizePythonErrorText` 清除 traceback 路径/盘符/home 路径 | `R3-P2 pool.role normalization...`（`INDEPENDENT_EVAL`/`independent_eval` 无 `file` 解析后角色为 `'SEALED_TEST'` 且导入成功、`filesOpened=0, bytesRead=0`；小写 `'  fIt '` 池导入成功）；`direct Python core.py...`（直接 `python -I -B cli.py` 传小写 `'fit'`/`'independent_eval'` exit 0 无 KeyError，未知 `'foo_bar'` 非零且无 `KeyError` 字样；TS 报错无盘符路径；Python 非整数 `maxResponseChars` 真实触发 ValueError 后断言 TS 包装错误不含绝对路径）；`R3-P1 absolute path...`（绝对 `pool.file` 输入下 `sourceMapping`/`findings`/`fit_rows`/`admission_problems`/`byPool` 零绝对路径） |
+| 顺带 `ledgerSize` 混用 | 构建 `mergedEntries`（`stateFile` ∪ `ledger`）后立即 union 同步进 `options.ledger._entries`，`ledgerSize = mergedEntries.size`（单一数据源），失败路径强制 `addedRows=0` 且不写 `stateFile` | `R3-fix ledgerSize...`：预置 2 条磁盘项 + 空 `callerLedger` 首次导入 `addedRows=4, ledgerSize=6=callerLedger.size`；新空账本二次导入 `addedRows=0, ledgerSize=6=callerLedger2.size`；失败导入 `addedRows=0` 且 `ledgerSize===failLedger.size` |
+| 顺带死参数 `maxPostingsPerTerm` | 删除 `DEFAULT_MAX_POSTINGS` 与 `_run_hash_index_isolation` 的 `max_post` 形参/局部变量（现为 `(rows, max_comp)` 两参数）；TS 类型去掉该字段，TS `parseIntakeManifest` 与 Python `run_request` 均显式拒绝 `maxPostingsPerTerm` 并提示 `maxComparisons` | `R3-fix dead isolationBudget.maxPostingsPerTerm...`：`parseIntakeManifest` 对 `maxPostingsPerTerm` 断言抛出且消息含字段名/`maxComparisons`；`maxComparisons:500` 正常接受 |
+| 顺带 `idsMatchByDigest` 自比较 | 删除 `idsMatchByDigest(ids, ids)`；`verifyBundleAt` 先读验磁盘 `.view.json` 建立 `vmShardByKey`，每片校验 `computeIdsDigest(ids) === pf.idsDigest` 且 `=== vmShard.idsDigest`（两个不同锚对象），导入期另做 `idsMatchByDigest(ids, expectedIdsForShard)`（实际解析 ID 数组 vs 原始预期 ID 数组，两个不同变量） | 同测试源码正则 `/idsMatchByDigest\(\s*([A-Za-z_$][\w$]*)\s*,\s*\1\s*\)/` 断言不匹配；R2 `P1-3` 篡改分片 ID 测试继续 PASS |
+| 顺带证据笔误 | 精确比率：`58,050,000 / 4,096 = 14,172.36`（原 R2 文字误写 14,162）；MR1 暴力跨角色对精确值 `5,132,000`（两 FIT 池 5,132×DEV 1,000；旧 MR1 回执字段误只乘了单池 5,120）；修正 `IMPLEMENTATION_MAP.md` 的 `non-deduplicated` 误词为 `deduplicated` 并按 TAP 实测写准 `intake.test.mjs`（18 顶层/TAP 22）与 `review-remediation.test.mjs`（18 顶层/TAP 28）构成；`PRIVATE_RECONCILIATION.md` P1 `fit_rows` 表格改为直接读取 R3 回执里的 `fitRowsReconciliation` 真实字段（`declared`/`matchesDeclared`/`directionsMatch`），消除表头承诺字段与单元格空泛文字不符 | 本文件、`REPORT.md`、`IMPLEMENTATION_MAP.md`、`PRIVATE_RECONCILIATION.md`、`results.json` 均由脚本/实测值写入并做 SHA256SUMS 全量自验 |
+
+### R3 对测试夹具的透明微调（不断言放松）
+
+- `fixtures.mjs` 与 `intake.test.mjs` 中 3 处 DEV 池内行的 `role` 标签由旧值 `'DEV_SELECTION'` 改为规范值 `'DEV'`：新白名单按审查原文要求 `strip().upper()` **精确等于规范池角色**（DEV 池规范角色为 `DEV`），旧标签在新规则下本就属于 `ROLE_MISMATCH`；若保留旧标签，这些“跨池族冲突”测试夹具会先被角色白名单过滤而无法纯粹检验族冲突本身，因此把夹具角色对齐为合法 `'DEV'` 以保留原有族冲突测试目标（冲突断言一字未改）。
+- R3 `byDirection` 测试夹具首轮手写 `'保留句一'`/`'补充'` 后缀意外产生真实跨池近重被正确阻断（`r3-run-1.log` 57 pass / 1 fail）后，仅把测试夹具文本换成固定种子 PRNG 低重叠文本（保留坏角色 `role:'fit'` 的 `ROLE_MISMATCH` 场景），所有恒等式断言原样保留并在下一跑 58/58 全过。
+- R3 首轮草稿 `review-round3.test.mjs` 曾写两处 `盘符绝对路径` 测试辅助路径字面量，在留档干净 RED 前已改为 `fileURLToPath(new URL(...))` 相对推导（干净 RED 日志本身零 `ReferenceError`/绝对路径硬编码）。

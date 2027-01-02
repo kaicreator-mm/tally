@@ -1,6 +1,6 @@
 {
   "schema": "tally-r11-private-measurement/v1",
-  "measuredAt": "2027-01-02T05:30:39.522Z",
+  "measuredAt": "2027-01-02T06:02:07.545Z",
   "hostKind": "windows-local-node24",
   "nodeVersion": "v24.21.0",
   "scenario": "P3-sealed-family-conflict-probe",
@@ -15,6 +15,19 @@
       "directed": 12,
       "families": 4,
       "raw": 12
+    },
+    "fitRowsReconciliation": {
+      "matchesAllDeclared": true,
+      "byPool": {
+        "train_retention": {
+          "declared": 12,
+          "raw": 12,
+          "loaded": 8,
+          "filtered": 4,
+          "matchesDeclared": true,
+          "directionsMatch": true
+        }
+      }
     },
     "counts": {
       "raw": 12,
@@ -31,6 +44,9 @@
           "families": 4,
           "filtered": 4,
           "loaded": 8,
+          "loadedFit": 8,
+          "loadedIsolation": 0,
+          "loadedTerminology": 0,
           "raw": 12,
           "reviewOk": true
         }
@@ -39,31 +55,43 @@
         "en-my": {
           "filtered": 1,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
           "raw": 1
         },
         "en-zh": {
           "filtered": 1,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
           "raw": 1
         },
         "my-en": {
           "filtered": 1,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
           "raw": 1
         },
         "my-zh": {
           "filtered": 0,
           "loaded": 4,
+          "loadedFit": 4,
+          "loadedIsolation": 0,
           "raw": 4
         },
         "zh-en": {
           "filtered": 1,
           "loaded": 0,
+          "loadedFit": 0,
+          "loadedIsolation": 0,
           "raw": 1
         },
         "zh-my": {
           "filtered": 0,
           "loaded": 4,
+          "loadedFit": 4,
+          "loadedIsolation": 0,
           "raw": 4
         }
       }

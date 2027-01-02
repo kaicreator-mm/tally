@@ -198,3 +198,48 @@ failures:
   disposition: 'Recorded verbatim in committed evidence without calling it PASS or code FAIL. Added this evidence-only addendum commit (source/test
     SHA b414b050 unchanged, Refs: #789) to trigger a fresh Woodpecker pull_request pipeline on a new pushed HEAD and observe its exact-SHA terminal
     status.'
+- id: B01-R2-INDEPENDENT-REVIEW-FAIL
+  phase: 'independent re-review on R2 code (R2 HEAD e9d26feb with Woodpecker #1194 PASS)'
+  exit_code: N/A (review gate FAIL)
+  observed: B01 R2 复审仍有 P1：FIT 文件 role:'eval'/'EVAL'/'validation'/数字/foo_bar 均可无 finding 入训并获 SourceLock。请按池角色白名单：存在 role 键必须 string 且 strip().upper()
+    精确匹配当前池角色（FIT 池只能 FIT），EVAL/VALIDATION 也纳入封存/评估守卫，补反例。P2：byDirection loaded 口径与 byPool/counts/sourceMapping 一致或拆 loadedFit/loadedIsolation，保证
+    raw=loaded+filtered 与总计一致；parseIntakeManifest 与 core.py 统一 pool.role 归一，INDEPENDENT_EVAL 无 file 的封存元数据允许且零读取，消除小写 KeyError/绝对路径泄露。顺带修 ledgerSize
+    混用、死参数 maxPostingsPerTerm、idsMatchByDigest 自比较和证据笔误。保留原 FAIL，重跑 B01/私有多角色/R11/R10/typecheck，提交推送新 HEAD，不合并，并请求复审。
+  disposition: 'Preserved R2 live-file snapshot in review-history/r2 (24 R2-authored entries verified byte-for-byte against R2 SHA256SUMS; R1
+    snapshot retained in review-history/r1). Kept #1193 CANCELED/NOT_PASS and recorded #1194 PASS accurately as pre-R3 CI. Wrote new review-round3.test.mjs
+    counterexamples and ran clean RED on unmodified R2 code before fixing.'
+- id: B01-R3-REMEDIATION-RED-CLEAN
+  phase: TDD RED on unmodified R2 code for R3 review counterexamples
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/review-round3.test.mjs"
+  exit_code: 1
+  observed: 'Log r3-red-clean.log: 8 discovered / 0 pass / 8 fail / 0 skip. Verified failures map to review items without test harness ReferenceErrors:
+    (1) bad role labels entered trainingRows (deepEqual mismatch); (2) FIT pool with only bad role labels got trainingAuthorized=true and SourceLock;
+    (3) INDEPENDENT_EVAL without file rejected by ''pool sealed-no-file requires file or dir''; (4) direct Python pool.role=''fit'' exited non-zero
+    with Traceback/KeyError and absolute paths in stderr; (5) byDirection consistency failed and loadedFit split fields missing; (6) ledgerSize
+    returned 4 instead of 6 (4 !== 6) mixing caller ledger and mergedEntries; (7) maxPostingsPerTerm accepted without exception and idsMatchByDigest(ids,
+    ids) present; (8) bad role:''foo_bar'' rows entered training and sourceMapping carried absolute input pool.file path.'
+  disposition: Implemented role whitelist + EVAL/VALIDATION guard, pool.role canonical map in both TS/Python, manifest-only INDEPENDENT_EVAL,
+    lane split accounting (loadedFit/loadedIsolation/loadedTerminology), union-synced ledgerSize, explicit rejection/removal of maxPostingsPerTerm,
+    non-self ID checks against two on-disk manifest anchors plus expectedIds arrays, logical_file_label and sanitizePythonErrorText.
+- id: B01-R3-TEST-FIXTURE-ADJUSTMENTS-TRANSPARENT
+  phase: R3 test authoring and fixture alignment
+  exit_code: 1
+  observed: 'Three test-only adjustments during R3 authoring, disclosed for reviewer audit: (a) first draft of review-round3.test.mjs contained
+    two hardcoded drive-letter absolute strings for cliPath/intake.ts — replaced with fileURLToPath(new URL(...)) BEFORE capturing clean RED log
+    r3-red-clean.log; (b) r3-run-1.log had 57 pass / 1 fail because the new byDirection test hand-appended Chinese suffixes (''保留句一''/''补充'')
+    that created REAL cross-role near-duplicate overlaps (CROSS_ROLE_NEAR_DUPLICATE blockers) — replaced only fixture text with deterministic
+    PRNG low-overlap strings while keeping the d-bad-role ROLE_MISMATCH row and all consistency assertions unchanged; (c) aligned 3 DEV-pool row
+    role labels in fixtures.mjs/intake.test.mjs from legacy ''DEV_SELECTION'' to canonical ''DEV'' so R2 cross-pool family-conflict fixtures remain
+    row-valid under the new exact-match role whitelist (conflict assertions unchanged).'
+  disposition: Disclosed in REVIEW_HISTORY.md for reviewer verification. No product assertion weakened; new R3 role-whitelist assertions test
+    the exact reviewer contract.
+- id: B01-R3-GREEN-LOCAL-ALL
+  phase: R3 final local/private/multi-role/regression/typecheck verification
+  exit_code: 0
+  observed: B01 glob 58/58 pass 0 skip; private-measure 1/1 on P1 and 1/1 on MR1 (no-env ENV_BLOCKED exit 1); Windows P1/P2/P3 and MR1 pass (with
+    lane identities on real multi-role); LAN200 R3 L1 training 58036 (15 shards verified) and MR-B zero scan truncation with 3 real near-duplicate
+    leaks blocked at FIT 35961/35962 vs DEV 300 (zero files published, lane sums asserted); A01 24/24, A02 38/38, R10 36/36, R91 3/3; tsc x3 exit
+    0; verify --task R11 PASS (node 82/82, Web 184/184); verify --task R10 PASS; verify --ci PASS (328/328); runtime-gate ok=true. R3 source/test
+    committed as 2f04fb3c9ad936794d71d7be443bb5efb871e735 (tree f6d98cdb660ba51edd556ee6a9d739c6fe5f7f97).
+  disposition: 'Evidence committed in one separate post-review evidence commit; pushed to PR #806 to trigger fresh post-review Woodpecker and
+    request independent re-review (no merge, no self-sign).'
