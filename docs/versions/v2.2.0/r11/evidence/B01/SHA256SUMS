@@ -5,6 +5,14 @@ b8bf6e152ed4f9a260562b342b0faba6736a26421dc893bc193ab37c9db82c45 *docs/versions/
 c2b524d5dd0f594897998360b0c5382ca03d7826a3b944ef4c28c3cf76d23d73 *docs/versions/v2.2.0/r11/evidence/B01/execution-pack/MANIFEST.yaml
 80f63b04063b343869a2c94e47cbe2e178a19b7a76b06a98f09decb543d60c73 *docs/versions/v2.2.0/r11/evidence/B01/execution-pack/REVIEW_CHECKLIST.md
 879bc09234fea0d4233dbadfe220c5d08c85300b262da7054a428fbaade37ec0 *docs/versions/v2.2.0/r11/evidence/B01/execution-pack/TEST_MATRIX.yaml
+83701d7a75b70a488a5522514a5f5f25e1b7ce79ff048202c93344ace644da4f *docs/versions/v2.2.0/r11/evidence/B01/hotfix-tsc/private-mr1-node.json
+1ed525a80a27d11a43a9f4daadc2adf9eef2d43338d2b37d5fdacc96b83f5e0f *docs/versions/v2.2.0/r11/evidence/B01/hotfix-tsc/private-mr1-windows.json
+4c4c3d0c0be73364ea53292cad9e142de8d4120e0c49d9685fd2acf49a887ddd *docs/versions/v2.2.0/r11/evidence/B01/hotfix-tsc/private-p1-node.json
+c5cbcf31c6c145a62b97e397cd43ccdaa7688f4d8beb47fb994be49738fe556a *docs/versions/v2.2.0/r11/evidence/B01/hotfix-tsc/README.md
+044c14580a017660d3c8a6cbc32e5c60f04a5f2ac16dedf320e04c194c9cf2a4 *docs/versions/v2.2.0/r11/evidence/B01/hotfix-tsc/red-flags-tsc.log.txt
+044c14580a017660d3c8a6cbc32e5c60f04a5f2ac16dedf320e04c194c9cf2a4 *docs/versions/v2.2.0/r11/evidence/B01/hotfix-tsc/red-host-tsc-mt.log.txt
+625da1c6ab4e86781d6843ac30fae35a3613be37669322d540285778446f6b2e *docs/versions/v2.2.0/r11/evidence/B01/hotfix-tsc/tsc-results.json
+a4a133bc928e96beb2b88de4d7e6dc92dbd9136794face95ee958cbe1670b388 *docs/versions/v2.2.0/r11/evidence/B01/HOTFIX_TSC.md
 e1794c3a6aba951c9b8ddb503be05f9e6f59330ea790760cfc144433f7d75ed7 *docs/versions/v2.2.0/r11/evidence/B01/private-manifests/mobile-dev-provenance.json
 ad188f451d7166ddf3dcf7b6a8bd8eef3eecbf6834dbbaeaf994b79a33c1f026 *docs/versions/v2.2.0/r11/evidence/B01/private-manifests/mr1-multirole.manifest.json
 71a03c956904a95c3e421aeb891447483bf270df01d2247f542262f16b6fa4e3 *docs/versions/v2.2.0/r11/evidence/B01/private-manifests/p1-real.manifest.json
@@ -91,4 +99,4 @@ d72683968288a5c6b1c7c2ff82075ac3c7fad364ce240b1ddeb6a456ee0599a5 *docs/versions/
 3fa7b4c2cba3cb37a9b753273f9ace991f68c254119ef9612876387c68f5817a *docs/versions/v2.2.0/r11/evidence/B01/review-history/r3/results.json
 3076616ece0789abdbbba8dd3fc8325fae78963e09f55b3b40337b727c118b4c *docs/versions/v2.2.0/r11/evidence/B01/review-history/r3/REVIEW_HISTORY.md
 a483c905e35893b43253aebe6ebe2c6a6f77ec1b884fc52b05dd7772adc144cb *docs/versions/v2.2.0/r11/evidence/B01/review-history/r3/SHA256SUMS
-56b0c4a20ad4675e492c8f711767799b01fdf1b41d64ec13e67b6d2d3b30a95f *docs/versions/v2.2.0/r11/evidence/B01/REVIEW_HISTORY.md
+21273ab0178850d108e3ddea2ddf07edd5e97e4ab5ee90b90c6a428f0fa14ecf *docs/versions/v2.2.0/r11/evidence/B01/REVIEW_HISTORY.md

@@ -1,0 +1,134 @@
+{
+  "schema": "tally-r11-b01-host-tsc-hotfix/v1",
+  "baseSha": "aa7f520c732c053df4729938b01bc323e0d81b29",
+  "g01HeadShaReadOnly": "171d051313ed0aef6f197186d8c6659239d82ab6",
+  "g01MergeTreeSha": "27b6b2255235b0d3ec0a407955bf6f8b6c4414cc",
+  "sourceCommit": "e2a40eb6b78e3f6b6a0a3493b535e5c2c6827e98",
+  "sourceTree": "3e8abb7cd6448fe7324c0bef795e7901a017db77",
+  "g01Untouched": true,
+  "sdkTarballSha256": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3",
+  "tscChecks": [
+    {
+      "id": "HOST-TSC-ON-MERGE-TREE-RED",
+      "command": "node apps/tally-host/node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/tally-host/tsconfig.json",
+      "where": "read-only git merge-tree 27b6b225 of aa7f520c (v2.2.0 with B01) and G01 171d0513, unpacked outside repo; G01 branch/PR not modified",
+      "exitCode": 2,
+      "diagnosticFiles": [
+        "hotfix-tsc/red-host-tsc-mt.log.txt"
+      ],
+      "status": "EXPECTED_RED_3_ERRORS"
+    },
+    {
+      "id": "SINGLE-FILE-FLAGS-TSC-RED",
+      "command": "tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes ... packages/tally-data-business/src/r11/intake.ts packages/tally-data-business/src/r11/index.ts",
+      "exitCode": 2,
+      "diagnosticFiles": [
+        "hotfix-tsc/red-flags-tsc.log.txt"
+      ],
+      "status": "EXPECTED_RED_3_ERRORS"
+    },
+    {
+      "id": "HOST-TSC-WORKTREE-GREEN",
+      "command": "node apps/tally-host/node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/tally-host/tsconfig.json",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "SINGLE-FILE-FLAGS-TSC-GREEN",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-TSC-ON-MERGE-TREE-GREEN",
+      "command": "node apps/tally-host/node_modules/typescript/bin/tsc --noEmit --incremental false -p apps/tally-host/tsconfig.json (merge tree with only patched intake.ts replaced, G01 files unchanged)",
+      "exitCode": 0,
+      "status": "PASS"
+    }
+  ],
+  "tests": {
+    "newFileRed": {
+      "tap": {
+        "tests": 4,
+        "pass": 2,
+        "fail": 2,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "exitCode": 1,
+      "note": "2 pass / 2 fail: 2 static type-pattern guards fail on unpatched intake.ts; 2 runtime tamper fail-closed tests pass"
+    },
+    "b01GlobFinal": {
+      "tap": {
+        "tests": 71,
+        "pass": 71,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    "b01GlobRun1Disclosure": {
+      "tap": {
+        "tests": 71,
+        "pass": 70,
+        "fail": 1,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "note": "intermediate test regex word-boundary matched 'pf.shaVerified ?? false'; fixed regex only, product code unchanged"
+    },
+    "g01TestsOnMergeTree": {
+      "tap": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    "c01SuiteSoloDisclosure": {
+      "tap": {
+        "tests": 16,
+        "pass": 16,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "note": "C01 passes 16/16 when run solo; earlier failures only occurred when running C01 OS process-tree kill tests concurrently with MR1 Python job in parallel commands"
+    }
+  },
+  "privateMeasured": {
+    "mr1WindowsDriver": {
+      "trainingAuthorized": true,
+      "trainingRows": 4378,
+      "reimportAddedRows": 0,
+      "candidateComparisons": 130351,
+      "exactBruteForceCrossRolePairs": 5132000,
+      "receipt": "hotfix-tsc/private-mr1-windows.json"
+    },
+    "mr1NodePrivateMeasure": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "exitCode": 0,
+      "receipt": "hotfix-tsc/private-mr1-node.json"
+    },
+    "p1NodePrivateMeasure": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "exitCode": 0,
+      "receipt": "hotfix-tsc/private-p1-node.json"
+    },
+    "noEnvNegative": {
+      "exitCode": 1,
+      "error": "ENV_BLOCKED",
+      "countedAsPass": false
+    }
+  },
+  "mergePerformed": false,
+  "selfReviewSignoff": false
+}

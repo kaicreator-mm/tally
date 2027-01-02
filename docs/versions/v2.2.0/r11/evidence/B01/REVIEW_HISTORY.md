@@ -229,3 +229,13 @@
 
 - #1181 PASS（R1 `0de75f79`）、#1193 **CANCELED / NOT_PASS**（R2 `b3db035d`，永久保留）、#1194 PASS（R2 `e9d26feb`）、#1196 PASS（R3 `5101c4e4`，06:18:16Z）均为历史 pipeline，**不得**充当 R4 新 HEAD 的 CI 证据。
 - 本证据提交推送后在新 HEAD 触发的 Woodpecker pipeline 编号与终态将在 PR #806、Issue #789 评论回写，证据冻结时记 `NOT_RUN_AT_EVIDENCE_FREEZE`。
+
+
+---
+
+## Post-merge Hotfix (Host tsc)
+
+- 外部合并事实：B01 PR #806（`dd080908…`）于 `2027-01-02T06:52:37Z` 被外部合并入 `version/v2.2.0`（merge commit `aa7f520c732c053df4729938b01bc323e0d81b29`），非本实施代理合并。本段 R1–R4 既有文字与 `review-history/` 归档均原样未改。
+- 问题：G01（PR #807，`171d051313ed0aef6f197186d8c6659239d82ab6`）Host 路由接线拉入 B01 `packages/tally-data-business/src/r11/intake.ts` 后，Host `tsc -p apps/tally-host/tsconfig.json`（开启 `noUncheckedIndexedAccess` 与 `exactOptionalPropertyTypes`）报 3 错：`intake.ts:385` 两处 `TS18048 'pf' is possibly 'undefined'`（`Boolean(pf)` 非类型谓词不窄化）与 `intake.ts:656` `TS2322`（`shaVerified: boolean | undefined` 不能赋给精确可选 `shaVerified?: boolean`）。在 `merge-tree` `27b6b2255235b0d3ec0a407955bf6f8b6c4414cc` 临时解包与单文件两 flag `tsc` 上均精确复现同样 3 错（exit 2）；新增测试 `tsc-hotfix.test.mjs` 测试 RED 为 **4 / 2 pass / 2 fail / 0 skip**。
+- 修复与验证：仅改 B01 自有 `intake.ts`（`if (!pf) return false` 窄化替代 `Boolean(pf)`，`shaVerified: pf.shaVerified ?? false`）并新增 `tests/v220/nodes/R11/B01/tsc-hotfix.test.mjs`，热修复源码提交 `e2a40eb6b78e3f6b6a0a3493b535e5c2c6827e98`（tree `3e8abb7cd6448fe7324c0bef795e7901a017db77`）。Host 全量 `tsc` exit 0、G01+B01 合并树替换 `intake.ts` 后 Host `tsc` exit 0 且 G01 测试 11/11、B01 glob **71/71**（0 skip）、MR1/P1 `private-measure` 各 1/1 与 MR1 真实多角色驱动全过。不触碰 G01 文件/分支/PR，不合并不自签。
+- 完整证据与透明披露（测试正则词边界首轮笔误、C01 进程树杀树测试并发互扰及串行单跑对照 16/16）见 `HOTFIX_TSC.md` 与 `hotfix-tsc/tsc-results.json`。
