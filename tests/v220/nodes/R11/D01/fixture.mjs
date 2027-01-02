@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {createRunSpec,sampleArtifact,sampleRunSpecInput,sha256} from '../../../../../packages/tally-contracts/src/r11/index.ts'
+import {createFixedTrainingRequest} from '../../../../../packages/tally-model-business/src/r11/index.ts'
 
 export const root=fileURLToPath(new URL('../../../../../',import.meta.url))
 export const entry=fileURLToPath(new URL('../../../../../apps/tally-host/src/specialization/r11/train/entry.py',import.meta.url))
@@ -35,7 +36,10 @@ export function makeRun(delta={},recipeDelta={}){
 }
 
 export function request(workDir,delta={}){
-  return {action:'train',run:makeRun(),recipe,fit,dev,retention:[],workDir,...delta}
+  const {run,recipe:recipeBody,fit:fitRows,dev:devRows,retention:retentionRows,pause,resume,...extra}=delta
+  if(Object.keys(extra).length)throw new Error('unsupported request override: '+Object.keys(extra).join(','))
+  return createFixedTrainingRequest(run??makeRun(),recipeBody??recipe,fitRows??fit,devRows??dev,retentionRows??[],
+    {workDir,pause,resume})
 }
 
 export function execute(script,input){

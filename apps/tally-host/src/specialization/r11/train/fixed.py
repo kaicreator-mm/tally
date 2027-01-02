@@ -64,46 +64,78 @@ def write_json(path, value):
         os.fsync(stream.fileno())
 
 
+def _hex(value):
+    return type(value) is str and len(value) == 64 and all(char in "0123456789abcdef" for char in value)
+
+
 def validate_run(run):
-    require(type(run) is dict and "runLock" in run, "runLock missing")
+    fields = {"schemaVersion", "key", "graphRevision", "planDigest", "sourceLock", "base",
+              "tokenizer", "adapter", "recipe", "seed", "precision", "effectiveBatch",
+              "stepBudget", "codeDigest", "environmentDigest", "runLock"}
+    require(type(run) is dict and set(run) == fields, "run must match the RunSpec contract")
+    require(run["schemaVersion"] == 1, "RunSpec schemaVersion")
+    require(_hex(run["runLock"]), "runLock missing")
     body = {key: value for key, value in run.items() if key != "runLock"}
     require(digest({"type": "R11.RunSpec", "value": body}) == run["runLock"], "runLock mismatch")
+    require(type(run["key"]) is dict and set(run["key"]) == {"projectId", "versionId", "phase", "taskId"}
+            and all(type(value) is str and value for value in run["key"].values()), "run key")
+    require(type(run["graphRevision"]) is int and run["graphRevision"] >= 0, "graphRevision")
+    require(all(_hex(run[field]) for field in ("planDigest", "sourceLock", "codeDigest", "environmentDigest")),
+            "RunSpec digest")
+    require(all(type(run[field]) is dict for field in ("base", "tokenizer", "adapter")), "RunSpec artifact")
+    require(type(run["recipe"]) is dict and set(run["recipe"]) == {"id", "version", "digest"}
+            and _hex(run["recipe"]["digest"]), "RunSpec recipe")
 
 
-def fixed_request(request):
+def mapped_request(request):
     run, recipe, fit = request["run"], request["recipe"], request["fit"]
-    dev, retention = request["dev"], request.get("retention", [])
     validate_run(run)
     require(type(recipe) is dict and set(recipe) == {"rank", "recovery", "samplingOrder"}, "recipe fields")
     require(type(recipe["rank"]) is int and 1 <= recipe["rank"] <= 4, "recipe rank")
     require(type(recipe["recovery"]) is bool, "recipe recovery")
+    require(type(recipe["samplingOrder"]) is list and
+            all(type(value) is str for value in recipe["samplingOrder"]), "recipe samplingOrder")
     require(run["recipe"]["digest"] == digest(recipe), "recipe digest mismatch")
-    require(run["base"]["id"] == BASE, "unsupported base")
-    require(run["adapter"]["id"] == "low-rank-residual", "unsupported adapter")
-    require(run["tokenizer"]["id"] == TOKENIZER, "unsupported tokenizer")
-    require(run["precision"] == "FP32", "fixed CPU precision must be FP32")
-    require(run["codeDigest"] == model_cpu.CODE, "fixed training code digest mismatch")
+    require(run["codeDigest"] == model_cpu.CODE, "codeDigest must match the fixed model_cpu.py")
+    require(run["precision"] == "FP32" and request.get("precision") == "FP32",
+            "fixed CPU precision must be FP32")
+    require(run["base"].get("id") == BASE,'unsupported base')
+    require(run["tokenizer"].get("id") == TOKENIZER,'unsupported tokenizer')
+    require(run["adapter"].get("id") == "low-rank-residual" and request.get("adapter") == "low-rank-residual",
+            "unsupported adapter")
     steps, seed = run["stepBudget"], run["seed"]
     require(type(steps) is int and 2 <= steps <= 32, "step budget")
     require(type(seed) is int and 0 <= seed < 2**32, "seed")
     batch = run["effectiveBatch"]
-    require(type(batch["samples"]) is int and batch["samples"] == 1, "effective sample batch")
-    require(type(batch["tokens"]) is int and batch["tokens"] > 0, "effective token batch")
+    require(type(batch) is dict and type(batch["samples"]) is int and batch["samples"] == 1,
+            "effectiveBatch.samples must be 1")
+    require(type(batch["tokens"]) is int and batch["tokens"] > 0, "effectiveBatch.tokens must be positive")
     require(type(fit) is list and 0 < len(fit) <= 32, "FIT size")
     ids = [row["id"] for row in fit]
     require(len(set(ids)) == len(ids), "duplicate FIT id")
-    require(recipe["samplingOrder"] == ids, "sampling order differs from recipe-locked FIT order")
+    require(recipe["samplingOrder"] == ids and request.get("samplingOrder") == ids,
+            "sampling order differs from recipe-locked FIT order")
     require(all(len(row["target"]) <= batch["tokens"] for row in fit),
             "effective supervised token batch exceeded")
+    spec = request["spec"]
+    require(type(spec) is dict and set(spec) == {"base", "tokenizer", "device", "steps", "rank",
+            "seed", "recovery", "dev", "retention"}, "spec fields")
+    require(spec["base"] == BASE, "unsupported base")
+    require(spec["tokenizer"] == TOKENIZER, "unsupported tokenizer")
+    require(spec["device"] == "cpu", "fixed device must be cpu")
+    require(spec["steps"] == steps and spec["seed"] == seed, "spec step or seed mismatch")
+    require(spec["rank"] == recipe["rank"] and spec["recovery"] is recipe["recovery"], "spec recipe mismatch")
+    dev, retention = spec["dev"], spec["retention"]
+    require(type(dev) is list and type(retention) is list, "dev and retention must be arrays")
     require(len({row["direction"] for row in fit + dev + retention}) == 1, "direction mismatch")
-    spec = {"base": BASE, "tokenizer": TOKENIZER, "device": "cpu", "seed": seed,
-            "steps": steps, "rank": recipe["rank"], "recovery": recipe["recovery"],
-            "dev": dev, "retention": retention}
+    require(request.get("inputs") == run["sourceLock"], "inputs must equal run.sourceLock")
+    worker_spec = {field: spec[field] for field in ("base", "tokenizer", "device", "seed", "steps",
+                                                    "rank", "recovery", "dev", "retention")}
     if request.get("pause", False):
-        spec["pause"] = True
+        worker_spec["pause"] = True
     if request.get("resume", False):
-        spec["resume"] = "checkpoint"
-    return {"spec": spec, "fit": fit, "inputs": run["sourceLock"]}
+        worker_spec["resume"] = "checkpoint"
+    return {"spec": worker_spec, "fit": fit, "inputs": request["inputs"]}
 
 
 def effect(run):
@@ -220,8 +252,8 @@ def train(request):
     require(work_dir.is_absolute(), "workDir must be absolute")
     result_path = work_dir / "result.json"
     require(not result_path.exists(), "result already exists")
+    worker_request = mapped_request(request)
     run, fit = request["run"], request["fit"]
-    worker_request = fixed_request(request)
     resumed_at = 0
     if request.get("resume", False):
         paused = load_checkpoint(work_dir, run, fit)
@@ -236,12 +268,16 @@ def train(request):
     spec = worker_request["spec"]
     if result["state"] == "paused":
         require(not request.get("resume", False), "resume cannot pause")
+        actual_steps = result["step"]
+        require(type(actual_steps) is int and 0 < actual_steps < run["stepBudget"], "fixed worker paused step")
         contract = save_checkpoint(result, run, fit, work_dir)
-        return {"state": "paused", "checkpoint": contract, "actualSteps": result["step"],
-                "nextStep": result["step"] + 1, "fixedBackend": backend_receipt(run, fit, spec)}
+        return {"state": "paused", "checkpoint": contract, "actualSteps": actual_steps,
+                "nextStep": actual_steps + 1, "fixedBackend": backend_receipt(run, fit, spec)}
     require(result["state"] == "complete" and result["resumedAt"] == resumed_at, "fixed worker resume mismatch")
-    result.update(actualSteps=run["stepBudget"], completedSteps=list(range(1, run["stepBudget"] + 1)),
-                  nextStep=resumed_at + 1 if resumed_at else 1, fixedBackend=backend_receipt(run, fit, spec))
+    actual_steps = result["lock"]["recipe"]["steps"]
+    require(type(actual_steps) is int and actual_steps == run["stepBudget"], "fixed worker step budget mismatch")
+    result.update(actualSteps=actual_steps, completedSteps=list(range(1, actual_steps + 1)),
+                  nextStep=actual_steps + 1, fixedBackend=backend_receipt(run, fit, spec))
     write_json(work_dir / "result.tmp", result)
     os.replace(work_dir / "result.tmp", result_path)
     return result
