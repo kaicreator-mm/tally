@@ -243,3 +243,51 @@ failures:
     committed as 2f04fb3c9ad936794d71d7be443bb5efb871e735 (tree f6d98cdb660ba51edd556ee6a9d739c6fe5f7f97).
   disposition: 'Evidence committed in one separate post-review evidence commit; pushed to PR #806 to trigger fresh post-review Woodpecker and
     request independent re-review (no merge, no self-sign).'
+- id: B01-R3-INDEPENDENT-REVIEW-FAIL
+  phase: 'independent re-review on R3 code (R3 HEAD 5101c4e4 with Woodpecker #1196 PASS at 2027-01-02T06:18:16Z)'
+  exit_code: N/A (review gate FAIL)
+  observed: B01 R3 复审仍有 P1：行 role:'DEV_SELECTION' 在 DEV/DEV_SELECTION 池被 ROLE_MISMATCH 过滤并移出隔离，FIT 重叠仍 trainingAuthorized=true。请把行级白名单比较改为 ROLES_MAP.get(rv.strip().upper())
+    === role（先非空 string 校验与 sealed/eval guard），兼容 DEV_SELECTION 别名但 FIT 池仍拒绝；保留 DEV_SELECTION 跨池重叠阻断反例。顺带处理可变 stateFile 发布目录、byDirection 文档和术语冻结边界。保留原
+    FAIL，重跑 B01/私有多角色/R11/R10/typecheck，提交推送新 HEAD，不合并，并请求复审。
+  disposition: 'Preserved R3 live-file snapshot in review-history/r3 (25 non-review-history files copied byte-identical from commit 5101c4e4;
+    24 R3-authored SHA256SUMS entries verified byte-for-byte; R1 and R2 snapshots and #1193 CANCELED/NOT_PASS status also retained). Recorded
+    #1196 PASS accurately as pre-R4 CI only (third proof CI PASS != review PASS). Wrote review-round4.test.mjs (9 tests) and ran RED on unmodified
+    R3 code before fixing.'
+- id: B01-R4-REMEDIATION-RED
+  phase: TDD RED on unmodified R3 code for R4 review counterexamples
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/review-round4.test.mjs"
+  exit_code: 1
+  observed: 'Log r4-red.log: 9 discovered / 2 pass / 7 fail / 0 skip (exit 1). The 7 failures: (1) DEV pool row role DEV_SELECTION overlapping
+    FIT family not caught (ROLE_MISMATCH dropped it out of isolation); (2) DEV_SELECTION pool alias and row DEV_SELECTION reverse overlap not
+    blocked for the same reason; (3) clean DEV_SELECTION rows got ROLE_MISMATCH instead of loading into loadedIsolation; (4) whitespace/case alias
+    comparison not using ROLES_MAP.get(rv.strip().upper()); (5) default stateFile written inside outputDir as mutable intake-ledger.json; (6)
+    missing byDirection-domain documentation markers; (7) terminology summary missing frozen/pinsReleasedCount/releasedTotal/pools.released fields
+    (frozen was undefined). The 2 passing tests confirmed pre-existing FIT rejection of DEV aliases and stateFile:false / explicit-ledger isolation
+    behavior.'
+  disposition: Implemented row whitelist via ROLES_MAP.get(rv.strip().upper()) !==/!= role after non-blank string check and front-of-expand_row
+    seal/eval guard, moved default stateFile outside outputDir into sibling .r11-intake-ledger/<sha256(resolve(outputDir))[:32]>.json, added byDirection-domain
+    doc markers and domain test, and added terminology freeze/release fields with pin suppression on freeze.
+- id: B01-R4-LEDGER-TEST-PATH-ADJUSTMENT
+  phase: R4 test-path alignment for R3 ledgerSize fixture after moving default stateFile out of outputDir
+  command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"
+  exit_code: 1
+  observed: 'Log r4-run-1.log: 67 tests / 66 pass / 1 fail / 0 skip. Only failing test: R3 ''R3-fix ledgerSize never mixes mergedEntries and caller
+    ledger'' with ''4 !== 6''. Root cause: that test pre-seeded an external stateFile at the OLD default path inside outputDir (out/intake-ledger.json)
+    WITHOUT passing the stateFile option; R4''s new external default stateFile intentionally ignores files inside outputDir. Product merged-ledger
+    behavior was correct; the test fixture pointed at a non-default path while assuming it was default.'
+  disposition: Changed ONLY the test setup in review-round3.test.mjs to write the seed ledger to join(dir, 'external-state.json') and pass that
+    explicit stateFile path to all three importR11Intake calls (initial, reimport with fresh ledger, and failed import). All expected numbers
+    and merge assertions (addedRows=4, ledgerSize=6, reimport addedRows=0, failed addedRows=0 and ledgerSize === caller ledger size) are unchanged.
+    Disclosed transparently in REVIEW_HISTORY.md.
+- id: B01-R4-GREEN-LOCAL
+  phase: R4 final local/private/multi-role/regression/typecheck verification
+  exit_code: 0
+  observed: B01 glob 67/67 pass 0 skip (TAP 22+28+8+9); private-measure 1/1 on P1 and 1/1 on MR1 (no-env ENV_BLOCKED exit 1); Windows P1/P2/P3
+    re-run pass (P2 self-contained release fields frozen=false, pinsReleasedCount=1, releasedTotal=10505) and MR1 pass (exact brute pairs 5132000,
+    Jaccard 130351, lane/byDirection/filter identities asserted); LAN200 R4 L1 training 58036 (15 shards verified) and MR-B zero scan truncation
+    with 3 real near-duplicate leaks blocked at FIT 35961/35962 vs DEV 300 (zero files published); A01 24/24, A02 38/38, R10 36/36, R91 3/3; tsc
+    x3 exit 0; verify --task R11 PASS (node 91/91, Web 184/184); verify --task R10 PASS; verify --ci PASS (337/337); runtime-gate ok=true. R4
+    source/test committed separately as f0e89044165e777683f8f50ee1e0ecc0a04bc4f2 (tree a35e36551befd3c9255e567e5ab7ae48796ea743).
+  disposition: 'R4 evidence committed in a separate commit after source commit, pushed to PR #806 to trigger fresh post-review Woodpecker on exact
+    new HEAD and request independent re-review (no merge, no self-sign; new HEAD CI status recorded as NOT_RUN_AT_EVIDENCE_FREEZE here and posted
+    on PR #806 / Issue #789 once terminal).'

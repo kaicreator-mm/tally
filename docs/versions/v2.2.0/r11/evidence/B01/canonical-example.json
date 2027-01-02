@@ -1,6 +1,6 @@
 {
-  "schema": "tally-r11-canonical-intake-example/v3",
-  "note": "Deterministic synthetic fixture example under remediated B01 R3 contracts (role whitelist, canonical pool.role, split loaded lanes). No private corpus. Identical locks across different temp roots.",
+  "schema": "tally-r11-canonical-intake-example/v4",
+  "note": "Deterministic synthetic fixture example under remediated B01 R4 contracts (ROLES_MAP alias row role whitelist, external default stateFile outside publication dir, byDirection domain doc, terminology release/freeze fields). No private corpus. Identical locks across different temp roots.",
   "sourceLock": {
     "schemaVersion": 1,
     "project": "r11-b01-fixture-project",
@@ -55,6 +55,11 @@
     }
   ],
   "terminologyPins": [],
+  "terminologyReleaseSummary": {
+    "frozen": false,
+    "pinsReleasedCount": 0,
+    "releasedTotal": 0
+  },
   "sealedPins": [
     {
       "bodyIncluded": false,

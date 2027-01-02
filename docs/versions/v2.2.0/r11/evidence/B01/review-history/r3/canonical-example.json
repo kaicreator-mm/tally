@@ -1,0 +1,216 @@
+{
+  "schema": "tally-r11-canonical-intake-example/v3",
+  "note": "Deterministic synthetic fixture example under remediated B01 R3 contracts (role whitelist, canonical pool.role, split loaded lanes). No private corpus. Identical locks across different temp roots.",
+  "sourceLock": {
+    "schemaVersion": 1,
+    "project": "r11-b01-fixture-project",
+    "version": "v1",
+    "artifacts": [
+      {
+        "project": "r11-b01-fixture-project",
+        "version": "v1",
+        "id": "synthetic-finetune:fit",
+        "kind": "dataset-view",
+        "sha": "a5bcf2610e3fa2449faafda49a439c9d5e7805e6e3d6d37879ac75a762189525",
+        "schema": "tally.r11.view/v1",
+        "role": "FIT",
+        "purpose": "FIT",
+        "reviewDigest": "6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"
+      }
+    ],
+    "licenseScope": "local-research-only",
+    "reviewDigest": "cd2df8fd4297d4ea94eb5a870dbe48fcd026a0575fdc1c412ac24a1d05a9e786",
+    "purposes": [
+      "FIT"
+    ],
+    "roles": [
+      "FIT"
+    ],
+    "directions": [
+      "my-zh",
+      "zh-my"
+    ],
+    "familyDigest": "04563b57a1553d04af47555b68943cc3311e305c75635466f5f85cc54c74cfc1",
+    "orderingVersion": "r11-source-order-v1",
+    "filteringVersion": "r11-filter-v1",
+    "loaderVersion": "r11-intake-loader-v2",
+    "denominators": {
+      "raw": 4,
+      "families": 4,
+      "directed": 4
+    },
+    "lock": "58166d246dfe6fe3ee3c09a769ca9c1d31c63464e29bc2fc0e2a1c2f25cd700c"
+  },
+  "artifactPins": [
+    {
+      "project": "r11-b01-fixture-project",
+      "version": "v1",
+      "id": "synthetic-finetune:fit",
+      "kind": "dataset-view",
+      "sha": "a5bcf2610e3fa2449faafda49a439c9d5e7805e6e3d6d37879ac75a762189525",
+      "schema": "tally.r11.view/v1",
+      "role": "FIT",
+      "purpose": "FIT",
+      "reviewDigest": "6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"
+    }
+  ],
+  "terminologyPins": [],
+  "sealedPins": [
+    {
+      "bodyIncluded": false,
+      "id": "synthetic-finetune:sealed-test",
+      "kind": "sealed-metadata",
+      "project": "r11-b01-fixture-project",
+      "purpose": "SEALED_TEST",
+      "reviewDigest": "cd94cd202cee734e5773295d2329ad7a92e9b4285cf7c3d48d054b327f435e1f",
+      "role": "SEALED_TEST",
+      "schema": "tally.r11.sealed-metadata/v1",
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version": "v1"
+    }
+  ],
+  "globalDenominators": {
+    "directed": 6,
+    "families": 6,
+    "raw": 6
+  },
+  "countsSummary": {
+    "raw": 6,
+    "families": 6,
+    "directed": 6,
+    "loaded": 6,
+    "loadedFit": 4,
+    "loadedIsolation": 2,
+    "loadedTerminology": 0,
+    "filtered": 0,
+    "training": 4,
+    "byPool": {
+      "dev": {
+        "admission_problems": [],
+        "admitted": true,
+        "families": 1,
+        "filtered": 0,
+        "loaded": 1,
+        "loadedFit": 0,
+        "loadedIsolation": 1,
+        "loadedTerminology": 0,
+        "raw": 1,
+        "reviewOk": true
+      },
+      "fit": {
+        "admission_problems": [],
+        "admitted": true,
+        "families": 4,
+        "filtered": 0,
+        "loaded": 4,
+        "loadedFit": 4,
+        "loadedIsolation": 0,
+        "loadedTerminology": 0,
+        "raw": 4,
+        "reviewOk": true
+      },
+      "retention": {
+        "admission_problems": [],
+        "admitted": true,
+        "families": 1,
+        "filtered": 0,
+        "loaded": 1,
+        "loadedFit": 0,
+        "loadedIsolation": 1,
+        "loadedTerminology": 0,
+        "raw": 1,
+        "reviewOk": true
+      }
+    },
+    "byDirection": {
+      "my-zh": {
+        "filtered": 0,
+        "loaded": 3,
+        "loadedFit": 2,
+        "loadedIsolation": 1,
+        "raw": 3
+      },
+      "zh-my": {
+        "filtered": 0,
+        "loaded": 3,
+        "loadedFit": 2,
+        "loadedIsolation": 1,
+        "raw": 3
+      }
+    }
+  },
+  "sealedSummary": {
+    "declaredPools": 1,
+    "declaredRows": 128,
+    "filesOpened": 0,
+    "bytesRead": 0
+  },
+  "readback": {
+    "published": true,
+    "verified": true,
+    "sha256Verified": true,
+    "idsVerified": true,
+    "pinManifestsVerified": true,
+    "publishedIndexVerified": true,
+    "sourceLockVerified": true,
+    "rows": 4,
+    "fitRows": 4,
+    "expectedIdsDigest": "5297a19d0b308b9a288e6517fc763142a71ec56a35c7c2a5c02b1d13d0071666",
+    "pythonIdsDigest": "5297a19d0b308b9a288e6517fc763142a71ec56a35c7c2a5c02b1d13d0071666",
+    "mismatches": []
+  },
+  "equivalence": [
+    {
+      "name": "raw-denominator-reconciliation",
+      "left": 6,
+      "right": 6,
+      "equal": true
+    },
+    {
+      "name": "directed-mapping-cardinality",
+      "left": 6,
+      "right": 6,
+      "equal": true
+    },
+    {
+      "name": "published-expected-rows",
+      "left": 4,
+      "right": 4,
+      "equal": true
+    },
+    {
+      "name": "python-ts-readback-rows",
+      "left": 4,
+      "right": 4,
+      "equal": true
+    },
+    {
+      "name": "python-ts-readback-id-set",
+      "left": "5297a19d0b308b9a288e6517fc763142a71ec56a35c7c2a5c02b1d13d0071666",
+      "right": "5297a19d0b308b9a288e6517fc763142a71ec56a35c7c2a5c02b1d13d0071666",
+      "equal": true
+    },
+    {
+      "name": "source-mapping-inverse-roundtrip",
+      "left": 6,
+      "right": 6,
+      "equal": true
+    },
+    {
+      "name": "training-projection-boundary",
+      "left": 4,
+      "right": 4,
+      "equal": true
+    }
+  ],
+  "publishedFilesOrder": [
+    {
+      "pool": "fit",
+      "shardIndex": 0,
+      "file": "4f934b23f7dd9671ed51e22d82c81e931261f74610e6f9af619e9940ef1d09e2.jsonl",
+      "sha256": "4f934b23f7dd9671ed51e22d82c81e931261f74610e6f9af619e9940ef1d09e2",
+      "rows": 4
+    }
+  ],
+  "reproducibleAcrossTempRoots": true
+}

@@ -1,6 +1,6 @@
 {
   "schema": "tally-r11-private-measurement/v1",
-  "measuredAt": "2027-01-02T06:01:59.789Z",
+  "measuredAt": "2027-01-02T06:40:40.723Z",
   "hostKind": "windows-local-node24",
   "nodeVersion": "v24.21.0",
   "scenario": "P1-real-manifests-as-is",
@@ -267,6 +267,9 @@
       "loaded": 4378,
       "filtered": 11341,
       "training": 4378,
+      "loadedFit": 4378,
+      "loadedIsolation": 0,
+      "loadedTerminology": 0,
       "conflicted": 0,
       "byPool": {
         "mm-dict-raw": {
@@ -517,7 +520,19 @@
       "accepted": 0,
       "admitted": false,
       "sha256": "cd372fb85148700fa88095e3492d3f9f5beb43e555e5ff26d95f5a6adc36f8e6",
-      "trainingRowsAdded": 0
+      "trainingRowsAdded": 0,
+      "frozen": false,
+      "pinsReleasedCount": 0,
+      "releasedTotal": 0,
+      "pools": {
+        "mm-dict-raw": {
+          "raw": 10505,
+          "accepted": 0,
+          "released": 0,
+          "admitted": false,
+          "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
     },
     "sealed": {
       "bytesRead": 0,
@@ -1711,6 +1726,6 @@
     "perPoolRawReconciles": true,
     "trilingualUnadmittedRowsLocatable": true,
     "mmDictUnadmittedLocatable": true,
-    "durationMsFirstAndReimport": 9874
+    "durationMsFirstAndReimport": 10082
   }
 }

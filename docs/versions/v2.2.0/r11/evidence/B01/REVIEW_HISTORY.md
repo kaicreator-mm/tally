@@ -177,3 +177,55 @@
 - `fixtures.mjs` 与 `intake.test.mjs` 中 3 处 DEV 池内行的 `role` 标签由旧值 `'DEV_SELECTION'` 改为规范值 `'DEV'`：新白名单按审查原文要求 `strip().upper()` **精确等于规范池角色**（DEV 池规范角色为 `DEV`），旧标签在新规则下本就属于 `ROLE_MISMATCH`；若保留旧标签，这些“跨池族冲突”测试夹具会先被角色白名单过滤而无法纯粹检验族冲突本身，因此把夹具角色对齐为合法 `'DEV'` 以保留原有族冲突测试目标（冲突断言一字未改）。
 - R3 `byDirection` 测试夹具首轮手写 `'保留句一'`/`'补充'` 后缀意外产生真实跨池近重被正确阻断（`r3-run-1.log` 57 pass / 1 fail）后，仅把测试夹具文本换成固定种子 PRNG 低重叠文本（保留坏角色 `role:'fit'` 的 `ROLE_MISMATCH` 场景），所有恒等式断言原样保留并在下一跑 58/58 全过。
 - R3 首轮草稿 `review-round3.test.mjs` 曾写两处 `盘符绝对路径` 测试辅助路径字面量，在留档干净 RED 前已改为 `fileURLToPath(new URL(...))` 相对推导（干净 RED 日志本身零 `ReferenceError`/绝对路径硬编码）。
+
+
+---
+
+## R4 历史：R3 复审 FAIL 原样保留与 R4 整改对照
+
+### R3 被审基线、CI 事实与快照核验
+
+- R3 source/test：`2f04fb3c9ad936794d71d7be443bb5efb871e735`（tree `f6d98cdb660ba51edd556ee6a9d739c6fe5f7f97`）。
+- R3 evidence HEAD（被 R3 复审 FAIL 的 HEAD）：`5101c4e41ffe88158518f31bb6d7c933d18a766c`（tree `2e44c73ae07ca0c33e82bd20c0602409b768790b`）。其上 Woodpecker **#1196**（context `ci/woodpecker/pr/ci`）于 **2027-01-02T06:18:16Z** `state=success`、description `Pipeline was successful`、URL `https://ci.kaicreator.com/repos/12/pipeline/1196/1`。**尽管 #1196 CI PASS，R3 复审仍判 FAIL**——这是连续第三次（R1 #1181、R2 #1194、R3 #1196）证明 CI PASS 不能替代独立 review。
+- 审查传输：同前经协调通道消息下达（非 GitHub PR review 事件）；收到 R3 FAIL 后立即先写反例并在未改 R3 代码上跑出干净 RED，再实现修复。
+- R3 证据快照：R3 非 `review-history/` 文件共 **25** 个（含根 `SHA256SUMS`）从 Git 提交 `5101c4e4` 原字节复制到 `review-history/r3/`（不嵌套旧快照子目录），按 `review-history/r3/SHA256SUMS` 中非 `review-history/` 的 **24** 个 R3 自产条目逐个核验 SHA-256 **24/24 一致**。R1（19/19）与 R2（24/24 R2 自产条目）快照亦继续逐字节通过（见本文件末尾全量自验）。
+
+### 原始 R3 复审 FAIL（逐字引用，未改写）
+
+> B01 R3 复审仍有 P1：行 role:'DEV_SELECTION' 在 DEV/DEV_SELECTION 池被 ROLE_MISMATCH 过滤并移出隔离，FIT 重叠仍 trainingAuthorized=true。请把行级白名单比较改为 ROLES_MAP.get(rv.strip().upper()) === role（先非空 string 校验与 sealed/eval guard），兼容 DEV_SELECTION 别名但 FIT 池仍拒绝；保留 DEV_SELECTION 跨池重叠阻断反例。顺带处理可变 stateFile 发布目录、byDirection 文档和术语冻结边界。保留原 FAIL，重跑 B01/私有多角色/R11/R10/typecheck，提交推送新 HEAD，不合并，并请求复审。
+
+### R4 整改前 RED（未改动 R3 代码）
+
+- 新反例文件：`tests/v220/nodes/R11/B01/review-round4.test.mjs`（9 个顶层 `test()`，TAP 9 个测试点；文件内路径均用 `import.meta.url` 相对推导，无硬编码盘符路径）。
+- 在未改动的 R3 实现（`5101c4e4` 的代码，等价于源码 `2f04fb3c`）上运行 `review-round4.test.mjs`：
+  - 干净 RED 结果（日志 `r4-red.log`，退出码 `exit 1`）：**9 discovered / 2 pass / 7 fail / 0 skip**。
+  - 7 个失败测试与对应真实产品缺陷：
+    1. `R4-P1 DEV pool with row role DEV_SELECTION overlapping FIT family...`：DEV 池内 `role:'DEV_SELECTION'` 行被旧白名单（`rv.strip().upper() != role` 精确字符串比较）误判 `ROLE_MISMATCH` 过滤并移出隔离，未触发族重叠阻断；
+    2. `R4-P1 pool role DEV_SELECTION alias normalizes...`：`DEV_SELECTION` 池别名与行别名场景同样漏隔离或反向重叠未阻断；
+    3. `R4-P1 clean DEV rows with role DEV_SELECTION alias load into isolation...`：干净 `DEV_SELECTION` 行出现 `ROLE_MISMATCH`、未进入 `loadedIsolation`；
+    4. `R4-P1 row role comparison uses ROLES_MAP.get(rv.strip().upper()) === role...`：`' dev_SeLeCtIoN '` 等别名未按 `ROLES_MAP` 归一比较；
+    5. `R4-incidental mutable default stateFile lives OUTSIDE publication outputDir...`：旧默认 `stateFile` 落在 `outputDir` 内的 `intake-ledger.json`，`readdirSync(outputDir)` 包含未声明可变文件；
+    6. `R4-incidental byDirection documentation marker...`：源码无 `byDirection-domain:` 文档标记（以及混合域恒等说明缺失）；
+    7. `R4-incidental terminology freeze boundary...`：`terminology.frozen` 为 `undefined`（`undefined !== false`），缺 `frozen`/`pinsReleasedCount`/`releasedTotal`/`pools[p].released` 边界字段。
+  - RED 中 2 个原已通过项：`FIT pool still rejects row role DEV_SELECTION / DEV / dev_selection`（FIT 池拒绝 DEV 系标签是 R3 已有行为，R4 必须保持）与 `different default outputDir ledgers do not cross-contaminate and stateFile:false...`（显式账本参数行为原已正常，保留回归断言）。
+
+### R4 逐项整改映射（R3 复审 FAIL 项 → 实现 → 测试/实测）
+
+| 项 | 修复实现位置 | 新反例与验证结果 |
+|---|---|---|
+| P1 行 `role:'DEV_SELECTION'` 在 DEV 池被误滤出隔离；改为 `ROLES_MAP.get(rv.strip().upper()) === role`（先非空 string 与 seal/eval guard），兼容别名但 FIT 仍拒绝，保留跨池重叠阻断反例 | `core.py` 非词典行 `"role" in raw` 分支改为：`rv = raw["role"]`；`not isinstance(rv, str) or not rv.strip()` -> `INVALID_ROLE_LABEL`；`elif ROLES_MAP.get(rv.strip().upper()) != role:` -> `ROLE_MISMATCH`（与审查伪代码 `===` 等价的 Python 不等判断，先保证非空 string 才不调用非 string 的 `.strip()`）。seal/eval `guard_reasons` 仍在 `expand_row` 最前端先执行。DEV/DEV_SELECTION 池规范 `role='DEV'`，`ROLES_MAP['DEV_SELECTION']='DEV' == role` 放行并留在 `valid_rows`（隔离对象）与 `loadedIsolation`；FIT 池 `role='FIT'`，`DEV_SELECTION` 映射 `'DEV' != 'FIT'` 仍拒 | `review-round4.test.mjs` 5 个 P1 测试全 PASS：DEV 池 `DEV_SELECTION` 行与 FIT 族重叠触发 `CROSS_ROLE_FAMILY` 阻断并双方行号定位（不再因 `ROLE_MISMATCH` 漏阻断），池 `role:'DEV_SELECTION'` 与行别名反向重叠同样阻断，`trainingAuthorized=false`、`sourceLock=null`；干净 `DEV_SELECTION` 行 `loadedIsolation` 等于行数、`loadedTerminology=0`、0 `ROLE_MISMATCH`、0 训练行；FIT 池仍拒 `DEV_SELECTION`/`DEV`/`dev_selection` 且 `SourceLock` 不含它们；`' dev_SeLeCtIoN '` 按别名归一通过 DEV 白名单而 FIT 拒绝 |
+| 顺带可变 `stateFile` 发布目录 | `intake.ts` 默认 `stateFile`（`options.stateFile !== false` 且非字符串、`outputDir` 存在时）改为 `join(dirname(outputDir), '.r11-intake-ledger', nodeSha(resolve(outputDir)).slice(0, 32) + '.json')`——位于 `outputDir` 同级之外，且以解析后 `outputDir` 的 sha256 前 32 位隔离不同发布目录。保留字符串显式路径与 `stateFile:false`。原子写（`.tmp-<pid>` + `renameSync`）仍在授权分支内，失败强制 `addedRows=0`、不写 `stateFile`、回滚本次新建发布文件 | `R4-incidental mutable default stateFile...`：默认导入后 `readdirSync(outputDir)` 精确等于 `publishedFiles` + `publishedViews` + `publishedIndex` 的文件名集合，重导 `addedRows=0` 且文件集合不变；`R4-incidental different default outputDir ledgers...`：两个不同 `outputDir` 默认账本互不污染，`stateFile:false` 完全不落账本文件 |
+| 顺带 `byDirection` 文档 | `intake.ts` `byDirection` 类型上方与 `core.py` `by_direction` 输出构造前均写入 `byDirection-domain:` 标记注释，明确域为 `all_directional`（`text_shape_ok` 的非词典方向行，与 `sourceMapping`、`counts.directed` 一一对应），说明非字符串源/守卫先行拦截行与词典行使 `counts.raw` 可大于 `sum(byDirection.raw)` | `R4-incidental byDirection documentation marker...`：检查两处源码标记存在；在同时含非字符串 `source` 行、文本形状合格的 `ROLE_MISMATCH` 行、MM-Dict 词典池与封存元数据池的混合清单上验证 `sum(raw)=counts.directed=sourceMapping.length`、逐方向 `raw=loaded+filtered`、`loaded=loadedFit+loadedIsolation`、`sum(loadedFit)=counts.loadedFit`（授权时 `=trainingRows.length`）全部成立 |
+| 顺带术语冻结边界 | `core.py` 术语输出段：`terminology_pins_out` 仅在 `not freeze_blocked` 时从本池已准入 `_term_pin_candidate` 生成；`released_pool_keys = {pkey for ... if (not freeze_blocked and ps["admitted"])}` 并 `require(len(released_pool_keys) == len(terminology_pins_out))`；`ps["released"] = ps["accepted"] if pkey in released_pool_keys else 0`；`terminology_summary` 增加 `frozen`、`pinsReleasedCount`、`releasedTotal`、`pools`；`admitted` 保持严格 `all(...)`，`accepted` 筛选计数保留 | `R4-incidental terminology freeze boundary...`：未冻结两已准入词典池 2 pin、`pinsReleasedCount=2`、`releasedTotal=accepted`；跨池训练冲突冻结时 `frozen=true`、`terminologyPins=[]`、`pinsReleasedCount=0`、`releasedTotal=0` 且各池 `released=0`，筛选 `accepted` 与 `byPool` 对账保留；P2 真实词典重跑回执自包含确认 `frozen=false, pinsReleasedCount=1, releasedTotal=10505`。`canonical-example.json`（v4）含 `terminologyReleaseSummary` |
+
+### R4 对 R3 测试文件路径参数的透明微调（无断言放松）
+
+- 首轮把 R4 代码跑全部 B01 glob 时（日志 `r4-run-1.log`）结果为 **67 tests / 66 pass / 1 fail / 0 skip**，唯一失败是 R3 的 `R3-fix ledgerSize never mixes mergedEntries and caller ledger`：`ledgerSize` 为 `4`，期望 `6`（`4 !== 6`）。
+- 原因（测试自身路径假设过时，非产品回归）：R3 该测试预置种子账本写到硬编码旧默认路径 `out/intake-ledger.json`，且三次 `importR11Intake` 调用都**未传 `stateFile`**。R4 按复审要求把默认账本移到 `outputDir` 外之后，产品不再读取 `out/intake-ledger.json`，因此预置的 2 条磁盘项未被读到（得到 `2 条新导入 + 0 条预置` 相关计数 `4` 而非 `6`）。
+- 修复方式（仅改测试设置，不改产品代码、不改任何期望数值）：在 `review-round3.test.mjs` 该测试中改为 `const stateFile = join(dir, 'external-state.json')` 写预置种子文件，并在首次导入、新 `ledger` 重导与失败导入三次调用中显式传同一个 `stateFile` 参数。原有 `ledgerSize=6`、`addedRows=4`、重导 `addedRows=0`、`ledgerSize === callerLedger.size` 及失败路径断言**一字未改**。修后 `r4-final-glob.log` 实测 **67/67 PASS（0 fail / 0 skip）**。
+- R4 私有驱动回执自包含性微调（不影响产品代码）：首轮 `run_private_windows.mjs` 的 `summarize` 已在内存断言 `p2First.terminology.frozen === false / releasedTotal === 10505 / pinsReleasedCount === 1` 并打印通过（见 `r4-win-private.log`），但落盘摘要 JSON 的 `terminology` 子对象未抄入这三个新字段。随后仅扩充 `_tmp` 驱动脚本（仓库外）摘要投影补上 `frozen`/`pinsReleasedCount`/`releasedTotal`/`pools.released` 与 `counts` 三车道字段，在 R4 提交代码上原样重跑 P1/P2/P3 全过（`r4-win-private-2.log`），入库 `private-receipts/` 现已自包含可直接核对。
+
+### 历史 CI 与本轮状态（不复用旧 pipeline）
+
+- #1181 PASS（R1 `0de75f79`）、#1193 **CANCELED / NOT_PASS**（R2 `b3db035d`，永久保留）、#1194 PASS（R2 `e9d26feb`）、#1196 PASS（R3 `5101c4e4`，06:18:16Z）均为历史 pipeline，**不得**充当 R4 新 HEAD 的 CI 证据。
+- 本证据提交推送后在新 HEAD 触发的 Woodpecker pipeline 编号与终态将在 PR #806、Issue #789 评论回写，证据冻结时记 `NOT_RUN_AT_EVIDENCE_FREEZE`。

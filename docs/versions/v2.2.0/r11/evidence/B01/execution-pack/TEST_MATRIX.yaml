@@ -1,8 +1,8 @@
 profile: concern
-round: R3 review remediation (after R1 and R2 independent review FAILs)
+round: R4 review remediation (after R1, R2 and R3 independent review FAILs)
 runtime: Node.js v24.21.0 / Windows win32 10.0.26300 x64; local Python 3.14.6; LAN200 Linux Python 3.14.4; TypeScript 5.7.2 via pnpm
-source_sha: 2f04fb3c9ad936794d71d7be443bb5efb871e735
-source_tree: f6d98cdb660ba51edd556ee6a9d739c6fe5f7f97
+source_sha: f0e89044165e777683f8f50ee1e0ecc0a04bc4f2
+source_tree: a35e36551befd3c9255e567e5ab7ae48796ea743
 base_sha: 796109fbe8d65eca8878c380c81cccf7c06eba9b
 reviewAndCiHistory:
   r1:
@@ -16,68 +16,75 @@ reviewAndCiHistory:
     headSha: e9d26febdc1bb6d250b6c9861b2f21f015e8b2cf
     reviewVerdict: FAIL
     woodpecker: '#1193 CANCELED (kept CANCELED/NOT_PASS), #1194 PASS on e9d26feb (pre-R3 CI)'
-  r3RemediationRed: 8 discovered / 0 pass / 8 fail / 0 skip on unmodified R2 code (r3-red-clean.log)
+  r3:
+    sourceSha: 2f04fb3c9ad936794d71d7be443bb5efb871e735
+    headSha: 5101c4e41ffe88158518f31bb6d7c933d18a766c
+    reviewVerdict: FAIL
+    woodpecker: '#1196 PASS at 2027-01-02T06:18:16Z on 5101c4e4 (pre-R4 CI only; R3 review still FAIL)'
+  r4RemediationRed: 9 discovered / 2 pass / 7 fail / 0 skip on unmodified R3 code (r4-red.log)
+  r4IntermediateRun1: 67 tests / 66 pass / 1 fail / 0 skip due to R3 ledgerSize test not passing stateFile explicitly (r4-run-1.log); fixed test
+    path arg only -> 67/67
 cases:
-- id: B01-FIXTURE-AND-ALL-REVIEW-GLOB
+- id: B01-FIXTURE-AND-ALL-REVIEW-GLOB-R4
   command: node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"
-  expected: 58/58 pass 0 skip
+  expected: 67/67 pass 0 skip
   result: PASS
-  observed: 58 discovered / 58 pass / 0 fail / 0 skip (TAP 22 + 28 + 8), exit 0 (r3-final-glob.log)
-- id: PRIVATE-MEASURE-P1
+  observed: 67 discovered / 67 pass / 0 fail / 0 skip (TAP 22 + 28 + 8 + 9), exit 0 (r4-final-glob.log)
+- id: PRIVATE-MEASURE-P1-R4
   command: TALLY_R11_PRIVATE_MANIFEST=<p1> node --experimental-strip-types --test tests/v220/nodes/R11/B01/private-measure.mjs
   result: PASS
-  observed: 1/1 pass / 0 fail / 0 skip
-- id: PRIVATE-MEASURE-MR1-MULTIROLE
+  observed: 1/1 pass / 0 fail / 0 skip (private-test-node-r4.json)
+- id: PRIVATE-MEASURE-MR1-MULTIROLE-R4
   command: TALLY_R11_PRIVATE_MANIFEST=<mr1> node --experimental-strip-types --test tests/v220/nodes/R11/B01/private-measure.mjs
   result: PASS
-  observed: 1/1 pass / 0 fail / 0 skip
-- id: PRIVATE-MEASURE-NO-ENV
+  observed: 1/1 pass / 0 fail / 0 skip (mr1-private-measure-node-r4.json)
+- id: PRIVATE-MEASURE-NO-ENV-R4
   command: node --experimental-strip-types --test tests/v220/nodes/R11/B01/private-measure.mjs
   result: EXPECTED_ENV_BLOCKED
   observed: exit 1 ENV_BLOCKED, 0 pass / 1 fail (not counted as pass)
-- id: PRIVATE-WINDOWS-P1-P2-P3
+- id: PRIVATE-WINDOWS-P1-P2-P3-R4
   result: PASS
-  observed: P1 training=4378 (DUPLICATE_ID 2), raw=15719, filtered=11341, reimport 0; P2 training 82 / term 10,505 (0 training); P3 CROSS_ROLE_FAMILY
-    blocked
-- id: PRIVATE-WINDOWS-MR1-REAL-MULTIROLE
+  observed: P1 training=4378 (DUPLICATE_ID 2), raw=15719, filtered=11341, reimport 0; P2 training 82 / term 10,505 (frozen=false, releasedTotal=10505,
+    pinsReleasedCount=1, trainingRowsAdded=0); P3 CROSS_ROLE_FAMILY blocked with sealed filesOpened=0 bytesRead=0
+- id: PRIVATE-WINDOWS-MR1-REAL-MULTIROLE-R4
   result: PASS
   observed: trainingAuthorized=true, trainingRows=4378, exact brute cross-role pairs=5132000, candidateComparisons=130351, reimport 0, lane/byDirection/filter-count
     identities asserted on real data
-- id: PRIVATE-LAN200-R3-L1-INPLACE
+- id: PRIVATE-LAN200-R4-L1-INPLACE
   result: PASS
   observed: trainingAuthorized=true, trainingRows=58036, 15 shards verified, fit_rows/directions declared match, source sha/mtime unchanged
-- id: PRIVATE-LAN200-R3-MR-INPLACE
+- id: PRIVATE-LAN200-R4-MR-INPLACE
   result: PASS (real leak blocked without scan truncation)
   observed: no ISOLATION_SCAN_TRUNCATED (max fanout 22400, candidateComparisons=933426 of 58,050,000 brute pairs); real CROSS_ROLE_NEAR_DUPLICATE
-    3 rows (FIT 35961/35962 vs DEV 300) blocked, training 0, published files 0; lane sum assertions passed
-- id: REGRESSIONS-A01-A02-R10-R91
+    3 rows (FIT 35961/35962 vs DEV 300) blocked, training 0, published files 0
+- id: REGRESSIONS-A01-A02-R10-R91-R4
   command: node --experimental-strip-types --test on each suite
   result: PASS
   observed: A01 24/24, A02 38/38, R10 36/36, R91 domains 3/3 (all 0 fail / 0 skip)
-- id: VERIFY-TASK-R10
+- id: VERIFY-TASK-R10-R4
   command: node scripts/v220/verify.mjs --task R10
   result: PASS
   observed: 36/36 + Host/Contracts typecheck (exit 0)
-- id: VERIFY-TASK-R11
+- id: VERIFY-TASK-R11-R4
   command: node scripts/v220/verify.mjs --task R11
   result: PASS
-  observed: R11 node 82/82 (A01 24 + B01 58, 0 skip), contracts typecheck, Web 184/184 (0 skip), Web build all exit 0
-- id: VERIFY-GENERIC-CI
+  observed: R11 node 91/91 (A01 24 + B01 67, 0 skip), contracts typecheck, Web 184/184 (0 skip), Web build all exit 0
+- id: VERIFY-GENERIC-CI-R4
   command: node scripts/v220/verify.mjs --ci
   result: PASS
-  observed: 'CI_SOURCE_CHECKS_PASSED: 15 groups 328/328 pass, 0 fail, 0 skip (R11 82/82); 40 groups NEEDS_PRIVATE_SDK NOT_RUN'
-- id: TSC-THREE-SCOPES
+  observed: 'CI_SOURCE_CHECKS_PASSED: 15 groups 337/337 pass, 0 fail, 0 skip (R11 91/91); 40 groups NEEDS_PRIVATE_SDK NOT_RUN'
+- id: TSC-THREE-SCOPES-R4
   command: tsc --noEmit contracts, host, and strict r11 intake.ts/index.ts
   result: PASS
   observed: exit 0 for all three
-- id: RUNTIME-SDK-PLAN-GATES
+- id: RUNTIME-SDK-PLAN-GATES-R4
   result: PASS
   observed: runtime-gate (and --web-dist) ok=true findings=[]; sdk-digest core 5ea2a438…; r11/verify.mjs PASS
-- id: WORKSPACE-TASK-CHECK
+- id: WORKSPACE-TASK-CHECK-R4
   result: PASS_WITH_EXPLICIT_SKIP_NOTE
   observed: exit 0; root has no lint/typecheck/test scripts so skipped by task-check.sh (not test coverage)
-- id: WOODPECKER-R3-POST-REVIEW-HEAD
+- id: WOODPECKER-R4-POST-REVIEW-HEAD
   result: NOT_RUN_AT_EVIDENCE_FREEZE
-  observed: 'This evidence commit records R2 FAIL result and R3 remediation evidence and triggers a fresh Woodpecker pull_request pipeline after
-    push. Results for R3 HEAD pipeline will be posted on PR #806 and Issue #789; old #1194 PASS belongs to R2 e9d26feb and is not counted for
-    R3.'
+  observed: 'This evidence commit records R3 FAIL result and R4 remediation evidence and triggers a fresh Woodpecker pull_request pipeline after
+    push on the exact new HEAD. Pipeline number and terminal result will be posted on PR #806 and Issue #789; old #1196 PASS belongs to R3 5101c4e4
+    and is never reused for R4.'

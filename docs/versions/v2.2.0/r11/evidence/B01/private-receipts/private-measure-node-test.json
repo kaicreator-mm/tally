@@ -266,6 +266,8 @@
     "terminology": {
       "accepted": 0,
       "admitted": false,
+      "frozen": false,
+      "pinsReleasedCount": 0,
       "pools": {
         "mm-dict-raw": {
           "accepted": 0,
@@ -273,11 +275,13 @@
           "contentSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "poolAdmittedOnly": true,
           "raw": 10505,
+          "released": 0,
           "reviewDigest": "dd3741b6d3effbb6aeb5c61e4dad17d20d45228d329787339c146594e2f58cae",
           "sourceSha256": "cebafc524b9b8227546963f1a4717953438a6c925da04d9b582a54bbaf8673bd"
         }
       },
       "rawEntries": 10505,
+      "releasedTotal": 0,
       "sha256": "cd372fb85148700fa88095e3492d3f9f5beb43e555e5ff26d95f5a6adc36f8e6",
       "sources": 1,
       "trainingRowsAdded": 0

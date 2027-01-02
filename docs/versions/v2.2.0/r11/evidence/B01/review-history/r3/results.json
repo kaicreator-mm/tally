@@ -1,0 +1,247 @@
+{
+  "task": "R11-B01",
+  "round": "R3 remediation after R2 re-review FAIL",
+  "issue": 789,
+  "pullRequest": 806,
+  "claimComment": 8297579748,
+  "baseSha": "796109fbe8d65eca8878c380c81cccf7c06eba9b",
+  "baseTree": "fa06378dcac8e41396494f5b4140bbe2fc0ef622",
+  "sourceSha": "2f04fb3c9ad936794d71d7be443bb5efb871e735",
+  "sourceTree": "f6d98cdb660ba51edd556ee6a9d739c6fe5f7f97",
+  "branch": "task/tally-i789-r11-b01-k3",
+  "reviewAndCiHistory": {
+    "rounds": [
+      {
+        "round": "R1",
+        "sourceSha": "b20f493f41035a0b9e823bcb561dbf2841a75715",
+        "headSha": "0de75f7939f0b16496d8ae5de66bebc069cfc37d",
+        "reviewVerdict": "FAIL",
+        "woodpecker": {
+          "pipeline": 1181,
+          "status": "PASS (CI only, not review PASS)"
+        },
+        "snapshot": "review-history/r1/ (19 SHA256SUMS entries verified)"
+      },
+      {
+        "round": "R2",
+        "sourceSha": "b414b050cd80c976a4e642b660dc947e784868ca",
+        "intermediateEvidenceSha": "b3db035d5ee060816ab8e43c2dcd084ce182b299",
+        "headSha": "e9d26febdc1bb6d250b6c9861b2f21f015e8b2cf",
+        "reviewVerdict": "FAIL",
+        "verbatimReviewIn": "REVIEW_HISTORY.md R3 section",
+        "woodpecker": [
+          {
+            "pipeline": 1193,
+            "sha": "b3db035d5ee060816ab8e43c2dcd084ce182b299",
+            "state": "error",
+            "description": "Pipeline was canceled",
+            "statusNote": "CANCELED / NOT_PASS (preserved, not marked as pass or guessed code failure)",
+            "createdAt": "2027-01-02T05:40:06Z",
+            "canceledAt": "2027-01-02T05:42:19Z"
+          },
+          {
+            "pipeline": 1194,
+            "sha": "e9d26febdc1bb6d250b6c9861b2f21f015e8b2cf",
+            "state": "success",
+            "description": "Pipeline was successful",
+            "updatedAt": "2027-01-02T05:47:27Z",
+            "url": "https://ci.kaicreator.com/repos/12/pipeline/1194/1",
+            "note": "Pre-R3 CI PASS on R2 code; R2 review still FAIL afterwards"
+          }
+        ],
+        "snapshot": "review-history/r2/ (24 R2-authored SHA256SUMS entries verified)"
+      }
+    ],
+    "r3RemediationRed": {
+      "command": "node --experimental-strip-types --test tests/v220/nodes/R11/B01/review-round3.test.mjs on unmodified R2 code",
+      "exitCode": 1,
+      "discovered": 8,
+      "pass": 0,
+      "fail": 8,
+      "skip": 0
+    },
+    "evidenceTypoFixes": {
+      "ratioCorrected": "58,050,000 / 4,096 = 14,172.36 (R2 text had 14,162)",
+      "mr1BrutePairsCorrected": 5132000,
+      "wordingFixed": "non-deduplicated -> deduplicated in IMPLEMENTATION_MAP.md; TAP test composition verified by node --test runs",
+      "fitRowsTableFixed": "P1 fit_rows table columns populated directly from receipt fitRowsReconciliation fields"
+    }
+  },
+  "fixtures": {
+    "command": "node --experimental-strip-types --test \"tests/v220/nodes/R11/B01/*.test.mjs\"",
+    "exitCode": 0,
+    "discovered": 58,
+    "pass": 58,
+    "fail": 0,
+    "skip": 0,
+    "status": "PASS"
+  },
+  "privateMeasured": {
+    "p1NodeTest": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "exitCode": 0
+    },
+    "mr1NodeTest": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "exitCode": 0
+    },
+    "noEnvNegative": {
+      "exitCode": 1,
+      "pass": 0,
+      "fail": 1,
+      "error": "ENV_BLOCKED",
+      "countedAsPass": false
+    },
+    "p1Windows": {
+      "trainingRows": 4378,
+      "trainingByDirection": {
+        "my-zh": 2189,
+        "zh-my": 2189
+      },
+      "raw": 15719,
+      "filtered": 11341,
+      "filterReasons": {
+        "DIRECTION_UNSUPPORTED": 752,
+        "DUPLICATE_ID": 2,
+        "MISSING_REVIEW": 10587,
+        "ROW_NOT_ADMITTED": 10587
+      },
+      "reimportAddedRows": 0,
+      "fitRowsMatchesAllDeclared": true
+    },
+    "mr1WindowsMultiRole": {
+      "trainingAuthorized": true,
+      "trainingRows": 4378,
+      "exactBruteForceCrossRolePairs": 5132000,
+      "candidateComparisons": 130351,
+      "reimportAddedRows": 0
+    },
+    "lan200L1SingleFit": {
+      "trainingAuthorized": true,
+      "trainingRows": 58036,
+      "shards": 15,
+      "fitRowsMatchesAllDeclared": true
+    },
+    "lan200MultiRole": {
+      "trainingAuthorized": false,
+      "isolationScanTruncatedPresent": false,
+      "candidateComparisons": 933426,
+      "maxPostingBucketSizeObserved": 22400,
+      "blockers": [
+        {
+          "code": "CROSS_ROLE_NEAR_DUPLICATE",
+          "count": 3,
+          "sampleLines": [
+            {
+              "direction": "my-zh",
+              "line": 35961,
+              "pool": "train_zhmy_1p8b"
+            },
+            {
+              "direction": "zh-my",
+              "line": 35962,
+              "pool": "train_zhmy_1p8b"
+            },
+            {
+              "direction": "my-zh",
+              "line": 300,
+              "pool": "mobile-dev"
+            }
+          ]
+        }
+      ],
+      "publishedShardCount": 0
+    }
+  },
+  "regressionsAndGates": [
+    {
+      "id": "A01",
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "A02",
+      "pass": 38,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_DIRECT",
+      "pass": 36,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R10_TARGET",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R91_DOMAINS",
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "status": "PASS"
+    },
+    {
+      "id": "R11_FULL_TARGET",
+      "exitCode": 0,
+      "nodePass": 82,
+      "nodeTotal": 82,
+      "nodeSkip": 0,
+      "webPass": 184,
+      "webTotal": 184,
+      "status": "PASS"
+    },
+    {
+      "id": "GENERIC_CI",
+      "exitCode": 0,
+      "reason": "CI_SOURCE_CHECKS_PASSED",
+      "groups": 15,
+      "discovered": 328,
+      "pass": 328,
+      "fail": 0,
+      "skip": 0,
+      "notRunGroups": 40,
+      "status": "PASS"
+    },
+    {
+      "id": "TSC",
+      "status": "PASS",
+      "scopes": 3,
+      "exitCode": 0
+    },
+    {
+      "id": "RUNTIME_GATE",
+      "status": "PASS",
+      "ok": true,
+      "findings": []
+    },
+    {
+      "id": "SDK_DIGEST",
+      "status": "PASS",
+      "digest": "5ea2a438f891cd7302b5e0764afa6bb35f341444166907e63ca48a233334e4d3"
+    },
+    {
+      "id": "WOODPECKER_R3_HEAD",
+      "status": "NOT_RUN_AT_EVIDENCE_FREEZE",
+      "reason": "New pipeline triggered by pushing this post-review evidence commit on PR #806; results posted on PR #806 and Issue #789"
+    }
+  ],
+  "pendingExternalGates": [
+    "independent review (review)",
+    "concern independent-validator",
+    "V01/Z01",
+    "Release"
+  ],
+  "mergePerformed": false,
+  "selfReviewSignoff": false
+}

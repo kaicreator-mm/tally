@@ -1,6 +1,6 @@
 {
   "schema": "tally-r11-private-measurement/v1",
-  "measuredAt": "2027-01-02T06:02:07.545Z",
+  "measuredAt": "2027-01-02T06:40:44.699Z",
   "hostKind": "windows-local-node24",
   "nodeVersion": "v24.21.0",
   "scenario": "P3-sealed-family-conflict-probe",
@@ -36,6 +36,9 @@
       "loaded": 8,
       "filtered": 4,
       "training": 0,
+      "loadedFit": 8,
+      "loadedIsolation": 0,
+      "loadedTerminology": 0,
       "conflicted": 2,
       "byPool": {
         "train_retention": {
@@ -128,7 +131,11 @@
       "accepted": 0,
       "admitted": false,
       "sha256": null,
-      "trainingRowsAdded": 0
+      "trainingRowsAdded": 0,
+      "frozen": true,
+      "pinsReleasedCount": 0,
+      "releasedTotal": 0,
+      "pools": {}
     },
     "sealed": {
       "bytesRead": 0,

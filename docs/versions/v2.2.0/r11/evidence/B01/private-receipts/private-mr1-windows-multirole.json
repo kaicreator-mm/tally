@@ -1,7 +1,7 @@
 {
   "schema": "tally-r11-private-measurement/v1",
   "scenario": "MR1-real-multi-role-FIT-DEV-plus-SEALED-meta",
-  "measuredAt": "2027-01-02T06:02:21.144Z",
+  "measuredAt": "2027-01-02T06:27:59.763Z",
   "nodeVersion": "v24.21.0",
   "logicalLocators": {
     "fitPools": "gdrive:MT-Corpus/admission/MT_CORPUS_LOCAL_ADMISSION_V1_1_FOCUSED_DELTA/pools/{train_targeted_repair,train_retention}",

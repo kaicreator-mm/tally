@@ -1,0 +1,28 @@
+# R11-B01 JIT Execution Contract (R3 review remediation revision)
+
+- Task / Issue: `R11-B01` / [#789](https://github.com/kaicreator-mm/tally/issues/789); integration target `version/v2.2.0`; Draft PR [#806](https://github.com/kaicreator-mm/tally/pull/806) (kept Draft, NOT merged, implementer does NOT self-sign).
+- Claim: #789 comment `8297579748` (`operator_id: zcode:tally-r11-b01-builder-k3`).
+- Integration base: `796109fbe8d65eca8878c380c81cccf7c06eba9b`, tree `fa06378dcac8e41396494f5b4140bbe2fc0ef622`.
+- Review history (all preserved, none overwritten):
+  - **R1 review FAIL** on source `b20f493f41035a0b9e823bcb561dbf2841a75715` / R1 HEAD `0de75f7939f0b16496d8ae5de66bebc069cfc37d` (R1 Woodpecker #1181 PASS; snapshot `review-history/r1/`).
+  - **R2 re-review FAIL** after R2 remediation `b414b050cd80c976a4e642b660dc947e784868ca` (R2 HEAD `e9d26febdc1bb6d250b6c9861b2f21f015e8b2cf`). Woodpecker #1193 on `b3db035d` **CANCELED** (kept `CANCELED/NOT_PASS`); subsequent R2 evidence HEAD `e9d26feb` Woodpecker **#1194 PASS** (`success` at 05:47:27Z) — yet R2 review was still FAIL (`CI PASS != review PASS`). R2 live-file snapshot in `review-history/r2/` (24 R2-authored entries verified against R2 `SHA256SUMS`). Verbatim R1 and R2 review texts are both in `REVIEW_HISTORY.md`.
+- **R3 source/test commit**: `2f04fb3c9ad936794d71d7be443bb5efb871e735`, tree `f6d98cdb660ba51edd556ee6a9d739c6fe5f7f97`.
+- Evidence is committed in a **separate** evidence commit after this SHA carrying the R2 review FAIL result + R3 remediation evidence (one meaningful post-review evidence commit triggering fresh Woodpecker on the new pushed HEAD), all commits with `Refs: #789`.
+- ADS 4.18.0 `2c395c55569fe2edf3f4135f12d3d069e526d0b7`; `concern`; `validation_owner: independent-validator`; required gates `concern` / `review` / `woodpecker`.
+
+## Allowed write set (exclusive, unchanged)
+
+`packages/tally-data-business/src/r11/`, `apps/tally-host/src/specialization/r11/intake/`, `tests/v220/nodes/R11/B01/`, `docs/versions/v2.2.0/r11/evidence/B01/`.
+
+## R3 remediation contract (in addition to preserved R2 contract in `review-history/r2/execution-pack/`)
+
+1. **Row `role` whitelist**: if `"role"` key exists in a non-dictionary row (`"role" in raw`, even value `null`), its value must be a non-blank `string` and `value.strip().upper()` must **exactly equal the canonical pool role** (FIT pool allows only `FIT`; mismatches like `'dev'`, `'DEV_SELECTION'`, `'foo_bar'` get `ROLE_MISMATCH`; non-string/empty/null get `INVALID_ROLE_LABEL`). Violations always produce a locatable FILTER finding and never enter `trainingRows` or `SourceLock`.
+2. **EVAL/VALIDATION evaluation guard**: `role` or `split` labels `EVAL`/`EVALUATION`/`VALIDATION` (case-normalized via `.strip().upper()`) join the seal/evaluation guard before text access and emit `EVAL_ROLE_IN_SOURCE` (blocked like seal/test/split labels; seal/test/split labels still emit `SEALED_ROLE_IN_SOURCE`).
+3. **`pool.role` normalization & `INDEPENDENT_EVAL`**: `parseIntakeManifest` and `core.py` apply the identical alias map (`FIT->FIT`, `DEV`/`DEV_SELECTION->DEV`, `RETENTION->RETENTION`, `SEALED_TEST`/`INDEPENDENT_EVAL->SEALED_TEST`) after `.strip().upper()` and write back canonical `pool.role` in TS (Python also normalizes locally for direct calls). `INDEPENDENT_EVAL` / `independent_eval` pools with **no `file`/`dir`** are allowed as manifest-only sealed pools with zero filesystem touch (`filesOpened=0, bytesRead=0`). Unknown pool roles raise clean `ValueError`/`Error` (never `KeyError` on lowercase). Python failure error messages thrown by `importR11Intake` are path-redacted; `sourceMapping.sourceFile`/`file` uses logical relative label or basename (never host absolute paths).
+4. **Denominator / loaded lane consistency**: `byPool` exposes `loadedFit`, `loadedIsolation`, `loadedTerminology` summing to `loaded` and satisfying `raw = loaded + filtered` on non-expanded pools. Top-level `counts` exposes `loadedFit`/`loadedIsolation`/`loadedTerminology` equal to `byPool` column sums, `counts.loaded` their sum, and `counts.filtered` equal to the number of `kind='FILTER'` findings. `byDirection` `loaded = loadedFit + loadedIsolation`, `filtered = raw - loaded` computed over `all_directional` (`sourceMapping` 1:1) so `byDirection.raw = loaded + filtered`, sums equal `counts.directed = sourceMapping.length`, `loaded` sums equal `counts.loaded - loadedTerminology` and `sourceMapping` `loaded` count, and `inTraining` count equals `trainingRows.length` when authorized.
+5. **Incidental review fixes**: `ledgerSize` uses one merged ledger map (`stateFile` ∪ caller `ledger`, union-synced into caller `ledger` so `ledgerSize === callerLedger.size` on both authorized and failed imports; `addedRows` 0 on failed imports). Dead `maxPostingsPerTerm` knob removed from `core.py` signature and constants and explicitly rejected by `parseIntakeManifest` and `core.py` with guidance to use `maxComparisons`. `idsMatchByDigest(ids, ids)` self-comparison removed — shard IDs checked against both on-disk manifests (`pf.idsDigest` and `.view.json` `idsDigest`) plus import-time `expectedIds` arrays. Evidence numeric/wording typos corrected (`14,172.36` exact ratio for 58,050,000/4,096, exact `5,132,000` MR1 brute pairs, exact deduplicated wording, P1 `fit_rows` table populated with real receipt fields).
+6. **Preservation**: R1 and R2 FAIL texts and snapshots retained; never mark CANCELED CI as PASS; implementer never merges or self-signs review/concern.
+
+## Forbidden scope (unchanged)
+
+写集外改动、改冻结合同或分母、覆盖旧成果、生产部署、抢占现有队列、明文凭据及私有语料、使用封存 Test；不改 `package.json`/锁文件/`targets.json`；依赖只用 pnpm；Python 不写 `__pycache__`。

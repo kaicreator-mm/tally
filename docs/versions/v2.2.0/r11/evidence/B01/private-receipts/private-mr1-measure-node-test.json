@@ -135,8 +135,11 @@
     "terminology": {
       "accepted": 0,
       "admitted": false,
+      "frozen": false,
+      "pinsReleasedCount": 0,
       "pools": {},
       "rawEntries": 0,
+      "releasedTotal": 0,
       "sha256": null,
       "sources": 0,
       "trainingRowsAdded": 0

@@ -1,0 +1,29 @@
+# R11-B01 R3 Re-review Checklist (for independent reviewer — implementer does NOT self-sign)
+
+All items unchecked for the independent reviewer. Previous FAILs are preserved:
+- **R1 FAIL** (reviewed `b20f493f` / R1 HEAD `0de75f79`): verbatim text in `REVIEW_HISTORY.md`, snapshot `review-history/r1/` (19 R1 `SHA256SUMS` entries verified).
+- **R2 re-review FAIL** (reviewed R2 source `b414b050` / R2 HEAD `e9d26feb`): verbatim text in `REVIEW_HISTORY.md`, R2-authored snapshot `review-history/r2/` (24 entries verified against R2 `SHA256SUMS`). CI history: #1181 PASS on R1 (not review PASS), **#1193 CANCELED** (kept `CANCELED/NOT_PASS`), **#1194 PASS on `e9d26feb`** (pre-R3 CI on R2 code — R2 review still FAIL). Never reuse these as R3 HEAD CI.
+
+Review exact R3 source commit `2f04fb3c9ad936794d71d7be443bb5efb871e735` (tree `f6d98cdb660ba51edd556ee6a9d739c6fe5f7f97`); confirm final PR #806 evidence commit differs from it ONLY inside `docs/versions/v2.2.0/r11/evidence/B01/`.
+
+- [ ] Confirm all changed paths across PR #806 are inside the four allowed roots; no `package.json`/lockfile/`targets.json` diffs; dependencies pnpm-only; SDK tarball sha `5ea2a438…`.
+- [ ] Confirm original FAILs and snapshots are intact: re-verify R1 snapshot against `review-history/r1/SHA256SUMS` and R2-archived files against the non-`review-history` entries of `review-history/r2/SHA256SUMS` (mapped to `review-history/r2/`); read verbatim FAIL blocks in `REVIEW_HISTORY.md`.
+- [ ] Run L3 glob `node --experimental-strip-types --test "tests/v220/nodes/R11/B01/*.test.mjs"` on Node 24: expect **58 discovered / 58 pass / 0 fail / 0 skip** (22 + 28 + 8).
+- [ ] Independently verify row `role` whitelist in non-dictionary pools (try additional values the builder did not list: `role: false`, `role: []`, `role: ' fit '` (should PASS in FIT pool since strip/upper == FIT), `role: 'FIT '` in FIT (should PASS), `role: 'fit'` in DEV pool (`ROLE_MISMATCH`), `role` key with `null` (`INVALID_ROLE_LABEL`), `split: 123` (`ROLE_MISMATCH`)): every rejected row must have a `FILTER` finding with exact line, be absent from `trainingRows`, and never be part of `SourceLock` (unauthorized runs have `sourceLock === null`).
+- [ ] Verify EVAL/VALIDATION guard: test `role: 'eval'`, `'EVAL'`, `'evaluation'`, `'validation'`, and `split: 'validation'` in FIT pools -> `EVAL_ROLE_IN_SOURCE` before text access (put valid clean source/target copies in these rows and confirm clean sibling FIT rows still import when others are clean, and bad-only pool gets `trainingAuthorized=false`, `sourceLock=null`).
+- [ ] Verify `pool.role` normalization parity:
+  - `parseIntakeManifest` normalizes `'fit'`/`' fIt '` -> `'FIT'`, `'dev_selection'` -> `'DEV'`, `'independent_eval'`/`'INDEPENDENT_EVAL'` -> `'SEALED_TEST'` and accepts manifest-only sealed pools with no `file`/`dir`.
+  - Call Python `cli.py` directly (`python -I -B cli.py`) with lowercase `'fit'`, `'independent_eval'` (no `file`) and unknown `'foo_bar'` -> first two exit 0 (no KeyError), unknown exits non-zero with `ValueError` (no `KeyError` string).
+  - Confirm `INDEPENDENT_EVAL` manifest-only import has `sealed.filesOpened === 0`, `sealed.bytesRead === 0`, `sealed.pins[*].purpose === 'SEALED_TEST'`, and declared sealed family overlap still blocks FIT via `CROSS_ROLE_FAMILY`.
+  - Pass absolute `pool.file` paths and induce Python exceptions -> assert `sourceMapping`, `findings`, `fit_rows`, `admission_problems` and thrown TS error messages contain no host absolute paths (`sanitizePythonErrorText` + `logical_file_label` in code).
+- [ ] Check lane/denominator identities on a mixed manifest (FIT with valid + missing-source/role-mismatch rows, DEV with valid + mismatch rows, RETENTION, MM-Dict terminology pool, sealed metadata pool) and on real private runs:
+  - per non-expanded pool: `raw = loaded + filtered` and `loaded = loadedFit + loadedIsolation + loadedTerminology`;
+  - top-level `counts`: `loaded = sum(byPool.loaded)` = `loadedFit + loadedIsolation + loadedTerminology` and each lane equals its `byPool` column sum; `filtered = sum(byPool.filtered)` = count of `FILTER` findings;
+  - `byDirection[d]`: `raw = loaded + filtered`, `loaded = loadedFit + loadedIsolation`; `sum(byDirection.raw) = counts.directed = sourceMapping.length`; `sum(byDirection.loaded) = sourceMapping` `loaded` count = `counts.loaded - counts.loadedTerminology`; when authorized `counts.loadedFit = trainingRows.length` and `inTraining` count in `sourceMapping` equals `trainingRows.length`.
+- [ ] Check incidental fixes:
+  - Pre-seed `stateFile` with prior entries, pass empty `ledger` -> `ledgerSize` equals `callerLedger.size` and merged count; failed import also has `ledgerSize === callerLedger.size` and does not write/grow `stateFile`.
+  - Confirm `maxPostingsPerTerm` is rejected by both `parseIntakeManifest` and Python `core.run_request` (removed dead parameter, not silently ignored).
+  - Inspect `intake.ts`: zero `idsMatchByDigest(x, x)` self-comparisons; each shard `ids` checked via `computeIdsDigest(ids)` against both `pf.idsDigest` and `.view.json` `idsDigest` (and via `idsMatchByDigest(ids, expectedIdsForShard)` at import time).
+- [ ] Confirm reviewer-flagged evidence typos corrected (exact ratio `58,050,000 / 4,096 = 14,172.36`, exact MR1 brute pairs `5,132 × 1,000 = 5,132,000`, `deduplicated` wording, P1 `fit_rows` table populated with real receipt fields) and R1/R2 archives not rewritten.
+- [ ] Run private measured suites and regressions in your own environment (`private-measure.mjs` on P1/MR1 relative manifests, A01/A02/R10/R91, `verify.mjs --task R11` (node 82/82, Web 184/184), `--task R10`, `--ci` (R11 82/82, all 15 groups 328/328), `tsc` x3, runtime gate). Observe new R3 HEAD Woodpecker pipeline status separately (do not use old #1194 PASS as R3 CI).
+- [ ] Record independent verdict (PASS / FAIL + P0–P3) and exact reviewed SHA/tree on PR #806 and Issue #789. Draft PR must remain unmerged.

@@ -1,6 +1,6 @@
 {
   "schema": "tally-r11-private-measurement/v1",
-  "measuredAt": "2027-01-02T06:02:06.824Z",
+  "measuredAt": "2027-01-02T06:40:44.084Z",
   "hostKind": "windows-local-node24",
   "nodeVersion": "v24.21.0",
   "scenario": "P2-synthetic-authorization-over-real-nonsealed-data",
@@ -51,6 +51,9 @@
       "loaded": 10587,
       "filtered": 0,
       "training": 82,
+      "loadedFit": 82,
+      "loadedIsolation": 0,
+      "loadedTerminology": 10505,
       "conflicted": 0,
       "byPool": {
         "mm-dict-terms": {
@@ -121,7 +124,19 @@
       "accepted": 10505,
       "admitted": true,
       "sha256": "72da38719b951960ea3ac69d46c6950597b066f6f94322c106cc6f4384d31a16",
-      "trainingRowsAdded": 0
+      "trainingRowsAdded": 0,
+      "frozen": false,
+      "pinsReleasedCount": 1,
+      "releasedTotal": 10505,
+      "pools": {
+        "mm-dict-terms": {
+          "raw": 10505,
+          "accepted": 10505,
+          "released": 10505,
+          "admitted": true,
+          "contentSha256": "bd36b68fb3001c23042d551f58241bbbb4381bfa4684e9ba25b40a02a0b85cd0"
+        }
+      }
     },
     "sealed": {
       "bytesRead": 0,
@@ -350,6 +365,6 @@
     "derivedFileSha256": "37462eb9ce41f847c4c78abaf14099757e1318f22cbf3ad64de1670ecb963964",
     "derivedSourceRows": 82,
     "mmDictShaUnchanged": true,
-    "durationMs": 7014
+    "durationMs": 3335
   }
 }
