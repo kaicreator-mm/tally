@@ -1,0 +1,17 @@
+[RED-1] minimal missing-worker preflight test before implementation
+command: node --experimental-strip-types --test "tests/v220/nodes/R11/G01/install-manifest.test.mjs"
+exit_code: 1
+tests: 1 discovered / 0 pass / 1 fail / 0 skip
+observed: ERR_MODULE_NOT_FOUND apps/tally-host/src/routes/r11/index.ts
+
+[RED-2] first full G01 suite after initial route wiring
+command: node --experimental-strip-types --test "tests/v220/nodes/R11/G01/*.test.mjs"
+exit_code: 1
+tests: 10 discovered / 5 pass / 5 fail / 0 skip
+failures and remediation:
+- G01-01 observe returned 409 after checkpoint resume: attempt reconstruction omitted the persisted checkpoint; added r11_plans.checkpoint and rebuilt the attempt with it.
+- G01-02 second project submit returned 200 unknown instead of 409 on busy device: startSubmit caught all 409s; narrowed conversion to observation-transition conflicts only (row must exist).
+- G01-07 second project create returned 500: test Host ID counter reset across restart caused UNIQUE project_id; kept a persistent ID counter in the test harness.
+- G01-08 legacy migration fixture lacked engineering_outputs/schema_migrations; added explicit legacy DDL and store schema rows.
+- G01-05 intake returned trainingAuthorized=false: fixture reused identical rows across FIT/DEV/RETENTION; gave distinct families/texts.
+All five were re-run green after remediation; no assertion was weakened.

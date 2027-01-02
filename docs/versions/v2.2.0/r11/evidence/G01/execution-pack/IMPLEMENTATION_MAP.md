@@ -1,0 +1,20 @@
+# R11-G01 Implementation Map (Round 3)
+
+| Path | Responsibility |
+|---|---|
+| `apps/tally-host/src/routes/r11/index.ts` | Authorized R11 GET/POST route surface; R11_MIGRATIONS (`r11-g01/1` unchanged, `/2` r11_attempts, `/3` grants incarnation rebuild); runtime entry assert; async preflight (external occupancy, work-dir, runtime entries); private-file fixed-train dispatch via train-worker; manifest/admission containment; scope lock + SQLite constraint mapping; exact effect+attempt resolution with legacy multi-checkpoint rebuild; reload resultDigest binding; recover pass-through bumps only on real transition; grant incarnation epoch; intake/eval/chat actions. |
+| `apps/tally-host/src/routes/r11/train-worker.ts` | Fixed-train durable WorkerPort for executeOnce: C01 ledger tables/helpers, private request file write/cleanup, launch via `<root> <effect>`, controlled readText, attemptDigest-bound launch/identity/result, alive disk-identity adoption, dead-result recovery after real exit proof, cancel/confirmExit disk-identity checks, runtime check hook. |
+| `apps/tally-host/src/routes/r11/train-worker-entry.ts` | Fixed Host-owned entry: validates CLI root/effect and request file inside root (regular file, no symlink, bounded), schemaVersion 2 attempt/effect/runEffect/attemptDigest/plan/RunSpec/training bindings, fixed trainEntry, workDir outside root; launch spawns detached run with short args and attemptDigest-bound receipt (exit 10/12); run removes request file after valid read, writes attemptDigest-bound identity/events/result receipt, invokes fixed D01 entry.py. |
+| `apps/tally-host/src/routes/index.ts` | Public registration of r11WorkerMigrations + R11_MIGRATIONS after cutover and r11Routes mount. |
+| `scripts/v220/package/stage.mjs` | 18-path R11 runtime closure with pre-copy R11_RUNTIME_MISSING and post-copy R11_INSTALL_MISSING checks. |
+| `tests/v220/nodes/R11/G01/helpers.mjs`, `sqlite-store.mjs`, `transport-helpers.mjs` | Real temporary Host + test Store harness with fixed constraint mapping; process argv sampling, worker termination, large fixed-training fixture helpers. |
+| `host-worker.test.mjs`, `train-intake.test.mjs`, `attempt-isolation.test.mjs`, `revision-rules.test.mjs`, `stale-revision.test.mjs`, `eval-chat.test.mjs`, `chat-atomicity.test.mjs`, `migration-install.test.mjs`, `install-manifest.test.mjs` | G01-01..18 + G01-RED existing behavior/regression coverage (updated G01-14 recover no-op, migration /3 expectations, G01-RED requires 503 zero leases). |
+| `train-transport.test.mjs` | G01-19..23 private request-file transport, argv sentinel sampling, missing runtime entries, 25k plan-valid input, direct entry binding/security. |
+| `train-recovery.test.mjs` | G01-24..27 exit12 convergence, launch-lost bound result result recovery/tamper, live cancel/recover, non-file controlled failure. |
+| `intake-containment.test.mjs` | G01-28 admissionFile/fit_file/projectDir/symlink escapes and valid dir-pool admission. |
+| `concurrency.test.mjs` | G01-29/30 test Store concurrent submit and chatConfirm idempotency/409. |
+| `grant-epoch.test.mjs`, `reload-binding.test.mjs`, `legacy-attempt.test.mjs`, `preflight-external.test.mjs` | G01-31..34 silent revoke/regrant epoch, reload resultDigest binding, legacy checkpoint rebuild, preflight external/work-dir. |
+| `production.test.mjs` | G01-16/17/35/36/37 real production Store migration/rollback/grants rebuild, real staged missing worker/train-worker entries, production e2e/chat atomicity, production Store concurrency. |
+| `REPORT.md`, `REVIEW_HISTORY.md`, `route-contract.md`, `install-manifest.json`, `sqlite-restart-history.json`, `results.json`, `TEST_LOG_R3.txt`, `R11_SOURCE_R3.txt`, `CI_R3.txt`, `RED_LOG_R3.txt`, execution-pack | Retained Round 1/2 FAILs, Round 3 mapping, contract, manifest, history, counts/logs, blockers. |
+
+Untouched by design: `engineering.ts`, `domains/catalog.ts`, `domains/official.ts`, C01/E01/F01 source, `study-bridge.ts`, `.woodpecker/ci.yaml`, dependencies/lockfiles.

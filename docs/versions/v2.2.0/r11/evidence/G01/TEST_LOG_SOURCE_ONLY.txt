@@ -1,0 +1,19 @@
+✔ G01-06 E01 evaluation vault persists across restart and stays scoped per project/version/grant (1025.5315ms)
+✔ G01-07 F01 chat and TaskPort persist in Host SQLite: two cards, idempotent confirm, autoStart=false, no dispatch (575.3576ms)
+✔ G01-01 real temp Host preflight/submit/lost-observe/restart/recover/checkpoint-resume/deliver (8472.408ms)
+✔ G01-02 expired lease is observed without preemption and a second submit on the busy device conflicts (6034.3723ms)
+✔ G01-03 revoke hides every r11 projection and cross-project results are isolated (2355.8505ms)
+✔ G01-RED missing worker-entry is refused in preflight before any domain_attempts row (882.5973ms)
+✔ G01-08 legacy SQLite schema/lock migrates additively and a paired pre-migration copy still rolls back (708.7667ms)
+✔ G01-09 public migration registration and install manifest include every R11 runtime entry (6.1266ms)
+✔ G01-10 every mutating R11 action rejects a stale revision without side effects (912.9498ms)
+✔ G01-04 fixed train/reload plan validates through D01 mapping and never auto-trains (2041.9286ms)
+✔ G01-05 B01 intake runs under the Host root, rejects path escape and never returns corpus text (671.6196ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17586.5873

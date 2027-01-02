@@ -1,6 +1,8 @@
 import {extensionMigration,generalMigration} from '../domains/state.ts'
 import {preferencePatch} from '../elements/r108/port.mjs'
 import {engineering as domainRoute,engineeringMigration} from './engineering.ts'
+import {r11Routes,R11_MIGRATIONS,type R11HostOptions} from './r11/index.ts'
+import {r11WorkerMigrations} from '../domains/r11/worker.ts'
 import {readContinuityResources} from '../continuity/resources.ts'
 import {DIALOG,dialog,blockers} from '../continuity/handoff/dialog.ts'
 import {createGithubReadPort} from '../adapters/github/read.ts'
@@ -75,7 +77,8 @@ const AFTER_CUTOVER=[...PLANNING_NEXT,...PREFERENCES_NEXT,...VERSION_ACCEPTANCE,
 const AFTER_CUTOVER_IDS=new Set(AFTER_CUTOVER.map(item=>item.id))
 // The direct LLM facts land after the cutover fence, so a fresh install and an upgraded one store
 // the same columns; the key value itself is never among them.
-const AFTER_CUTOVER_LAST=[DIRECT_LLM,VERIFIER_RUNS,DIALOG,engineeringMigration,extensionMigration,generalMigration]
+const AFTER_CUTOVER_LAST=[DIRECT_LLM,VERIFIER_RUNS,DIALOG,engineeringMigration,extensionMigration,generalMigration,
+ ...r11WorkerMigrations,...R11_MIGRATIONS]
 const AFTER_CUTOVER_LAST_IDS=new Set(AFTER_CUTOVER_LAST.map(item=>item.id))
 
 export function registerMigrations(){
@@ -110,7 +113,7 @@ type Options=Services&{origin:string,installedGeneration?:number,
  continuityEvidence?:(subject:Id,scope:ContinuityScope)=>Promise<readonly ContinuityEvidence[]>,
  // R8.2 T01 trusted Host exchange ports: runner, approved remoteKey/rootKey roots and read/write modes.
  // Never accepted from HTTP; omitted/default roots keep Host startup independent of rclone.
- exchange?:RcloneAdapterOptions,rcloneRunner?:RcloneRunner}
+ exchange?:RcloneAdapterOptions,rcloneRunner?:RcloneRunner,r11?:R11HostOptions}
 const queryOf=(ctx:Context)=>(ctx.request as Request&{query?:Record<string,string>}).query??{}
 type PlanState='DRAFT'|'REVIEWED'|'APPROVED'|'FROZEN'
 type VersionSnapshot={phase:Phase,seq:number,revision:number,digest:string,state:PlanState,tasks:number,
@@ -822,6 +825,7 @@ export function registerRoutes(store:Store,opts:Options){
     return /^bearer\s/i.test(raw)?raw:'Bearer '+raw
    },
   })
+  routes.push(...r11Routes({store,options:opts.r11??{},sessions,projects:ports.projects}))
   route('GET','shared/repositories',async(who,_id,_body,ctx)=>{
    await checkOwner(ctx,who)
    const result=await repositories(githubTransport).catch(()=>{throw new Refusal(503,'SOURCE_UNAVAILABLE')})

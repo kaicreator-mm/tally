@@ -1,0 +1,174 @@
+{
+  "sourceSha": "71562c3b7e33a4ffa9e2be37df9cb0dfe241fc42",
+  "sourceTree": "ef30efe8b965c29012884b7329fce526c03ad974",
+  "baseSha": "70c18c7b71421886c8682282ff0f027d9bfdb390",
+  "runtime": "Node.js v24.21.0, Windows win32 10.0.26300 x64, temporary SQLite Host test store and production SDK Store createNew/openKnown/registerRoutes (C01-merged baseline)",
+  "cases": [
+    {
+      "case": "G01-01 Host restart reconnect and checkpoint recovery",
+      "observed": {
+        "afterRestart": "attempts=1, state=running, single SUBMIT timeline entry, same worker epoch/identity; no new attempt",
+        "recovery": "cancel -> recover confirmed failed, nextAttempt=2, domain_attempts still 1; explicit resume attempt 2 startStep=1 steps=2 actualSteps=2; checkpoint_consumption=1",
+        "delivery": "deliver persists resultDigest sha256(value) verified; repeated deliver idempotent same deliveryId; after second restart GET shows 1 delivery and attempt complete"
+      }
+    },
+    {
+      "case": "G01-04 fixed train durable worker + restart",
+      "observed": {
+        "attempt": "effect=runEffect(attempt), provider r11-fixed-train, build planId, inputs runSpec.sourceLock; domain_attempts=1, r11_workers=1, r11_worker_leases=1, timeline SUBMIT/DISPATCH",
+        "deliver": "single domain_attempts receipt delivered once; repeated deliver idempotent same deliveryId; r11_deliveries=1; plan delivered; r11_train_runs unused; resubmit observes complete attempt 1 with no new attempt",
+        "afterRestart": "trains=1, deliveries=1; reload by exact effect+attempt returns identical translations/modelDigest; attempt mismatch 409"
+      }
+    },
+    {
+      "case": "G01-06 E01 vault restart and read-only compare",
+      "observed": {
+        "afterRestart": "evaluations=1 with same recordDigest/winner; review READ_ONLY CompareDTO + dev/retention per-direction meanQuality/failureRate/cost(ms,mib)/budget table; FULL_CPU_REPLAY ok; tampered ok=false; reevaluate candidate mismatch 409; read grant GET+evalReview+evalRecompute 200 and mutations 403"
+      }
+    },
+    {
+      "case": "G01-07 F01 chat restart and isolation",
+      "observed": {
+        "afterRestart": "2 proposals (1 consumed, 1 pending), 1 task receipt autoStart=false, summary source-attributed, timeZone Asia/Shanghai",
+        "isolation": "other project/version/user empty; grant write->read denies mutations and empties projection; re-grant after revocation epoch bump shows empty chat"
+      }
+    },
+    {
+      "case": "G01-14 true unknown lost observation",
+      "observed": {
+        "leaseDeleted": "observe returns unknown without bumping revision; GET attempts=1 state=unknown workerState=running leaseExpires=null; LEASE_MISSING logged; resubmit observes only attempt 1; other project submit 409; recover unknown reconciled=false no nextAttempt; restored lease -> cancel + confirmed failure nextAttempt=2"
+      }
+    },
+    {
+      "case": "G01-15 revision rules",
+      "observed": {
+        "readOnly": "GET/preflight/observe/evalReview/evalRecompute/evalReevaluate/chatContinue/chatList/reload and idempotent repeats keep revision",
+        "mutating": "plan/submit/deliver/evalSeal/chatSend/chatArchive/chatWithdraw/chatRevoke each bump exactly once and return the stored revision"
+      }
+    },
+    {
+      "case": "G01-16 production Store migration, old-program refusal, rollback and additive /2",
+      "observed": {
+        "store": "real createNew/openKnown/withCutover(CUTOVER)/registerRoutes on pinned SDK Store",
+        "oldProgram": "openKnown with pre-G01 migration list on migrated database returns isolated UNREGISTERED_MIGRATION",
+        "rollback": "paired pre-migration DB+evidence copy opens with old migrations; no r11 tables; old domain_plans lock row unchanged and state.valid=true",
+        "upgrade": "old R10 previousRegistry lock valid after migration; public /api/v1/engineering extension.plan digest matches and stale=false; GET /api/v1/engineering/r11 200 revision 0",
+        "additive": "database at r11-g01/1 without r11_attempts upgrades to r11-g01/2 preserving r11_plans and r11_attempt_plans rows"
+      }
+    },
+    {
+      "case": "G01-17 real installed stage/start missing worker-entry",
+      "observed": {
+        "stage": "real stage.mjs produced 991 files with pin 1f6af44b26c3309bccce7838fedaae1b58f50d250b2dccfe1d0bd4ec72d9c2a3; integrity contains worker-entry.ts and train-worker-entry.ts",
+        "deleteWorker": "removed apps/tally-host/src/specialization/r11/worker/worker-entry.ts from installed package",
+        "originalPinStart": "real start.mjs exits non-zero with UNVERIFIED_PACKAGE",
+        "consistentManifestStart": "rewrote inventory/pin without worker-entry; installed Host starts, plan 200, preflight 503, submit 503; SQLite domain_attempts=0 r11_workers=0 r11_worker_leases=0"
+      }
+    },
+    {
+      "case": "G01-18 atomic task receipt and consumed chat state",
+      "observed": {
+        "collision": "pre-existing r11_task_receipts row with candidate task_id causes chatConfirm 409; receipt count unchanged and proposal remains pending; deleting collision makes retry commit receipt + consumed state + revision atomically"
+      }
+    },
+    {
+      "case": "Production registerRoutes e2e",
+      "observed": {
+        "createNew": "registerMigrations() with real SDK store; login 200; plan/preflight/submit/observe complete/deliver accepted",
+        "projection": "revision=3, deliveries=1, attempts=1"
+      }
+    },
+    {
+      "case": "G01-31 silent revoke + immediate re-grant grant incarnation",
+      "observed": {
+        "grant": "r11-g01/3 rebuilt grants with AUTOINCREMENT incarnation; r11_grant_state stores incarnation+epoch",
+        "silent": "DELETE then INSERT identical grant with no R11 request between; next GET sees incarnation mismatch, bumps epoch, hides old proposals/summaries/tasks; new chatSend opens fresh partition"
+      }
+    },
+    {
+      "case": "G01-28 intake admission/fit containment",
+      "observed": {
+        "escapes": "absolute/relative admissionFile, admission fit_file absolute/relative, projectDir escape, symlink escape all 422 with 0 r11_intakes and no revision bump",
+        "valid": "in-root pool dir admission still READY trainingAuthorized=true; no corpus text returned; idempotent repeat"
+      }
+    },
+    {
+      "case": "G01-29/30 test Store concurrency",
+      "observed": {
+        "submitSamePlan": "two concurrent same-revision submits both 200 same effect/one attempt/one SUBMIT/single revision bump",
+        "submitDifferentPlan": "200 + 409 CONFLICT busy device, one attempt/worker/lease, loser plan planned",
+        "chatConfirm": "two concurrent confirms both 200, one task receipt, one revision bump"
+      }
+    },
+    {
+      "case": "G01-33 legacy attempt multi-checkpoint rebuild",
+      "observed": {
+        "schema": "no r11_attempts rows; plan checkpoint=cp3, attempt 2 request hash uses cp2",
+        "result": "deliver with effect+attempt 2 resolves legacy attempt via recorded checkpoints and succeeds; plan delivered"
+      }
+    },
+    {
+      "case": "G01-34 preflight external/work-dir",
+      "observed": {
+        "occupied": "inspectExternal pid -> preflight/submit 409 with zero domain_attempts/r11_workers/leases/timeline",
+        "throw": "throwing inspectExternal -> preflight/submit 409 zero ledger",
+        "empty": "empty probe -> ready=true checks include external/work-dir/runtime-entries"
+      }
+    },
+    {
+      "case": "G01-32 reload resultDigest binding",
+      "observed": {
+        "valid": "original result.json reload 200 independent process",
+        "tampered": "actualSteps tamper and nested adapter tamper -> 409; restored bytes -> 200 identical translations"
+      }
+    },
+    {
+      "case": "G01-24/25/26/27 fixed-train launch loss/exit12/readText",
+      "observed": {
+        "exit12": "launch receipt path directory -> exit 12; bound result converges complete and releases lease; deliver ok; no request/tmp leftovers",
+        "lostLaunch": "deleted launch row/file/identity DB while result.json on disk and process exited -> observe/recover complete + lease release; tampered receipt value never complete",
+        "liveLost": "long fixed train launch lost while alive -> lease held; cancel/recover converges terminal and releases lease",
+        "nonFile": "result.json directory -> controlled 200 failed/unknown, never 500"
+      }
+    },
+    {
+      "case": "G01-19/20/22/23 fixed-train private request transport",
+      "observed": {
+        "large": ">32767-char base64url payload with sentinel completes/delivers/reloads/restarts; no raw/base64url corpus in sampled argv; no request/tmp files",
+        "planValid25k": "25k-char FIT source train returns non-500, restart observe terminal, lease released, recover/nextAttempt or deliver",
+        "direct": "direct launch via <root> <effect> request file completes; forged attemptDigest/arbitrary trainEntry/path traversal rejected"
+      }
+    },
+    {
+      "case": "G01-17 real installed stage/start missing runtime entries",
+      "observed": {
+        "stage": "stage.mjs 991 files pin 412be18ae2ebe05a6f06daf0ba4ca3f4faee8f93bc08bda4c4bef61daf5c28fe",
+        "missingTrainWorker": "manifest rewritten without train-worker-entry.ts; original pin UNVERIFIED_PACKAGE; consistent start preflight/train/submit 503 zero ledger",
+        "missingWorker": "manifest rewritten without worker-entry.ts; consistent start preflight/submit 503 zero ledger"
+      }
+    },
+    {
+      "case": "G01-35/36/37 production SDK Store e2e/chat/concurrency",
+      "observed": {
+        "e2e": "registerRoutes + createNew real store: plan/preflight/submit/observe/deliver/restart/idempotent deliver",
+        "chat": "TaskPort foreign-key collision 409 rolls back receipt+consumed state+revision; delete collision retry commits atomically",
+        "concurrency": "same-plan concurrent 200/200 same effect single attempt/lease/single bump; different-plan 200/409 CONFLICT; no 500"
+      }
+    },
+    {
+      "case": "G01-13/14 recover no-op and revision",
+      "observed": {
+        "unknown": "recover unknown without reconciliation keeps revision; repeated identical recover keeps revision",
+        "failed": "confirmed running/unknown->failed transition bumps once; repeated recover failed keeps revision"
+      }
+    },
+    {
+      "case": "G01-16 C01-merged production migration/rollback grant rebuild",
+      "observed": {
+        "upgrade": "createNew/openKnown/withCutover/registerRoutes with r11-g01/3 grants incarnation rebuild; old lock byte-identical valid; old program UNREGISTERED_MIGRATION; rollback copy no r11 tables; /1->/2 keys preserved",
+        "grants": "grants incarnation column present; select/insert/update paths and old program refusal verified"
+      }
+    }
+  ],
+  "baseTree": "83067b0b8c40703a774103db6df27db250fccff9"
+}

@@ -1,0 +1,35 @@
+failures:
+  - id: G01-RED-1
+    phase: Round 1 minimal RED (retained)
+    exit_code: 1
+    observed: ERR_MODULE_NOT_FOUND routes/r11/index.ts; 1 file / 0 pass / 1 fail
+    disposition: expected RED; later green
+  - id: G01-RED-2
+    phase: Round 1 first full run after wiring (retained)
+    exit_code: 1
+    observed: 10 discovered / 5 pass / 5 fail
+    disposition: fixed in Round 1; assertions preserved
+  - id: REVIEW-1-FAIL
+    phase: independent review of source 01278f68 / tree fb185af2 (retained)
+    exit_code: 1
+    observed: 6 findings in REVIEW_HISTORY.md
+    disposition: remediated Round 2
+  - id: REVIEW-2-FAIL
+    phase: independent review of source 8eeb49f5 / tree 2efeee54, evidence db5dd94f / tree 0e8dad44 (retained)
+    exit_code: 1
+    observed: P1-01 missing train-worker-entry preflight/ledger; P1-02 corpus in argv/32767/ENAMETOOLONG/lease; P2-01 launch lost/exit12 unrecoverable + readText; P2-02 admissionFile/fit_file containment; P2-03 concurrent submit 500; P3-01..07
+    disposition: remediated in Round 3 source 71562c3b7e33a4ffa9e2be37df9cb0dfe241fc42; new red-first counterexamples G01-19..37; independent re-review NOT_RUN
+  - id: RED-R3
+    phase: Round 3 red-first tests against Round 2 source before remediation
+    exit_code: 1
+    observed: see RED_LOG_R3.txt — G01-29 200/500 INTERNAL; G01-30 double bump; G01-31 proposals resurrect; G01-28 admission escape READY trainingAuthorized=true; G01-32 tampered reload 200; G01-33 legacy attempt 404; G01-34 preflight 200 occupied; G01-20 base64url corpus argv; G01-21 missing reload preflight 200; G01-17 staged train-worker-entry missing preflight 200; G01-24/25/26 recovery unknown/409/timeout; G01-19/22 large argv ENAMETOOLONG/stuck lease; G01-23 old entry protocol failure
+    disposition: fixed; G01 38/38, C01 22/22, E01 24/24, D01 11/11 green
+  - id: R11-SOURCE-VERIFY-TIMEOUT-R3
+    phase: Round 3 R11 combined source wrapper after rebase on C01-merged baseline
+    exit_code: 2
+    observed: verify.mjs 180s child timeout; C01-merged non-G01 baseline 234 tests ~139s mainline/125s local per-dir + G01 sequential probe ~100s; Windows D01 transient PermissionError also observed (documented in C01 baseline failure receipt)
+    disposition: not fixed outside G01 write set (scripts/v220/verify.mjs); G01 focused/C01/D01/E01 run separately green
+  - id: D01-TRANSIENT-WIN-RENAME
+    phase: Windows combined probe runs
+    observed: D01 training checkpoint dir rename PermissionError [WinError 5] on some combined runs; D01 standalone 11/11 pass; same transient documented in C01 baseline receipt
+    disposition: out of G01 write set; recorded, not hidden

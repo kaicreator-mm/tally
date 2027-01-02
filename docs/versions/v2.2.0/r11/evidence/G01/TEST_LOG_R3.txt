@@ -1,0 +1,50 @@
+✔ G01-13 old effect/attempt cannot observe, cancel, recover or deliver the newer attempt (10231.1824ms)
+✔ G01-14 true unknown lost observation preserves lease/attempt and never preempts or auto-starts (5853.6387ms)
+✔ G01-18 task receipt and consumed chat state commit atomically or roll back together (1316.105ms)
+✔ G01-29 same-revision concurrent submit is idempotent for the same plan and 409 busy for another plan (test Store) (6405.1201ms)
+✔ G01-30 concurrent chatConfirm at the same revision is idempotent and never creates two task receipts (601.9439ms)
+✔ G01-06 E01 evaluation vault persists across restart and stays scoped per project/version/grant (1944.567ms)
+✔ G01-07 F01 chat and TaskPort persist in Host SQLite: two cards, idempotent confirm, autoStart=false, no dispatch (1950.1196ms)
+✔ G01-31 silent revoke followed by immediate re-grant refreshes the grant epoch and hides the old chat partition (1594.8894ms)
+✔ G01-01 real temp Host preflight/submit/lost-observe/restart/recover/checkpoint-resume/deliver (10260.8111ms)
+✔ G01-02 expired lease is observed without preemption and a second submit on the busy device conflicts (4223.2679ms)
+✔ G01-03 revoke hides every r11 projection and cross-project results are isolated (2211.648ms)
+✔ G01-RED missing worker-entry is refused in preflight before any domain_attempts row (1411.1995ms)
+✔ G01-28 intake rejects admissionFile and admission-referenced fit_file escapes; outside files cannot authorize a SourceLock (2535.9643ms)
+✔ G01-33 legacy attempts without r11_attempts rebuild using every recorded checkpoint, not only the plan checkpoint (1459.7435ms)
+✔ G01-08 legacy SQLite schema/lock migrates additively and a paired pre-migration copy still rolls back (1478.5832ms)
+✔ G01-09 public migration registration and install manifest include every R11 runtime entry (9.3594ms)
+✔ G01-34 preflight executes external occupancy checks and reports work-dir containment without ledger side effects (3388.7929ms)
+✔ G01-16 production createNew/openKnown/withCutover/registerRoutes migration, old-program refusal and rollback (2635.7947ms)
+✔ G01-17 real installed package rejects missing worker-entry.ts and train-worker-entry.ts before any ledger rows (30883.0024ms)
+✔ G01-35 production SDK Store end-to-end submit/observe/deliver/restart and atomic chat TaskPort receipt (2721.8503ms)
+✔ G01-36 production SDK Store concurrent same-plan submit is idempotent and never 500/duplicate (1299.602ms)
+✔ G01-37 production SDK Store concurrent different-plan submit on one device returns 409, not 500 (1266.5794ms)
+✔ G01-32 reload refuses a result.json whose content no longer matches the stored receipt resultDigest (7135.0742ms)
+✔ G01-15 read-only actions keep the R11 revision and every command returns the stored revision (6342.4119ms)
+✔ G01-10 every mutating R11 action rejects a stale revision without side effects (1422.5632ms)
+✔ G01-04 fixed train runs through durable worker executeOnce/lease/domain_attempts/r11_workers, delivers once and reloads (6422.1182ms)
+✔ G01-11 missing worker-entry rejects fixed train before any ledger row (393.6871ms)
+✔ G01-12 train completion and delivery recheck permission after training (2547.1736ms)
+✔ G01-05 B01 intake runs under the Host root, rejects path escape and never returns corpus text (1001.6669ms)
+✔ G01-24 exitCode=12 / occupied launch receipt path still converges to the real result and releases the lease (5546.7369ms)
+✔ G01-25 lost launch receipt recovers a completed bound result, and rejects tampered results without preemption (3637.976ms)
+✔ G01-26 exit12 lost-launch fixed train supports live cancel/recover and converges once the real worker exits (4403.503ms)
+✔ G01-27 non-file result/identity paths are controlled failures, not 500s (2502.5881ms)
+✔ G01-19 >32767-char fixed-train request dispatches through a private file, completes/delivers/reloads, survives restart and leaves no corpus in argv (8155.7985ms)
+✔ G01-20 corpus sentinel is never placed in the launch/run process command line (3300.4761ms)
+✔ G01-21 preflight and start reject missing reload/train runtime entries before any ledger row (726.2521ms)
+✔ G01-22 plan-valid 25k-char FIT source never throws ENAMETOOLONG and never strands the device lease (3204.1993ms)
+✔ G01-23 train worker entry reads a bound private request file only and rejects forged/arbitrary requests (1823.6292ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40064.1283
+
+Host tsc: exit 0 (apps/tally-host/node_modules/.bin/tsc --noEmit -p apps/tally-host/tsconfig.json)
+Contracts tsc: exit 0 (packages/tally-contracts/tsconfig.json)
+task-check: 全绿 (root package has no lint/typecheck/test scripts)

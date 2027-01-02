@@ -1,0 +1,161 @@
+# Round 3 RED evidence (pre-remediation source before fixes). Paths redacted; old Round 1 RED files retained.
+
+## Quick regression RED (red-quick.log, before Round 3 source changes)
+✖ G01-29 same-revision concurrent submit is idempotent for the same plan and 409 busy for another plan (test Store) (68721.2547ms)
+✖ G01-30 concurrent chatConfirm at the same revision is idempotent and never creates two task receipts (400.036ms)
+✖ G01-31 silent revoke followed by immediate re-grant refreshes the grant epoch and hides the old chat partition (1059.0061ms)
+✔ G01-RED missing worker-entry is refused in preflight before any domain_attempts row (1030.9071ms)
+✖ G01-28 intake rejects admissionFile and admission-referenced fit_file escapes; outside files cannot authorize a SourceLock (1477.5133ms)
+✖ G01-33 legacy attempts without r11_attempts rebuild using every recorded checkpoint, not only the plan checkpoint (1009.913ms)
+✖ G01-34 preflight executes external occupancy checks and reports work-dir containment without ledger side effects (1021.5255ms)
+✖ G01-32 reload refuses a result.json whose content no longer matches the stored receipt resultDigest (4155.765ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69997.1044
+
+✖ failing tests:
+
+test at tests\v220\nodes\R11\G01\concurrency.test.mjs:8:1
+✖ G01-29 same-revision concurrent submit is idempotent for the same plan and 409 busy for another plan (test Store) (68721.2547ms)
+  AssertionError [ERR_ASSERTION]: {"error":{"code":"INTERNAL","traceId":"id_013","retryable":false,"actions":[]}}
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/G01/concurrency.test.mjs:19:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 500,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\G01\concurrency.test.mjs:55:1
+✖ G01-30 concurrent chatConfirm at the same revision is idempotent and never creates two task receipts (400.036ms)
+  AssertionError [ERR_ASSERTION]: single confirm must bump revision once
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/G01/concurrency.test.mjs:72:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\G01\grant-epoch.test.mjs:11:1
+✖ G01-31 silent revoke followed by immediate re-grant refreshes the grant epoch and hides the old chat partition (1059.0061ms)
+  AssertionError [ERR_ASSERTION]: old pending proposals must not resurrect after silent revoke/re-grant
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/G01/grant-epoch.test.mjs:28:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\G01\intake-containment.test.mjs:16:1
+✖ G01-28 intake rejects admissionFile and admission-referenced fit_file escapes; outside files cannot authorize a SourceLock (1477.5133ms)
+  AssertionError [ERR_ASSERTION]: absolute admissionFile: {"revision":1,"runId":"a8e280df80f6b1ca071dbc92eda2f83891b23cd1447953f87e8f2127323a4131","digest":"baf104cb867ca756086363333dd48ee4781d21f8adc6d13d8a3064f15167bff3","status":"READY","idempotent":false,"sourceLock":{"schemaVersion":1,"project":"id_005","version":"id_008","artifacts":[{"project":"id_005","version":"id_008","id":"synthetic-finetune:fit","kind":"dataset-view","sha":"a0f647bee8e774bfc410b4a7c01c86af63d7a1e659b78fd916928bd2112d517b","schema":"tally.r11.view/v1","role":"FIT","purpose":"FIT","reviewDigest":"6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"}],"licenseScope":"local-research-only","reviewDigest":"cd2df8fd4297d4ea94eb5a870dbe48fcd026a0575fdc1c412ac24a1d05a9e786","purposes":["FIT"],"roles":["FIT"],"directions":["zh-my"],"familyDigest":"f4db7671540112d178ea60d2387d5eda10408c7c294ef9513df465b208636c64","orderingVersion":"r11-source-order-v1","filteringVersion":"r11-filter-v1","loaderVersion":"r11-intake-loader-v2","denominators":{"raw":1,"families":1,"directed":1},"lock":"5dbcdde7040cd741fab73e2645f6a3e33e8d5538d96b51087d388e63e8f577c4"},"trainingAuthorized":true,"counts":{"byDirection":{"my-zh":{"filtered":0,"loaded":1,"loadedFit":0,"loadedIsolation":1,"raw":1},"zh-my":{"filtered":0,"loaded":2,"loadedFit":1,"loadedIsolation":1,"raw":2}},"byPool":{"dev":{"admission_problems":["MISSING_REVIEW"],"admitted":true,"families":1,"filtered":0,"loaded":1,"loadedFit":0,"loadedIsolation":1,"loadedTerminology":0,"raw":1,"reviewOk":false},"fit":{"admission_problems":[],"admitted":true,"families":1,"filtered":0,"loaded":1,"loadedFit":1,"loadedIsolation":0,"loadedTerminology":0,"raw":1,"reviewOk":true},"retention":{"admission_problems":["MISSING_REVIEW"],"admitted":true,"families":1,"filtered":0,"loaded":1,"loadedFit":0,"loadedIsolation":1,"loadedTerminology":0,"raw":1,"reviewOk":false}},"conflicted":0,"directed":3,"families":3,"filtered":0,"loaded":3,"loadedFit":1,"loadedIsolation":2,"loadedTerminology":0,"raw":3,"reasons":{},"training":1},"artifactPins":[{"project":"id_005","version":"id_008","id":"synthetic-finetune:fit","kind":"dataset-view","sha":"a0f647bee8e774bfc410b4a7c01c86af63d7a1e659b78fd916928bd2112d517b","schema":"tally.r11.view/v1","role":"FIT","purpose":"FIT","reviewDigest":"6bc4e44e01582b41400835f875dc15994a69bb0891358139c9db0ad001bf4922"}],"denominators":{"directed":3,"families":3,"raw":3},"freezeBlocked":false,"readback":{"published":true,"verified":true,"rows":1,"fitRows":1}}
+  
+  200 !== 422
+  
+      at attempt (file:///<worktree>/tests/v220/nodes/R11/G01/intake-containment.test.mjs:68:12)
+      at async TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/G01/intake-containment.test.mjs:75:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 422,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\v220\nodes\R11\G01\legacy-attempt.test.mjs:14:1
+✖ G01-33 legacy attempts without r11_attempts rebuild using every recorded checkpoint, not only the plan checkpoint (1009.913ms)
+  Error: expected 200 got 404: {"error":{"code":"NOT_FOUND","traceId":"id_010","retryable":false,"actions":[]}}
+      at ok (file:///<worktree>/tests/v220/nodes/R11/G01/legacy-attempt.test.mjs:9:38)
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/G01/legacy-attempt.test.mjs:42:21)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\v220\nodes\R11\G01\preflight-external.test.mjs:7:1
+✖ G01-34 preflight executes external occupancy checks and reports work-dir containment without ledger side effects (1021.5255ms)
+  Error: expected 409 got 200: {"revision":1,"ready":true,"planId":"3ffbcb72544f4b30fe3c4fa0e17c3619ae082bfbf80f45fc15d281e5a0ea2a66","device":"cpu-0","runLock":"6a6a0b8aedfe56d9958431ad161bc18ea6c38752363517ef602c02b2d4ea551a","worker":{"installed":true,"entry":"specialization/r11/worker/worker-entry.ts"},"checks":["permission","device","worker-entry","revision"]}
+      at ok (file:///<worktree>/tests/v220/nodes/R11/G01/transport-helpers.mjs:9:38)
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/G01/preflight-external.test.mjs:15:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\v220\nodes\R11\G01\reload-binding.test.mjs:9:1
+✖ G01-32 reload refuses a result.json whose content no longer matches the stored receipt resultDigest (4155.765ms)
+  AssertionError [ERR_ASSERTION]: {"scope":"INDEPENDENT_PROCESS_RELOAD","score":{"loss":1.6488004037677058,"scope":"DEV_SELECTION","selection":{"candidate":"8a40b317b5f178437751dcb5fc2542224e9adbd9ba3ded5223ed892eddc54241","label":"SFT","protocol":"58d970ad1522a15f2cb079ae8e33b62eecb5ee872316a3b804a9778e806a4846"},"tokens":1},"translations":[{"id":"dev-1","text":"甲"}],"modelDigest":"8a40b317b5f178437751dcb5fc2542224e9adbd9ba3ded5223ed892eddc54241","base":"copy-prior-v1","tokenizer":"unicode-char-v1","adapter":"low-rank-residual","planId":"3ffbcb72544f4b30fe3c4fa0e17c3619ae082bfbf80f45fc15d281e5a0ea2a66","effect":"a11a2f97915355849d06e4190ceed9da50a86e28325cea70cb6f6c45f4d8a02c","attempt":1,"revision":2}
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///<worktree>/tests/v220/nodes/R11/G01/reload-binding.test.mjs:31:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+
+## Staged package RED (red-stage.log, G01-17 before runtime preflight fix)
+✖ tests\v220\nodes\R11\G01\production.test.mjs (140001.3206ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140014.9251
+
+✖ failing tests:
+
+test at tests\v220\nodes\R11\G01\production.test.mjs:1:1
+✖ tests\v220\nodes\R11\G01\production.test.mjs (140001.3206ms)
+  'test failed'
+
+
+## Train transport/recovery RED summary (red-train.log, before fixes)
+✖ G01-24 exitCode=12 / occupied launch receipt path still converges to the real result and releases the lease (16580.0774ms)
+✖ G01-25 lost launch receipt recovers a completed bound result, and rejects tampered results without preemption (14792.2097ms)
+✖ G01-26 lost launch with a live worker stays unknown/no-preempt and supports controlled cancel + recover (15419.9357ms)
+✔ G01-27 non-file result/identity paths are controlled failures, not 500s (2549.7525ms)
+✖ G01-19 >32767-char fixed-train request dispatches through a private file, completes/delivers/reloads, survives restart and leaves no corpus in argv (42772.3487ms)
+✖ G01-20 corpus sentinel is never placed in the launch/run process command line (1297.7653ms)
+✖ G01-21 preflight and start reject missing reload/train runtime entries before any ledger row (1348.415ms)
+✖ G01-22 plan-valid 25k-char FIT source never throws ENAMETOOLONG and never strands the device lease (21941.8066ms)
+✖ G01-23 train worker entry reads a bound private request file only and rejects forged/arbitrary requests (216.8451ms)
+
+
+## Individual observed RED details (before fixes)
+- G01-20: decoded base64url request in sampled process argv matched corpus sentinel (leak observed); fixed by private request-file transport.
+- G01-21: missing reloadEntry preflight returned 200 ready:true (expected 503); fixed by runtime entry assertion.
+- G01-23: old entry protocol failed direct request-file launch (base64 decode of root failed, status 1); fixed by schemaVersion 2 request-file protocol.
+- G01-17 staged train-worker-entry missing: preflight 200 ready:true with checks permission/device/worker-entry/revision (expected 503); fixed by runtime entry closure.
+- G01-19/22 large input: old argv ENAMETOOLONG path left running/unknown lease; fixed by private request-file transport and recovery.
+- G01-24/25/26 recovery: old observe/recover stayed unknown/409 with lease held; fixed by controlled readText and launch-lost/exit12 disk-identity recovery.
