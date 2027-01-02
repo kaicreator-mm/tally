@@ -6,9 +6,9 @@ import type {Digest} from '../../../tally-contracts/src/r11/common.ts'
 import {parseCompare} from '../../../tally-contracts/src/r11/compare.ts'
 import type {ArmEvaluation,CompareDTO,CompareDirection,Verdict} from '../../../tally-contracts/src/r11/compare.ts'
 import {exact,object,requireValue,revision} from '../../../tally-contracts/src/values.ts'
-import {register,report} from '../study.ts'
-import {DIRECTIONS,evaluateDirections,summarizeDirection} from '../../../tally-translation-business/src/r11/index.ts'
-import type {AnyRun,ArmRow,DirectionEvaluation,EvalSample,PairRow} from '../../../tally-translation-business/src/r11/index.ts'
+import {register,report} from './study-bridge.ts'
+import {DIRECTIONS,evaluateDirections,summarizeDirection} from './quality.ts'
+import type {AnyRun,ArmRow,DirectionEvaluation,EvalSample,PairRow} from './quality.ts'
 
 type Design={hypothesis:string,protocol:string,baseline:string,candidate:string,budget:number,
   minQuality:number,maxFailures:number,samples:EvalSample[]}

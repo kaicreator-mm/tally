@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {evaluateDirections,termGaps} from '../../../../../packages/tally-translation-business/src/r11/index.ts'
+import {evaluateDirections,termGaps} from '../../../../../packages/tally-research-business/src/r11/quality.ts'
 import {design,devRuns,retentionSamples,retentionOutputs} from './fixtures.mjs'
 
 const arms={baseline:design.baseline,candidate:design.candidate}
