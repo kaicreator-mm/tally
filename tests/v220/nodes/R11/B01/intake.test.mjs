@@ -62,9 +62,11 @@ test('clean authorized bundle: source mapping, per-purpose ArtifactPin, A01 Sour
     assert.ok(r.sourceMapping.some(m => m.direction === row.direction && m.id === row.id && m.inTraining))
   }
 
-  // ArtifactPin per purpose + A01 SourceLock round-trip via A01 parser.
-  const pinRoles = new Set(r.artifactPins.map(p => p.role))
-  for (const role of ['FIT', 'DEV', 'RETENTION', 'SEALED_TEST']) assert.ok(pinRoles.has(role), `missing pin role ${role}`)
+  // ArtifactPin for locked authorized training views + separate sealed metadata pins (purpose SEALED_TEST, never RETENTION).
+  assert.ok(r.artifactPins.length >= 1)
+  assert.ok(r.artifactPins.every(p => p.role === 'FIT' && p.purpose === 'FIT'))
+  assert.ok(r.sealed.pins.some(p => p.role === 'SEALED_TEST' && p.purpose === 'SEALED_TEST'))
+  assert.ok(!r.sealed.pins.some(p => p.purpose === 'RETENTION'))
   for (const pin of r.artifactPins) {
     assert.equal(pin.project, manifest.project)
     assert.equal(pin.version, manifest.version)
@@ -74,10 +76,11 @@ test('clean authorized bundle: source mapping, per-purpose ArtifactPin, A01 Sour
   assert.ok(r.sourceLock)
   assert.equal(parseSourceLock(r.sourceLock).ok, true)
   assert.equal(parseSourceLockJSON(sourceLockCanonical(r.sourceLock)).ok, true)
-  assert.deepEqual(r.sourceLock.denominators, r.denominators)
+  assert.deepEqual(r.sourceLock.denominators, {raw: 4, families: 4, directed: 4}) // locked view only (not global 6)
   assert.equal(r.readback.verified, true)
+  assert.equal(r.readback.sha256Verified, true)
   assert.equal(r.readback.fitRows, 4)
-  assert.equal(r.readback.rows, 6)
+  assert.equal(r.readback.rows, 4) // only the authorized FIT training view is published to outputDir
   assert.deepEqual(r.readback.mismatches, [])
   assert.ok(r.equivalence.length >= 4)
   assert.ok(r.equivalence.every(e => e.equal === true), JSON.stringify(r.equivalence.filter(e => !e.equal)))
@@ -487,7 +490,8 @@ test('MM-Dict default is terminology reference only (never training), and real u
     assert.equal(r.terminology.rawEntries, 2)
     assert.equal(r.terminology.admitted, true)
     assert.equal(r.sourceLock, null)
-    assert.equal(r.readback.verified, true)
+    assert.equal(r.trainingAuthorized, false)
+    assert.equal(r.readback.verified, false) // dictionary-only is not a training view; readback never publishes
   })
 
   await t.test('unadmitted MM-Dict rows are reported with locatable reasons and never used', async () => {
@@ -514,6 +518,7 @@ test('MM-Dict default is terminology reference only (never training), and real u
     assert.equal(r.terminology.accepted, 0)
     assert.deepEqual(r.trainingRows, [])
     assert.equal(r.terminologyPins.length, 0)
+    assert.equal(r.readback.verified, false) // trainingAuthorized=false -> training readback is never published
     assert.ok(hasFinding(r, {pool: 'terminology', id: 'w1', reason: 'ROW_NOT_ADMITTED'}))
     assert.ok(hasFinding(r, {pool: 'terminology', id: 'w2', reason: 'ROW_NOT_ADMITTED'}))
   })
